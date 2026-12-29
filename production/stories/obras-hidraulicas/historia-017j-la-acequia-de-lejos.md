@@ -23,7 +23,7 @@
 
 ## Criterios de aceptación
 - [ ] (revisión de la 017e) Los rayos que agotan sus pasos en el labio de las zanjas excavadas no dejan motas (defecto anterior a las acequias).
-- [ ] A 60, 100 y 150 m, con cámara alta y baja, las acequias de 0,5 y 1 m se ven continuas o se atenúan de forma pareja. Comprobable: en la captura, a lo largo del eje, ningún tramo de color de terreno mayor de 2 píxeles entre dos de acequia.
+- [ ] A 60, 100 y 150 m, con cámara alta y baja, las acequias de 0,2, 0,5 y 1 m (la de 0,2 baja antes de un píxel: también a 25 m) se ven continuas o se atenúan de forma pareja. Comprobable: en la captura, a lo largo del eje, ningún tramo de color de terreno mayor de 2 píxeles entre dos de acequia.
 - [ ] Con la cámara en movimiento no parpadean (vídeo corto).
 - [ ] Al acercarse no se ve el cambio entre pintada y tallada.
 - [ ] A 10 y 40 m, 0 píxeles distintos de la 017i.

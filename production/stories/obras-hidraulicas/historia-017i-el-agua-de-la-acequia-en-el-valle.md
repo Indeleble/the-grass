@@ -1,7 +1,7 @@
 # Historia 017i: El agua entra en la acequia y se ve llegar al final
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (017f y 017h)
+> **Estado**: Bloqueada (017f, 017h y 045)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
@@ -18,7 +18,7 @@
 
 ## Criterios de aceptación
 - [ ] La cinta aparece al construir la acequia y al cargar la partida, y sigue la textura del agua cuando cambia de partida (como `WaterSurfaceView.Show`).
-- [ ] Jugado con el MCP, valle con semilla 1: una acequia de 0,5 m y una de 1 m arrancan del río y giran con radio 2 y 5 m; el agua **entra sola y llega al final**.
+- [ ] Jugado con el MCP, valle con semilla 1: una acequia de 0,5 m y una de 1 m de ancho, las dos de 0,5 m de hondo o más, arrancan del río y giran con radio 2 y 5 m; el agua **entra sola y llega al final**. Tras la [045](historia-045-el-terreno-talla-acequias-estrechas.md), también una de 0,2 m de ancho.
 - [ ] **Capturas** (las revisa el usuario) a 10, 40 y 150 m, con cámara alta y baja. Qué debe mirar: bordes lisos (V1), agua sin cuadrados ni peldaños (V2), sin agua fuera (V3), 0,5 y 1 m distinguibles a 40 m (V4) y arranque en el río sin corte (V5).
 - [ ] **Coste con 40 km de acequia** (V6): GPU del terreno ≤ 2,5 ms; refresco, lámina y cinta juntos ≤ 1,2 ms (D123); memoria de las teselas anotada.
 - [ ] 40 km son al menos 1.250 trozos de 32 m y el tope es de 512 teselas: la medida dice cuántas acequias quedan sin dibujar. Si con un trazado normal falta alguna, se elige entre subir el tope (0,13 MB cada una), un formato de 4 B por muestra o dar prioridad a las cercanas a la cámara, y se escribe su historia antes de cerrar esta.
@@ -32,7 +32,7 @@ Producción: 2 (≤ 5).
 - Montón de tierra, compuerta, pozo, shaduf y sonido.
 
 ## Dependencias
-- Depende de: 012, 012a, 016, 017f y 017h.
+- Depende de: 012, 012a, 016, 017f, 017h y 045 (sin ella, el jugador puede trazar acequias que no se ven bien).
 - Desbloquea: el cierre de lo jugable mínimo de la acequia, y la 017j.
 
 ## Deuda

@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1133: creada)
+> **Última actualización**: 2026-12-29 (r1137: boca y 0,2 m; r1133: creada)
 
 ## Contexto
 **Origen**: petición del usuario (2026-12-29). Hoy el agua de una acequia infiltraría como si mojara los 4 m² de su celda: con media zanja de 0,5 m, 2,5 veces más de lo debido. En el juego aún no se nota, porque el suelo no está montado (hidrología 033a). Se arregla antes de montarlo, para no renovar dos veces la línea base. Historia de núcleo: `qa-tester` revisa los criterios antes de `Lista`.
@@ -32,6 +32,8 @@
 - `[PREGUNTA: aplicada la recomendada: el tope en la superficie de la celda evita que una zanja muy honda infiltre más llena que rebosando; solo actúa con más de 0,75 m de agua en la de 0,5 m, y más de 0,5 m en la de 1 m]`
 - `[PREGUNTA: aplicada la recomendada: al rebosar infiltra la celda (4 m²), sin sumarle las paredes, como lo pidió el usuario; en una zanja de 0,5 × 0,3 m la capacidad salta de 2,2 a 4 m²]`
 
+- **En una boca** (037), la celda del hueco no es una acequia por dentro: su zanja tiene capacidad 0, así que infiltra la celda entera, sin paredes. La de tierra, como cualquier otra.
+
 ## Criterios de aceptación
 Limo, 50 mm por día natural (2.000 unidades por celda y día), suelo seco, caras de 2 m y zanja de 0,5 × 0,3 m salvo que se diga otra cosa; un subpaso de un día natural.
 - [ ] Test antes (aserción que falla, hoy 1.500): celda de una cadena recta con 1.500 unidades (0,15 m de agua): el suelo recibe **800** (1,6 de 4 m²) y quedan 700 en la zanja.
@@ -44,6 +46,8 @@ Limo, 50 mm por día natural (2.000 unidades por celda y día), suelo seco, cara
 | Extremo (una sola cara) | 1.500 | 0,15 m | 1,6 m² | 800 |
 | A 45° (dos caras de 1,41 m) | 1.410 | 0,2 m | 1,269 m² | 634,5 (exacto, con su resto) |
 | Unión de tres caras | 3.000 | 0,2 m | 2,7 m² | 1.350 |
+| Recta de 0,2 × 0,2 m | 600 | 0,15 m | 1,0 m² | 500 |
+| Celda del hueco en una boca | 2.000 | — | 4 m² (la celda) | 2.000 |
 | Zanja de 1,2 m de hondo | 10.000 | 1 m | 5 → 4 m² (tope) | 2.000 |
 
 - [ ] La lámina y el hueco siguen mandando: con 100 unidades en la zanja recta infiltran las 100; con el suelo lleno, ninguna; con el factor de camino a 0,5, la mitad de la tabla.
@@ -78,7 +82,7 @@ En la partida, nada todavía (sin suelo montado). El largo de pared es derivado:
 ## Dependencias
 - Depende de: 007 y 009 (Implementadas); hidrología 018 y 032a (Hechas); el sí del usuario a la nota.
 - Desbloquea: hidrología 033a y 039a.
-- En serie con: 010, y cualquier historia que toque `CpuWaterSolver.cs` o `SoilStep.cs`.
+- En serie con: 010 y 037 (`DitchCells.cs`; el caso de la boca necesita la 037), y cualquier historia que toque `CpuWaterSolver.cs` o `SoilStep.cs`.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación; medida de coste o su pendiente.

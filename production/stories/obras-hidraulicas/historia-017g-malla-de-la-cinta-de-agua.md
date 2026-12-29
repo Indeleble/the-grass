@@ -22,6 +22,8 @@ La lámina del juego tiene un vértice cada 4 m y busca el agua de zanjas de 2 m
 ## Criterios de aceptación
 Test antes en todos; aserción que falla en el primero: una recta de 10 m da 0 vértices.
 - [ ] Por trozo de vista, una tira de triángulos sobre el trazo, más ancha que la boca de la acequia en ese punto, para que la recorte la forma y no la malla.
+- [ ] El ancho sale de `PublishedDitch`, no del tipo: casos de 0,2, 0,5 y 1 m (r1137).
+- [ ] En una boca (la solera por encima del terreno de la celda de fuera), la cinta acaba en la cara de la orilla: no entra en el hueco `[PREGUNTA: aplicada la recomendada: la caída no se dibuja aparte]`.
 - [ ] Cada vértice lleva las dos celdas de la cadena entre las que está y su peso (la celda *k* está en *k* · T/n; son las de `PublishedDitch.Cells`, n + 1 en orden desde el inicio del trazo, y n es `Faces.Count`), nunca celdas de fuera de la cadena. Los dos bordes de una misma sección llevan los mismos valores: el nivel no cambia a lo ancho.
 - [ ] En arcos de 2 m no hay triángulos del revés. En la frontera entre trozos las secciones coinciden, sin hueco ni solape.
 - [ ] En una unión, cada acequia trae su cinta; donde se cruzan se marca cuál dibuja, para que no se sumen dos transparencias.

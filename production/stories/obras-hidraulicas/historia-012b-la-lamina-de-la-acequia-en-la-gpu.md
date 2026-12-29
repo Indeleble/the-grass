@@ -1,13 +1,13 @@
 # Historia 012b: La lámina de la acequia en la GPU: el nivel que ve la vista
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3 (GPU)
-> **Estado**: Lista (tras 012)
+> **Estado**: Bloqueada (038: cambia la palabra de cara que lee)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1110: partida de la 012 por la revisión previa de la 011)
+> **Última actualización**: 2026-12-29 (r1137: la boca, tras la 038; r1110: partida de la 012 por la revisión previa de la 011)
 
 ## Contexto
 **Origen**: la 012 se pasaba de 5 archivos al contar los enlaces de los búferes de canal. Aquí va lo que la vista lee del agua en una celda con zanja. Sombreador de cálculo: lo revisa `godot-shaders-specialist` antes de `Implementada`.
@@ -23,6 +23,7 @@
 
 ## Criterios de aceptación
 - [ ] En una celda con zanja, nivel = η y profundidad = η − cota del terreno, no η − fondo (con η − fondo saldría agua sobre la hierba en ladera: motivo en la 017h), con las mismas operaciones enteras que `DitchLevel`. Test antes en el arnés, leyendo la imagen: en una celda con zanja a medio llenar, los dos valores son los de la gemela, iguales en entero (aserción que falla: hoy el nivel es `bed + water`) `[PREGUNTA: aplicada la recomendada: la vista recibe el nivel de la zanja; si el prototipo de aspecto pide otro dato (por cara), se cambia en la 017]`.
+- [ ] **Boca**: en la celda del hueco (río o zanja) la zanja tiene capacidad 0, y la imagen da el nivel y la profundidad de una celda sin acequia. Con 0,5 m de agua sobre 9,00 y una acequia que sale a 9,70, el nivel es 9,50. Caso en el arnés.
 - [ ] El conjunto de la lámina se rehace cuando crecen los búferes de canal. Test antes en el arnés: pintar, un paso que los haga crecer y pintar otra vez, con los valores de la gemela y sin errores de Godot.
 - [ ] Pintar entre `Load` y el primer paso no usa zanjas de la partida anterior (la 011 vacía las cabeceras al cargar): caso en el arnés.
 - [ ] Sin acequias, `surface-values` y los demás casos `surface-*` no cambian, y en pausa sigue sin pintar (`surface-idle`).
@@ -44,7 +45,7 @@ Tests: `tests/WaterGpu.Harness/`.
 Nada: la lámina solo se lee para dibujar.
 
 ## Dependencias
-- Depende de: 012.
+- Depende de: 012 y 038.
 - Desbloquea: 016 y 017.
 - En serie con: 012a (las dos tocan `GpuWaterSolver.cs`).
 

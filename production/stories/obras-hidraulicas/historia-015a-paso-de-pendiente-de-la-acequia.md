@@ -1,4 +1,4 @@
-# Historia 015a: Paso de pendiente de la acequia en los parámetros de la herramienta
+# Historia 015a: Pasos de los botones de la acequia (pendiente, ancho, hondo y toma)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 31
 > **Estado**: Lista
@@ -7,23 +7,24 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: partida de la 015 por la revisión previa)
+> **Última actualización**: 2026-12-29 (r1137: pasos de ancho, hondo y toma; r685: partida de la 015 por la revisión previa)
 
 ## Contexto
-**Origen**: la 015 necesita `ditch_slope_step_m_m` y tocarlo suma 3 archivos a los 5 de la 015. Se separa aquí.
-**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), regla 31.
+**Origen**: la 015 necesita `ditch_slope_step_m_m` y tocarlo suma 3 archivos a los 5 de la 015. Se separa aquí. Desde el 2026-12-29 el jugador elige también ancho, hondo y toma con botones: sus pasos van en los mismos archivos.
+**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), reglas 31 y 32 y «Parámetros».
 **ADR**: ADR-0016 (aprobado), D3.
 **Ensamblados**: Presentation y datos · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] `ditch_slope_step_m_m` en `data/game/tools/drawing.jsonc` con su esquema, cargado en `DrawingToolBinding` y fuera del hash. Test antes (aserción que falla: el binding no expone el paso de pendiente; un valor ≤ 0 se rechaza al validar).
+- [ ] `ditch_slope_step_m_m` (0,001), `ditch_width_step_m` (0,1), `ditch_depth_step_m` (0,1) y `ditch_intake_step_m` (0,05) en `data/game/tools/drawing.jsonc` con su esquema, cargados en `DrawingToolBinding` y fuera del hash. Test antes (aserción que falla: el binding no expone los pasos). Fuera de los rangos de la especificación (0,0001–0,01 la pendiente; 0,01–0,2 los demás) se rechazan nombrando la clave; el 0, también.
+- [ ] Los pasos de ancho, hondo y toma son un número entero de centímetros: 0,015 se rechaza.
 - [ ] El valor sale de los datos, no del código.
 
 ## Archivos
 Producción: 3 (≤ 5).
 - data/game/tools/drawing.jsonc
-- su esquema (el que valida `drawing.jsonc`; se localiza al empezar)
-- `DrawingToolBinding` (se localiza con Grep al empezar)
+- data/game/tools/drawing.schema.json
+- src/Content/DrawingToolBinding.cs
 Tests: los de carga de parámetros de herramientas.
 
 ## Fuera de alcance

@@ -28,7 +28,8 @@ Que en una celda con zanja escriba nivel = η y profundidad = **η − cota del 
 - [ ] Color y opacidad son los de la lámina del juego, con el mismo código. Tras compartirlo, el río y las zanjas de 2 m tienen 0 píxeles distintos.
 - [ ] **V3**: en planta, 0 píxeles de agua fuera de la boca de la acequia, también en una ladera del 20 %.
 - [ ] Una acequia seca no enseña agua, aunque pase junto a una mojada o al río.
-- [ ] En la boca del río y en la de una zanja de 2 m, la cinta se retira donde ya dibuja la lámina: ni hueco ni doble transparencia.
+- [ ] En la boca del río y en la de una zanja de 2 m, la cinta se retira donde ya dibuja la lámina: ni hueco ni doble transparencia. Si la acequia cae a una zanja más baja, la cinta acaba en la orilla con su nivel y la lámina de la zanja sigue con el suyo (r1137).
+- [ ] La escena de prueba incluye una de 0,2 m (tallada bien solo tras la [045](historia-045-el-terreno-talla-acequias-estrechas.md); hasta entonces se anota, no falla).
 - [ ] **Captura** (la revisa el usuario) en una escena de prueba con niveles puestos a mano: seca, a media altura y llena, con escalones de 1 a 3 cm entre celdas; no se ven cuadrados ni peldaños.
 - [ ] Revisión de `godot-shaders-specialist` antes de `Implementada`.
 

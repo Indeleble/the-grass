@@ -1,13 +1,13 @@
 # Historia 014: Evaluador del plano de acequias (misma resolución y solera que el manejador)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9; extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Lista (tras 003 y 005)
+> **Estado**: Bloqueada (040: el comando que arma cambia de forma)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1137: ancho, hondo y toma; r685: creada)
 
 ## Contexto
 **Origen**: la herramienta tiene que decir, antes de confirmar, si el trazo se puede construir y por qué no, con **la misma función** que el manejador (ADR-0020, pautas). Evalúa sobre la captura del mundo, como el plano de caminos y el de terreno (087), fuera del hilo de la simulación.
@@ -26,6 +26,7 @@
 - [ ] `DitchPlanEvaluator`: para cada trazo del plano, resuelve con `GridResolve.ResolveChannel` y `DitchFaceUse` (005) sobre la captura, calcula la solera con `DitchBed` (003) y devuelve la clase (Construible / No construible) con todos los motivos y la parte del trazo a la que se refieren (la cara o el tramo); un arco bajo el radio mínimo se devuelve **ajustado** al radio, no rechazado (regla 32), y el ajuste usa el mismo `CurveLimits` que caminos con `min_ditch_curve_radius_m`. El evaluador da el **mismo motivo** que el manejador también para edificio, encargo sin terminar (`ditch_face_under_works`) y muro (`ditch_face_in_wall`); los encargos los da `CaptureWorkOrderSites`.
 - [ ] El comando que arma el plano confirmado lleva el trazo ya ajustado y la lista de caras resuelta; el manejador de la 005 lo acepta (test de ida: evaluar → comando → manejar, sobre el mismo mundo, sin rechazo).
 - [ ] Mismo motivo en el plano y en el manejador para: cara con canal (también la del propio trazo), celda con camino, fuera del mapa, demasiado honda (test por motivo).
+- [ ] Cada trazo del plano lleva ancho, hondo, toma, pendiente y bocas; el evaluador los pasa a la solera y al comando (versión 2 de la 040), y da los mismos motivos que el manejador para ancho, hondo y toma fuera de rango y para una boca sin hueco. Aquí las bocas llegan dadas: encontrarlas, recortar y partir es de la [041](historia-041-recortar-en-la-boca-y-partir-al-cruzar.md).
 - [ ] Datos de hoy: el perfil de solera (cota del terreno y solera por cara, en orden de trazo) se da como dato; ningún motivo ni aviso depende del agua (regla 29).
 
 ## Archivos
@@ -37,7 +38,7 @@ Producción: 4 (≤ 5).
 Tests: `tests/Simulation.Tests/Preview/` (nuevos y los de `CaptureReadersTests.cs:265`, que hoy esperan la excepción y cambian).
 
 ## Fuera de alcance
-- Imán y guías (regla 30), trazo libre suavizado, invertir sentido, fijar solera, empalme como rama: después de lo jugable mínimo `[PREGUNTA: aplicada la recomendada: lo jugable mínimo traza con puntos en recto y en curva, como el primer caminos]`.
+- Imán y guías (regla 30), trazo libre suavizado, invertir sentido, fijar soleras que no sean la toma, empalme como rama: después de lo jugable mínimo `[PREGUNTA: aplicada la recomendada: lo jugable mínimo traza con puntos en recto y en curva, como el primer caminos]`.
 - Tierra excavada en el resumen (ver la 005).
 
 ## Deuda
@@ -47,8 +48,8 @@ Tests: `tests/Simulation.Tests/Preview/` (nuevos y los de `CaptureReadersTests.c
 Nada (la captura y el evaluador están fuera del hash).
 
 ## Dependencias
-- Depende de: 003, 005.
-- Desbloquea: 015.
+- Depende de: 040 (y, ya hechas, 003 y 005).
+- Desbloquea: 041.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.

@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: partida de la 012 por la revisión previa)
+> **Última actualización**: 2026-12-29 (r1137: hondos de 1 m y río poco hondo; r685: partida de la 012 por la revisión previa)
 
 ## Contexto
 **Origen**: la 012 se pasaba de 5 archivos al contar `GpuWaterSolver.cs` y `GpuWaterSummary.cs`. Esto es la GPU de lo que la 010 hace en la gemela. Núcleo y sombreador: lo revisa `godot-shaders-specialist` antes de `Implementada`.
@@ -20,6 +20,7 @@
 - [ ] `water_summary.glsl` da `MaxChannelDepth` igual que la gemela (entero de 0,1 mm). Test antes en el arnés (aserción que falla: un trozo con una celda de zanja con 0,2 m de agua da 0 en la GPU y 2.000 en la gemela).
 - [ ] `GpuWaterSummary` lee el campo y el solver pasa al planificador de la 010 el largo de cara de canal más corto; el planificador recibe el mismo N con los dos solvers (test de paridad en el arnés).
 - [ ] Frontera: con el río más hondo, N igual con los dos solvers e igual a N₁; y con el resumen de R pasos atrás que lee el solver de GPU tras cargar una partida, el mismo N que la gemela.
+- [ ] **Acequia más honda que el río** (el caso normal del valle, con 2–10 cm de agua en el cauce): con una acequia de 1 m de hondo llena, N igual con los dos solvers y del orden de 157, frente a los 28–50 del río solo `[cálculo]`. Se mide el coste del agua en la GPU en el valle: ≤ 4 ms por fotograma (`gpu_budget_ms_per_frame`); si no cabe, se para y se dice, sin tocar el planificador.
 - [ ] Sin acequias, N y el arnés de hoy no cambian.
 
 ## Archivos
