@@ -1,36 +1,48 @@
 # Revisión previa: sesion/r1101-zanjas-en-el-valle (suavizado 007 y 007b, las zanjas rectas en el valle)
 
-> **Fecha**: 2026-12-29 · **Revisor**: sesión r1102-revision-valle (solo lectura, Opus) · **Diff**: `main...sesion/r1101-zanjas-en-el-valle` (`c86f41d4a`..`31044883a`) · **Repaso**: 2026-12-29, `31044883a`..`97e991e7b`
+> **Fecha**: 2026-12-29 · **Revisor**: sesión r1102-revision-valle (solo lectura, Opus) · **Diff**: `main...sesion/r1101-zanjas-en-el-valle` (`c86f41d4a`..`31044883a`) · **Repasos**: 2026-12-29, `31044883a`..`97e991e7b` y `97e991e7b`..`072393b02`
 
 Veredicto: CON DEFECTOS
 Hallazgos abiertos: 1
 Deuda solucionable pendiente: 1
 
-Tras el repaso: 2, 3 y 4 cerrados. El 1 está arreglado a lo largo de la zanja, pero no en sus extremos: eso es el hallazgo 5 (medio), que es también la deuda solucionable.
+Tras el segundo repaso: el 5 y los tres del especialista están arreglados y **el código no tiene defectos abiertos**. Queda el 6 (menor), solo de texto: dar destino al resto que la ficha 007b deja en «Pendientes». Es también la deuda. Cabe en la vía corta: lo puede cerrar la principal sin otra sesión.
 
 ## Filtro sin modelo
-- Primera pasada: `comprobar-premisas`, `comprobar-deuda -Rama`, `comprobar-historia -Rama`, `validar-docs` y `git diff --check`, sin hallazgos. Repaso: solo los dos últimos, limpios.
+- Primera pasada: `comprobar-premisas`, `comprobar-deuda -Rama`, `comprobar-historia -Rama`, `validar-docs` y `git diff --check`, sin hallazgos. Primer repaso: solo los dos últimos, limpios. Segundo: solo `git diff --check`, limpio.
 - La batería no se ha repetido: la ficha cita la pasada tras los arreglos.
-- **Prueba propia**, en las dos pasadas: un programa desechable en Release con las clases reales de la rama y los taludes reales (`TargetSurface`). El recorte del agua se ha copiado del sombreador a C#; no se ha jugado.
+- **Prueba propia**, en las tres pasadas: un programa desechable en Release con las clases reales de la rama y los taludes reales (`TargetSurface`). El recorte del agua se ha copiado del sombreador a C#; no se ha jugado.
 
 ## Hallazgo abierto
-5. **[MEDIO] En roca honda, junto a las esquinas del extremo queda talud seco.** `src/Game/Water/water_surface.gdshader:78-100` (`dug_uphill`, `dug_foot_level`).
-   - **Causa**: el pie se busca en un solo paso recto, con la pendiente del campo en el píxel. Cerca del extremo plano, `DugShape.SignedDistanceMm` toma el máximo de dos distancias y el campo hace un quiebro: el paso se queda corto, fuera del borde, y los tres intentos salen secos. La diferencia hacia delante de `dug_uphill` lo empeora.
-   - **Escenario**: extremo de una zanja en roca con agua hasta el 90 %. Superficie seca por extremo (2, 4 y 6 m de ancho, 5 posiciones de cada uno):
-
-   | Hondo | 0° | 17° | 30° | 45° |
-   |---|---|---|---|---|
-   | 3 m | 0-1,3 m² | 0-0,2 m² | 0-0,1 m² | 0-0,3 m² |
-   | 5 m | 1,6-5,1 m² | 0-2,0 m² | 0-1,9 m² | 0-2,3 m² |
-
-   - Faltan hasta 3,1 m de agua. Con 2 m de hondo no pasa de 0,1 m². En grava, limo y arcilla no hay huecos (270 casos). Las capturas 11-13 no lo muestran.
-   - **Arreglo propuesto, probado en la copia en C#, no en el juego**: diferencias centrales en `dug_uphill` y bajar al borde en dos pasos, leyendo otra vez el campo en cada uno, antes de los tres intentos hacia dentro. Las diferencias centrales solas no bastan. Con los dos pasos no queda superficie seca en ningún caso de la tabla, y una zanja seca al lado sigue seca. Captura: extremo a 0°, en roca, 5 m de hondo.
+6. **[MENOR] El hueco entre dos zanjas pegadas en roca no tiene destino.** `historia-007b-la-lamina-sigue-la-forma.md`, «Pendientes»: con 2 m de diferencia de nivel faltan hasta 3 m² de agua en la esquina del extremo, y quitarlo «exige más vértices junto a las zanjas», pero no dice quién lo recoge. Ninguna historia ni deuda lo cita.
+   - **Es aceptable no arreglarlo aquí**: la lámina tiene un vértice cada 4 m; antes faltaban hasta 16 m² y la alternativa probada levanta picos.
+   - **Arreglo**: citarlo en la fila S8 («Más vértices cerca de la cámara») de `production/epics/suavizado-del-terreno.md`, que hoy no habla del agua, y enlazar la fila desde la ficha.
 
 ## Hallazgos cerrados
 1. **[MEDIO] En roca, el agua no llegaba al borde dibujado.** `9eb29a889`: fuera de los extremos ya no queda franja seca (2, 4 y 6 m de ancho, 5 ángulos, 1, 2 y 5 m de hondo), los vértices de todo píxel que debe llevar agua la encuentran y una zanja seca a 2-8 m no se dibuja mojada.
 2. **[MEDIO] Sin zanjas, cada cambio de hierba costaba 40-43 ms y 610 KB.** `151ead142`, con su test antes (`25d76b80f`): 0,01 ms y 0 KB con el mapa real. Con 152 km de zanjas, 1-2 ms y 204 KB en el fotograma del cambio. Quitar de `_values` los trozos vacíos es correcto: los que siguen excavados están en `_listedByChunk`.
 3. **[MENOR] Nadie comprobaba que la hierba se volviera a subir.** El test del cableado pasa ahora `Greenery` y mira los trozos subidos.
 4. **[MENOR] La ficha 007 atribuía el corte del cruce a la simulación.** Corregido, con enlace a la historia 013.
+
+5. **[MEDIO] En roca honda, talud seco junto a las esquinas del extremo.** `ff5e36cce`: diferencias centrales y bajada al borde en dos pasos. Ver «Segundo repaso».
+
+**Los tres del especialista de sombreadores**, en `ff5e36cce`:
+- **[MEDIO] Zanja seca pintada con el agua de la de al lado**: cerrado. La búsqueda no sale de la zanja en la que entra y una celda seca en el fondo manda sobre el agua vecina.
+- **[MEDIO] Coste de los vértices secos**: cerrado con medida de la sesión: la lámina cuesta 0,24 ms como mucho, con tope de 1,2 ms.
+- **[MENOR] Dos aguas a distinta altura**: de 44 a 6,5 m² de hueco en 6 casos. El resto es el hallazgo 6.
+
+## Segundo repaso: medida propia
+Sombreador nuevo copiado a C#, con vértices y lámina, en roca, arcilla, grava y limo; bandas de 2, 4 y 6 m, 4 ángulos, 2, 3 y 5 m de hondo, agua al 30, 60 y 90 %. La sesión solo midió roca. Superficie por caso, el peor:
+
+| Situación | Casos | Falta agua | Sobra agua |
+|---|---|---|---|
+| Una zanja llena | 1 728 | 0,20 m² (roca, 5 m) | 0 |
+| Agua hasta la mitad de la zanja (sin mirar los 4 m a cada lado del frente) | 1 728 | 0,16 m² (roca, 5 m) | 0 |
+| Otra zanja a 1, 1,5 y 3 m, seca si el agua no pasa | 2 592 | 1,5 m² (roca, 5 m) | 0,9 m² (roca, 5 m) |
+
+- En arcilla, grava y limo no falta nada, y solo sobran 0,16 m² junto a una zanja seca.
+- El peor caso con otra zanja (6 m de ancho, 17°, a 3 m) está trazado píxel a píxel: casi todo es una cuña en la cresta entre las dos, cerca del extremo, a unos centímetros o decímetros de la línea en que el agua se corta de todos modos. No cuenta como hallazgo.
+- Capturas 14-16 miradas: coinciden con lo medido. Dos aguas a distinta altura no las he medido aparte; esa cifra es de la sesión.
 
 ## Lo comprobado sin hallazgo
 - **Hilos**: `ValleyDug` solo se usa en el hilo principal. De la publicación guarda matrices inmutables, nunca un búfer, y se puede usar después de `Release`.
@@ -60,5 +72,5 @@ Tras el repaso: 2, 3 y 4 cerrados. El 1 está arreglado a lo largo de la zanja, 
 El arreglo propuesto, sus tests y la pregunta sobre el aviso están en la ficha de la 013.
 
 ## Pendiente, no solucionable aquí
-- Capturas por el usuario; las 01-07 son anteriores a los arreglos y las 11-13, de una escena de prueba. Falta ver en el juego la zanja seca junto a agua y volver a cavar un relleno.
-- GPU de la lámina tras los arreglos y en la GPU mínima: medida en reposo.
+- Capturas por el usuario; las 01-07 son anteriores a los arreglos y las 11-16, de una escena de prueba. Falta ver en el juego la zanja seca junto a agua y volver a cavar un relleno.
+- GPU de la lámina en la GPU mínima.
