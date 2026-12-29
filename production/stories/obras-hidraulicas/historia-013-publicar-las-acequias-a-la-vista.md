@@ -1,11 +1,11 @@
 # Historia 013: Publicar las acequias a la vista (trazo, tipo y ancho)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista (la 006, 007 y 008 integradas el 2026-12-29)
+> **Estado**: En curso (la 006, 007 y 008 integradas el 2026-12-29)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1124-publicar-acequias
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r685: creada)
 
@@ -51,7 +51,18 @@ Nada (la publicación está fuera del hash).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con firmas vacías: el publicador sin registrar y la copia devolviendo nada):
+
+```
+dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~SessionDitchPublication"
+  Build_InAGame_IsInThePublicationOfTheStepWithItsTypeWidthAndTrace: No publication brings the ditches.
+  (igual: ACurvedDitch, TheFaces, AStepThatDoesNotTouch, ASecondDitch, ALoadedGame)
+  PublishingWithoutChanges_AllocatesNothing: Expected: 20  Actual: 0
+  Con error: 7, Superado: 0
+dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~DitchMirror"
+  ANewDitch_MarksTheChunksItRunsThroughAndIsKept: Expected: [0, 1]  Actual: []
+  Con error: 7, Superado: 0
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
