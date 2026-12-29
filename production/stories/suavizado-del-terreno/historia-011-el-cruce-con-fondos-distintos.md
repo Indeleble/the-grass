@@ -1,7 +1,7 @@
 # Historia 011: En un cruce con fondos distintos, las dos zanjas se ven enteras
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: `sesion/r1099-cruce` · **Última actualización**: 2026-12-29
 > **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017, ADR-0010 (aprobados)
 > **Origen**: `production/informes/revisiones/previa-r1097-tallado.md`, «Para una historia». **Antes de la 007.**
@@ -16,6 +16,21 @@
 
 ## Dependencias
 003.
+
+## Evidencias
+### Fallo inicial
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DugFieldCrossingTests" -m:1` (3 de 7 fallan):
+```
+Update_WithTheDeeperTrenchDugLast_KeepsTheShallowOneWholeAcross: The shallow trench is missing at x = 28000, z = 18 500.
+Update_WithTheDeeperTrenchDugFirst_KeepsTheShallowOneWholeAcross: The shallow trench is missing at x = 28000, z = 18 500.
+Update_WithBothInOneOrder_KeepsTheShallowOneWholeAcross: The shallow trench is missing at x = 28000, z = 18 500.
+```
+Los otros 4 (A, B y el relleno sobre el cruce) ya pasan: fijan lo que la regla nueva no puede romper.
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ExcavationPublicationTests" -m:1` (2 de 17 fallan):
+```
+Publish_GivesTheCellsAClosingFillHasFilled: Assert.Equal() Failure: Expected: [CellIndex { Value = 1 }] Actual: []
+Publish_GivesTheCellsTheirOrderHasFilled: el encargo que solo rellena no se publicaba (una sola entrada).
+```
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

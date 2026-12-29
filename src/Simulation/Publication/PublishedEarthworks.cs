@@ -48,7 +48,11 @@ public sealed class PublishedWorkOrder
 /// <param name="Shapes">As drawn; empty if the order was given none, as that of a road.</param>
 /// <param name="Cells">Those of its finished cuts, closing ones apart; ascending.</param>
 public sealed record PublishedExcavation(
-    long Order, ImmutableArray<ExcavationShape> Shapes, ImmutableArray<CellIndex> Cells);
+    long Order, ImmutableArray<ExcavationShape> Shapes, ImmutableArray<CellIndex> Cells)
+{
+    /// <summary>Those of its finished fills, closing ones too; ascending.</summary>
+    public ImmutableArray<CellIndex> Filled { get; init; } = [];
+}
 
 /// <param name="Cells">Ascending.</param>
 /// <param name="FreeRoomCm3">Its capacity less everything it holds, set aside or not.</param>
