@@ -81,7 +81,7 @@ m1: el código ya era correcto, así que los dos tests del ancho pasan desde el 
 Verde final (código de `a5a7d98db`): `SessionDitchPublicationTests` 17 de 17. Rápidas de `TheGrass.sln`: 3709 + 11594 pasan, 0 fallan, 1 omitido; formato sin cambios. Lentas en Release (`Session`, `SimCli`, `Geometry`, `Publicacion`): 114 pasan, 0 fallan. SimCli `--seed 1 --days 1` con río: mismos hashes (12:00 `53c88b320adbd892`, 24:00 `0c6d60f624eafa2c`), sin violaciones.
 
 ## Revisión de código
-Revisión independiente (`previa-r1124-publicar-acequias.md`, sesión r1127, sobre `4c8491c18`): CON DEFECTOS, M1 (medio) y m1 (menor). Los dos arreglados en la rama (`d0a5f060b`, `a5a7d98db`); falta el repaso del revisor.
+Revisión independiente (`previa-r1124-publicar-acequias.md`, sesión r1127, sobre `4c8491c18`): CON DEFECTOS, M1 (medio) y m1 (menor). Los dos arreglados en la rama (`d0a5f060b`, `a5a7d98db`); Repaso del revisor: APROBADA, 0 hallazgos (2026-12-29).
 
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada]` Se publica el conjunto entero de acequias, compartido y rehecho solo cuando cambian los ids (como los caminos); quién es nueva o quitada lo dice la copia. No hace falta un contador de revisión en `Ditches`.
