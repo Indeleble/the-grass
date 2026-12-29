@@ -14,8 +14,10 @@ public readonly record struct PublishedDitchFace(FaceIndex Face, int LengthMm, i
 /// <param name="WidthMm">The width it was dug with.</param>
 /// <param name="Trace">The polyline its faces were resolved from.</param>
 /// <param name="Faces">From the start of the trace.</param>
+/// <param name="Cells">The cells the chain joins, from the start of the trace: face k is between cells k and k + 1.</param>
 public sealed record PublishedDitch(
-    long Id, int TypeId, int WidthMm, IReadOnlyList<Mm2> Trace, IReadOnlyList<PublishedDitchFace> Faces);
+    long Id, int TypeId, int WidthMm, IReadOnlyList<Mm2> Trace, IReadOnlyList<PublishedDitchFace> Faces,
+    IReadOnlyList<CellIndex> Cells);
 
 /// <summary>The ditches of one step, shared by reference, in ascending id order.</summary>
 public sealed class PublishedDitches : SharedSnapshot

@@ -61,7 +61,7 @@ public sealed class DitchPublisher : IStatePublisher
         // The width is that of the canals: the data of today may give its type another one (ADR-0012 D12).
         return new(
             id.Value, ditch.TypeId, widthCm * MillimetresPerCentimetre,
-            GridResolve.PolylineOf(ditch.Stroke), faces);
+            GridResolve.PolylineOf(ditch.Stroke), faces, []);
     }
 
     private FaceChannelRow CanalOf(FaceIndex face) =>

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
@@ -6,6 +8,7 @@ using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Tests.Publicacion;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Session;
@@ -14,6 +17,8 @@ namespace TheGrass.Simulation.Tests.Session;
 public sealed class SessionDitchPublicationTests
 {
     private const int NarrowWidthMm = 500;
+    private const int Wide = 1;
+    private const int WideWidthMm = 1_000;
 
     [Fact]
     public void Build_InAGame_IsInThePublicationOfTheStepWithItsTypeWidthAndTrace()
@@ -69,6 +74,70 @@ public sealed class SessionDitchPublicationTests
             Assert.Equal(ground - canal.BedUnits, face.BedElevationUnits);
         });
         Assert.True(faces.Select(face => face.BedElevationUnits).Distinct().Count() > 1);
+    }
+
+    // What 017g asks: the cells whose water each point of the ribbon mixes, from the start of the trace.
+    [Theory]
+    // From east to west.
+    [InlineData("17000,25000 11000,25000", "8,12 7,12 6,12 5,12")]
+    // One face alone, both ways and from north to south.
+    [InlineData("11000,25000 13000,25000", "5,12 6,12")]
+    [InlineData("13000,25000 11000,25000", "6,12 5,12")]
+    [InlineData("11000,27000 11000,25000", "5,13 5,12")]
+    // One face alone, from a point on its own line: the way the trace leaves it decides.
+    [InlineData("12000,25000 11000,25200 13000,25600 12000,25800", "5,12 6,12")]
+    [InlineData("12000,24500 12000,25000 11000,25200", "6,12 5,12")]
+    // Through corners, by the cell of lower index.
+    [InlineData("11000,11000 15000,15000", "5,5 6,5 6,6 7,6 7,7")]
+    [InlineData("15000,15000 11000,11000", "7,7 7,6 6,6 6,5 5,5")]
+    public void TheCells_ArePublishedInTheOrderOfTheChain(string trace, string cells)
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var points = PairsOf(trace).Select(point => new StrokePoint(new(point.X, point.Z))).ToArray();
+
+        Build(session, new Stroke([.. points], [.. new Primitive[points.Length - 1]]));
+
+        var ditch = Assert.Single(LastDitches(session).Ditches);
+        Assert.Equal(
+            PairsOf(cells).Select(cell => new GridCell(cell.X, cell.Z)),
+            ditch.Cells.Select(session.Terrain.Shape.CellAt));
+        Assert.Equal(ditch.Faces.Count + 1, ditch.Cells.Count);
+    }
+
+    [Fact]
+    public void AWideDitch_IsPublishedWithItsWidth()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var command = SessionDitchesTests.Command(session, Line(new(11_000, 25_000), new(41_000, 25_000)));
+
+        SessionDitchesTests.Send(session, command with { TypeId = Wide });
+
+        var ditch = Assert.Single(LastDitches(session).Ditches);
+        Assert.Equal((Wide, WideWidthMm), (ditch.TypeId, ditch.WidthMm));
+    }
+
+    // The data of today may differ from those of the save (ADR-0012 D12): what is dug keeps its width.
+    [Fact]
+    public void ADitchDugWiderThanItsType_IsPublishedAsItWasDug()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        Build(session, Line(new(11_000, 25_000), new(41_000, 25_000)));
+        var ditches = SessionDitchesTests.DitchesOf(session);
+        var dug = ditches.FacesOf(Assert.Single(ditches.Ids.ToArray())).Select(face =>
+        {
+            Assert.True(session.Terrain.TryGetChannel(face.Face, out var canal));
+
+            return canal with { WidthCm = 60 };
+        });
+        new TerrainEditor(session.Terrain).Apply(TerrainEdit.ChannelPlacement(dug.ToArray()));
+        var registry = new PublisherRegistry();
+        registry.Register(new DitchPublisher(ditches, session.Terrain));
+
+        registry.Publish(PublicationFakes.ContextOf(1));
+
+        Assert.True(registry.View.TryTakeNext(out var publication));
+        Assert.Equal(600, Assert.Single(publication.Shared<PublishedDitches>()[0].Ditches).WidthMm);
+        registry.View.Release(publication);
     }
 
     [Fact]
@@ -149,6 +218,11 @@ public sealed class SessionDitchPublicationTests
 
         return count;
     }
+
+    // "x,z x,z": in millimetres or in cells.
+    private static IEnumerable<(int X, int Z)> PairsOf(string pairs) => pairs.Split(' ')
+        .Select(pair => pair.Split(','))
+        .Select(pair => (int.Parse(pair[0], CultureInfo.InvariantCulture), int.Parse(pair[1], CultureInfo.InvariantCulture)));
 
     private static Stroke Line(Mm2 start, Mm2 end) => SessionDitchesTests.Line(start, end);
 

@@ -99,7 +99,7 @@ public sealed class DitchMirrorTests
 
     private static DitchMirror Mirror() => new(Settings, Chunks, Chunks);
 
-    private static PublishedDitch Ditch(long id, Mm2 start, Mm2 end) => new(id, 0, 500, [start, end], []);
+    private static PublishedDitch Ditch(long id, Mm2 start, Mm2 end) => new(id, 0, 500, [start, end], [], []);
 
     private sealed class Sharing(PublishedDitches ditches) : IStatePublisher
     {
