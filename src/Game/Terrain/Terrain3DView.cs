@@ -32,6 +32,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     // A technical size: the smallest texture the engine accepts for a smooth ground. Terrain3D needs one in its list,
     // but the shader multiplies the colour map by it: white is the neutral factor, so the ground shows the colours of
     // data/ untouched (story 028b-2, review r295 finding 1).
+    // With any other texture, PLAIN_GROUND must go from the shader, which skips the materials (story render 046).
     private const int PlainTextureSide = 16;
 
     // The names of the uniforms of dug_field.gdshaderinc start so.

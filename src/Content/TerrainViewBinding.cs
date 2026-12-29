@@ -151,9 +151,10 @@ public static class TerrainViewBinding
     // Version 3 (vegetacion 030b): the look of the grass arrives, again with the values of the base game.
     // Version 4 (caminos 037): the look of the footbridges arrives, likewise.
     // Version 5 (suavizado 005): the look of what has been dug arrives, likewise.
+    // Version 6 (render 046): how finely the shadows of the sun are drawn arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(5);
+        var migrations = new SchemaMigrations(6);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -188,6 +189,15 @@ public static class TerrainViewBinding
             foreach (var view in ViewsOf(tree))
             {
                 AddVersionFiveDug(view);
+            }
+        });
+        migrations.Register(5, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                // Frozen for the same reason as the road values of version 2.
+                view["sun_shadow_cascades"] = 4m;
+                view["sun_shadow_atlas_side_px"] = 2048m;
             }
         });
         return migrations;
@@ -264,7 +274,9 @@ public static class TerrainViewBinding
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
                 ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
             DugOf(entry.Value),
-            new SunShadowView(0, 0));
+            new SunShadowView(
+                IntegerOf(entry.Value, "sun_shadow_cascades"),
+                IntegerOf(entry.Value, "sun_shadow_atlas_side_px")));
     }
 
     private static DugView DugOf(JsonObject values) => new(
