@@ -65,6 +65,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private RoadTileTextures? _roads;
     // Only with a build that brings what has been dug (suavizado 006).
     private DugTileTextures? _dug;
+    // Only with a build that brings ditches (story obras-hidraulicas 017d).
+    private DugTileTextures? _ditches;
     // Only with a build that brings greenery (story 032).
     private GreeneryTextures? _greenery;
     private TerrainGreeneryLook? _greeneryLook;
@@ -91,10 +93,10 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         // Made first: a source the textures refuse leaves the old ground as it was.
         var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
         var greenery = GreeneryFor(source, roads);
-        var dug = DugFor(source, roads, greenery);
+        var (dug, ditches) = CarvedFieldsFor(source, roads, greenery);
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
-        BindParts(source, roads, greenery, dug);
+        BindParts(source, roads, greenery, dug, ditches);
         CreateRegions(_grid);
         for (var chunk = 0; chunk < source.Relief.ChunkCount; chunk++)
         {
@@ -115,6 +117,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _greenery = greenery;
         _dug?.Dispose();
         _dug = dug;
+        _ditches?.Dispose();
+        _ditches = ditches;
     }
 
 #if TOOLS
@@ -123,7 +127,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
 #endif
 
     // Gives the material of the new ground the textures of what the build brings.
-    private void BindParts(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery, DugTileTextures? dug)
+    private void BindParts(
+        TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery, DugTileTextures? dug, DugTileTextures? ditches)
     {
         var material = _terrain!.Get("material").As<GodotObject>();
         if (roads is not null)
@@ -138,6 +143,7 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         }
 
         dug?.Bind(material);
+        ditches?.Bind(material);
     }
 
     // The road textures are already made: if the grass cannot be, nothing else would free them.

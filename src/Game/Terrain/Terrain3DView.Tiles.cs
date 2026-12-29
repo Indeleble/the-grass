@@ -4,54 +4,42 @@ using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Terrain;
 
-// The tiles of the fields drawn on the ground: the roads and what has been dug (ADR-0017 D5).
+// The tiles of the fields drawn on the ground: the roads, what has been dug and the ditches (ADR-0017 D5).
 public sealed partial class Terrain3DView
 {
-    // The names of the uniforms of dug_field.gdshaderinc start so.
-    private const string DugUniformPrefix = "dug_";
+    private DitchTarget? _ditchTarget;
 
-    public IDugFieldTarget Ditches => throw new NotImplementedException();
+    // It follows the view through a rebuild, so whoever keeps it never writes to freed textures.
+    public IDugFieldTarget Ditches => _ditchTarget ??= new DitchTarget(this);
 
-    // As with the grass: what was already made is freed if this cannot be.
-    private static DugTileTextures? DugFor(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery)
+    // What was already made is freed if these cannot be.
+    private static (DugTileTextures? Dug, DugTileTextures? Ditches) CarvedFieldsFor(
+        TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery)
     {
+        DugTileTextures? dug = null;
         try
         {
-            return source.Dug is { } dug ? new DugTileTextures(source.Layout, dug) : null;
+            dug = source.Dug is { } dugSource ? DugTileTextures.OfWhatHasBeenDug(source.Layout, dugSource) : null;
+            var ditches = source.Ditches is { } ditchSource ? DugTileTextures.OfDitches(source.Layout, ditchSource) : null;
+            return (dug, ditches);
         }
         catch
         {
             roads?.Dispose();
             greenery?.Dispose();
+            dug?.Dispose();
             throw;
         }
     }
 
     /// <summary>
-    /// Gives the sheet of water the field of what has been dug that the ground carves, so that both are cut against the
-    /// same shape (suavizado 007b): every uniform of the sheet that the field names, with the value of the ground.
+    /// Gives the sheet of water the field of what has been dug that the ground carves (suavizado 007b): every uniform of
+    /// the sheet that the field names, with the value of the ground.
     /// </summary>
-    public void ShareDug(ShaderMaterial sheet)
-    {
-        ArgumentNullException.ThrowIfNull(sheet);
-        _ = DugBuilt();
-        var ground = _terrain!.Get("material").As<GodotObject>();
-        foreach (var uniform in sheet.Shader.GetShaderUniformList())
-        {
-            var name = uniform.AsGodotDictionary()["name"].AsString();
-            if (name.StartsWith(DugUniformPrefix, StringComparison.Ordinal))
-            {
-                var value = ground.Call("get_shader_param", name);
-                if (value.VariantType == Variant.Type.Nil)
-                {
-                    // A uniform of the field the ground does not set would leave the water uncut without a word.
-                    throw new InvalidOperationException($"The ground does not set the uniform '{name}' of the dug field.");
-                }
+    public void ShareDug(ShaderMaterial sheet) => DugBuilt().Share(sheet);
 
-                sheet.SetShaderParameter(name, value);
-            }
-        }
-    }
+    /// <summary>The same as <see cref="ShareDug"/> with the field of the ditches: their ribbon of water is cut against it.</summary>
+    public void ShareDitches(ShaderMaterial ribbon) => DitchesBuilt().Share(ribbon);
 
     public bool WriteDugTile(int chunkIndex, DugFieldTile tile) => DugBuilt().WriteTile(chunkIndex, tile);
 
@@ -61,6 +49,9 @@ public sealed partial class Terrain3DView
 
     private DugTileTextures DugBuilt() => _dug ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Dug));
 
+    private DugTileTextures DitchesBuilt() =>
+        _ditches ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Ditches));
+
     public void WriteTile(int chunkIndex, RoadFieldTile tile) => RoadsBuilt().WriteTile(chunkIndex, tile);
 
     public void RemoveTile(int chunkIndex) => RoadsBuilt().RemoveTile(chunkIndex);
@@ -68,4 +59,13 @@ public sealed partial class Terrain3DView
     public void CommitTiles() => RoadsBuilt().CommitTiles();
 
     private RoadTileTextures RoadsBuilt() => _roads ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Roads));
+
+    private sealed class DitchTarget(Terrain3DView view) : IDugFieldTarget
+    {
+        public bool WriteDugTile(int chunkIndex, DugFieldTile tile) => view.DitchesBuilt().WriteTile(chunkIndex, tile);
+
+        public bool RemoveDugTile(int chunkIndex) => view.DitchesBuilt().RemoveTile(chunkIndex);
+
+        public void CommitDugTiles() => view.DitchesBuilt().CommitTiles();
+    }
 }

@@ -49,7 +49,15 @@ public sealed record TerrainDugSource(
 /// <param name="RayAdvanceMaxMm">Most one such step advances.</param>
 public sealed record TerrainDitchSource(int TilesResidentMax, DugFieldSettings Field, int RayStepsMax, int RayAdvanceMaxMm)
 {
-    public static TerrainDitchSource From(DitchView view) => throw new System.NotImplementedException();
+    public static TerrainDitchSource From(DitchView view)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        return new TerrainDitchSource(
+            view.TilesResidentMax,
+            new DugFieldSettings(view.FieldCellMm, view.FieldMarginMm, view.BankSlopeRatio, view.ToeInsetMm),
+            view.RayStepsMax,
+            view.RayAdvanceMaxMm);
+    }
 }
 
 /// <summary>What the road field of the ground needs, from data/game/terrain_view/ (story 023b).</summary>
