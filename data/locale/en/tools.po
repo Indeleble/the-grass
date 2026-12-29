@@ -228,6 +228,10 @@ msgstr "The road it joins is going to be replaced"
 msgid "tools.reason.off_map"
 msgstr "It leaves the map"
 
+#. The road or its junction takes a cell that has a ditch on one side.
+msgid "tools.reason.on_ditch"
+msgstr "It runs onto a ditch or its edge: only a footbridge can cross one"
+
 #. Footbridge: it passes too low over a road.
 msgid "tools.reason.deck_clearance"
 msgstr "There is not enough headroom between the road and the footbridge"

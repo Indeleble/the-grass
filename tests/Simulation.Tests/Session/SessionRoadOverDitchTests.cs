@@ -2,6 +2,7 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Session;
@@ -40,7 +41,7 @@ public sealed class SessionRoadOverDitchTests
         Assert.Equal(RoadPlanReasons.OnDitch, Assert.Single(part.Reasons).Code);
         Assert.Equal(BuildRoadRejections.NotBuildable, outcome);
         Assert.Empty(session.Roads.Network.SectionIds);
-        Assert.Equal(twin.World.ComputeHash().Total, session.World.ComputeHash().Total);
+        Assert.Equal(StateBesidesTheCommands(twin), StateBesidesTheCommands(session));
     }
 
     // The columns on each side of that of the ditch.
@@ -120,6 +121,10 @@ public sealed class SessionRoadOverDitchTests
 
         Assert.Contains(Assert.Single(seen.Parts).Reasons, reason => reason.Code == RoadPlanReasons.OnDitch);
     }
+
+    // The queue keeps what it was sent, rejected or not.
+    private static SystemHash[] StateBesidesTheCommands(GameSession session) =>
+        [.. session.World.ComputeHash().Systems.Where(system => system.SystemId != "commands")];
 
     private static GameSession WithADitch()
     {
