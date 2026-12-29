@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1109: trazo sin caras, de la revisión de la 004)
 
 ## Contexto
 **Origen**: plan del MVP sin colonos (D129, 2026-12-17: la obra se construye al instante) y decisión del usuario del 2026-12-23. Con este comando la acequia existe en la rejilla: sus caras tienen fila y el agua las recibe por el puerto de la 002.
@@ -26,18 +26,20 @@
 ## Criterios de aceptación
 - [ ] `BuildDitchCommand` (trazo canónico, id del tipo, pendiente, soleras fijadas, lista de caras) con su codificación de ida y vuelta. Test antes (aserción que falla: el codec devuelve otro trazo tras ida y vuelta).
 - [ ] El manejador resuelve el trazo con `GridResolve.ResolveChannel` y un `IFaceReader` propio (`DitchFaceUse`: `Channel` si la cara ya tiene fila; `Occupied` si una de sus dos celdas está bajo la huella de un camino de tierra; una pasarela no ocupa). Rechaza, con su id de `DitchReasons` y sin cambiar nada: lista de caras distinta de la resuelta; tipo desconocido; un arco con radio menor que `min_ditch_curve_radius_m` del tipo (comparación entera de cuerda y flecha, sin raíz); fuera del mapa; cara con canal (también la del propio trazo); celda con camino (CA-07); demasiado honda (CA-05, con la 003) `[PREGUNTA: CA-05 aprobado dice «el tramo se rechaza y los anteriores se conservan»; esta ficha rechaza el trazo entero porque un comando es atómico (regla 27 de la extensión). No se ha tocado CA-05: la principal decide con el usuario (/propagate-design-change) si CA-05 pasa a «rechazo entero» o si el comando admite trazos parciales]`.
+- [ ] Un trazo que no cruza ninguna cara (no sale de su celda) se resuelve sin fallo y con la cadena vacía: el manejador lo rechaza con su id de `DitchReasons` (`ditch_without_faces` `[PREGUNTA: aplicada la recomendada: nombre del id]`) y sin cambiar nada; `Ditches.Add` lanzaría `ArgumentException`. Test antes: de (5100, 5100) a (5900, 5900) mm se rechaza.
 - [ ] Aceptado: añade la acequia al registro (004) y aplica en el mismo paso un `TerrainEdit.ChannelPlacement` con, por cara, el ancho del tipo, la solera de la 003, el largo `L_k`, apertura 1000 y sin conducto. Las cotas de las celdas no cambian (CA-01). Si el editor de la rejilla no puede aplicarlo, se rechaza todo y el registro no cambia.
 - [ ] CA-33 con una acequia del comando: la celda baja de cada cara queda ocupada para sembrar y edificar y las dos columnas bloqueadas para la terraformación (lo hace la rejilla; aquí solo el test).
 - [ ] CA-42 (parte del comando): un trazo con rectas y arco da una sola acequia con la suma de largos = T.
-- [ ] El manejador (o la comprobación `IsWellFormed` de `TerrainEditor`, que hoy solo exige `LengthMm > 0`) rechaza caras de canal con largo de menos de 5 mm, que `ChannelQuantisation.LengthCm` rechazaría más tarde con `ArgumentOutOfRangeException` al llegar al agua (hallazgo de la 002). Test antes: un trazo con una cara de 4 mm se rechaza con su id de `DitchReasons` y sin cambiar nada; una de 5 mm se acepta. El umbral viene de la cuantización (5 mm = media cm, constante universal de la conversión), no de `data/`. Si se hace en `IsWellFormed`, ese archivo cuenta como 5.º de producción.
+- [ ] El manejador (no `IsWellFormed` de `TerrainEditor`, que hoy solo exige `LengthMm > 0`) rechaza caras de canal con largo de menos de 5 mm, que `ChannelQuantisation.LengthCm` rechazaría más tarde con `ArgumentOutOfRangeException` al llegar al agua (hallazgo de la 002). Test antes: un trazo con una cara de 4 mm se rechaza con su id de `DitchReasons` y sin cambiar nada; una de 5 mm se acepta. El umbral viene de la cuantización (5 mm = media cm, constante universal de la conversión), no de `data/`. Se hace en el manejador: con `DitchReasons.cs` ya son 5 archivos de producción y `TerrainEditor.cs` sería el 6.º.
 - [ ] Mismo resultado con dos comandos en el mismo paso en cualquier orden de llegada (orden canónico de la cola); el segundo que pide una cara ya tomada se rechaza.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 5 (≤ 5).
 - src/Simulation/HydraulicWorks/BuildDitchCommands.cs (nuevo)
 - src/Simulation/HydraulicWorks/BuildDitchCodecs.cs (nuevo)
 - src/Simulation/HydraulicWorks/BuildDitchHandler.cs (nuevo)
 - src/Simulation/HydraulicWorks/DitchFaceUse.cs (nuevo)
+- src/Simulation/HydraulicWorks/DitchReasons.cs (existe desde la 003: los ids de los rechazos nuevos)
 Tests: `tests/Simulation.Tests/HydraulicWorks/` (nuevos). El registro en la raíz de composición es de la 006.
 
 ## Fuera de alcance
