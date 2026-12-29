@@ -73,6 +73,9 @@ La salinización por riego queda descartada, como la contaminación del agua (D1
 ### 17. Recorrido de los colonos (2026-12-30): **b**, medir primero
 Se intenta el recorrido exacto. Solo si las medidas no lo permiten se pasa a estimado, considerando entonces en qué partes interesa simular completo. Condición: nunca depende de la cámara (determinismo); el estimado vale igual se les mire o no.
 
+### 18. Lectura del estado de un sitio (2026-12-30): **a**, la cobertura
+Las manchas salen solas de las reglas y no son señal. **Las 18 preguntas quedan contestadas.**
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
