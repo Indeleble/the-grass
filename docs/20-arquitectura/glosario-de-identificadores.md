@@ -442,6 +442,7 @@ Recogidos del código, de `data/` y de las notas de las historias. Los marcados 
 | Qué es | Identificador | Origen |
 |---|---|---|
 | tabla de tipos de camino | `road_types` | `data/logistics/roads/types.jsonc` |
+| sección del guardado de las acequias | `ditches` | `src/Simulation/HydraulicWorks/` |
 | parámetros de desplazamiento, uso, barro y pasarela | `road_movement` | `data/logistics/roads/movement.jsonc` |
 | tabla de factor de superficie campo a través, con id = sustrato | `road_surfaces` (campo `surface_factor`) | `data/logistics/roads/surfaces.jsonc`; sustituye a `substrate_surface_factor` |
 | límites de caminos | `road_limits` | `data/logistics/roads/limits.jsonc` |

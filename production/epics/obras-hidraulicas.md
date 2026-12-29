@@ -17,9 +17,9 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. La 006 espera a la sesi�
 | 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Implementada |
 | 002 | [Puerto: los canales llegan al agua](../stories/obras-hidraulicas/historia-002-puerto-los-canales-llegan-al-agua.md) | Lógica | M | 5 | — | Hecha |
 | 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Implementada |
-| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 3 | 001 | Lista (tras 001; carpeta `src/Simulation/HydraulicWorks/` autorizada el 2026-12-23) |
-| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 4 | 003, 004 | Lista (tras 003 y 004) |
-| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 3 | 002, 005 | Bloqueada (por r323, ya sin el bloqueo de las carpetas; Lista tras 002 y 005 y cuando `GameSession.cs` quede libre; `GameSession.cs` está reclamado por la sesión aparcada r323: ver Dependencias) |
+| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 5 | 001 | Implementada |
+| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 5 | 003, 004 | Lista (tras 003 y 004) |
+| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 4 | 002, 005 | Bloqueada (por r323, ya sin el bloqueo de las carpetas; Lista tras 002 y 005 y cuando `GameSession.cs` quede libre; `GameSession.cs` está reclamado por la sesión aparcada r323: ver Dependencias) |
 | 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Implementada |
 | 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 5 | 002 | Implementada |
 | 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Bloqueada (006) |
