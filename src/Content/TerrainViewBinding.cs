@@ -31,6 +31,7 @@ public readonly record struct TerrainColour(byte Red, byte Green, byte Blue);
 /// <param name="RoadSurfaceVariationFraction">How much the tone of the earth of a road varies.</param>
 /// <param name="Grass">How the grass is painted on the terrain.</param>
 /// <param name="Footbridge">How the footbridges are drawn.</param>
+/// <param name="Dug">How what has been dug is drawn.</param>
 public sealed record TerrainView(
     int RegionsPerFrameMax,
     int UploadsPerFrameMax,
@@ -52,13 +53,37 @@ public sealed record TerrainView(
     int RoadNoiseWavelengthMm,
     double RoadSurfaceVariationFraction,
     GrassView Grass,
-    FootbridgeView Footbridge);
+    FootbridgeView Footbridge,
+    DugView Dug);
 
 /// <summary>How a footbridge is drawn.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
 /// <param name="PierSideMm">The side of the square of a pillar.</param>
 /// <param name="Colour">The colour of its wood.</param>
 public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, TerrainColour Colour);
+
+/// <summary>How what has been dug is drawn: along the line of the order, not by cells.</summary>
+/// <param name="FieldCellMm">The distance between two samples of the field of what has been dug.</param>
+/// <param name="FieldMarginMm">How far from the drawn edge the field keeps its distance.</param>
+/// <param name="BankSlopeRatio">How much the bank rises for each unit it runs.</param>
+/// <param name="ToeInsetMm">How far inside the drawn edge the bank starts.</param>
+/// <param name="RayStepsMax">Most steps one pixel takes down to the bank or the bottom.</param>
+/// <param name="FillRadiusCells">How far the undug ground of a cell is looked for around it.</param>
+/// <param name="FillChunksPerFrameMax">Most chunks whose undug ground one frame fills again.</param>
+/// <param name="TilesPerFrameMax">Most tiles of the field one frame uploads.</param>
+/// <param name="TilesResidentMax">Most tiles of the field kept on the graphics card at once.</param>
+/// <param name="GroundColour">The colour of the bank and of the bottom.</param>
+public sealed record DugView(
+    int FieldCellMm,
+    int FieldMarginMm,
+    double BankSlopeRatio,
+    int ToeInsetMm,
+    int RayStepsMax,
+    int FillRadiusCells,
+    int FillChunksPerFrameMax,
+    int TilesPerFrameMax,
+    int TilesResidentMax,
+    TerrainColour GroundColour);
 
 /// <summary>A point of the curve from the green cover of a cell to the strength of its colour.</summary>
 /// <param name="HFraction">The green cover of the cell, h.</param>
@@ -207,7 +232,8 @@ public static class TerrainViewBinding
             new FootbridgeView(
                 IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
-                ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())));
+                ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
+            null!);
     }
 
     private static GrassView GrassOf(JsonObject values) => new(
