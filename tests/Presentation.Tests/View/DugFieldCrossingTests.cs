@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
@@ -12,7 +14,7 @@ using static TheGrass.Presentation.Tests.View.ViewFakes;
 
 namespace TheGrass.Presentation.Tests.View;
 
-// Stories suavizado-del-terreno 011 and 012: at a crossing of different bottoms both trenches are drawn whole, and the
+// Stories suavizado-del-terreno 011 to 013: at a crossing of different bottoms both trenches are drawn whole, and the
 // lowest ground of the two rules.
 public class DugFieldCrossingTests
 {
@@ -257,6 +259,86 @@ public class DugFieldCrossingTests
         Assert.Empty(Differences(Field(), field, fromX: 0));
     }
 
+    // Story suavizado-del-terreno 013: with the banks the simulation digs, which leave cells of one trench under its
+    // bottom. The angles are those of gravel, silt and clay; widths and depths, those of the review that saw it.
+    public static readonly TheoryData<double, int, int> Banks = new()
+    {
+        { 35, 2_000, Deeper },
+        { 30, 2_000, Deeper },
+        { 25, 2_000, Deeper },
+        { 35, 4_000, FarDeeper },
+        { 25, 4_000, FarDeeper },
+    };
+
+    [Theory]
+    [MemberData(nameof(Banks))]
+    public void Update_WithTheShallowOneDugAfterTheBankOfADeeperOne_DrawsBothWhole(
+        double angleDeg, int widthMm, int bottom)
+    {
+        var (shallow, deep) = CrossingAt(widthMm, bottom);
+        DigWithBanks(angleDeg, deep);
+        DigWithBanks(angleDeg, shallow);
+
+        AssertLowestOf(Field(), shallow, deep);
+    }
+
+    [Theory]
+    [MemberData(nameof(Banks))]
+    public void Update_WithTheBankOfADeeperOneDugAfterTheShallowOne_DrawsBothWhole(
+        double angleDeg, int widthMm, int bottom)
+    {
+        var (shallow, deep) = CrossingAt(widthMm, bottom);
+        DigWithBanks(angleDeg, shallow);
+        DigWithBanks(angleDeg, deep);
+
+        AssertLowestOf(Field(), shallow, deep);
+    }
+
+    [Fact]
+    public void Update_WithTheShallowOneOnlyConfirmedAcrossABank_DoesNotDrawIt()
+    {
+        var (shallow, deep) = CrossingAt(2_000, Deeper);
+        DigWithBanks(35, deep);
+        var alone = Field();
+        Dig(cells => [], shallow);
+
+        Assert.Empty(Differences(alone, Field(), fromX: 0));
+    }
+
+    [Fact]
+    public void Update_FilledBeforeTheBankOfADeeperOneCutsIt_DoesNotComeBack()
+    {
+        var (shallow, deep) = CrossingAt(2_000, Deeper);
+        DigWithBanks(35, shallow);
+        Fill(shallow);
+        DigWithBanks(35, deep);
+
+        var field = Field();
+
+        // In a cell of its band that the bank cuts, outside the drawn edge of the deeper one.
+        Assert.True(Distance(field, 32_500, 21_000) > 0);
+    }
+
+    // A road has no shapes: the ground it lowers under a trench that stops short is not that trench.
+    [Fact]
+    public void Update_WhereARoadCutsUnderAHalfDugTrench_DoesNotDrawItThere()
+    {
+        var (shallow, _) = CrossingAt(2_000, Deeper);
+        Dig(cells => cells.Where(cell => cell.Value % MapSide < 12), shallow);
+        var road = new CellIndex((10 * MapSide) + 13);
+        _ground[road.Value] = Deeper;
+        _entries.Add(new PublishedExcavation(_entries.Count + 1, [], [road]));
+
+        var field = Field();
+
+        Assert.True(Distance(field, 27_000, 21_000) > 0);
+    }
+
+    // The shallow one along z = 21 m and the deeper one across it, along x = 29 m.
+    private static (ExcavationShape Shallow, ExcavationShape Deep) CrossingAt(int widthMm, int bottom) =>
+        (Trench(Bottom, widthMm, (10_000, 21_000), (50_000, 21_000)),
+            Trench(bottom, widthMm, (29_000, 4_000), (29_000, 40_000)));
+
     private static ExcavationShape Trench(int bottom, int widthMm, params (int X, int Z)[] axis) =>
         new([.. axis.Select(point => new Mm2(point.X, point.Z))], widthMm, new Elevation(bottom));
 
@@ -347,6 +429,45 @@ public class DugFieldCrossingTests
         _entries.Add(new PublishedExcavation(
             _entries.Count + 1, [.. shapes], [.. dug.Select(cell => new CellIndex(cell))]));
     }
+
+    // As the simulation does it: the band above the bottom and the banks TargetSurface adds to it.
+    private void DigWithBanks(double angleDeg, in ExcavationShape shape)
+    {
+        var (bottom, ground) = (shape.Bottom, _ground);
+        TargetCell[] area =
+            [.. CellsOf(shape).Where(cell => ground[cell.Value] > bottom.Units).Select(cell => new TargetCell(cell, bottom))];
+        var surface = TargetSurface.Of(TerrainOfTheGround(), [SoilAt(angleDeg)], maxBatterWidthM: 50, area);
+        var dug = surface.Cells.Where(planned => planned.Target.Units < ground[planned.Cell.Value]).ToList();
+        foreach (var planned in dug)
+        {
+            ground[planned.Cell.Value] = planned.Target.Units;
+        }
+
+        _entries.Add(new PublishedExcavation(_entries.Count + 1, [shape], [.. dug.Select(planned => planned.Cell)]));
+    }
+
+    private TerrainGrid TerrainOfTheGround() => new(new InitialTerrain
+    {
+        Shape = Shape,
+        SubstrateIds = ["soil"],
+        Surface = _ground.ToArray(),
+        ReferenceSurface = _ground.ToArray(),
+        TopLayerSubstrate = new byte[_ground.Length],
+        BottomSubstrate = new byte[_ground.Length],
+        BottomTop = _ground.ToArray(),
+        Occupancy = new byte[_ground.Length],
+    });
+
+    private static Substrate SoilAt(double angleDeg) => new()
+    {
+        Type = SubstrateType.Soil,
+        InfiltrationMmPerDay = new Ratio(1, 1),
+        RetentionMmPerM = new Ratio(1, 1),
+        PercolationMmPerDay = new Ratio(1, 1),
+        LateralMmPerDay = new Ratio(1, 1),
+        FieldCapacityPct = new Ratio(1, 1),
+        MaxBatterAngleDeg = angleDeg,
+    };
 
     // The cells before the middle of its axis, which lies in the crossing.
     private void DigUpToTheCrossing(in ExcavationShape shape)
