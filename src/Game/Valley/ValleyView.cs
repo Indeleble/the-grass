@@ -246,7 +246,7 @@ public partial class ValleyView : Node3D
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
-        _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
+        _attachWater = () => _terrain.ShareDug(_water.Attach(layout, ground, BaseGameContent.WaterView(game.Content)));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves

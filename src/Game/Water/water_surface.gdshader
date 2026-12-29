@@ -32,6 +32,30 @@ vec2 level_and_depth(ivec2 cell) {
 	return texelFetch(surface, clamp(cell, ivec2(0), map_cells - ivec2(1)), 0).rg;
 }
 
+// What has been dug with a shape (suavizado 007b): the terrain carves it from the same field.
+#include "res://Terrain/dug_field.gdshaderinc"
+
+// The level around a point from the wet cells only, the nearest weighing most, so that it reaches past the staircase of the
+// cells to the drawn edge. y is 0 where no cell around is wet.
+vec2 wet_level(vec2 xz) {
+	vec2 position = xz / cell_side_m - 0.5;
+	ivec2 centre = ivec2(floor(position + 0.5));
+	vec2 from_centre = position - vec2(centre);
+	vec2 sum = vec2(0.0);
+	for (int dz = -1; dz <= 1; dz++) {
+		for (int dx = -1; dx <= 1; dx++) {
+			vec2 cell = level_and_depth(centre + ivec2(dx, dz));
+			if (cell.g >= drawn_min_depth_m) {
+				// Never zero within the square of nine cells, and falling to it past its edge.
+				vec2 away = vec2(ivec2(dx, dz)) - from_centre;
+				vec2 weight = max(vec2(1.5) - abs(away), vec2(0.0));
+				sum += vec2(cell.r, 1.0) * (weight.x * weight.x * weight.y * weight.y);
+			}
+		}
+	}
+	return sum.y > 0.0 ? vec2(sum.x / sum.y, 1.0) : vec2(0.0);
+}
+
 // A dry cell gives the level of the ground: a shore vertex takes the lowest level of the wet cells around it instead, so
 // the sheet does not climb the bank. The lowest and not the mean: beside a dyke or two channels, the mean would lift the
 // low water or sink the high one, while the lowest can only tuck the shore under the ground, where it is not seen.
@@ -82,6 +106,17 @@ void fragment() {
 	}
 
 	float depth = depth_at(world_xz);
+	// Where something is dug, the ground drawn is not that of the cells: there is water wherever the level around lies over
+	// the drawn bank or bottom, also over a cell that was not dug. Past the drawn edge the bank rises over it, and the
+	// ground, which writes its depth, hides the sheet. The greatest of the two, so a river bed lower than a shape near it
+	// keeps its own depth.
+	vec4 field = dug_field(world_xz);
+	if (dug_reaches(field)) {
+		vec2 level = wet_level(world_xz);
+		if (level.y > 0.0) {
+			depth = max(depth, level.x - dug_height(field));
+		}
+	}
 	if (depth < drawn_min_depth_m) {
 		discard;
 	}
