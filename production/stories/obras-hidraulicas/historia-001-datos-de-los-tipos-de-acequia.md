@@ -1,7 +1,7 @@
 # Historia 001: Datos de los tipos de acequia (estrecha y ancha)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH8 y OH2 (radio)
-> **Estado**: En curso (carpetas nuevas `data/water/hydraulic_works/` y `src/Simulation/HydraulicWorks/` autorizadas por el usuario el 2026-12-23)
+> **Estado**: Implementada (carpetas nuevas `data/water/hydraulic_works/` y `src/Simulation/HydraulicWorks/` autorizadas por el usuario el 2026-12-23)
 > **Capa**: Base
 > **Tipo**: Datos
 > **Estimación**: S
@@ -23,20 +23,21 @@
 - Nombres ya en el glosario (`docs/20-arquitectura/glosario-de-identificadores.md`): `ditch_width_m` (:299), `ditch_depth_m` y `max_ditch_depth_m` (:324), `default_ditch_slope_m_m` (:340), `min_ditch_curve_radius_m` (:273).
 
 ## Criterios de aceptación
-- [ ] `data/water/hydraulic_works/ditch_types.jsonc` (carpeta nueva autorizada por el usuario el 2026-12-23) con dos tipos de id estable, `narrow` y `wide` `[PREGUNTA: aplicada la recomendada: ids `narrow`/`wide`]`, cada uno con `ditch_width_m` (0,5 / 1; rango 0,5–1, D7), `ditch_depth_m` (0,3; 0,1–1), `max_ditch_depth_m` (1,2; 0,5–3), `default_ditch_slope_m_m` (0,003; 0–0,05) y `min_ditch_curve_radius_m` (2; 2–50). `[PREGUNTA: aplicada la recomendada: profundidad, tope y pendiente por tipo, como el radio, aunque la especificación los da como un valor; los dos tipos llevan los mismos]`. Test antes (aserción que falla: `Assert.Equal(0.5, types["narrow"].WidthM)`).
-- [ ] CA-25: un tipo con `ditch_width_m` mayor que 1 (y uno mayor que la celda, 2,5) no carga y el mensaje nombra el parámetro; un mod de datos puede añadir un tipo dentro del rango.
-- [ ] CA-40: sin `min_ditch_curve_radius_m`, o con 1,9 o 51, no carga y nombra el parámetro; con 2 y con 50 carga.
-- [ ] Comprobación cruzada al arrancar: `ditch_depth_m` ≤ `max_ditch_depth_m`, con su error.
-- [ ] Simulation recibe una tabla tipada (`DitchType`: ancho en cm, profundidades en unidades de `Elevation`, pendiente como `Ratio`, radio en mm), con los ids pasados a enteros al cargar. La tabla entra en la suma de contenido (es de simulación): el test de la suma lo comprueba.
+- [x] `data/water/hydraulic_works/ditch_types.jsonc` (carpeta nueva autorizada por el usuario el 2026-12-23) con dos tipos de id estable, `narrow` y `wide` `[PREGUNTA: aplicada la recomendada: ids `narrow`/`wide`]`, cada uno con `ditch_width_m` (0,5 / 1; rango 0,5–1, D7), `ditch_depth_m` (0,3; 0,1–1), `max_ditch_depth_m` (1,2; 0,5–3), `default_ditch_slope_m_m` (0,003; 0–0,05) y `min_ditch_curve_radius_m` (2; 2–50). `[PREGUNTA: aplicada la recomendada: profundidad, tope y pendiente por tipo, como el radio, aunque la especificación los da como un valor; los dos tipos llevan los mismos]`. Test antes (aserción que falla: `Assert.Equal(0.5, types["narrow"].WidthM)`).
+- [x] CA-25: un tipo con `ditch_width_m` mayor que 1 (y uno mayor que la celda, 2,5) no carga y el mensaje nombra el parámetro; un mod de datos puede añadir un tipo dentro del rango.
+- [x] CA-40: sin `min_ditch_curve_radius_m`, o con 1,9 o 51, no carga y nombra el parámetro; con 2 y con 50 carga.
+- [x] Comprobación cruzada al arrancar: `ditch_depth_m` ≤ `max_ditch_depth_m`, con su error.
+- [x] Simulation recibe una tabla tipada (`DitchType`: ancho en cm, profundidades en unidades de `Elevation`, pendiente como `Ratio`, radio en mm), con los ids pasados a enteros al cargar. La tabla entra en la suma de contenido (es de simulación): el test de la suma lo comprueba.
 
 ## Archivos
-Producción: 5 (≤ 5).
+Producción: 6 (la ficha contaba 5; se añade `QuantityConverter.TryLength`).
 - data/water/hydraulic_works/ditch_types.jsonc (nuevo)
 - data/water/hydraulic_works/ditch_types.schema.json (nuevo)
-- src/Content/DitchTypeBinding.cs (nuevo; validación y conversión, como `RoadTypeBinding`)
-- src/Content/BaseGameContent.cs (registro de la tabla)
-- src/Simulation/HydraulicWorks/DitchType.cs (nuevo) (carpeta nueva `src/Simulation/HydraulicWorks/` autorizada por el usuario el 2026-12-23, para la entidad acequia: 004, 005)
-Tests: los de `DitchTypeBinding` (nuevos, en `tests/Simulation.Tests/Content/` o donde estén los de `RoadTypeBinding`) y el de la suma de contenido.
+- src/Content/DitchTypeBinding.cs (nuevo; conversión y comprobación cruzada)
+- src/Content/BaseGameContent.cs (registro de la tabla y del validador)
+- src/Content/QuantityConverter.cs (`TryLength`: longitudes exactas en cm, mm o unidades de `Elevation`)
+- src/Simulation/HydraulicWorks/DitchType.cs (nuevo)
+Tests: tests/Simulation.Tests/Content/DitchTypeBindingTests.cs.
 
 ## Fuera de alcance
 - Parámetros de compuerta, conducto, pozo y shaduf (OH5, OH7; se añaden con sus historias).
@@ -60,7 +61,9 @@ La suma de contenido cambia (tabla nueva de simulación); el hash de la partida 
 - `Load_DepthAboveItsMaximum_IsRejectedNamingTheType`: `Assert.Single() Failure: The collection was empty`
 - `ContentHash_AnyValueOfAType_ChangesIt` (5 casos): `Assert.NotEqual() Failure: Strings are equal`
 - `BaseData_Type_HasTheApprovedValues` (2 casos): la carga del juego base rechaza `ditch_types.jsonc`, que aún no tiene registro.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content|FullyQualifiedName~Architecture"`: 2791 pasan, 0 fallan. `dotnet build TheGrass.sln` con 0 avisos; `dotnet format --verify-no-changes` sin cambios.
+**Desviaciones**: la tabla guarda el ancho en cm, así que el test compara `WidthCm == 50` y no `WidthM == 0.5` como decía el ejemplo del primer criterio. El mensaje de rango lo da el esquema.
+**Decisiones propias**: `x-owner` `hydraulic_works`; una longitud más fina que la unidad guardada (p. ej. ancho 0,505 m) no carga; `ditch_depth_m` igual a `max_ditch_depth_m` carga.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
