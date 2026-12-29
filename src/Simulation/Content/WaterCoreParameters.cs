@@ -44,6 +44,7 @@ public sealed record WaterCoreParameters(
         writer.WriteInteger(MinSubsteps);
         WriteRatio(writer, GpuBudgetMsPerFrame);
         WriteRatio(writer, StormGpuBudgetMsPerFrame);
+        WriteRatio(writer, MinChannelFaceLengthMetres);
     }
 
     private static void WriteRatio(ContentHashWriter writer, Ratio value)

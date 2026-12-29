@@ -69,6 +69,6 @@ public static class WaterCoreBinding
             Whole("min_substeps"),
             Exact("gpu_budget_ms_per_frame"),
             Exact("storm_gpu_budget_ms_per_frame"),
-            default);
+            Exact("min_channel_face_length_m"));
     }
 }

@@ -11,6 +11,7 @@
     "cfl_channel_factor",
     "diffusion_theta",
     "min_flow_depth_m",
+    "min_channel_face_length_m",
     "activation_period_substeps",
     "min_substeps",
     "gpu_budget_ms_per_frame",
@@ -65,6 +66,13 @@
       "type": "number",
       "exclusiveMinimum": 0,
       "maximum": 0.01,
+      "x-class": "natural"
+    },
+    "min_channel_face_length_m": {
+      "description": "A channel face shorter than this, in metres, counts as this long for the water; the stroke and the grid keep its real length (ADR-0020, note of 2026-12-29).",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1.41,
       "x-class": "natural"
     },
     "activation_period_substeps": {
