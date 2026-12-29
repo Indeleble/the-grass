@@ -14,21 +14,26 @@ uniform float dug_toe_m = 0.3;
 // A technical tolerance: a distance this close to the margin is "nothing here".
 const float DUG_MARGIN_SLACK_M = 0.01;
 
-// Distance, bottom and how the drawn ground rises along x and z: with the bottom, which changes where two shapes meet, and
-// from the toe up also with the distance. The margin where there is no tile.
-vec4 dug_field(vec2 world) {
- vec4 none = vec4(dug_margin_m, 0.0, 0.0, 0.0);
+// The layer of the tile over a point, or -1 where there is none.
+int dug_layer_at(vec2 world) {
  if (dug_chunk_side_m <= 0.0) {
- return none;
+  return -1;
  }
  ivec2 chunk = ivec2(floor(world / dug_chunk_side_m));
  if (any(lessThan(chunk, ivec2(0))) || any(greaterThanEqual(chunk, textureSize(dug_indirection, 0)))) {
- return none;
+  return -1;
  }
- int layer = int(texelFetch(dug_indirection, chunk, 0).r + 0.5) - 1;
+ return int(texelFetch(dug_indirection, chunk, 0).r + 0.5) - 1;
+}
+
+// Distance, bottom and how the drawn ground rises along x and z: with the bottom, which changes where two shapes meet, and
+// from the toe up also with the distance. The margin where there is no tile.
+vec4 dug_field(vec2 world) {
+ int layer = dug_layer_at(world);
  if (layer < 0) {
- return none;
+  return vec4(dug_margin_m, 0.0, 0.0, 0.0);
  }
+ ivec2 chunk = ivec2(floor(world / dug_chunk_side_m));
  vec2 local = (world - vec2(chunk) * dug_chunk_side_m) / dug_sample_m;
  ivec2 corner = clamp(ivec2(floor(local)), ivec2(0), ivec2(textureSize(dug_layers, 0).x - 2));
  vec2 f = clamp(local - vec2(corner), vec2(0.0), vec2(1.0));
