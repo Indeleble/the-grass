@@ -62,6 +62,8 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     private TerrainRenderGrid? _grid;
     // Only with a build that brings roads (story 023b-1); the shader reads its textures (story 023b-2).
     private RoadTileTextures? _roads;
+    // Only with a build that brings what has been dug (suavizado 006).
+    private DugTileTextures? _dug;
     // Only with a build that brings greenery (story 032).
     private GreeneryTextures? _greenery;
     private TerrainGreeneryLook? _greeneryLook;
@@ -88,20 +90,10 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         // Made first: a source the textures refuse leaves the old ground as it was.
         var roads = source.Roads is { } roadSource ? new RoadTileTextures(source.Layout, roadSource) : null;
         var greenery = GreeneryFor(source, roads);
+        var dug = DugFor(source, roads, greenery);
         _grid = new TerrainRenderGrid(source.Layout, source.RegionSizeCells);
         CreateTerrain(source.Layout, source.RegionSizeCells);
-        var material = _terrain!.Get("material").As<GodotObject>();
-        if (roads is not null)
-        {
-            TerrainRoadBinding.Bind(material, roads, source.Roads!);
-        }
-
-        if (greenery is not null && _greeneryLook is not null)
-        {
-            var regions = new Vector2I(_grid.RegionsX, _grid.RegionsZ);
-            TerrainGreeneryBinding.Bind(material, greenery, regions, _greeneryLook);
-        }
-
+        BindParts(source, roads, greenery, dug);
         CreateRegions(_grid);
         for (var chunk = 0; chunk < source.Relief.ChunkCount; chunk++)
         {
@@ -120,6 +112,51 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _roads = roads;
         _greenery?.Dispose();
         _greenery = greenery;
+        _dug?.Dispose();
+        _dug = dug;
+    }
+
+    // As with the grass: what was already made is freed if this cannot be.
+    private static DugTileTextures? DugFor(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery)
+    {
+        try
+        {
+            return source.Dug is { } dug ? new DugTileTextures(source.Layout, dug) : null;
+        }
+        catch
+        {
+            roads?.Dispose();
+            greenery?.Dispose();
+            throw;
+        }
+    }
+
+    public void WriteDugTile(int chunkIndex, DugFieldTile tile) => DugBuilt().WriteTile(chunkIndex, tile);
+
+    public void RemoveDugTile(int chunkIndex) => DugBuilt().RemoveTile(chunkIndex);
+
+    public void CommitDugTiles() => DugBuilt().CommitTiles();
+
+    private DugTileTextures DugBuilt() => _dug ?? throw new InvalidOperationException(_data is null
+        ? "The terrain view has not been built."
+        : "The terrain view was built without what has been dug: give TerrainBuildSource.Dug to write its tiles.");
+
+    // Gives the material of the new ground the textures of what the build brings.
+    private void BindParts(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery, DugTileTextures? dug)
+    {
+        var material = _terrain!.Get("material").As<GodotObject>();
+        if (roads is not null)
+        {
+            TerrainRoadBinding.Bind(material, roads, source.Roads!);
+        }
+
+        if (greenery is not null && _greeneryLook is not null)
+        {
+            var regions = new Vector2I(_grid!.RegionsX, _grid.RegionsZ);
+            TerrainGreeneryBinding.Bind(material, greenery, regions, _greeneryLook);
+        }
+
+        dug?.Bind(material, source.Layout);
     }
 
     // The road textures are already made: if the grass cannot be, nothing else would free them.
