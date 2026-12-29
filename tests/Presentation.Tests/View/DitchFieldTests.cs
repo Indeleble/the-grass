@@ -276,42 +276,10 @@ public sealed class DitchFieldTests
         Assert.Empty(again);
     }
 
-    // 100 m in one chunk: four runs of 25 m in chords of 250 mm.
-    [Fact]
-    [Trait("Category", "Slow")]
-    public void Update_OfATileWithAHundredMetresOfDitch_TakesUnderTwoMilliseconds()
-    {
-        const int Runs = 4;
-        const int Chords = 100;
-        var ditches = Enumerable.Range(0, Runs)
-            .Select(run => Ditch(run + 1, Wide, Bed, [.. Enumerable.Range(0, Chords + 1)
-                .Select(i => (3_000 + (i * SampleMm), 5_000 + (run * 6_000) + (i % 2 * 20)))]))
-            .ToArray();
-        // Warm up first: the game runs this compiled, not on its first calls.
-        for (var i = 0; i < 100; i++)
-        {
-            Field().Update(ditches);
-        }
-
-        Thread.Sleep(300);
-        var milliseconds = new List<double>();
-        for (var i = 0; i < 41; i++)
-        {
-            var field = Field();
-            var started = Stopwatch.GetTimestamp();
-            field.Update(ditches);
-            milliseconds.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-            Assert.NotNull(field.TileOf(0));
-        }
-
-        var median = milliseconds.Order().ElementAt(milliseconds.Count / 2);
-        Assert.True(median <= 2, $"Median {median:F2} ms.");
-    }
-
-    private static DitchField Field() =>
+    internal static DitchField Field() =>
         new(new DugFieldSettings(SampleMm, MarginMm, BankSlope, ToeMm), ChunkSideMm, Chunks, Chunks);
 
-    private static PublishedDitch Ditch(long id, int widthMm, int bed, params (int X, int Z)[] trace) =>
+    internal static PublishedDitch Ditch(long id, int widthMm, int bed, params (int X, int Z)[] trace) =>
         Sloping(id, widthMm, [bed], trace);
 
     private static PublishedDitch Sloping(long id, int widthMm, int[] beds, params (int X, int Z)[] trace) => new(
@@ -369,5 +337,48 @@ public sealed class DitchFieldTests
         public string PublisherId => "test.ditches";
 
         public void Publish(in PublishContext context, PublicationWriter writer) => writer.Share(ditches);
+    }
+}
+
+/// <summary>The time a tile takes, measured with no other test running.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+[Collection(Name)]
+public sealed class DitchFieldTimeTests
+{
+    private const string Name = "ditch-field-time";
+    private const int SampleMm = 250;
+    private const int Wide = 1_000;
+    private const int Bed = 100_000;
+
+    // 100 m in one chunk: four runs of 25 m in chords of 250 mm.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void Update_OfATileWithAHundredMetresOfDitch_TakesUnderTwoMilliseconds()
+    {
+        const int Runs = 4;
+        const int Chords = 100;
+        var ditches = Enumerable.Range(0, Runs)
+            .Select(run => DitchFieldTests.Ditch(run + 1, Wide, Bed, [.. Enumerable.Range(0, Chords + 1)
+                .Select(i => (3_000 + (i * SampleMm), 5_000 + (run * 6_000) + (i % 2 * 20)))]))
+            .ToArray();
+        // Warm up first: the game runs this compiled, not on its first calls.
+        for (var i = 0; i < 100; i++)
+        {
+            DitchFieldTests.Field().Update(ditches);
+        }
+
+        Thread.Sleep(300);
+        var milliseconds = new List<double>();
+        for (var i = 0; i < 41; i++)
+        {
+            var field = DitchFieldTests.Field();
+            var started = Stopwatch.GetTimestamp();
+            field.Update(ditches);
+            milliseconds.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            Assert.NotNull(field.TileOf(0));
+        }
+
+        var median = milliseconds.Order().ElementAt(milliseconds.Count / 2);
+        Assert.True(median <= 2, $"Median {median:F2} ms.");
     }
 }

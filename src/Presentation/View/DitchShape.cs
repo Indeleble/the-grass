@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
@@ -15,6 +16,11 @@ internal sealed class DitchShape
     private readonly double _totalMm;
     private readonly int? _startCapMm;
     private readonly int? _endCapMm;
+    // The box of the trace, to leave out at once what lies far from the whole ditch.
+    private readonly int _west;
+    private readonly int _east;
+    private readonly int _north;
+    private readonly int _south;
 
     /// <param name="ditch">With one face at least.</param>
     /// <param name="startCapMm">How far past the start the flat end lies; null for a round one.</param>
@@ -32,6 +38,9 @@ internal sealed class DitchShape
             _chords[i] = new Chord(from, to, dirX, dirZ, length, _totalMm);
             _totalMm += length;
         }
+
+        (_west, _east) = (ditch.Trace.Min(point => point.X), ditch.Trace.Max(point => point.X));
+        (_north, _south) = (ditch.Trace.Min(point => point.Z), ditch.Trace.Max(point => point.Z));
     }
 
     public long Id => _ditch.Id;
@@ -75,6 +84,12 @@ internal sealed class DitchShape
     /// <summary>Whether a point lies within half the width of the trace.</summary>
     public bool Covers(Mm2 point)
     {
+        if (point.X < _west - RadiusMm || point.X > _east + RadiusMm
+            || point.Z < _north - RadiusMm || point.Z > _south + RadiusMm)
+        {
+            return false;
+        }
+
         var (distance, along) = (double.Epsilon, 0.0);
         for (var chord = 0; chord < ChordCount; chord++)
         {
