@@ -96,7 +96,7 @@ public static class DugTrialShapes
             entries.Add(new PublishedExcavation(order + 1, [excavation], Dig(StrokeBand.Cells(sampled, width, shape), bottom, ground)));
         }
 
-        entries.Add(new PublishedExcavation(drawn.Length + 1, [], Filled(shape.WidthCells, ground)));
+        entries.Add(new PublishedExcavation(drawn.Length + 1, [], []) { Filled = Filled(shape.WidthCells, ground) });
         return entries.ToImmutable();
     }
 
