@@ -29,6 +29,9 @@ Ideas para considerar a futuro (no decididas, sin sistema ni historia):
 ### 2. Daño ladera abajo (2026-12-30): **b**, lavado mínimo
 El suelo desnudo en pendiente pierde materia orgánica con la lluvia y se deposita abajo; el relieve no cambia.
 
+### 3. Especies nuevas (2026-12-30): **a, b y c**
+Ejemplares viejos escondidos primero, las aves cuando haya fauna y las ruinas como sorpresa. La idea de clonar desde material genético queda como posible vía posterior.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
