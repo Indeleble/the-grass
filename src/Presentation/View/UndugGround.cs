@@ -29,6 +29,7 @@ public sealed class UndugGround
     private readonly Dictionary<int, Dictionary<int, UndugCell>> _values = [];
     private readonly HashSet<int> _changedSources = [];
     private readonly HashSet<int> _listed = [];
+    private readonly SortedSet<int> _stale = [];
     private Dictionary<int, List<int>> _listedByChunk = [];
     private ImmutableArray<PublishedExcavation> _seen = [];
 
@@ -65,8 +66,9 @@ public sealed class UndugGround
         TakeListedCells();
         if (dugChunks.Count > 0 || _changedSources.Count > 0)
         {
-            Enqueue(StaleChunks(dugChunks));
+            FindStaleChunks(dugChunks);
             _changedSources.Clear();
+            EnqueueStale();
         }
 
         // Apart, so that a call with nothing to do allocates nothing: in one expression the empty result would be a list.
@@ -78,17 +80,23 @@ public sealed class UndugGround
         return RefillPending();
     }
 
-    private void Enqueue(SortedSet<int> chunks)
+    private void EnqueueStale()
     {
-        foreach (var chunk in chunks)
+        // Apart, because walking a sorted set allocates even when it is empty.
+        if (_stale.Count == 0)
         {
-            // One with nothing dug and nothing filled would spend the cap of a call for nothing.
-            var hasWork = _listedByChunk.ContainsKey(chunk) || _values.GetValueOrDefault(chunk) is { Count: > 0 };
-            if (hasWork && _isPending.Add(chunk))
+            return;
+        }
+
+        foreach (var chunk in _stale)
+        {
+            if (_isPending.Add(chunk))
             {
                 _pending.Enqueue(chunk);
             }
         }
+
+        _stale.Clear();
     }
 
     private List<int> RefillPending()
@@ -131,26 +139,47 @@ public sealed class UndugGround
             .ToDictionary(group => group.Key, group => group.ToList());
     }
 
-    // Those the field remade, and those a changed source is within the search radius of.
-    private SortedSet<int> StaleChunks(IReadOnlyList<int> dugChunks)
+    // Those the field remade, and those a changed source is within the search radius of. Walked from what is dug or
+    // filled and not from the changes: the grass changes over the whole map at the end of a day, and one with nothing
+    // dug and nothing filled would spend the cap of a call for nothing.
+    private void FindStaleChunks(IReadOnlyList<int> dugChunks)
     {
-        var stale = new SortedSet<int>(dugChunks);
-        var chunksX = _layout.WidthCells / _layout.ChunkSideCells;
-        var chunksZ = _layout.HeightCells / _layout.ChunkSideCells;
-        var around = (_searchRadiusCells + _layout.ChunkSideCells - 1) / _layout.ChunkSideCells;
-        foreach (var chunk in _changedSources)
+        for (var i = 0; i < dugChunks.Count; i++)
         {
-            var (column, row) = (chunk % chunksX, chunk / chunksX);
-            for (var z = Math.Max(0, row - around); z <= Math.Min(chunksZ - 1, row + around); z++)
+            if (_listedByChunk.ContainsKey(dugChunks[i]) || _values.ContainsKey(dugChunks[i]))
             {
-                for (var x = Math.Max(0, column - around); x <= Math.Min(chunksX - 1, column + around); x++)
-                {
-                    stale.Add((z * chunksX) + x);
-                }
+                _stale.Add(dugChunks[i]);
             }
         }
 
-        return stale;
+        foreach (var (chunk, _) in _listedByChunk)
+        {
+            AddIfSourcesChangedAround(chunk);
+        }
+
+        foreach (var (chunk, _) in _values)
+        {
+            AddIfSourcesChangedAround(chunk);
+        }
+    }
+
+    private void AddIfSourcesChangedAround(int chunk)
+    {
+        var chunksX = _layout.WidthCells / _layout.ChunkSideCells;
+        var chunksZ = _layout.HeightCells / _layout.ChunkSideCells;
+        var around = (_searchRadiusCells + _layout.ChunkSideCells - 1) / _layout.ChunkSideCells;
+        var (column, row) = (chunk % chunksX, chunk / chunksX);
+        for (var z = Math.Max(0, row - around); z <= Math.Min(chunksZ - 1, row + around); z++)
+        {
+            for (var x = Math.Max(0, column - around); x <= Math.Min(chunksX - 1, column + around); x++)
+            {
+                if (_changedSources.Contains((z * chunksX) + x))
+                {
+                    _stale.Add(chunk);
+                    return;
+                }
+            }
+        }
     }
 
     /// <returns>Whether the values of the chunk are others.</returns>
@@ -172,8 +201,21 @@ public sealed class UndugGround
             return false;
         }
 
-        _values[chunk] = filled;
+        Keep(chunk, filled);
         return true;
+    }
+
+    // Only the chunks with something filled are kept: they are walked whenever a source changes.
+    private void Keep(int chunk, Dictionary<int, UndugCell> filled)
+    {
+        if (filled.Count > 0)
+        {
+            _values[chunk] = filled;
+        }
+        else
+        {
+            _values.Remove(chunk);
+        }
     }
 
     // Null where there is nothing to fill from, or the cell stands above its sides: it is not a cut.
