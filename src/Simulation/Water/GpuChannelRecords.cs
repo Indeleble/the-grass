@@ -294,7 +294,8 @@ public sealed class GpuChannelRecords
         }
     }
 
-    // Returns the faces whose flow goes: the removed and the shut ones, and the new ones, which start at rest.
+    // Returns the faces whose flow goes: the removed and the shut ones. A slot without a row is always at rest, so a
+    // new face needs nothing.
     private List<int> ApplyChannels(IReadOnlyList<ChannelEdit> edits, SortedSet<int> cells)
     {
         var still = new List<int>();
@@ -303,7 +304,7 @@ public sealed class GpuChannelRecords
             var face = edit.Face.Value;
             if (edit.Channel is { } channel)
             {
-                if (!_channels.ContainsKey(face) || channel.OpeningPermille == 0)
+                if (channel.OpeningPermille == 0)
                 {
                     still.Add(face);
                 }

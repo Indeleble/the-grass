@@ -81,12 +81,7 @@ internal sealed class GpuWaterChannels : IDisposable
             }
         }
 
-        foreach (var chunk in upload.Headers)
-        {
-            Update(_headers, chunk * HeaderBytes, _records.HeaderOf(chunk));
-            BytesUploaded += HeaderBytes;
-        }
-
+        UploadHeaders(upload.Headers);
         UploadLoadedFlows();
     }
 
@@ -176,6 +171,24 @@ internal sealed class GpuWaterChannels : IDisposable
         }
     }
 
+    // Neighbouring chunks in one update: after a load they are all of them.
+    private void UploadHeaders(IReadOnlyList<int> chunks)
+    {
+        var words = new List<uint>();
+        for (var i = 0; i < chunks.Count; i++)
+        {
+            words.AddRange(_records.HeaderOf(chunks[i]));
+            if (i + 1 == chunks.Count || chunks[i + 1] != chunks[i] + 1)
+            {
+                var first = chunks[i] + 1 - (words.Count / GpuChannelRecords.HeaderWords);
+                Update(_headers, first * HeaderBytes, [.. words]);
+                BytesUploaded += words.Count * sizeof(uint);
+                words.Clear();
+            }
+        }
+    }
+
+    // Every block is new and at rest after a load, so each buffer goes up whole, once.
     private void UploadLoadedFlows()
     {
         if (_loaded is null)
@@ -183,23 +196,29 @@ internal sealed class GpuWaterChannels : IDisposable
             return;
         }
 
-        var slots = _records.Faces().ToDictionary(face => face.Face.Value, face => face.Slot);
         var (faces, bits, remainders) = FlowsOf(_loaded);
+        _loaded = null;
+        if (faces.Length == 0)
+        {
+            return;
+        }
+
+        var slots = _records.Faces().ToDictionary(face => face.Face.Value, face => face.Slot);
+        var flows = new uint[_slots * 2];
+        var owed = new uint[_slots * 2];
         for (var i = 0; i < faces.Length; i++)
         {
-            if (!slots.TryGetValue(faces[i], out var slot))
+            if (slots.TryGetValue(faces[i], out var slot))
             {
-                continue;
-            }
-
-            for (var copy = 0; copy < Copies; copy++)
-            {
-                Update(_flows[copy], slot * sizeof(uint), [bits[i]]);
-                Update(_remainders[copy], slot * sizeof(uint), [(uint)remainders[i]]);
+                (flows[slot], owed[slot]) = (bits[i], (uint)remainders[i]);
             }
         }
 
-        _loaded = null;
+        for (var copy = 0; copy < Copies; copy++)
+        {
+            Update(_flows[copy], 0, flows);
+            Update(_remainders[copy], 0, owed);
+        }
     }
 
     // Twice the size, with what it held. The sets of the core that hold these buffers are its own to rebuild.

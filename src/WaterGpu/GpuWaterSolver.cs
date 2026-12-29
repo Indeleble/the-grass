@@ -163,7 +163,8 @@ public sealed class GpuWaterSolver : IWaterSolver
 
         _channels.ThrowIfUnsupported(input.ChannelEdits);
 
-        // Ignoring its soil: that water would neither enter the map nor be missed (hydrology 039c brings it).
+        // Ignoring its soil work would lose water too: it would neither enter the map nor be missed (hydrology 039c
+        // brings it).
         if (HasSoilWork(input))
         {
             throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");

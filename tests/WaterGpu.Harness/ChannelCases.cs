@@ -192,8 +192,11 @@ internal static class ChannelCases
                 var cell = ((ditch / 10 * 10) + 3) * shape.WidthCells + (ditch % 10 * 200) + 3;
                 return Enumerable.Range(0, 100).Select(i => new ChannelEdit(new FaceIndex((cell + i) * 2), Ditch));
             }).ToArray();
+            gpu.Load(new WaterState(shape));
+            var watch = Stopwatch.StartNew();
             gpu.BeginStep(1, new WaterStepInput { ChannelEdits = edits }, 1);
-            GD.Print($"channel-memory: {ditches} ditches, {gpu.ChannelBytesAllocated / 1e6:F2} MB");
+            GD.Print($"channel-memory: {ditches} ditches, {gpu.ChannelBytesAllocated / 1e6:F2} MB, first step after a "
+                + $"load {watch.Elapsed.TotalMilliseconds:F0} ms");
         }
 
         return null;

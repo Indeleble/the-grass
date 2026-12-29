@@ -147,8 +147,10 @@ public sealed class GpuChannelRecordsTests
         var kept = Assert.Single(block.Kept);
         Assert.Equal(before / 2, kept.From);
         Assert.InRange(after / 2, kept.To, kept.To + kept.Count - 1);
-        Assert.Contains(records.Faces().Single(face => face.Face == East(1, 1)).Slot, upload.StillSlots);
-        Assert.DoesNotContain(after, upload.StillSlots);
+        // The new face starts at rest with its block: nothing to still.
+        var added = records.Faces().Single(face => face.Face == East(1, 1)).Slot / 2;
+        Assert.False(added >= kept.To && added < kept.To + kept.Count);
+        Assert.Empty(upload.StillSlots);
     }
 
     [Fact]
