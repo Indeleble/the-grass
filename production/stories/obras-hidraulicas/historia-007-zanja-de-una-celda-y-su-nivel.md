@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [x] `DitchCells`: por celda con alguna cara con fila, el **fondo** (la solera más baja de sus caras, como cota absoluta en unidades de agua) y la **superficie en planta** = ½ · Σ (ancho × largo) de sus caras, o ancho × largo de su única cara en un extremo, en enteros (cm²). Se actualiza con cada `ChannelEdit` (alta, cambio, borrado) solo en las celdas tocadas. Test antes (aserción que falla: una cadena recta alineada de 3 caras de 0,5 m da 1 m² en la celda central; hoy no hay zanja).
-- [x] `DitchLevel`: la superficie libre η de una celda con zanja, en enteros. Con el agua `W` de la celda en unidades de cota sobre 4 m² (la de `WaterState`) y la superficie `S` en cm²: capacidad de la zanja `C = S · (cota − fondo) / 40.000` en las mismas unidades; con `W ≤ C`, η = fondo + ⌊W · 40.000 / S⌋ (redondeo hacia abajo, documentado); con `W > C`, η = cota + (W − C). Sin zanja, η = cota + W, bit a bit con `FaceSide` de hoy. Tests de frontera: W = 0 (η = fondo), W = C (η = cota en las dos ramas, sin salto), W = C + 1 (η = cota + 1). Propiedad con 10.000 pares (S, W) de semilla fija: η monótona en W, η ≥ fondo, y aritmética en `long` sin desbordar con S = 4 m² y la mayor cota del mapa.
+- [x] `DitchLevel`: la superficie libre η de una celda con zanja, en enteros. Con el agua `W` de la celda en unidades de cota sobre 4 m² (la de `WaterState`) y la superficie `S` en cm²: capacidad de la zanja `C = ⌈S · (cota − fondo) / 40.000⌉` (redondeo hacia **arriba**) en las mismas unidades; con `W ≤ C`, η = mín(cota, fondo + ⌊W · 40.000 / S⌋) (redondeo hacia abajo y tope en la cota; el porqué, en «Decisiones»; la 012 copia esta misma cuenta en la GPU); con `W > C`, η = cota + (W − C). Sin zanja, η = cota + W, bit a bit con `FaceSide` de hoy. Tests de frontera: W = 0 (η = fondo), W = C (η = cota en las dos ramas, sin salto), W = C + 1 (η = cota + 1). Propiedad con 10.000 pares (S, W) de semilla fija: η monótona en W, η ≥ fondo, y aritmética en `long` sin desbordar con S = 4 m² y la mayor cota del mapa.
 - [x] Una cara con fila en el borde del mapa cuenta para su única celda; test.
 - [x] La celda de una unión de tres o más caras usa la misma fórmula `[PREGUNTA: aplicada la recomendada de ADR-0020 D1: sin medir con agua (OH11)]`; un test lo fija.
 - [x] OH10: la superficie usa el **ancho nominal** aunque la apertura sea 0 (D1); test.
@@ -67,6 +67,12 @@ Nada: son derivados y todavía nadie los lee en el paso.
 - La marca de «a 2 celdas o menos» cuenta también en diagonal.
 
 **Deuda**: `comprobar-deuda` sin deudas EXACTAS; CARPETA TD-434, TD-452 y TD-485: ningún disparador se cumple con esta historia.
+
+## Revisión de código
+Fecha: 2026-12-29 · Revisión independiente de r1107 (`production/informes/revisiones/previa-r1105-acequia-agua.md`): la lógica, sin defectos · Archivos: `DitchCells.cs`, `DitchLevel.cs`, `CpuWaterSolver.cs`
+1. Hallazgo 6 (menor): faltaba esta sección, y el segundo criterio no decía el redondeo hacia arriba ni el tope en la cota. — **Corregido** en la ficha; el código no cambia.
+
+Pendiente: el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

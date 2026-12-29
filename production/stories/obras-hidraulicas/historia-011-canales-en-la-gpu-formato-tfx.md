@@ -1,13 +1,13 @@
 # Historia 011: Los canales en la GPU: formato TF(x), subida y marca por trozo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
-> **Estado**: Lista (tras 002 y 007)
+> **Estado**: Lista (tras 002, 007 y 008)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-23 (r685: creada)
+> **Última actualización**: 2026-12-29 (r1105: criterio del caudal de canal, hallazgo 3 de la previa)
 
 ## Contexto
 **Origen**: el juego usa el solver de GPU (ADR-0001 D13); hasta esta historia rechaza los canales (002). Aquí solo llegan los datos: registros, marca por trozo y caudal de canal en búferes, con la **misma cuantización** que la gemela. El núcleo que los usa es la 012. Historia de núcleo (criterios revisados por `qa-tester` antes de `Lista`).
@@ -25,16 +25,18 @@
 - [ ] `GpuChannelRecords` (C#, sin Godot): de la tabla cuantizada de la 002 y las zanjas de la 007, empaqueta por trozo la cabecera (base de sus registros, máscara de 256 bits, recuentos previos, marca «tiene canales» y bit «extendida») y, por celda con canal, el registro de 16 B (zanja; cara este; cara sur; palabra con tres largos de 9 bits y marcas). Test antes, en `Simulation.Tests` o en el arnés si necesita Godot (aserción que falla: el registro de una celda con su cara este de 1.414 mm da el largo 141 en los bits 0–8); el largo 511 (máximo de 9 bits) se empaqueta y 512 cm lanza. La máscara y la marca «tiene canales» de cada trozo, desempaquetadas, coinciden con la marca de `DitchCells` (007) tras las mismas 100 ediciones.
 - [ ] `GpuWaterSolver` quita la guarda de la 002: en cada `ChannelEdit` actualiza registros y marcas de los trozos tocados (y de los que están a ≤ 2 celdas) y sube solo lo cambiado: un contador de bytes subidos por paso (expuesto para el arnés) da, para una edición aislada, ≤ los registros de los trozos tocados y sus vecinos a 2 celdas; tras `Load`, todo.
 - [ ] Ida y vuelta en el arnés: lo leído de los búferes de la GPU desempaquetado es igual a la tabla de la gemela, bit a bit, tras 100 ediciones barajadas de semilla fija.
+- [ ] El caudal de canal y su resto (estado desde la 008) pasan por la GPU sin perderse: `WaterState` los da y los toma en búferes, el caudal por sus bits, junto a `CopyTo` y `LoadFrom`; `GpuWaterSolver.Load` los sube y `ExportState` los devuelve. Test antes en `Simulation.Tests` (ida y vuelta de los búferes de `WaterState` con 0, 1 y 50 canales; un caudal no finito o un resto de una unidad o más se rechaza sin cambiar nada) y caso en el arnés (aserción que falla: tras `Load` y `ExportState` con dos canales, caudal y resto son los cargados, bit a bit). Como en la gemela (008): una fila borrada pierde su caudal, una con apertura 0 lo pone a 0, y la primera entrada tras `Load` borra el de las caras que no vengan en ella; un caso del arnés por cada una.
 - [ ] Criterio 5 de ADR-0020: el coste de 100 `ChannelEdits` en un paso se mide y se anota como dato (el ADR no fija umbral; no es condición de paso del test); si es caro, se anota para PF (recambio) sin cambiar nada más.
 - [ ] Memoria con 0, 200 y 2.000 acequias a 4 km, anotada (referencia: 0,7 / 1,3 / 6,7 MB).
 - [ ] El núcleo de hoy no lee aún los búferes nuevos: el arnés de paridad sin canales sigue en verde.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 5 (≤ 5).
 - src/WaterGpu/GpuChannelRecords.cs (nuevo: empaquetado; o en `Simulation.Water` si el ensamblado lo pide para la prueba)
 - src/WaterGpu/GpuWaterBuffers.cs
 - src/WaterGpu/GpuWaterCore.cs (los enlaces nuevos)
-- src/WaterGpu/GpuWaterSolver.cs (subida en `BeginStep` y tras `Load`)
+- src/WaterGpu/GpuWaterSolver.cs (subida en `BeginStep` y tras `Load`; `ExportState`)
+- src/Simulation/Water/WaterState.cs (el caudal de canal y su resto en búferes)
 Tests: `tests/WaterGpu.Harness/` (caso nuevo de ida y vuelta) y los de empaquetado.
 
 ## Fuera de alcance
@@ -47,7 +49,7 @@ Tests: `tests/WaterGpu.Harness/` (caso nuevo de ida y vuelta) y los de empaqueta
 Nada en la gemela; la GPU sube datos que aún no usa.
 
 ## Dependencias
-- Depende de: 002, 007.
+- Depende de: 002, 007, 008.
 - Desbloquea: 012.
 - En serie con: historias de hidrología que toquen `src/WaterGpu/`.
 
