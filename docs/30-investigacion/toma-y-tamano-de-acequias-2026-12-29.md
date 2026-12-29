@@ -198,3 +198,6 @@ Son 9 historias y 1 prototipo. 042 y 043 pueden ir en paralelo con el agua. La �
 4. `[PREGUNTA 4]` **¿Contamos el roce de las paredes?** Recomendada: sí, antes de seguir. Sin él, una acequia estrecha y honda lleva hasta cinco veces más agua de la real.
 5. `[PREGUNTA 5]` **¿Se mantiene el corte máximo de 1,2 m?** Una acequia de 1 m de hondo solo podría medir 67 m en llano. Recomendada: subirlo a 1,5 m (166 m en llano). Es solo un dato, dentro de su rango (0,5–3).
 6. `[PREGUNTA 6]` **Si el trazo cruza una zanja, ¿dos acequias?** Recomendada: sí; el agua cae en la zanja y la segunda recibe cuando se llena. Alternativa: no dejar cruzar.
+
+## Respuestas del usuario
+- **Pregunta 1 (2026-12-29):** sí. Coger agua del río exige una acequia de unos 0,5 m de hondo o una presa.
