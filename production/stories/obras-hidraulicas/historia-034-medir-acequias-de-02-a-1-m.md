@@ -32,7 +32,7 @@ Cada criterio es un test con sus casos; el informe da la medida de todos, cumpla
 - [ ] **Temblor en llano, lo primero** (es el caso por defecto): en los 300 últimos pasos, la superficie a 50, 100 y 150 m se mueve ≤ 2 mm o ≤ 5 % de la altura, lo mayor.
 - [ ] Caudal de régimen a 50, 100 y 150 m: el aporte ± 5 %. Un caso de pendiente 0 que llegue al tope de 12 h sin régimen es un fallo, no un caso omitido.
 - [ ] Altura de régimen: a 50, 100 y 150 m, con todas las pendientes, ± 10 % de la curva de remanso con fondo y paredes, calculada desde la salida; `Skip` hasta la 036, anotando cuánto falla. El cálculo de la curva tiene su propio test: pendiente 0, 0,5 m y 0,03 m³/s: 0,29 ± 0,01 m con 100 m y 0,24 ± 0,01 con 50.
-  `[PREGUNTA: aplicada la recomendada: curva de remanso. CA-57 pide Manning con pendiente 0,003, que en 200 m no se cumple aunque el modelo sea exacto (1 × 1 al 80 %: −21 % a 150 m); falta el sí del usuario para corregirla]`
+  CA-57 pide la curva de remanso (decisión del usuario, 2026-12-29): la fórmula de Manning sola no se cumple en 200 m aunque el modelo sea exacto (1 × 1 al 80 %: −21 % a 150 m).
 - [ ] Llegada a 150 m (primer paso en que el caudal a 150 m alcanza la mitad del aporte): ± 15 % frente a la misma prueba con 8 veces más subpasos.
 - [ ] Balance de masa exacto a la unidad, 0 celdas negativas y mismo hash con 1 y 16 hilos (un caso por sección).
 - [ ] Courant ≤ 1 en todas las caras con el N de la 010.
