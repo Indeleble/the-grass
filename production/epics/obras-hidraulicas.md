@@ -39,10 +39,10 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Implementada |
 | 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 5 | 002 | Implementada |
 | 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Implementada |
-| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Lista |
+| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Implementada |
 | 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 6 | 002, 007, 008 | Implementada |
 | 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 4 | 009, 011 | Implementada |
-| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Lista (tras 010) |
+| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Lista |
 | 012b | [La lámina de la acequia en la GPU](../stories/obras-hidraulicas/historia-012b-la-lamina-de-la-acequia-en-la-gpu.md) | Integración | S | 3 | 012, 038 | Bloqueada (038) |
 | 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Implementada |
 | 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005, 040 | Bloqueada (040) |
@@ -63,7 +63,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040, 046 | Bloqueada (040 y 046) |
 | 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Bloqueada (036, 037 y 040; revisión de criterios por `qa-tester`) |
 | 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009, 037, 046 | Bloqueada (037 y 046) |
-| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Bloqueada (010) |
+| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Lista |
 | 035 | [Un tipo con rangos](../stories/obras-hidraulicas/historia-035-un-tipo-de-acequia-con-rangos.md) | Datos | S | 4 | — | Lista |
 | 036 | [Roce de las paredes](../stories/obras-hidraulicas/historia-036-roce-de-las-paredes.md) | Lógica | M | 3 | 034 | Bloqueada (034) |
 | 037 | [La boca en la gemela](../stories/obras-hidraulicas/historia-037-la-boca-en-f1-y-en-la-gemela.md) | Lógica | M | 3 | 036 | Bloqueada (036) |

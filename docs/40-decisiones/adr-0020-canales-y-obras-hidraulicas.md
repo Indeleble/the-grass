@@ -479,3 +479,10 @@ Fuente: decisión del usuario del 2026-12-29 (obras hidráulicas, regla 3, «Des
 - **Dónde se calcula:** al formar los `ChannelEdits`, a partir de la rejilla, cuando cambian las caras o la cota de las celdas. La gemela y la GPU reciben lo mismo; ni el formato de D3 ni el sombreador cambian.
 - **Superficie de la zanja:** la cara abierta no suma en la fórmula de D1; si sumara, abrir un extremo agrandaría la zanja. En la celda baja, si no tiene otro canal, la capacidad es 0, como en el hueco de una boca.
 - **Lo que no toca:** la tabla de caras de la rejilla, la ocupación y el bloqueo de columna (N1), F1 y el comando.
+
+### 2026-12-29: factor propio del canal en SCp (D4). Decisión del usuario
+
+Fuente: obras-hidraulicas 010; `production/informes/revisiones/previa-r1136-subpasos.md`.
+- N₂ usa α · `cfl_channel_factor` (0,8, en `data/water/core`): N₂ = ⌈Δt_paso · √(g · h) / (α · 0,8 · L_min)⌉. El factor de la superficie sigue sin aplicarse al canal. Matiza la nota del 2026-12-04 («SCp no cambia»): SCp sigue sin llevar la velocidad, y este factor es su margen.
+- Motivo: con α = 0,85 a secas, la oscilación de una acequia cerrada de 1 m llega a Courant 1,12 y echa 191 L al campo en 2 h; con 0,8, Courant 0,80 y 0 L.
+- Coste: un 25 % más de subpasos sobre N₂, solo cuando la acequia manda. Con caras de 1,414 m, el sobrecoste máximo de D4 (+36 a +41 %) pasa a +70 a +76 % `[cálculo]`.

@@ -1,7 +1,7 @@
 # Historia 034: Medir el agua en acequias de 0,2 a 1 m (gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (010)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Integración (medida; sin código de producción)
 > **Estimación**: M
@@ -27,6 +27,7 @@ Secciones 0,2 × 0,2, 0,2 × 1, 0,5 × 0,3, 0,5 × 0,5 y 1 × 1 m; pendientes 0,
 Duración: 2 h con pendiente. Con pendiente 0, hasta que el caudal a 150 m cambie menos del 1 % en 30 min, con tope de 12 h (la de 0,2 × 0,2 al 5 % tarda 2–3 h solo en llenarse).
 
 ## Criterios de aceptación
+- [ ] (revisión de la 010) Acequia cerrada de 60 caras de 1,41 m, 1 m de ancho, 1,2 m de hondo y 1 m de agua: Courant ≤ 1 en 120 pasos y 0 unidades fuera de la zanja. Anotar también el caso de un aporte grande de golpe en la cabecera (llegó a Courant 3,9 sin el factor).
 Cada criterio es un test con sus casos; el informe da la medida de todos, cumplan o no.
 - [ ] **Temblor en llano, lo primero** (es el caso por defecto): en los 300 últimos pasos, la superficie a 50, 100 y 150 m se mueve ≤ 2 mm o ≤ 5 % de la altura, lo mayor.
 - [ ] Caudal de régimen a 50, 100 y 150 m: el aporte ± 5 %. Un caso de pendiente 0 que llegue al tope de 12 h sin régimen es un fallo, no un caso omitido.

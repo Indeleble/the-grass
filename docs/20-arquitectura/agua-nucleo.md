@@ -109,7 +109,7 @@ La lluvia llega ya en enteros. La simulación guarda el resto fraccionario por r
 - Clima no entrega nada de una tormenta fuera de su día y nunca escribe la entrada del agua.
 
 ### Parámetros (`data/agua/`)
-`retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `factor_cfl_2d` (0,7), `theta_difusion` (0,9), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
+`retardo_lectura_pasos` (R = 8; parámetro técnico, el guardado lo conserva), `alpha_cfl` (0,85), `cfl_channel_factor` (0,8), `factor_cfl_2d` (0,7), `theta_difusion` (0,9), `lado_trozo_celdas` (16), `cadencia_activacion_subpasos`, `subpasos_minimos`, `rugosidad` (por tipo de suelo, de hidrología), `lamina_minima`, `presupuesto_gpu_ms_por_fotograma` (4), `dias_asentamiento_explicito`. Las constantes físicas (g) van en el código, con comentario.
 
 ### Memoria (4 km, **E**, cuenta propia)
 `water` 2 × 16 MB + `flow` 2 × 32 MB + `bedElevation` 16 MB ≈ 112 MB de GPU, más el resto por cara (unos 32 MB a 4 km y 128 MB a 8 km con una copia; **E**, D9 del 2026-12-12), más los canales: **0,7 / 1,3 / 6,7 MB** con 0 / 200 / 2.000 acequias a 4 km y 27 MB a 8 km con 8.000 (medido en S-7b, **M**; sustituye los 32 MB densos). A 8 km, ~0,5 GB. La humedad añade +100–130 MB de GPU empaquetada (**E**; 320 MB sin empaquetar en el prototipo, **M**) y +8 MB en la CPU (foto de H).
@@ -150,7 +150,7 @@ Lo calcula la simulación en CPU (`WaterSubstepPlanner`), no el solver.
 1. `h_max` = el mayor `maxDepth` de los trozos del resumen del paso k − R.
 2. Δt = `alpha_cfl` × `factor_cfl_2d` × `lado_celda` / √(g × `h_max`), es decir, `α_sup` = 0,85 × 0,7 = 0,595 (notas de ADR-0001 del 2026-12-04 y del 2026-12-12; el factor es solo de la superficie; con θ = 0,9 el límite 2D es √(θ/2) = 0,671). No lleva la velocidad: S-7f descartó añadirla.
 3. N₁ = techo(duración del paso / Δt), con el mínimo `subpasos_minimos`.
-4. **Planificador SCp (ADR-0020 D4):** N₂ se calcula igual con **el largo de cara de canal más corto** de la tabla de caras (en cm) y el mayor `maxChannelDepth` del resumen k − R; sin canales, N₂ = 0. N = máx(N₁, N₂). Es global, no por trozo. Con la cara más corta (1,414 m) cuesta hasta +36 a +41 % de subpasos solo cuando una acequia es el agua más profunda del mapa; con río, 0.
+4. **Planificador SCp (ADR-0020 D4):** N₂ se calcula igual, pero con `alpha_cfl` × `cfl_channel_factor` (0,8; nota de ADR-0020 del 2026-12-29), con **el largo de cara de canal más corto** de la tabla de caras (en cm) y el mayor `maxChannelDepth` del resumen k − R; sin canales, N₂ = 0. N = máx(N₁, N₂). Es global, no por trozo. Con la cara más corta (1,414 m) cuesta hasta +36 a +41 % de subpasos solo cuando una acequia es el agua más profunda del mapa; con río, 0.
 
 Reglas:
 - Solo entran el resumen k − R, la tabla de caras y los parámetros. Ni el reloj ni los fps.
