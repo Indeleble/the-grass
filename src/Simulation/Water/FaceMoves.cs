@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -9,11 +10,15 @@ namespace TheGrass.Simulation.Water;
 /// <remarks>
 /// The hottest loop of the twin (D90, montaje 018: four fifths of a step of the valley). A face is tested for a film
 /// before any of its old flows is read, as most faces of an active chunk are dry; the cells of a chunk are visited
-/// here rather than through a delegate per cell.
+/// here rather than through a delegate per cell. Only a chunk with a ditch near looks for ditches and channels
+/// (ADR-0020 D3): the others run the same code as before there were any.
 /// </remarks>
 /// <param name="bed">The effective bed of every cell, in water units of depth; its owner may edit it.</param>
-/// <param name="units">One entry per face, positive towards the east or the south.</param>
-internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
+/// <param name="units">One entry per face, positive towards the east or the south: all that crosses it.</param>
+/// <param name="ditches">The ditches of the cells; its owner keeps them up to date.</param>
+/// <param name="channels">The channel of every face that has one; its owner edits it.</param>
+internal sealed class FaceMoves(
+    GridShape shape, long[] bed, int[] units, DitchCells ditches, IReadOnlyDictionary<int, ChannelFace> channels)
 {
     private const int East = 0;
     private const int South = 1;
@@ -26,46 +31,104 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         var side = shape.ChunkSideCells;
         var width = shape.WidthCells;
         var first = shape.FirstCellOf(chunk);
+        var ditched = ditches.IsMarked(chunk);
         for (var row = 0; row < side; row++)
         {
             for (var column = 0; column < side; column++)
             {
-                MoveFaces(first + (row * width) + column, flux, current, next);
+                var cell = first + (row * width) + column;
+                if (ditched)
+                {
+                    MoveDitchedFaces(cell, flux, current, next);
+                }
+                else
+                {
+                    MoveFaces(cell, flux, current, next);
+                }
             }
         }
     }
 
     private void MoveFaces(int cell, SurfaceFlux flux, WaterState current, WaterState next)
     {
-        var width = shape.WidthCells;
-        var east = (cell % width) + 1 < width ? cell + 1 : Border;
-        var south = (cell / width) + 1 < shape.HeightCells ? cell + width : Border;
+        var east = EastOf(cell);
+        var south = SouthOf(cell);
         var here = Side(cell, current);
+        var eastMove = east == Border ? default : MoveFace(cell, East, east, here, Side(east, current), flux, current);
+        var southMove = south == Border
+            ? default
+            : MoveFace(cell, South, south, here, Side(south, current), flux, current);
 
-        Store(new FaceIndex(cell * 2), MoveFace(cell, East, east, here, flux, current), next);
-        Store(new FaceIndex((cell * 2) + 1), MoveFace(cell, South, south, here, flux, current), next);
+        Store(new FaceIndex(cell * 2), eastMove, next);
+        Store(new FaceIndex((cell * 2) + 1), southMove, next);
     }
 
-    // Six parameters in the hot loop: what a field would carry is per substep, and the partitions share the fields.
-    private FaceMove MoveFace(int cell, int direction, int neighbour, in FaceSide here, SurfaceFlux flux, WaterState current)
+    private void MoveDitchedFaces(int cell, SurfaceFlux flux, WaterState current, WaterState next)
     {
-        if (neighbour == Border)
+        var here = DitchedSide(cell, current);
+        MoveDitchedFace(cell, East, EastOf(cell), here, flux, current, next);
+        MoveDitchedFace(cell, South, SouthOf(cell), here, flux, current, next);
+    }
+
+    private void MoveDitchedFace(
+        int cell, int direction, int neighbour, in FaceSide here, SurfaceFlux flux, WaterState current,
+        WaterState next)
+    {
+        var face = new FaceIndex((cell * 2) + direction);
+        var hasChannel = channels.TryGetValue(face.Value, out var channel);
+        var sheet = default(FaceMove);
+        var along = default(FaceMove);
+        if (neighbour != Border)
         {
-            return default;
+            var there = DitchedSide(neighbour, current);
+            if (hasChannel && ChannelFlux.Carries(channel))
+            {
+                var memory = Memory(cell, neighbour, direction, here, there, current);
+                var inChannel = new FaceMemory(current.ChannelFlowAt(face), 0, current.ChannelRemainderAt(face));
+                (sheet, along) = ChannelFlux.Move(flux, here, there, channel, memory, inChannel);
+            }
+            else
+            {
+                sheet = MoveFace(cell, direction, neighbour, here, there, flux, current);
+            }
         }
 
-        var there = Side(neighbour, current);
+        Store(face, sheet, next);
+        if (hasChannel)
+        {
+            units[face.Value] += along.Units;
+            next.SetChannelFlow(face, along.Flow);
+            next.SetChannelRemainder(face, along.Remainder);
+        }
+    }
+
+    private int EastOf(int cell) => (cell % shape.WidthCells) + 1 < shape.WidthCells ? cell + 1 : Border;
+
+    private int SouthOf(int cell) =>
+        (cell / shape.WidthCells) + 1 < shape.HeightCells ? cell + shape.WidthCells : Border;
+
+    // Seven parameters in the hot loop: what a field would carry is per substep, and the partitions share the fields.
+    private FaceMove MoveFace(
+        int cell, int direction, int neighbour, in FaceSide here, in FaceSide there, SurfaceFlux flux,
+        WaterState current)
+    {
         var depthUnits = SurfaceFlux.DepthUnits(here, there);
         if (flux.IsFilm(depthUnits))
         {
             return default;
         }
 
-        var face = new FaceIndex((cell * 2) + direction);
-        var memory = new FaceMemory(
-            current.FlowAt(face), NeighbourFlow(cell, neighbour, direction, here, there, current), current.RemainderAt(face));
+        return flux.MoveSheet(here, there, Memory(cell, neighbour, direction, here, there, current), depthUnits);
+    }
 
-        return flux.MoveSheet(here, there, memory, depthUnits);
+    private FaceMemory Memory(
+        int cell, int neighbour, int direction, in FaceSide here, in FaceSide there, WaterState current)
+    {
+        var face = new FaceIndex((cell * 2) + direction);
+
+        return new FaceMemory(
+            current.FlowAt(face), NeighbourFlow(cell, neighbour, direction, here, there, current),
+            current.RemainderAt(face));
     }
 
     private void Store(FaceIndex face, FaceMove move, WaterState next)
@@ -80,6 +143,19 @@ internal sealed class FaceMoves(GridShape shape, long[] bed, int[] units)
         var water = current.WaterAt(new CellIndex(cell));
 
         return new FaceSide(bed[cell] + water, bed[cell], water);
+    }
+
+    // The surface of a cell with a ditch is that of its ditch, for its four faces (ADR-0020 D1).
+    private FaceSide DitchedSide(int cell, WaterState current)
+    {
+        if (!ditches.TryGet(new CellIndex(cell), out var ditch))
+        {
+            return Side(cell, current);
+        }
+
+        var water = current.WaterAt(new CellIndex(cell));
+
+        return new FaceSide(DitchLevel.Surface(bed[cell], water, ditch), bed[cell], water);
     }
 
     // The flow the θ diffusion mixes with the old one of the face. It evens out what the two cells of the face gain or

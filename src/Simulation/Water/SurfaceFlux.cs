@@ -89,15 +89,16 @@ internal sealed class SurfaceFlux
     /// </summary>
     public bool IsFilm(long depthUnits) => depthUnits <= _coefficients.FilmUnits;
 
+    /// <summary>Seconds of one substep.</summary>
+    public double SubstepSeconds => _coefficients.SubstepSeconds;
+
     /// <summary>
     /// The move of a face that is not a film (<see cref="IsFilm"/>): the caller tests that first, so that a dry face
     /// reads none of its old flows.
     /// </summary>
     public FaceMove MoveSheet(in FaceSide from, in FaceSide to, in FaceMemory memory, long depthUnits)
     {
-        var depth = depthUnits * UnitDepthMetres;
-        var slope = (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres;
-        var flow = Flow(depth, _cubeRoots.Of(depthUnits), slope, memory);
+        var flow = SheetFlow(from, to, memory, depthUnits);
         var donor = flow > 0 ? from.Water : to.Water;
 
         var share = WaterKernelCoefficients.DonorShare;
@@ -107,12 +108,29 @@ internal sealed class SurfaceFlux
         return Transport(flow, donor / share, memory.Remainder);
     }
 
-    private double Flow(double depth, double cubeRoot, double slope, in FaceMemory memory)
+    /// <summary>The new flow of the sheet (m²/s), before the donor cap.</summary>
+    public double SheetFlow(in FaceSide from, in FaceSide to, in FaceMemory memory, long depthUnits)
     {
+        var slope = (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres;
         var theta = _coefficients.Theta;
         var carried = (theta * memory.Flow) + ((1 - theta) * memory.NeighbourFlow);
+
+        return Inertial(carried, memory.Flow, depthUnits, slope);
+    }
+
+    /// <summary>
+    /// The local-inertial flow (m²/s) with semi-implicit friction, the same for the sheet and for a channel.
+    /// </summary>
+    /// <param name="carried">The old flow that the slope changes.</param>
+    /// <param name="oldFlow">The old flow of the face, which the friction reads.</param>
+    /// <param name="depthUnits">The depth that moves, not a film.</param>
+    /// <param name="slope">Fall of the surface per metre, negative towards the second side.</param>
+    public double Inertial(double carried, double oldFlow, long depthUnits, double slope)
+    {
+        var depth = depthUnits * UnitDepthMetres;
         var driven = carried - (Gravity * depth * _coefficients.SubstepSeconds * slope);
-        var friction = _coefficients.FrictionFactor * Math.Abs(memory.Flow) / (depth * depth * cubeRoot);
+        var friction = _coefficients.FrictionFactor * Math.Abs(oldFlow)
+            / (depth * depth * _cubeRoots.Of(depthUnits));
 
         return driven / (1 + friction);
     }
