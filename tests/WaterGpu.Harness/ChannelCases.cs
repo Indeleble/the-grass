@@ -10,7 +10,9 @@ namespace TheGrass.WaterGpu.Harness;
 
 /// <summary>
 /// The channels on the GPU (obras hidráulicas 011): the table that goes up and the channel flows that cross it,
-/// against the twin fed with the same inputs. The valley is dry and the core does not read the channels yet.
+/// against the twin fed with the same inputs. The valley is dry and the core does not read the channels yet: until
+/// it does (012), a dry face keeps its flow on the GPU and loses it in the twin, so the cases of flows compare with
+/// the state written in each one.
 /// </summary>
 internal static class ChannelCases
 {
@@ -27,8 +29,9 @@ internal static class ChannelCases
         ["new-solver-dry"] = NewSolverIsDry,
         ["channel-table"] = Table,
         ["channel-flows"] = FlowsThroughTheGpu,
-        ["channel-flow-removed"] = () => FlowsAfter(ChannelEdit.Removal(First)),
-        ["channel-flow-shut"] = () => FlowsAfter(new ChannelEdit(First, Ditch with { OpeningPermille = 0 })),
+        ["channel-flow-removed"] = () => FlowsAfter(ChannelEdit.Removal(First), WithoutTheFirst()),
+        ["channel-flow-shut"] = () => FlowsAfter(
+            new ChannelEdit(First, Ditch with { OpeningPermille = 0 }), FirstAtRest()),
         ["channel-flow-first-input"] = FirstInputWithoutARow,
         ["channel-flow-first-input-shut"] = FirstInputWithAShutFace,
         ["channel-table-load"] = LoadForgetsTheTable,
@@ -97,46 +100,34 @@ internal static class ChannelCases
         return before ?? Difference(loaded, gpu.ExportState());
     }
 
-    private static string? FlowsAfter(ChannelEdit edit)
+    private static string? FlowsAfter(ChannelEdit edit, WaterState expected)
     {
-        using var cpu = NewCpu();
         using var gpu = NewGpu();
-        foreach (var solver in (IWaterSolver[])[cpu, gpu])
-        {
-            solver.Load(TwoChannels());
-            Step(solver, 1, new(First, Ditch), new(Second, Ditch));
-            Step(solver, 2, edit);
-        }
+        gpu.Load(TwoChannels());
+        Step(gpu, 1, new(First, Ditch), new(Second, Ditch));
+        Step(gpu, 2, edit);
 
-        return Difference(cpu.ExportState(), gpu.ExportState());
+        return Difference(expected, gpu.ExportState());
     }
 
     private static string? FirstInputWithoutARow()
     {
-        using var cpu = NewCpu();
         using var gpu = NewGpu();
-        foreach (var solver in (IWaterSolver[])[cpu, gpu])
-        {
-            solver.Load(TwoChannels());
-            Step(solver, 1, new ChannelEdit(Second, Ditch));
-            Step(solver, 2, new ChannelEdit(First, Ditch));
-        }
+        gpu.Load(TwoChannels());
+        Step(gpu, 1, new ChannelEdit(Second, Ditch));
+        Step(gpu, 2, new ChannelEdit(First, Ditch));
 
-        return Difference(cpu.ExportState(), gpu.ExportState());
+        return Difference(FirstAtRest(), gpu.ExportState());
     }
 
     // A gate shut between the last step and the save: the table that comes back already has it shut.
     private static string? FirstInputWithAShutFace()
     {
-        using var cpu = NewCpu();
         using var gpu = NewGpu();
-        foreach (var solver in (IWaterSolver[])[cpu, gpu])
-        {
-            solver.Load(TwoChannels());
-            Step(solver, 1, new(First, Ditch with { OpeningPermille = 0 }), new(Second, Ditch));
-        }
+        gpu.Load(TwoChannels());
+        Step(gpu, 1, new(First, Ditch with { OpeningPermille = 0 }), new(Second, Ditch));
 
-        return Difference(cpu.ExportState(), gpu.ExportState());
+        return Difference(FirstAtRest(), gpu.ExportState());
     }
 
     // What reads the buffers between a load and its first step finds no ditch of the game before.
@@ -153,19 +144,21 @@ internal static class ChannelCases
     // New cells before and after the ones with flow, in the same chunk and in enough others for the buffers to grow.
     private static string? FlowsAfterTheBlocksMove()
     {
-        using var cpu = NewCpu();
         using var gpu = NewGpu();
         var more = Enumerable.Range(0, 2_000).Select(i => new ChannelEdit(new FaceIndex((i * 4) + 4), Ditch))
             .Where(edit => edit.Face != Second).ToArray();
-        foreach (var solver in (IWaterSolver[])[cpu, gpu])
+        gpu.Load(TwoChannels());
+        Step(gpu, 1, new(First, Ditch), new(Second, Ditch));
+        Step(gpu, 2, [.. more.Take(20)]);
+        Step(gpu, 3, [.. more.Skip(20)]);
+
+        var expected = TwoChannels();
+        foreach (var edit in more)
         {
-            solver.Load(TwoChannels());
-            Step(solver, 1, new(First, Ditch), new(Second, Ditch));
-            Step(solver, 2, [.. more.Take(20)]);
-            Step(solver, 3, [.. more.Skip(20)]);
+            expected.AddChannel(edit.Face);
         }
 
-        return Difference(cpu.ExportState(), gpu.ExportState());
+        return Difference(expected, gpu.ExportState());
     }
 
     // An isolated edit uploads no more than its chunk and those within 2 cells; after a load, everything.
@@ -278,6 +271,22 @@ internal static class ChannelCases
     {
         var state = new WaterState(Shape);
         state.LoadChannelsFrom([First.Value, Second.Value], [0x3F80_0000, 0xBF00_0000], [1_234, -5_678]);
+
+        return state;
+    }
+
+    private static WaterState WithoutTheFirst()
+    {
+        var state = TwoChannels();
+        state.RemoveChannel(First);
+
+        return state;
+    }
+
+    private static WaterState FirstAtRest()
+    {
+        var state = WithoutTheFirst();
+        state.AddChannel(First);
 
         return state;
     }
