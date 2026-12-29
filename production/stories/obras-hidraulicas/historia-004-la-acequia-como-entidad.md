@@ -1,7 +1,7 @@
 # Historia 004: La acequia como entidad: trazo, tipo, pendiente, hash, guardado y cadena reconstruida
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -23,17 +23,19 @@
 - `GridResolve.ResolveChannel` da la cadena; `ITerrainReader.TryGetChannel` lee la fila de cada cara.
 
 ## Criterios de aceptación
-- [ ] `Ditches`: registro de acequias por id estable creciente, cada una con trazo canónico, tipo (ordinal de la tabla de 001), pendiente (`Ratio`) y lista de soleras fijadas (vacía en el MVP y no exigida: campo barato previsto para después de lo jugable mínimo, sin consumidor hoy), y estado `Operational` `[PREGUNTA: aplicada la recomendada: sin estado «En obra» en el MVP (obra al instante); el campo existe para cuando lleguen los colonos]`. Se escribe solo desde el manejador de la 005. Test antes (aserción que falla: tras añadir una acequia, `Count` es 0).
-- [ ] Hash: el registro entra en el hash con su orden canónico (por id); dos registros con las mismas acequias añadidas en otro orden de llegada dentro del mismo paso dan el mismo hash.
-- [ ] Guardado: sección propia (`ditches` `[PREGUNTA: aplicada la recomendada: nombre de sección en inglés; lo añade la principal al glosario]`); ida y vuelta con el mismo hash (CA-24, parte de la acequia).
-- [ ] Al cargar, cada acequia vuelve a resolver su cadena con `GridResolve.ResolveChannel` y se compara con la tabla de caras: cada cara de la cadena tiene fila con el ancho del tipo y el largo `L_k`; si no, la carga falla como guardado corrupto con un diagnóstico en inglés que nombra la acequia y la cara. Test «reconstruido = incremental»: la cadena tras cargar es la misma que dio el manejador.
-- [ ] Lector para los demás (`IDitchReader`: acequias por id, su trazo y su tipo) sin dar acceso de escritura.
+- [x] `Ditches`: registro de acequias por id estable creciente, cada una con trazo canónico, tipo (ordinal de la tabla de 001), pendiente (`Ratio`) y lista de soleras fijadas (vacía en el MVP y no exigida: campo barato previsto para después de lo jugable mínimo, sin consumidor hoy), y estado `Operational` `[PREGUNTA: aplicada la recomendada: sin estado «En obra» en el MVP (obra al instante); el campo existe para cuando lleguen los colonos]`. Se escribe solo desde el manejador de la 005. Test antes (aserción que falla: tras añadir una acequia, `Count` es 0). — `Add_*`, `DitchOf_*`
+- [x] Hash: el registro entra en el hash con su orden canónico (por id); dos registros con las mismas acequias añadidas en otro orden de llegada dentro del mismo paso dan el mismo hash. — `Hash_*`
+- [x] Guardado: sección propia (`ditches` `[PREGUNTA: aplicada la recomendada: nombre de sección en inglés; lo añade la principal al glosario]`); ida y vuelta con el mismo hash (CA-24, parte de la acequia). — `RoundTrip_GivesTheSameHash`, `Load_ADitchWithAFixedBed_KeepsIt`, `Load_AnotherOrderOfTheTypes_KeepsTheTypeByItsName`
+- [x] Al cargar, cada acequia vuelve a resolver su cadena con `GridResolve.ResolveChannel` y se compara con la tabla de caras: cada cara de la cadena tiene fila con el ancho del tipo y el largo `L_k`; si no, la carga falla como guardado corrupto con un diagnóstico en inglés que nombra la acequia y la cara. Test «reconstruido = incremental»: la cadena tras cargar es la misma que dio el manejador. — `Load_RebuildsTheChainTheHandlerGave`, `Load_AFace*`, `Load_AnArcBeyondEveryPosition_FailsNamingTheDitch`, `Load_AWrongSlopeOrState_FailsNamingTheDitch`
+- [x] Lector para los demás (`IDitchReader`: acequias por id, su trazo y su tipo) sin dar acceso de escritura. — `IDitchReader` solo tiene lecturas; `Ditches.Add` es `internal`
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 5 (≤ 5).
 - src/Simulation/HydraulicWorks/Ditches.cs (nuevo: registro, hash y lector)
 - src/Simulation/HydraulicWorks/Ditches.Saving.cs (nuevo: sección y comprobación al cargar)
-- src/Simulation/HydraulicWorks/IDitchReader.cs (nuevo)
+- src/Simulation/HydraulicWorks/IDitchReader.cs (nuevo: lector, `DitchId`, `Ditch`, `DitchState`)
+- src/Simulation/Geometry/StrokeState.cs (nuevo: forma guardada de un trazo, antes privada de `RoadNetwork`)
+- src/Simulation/Roads/RoadNetwork.Saving.cs (usa `StrokeState`; mismos bytes)
 Tests: `tests/Simulation.Tests/HydraulicWorks/DitchesTests.cs` (nuevo). El montaje en la partida es de la 006.
 
 ## Fuera de alcance
@@ -61,7 +63,15 @@ Hash_SameDitchesSentInAnotherOrderWithinAStep_IsTheSame: Expected: 2, Actual: 0
 Add_AChainWithAFault_ThrowsAndAddsNothing: Assert.Throws() Failure: No exception was thrown (ArgumentException)
 RoundTrip_GivesTheSameHash, Load_*, Hash_ChangesWithADitch: System.NotImplementedException
 ```
-**Verde final** (lo rellena /dev-story):
+Segunda vuelta (guardados corruptos, commit `test` propio), con aserción: `Load_AWrongSlopeOrState_…(long.MinValue, -1, 0)` da `OverflowException` y `Load_AnArcBeyondEveryPosition_…` da `ArgumentOutOfRangeException` en vez de `InvalidDataException`.
+**Verde final** (lo rellena /dev-story): 2026-12-29. `DitchesTests` 19 de 19. Rápidas de `TheGrass.sln`: 3677 + 11398 pasan, 0 fallan, 1 omitido; build sin warnings; formato sin cambios. Lentas en Release: `Roads` 30 y `Geometry` 44, 0 fallan (pasadas tras el refactor del trazo y antes de la segunda vuelta, que solo toca `Ditches.Saving.cs` y `Ditches.cs`). SimCli `--seed 1 --days 1` con río: 12:00 `b51f042d117a7f13` (referencia), 24:00 `6afe0a3b8f8d1725`.
+**Desviaciones**: 5 archivos en vez de 3, para no duplicar la forma guardada del trazo (commit `refactor` aparte). `Add` tiene 5 parámetros (umbral orientativo: 4): son los campos de la ficha y la cadena.
+**Decisiones propias**:
+- `[PREGUNTA: aplicada la recomendada: el orden de llegada dentro del paso lo quita la cola de comandos (CommandKey), no el registro]`. El hash va por id y los ids se dan al aplicar; el test manda dos trazos de dos mods en los dos órdenes. Dos órdenes del mismo jugador en otro orden sí dan ids distintos.
+- La coherencia con la tabla de caras se comprueba en `RebuildDerived`, cuando la rejilla ya está importada. Solo mira ancho y largo, como pide el criterio; no la solera.
+- `Add` recibe la cadena ya resuelta por el manejador y no excava ni mira la rejilla: es tarea de la 005.
+- Las soleras fijadas usan `PinnedBed` (cara y cota), el tipo de la 003, y ya se guardan.
+- El tipo se guarda por su id de texto; `SystemId` es `ditches`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
