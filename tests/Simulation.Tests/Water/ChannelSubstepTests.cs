@@ -264,7 +264,7 @@ public sealed class ChannelSubstepTests
     {
         const int fallPerCell = 20;
         const int row = 10;
-        var shape = new GridShape(64, 64, 16);
+        var shape = new GridShape(64, 16, 16);
         using var canal = new ChannelTestSolver(
             shape,
             (x, _) => 10 - (fallPerCell * x / (double)ChannelTestSolver.ElevationPerMetre),
@@ -291,8 +291,8 @@ public sealed class ChannelSubstepTests
             spilt = Math.Max(spilt, OutsideTheDitches(canal));
         }
 
-        Assert.InRange(worst, 0.5, 1.0);
         Assert.Equal(0, spilt);
+        Assert.InRange(worst, 0.5, 1.0);
         Assert.Equal(canal.InitialTotal, canal.Total);
     }
 
