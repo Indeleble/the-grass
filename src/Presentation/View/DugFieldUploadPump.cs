@@ -20,13 +20,17 @@ public interface IDugFieldTarget
 
 /// <summary>
 /// Takes the tiles that <see cref="DugField.Update"/> says have changed to the drawn terrain, a capped batch per frame
-/// (ADR-0017 D3). A tile is read at upload time, so one that waited goes up newest.
+/// (ADR-0017 D3). A tile is read at upload time, so one that waited goes up newest; one that does not fit is tried again
+/// when another leaves room.
 /// </summary>
 public sealed class DugFieldUploadPump
 {
     private readonly int _tilesPerFrameMax;
     private readonly Queue<int> _waiting = new();
     private readonly bool[] _isWaiting;
+    // The chunks whose tile did not fit, once each.
+    private readonly Queue<int> _refused = new();
+    private readonly bool[] _isRefused;
 
     public DugFieldUploadPump(int chunkCount, int tilesPerFrameMax)
     {
@@ -35,6 +39,7 @@ public sealed class DugFieldUploadPump
 
         _tilesPerFrameMax = tilesPerFrameMax;
         _isWaiting = new bool[chunkCount];
+        _isRefused = new bool[chunkCount];
     }
 
     /// <summary>Queues the chunks the field changed; one that already waits keeps its place.</summary>
@@ -44,16 +49,12 @@ public sealed class DugFieldUploadPump
         // By index: a 'foreach' over the interface would allocate an enumerator on the frames with nothing to mark.
         for (var i = 0; i < chunks.Count; i++)
         {
-            if (!_isWaiting[chunks[i]])
-            {
-                _isWaiting[chunks[i]] = true;
-                _waiting.Enqueue(chunks[i]);
-            }
+            Enqueue(chunks[i]);
         }
     }
 
     /// <summary>Uploads the batch of one frame and commits it once; nothing is committed without tiles.</summary>
-    /// <returns>How many tiles were written or removed.</returns>
+    /// <returns>How many chunks were taken from the queue.</returns>
     public int UploadFrame(DugField field, IDugFieldTarget target)
     {
         ArgumentNullException.ThrowIfNull(field);
@@ -62,15 +63,7 @@ public sealed class DugFieldUploadPump
         while (uploaded < _tilesPerFrameMax && _waiting.TryDequeue(out var chunk))
         {
             _isWaiting[chunk] = false;
-            if (field.TileOf(chunk) is { } tile)
-            {
-                target.WriteDugTile(chunk, tile);
-            }
-            else
-            {
-                target.RemoveDugTile(chunk);
-            }
-
+            Upload(chunk, field, target);
             uploaded++;
         }
 
@@ -80,5 +73,40 @@ public sealed class DugFieldUploadPump
         }
 
         return uploaded;
+    }
+
+    private void Upload(int chunk, DugField field, IDugFieldTarget target)
+    {
+        if (field.TileOf(chunk) is not { } tile)
+        {
+            if (target.RemoveDugTile(chunk))
+            {
+                RetryRefused();
+            }
+        }
+        else if (!target.WriteDugTile(chunk, tile) && !_isRefused[chunk])
+        {
+            _isRefused[chunk] = true;
+            _refused.Enqueue(chunk);
+        }
+    }
+
+    // All of them, and not one per tile freed: some may have nothing dug any more and would waste the room.
+    private void RetryRefused()
+    {
+        while (_refused.TryDequeue(out var chunk))
+        {
+            _isRefused[chunk] = false;
+            Enqueue(chunk);
+        }
+    }
+
+    private void Enqueue(int chunk)
+    {
+        if (!_isWaiting[chunk])
+        {
+            _isWaiting[chunk] = true;
+            _waiting.Enqueue(chunk);
+        }
     }
 }
