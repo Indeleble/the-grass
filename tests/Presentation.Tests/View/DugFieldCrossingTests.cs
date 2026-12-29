@@ -20,6 +20,8 @@ public class DugFieldCrossingTests
     private const int CellMm = 2_000;
     private const int SampleMm = 500;
     private const int MarginMm = 6_000;
+    private const double BankSlope = 1;
+    private const int ToeMm = 300;
     private const int Ground = 100_000;
     private const int Bottom = 90_000;
     private const int Deeper = 80_000;
@@ -225,7 +227,7 @@ public class DugFieldCrossingTests
     private DugField Field()
     {
         PublishGround();
-        var field = new DugField(new DugFieldSettings(SampleMm, MarginMm), Layout, _relief);
+        var field = new DugField(new DugFieldSettings(SampleMm, MarginMm, BankSlope, ToeMm), Layout, _relief);
         _mirror.ChunkApplied += field.OnChunkApplied;
         field.Take([.. _entries]);
         field.Update();

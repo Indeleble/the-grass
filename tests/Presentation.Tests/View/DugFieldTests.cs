@@ -39,7 +39,7 @@ public class DugFieldTests
     {
         _registry = Registry(_grid.Publish);
         _mirror = new ViewMirror(_relief);
-        _field = new DugField(new DugFieldSettings(SampleMm, MarginMm), Layout, _relief);
+        _field = new DugField(new DugFieldSettings(SampleMm, MarginMm, BankSlopeRatio: 1, ToeInsetMm: 300), Layout, _relief);
         _mirror.ChunkApplied += _field.OnChunkApplied;
         for (var row = 0; row < MapSide; row++)
         {

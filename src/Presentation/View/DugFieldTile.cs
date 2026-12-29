@@ -4,7 +4,11 @@ using System.Collections.Generic;
 namespace TheGrass.Presentation.View;
 
 /// <summary>The sizes of the field of what has been dug (the chunk and the cell come from the map).</summary>
-public readonly record struct DugFieldSettings(int SampleMm, int MarginMm);
+/// <param name="SampleMm">Between two samples.</param>
+/// <param name="MarginMm">How far from the drawn edge the field keeps its distance.</param>
+/// <param name="BankSlopeRatio">How much the bank rises for each unit it runs.</param>
+/// <param name="ToeInsetMm">How far inside the drawn edge the bank starts.</param>
+public readonly record struct DugFieldSettings(int SampleMm, int MarginMm, double BankSlopeRatio, int ToeInsetMm);
 
 /// <summary>
 /// The signed distance to the drawn edge of what has been dug over one chunk, and the level of its bottom. The samples
