@@ -16,11 +16,11 @@ internal static class ChannelWaterCases
 {
     private const double HydrographIoU = 0.997;
 
-    // As CoreCases: 0.25 mm of sheet in a cell.
-    private const int CloseUnits = CoreValley.UnitsPerMetre / 4_000;
-
-    // Of the channel flow of a face, in m²/s: the float of the GPU against the double of the twin.
-    private const double FlowGap = 1e-3;
+    // One step from the same state, which is where a formula that differs would show: 2 units and 5e-4 m²/s of a channel flow of up to 6e-2. Over
+    // hundreds of steps the gap in a cell is only written down: the sheet over a ditch sloshes, and the twin against
+    // itself with one unit added drifts as far (measured 2026-12-29: 154 units on the river, 435 on the tank).
+    private const int StepUnits = 2;
+    private const double StepFlow = 5e-4;
 
     private const int StepsBetweenChecks = 50;
     private const int TwinPartitions = 8;
@@ -49,7 +49,13 @@ internal static class ChannelWaterCases
         for (var step = 1; step <= map.Steps; step++)
         {
             pair.Step(map.StepInput(step), map.Substeps);
-            if ((step % StepsBetweenChecks == 0 || step == 1) && pair.Compare($"{label}, step {step}") is { } failure)
+            if (step % StepsBetweenChecks != 0 && step != 1)
+            {
+                continue;
+            }
+
+            if ((pair.Compare($"{label}, step {step}") ?? pair.OneStep(map, step, $"{label}, after step {step}")) is
+                { } failure)
             {
                 return failure;
             }
@@ -214,7 +220,7 @@ internal static class ChannelWaterCases
     }
 
     // ADR-0020, criterion 1, and CA-46: a map of 4 km all under water, without ditches, with 200 and with 2,000 of
-    // 100 faces. A datum, never a condition.
+    // 100 faces. A datum, never a condition. The first run only warms the GPU up.
     private static string? CoreCost()
     {
         const int side = 2_048;
@@ -223,7 +229,7 @@ internal static class ChannelWaterCases
         var valley = ChannelWaterMaps.Valley(
             new GridShape(side, side, 16), (x, z) => 10 + (((x + z) % 2) * 0.01), (_, _) => 0.2,
             CoreValley.TwinParameters with { StepSeconds = 2 });
-        foreach (var ditches in (int[])[0, 200, 2_000, 0])
+        foreach (var ditches in (int[])[0, 0, 200, 2_000, 0, 200, 2_000])
         {
             var edits = Enumerable.Range(0, ditches)
                 .SelectMany(ditch => Enumerable.Range(0, 100).Select(i => ChannelWaterMaps.Channel(
@@ -266,6 +272,8 @@ internal static class ChannelWaterCases
         private long _step;
         private int _largestCellGap;
         private double _largestFlowGap;
+        private int _largestStepGap;
+        private double _largestStepFlowGap;
         private double _lowestIoU = 1;
         private int _otherRemainders;
 
@@ -307,43 +315,73 @@ internal static class ChannelWaterCases
                 return $"{label}: {CoreValley.Total(gpu)} units on the GPU; {_total} expected";
             }
 
-            var gap = water.Zip(CoreValley.Water(twin), (a, b) => Math.Abs(a - b)).Max();
+            var gap = CellGap(twin, gpu);
+            var flow = FlowGapOf(twin, gpu);
             var iou = CoreValley.WetIoU(twin, gpu, CoreValley.WetUnits);
             _largestCellGap = Math.Max(_largestCellGap, gap);
+            _largestFlowGap = Math.Max(_largestFlowGap, flow ?? 0);
             _lowestIoU = Math.Min(_lowestIoU, iou);
-            if (iou < HydrographIoU || gap > CloseUnits)
+            _otherRemainders = ChannelsOf(twin).Zip(ChannelsOf(gpu)).Count(p => p.First.Remainder != p.Second.Remainder);
+            if (iou < HydrographIoU || flow is null)
             {
-                return $"{label}: IoU {iou:F5} and {gap} units apart in a cell";
+                return $"{label}: IoU {iou:F5}, {gap} units apart in a cell, "
+                    + (flow is null ? "other faces with channel" : "the same faces with channel");
             }
 
-            return Channels(label, twin, gpu) ?? Chunks(label);
+            return Chunks(label);
+        }
+
+        // Both solvers loaded with the state of the twin and fed the next step, with every channel again.
+        public string? OneStep(DitchMap map, long step, string label)
+        {
+            var state = _cpu.ExportState();
+            var input = map.InputOf(step + 1) with { ChannelEdits = map.Channels };
+            using var cpu = _valley.NewCpu(TwinPartitions);
+            using var gpu = _valley.NewGpu();
+            foreach (var solver in (ReadOnlySpan<IWaterSolver>)[cpu, gpu])
+            {
+                solver.Load(state);
+                solver.BeginStep(1, input, map.Substeps);
+                solver.Advance(map.Substeps);
+            }
+
+            var (twin, other) = (cpu.ExportState(), gpu.ExportState());
+            var gap = CellGap(twin, other);
+            var flow = FlowGapOf(twin, other);
+            _largestStepGap = Math.Max(_largestStepGap, gap);
+            _largestStepFlowGap = Math.Max(_largestStepFlowGap, flow ?? 0);
+
+            return gap <= StepUnits && flow <= StepFlow
+                ? null
+                : $"{label}: one step leaves {gap} units apart in a cell and a channel flow {flow:E2} m²/s apart";
+        }
+
+        private static int CellGap(WaterState twin, WaterState gpu) =>
+            CoreValley.Water(gpu).Zip(CoreValley.Water(twin), (a, b) => Math.Abs(a - b)).Max();
+
+        // Null if they do not have the same faces with channel.
+        private static double? FlowGapOf(WaterState twin, WaterState gpu)
+        {
+            var (left, right) = (ChannelsOf(twin), ChannelsOf(gpu));
+            if (!left.Select(channel => channel.Face).SequenceEqual(right.Select(channel => channel.Face)))
+            {
+                return null;
+            }
+
+            return left.Length == 0 ? 0 : left.Zip(right).Max(p => Math.Abs(
+                BitConverter.UInt32BitsToSingle(p.First.Flow) - BitConverter.UInt32BitsToSingle(p.Second.Flow)));
         }
 
         public void Report(string label) => GD.Print(
             $"{label}: lowest IoU above 5 cm {_lowestIoU:F5}, largest gap in a cell {_largestCellGap} units, largest "
             + $"gap of a channel flow {_largestFlowGap:E2} m²/s, {_otherRemainders} channel remainders other than the "
-            + "twin's at the last check");
+            + $"twin's at the last check; one step from the same state: {_largestStepGap} units, "
+            + $"{_largestStepFlowGap:E2} m²/s");
 
         public void Dispose()
         {
             _cpu.Dispose();
             Gpu.Dispose();
-        }
-
-        private string? Channels(string label, WaterState twin, WaterState gpu)
-        {
-            var (left, right) = (ChannelsOf(twin), ChannelsOf(gpu));
-            if (!left.Select(channel => channel.Face).SequenceEqual(right.Select(channel => channel.Face)))
-            {
-                return $"{label}: {right.Length} faces with channel on the GPU, {left.Length} in the twin";
-            }
-
-            _otherRemainders = left.Zip(right).Count(pair => pair.First.Remainder != pair.Second.Remainder);
-            var worst = left.Length == 0 ? 0 : left.Zip(right).Max(pair => Math.Abs(
-                BitConverter.UInt32BitsToSingle(pair.First.Flow) - BitConverter.UInt32BitsToSingle(pair.Second.Flow)));
-            _largestFlowGap = Math.Max(_largestFlowGap, worst);
-
-            return worst <= FlowGap ? null : $"{label}: a channel flow {worst:E2} m²/s apart";
         }
 
         private string? Chunks(string label)
