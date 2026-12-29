@@ -194,4 +194,4 @@ Detalle en [rejugabilidad.md](rejugabilidad.md).
 - **Valoración:** L · jugabilidad alta · rejugabilidad alta · viabilidad media.
 
 ## Preguntas abiertas
-Cada P0 y P1 tiene su pregunta en [preguntas-abiertas.md](preguntas-abiertas.md) (1 a 13).
+Las P0 y casi todas las P1 dependen de una decisión tuya: preguntas 1 a 13 de [preguntas-abiertas.md](preguntas-abiertas.md). O-C5, O-D2, O-F2 y O-F3 no la necesitan: siguen de lo ya decidido en la visión.
