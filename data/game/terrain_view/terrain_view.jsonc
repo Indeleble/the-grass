@@ -72,8 +72,8 @@
       "dug_toe_inset_mm": 300,
       "dug_field_cell_mm": 500,
       "dug_field_margin_mm": 6000,
-      // Most steps one pixel takes down to the bank or the bottom.
-      "dug_ray_steps_max": 12,
+      // Most steps one pixel takes down to the bank or the bottom; none advances more than a metre.
+      "dug_ray_steps_max": 32,
       // How far the undug ground is looked for around a cell, and most chunks one frame fills again.
       "dug_fill_radius_cells": 8,
       "dug_fill_chunks_per_frame_max": 4,

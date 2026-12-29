@@ -729,9 +729,8 @@ const float DUG_LIP_MIN_M = 0.02;
 const int DUG_BISECTIONS = 6;
 // A ray this far under the ground has met a jump of the field, not the rounding of a bank: only then is it halved.
 const float DUG_WALL_M = 0.25;
-// The point seen is rounded to this far along the ray, so that the depth pass and the colour pass, which the driver may
-// not compile to the very same arithmetic, write one depth.
-const float DUG_DEPTH_GRID_M = 0.01;
+// Most a step advances over the map: half a cell, so that a ray cannot jump over the narrowest block left undug.
+const float DUG_ADVANCE_MAX_M = 1.0;
 
 // Distance, bottom and the gradient of the distance; the margin where there is no tile.
 vec4 dug_field(vec2 world) {
@@ -774,15 +773,30 @@ float dug_floor(vec4 field, float land) {
 }
 
 // How far the ray can go from a point `gap` above the ground without passing through it. The bank is no steeper than its
-// slope, so gap / (fall + slopes x advance) is safe; over the flat bottom the ground cannot rise before the toe, so a
-// grazing ray goes straight to it and does not run out of steps.
+// slope, so gap / (fall + slopes x advance) is safe; over the flat bottom the drawn shape does not rise before the toe, so a
+// grazing ray takes longer steps there. None is longer than DUG_ADVANCE_MAX_M, as the ground also rises where the shape
+// stops holding, which the distance does not tell.
 float dug_step(vec4 field, float gap, float closing, vec3 ray) {
+ float advance = max(length(ray.xz), DUG_FALL_MIN);
+ float longest = DUG_ADVANCE_MAX_M / advance;
  float safe = gap / closing;
  if (field.x >= -dug_toe_m) {
- return safe;
+ return min(safe, longest);
  }
- float to_toe = (-field.x - dug_toe_m) / max(length(ray.xz), DUG_FALL_MIN);
- return max(safe, min(gap / max(-ray.y, DUG_FALL_MIN), to_toe));
+ float to_toe = (-field.x - dug_toe_m) / advance;
+ return min(max(safe, min(gap / max(-ray.y, DUG_FALL_MIN), to_toe)), longest);
+}
+
+// The normal of a wall where the field jumps: away from where the ground is higher one sample to each side, whatever the
+// camera looks at. `land` is the height of the uploaded ground at the point and `land_slope` how it goes on around it.
+vec3 dug_wall_normal(vec2 world, float land, vec2 land_slope) {
+ vec2 x = vec2(dug_sample_m, 0.0);
+ vec2 z = vec2(0.0, dug_sample_m);
+ vec2 turn = land_slope * dug_sample_m;
+ vec2 rise = vec2(
+ dug_floor(dug_field(world + x), land + turn.x) - dug_floor(dug_field(world - x), land - turn.x),
+ dug_floor(dug_field(world + z), land + turn.y) - dug_floor(dug_field(world - z), land - turn.y));
+ return normalize(vec3(-rise.x, DUG_FALL_MIN, -rise.y));
 }
 
 // True where the pixel is dug: then `seen` enters as the point of the uploaded ground and leaves as the point seen, with
@@ -808,11 +822,10 @@ bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, inout
  gap = at.y - dug_floor(field, lid + dot(land_slope, at.xz - start));
  }
 
- // Past the ground: the field jumps where a shape stops holding or passes its margin, and there stands a wall. The
- // halving keeps the field of the point it stops at: the depth and the colour pass must compute the very same point,
- // and sampling again after the walk made them differ (pixels left undrawn).
- bool wall = false;
- if (gap < -DUG_WALL_M) {
+ // Past the ground: the field jumps where a shape stops holding or passes its margin, and there stands a wall.
+ // Outside the reach of the shape even a little under the ground is past the wall, however low that wall is.
+ bool wall = gap < -DUG_WALL_M || (gap < -DUG_HIT_M && !dug_reaches(field));
+ if (wall) {
  for (int i = 0; i < DUG_BISECTIONS; i++) {
  vec3 middle = 0.5 * (above + at);
  vec4 there = dug_field(middle.xz);
@@ -825,15 +838,13 @@ bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, inout
  above = middle;
  }
  }
- wall = gap < -DUG_WALL_M;
  }
 
- float travelled = dot(at - seen, ray);
- seen += ray * (floor(travelled / DUG_DEPTH_GRID_M + 0.5) * DUG_DEPTH_GRID_M);
+ seen = at;
  float land_here = lid + dot(land_slope, at.xz - start);
  float ground = dug_height(field);
  if (wall) {
- normal = normalize(vec3(-ray.x, 0.0, -ray.z) + vec3(0.0, DUG_FALL_MIN, 0.0));
+ normal = dug_wall_normal(at.xz, land_here, land_slope);
  colour = dug_colour;
  } else if (ground < land_here) {
  bool bank = field.x > -dug_toe_m;

@@ -214,7 +214,7 @@ public static class TerrainViewBinding
         view["dug_toe_inset_mm"] = 300m;
         view["dug_field_cell_mm"] = 500m;
         view["dug_field_margin_mm"] = 6000m;
-        view["dug_ray_steps_max"] = 12m;
+        view["dug_ray_steps_max"] = 32m;
         view["dug_fill_radius_cells"] = 8m;
         view["dug_fill_chunks_per_frame_max"] = 4m;
         view["dug_tiles_per_frame_max"] = 2m;

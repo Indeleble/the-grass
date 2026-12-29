@@ -13,7 +13,8 @@ namespace TheGrass.Game.Terrain.Trial;
 /// A trial scene to see the carved trench (story suavizado 006) before anything in the game has one: made-up ground and
 /// drawn shapes, with no simulation behind them. With <c>-- --dug-shots=&lt;folder&gt;</c> it saves one capture per
 /// framing and quits; <c>--dug-none</c> leaves out what has been dug and <c>--dug-low-sun</c> lowers the sun. A block of
-/// cells is left filled so that the shapes across it stop there. Editor and Debug builds only; its sizes are those of
+/// cells is left filled so that the shapes across it stop there. <c>--dug-gaps</c> paints the sky magenta and leaves the wall
+/// out, to count the pixels nothing draws. Editor and Debug builds only; its sizes are those of
 /// the trial, not of the game.
 /// </summary>
 public sealed partial class DugTrial : Node3D
@@ -21,6 +22,7 @@ public sealed partial class DugTrial : Node3D
     private const string ShotsArgument = "--dug-shots=";
     private const string NoneArgument = "--dug-none";
     private const string LowSunArgument = "--dug-low-sun";
+    private const string GapsArgument = "--dug-gaps";
     private const float SunPitch = -0.5f;
     private const float LowSunPitch = -0.18f;
     private const int MapCells = 256;
@@ -47,6 +49,10 @@ public sealed partial class DugTrial : Node3D
         ("far", new Vector3(110, 420, 420), new Vector3(110, 0, 100)),
         ("filled", new Vector3(150, 9, 189), new Vector3(120, 0, 174)),
         ("deep", new Vector3(208, 22, 250), new Vector3(225, 0, 228)),
+        ("plug", new Vector3(72, 12, 231), new Vector3(101, 2, 230)),
+        ("plug-shallow", new Vector3(202, 7, 175), new Vector3(223, 1, 174)),
+        ("bottoms", new Vector3(223, 12, 128), new Vector3(223, 0, 111)),
+        ("bottoms-reversed", new Vector3(21, 12, 124), new Vector3(21, 0, 107)),
     ];
 
     private readonly Terrain3DView _view = new();
@@ -122,7 +128,7 @@ public sealed partial class DugTrial : Node3D
         var environment = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Color,
-            BackgroundColor = new Color(0.55f, 0.68f, 0.82f),
+            BackgroundColor = Argument(GapsArgument) is null ? new Color(0.55f, 0.68f, 0.82f) : new Color(1, 0, 1),
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             AmbientLightColor = new Color(0.7f, 0.75f, 0.85f),
             AmbientLightEnergy = 0.35f,
@@ -133,8 +139,7 @@ public sealed partial class DugTrial : Node3D
     private void BuildGround()
     {
         var terrain = BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(GameTexts.DataFolder()));
-        // A replica left at height zero: a shape whose bottom is zero holds wherever it goes, and the ground uploaded
-        // on top is the undug one.
+        // Only to build the ground: the undug one is uploaded on top, and the shapes bring their own relief.
         var relief = new MirrorLayer<int>(new LayerId(1), MapCells / ChunkCells * (MapCells / ChunkCells));
         var dug = TerrainDugSource.From(terrain.Dug);
         var isDug = Argument(NoneArgument) is null;
@@ -142,8 +147,11 @@ public sealed partial class DugTrial : Node3D
         UploadUndugGround(relief.ChunkCount);
         if (isDug)
         {
-            UploadTrenches(relief, dug.Field, terrain.Dug.TilesPerFrameMax);
-            AddWallInTrench();
+            UploadTrenches(relief.ChunkCount, dug.Field, terrain.Dug.TilesPerFrameMax);
+            if (Argument(GapsArgument) is null)
+            {
+                AddWallInTrench();
+            }
         }
     }
 
@@ -179,10 +187,10 @@ public sealed partial class DugTrial : Node3D
         return (int)(GroundUnits + ((RaisedUnits - GroundUnits) * raise) + ((HighUnits - RaisedUnits) * high) + wave);
     }
 
-    private void UploadTrenches(MirrorLayer<int> relief, DugFieldSettings settings, int tilesPerFrameMax)
+    private void UploadTrenches(int chunkCount, DugFieldSettings settings, int tilesPerFrameMax)
     {
-        var field = DugTrialShapes.Field(settings, Layout, relief);
-        var pump = new DugFieldUploadPump(relief.ChunkCount, tilesPerFrameMax);
+        var field = DugTrialShapes.Field(settings, Layout);
+        var pump = new DugFieldUploadPump(chunkCount, tilesPerFrameMax);
         pump.Mark(field.Update());
         // All at once: the trial has no frame to protect.
         while (pump.UploadFrame(field, _view) > 0)
