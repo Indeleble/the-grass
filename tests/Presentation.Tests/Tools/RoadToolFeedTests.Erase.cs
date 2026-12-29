@@ -125,6 +125,9 @@ public partial class RoadToolFeedTests
     {
         MarkedTee();
         _feed.Frame(toolOpen: true);
+        // The first full comparison of the shown marks allocates once per process, and the frame
+        // above stops short of it; without this one the result depends on the order of the tests.
+        _feed.Frame(toolOpen: true);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         var changed = false;
