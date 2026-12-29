@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using TheGrass.Simulation.HydraulicWorks;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Content;
 
@@ -12,19 +15,45 @@ public static class DitchTypeBinding
     /// <summary>The data file, relative to the content folder.</summary>
     public const string DataPath = "water/hydraulic_works/ditch_types.jsonc";
 
+    private const string DepthKey = "ditch_depth_m";
+    private const string MaxDepthKey = "max_ditch_depth_m";
+
+    // Universal constants, not balance.
+    private const int CmPerMetre = 100;
+    private const int MmPerMetre = 1_000;
+
     public static TableBinding Table => TableBinding.Of(Name, DataPath, new SchemaMigrations(1), Typed);
 
     /// <summary>What no schema can write between the fields of a type.</summary>
     public static ICrossValidator Validator => new Rules();
 
-    private static DitchType Typed(SourceEntry entry, ICollection<ContentError> errors) => new()
+    private static DitchType Typed(SourceEntry entry, ICollection<ContentError> errors)
     {
-        WidthCm = 0,
-        DepthUnits = 0,
-        MaxDepthUnits = 0,
-        DefaultSlope = default,
-        MinCurveRadiusMm = 0,
-    };
+        var slopePointer = $"{entry.EntryPointer}/default_ditch_slope_m_m";
+        if (!entry.Quantities.TryFactor(slopePointer, out var slope, out var error))
+        {
+            errors.Add(error);
+        }
+
+        return new DitchType
+        {
+            WidthCm = Length(entry, "ditch_width_m", CmPerMetre, errors),
+            DepthUnits = Length(entry, DepthKey, Elevation.UnitsPerMetre, errors),
+            MaxDepthUnits = Length(entry, MaxDepthKey, Elevation.UnitsPerMetre, errors),
+            DefaultSlope = slope,
+            MinCurveRadiusMm = Length(entry, "min_ditch_curve_radius_m", MmPerMetre, errors),
+        };
+    }
+
+    private static int Length(SourceEntry entry, string name, int unitsPerMetre, ICollection<ContentError> errors)
+    {
+        if (!entry.Quantities.TryLength($"{entry.EntryPointer}/{name}", unitsPerMetre, out var length, out var error))
+        {
+            errors.Add(error);
+        }
+
+        return length;
+    }
 
     private sealed class Rules : ICrossValidator
     {
@@ -34,6 +63,26 @@ public static class DitchTypeBinding
 
         public IReadOnlyList<string> RunsAfter => [];
 
-        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables) => [];
+        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
+        {
+            ArgumentNullException.ThrowIfNull(tables);
+            var types = tables[Name];
+            var report = new FileReport(types.File, types.Document);
+            var list = types.Document.Root![Name]!.AsArray();
+            for (var i = 0; i < list.Count; i++)
+            {
+                var type = list[i]!;
+                var depth = type[DepthKey]!.GetValue<decimal>();
+                var maximum = type[MaxDepthKey]!.GetValue<decimal>();
+                if (depth > maximum)
+                {
+                    yield return report.At(
+                        $"/{Name}/{i}/{DepthKey}",
+                        string.Create(
+                            CultureInfo.InvariantCulture,
+                            $"'{type[EntryListValidator.Id]}': {DepthKey} = {depth} must be at most {MaxDepthKey} = {maximum}"));
+                }
+            }
+        }
     }
 }

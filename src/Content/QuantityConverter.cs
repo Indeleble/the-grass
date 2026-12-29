@@ -59,6 +59,15 @@ public sealed class QuantityConverter(string file, JsoncDocument document)
         return converted;
     }
 
+    /// <param name="unitsPerMetre">How many of the unit the simulation stores the length in make a metre.</param>
+    public bool TryLength(
+        string jsonPointer, int unitsPerMetre, out int length, [NotNullWhen(false)] out ContentError? error)
+    {
+        var converted = TryAmount(jsonPointer, [new("_m", unitsPerMetre)], out var amount, out error);
+        length = checked((int)amount);
+        return converted;
+    }
+
     public bool TryDuration(string jsonPointer, out Duration duration, [NotNullWhen(false)] out ContentError? error)
     {
         DemandMark(jsonPointer, new FlowMarks(Rate: false, Duration: true));

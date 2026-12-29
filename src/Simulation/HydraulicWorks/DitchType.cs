@@ -1,3 +1,4 @@
+using System;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 
@@ -22,5 +23,12 @@ public sealed record DitchType : IContentRecord
 
     public void WriteCanonical(ContentHashWriter writer)
     {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger(WidthCm);
+        writer.WriteInteger(DepthUnits);
+        writer.WriteInteger(MaxDepthUnits);
+        writer.WriteInteger(DefaultSlope.Numerator);
+        writer.WriteInteger(DefaultSlope.Denominator);
+        writer.WriteInteger(MinCurveRadiusMm);
     }
 }
