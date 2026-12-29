@@ -38,6 +38,9 @@ La materia orgánica sube un poco la retención de agua.
 ### 5. Permacultura (2026-12-30): **a**, como reglas del mundo
 El jugador las descubre y las combina con las herramientas que tiene, con muy pocas nuevas.
 
+### 6. Sin hitos ni victoria (2026-12-30): **a**, sin cambios
+Las metas son lo que el valle permite.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
