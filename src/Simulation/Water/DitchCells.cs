@@ -15,7 +15,11 @@ internal readonly record struct DitchCell(long Floor, long AreaCm2);
 /// </summary>
 /// <param name="bed">The effective bed of every cell, in water units of depth; its owner may edit it.</param>
 /// <param name="channels">The channel of every face that has one; its owner edits it.</param>
-internal sealed class DitchCells(GridShape shape, long[] bed, IReadOnlyDictionary<int, ChannelFace> channels)
+/// <param name="onCell">Told every cell derived again, whether or not its ditch changes.</param>
+/// <param name="onMark">Told every chunk whose mark changes.</param>
+internal sealed class DitchCells(
+    GridShape shape, long[] bed, IReadOnlyDictionary<int, ChannelFace> channels, Action<int>? onCell = null,
+    Action<int>? onMark = null)
 {
     // Not a design value: the longest link between cells, that of a conduit under a wall (ADR-0020 D3).
     private const int MarkReachCells = 2;
@@ -67,6 +71,7 @@ internal sealed class DitchCells(GridShape shape, long[] bed, IReadOnlyDictionar
 
     private void Update(int cell)
     {
+        onCell?.Invoke(cell);
         Span<int> faces = stackalloc int[FacesAroundACell];
         var floor = long.MaxValue;
         var area = 0L;
@@ -152,7 +157,13 @@ internal sealed class DitchCells(GridShape shape, long[] bed, IReadOnlyDictionar
         {
             for (var column = Math.Max(0, x - MarkReachCells) / side; column <= lastColumn; column++)
             {
-                _near[(row * shape.ChunksX) + column] += change;
+                var chunk = (row * shape.ChunksX) + column;
+                var wasMarked = IsMarked(chunk);
+                _near[chunk] += change;
+                if (IsMarked(chunk) != wasMarked)
+                {
+                    onMark?.Invoke(chunk);
+                }
             }
         }
     }

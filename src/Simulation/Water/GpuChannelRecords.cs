@@ -49,9 +49,6 @@ public sealed class GpuChannelRecords
     // A channel is no wider than its cell (CA-25).
     private const int MaxWidthCm = GridResolve.CellSizeMm / 10;
 
-    // The longest link between cells, that of a conduit (ADR-0020 D3): how far the near mark reaches.
-    private const int MarkReachCells = 2;
-
     private readonly GridShape _shape;
     private readonly long[] _bed;
     private readonly SortedDictionary<int, ChannelFace> _channels = [];
@@ -61,6 +58,10 @@ public sealed class GpuChannelRecords
     // Only looked up by cell, never walked: its order does not matter.
     private readonly Dictionary<int, ChannelRecord> _records = [];
     private readonly ChannelBlocks _blocks = new();
+
+    // What the edits of the step under way touch, as the ditches tell it.
+    private readonly SortedSet<int> _touchedCells = [];
+    private readonly SortedSet<int> _changedMarks = [];
     private bool _everyHeader = true;
 
     public GpuChannelRecords(GridShape shape, IReadOnlyList<Elevation> bed)
@@ -71,7 +72,8 @@ public sealed class GpuChannelRecords
 
         _shape = shape;
         _bed = bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit).ToArray();
-        _ditches = new DitchCells(shape, _bed, _channels);
+        _ditches = new DitchCells(
+            shape, _bed, _channels, cell => _touchedCells.Add(cell), chunk => _changedMarks.Add(chunk));
         _chunks = [.. Enumerable.Range(0, shape.ChunkCount).Select(_ => new Chunk())];
     }
 
@@ -121,20 +123,19 @@ public sealed class GpuChannelRecords
         ArgumentNullException.ThrowIfNull(elevationEdits);
         ArgumentNullException.ThrowIfNull(channelEdits);
 
-        var cells = new SortedSet<int>();
-        ApplyBed(elevationEdits, cells);
-        var still = ApplyChannels(channelEdits, cells);
+        _touchedCells.Clear();
+        _changedMarks.Clear();
+        ApplyBed(elevationEdits);
+        var still = ApplyChannels(channelEdits);
 
-        var headers = new SortedSet<int>();
         var content = new SortedSet<int>();
         var moved = new SortedSet<int>();
-        foreach (var cell in cells)
+        foreach (var cell in _touchedCells)
         {
             Rewrite(cell, content, moved);
-            Mark(cell, headers);
         }
 
-        headers.UnionWith(moved);
+        var headers = new SortedSet<int>(_changedMarks.Union(moved));
         if (_everyHeader)
         {
             headers.UnionWith(Enumerable.Range(0, _shape.ChunkCount));
@@ -174,7 +175,7 @@ public sealed class GpuChannelRecords
             before += System.Numerics.BitOperations.PopCount(state.Mask[word]);
         }
 
-        header[FlagsWord] = state.Near ? NearFlag : 0;
+        header[FlagsWord] = _ditches.IsMarked(chunk) ? NearFlag : 0;
 
         return header;
     }
@@ -213,23 +214,18 @@ public sealed class GpuChannelRecords
         return ((state.Base + ChannelMask.Rank(state.Mask, local)) * 2) + (face % 2);
     }
 
-    private void ApplyBed(IReadOnlyList<BedElevationEdit> edits, SortedSet<int> cells)
+    private void ApplyBed(IReadOnlyList<BedElevationEdit> edits)
     {
         foreach (var edit in edits)
         {
             _bed[edit.Cell.Value] = edit.Bed.Units * WaterKernelCoefficients.UnitsPerElevationUnit;
             _ditches.UpdateBed(edit.Cell);
-            if (_channels.Count > 0)
-            {
-                // The faces of the cell move the floor of its neighbours too.
-                AddAround(edit.Cell.Value, cells);
-            }
         }
     }
 
     // Returns the faces whose flow goes: the removed and the shut ones. A slot without a row is always at rest, so a
     // new face needs nothing.
-    private List<int> ApplyChannels(IReadOnlyList<ChannelEdit> edits, SortedSet<int> cells)
+    private List<int> ApplyChannels(IReadOnlyList<ChannelEdit> edits)
     {
         var still = new List<int>();
         foreach (var edit in edits)
@@ -250,24 +246,9 @@ public sealed class GpuChannelRecords
             }
 
             _ditches.UpdateFace(edit.Face);
-            AddAround(face / 2, cells);
         }
 
         return still;
-    }
-
-    // The cell and those a face away: the ones whose ditch an edit can change.
-    private void AddAround(int cell, SortedSet<int> cells)
-    {
-        var x = cell % _shape.WidthCells;
-        var z = cell / _shape.WidthCells;
-        for (var row = Math.Max(0, z - 1); row <= Math.Min(_shape.HeightCells - 1, z + 1); row++)
-        {
-            for (var column = Math.Max(0, x - 1); column <= Math.Min(_shape.WidthCells - 1, x + 1); column++)
-            {
-                cells.Add((row * _shape.WidthCells) + column);
-            }
-        }
     }
 
     // The record of a cell from its ditch and faces; a change of the cells with record moves its block.
@@ -309,29 +290,6 @@ public sealed class GpuChannelRecords
     }
 
     private ChannelFace? FaceRow(int face) => _channels.TryGetValue(face, out var channel) ? channel : null;
-
-    // The near mark of the chunks a cell can reach: those of the four corners of its reach.
-    private void Mark(int cell, SortedSet<int> headers)
-    {
-        var x = cell % _shape.WidthCells;
-        var z = cell / _shape.WidthCells;
-        var side = _shape.ChunkSideCells;
-        var lastColumn = Math.Min(_shape.WidthCells - 1, x + MarkReachCells) / side;
-        var lastRow = Math.Min(_shape.HeightCells - 1, z + MarkReachCells) / side;
-        for (var row = Math.Max(0, z - MarkReachCells) / side; row <= lastRow; row++)
-        {
-            for (var column = Math.Max(0, x - MarkReachCells) / side; column <= lastColumn; column++)
-            {
-                var chunk = (row * _shape.ChunksX) + column;
-                var near = _ditches.IsMarked(chunk);
-                if (_chunks[chunk].Near != near)
-                {
-                    _chunks[chunk].Near = near;
-                    headers.Add(chunk);
-                }
-            }
-        }
-    }
 
     // The blocks left are freed at the end, so that no new block of this upload lies on one still to be copied.
     private List<RecordBlock> Lay(SortedSet<int> content, SortedSet<int> moved)
@@ -397,12 +355,10 @@ public sealed class GpuChannelRecords
 
         public int Capacity { get; set; }
 
-        public bool Near { get; set; }
-
         public void Clear()
         {
             Array.Clear(Mask);
-            (Base, Count, Capacity, Near) = (0, 0, 0, false);
+            (Base, Count, Capacity) = (0, 0, 0);
         }
     }
 }

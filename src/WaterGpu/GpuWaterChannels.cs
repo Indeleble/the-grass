@@ -35,13 +35,22 @@ internal sealed class GpuWaterChannels : IDisposable
     // The flows of the last load, until the first step brings the table whose faces take them.
     private WaterState? _loaded;
 
+    /// <exception cref="InvalidOperationException">The device could not create a buffer.</exception>
     public GpuWaterChannels(RenderingDevice device, GridShape shape, IReadOnlyList<Elevation> bed)
     {
         _device = device;
         _shape = shape;
         _records = new GpuChannelRecords(shape, bed);
-        _headers = Create(shape.ChunkCount * HeaderBytes);
-        Grow(FirstSlots);
+        try
+        {
+            _headers = Create(shape.ChunkCount * HeaderBytes);
+            Grow(FirstSlots);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     /// <summary>The bytes of headers and records the last step uploaded.</summary>
@@ -162,9 +171,15 @@ internal sealed class GpuWaterChannels : IDisposable
             {
                 // A buffer cannot be copied onto itself: through a buffer of its own.
                 var scratch = Create(run.Count * FlowBytes);
-                Copy(from, scratch, run.From * FlowBytes, 0, run.Count * FlowBytes);
-                Copy(scratch, to, 0, run.To * FlowBytes, run.Count * FlowBytes);
-                _device.FreeRid(scratch);
+                try
+                {
+                    Copy(from, scratch, run.From * FlowBytes, 0, run.Count * FlowBytes);
+                    Copy(scratch, to, 0, run.To * FlowBytes, run.Count * FlowBytes);
+                }
+                finally
+                {
+                    _device.FreeRid(scratch);
+                }
             }
             else
             {
