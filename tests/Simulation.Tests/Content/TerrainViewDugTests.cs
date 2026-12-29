@@ -1,13 +1,12 @@
 using System;
 using System.IO;
-using System.Linq;
 using TheGrass.Content;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Content;
 
 // Story suavizado 005: how what has been dug is drawn is data of the drawn terrain.
-public sealed class TerrainViewDugTests : IDisposable
+public sealed class TerrainViewDugTests : TerrainViewFileTests
 {
     private static readonly string[] Names =
     [
@@ -23,21 +22,10 @@ public sealed class TerrainViewDugTests : IDisposable
         "dug_ground_colour",
     ];
 
-    private readonly DirectoryInfo _copy = Directory.CreateTempSubdirectory("thegrass-dug-view-");
-
     public TerrainViewDugTests()
+        : base("thegrass-dug-view-")
     {
-        foreach (var file in Directory.EnumerateFiles(DataFolderTests.Find(), "*", SearchOption.AllDirectories))
-        {
-            var target = Path.Combine(_copy.FullName, Path.GetRelativePath(DataFolderTests.Find(), file));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
-        }
     }
-
-    public void Dispose() => _copy.Delete(recursive: true);
-
-    private string DataFile => Path.Combine(_copy.FullName, TerrainViewBinding.DataPath);
 
     [Fact]
     public void BaseData_TerrainView_HasTheLookOfWhatIsDug() => Assert.Equal(BaseDug(), View().Dug);
@@ -131,19 +119,4 @@ public sealed class TerrainViewDugTests : IDisposable
         TilesPerFrameMax: 2,
         TilesResidentMax: 512,
         GroundColour: new TerrainColour(0x5c, 0x4a, 0x33));
-
-    private TerrainView View() => BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(_copy.FullName));
-
-    // The line of a value of the file, which is one per line.
-    private void Rewrite(string name, string line) => File.WriteAllLines(
-        DataFile,
-        File.ReadAllLines(DataFile).Select(
-            old => old.TrimStart().StartsWith($"\"{name}\":", StringComparison.Ordinal) ? line : old).ToArray());
-
-    private void AssertRejected(string name)
-    {
-        var error = Assert.Single(Assert.Throws<ContentLoadException>(() => View()).Errors);
-
-        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
-    }
 }

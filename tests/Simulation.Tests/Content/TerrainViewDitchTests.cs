@@ -7,15 +7,12 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Content;
 
 // Story obras-hidraulicas 017b: how an irrigation ditch is drawn is data of the drawn terrain (CA-41, data part).
-public sealed class TerrainViewDitchTests : IDisposable
+public sealed class TerrainViewDitchTests : TerrainViewFileTests
 {
-    private readonly DirectoryInfo _copy = Directory.CreateTempSubdirectory("thegrass-ditch-view-");
-
-    public TerrainViewDitchTests() => DataCopy.Of(DataFolderTests.Find(), _copy.FullName);
-
-    public void Dispose() => _copy.Delete(recursive: true);
-
-    private string DataFile => Path.Combine(_copy.FullName, TerrainViewBinding.DataPath);
+    public TerrainViewDitchTests()
+        : base("thegrass-ditch-view-")
+    {
+    }
 
     [Fact]
     public void BaseData_TerrainView_HasTheLookOfAnIrrigationDitch() => Assert.Equal(BaseDitch(), View().Ditch);
@@ -105,7 +102,7 @@ public sealed class TerrainViewDitchTests : IDisposable
             TerrainViewBinding.Name, LayerOperation.Patch, new ContentFile("mod_a.jsonc", document), string.Empty);
 
         var loaded = new ContentLoader(
-            _copy.FullName,
+            DataFolder,
             BaseGameContent.Tables(),
             BaseGameContent.Validators(),
             [new SourcedLayer("mod_a", [patch])],
@@ -135,9 +132,9 @@ public sealed class TerrainViewDitchTests : IDisposable
     [Fact]
     public void Load_DitchValueChangedInData_DoesNotChangeTheHashOfTheContent()
     {
-        var before = BaseGameContent.LoadWithPresentation(_copy.FullName).Content.Hash;
+        var before = BaseGameContent.LoadWithPresentation(DataFolder).Content.Hash;
         Rewrite("ditch_ray_steps_max", "\"ditch_ray_steps_max\": 32,");
-        var after = BaseGameContent.LoadWithPresentation(_copy.FullName);
+        var after = BaseGameContent.LoadWithPresentation(DataFolder);
 
         Assert.Equal(before, after.Content.Hash);
         Assert.Equal(32, BaseGameContent.TerrainView(after).Ditch.RayStepsMax);
@@ -152,19 +149,4 @@ public sealed class TerrainViewDitchTests : IDisposable
         RayAdvanceMaxMm: 100,
         TilesPerFrameMax: 2,
         TilesResidentMax: 512);
-
-    private TerrainView View() => BaseGameContent.TerrainView(BaseGameContent.LoadWithPresentation(_copy.FullName));
-
-    // The line of a value of the file, which is one per line.
-    private void Rewrite(string name, string line) => File.WriteAllLines(
-        DataFile,
-        File.ReadAllLines(DataFile).Select(
-            old => old.TrimStart().StartsWith($"\"{name}\":", StringComparison.Ordinal) ? line : old).ToArray());
-
-    private void AssertRejected(string name)
-    {
-        var error = Assert.Single(Assert.Throws<ContentLoadException>(() => View()).Errors);
-
-        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
-    }
 }
