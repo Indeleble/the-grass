@@ -19,7 +19,7 @@
 
 ### Qué hay hoy (leído en el código, `cda6f72d`)
 - El terreno es Terrain3D con el sombreador propio `src/Game/Terrain/terrain_surface.gdshader`; los caminos se pintan con un campo de distancia por trozo (`RoadTileTextures.cs`, render 023b).
-- La lámina es `src/Game/Water/water_surface.gdshader`, por celda e interpolada entre centros; con la 012 una celda con zanja da su nivel η, por debajo del terreno.
+- La lámina es `src/Game/Water/water_surface.gdshader`, por celda e interpolada entre centros; con la 012b una celda con zanja da su nivel η, por debajo del terreno.
 
 ## Criterios de aceptación (de la opción recomendada, B2; se reescriben con el veredicto)
 - [ ] Malla de la zanja a partir del trazo publicado (013): taludes y fondo cada `ditch_mesh_step_m` `[PREGUNTA: el paso y los colores salen del prototipo y van a `data/` por la especificación]`, sobre la altura del terreno muestreada con `TerrainHeightSampler`; función pura en Presentation con test antes (aserción que falla: una recta de 10 m da 0 vértices).
@@ -48,7 +48,7 @@ Provisional (opción B2): más de 5 → se parte con el veredicto, p. ej. (a) ma
 Nada en la simulación.
 
 ## Dependencias
-- Depende de: el prototipo de aspecto (veredicto del usuario), 012, 013, 016.
+- Depende de: el prototipo de aspecto (veredicto del usuario), 012b, 013, 016.
 - Desbloquea: el cierre de lo jugable mínimo de la acequia.
 
 ## Evidencias

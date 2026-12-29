@@ -10,6 +10,7 @@ namespace TheGrass.Simulation.Water;
 public sealed class WaterState
 {
     private const double MaxStorableFlow = 3.4028234663852886E+38;
+    private const uint MinusZeroBits = 0x8000_0000;
 
     private readonly int[] _water;
 
@@ -84,7 +85,7 @@ public sealed class WaterState
     }
 
     /// <summary>How many faces have a channel.</summary>
-    internal int ChannelCount { get; private set; }
+    public int ChannelCount { get; private set; }
 
     /// <param name="position">From 0 to <see cref="ChannelCount"/>, in ascending order of face.</param>
     internal FaceIndex ChannelFaceAt(int position)
@@ -245,6 +246,72 @@ public sealed class WaterState
         water.CopyTo(_water, 0);
         CopyBits(flowBits, _flows);
         remainders.CopyTo(_remainders, 0);
+    }
+
+    /// <summary>The flows of the faces with channel, in face order, the flow by its bits.</summary>
+    /// <exception cref="ArgumentException">A buffer whose length is not <see cref="ChannelCount"/>.</exception>
+    public void CopyChannelsTo(int[] faces, uint[] flowBits, int[] remainders)
+    {
+        ThrowIfNotOneEach(faces, flowBits, remainders);
+        if (faces.Length != ChannelCount)
+        {
+            throw new ArgumentException($"The buffers hold {faces.Length} channels; there are {ChannelCount}.");
+        }
+
+        _channelFaces.AsSpan(0, ChannelCount).CopyTo(faces);
+        Buffer.BlockCopy(_channelFlows, 0, flowBits, 0, ChannelCount * sizeof(uint));
+        _channelRemainders.AsSpan(0, ChannelCount).CopyTo(remainders);
+    }
+
+    /// <summary>Replaces the channel flows with those of the buffers. Nothing changes if any is rejected.</summary>
+    /// <exception cref="ArgumentException">Buffers of different lengths, or faces that do not ascend.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// A face beyond the map, a flow that is not finite, or a remainder of a whole unit or more.
+    /// </exception>
+    public void LoadChannelsFrom(int[] faces, uint[] flowBits, int[] remainders)
+    {
+        ThrowIfNotOneEach(faces, flowBits, remainders);
+        ThrowIfNotAscendingFaces(faces);
+        ThrowIfAnyNotFinite(flowBits);
+        foreach (var remainder in remainders)
+        {
+            ThrowIfNotARemainder(remainder);
+        }
+
+        // A still channel has one form in the hash and the save: never -0.
+        var still = Array.ConvertAll(flowBits, bits => bits == MinusZeroBits ? 0u : bits);
+        ChannelCount = faces.Length;
+        _channelFaces = [.. faces];
+        _channelFlows = new float[ChannelCount];
+        CopyBits(still, _channelFlows);
+        _channelRemainders = [.. remainders];
+    }
+
+    private static void ThrowIfNotOneEach(int[] faces, uint[] flowBits, int[] remainders)
+    {
+        ArgumentNullException.ThrowIfNull(faces);
+        ArgumentNullException.ThrowIfNull(flowBits);
+        ArgumentNullException.ThrowIfNull(remainders);
+        if (flowBits.Length != faces.Length || remainders.Length != faces.Length)
+        {
+            throw new ArgumentException(
+                $"There are {faces.Length} faces, {flowBits.Length} flows and {remainders.Length} remainders.");
+        }
+    }
+
+    private void ThrowIfNotAscendingFaces(int[] faces)
+    {
+        var before = -1;
+        foreach (var face in faces)
+        {
+            if (face <= before)
+            {
+                throw new ArgumentException("The faces of the channels do not ascend.", nameof(faces));
+            }
+
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(face, _flows.Length, nameof(faces));
+            before = face;
+        }
     }
 
     // A copy of raw bytes between arrays of 32 bits: the flows cross as bits, never as numbers (ADR-0004).

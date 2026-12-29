@@ -153,8 +153,9 @@ internal sealed class GpuWaterBuffers : IDisposable
         return indices;
     }
 
+    // Zeroed without data: a solver that has loaded nothing is dry, as the twin, and not what the device held.
     private Rid Create(int words, byte[]? data) =>
-        _device.StorageBufferCreate((uint)(words * sizeof(int)), data ?? []);
+        _device.StorageBufferCreate((uint)(words * sizeof(int)), data ?? new byte[words * sizeof(int)]);
 
     private void Update(Rid buffer, Array words, int firstWord)
     {

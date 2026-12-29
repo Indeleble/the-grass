@@ -1,7 +1,7 @@
 # Historia 016: Trazar una acequia en el valle: dibujarla, confirmarla y que exista
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 31 y 32
-> **Estado**: Lista (tras 012, 012a y 015)
+> **Estado**: Lista (tras 012, 012a, 012b y 015)
 > **Capa**: Presentación
 > **Tipo**: Visual (la lógica comprobable está en 014 y 015)
 > **Estimación**: M
@@ -46,7 +46,7 @@ Tests: por captura; la lógica, en las 014 y 015.
 Nada en la simulación.
 
 ## Dependencias
-- Depende de: 012, 012a, 015; herramientas-de-trazado 088c integrada (comparten `ValleyView.cs`, en serie).
+- Depende de: 012, 012a, 012b, 015; herramientas-de-trazado 088c integrada (comparten `ValleyView.cs`, en serie).
 - Desbloquea: la captura final de la 017.
 - En serie con: cualquier historia que toque `ValleyView.cs`, `ToolSelectorBar.cs` o `ToolPanel.cs`.
 

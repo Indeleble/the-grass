@@ -27,6 +27,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     private readonly GridShape _shape;
     private readonly GpuWaterBed _bed;
     private readonly GpuWaterBuffers _buffers;
+    private readonly GpuWaterChannels _channels;
     private readonly GpuWaterSources _sources;
     private readonly GpuWaterCore _core;
     private readonly GpuWaterSummary _summary;
@@ -65,6 +66,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         _sheet = new GpuWaterSheetReads(device, _buffers, shape.CellCount);
         try
         {
+            _channels = new GpuWaterChannels(device, shape, bed);
             _sources = new GpuWaterSources(device, shape.CellCount);
             _core = new GpuWaterCore(device, _buffers, shape, parameters);
             _summary = new GpuWaterSummary(device, _buffers, shape);
@@ -75,6 +77,7 @@ public sealed class GpuWaterSolver : IWaterSolver
             _summary?.Dispose();
             _core?.Dispose();
             _sources?.Dispose();
+            _channels?.Dispose();
             _buffers.Dispose();
             throw;
         }
@@ -94,6 +97,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     internal void LoadUnchecked(int[] water, uint[] flowBits, int[] remainders)
     {
         _buffers.Upload(water, flowBits, remainders);
+        _channels.Load(new WaterState(_shape));
         StartOver();
     }
 
@@ -131,6 +135,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         // From here a failure leaves part of each state on the GPU (TD-488); the end of the load clears this.
         _failure = "A load failed half way. Load a state to go on.";
         _buffers.Upload(water, flowBits, remainders);
+        _channels.Load(state);
         StartOver();
     }
 
@@ -141,8 +146,8 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// </summary>
     /// <exception cref="InvalidOperationException">The step before still has substeps to run, or the solver is
     /// invalid.</exception>
-    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin, any
-    /// channel edit or any work of the soil.</exception>
+    /// <exception cref="NotSupportedException">The rain of a region other than the valley's, as in the twin, a
+    /// conduit or a half-open gate, or any work of the soil.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An entry on a cell beyond the map, or an edited bed beyond the
     /// 32 bits of the GPU.</exception>
     public void BeginStep(long worldStep, WaterStepInput input, int substeps)
@@ -156,13 +161,10 @@ public sealed class GpuWaterSolver : IWaterSolver
             throw new NotSupportedException("The GPU only takes the rain of the one climate region of the valley.");
         }
 
-        // Ignoring them would lose the ditches without a word (obras hidráulicas 002; the GPU gets them in 011).
-        if (input.ChannelEdits.Count > 0)
-        {
-            throw new NotSupportedException("The GPU solver has no channels yet: use the twin for a map with ditches.");
-        }
+        _channels.ThrowIfUnsupported(input.ChannelEdits);
 
-        // Nor its soil: that water would neither enter the map nor be missed (hydrology 039c brings it).
+        // Ignoring its soil work would lose water too: it would neither enter the map nor be missed (hydrology 039c
+        // brings it).
         if (HasSoilWork(input))
         {
             throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");
@@ -258,6 +260,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
         var state = new WaterState(_shape);
         state.LoadFrom(water, flowBits, remainders);
+        _channels.ExportInto(state, _buffers.Current);
 
         return state;
     }
@@ -282,6 +285,15 @@ public sealed class GpuWaterSolver : IWaterSolver
 
         return _core.ProbeCarry(movements, remainders, caps);
     }
+
+    /// <summary>Blocking, for the harness only: the channel table as the buffers of the GPU hold it.</summary>
+    internal IReadOnlyList<(FaceIndex Face, ChannelFace Channel)> ReadChannelTable() => _channels.ReadTable();
+
+    /// <summary>For the harness only: the bytes of headers and records the last step uploaded.</summary>
+    internal long ChannelBytesUploaded => _channels.BytesUploaded;
+
+    /// <summary>For the harness only: the bytes the channel buffers take on the GPU.</summary>
+    internal long ChannelBytesAllocated => _channels.BytesAllocated;
 
     /// <summary>The surface the render reads (render 024); null once released or on a device without its format.
     /// </summary>
@@ -325,6 +337,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         _sheet.Dispose();
         _core.Dispose();
         _sources.Dispose();
+        _channels.Dispose();
         _buffers.Dispose();
     }
 
@@ -339,6 +352,8 @@ public sealed class GpuWaterSolver : IWaterSolver
         try
         {
             _bed.Change(edits);
+            // Before the upload of the bed, so that the channels follow the terrain too if it fails.
+            _channels.Apply(input, _buffers.Current);
             UploadBed();
             _sources.Apply(input, _buffers.Water);
             AfterSources?.Invoke();
