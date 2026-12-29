@@ -1,11 +1,11 @@
 # Historia 010: Subpasos con acequias: `maxChannelDepth` y planificador SCp
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Lista (tras 007 y 009: el criterio 3 usa el escenario de la 009)
+> **Estado**: En curso (tras 007 y 009: el criterio 3 usa el escenario de la 009)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1136-subpasos
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1119: caso de la oscilación, de la revisión previa de la 009)
 
@@ -53,7 +53,12 @@ Sin acequias, nada. Con acequias, el número de subpasos.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter FullyQualifiedName~ChannelSubstepTests`, con solo las firmas): 10 con error, 6 superados.
+- `Summary_TellsTheWaterOverTheFloorOfTheDitch`: Expected 2000, Actual 0.
+- `Plan_TakesTheGreaterOfSurfaceAndChannel`: Expected 111, Actual 50 (y 157/79, 79/50).
+- `AChannelPutOrRemoved_CountsFromItsOwnStep`: Expected 111, Actual 50.
+- `Summary_WithChannelDepth_IsReadBack`: Expected 5000, Actual 0.
+- `AFedDitchAsTheDeepestWater_DoesNotSwing`: Range (0.030 - 0.033), Actual 0.019275.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

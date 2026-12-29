@@ -130,6 +130,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
         _channels.TryGetValue(face.Value, out channel);
 
+    /// <summary>A seam for the tests: the water after the last substep run, also in the middle of a step.</summary>
+    internal WaterState Current => _current;
+
     /// <summary>The ditches derived from the channels and the bed.</summary>
     internal DitchCells Ditches => _ditches;
 

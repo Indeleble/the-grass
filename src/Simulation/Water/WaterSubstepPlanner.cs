@@ -15,7 +15,8 @@ public static class WaterSubstepPlanner
 
     private const double MetresPerMillimetre = 0.001;
 
-    public static int Plan(WaterChunkSummary laggedSummary, WaterSolverParameters parameters)
+    public static int Plan(
+        WaterChunkSummary laggedSummary, WaterSolverParameters parameters, int shortestChannelFaceCm = 0)
     {
         ArgumentNullException.ThrowIfNull(laggedSummary);
         ArgumentNullException.ThrowIfNull(parameters);

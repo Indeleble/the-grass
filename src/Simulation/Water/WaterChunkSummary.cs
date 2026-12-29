@@ -10,8 +10,15 @@ namespace TheGrass.Simulation.Water;
 /// <param name="VolumeUnits">The water of the chunk, in units of 0.1 L.</param>
 /// <param name="WetCells">Cells with water.</param>
 /// <param name="MaxSurface">The highest water surface; meaningful only with wet cells.</param>
+/// <param name="MaxChannelDepthTenthsOfMillimetre">
+/// The deepest water over the floor of a ditch of the chunk (ADR-0020 D4); 0 without ditches.
+/// </param>
 public readonly record struct ChunkWater(
-    int MaxDepthTenthsOfMillimetre, long VolumeUnits, int WetCells, Elevation MaxSurface);
+    int MaxDepthTenthsOfMillimetre,
+    long VolumeUnits,
+    int WetCells,
+    Elevation MaxSurface,
+    int MaxChannelDepthTenthsOfMillimetre = 0);
 
 /// <summary>What the simulation reads back after every step, chunk by chunk (ADR-0001 D5).</summary>
 public sealed class WaterChunkSummary
