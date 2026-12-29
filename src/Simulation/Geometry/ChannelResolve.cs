@@ -75,8 +75,8 @@ public static partial class GridResolve
     private static bool IsInsideMap(Mm2 vertex, int cellsX, int cellsZ) =>
         vertex.X >= 0 && vertex.Z >= 0 && vertex.X < (long)cellsX * CellSizeMm && vertex.Z < (long)cellsZ * CellSizeMm;
 
-    // Straight parts give their two ends; arcs give the vertices of their halving.
-    private static List<Mm2> PolylineOf(Stroke stroke)
+    // Straight parts give their two ends; arcs give the vertices of their halving. The view follows the same line.
+    internal static List<Mm2> PolylineOf(Stroke stroke)
     {
         var points = stroke.Points;
         var polyline = new List<Mm2> { points[0].Position };
