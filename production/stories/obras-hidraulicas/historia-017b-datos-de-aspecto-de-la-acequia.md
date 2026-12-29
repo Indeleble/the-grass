@@ -1,7 +1,7 @@
 # Historia 017b: Datos de aspecto de la acequia
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: En curso (nota a ADR-0017 D5 aprobada el 2026-12-29)
+> **Estado**: Implementada (nota a ADR-0017 D5 aprobada el 2026-12-29)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
@@ -20,10 +20,10 @@
 - `terrain_view` va por la versión 5, con claves `dug_*` para las zanjas de 2 m o más (muestra 500 mm, pie 300 mm, 32 pasos). `TerrainViewBinding.cs` tiene 295 líneas, junto al umbral de 300.
 
 ## Criterios de aceptación
-- [ ] Versión 6 con las claves de la tabla, validadas en su rango. Test antes en `TerrainViewDugTests` o uno hermano (aserción que falla: la vista cargada no trae la muestra de 250 mm).
-- [ ] Una muestra que no divide el trozo de 32 m se rechaza al cargar con el nombre del parámetro.
-- [ ] Un archivo de versión 5 migra con esos mismos valores.
-- [ ] El hash del contenido no cambia: es presentación.
+- [x] Versión 7 (la 6 la ocupó render 046) con las claves de la tabla, validadas en su rango. `TerrainViewDitchTests`.
+- [x] Una muestra que no divide el trozo de 32 m se rechaza al cargar con el nombre del parámetro. `Load_SampleThatDoesNotDivideTheChunk_IsRejectedNamingIt`
+- [x] Un archivo de versión 5 (o 6) migra con esos mismos valores. `Load_OlderVersion_IsMigratedWithTheDitchLookOfTheBaseGame`
+- [x] El hash del contenido no cambia: es presentación. `Load_DitchValueChangedInData_DoesNotChangeTheHashOfTheContent`
 
 | Clave | Valor | Origen |
 |---|---|---|
@@ -39,11 +39,14 @@
 El color es el de lo excavado (`dug_ground_colour`). La profundidad no va aquí: sale de la solera, y sus 0,3 m ya están en `ditch_types` `[PREGUNTA: aplicada la recomendada: se queda en 0,3 m]`.
 
 ## Archivos
-Producción: 4 (≤ 5).
+Producción: 6.
 - data/game/terrain_view/terrain_view.jsonc
 - data/game/terrain_view/terrain_view.schema.json
 - src/Content/TerrainViewBinding.cs
 - src/Content/DitchView.cs (nuevo: el registro y su lectura, para no engordar el anterior)
+- src/Content/TerrainViewRules.cs
+- src/Content/WaterCoreBinding.cs
+Tests: `TerrainViewDitchTests.cs` (nuevo), `TerrainViewDataTests.cs`, `TerrainViewDugTests.cs`, `TerrainViewFootbridgeTests.cs`.
 
 ## Fuera de alcance
 - Usar los valores (017c a 017e).
@@ -63,8 +66,20 @@ Nada: es presentación.
 **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content.TerrainViewDitchTests"`, con `DitchView` y `TerrainView.Ditch` solo como firmas:
 - `BaseData_…` y `Load_OlderVersion_…(5 y 6)`: `Expected: DitchView { FieldCellMm = 250, … } Actual: DitchView { FieldCellMm = 0, … }`.
 - `Load_DitchValueOutOfRange_…` y `Load_SampleThatDoesNotDivideTheChunk_…`: `Assert.Throws() Failure: No exception was thrown`.
-**Verde final** (lo rellena /dev-story):
-**Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
+**Verde final** (2026-12-29):
+- `dotnet build TheGrass.sln`: 0 avisos; `dotnet format --verify-no-changes` sin cambios.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3.702 de Presentation y 11.612 de Simulation (1 omitido), 0 fallos.
+- Lentas en Release: `Content` 381 de 381; `Session` y `SimCli` 68 de 69. `ADayOfTheGrass_InAGameOfFourKilometres_FitsItsTime` (presupuesto de tiempo) falló dos veces con otra sesión compilando (mediana 71,7 ms en la repetición) y pasó a la tercera (13,0 ms).
+- SimCli `-c Release`, 8 hilos, `--seed 1 --days 1` con río: día 1 12:00 `53c88b320adbd892`, igual que la referencia.
+
+**Capturas**: no aplica. Nada se dibuja todavía con estos valores (017c a 017e).
+
+**Desviaciones y decisiones propias**:
+- La versión nueva es la **7**, no la 6 (la 6 la ocupó render 046). Migran a ella las versiones 5 y 6.
+- Seis archivos de producción, no cuatro: `TerrainViewRules.cs` (la regla de la muestra) y `WaterCoreBinding.cs` (`ChunkSide` pasa a `internal`). El lado del trozo sale de `water_core`, por lo que el cargador mínimo de `TerrainViewDataTests` lo incluye.
+- La regla de la muestra vale también para `road_field_cell_mm` y `dug_field_cell_mm`: antes fallaban al crear las teselas, ya en la partida.
+- Rangos `[PREGUNTA: aplicada la recomendada: los mismos que las claves `dug_*`]`: talud (0, 10], pie ≥ 0, muestra, margen, avance y teselas por fotograma ≥ 1, pasos 1 a 64, teselas residentes 1 a 2047.
+- Deuda: ninguna EXACTA; de las de carpeta (`src/Content`), ningún disparador cumplido.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
