@@ -15,6 +15,17 @@ relacionados:
 
 Decisiones que necesita la dirección de diseño, ordenadas por importancia y pensadas para hacértelas de una en una. Cada una lleva su contexto, las opciones y la que recomiendo (**R**). Ninguna respuesta cambia por sí sola un documento aprobado: eso va después por su camino normal. Las referencias `O-…` son del [catálogo de oportunidades](oportunidades-de-diseno.md).
 
+## Respuestas del usuario
+
+### 1. Interés a largo plazo (2026-12-29): **a**, el valle abre puertas
+Además:
+- **La jugabilidad de construir es parte central del interés:** hacer una ciudad bonita. Terraformación, hidráulica, decoración y construcción de edificios deben ser herramientas tan buenas que interesen por sí mismas.
+- **Decoración procedural automática hecha por los colonos**, además de la del jugador.
+
+Ideas para considerar a futuro (no decididas, sin sistema ni historia):
+- Expediciones de restauración, hasta cambiar el clima a nivel regional.
+- Encontrar bases genéticas y clonar y restaurar ecosistemas a partir de la información conservada (quizá ciencia ficción). Toca la pregunta 3.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
