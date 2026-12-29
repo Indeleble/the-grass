@@ -22,7 +22,7 @@ La lámina del juego tiene un vértice cada 4 m y busca el agua de zanjas de 2 m
 ## Criterios de aceptación
 Test antes en todos; aserción que falla en el primero: una recta de 10 m da 0 vértices.
 - [ ] Por trozo de vista, una tira de triángulos sobre el trazo, más ancha que la boca de la acequia en ese punto, para que la recorte la forma y no la malla.
-- [ ] Cada vértice lleva las dos celdas de la cadena entre las que está y su peso (la celda *k* está en *k* · T/n), nunca celdas de fuera de la cadena. Los dos bordes de una misma sección llevan los mismos valores: el nivel no cambia a lo ancho.
+- [ ] Cada vértice lleva las dos celdas de la cadena entre las que está y su peso (la celda *k* está en *k* · T/n; son las de `PublishedDitch.Cells`, n + 1 en orden desde el inicio del trazo, y n es `Faces.Count`), nunca celdas de fuera de la cadena. Los dos bordes de una misma sección llevan los mismos valores: el nivel no cambia a lo ancho.
 - [ ] En arcos de 2 m no hay triángulos del revés. En la frontera entre trozos las secciones coinciden, sin hueco ni solape.
 - [ ] En una unión, cada acequia trae su cinta; donde se cruzan se marca cuál dibuja, para que no se sumen dos transparencias.
 - [ ] Solo se rehacen los trozos que dice `DitchMirror`.
@@ -36,7 +36,7 @@ Producción: 2 (≤ 5).
 - Dibujarla (017h). La interpolación en el tiempo: la vista no interpola el agua (ADR-0010 D9).
 
 ## Dependencias
-- Depende de: 013 (con las caras de la cadena) y 017c (la boca en cada punto).
+- Depende de: 013 (con las caras y las celdas de la cadena, ya publicadas en su rama) y 017c (la boca en cada punto).
 - Desbloquea: 017h. En serie con 017f (comparten `ValleyDitches.cs`).
 
 ## Deuda
