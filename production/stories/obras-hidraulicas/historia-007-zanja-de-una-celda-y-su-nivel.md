@@ -1,11 +1,11 @@
 # Historia 007: La zanja de una celda y el nivel del agua en ella (derivados, gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH1, OH3 (marca por trozo de la gemela) y OH10
-> **Estado**: Lista (tras 002)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1105-acequia-agua
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-23 (r685: creada)
 
@@ -53,7 +53,11 @@ Nada: son derivados y todavía nadie los lee en el paso.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con las firmas vacías): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Ditch"`
+- `DitchCellsTests.ShutGate_KeepsTheNominalWidth` (y el resto de la clase): `Assert.True() Failure` (no hay zanja).
+- `DitchCellsTests.Incremental_IsTheSameAsDerivedAtOnce`: `Assert.NotEmpty() Failure: Collection was empty`.
+- `DitchLevelTests.*`: `System.NotImplementedException`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

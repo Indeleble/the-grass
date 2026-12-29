@@ -31,6 +31,7 @@ public sealed class CpuWaterSolver : IWaterSolver
 
     // The channels received, by face (ADR-0020 D3): sorted, for the stories that will walk them.
     private readonly SortedDictionary<int, ChannelFace> _channels = [];
+    private readonly DitchCells _ditches;
     private readonly IPartitionRunner _partitions;
     private readonly ActiveChunks _active;
     private readonly WaterChunkSummarizer _summarizer;
@@ -97,6 +98,7 @@ public sealed class CpuWaterSolver : IWaterSolver
             shape.ChunkSideCells, new WaterKernelCoefficients(parameters, 1).ActivationReachCells);
         _moves = new int[shape.FaceCount];
         _faces = new FaceMoves(shape, _bed, _moves);
+        _ditches = new DitchCells(shape, _bed, _channels);
         _current = new WaterState(shape);
         _next = new WaterState(shape);
     }
@@ -124,6 +126,9 @@ public sealed class CpuWaterSolver : IWaterSolver
     /// <returns>False if the face has no channel.</returns>
     internal bool TryGetChannel(FaceIndex face, out ChannelFace channel) =>
         _channels.TryGetValue(face.Value, out channel);
+
+    /// <summary>The ditches derived from the channels and the bed.</summary>
+    internal DitchCells Ditches => _ditches;
 
     /// <summary>A seam for the tests: the summaries of finished steps that nobody has taken yet.</summary>
     internal int PendingSummaryCount => _summaries.Count;
