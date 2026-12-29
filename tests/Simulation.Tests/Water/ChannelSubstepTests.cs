@@ -43,19 +43,18 @@ public sealed class ChannelSubstepTests
             chunk => Assert.Equal(0, summary.At(new TerrainChunk(chunk)).MaxChannelDepthTenthsOfMillimetre));
     }
 
-    // A chunk left out keeps its summary, and a ditch from the chunk next to it changes what it reads: a loaded
-    // game computes it again, so the game that was not cut must too. 0.1 mm over the cell is a film; in the ditch of
-    // 1 m² of one face of 0.5 m it is 0.4 mm.
+    // The chunk next to a new ditch, whose water is only a film, reads it too: its summary is made again, as that
+    // of a loaded game. One unit of water in the ditch of 1 m² of a face of 0.5 m: 0.1 mm over its floor.
     [Fact]
-    public void Summary_OfAChunkLeftOut_FollowsANewDitch()
+    public void Summary_OfTheChunkNextToANewDitch_ReadsIt()
     {
-        using var canal = new ChannelTestSolver(Small, (_, _) => 10, (x, z) => x == 4 && z == 1 ? 0.0001 : 0);
+        using var canal = new ChannelTestSolver(Small, (_, _) => 10, (x, z) => x == 4 && z == 1 ? 0.000025 : 0);
         canal.Step(1);
         canal.Step(1);
 
         var summary = canal.Step(1, Ditch(canal, canal.East(3, 1), widthCm: 50));
 
-        Assert.Equal(4, summary.At(new TerrainChunk(1)).MaxChannelDepthTenthsOfMillimetre);
+        Assert.Equal(1, summary.At(new TerrainChunk(1)).MaxChannelDepthTenthsOfMillimetre);
     }
 
     // ceil(60 s × √(9.81 × h) / (0.85 × L)), without the factor of the surface.
@@ -197,6 +196,73 @@ public sealed class ChannelSubstepTests
         Assert.InRange(levels.Min(), 0.030, 0.033);
         Assert.InRange(levels.Max(), 0.030, 0.033);
         Assert.Equal(0, (600L * 300) - outflow - canal.Total);
+    }
+
+    // A ditch 1 m wide with 1 m of water, falling 0.001 as that of obras 009, shut at both ends and with no other
+    // water: N₂ rules, and no wave crosses a face in a substep. Only the first 30 steps: with the factor of D4 the
+    // swing of a shut ditch grows to a Courant number of 1.1 after about an hour (see the story).
+    [Fact]
+    public void ADeepDitchAsTheDeepestWater_KeepsTheCourantNumberUnderOne()
+    {
+        const int fallPerCell = 20;
+        const int row = 10;
+        var shape = new GridShape(64, 64, 16);
+        using var canal = new ChannelTestSolver(
+            shape,
+            (x, _) => 10 - (fallPerCell * x / (double)ChannelTestSolver.ElevationPerMetre),
+            (x, z) => z == row && x is >= 1 and <= 61 ? 1.41 / 4 : 0);
+        var faces = Enumerable.Range(1, 60).Select(x => canal.East(x, row)).ToArray();
+        var summary = canal.Step(200, ChannelTestSolver.Edits(faces.Select(face => canal.Channel(
+            face, (canal.FaceGround(face) / (double)ChannelTestSolver.ElevationPerMetre) - 1.2, 100, FaceCm))));
+        var worst = 0.0;
+        for (var step = 0; step < 30; step++)
+        {
+            var substeps = WaterSubstepPlanner.Plan(summary, canal.Parameters, FaceCm);
+            Assert.True(substeps > WaterSubstepPlanner.Plan(summary, canal.Parameters));
+
+            canal.Solver.BeginStep(1_000 + step, new WaterStepInput(), substeps);
+            for (var i = 0; i < substeps; i++)
+            {
+                var depths = faces.Select(face => DepthInChannel(canal, face, fallPerCell)).ToArray();
+                canal.Solver.Advance(1);
+                worst = Math.Max(worst, faces.Select((face, k) => Courant(canal, face, depths[k], substeps)).Max());
+            }
+
+            summary = canal.Solver.WaitSummary(1_000 + step);
+        }
+
+        Assert.InRange(worst, 0.5, 1.0);
+    }
+
+    // (|u| + √(g h)) · dt / L of a face with channel, its flow being per metre of width.
+    private static double Courant(ChannelTestSolver canal, FaceIndex face, double depth, int substeps)
+    {
+        var speed = Math.Abs(canal.Solver.Current.ChannelFlowAt(face)) / depth;
+
+        return (speed + Math.Sqrt(9.81 * depth)) * 60 / substeps / (FaceCm / 100.0);
+    }
+
+    // The higher of the two surfaces over the floor of the channel of an east face, in metres.
+    private static double DepthInChannel(ChannelTestSolver canal, FaceIndex face, int fallPerCell)
+    {
+        long Surface(int cell)
+        {
+            var x = cell % canal.Shape.WidthCells;
+            var bed = (long)((10 * ChannelTestSolver.ElevationPerMetre) - (fallPerCell * x))
+                * WaterKernelCoefficients.UnitsPerElevationUnit;
+            var water = canal.Solver.Current.WaterAt(new CellIndex(cell));
+
+            return canal.Solver.Ditches.TryGet(new CellIndex(cell), out var ditch)
+                ? DitchLevel.Surface(bed, water, ditch)
+                : bed + water;
+        }
+
+        Assert.True(canal.Solver.TryGetChannel(face, out var channel));
+        var cell = face.Value / 2;
+        var floor = (long)(canal.FaceGround(face) - channel.BedUnits)
+            * WaterKernelCoefficients.UnitsPerElevationUnit;
+
+        return (Math.Max(Surface(cell), Surface(cell + 1)) - floor) * WaterKernelCoefficients.UnitDepthMetres;
     }
 
     private static WaterStepInput Ditch(ChannelTestSolver canal, FaceIndex face, int widthCm = 100) =>

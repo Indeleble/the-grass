@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TheGrass.Simulation.Water;
 
@@ -12,6 +13,9 @@ public sealed class WaterSimulation
     // The summaries already read and not yet used, oldest first. Those of the steps from _nextToRead on are still
     // in the solver: both together are always R.
     private readonly Queue<WaterChunkSummary> _unused = new();
+
+    // The faces with channel the solver has: the planner takes the shortest of them (ADR-0020 D4).
+    private ChannelLengths _channels = ChannelLengths.None;
     private long _nextToRead;
     private long _nextStep;
 
@@ -59,6 +63,9 @@ public sealed class WaterSimulation
         _solver.Load(snapshot.State);
         Ledger.Load(snapshot);
         _unused.Clear();
+
+        // The first input after a load brings the whole table again.
+        _channels = ChannelLengths.None;
         foreach (var summary in snapshot.PendingSummaries)
         {
             _unused.Enqueue(summary);
@@ -97,11 +104,16 @@ public sealed class WaterSimulation
         }
 
         var lagged = _unused.Peek();
-        _solver.BeginStep(_nextStep, input, WaterSubstepPlanner.Plan(lagged, _parameters));
+
+        // With the channels of this step, which the solver puts in before its first substep.
+        var channels = _channels.After(input.ChannelEdits);
+        _solver.BeginStep(
+            _nextStep, input, WaterSubstepPlanner.Plan(lagged, _parameters, channels.ShortestCm));
 
         // Only now: a step the solver rejects has used nothing. The balances move with the use of the summary, not
         // with its arrival, so that they do not depend on how fast the solver answers.
         _unused.Dequeue();
+        _channels = channels;
         Ledger.Settle(lagged.ServedWithdrawals);
         Ledger.Await(input.Withdrawals);
         Published = lagged;
@@ -140,5 +152,48 @@ public sealed class WaterSimulation
 
         // After the wait: one the solver refuses has not been read.
         _nextToRead++;
+    }
+}
+
+/// <summary>The length of every face with channel, in cm, as the edits of the steps leave them.</summary>
+internal sealed class ChannelLengths
+{
+    private readonly Dictionary<int, ushort> _byFace;
+
+    private ChannelLengths(Dictionary<int, ushort> byFace)
+    {
+        _byFace = byFace;
+
+        // The minimum does not depend on the order of the dictionary.
+        ShortestCm = byFace.Count == 0 ? 0 : byFace.Values.Min();
+    }
+
+    public static ChannelLengths None { get; } = new([]);
+
+    /// <summary>0 without channels.</summary>
+    public int ShortestCm { get; }
+
+    /// <summary>A new table, as a step the solver rejects must leave this one as it was.</summary>
+    public ChannelLengths After(IReadOnlyList<ChannelEdit> edits)
+    {
+        if (edits.Count == 0)
+        {
+            return this;
+        }
+
+        var byFace = new Dictionary<int, ushort>(_byFace);
+        foreach (var edit in edits)
+        {
+            if (edit.Channel is { } channel)
+            {
+                byFace[edit.Face.Value] = channel.LengthCm;
+            }
+            else
+            {
+                byFace.Remove(edit.Face.Value);
+            }
+        }
+
+        return new ChannelLengths(byFace);
     }
 }

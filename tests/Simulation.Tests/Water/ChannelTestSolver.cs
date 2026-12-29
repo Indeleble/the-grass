@@ -10,8 +10,8 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
-/// A hand-made map with channels run by the CPU twin with a number of substeps fixed by the test: the planner does
-/// not see channels until obras hidráulicas 010. Levels in metres, water in units of 0.1 L.
+/// A hand-made map with channels run by the CPU twin with a number of substeps given by the test.
+/// Levels in metres, water in units of 0.1 L.
 /// </summary>
 internal sealed class ChannelTestSolver : IDisposable
 {

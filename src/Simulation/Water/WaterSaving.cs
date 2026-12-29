@@ -217,8 +217,18 @@ internal static class WaterSectionFormat
     // Part of the format: the section starts with the next step, which is never negative.
     public const long ChannelsMarker = -1;
 
+    // Part of the format: a summary with water in a ditch starts with this, which no step can be. Without it the
+    // summary is written as before obras hidráulicas 010.
+    private const long ChannelDepthsMarker = -2;
+
     public static void WriteSummary(ICanonicalWriter writer, WaterChunkSummary summary)
     {
+        var withChannelDepths = HasChannelDepths(summary);
+        if (withChannelDepths)
+        {
+            writer.Write(ChannelDepthsMarker);
+        }
+
         writer.Write(summary.Step);
         writer.WriteCount(summary.ChunkCount);
         for (var chunk = 0; chunk < summary.ChunkCount; chunk++)
@@ -228,6 +238,10 @@ internal static class WaterSectionFormat
             writer.Write(water.VolumeUnits);
             writer.Write(water.WetCells);
             writer.Write(water.MaxSurface.Units);
+            if (withChannelDepths)
+            {
+                writer.Write(water.MaxChannelDepthTenthsOfMillimetre);
+            }
         }
 
         WriteAll(writer, summary.ServedWithdrawals);
@@ -238,7 +252,9 @@ internal static class WaterSectionFormat
 
     public static WaterChunkSummary ReadSummary(ICanonicalReader reader, GridShape shape)
     {
-        var step = AtLeast(reader.ReadInt64(), 0, "summary step");
+        var first = reader.ReadInt64();
+        var withChannelDepths = first == ChannelDepthsMarker;
+        var step = AtLeast(withChannelDepths ? reader.ReadInt64() : first, 0, "summary step");
         ExpectCount(reader, shape.ChunkCount, "chunks");
         var chunks = new ChunkWater[shape.ChunkCount];
         for (var chunk = 0; chunk < chunks.Length; chunk++)
@@ -247,16 +263,35 @@ internal static class WaterSectionFormat
                 Units(reader, "depth"),
                 AtLeast(reader.ReadInt64(), 0, "volume"),
                 (int)AtLeast(reader.ReadInt32(), 0, "wet cells"),
-                new Elevation(reader.ReadInt32()));
+                new Elevation(reader.ReadInt32()),
+                withChannelDepths ? Units(reader, "channel depth") : 0);
         }
 
-        return new WaterChunkSummary(step, chunks)
+        var summary = new WaterChunkSummary(step, chunks)
         {
             ServedWithdrawals = ReadUnits(reader, "served withdrawal"),
             ServedTransfers = ReadUnits(reader, "served transfer"),
             RiverInflowUnits = AtLeast(reader.ReadInt64(), 0, "river inflow"),
             OutflowUnits = AtLeast(reader.ReadInt64(), 0, "outflow"),
         };
+
+        // A marker without any depth is never written: it would not be read back as the same bytes.
+        return !withChannelDepths || HasChannelDepths(summary)
+            ? summary
+            : throw Corrupt("channel depth", 0);
+    }
+
+    private static bool HasChannelDepths(WaterChunkSummary summary)
+    {
+        for (var chunk = 0; chunk < summary.ChunkCount; chunk++)
+        {
+            if (summary.At(new TerrainChunk(chunk)).MaxChannelDepthTenthsOfMillimetre > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static void WriteSheet(ICanonicalWriter writer, WaterSheet sheet)

@@ -8,6 +8,7 @@ public sealed class WaterChunkSummarizer
 {
     private readonly GridShape _shape;
     private readonly long[] _bed;
+    private readonly DitchCells? _ditches;
 
     // The summary of each chunk when it was left out; only the entries of the chunks left out are read.
     private readonly ChunkWater[] _still;
@@ -17,17 +18,19 @@ public sealed class WaterChunkSummarizer
 
     /// <param name="shape">The grid of the solver.</param>
     /// <param name="bed">The effective bed of every cell in water units of depth; the solver edits it.</param>
-    internal WaterChunkSummarizer(GridShape shape, long[] bed)
+    /// <param name="ditches">The ditches of the solver; null without them.</param>
+    internal WaterChunkSummarizer(GridShape shape, long[] bed, DitchCells? ditches = null)
     {
         _shape = shape;
         _bed = bed;
+        _ditches = ditches;
         _still = new ChunkWater[shape.ChunkCount];
         _chunks = new ChunkWater[shape.ChunkCount];
     }
 
     /// <summary>
     /// The summary of every chunk of a state, as the twin makes it when a step ends: a GPU solver summarizes its
-    /// exported state with this, so that both read the same.
+    /// exported state with this, so that both read the same. It reads no ditches, so no depth in them.
     /// </summary>
     /// <param name="state">The water.</param>
     /// <param name="bedUnits">
@@ -47,7 +50,7 @@ public sealed class WaterChunkSummarizer
         var chunks = new ChunkWater[state.Shape.ChunkCount];
         for (var chunk = 0; chunk < chunks.Length; chunk++)
         {
-            chunks[chunk] = Of(state.Shape, bedUnits, chunk, state);
+            chunks[chunk] = Of(state.Shape, bedUnits, ditches: null, chunk, state);
         }
 
         return chunks;
@@ -57,7 +60,7 @@ public sealed class WaterChunkSummarizer
     /// Keeps the summary of a chunk that is not computed: when it stops being so, and after each soil substep, which
     /// changes the water of every chunk (hidrología 032a). An input computes it again.
     /// </summary>
-    internal void Still(int chunk, WaterState state) => _still[chunk] = Of(_shape, _bed, chunk, state);
+    internal void Still(int chunk, WaterState state) => _still[chunk] = Of(_shape, _bed, _ditches, chunk, state);
 
     /// <summary>
     /// The chunks left out read as they were left; a dry one reads as an empty summary. The array is the summarizer's
@@ -68,14 +71,14 @@ public sealed class WaterChunkSummarizer
         Array.Copy(_still, _chunks, _chunks.Length);
         for (var i = 0; i < active.Count; i++)
         {
-            _chunks[active[i]] = Of(_shape, _bed, active[i], state);
+            _chunks[active[i]] = Of(_shape, _bed, _ditches, active[i], state);
         }
 
         return _chunks;
     }
 
     // The cells walked here rather than through a delegate, which would be a closure per chunk and step (m2 of r354).
-    private static ChunkWater Of(GridShape shape, long[] bed, int chunk, WaterState state)
+    private static ChunkWater Of(GridShape shape, long[] bed, DitchCells? ditches, int chunk, WaterState state)
     {
         var summary = default(ChunkWater);
         var side = shape.ChunkSideCells;
@@ -89,6 +92,10 @@ public sealed class WaterChunkSummarizer
                 if (water > 0)
                 {
                     summary = With(summary, bed[cell], water);
+                    if (ditches is not null && ditches.TryGet(new CellIndex(cell), out var ditch))
+                    {
+                        summary = WithDitch(summary, bed[cell], water, ditch);
+                    }
                 }
             }
         }
@@ -96,18 +103,38 @@ public sealed class WaterChunkSummarizer
         return summary;
     }
 
+    // Over the floor of the ditch, whatever stands over the cell included (ADR-0020 D4).
+    private static ChunkWater WithDitch(ChunkWater chunk, long bed, int water, in DitchCell ditch)
+    {
+        var depth = RoundedUp(DitchLevel.Surface(bed, water, ditch) - ditch.Floor);
+
+        return chunk with
+        {
+            MaxChannelDepthTenthsOfMillimetre = Math.Max(chunk.MaxChannelDepthTenthsOfMillimetre, depth),
+        };
+    }
+
     // Depths round up, so that a film never reads as dry.
+    private static int RoundedUp(long units)
+    {
+        const long unitsPerElevationUnit = WaterKernelCoefficients.UnitsPerElevationUnit;
+
+        return (int)((units + unitsPerElevationUnit - 1) / unitsPerElevationUnit);
+    }
+
     private static ChunkWater With(ChunkWater chunk, long bed, int water)
     {
         const long unitsPerElevationUnit = WaterKernelCoefficients.UnitsPerElevationUnit;
-        var depth = (int)((water + unitsPerElevationUnit - 1) / unitsPerElevationUnit);
+        var depth = RoundedUp(water);
         var surface = new Elevation((int)(bed / unitsPerElevationUnit) + depth);
         var highest = chunk.WetCells == 0 || surface.Units > chunk.MaxSurface.Units ? surface : chunk.MaxSurface;
 
-        return new ChunkWater(
-            Math.Max(chunk.MaxDepthTenthsOfMillimetre, depth),
-            chunk.VolumeUnits + water,
-            chunk.WetCells + 1,
-            highest);
+        return chunk with
+        {
+            MaxDepthTenthsOfMillimetre = Math.Max(chunk.MaxDepthTenthsOfMillimetre, depth),
+            VolumeUnits = chunk.VolumeUnits + water,
+            WetCells = chunk.WetCells + 1,
+            MaxSurface = highest,
+        };
     }
 }
