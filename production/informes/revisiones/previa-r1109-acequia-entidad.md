@@ -1,11 +1,37 @@
 # Revisión previa: sesion/r1109-acequia-entidad (obras-hidraulicas 004)
 
-> **Fecha**: 2026-12-29 · **Revisor**: sesión r1111-revision-entidad (solo lectura, Opus) · **Diff**: `main...sesion/r1109-acequia-entidad` (`53ab74a77`..`b45146816`, 6 commits, 5 archivos de producción)
+> **Fecha**: 2026-12-29 · **Revisor**: sesión r1111-revision-entidad (solo lectura, Opus) · **Diff**: `main...sesion/r1109-acequia-entidad` (`53ab74a77`..`b45146816`, 6 commits, 5 archivos de producción) · **Repaso**: `b45146816`..`9e2fd6be1` (2026-12-29)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
-Deuda solucionable pendiente: 0 (aparte de los seis hallazgos)
+Hallazgos abiertos: 2
+Deuda solucionable pendiente: 0 (aparte de los dos hallazgos)
 
+## Repaso (`9e2fd6be1`)
+Los seis hallazgos de la primera vuelta están **cerrados** y el código de la rama queda sin defectos conocidos. Quedan dos textos de fichas, aptos para la vía corta.
+
+| Hallazgo | Cómo queda |
+|---|---|
+| 1. Ancho del tipo | Cerrado. Se exige un solo ancho por acequia y el largo `L_k`; criterio 4 ajustado con su `[PREGUNTA]` |
+| 2. Cara compartida | Cerrado. `TakenFaces` acumula las caras ya reconstruidas; el error nombra acequia y cara |
+| 3. Acequia sin caras | Cerrado en `Add` y en la carga; la 005 tiene su criterio de rechazo |
+| 4. Soleras fijadas | Cerrado. Lugares crecientes y dentro de la cadena, en `Add` y en la carga |
+| 5. Ficha | Cerrado. `comprobar-historia.ps1 -Rama` pasa |
+| 6. `SessionLoad.cs` | Cerrado. En la lista de la 006 y con criterio |
+
+Hallazgos abiertos:
+7. **[MENOR, ficha de la 005] Falta rechazar la pendiente negativa y las soleras fijadas.**
+   - **Dónde**: ficha 005, criterio 2 (lista de rechazos).
+   - **Qué pasa**: el comando lleva los dos datos. Con pendiente negativa lanzan `DitchBed` y `Ditches.Add`; con cualquier solera fijada, `DitchBed.cs:63` lanza `NotSupportedException`. La ficha no pide comprobarlos antes.
+   - **Escenario**: un mod envía una acequia con pendiente −3/1000 o con una solera; si el manejador sigue la ficha al pie de la letra, sale una excepción en vez de un rechazo.
+   - **Arreglo**: añadir los dos rechazos, cada uno con su id de `DitchReasons`, sin cambiar nada y con test antes. Las soleras se rechazan todas mientras `DitchBed` no las admita.
+8. **[MENOR, ficha de la 006] El hash de referencia es el antiguo.**
+   - **Dónde**: ficha 006, criterio «Sin acequias, el hash no cambia».
+   - **Qué pasa**: cita `b8dd4e089ab7259d`; desde `d2ce05f1c` la referencia es `b51f042d117a7f13`. Su sesión vería una regresión que no existe. Ya estaba antes de esta rama y se me pasó en la primera vuelta.
+   - **Arreglo**: cambiarlo en la 006. La 009 cita el mismo valor, solo como ejemplo; conviene cambiarlo a la vez.
+
+Comprobado en el repaso: test (`a861e478e`) antes que arreglo (`97920206c`); `DitchesTests` ya compilados, 31 de 31; premisas, `validar-docs.ps1` y `git diff --check` sin hallazgos. La batería no se ha repetido: la cita la ficha.
+
+## Primera vuelta (`b45146816`)
 El registro, el hash, la ida y vuelta y la cadena reconstruida funcionan. Los defectos están en lo que la carga acepta o rechaza. Ninguno se da hoy en el juego: el registro no se monta hasta la 006.
 
 ## Filtro sin modelo
@@ -14,41 +40,16 @@ El registro, el hash, la ida y vuelta y la cadena reconstruida funcionan. Los de
 - `comprobar-historia.ps1 -Rama`: falta `## Revisión de código` (hallazgo 5). El test va antes que la implementación en las dos vueltas.
 - La batería no se ha repetido: la cita la ficha. No se ha pasado el análisis de `using` sin uso, que compila la solución.
 
-## Hallazgos
-1. **[MEDIO] Si cambia en `data/` el ancho de un tipo, ninguna partida con acequias de ese tipo se puede cargar.**
-   - **Dónde**: `Ditches.Saving.cs`, `RebuildDerived` y `RequireCanals`.
-   - **Qué pasa**: compara el ancho guardado en la rejilla con el del tipo de hoy. ADR-0012 D12 dice que, si los datos difieren, se entra igual y rigen los valores nuevos, y `ModSetCheck.AcceptData` deja al jugador aceptarlo.
-   - **Escenario**: `narrow` pasa de 50 a 60 cm en una actualización o en un mod. El jugador acepta los datos nuevos y la carga termina en «guardado dañado».
-   - **Origen**: lo pide el criterio 4 de la ficha («fila con el ancho del tipo»). ADR-0020 D2 solo pide comprobar la cadena contra la tabla de caras.
-   - **Arreglo recomendado**: exigir el largo `L_k` y que todas las caras de la acequia tengan el mismo ancho, sin compararlo con el tipo. Ajustar el criterio 4 con su `[PREGUNTA: aplicada la recomendada …]`. Test antes: cargar con otro ancho de tipo funciona; una sola cara con otro ancho sigue fallando.
-2. **[MENOR] La carga acepta dos acequias que comparten cara.**
-   - **Dónde**: `Ditches.Saving.cs`, `RebuildDerived` y `AnyFace`.
-   - **Qué pasa**: `AnyFace` da toda cara por libre y nadie comprueba que cada cara sea de una sola acequia. La especificación lo prohíbe (caso límite 14). El comentario de `AnyFace` («no face can be in its way») no vale en este caso.
-   - **Escenario reproducido**: dos acequias con el mismo trazo sobre los mismos canales; se guardan y se cargan las dos sin error.
-   - **Arreglo**: llevar en `RebuildDerived` el conjunto de caras ya tomadas y fallar nombrando la acequia y la cara. Test antes.
-3. **[MENOR] Se admite una acequia sin ninguna cara.**
-   - **Dónde**: `Ditches.cs`, `Add`; `Ditches.Saving.cs`, `ChainOf`; ficha 005.
-   - **Qué pasa**: un trazo que no sale de su celda da una cadena vacía sin fallo (`ChannelFault.None`). `Add` y la carga la aceptan: queda en el estado y en el hash una acequia sin canal, sin agua y sin caras que mostrar. La 005 no tiene criterio que lo rechace.
-   - **Escenario reproducido**: trazo de (5100, 5100) a (5900, 5900) mm: `Count` 1 y `FacesOf` vacío, también tras cargar.
-   - **Arreglo**: `Add` lanza `ArgumentException` y la carga falla con una cadena vacía, con un test de cada uno. Añadir a la 005 el rechazo con su id de `DitchReasons`.
-4. **[MENOR] Las soleras fijadas no se validan.**
-   - **Dónde**: `Ditches.cs`, `Add` y `Copy`; `Ditches.Saving.cs`, `ReadDitch`.
-   - **Qué pasa**: `PinnedBed.Face` es un lugar de la cadena, y se acepta uno fuera de ella, negativo o repetido. Tampoco se fija el orden: la misma acequia con las soleras en otro orden da otro hash.
-   - **Escenario reproducido**: soleras en los lugares 999, −4 y 999; se guardan y se cargan las tres.
-   - **Arreglo**: exigir lugares crecientes y dentro de la cadena. En `Add`, con `ArgumentException`. En la carga, el orden en `ReadDitch` y el límite en `RebuildDerived`, donde ya hay cadena. Test antes.
-5. **[MENOR] Ficha incompleta.** Falta `## Revisión de código`; `comprobar-historia.ps1` falla sin ella y `integrar.ps1` no deja pasar la historia.
-6. **[MENOR, ficha de la 006] La 006 no cuenta con `SessionLoad.cs`.**
-   - **Dónde**: `SessionLoad.cs:184`, junto a `road_types`; ficha 006, «Archivos».
-   - **Qué pasa**: sin registrar `ditch_types` en `Register`, toda partida con acequias se rechaza por contenido ausente. Ese archivo no está en la lista de la 006 ni lo nombra ningún criterio. Lo descubriría su test de guardar y cargar, pero el archivo quedaría sin reclamar.
-   - **Arreglo**: añadirlo a la 006 (4 archivos de producción). Es un texto: lo hace esta rama si la principal le cede la ficha, o la principal al integrar.
+## Hallazgos de la primera vuelta (cerrados)
+Seis: uno medio (1) y cinco menores (2 a 6), en la tabla del repaso. El detalle y los escenarios están en la versión `eb697d4c6` de este archivo.
 
 ## Criterios contra tests
 | Criterio | Resultado |
 |---|---|
-| 1. Registro, id creciente, estado `Operational` | Cumple. Faltan las guardas de los hallazgos 3 y 4 |
+| 1. Registro, id creciente, estado `Operational` | Cumple, con las guardas de los hallazgos 3 y 4 |
 | 2. Hash por id y orden de llegada | Cumple para dos mods. El test pasa por la cola de comandos real |
 | 3. Sección `ditches`, ida y vuelta | Cumple. El tipo se guarda por su id de texto y tiene test con la tabla en otro orden |
-| 4. Cadena reconstruida y comprobada | Cumple lo escrito; lo escrito choca con ADR-0012 D12 (hallazgo 1) |
+| 4. Cadena reconstruida y comprobada | Cumple el criterio ajustado, ya conforme con ADR-0012 D12 |
 | 5. Lector sin escritura | Cumple: `IDitchReader` solo lee y `Add` es `internal` |
 
 ## Pruebas del revisor
@@ -68,5 +69,5 @@ El registro, el hash, la ida y vuelta y la cadena reconstruida funcionan. Los de
 - **Decisiones propias de la ficha**: coherentes con ADR-0020 D2. Los 5 parámetros de `Add` son aceptables: son los campos de la entidad y la cadena.
 
 ## Lo que queda apuntado y no se puede hacer aquí
-- **Canales de la rejilla sin acequia**: la carga no los detecta. Hoy no se puede exigir, porque la rejilla admite canales que no vienen de una acequia (así los ponen los tests del agua). Destino: la 006, que monta las dos partes; conviene que decida si son un guardado corrupto.
+- **Canales de la rejilla sin acequia**: la carga no los detecta. Hoy no se puede exigir, porque la rejilla admite canales que no vienen de una acequia (así los ponen los tests del agua). Destino: la 006, que ya lo tiene como criterio con su `[PREGUNTA]`.
 - **Glosario**: añadir `ditches` como sección del guardado. Lo hace la principal.
