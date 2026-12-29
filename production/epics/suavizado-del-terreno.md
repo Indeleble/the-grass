@@ -33,6 +33,7 @@ Orden del [spike](../../prototypes/spike-suavizado-terrain3d/INFORME.md). Nada c
 | 005 | [Datos de aspecto](../stories/suavizado-del-terreno/historia-005-datos-de-aspecto.md) | Presentation | Datos | Implementada | 004 |
 | 006 | [El terreno talla la zanja](../stories/suavizado-del-terreno/historia-006-el-terreno-talla-la-zanja.md) | Presentation | Visual | Implementada | 005 |
 | 011 | [El cruce con fondos distintos](../stories/suavizado-del-terreno/historia-011-el-cruce-con-fondos-distintos.md) | Core | Lógica | Lista | 003 |
+| 012 | [En el cruce manda el suelo más bajo](../stories/suavizado-del-terreno/historia-012-en-el-cruce-manda-el-suelo-mas-bajo.md) | Presentation | Lógica | Lista | 006, 011 |
 
 Sin ficha todavía:
 
