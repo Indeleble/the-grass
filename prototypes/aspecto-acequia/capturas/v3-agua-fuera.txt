@@ -1,0 +1,5 @@
+B  hueco + pieza + cinta por el trazo: pixeles de agua 297662, fuera de la zanja 0
+B1 hueco + pieza + lamina por celdas: pixeles de agua 297758, fuera de la zanja 0
+C  bordos sin hueco: pixeles de agua 370767, fuera de la zanja 17
+E  tallada por pixel, agua por el trazo: pixeles de agua 297663, fuera de la zanja 0
+E1 tallada por pixel, lamina por celdas: pixeles de agua 297758, fuera de la zanja 0

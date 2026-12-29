@@ -1,0 +1,18 @@
+# GPU NVIDIA GeForce RTX 4070 Laptop GPU | 1600x900 MSAA 2x | pantalla llena de acequias cada 4 m
+40 m | terreno liso | GPU mediana 0.74 ms | p95 0.81 ms
+40 m | A  pintada | GPU mediana 0.74 ms | p95 0.75 ms
+40 m | B  hueco + pieza + cinta por el trazo | GPU mediana 1.12 ms | p95 1.12 ms
+40 m | B1 hueco + pieza + lamina por celdas | GPU mediana 1.12 ms | p95 1.12 ms
+40 m | C  bordos sin hueco | GPU mediana 1.20 ms | p95 1.21 ms
+40 m | E  tallada por pixel, agua por el trazo | GPU mediana 1.22 ms | p95 1.23 ms
+40 m | E1 tallada por pixel, lamina por celdas | GPU mediana 1.22 ms | p95 1.23 ms
+10 m | terreno liso | GPU mediana 0.79 ms | p95 0.79 ms
+10 m | A  pintada | GPU mediana 0.79 ms | p95 0.79 ms
+10 m | B  hueco + pieza + cinta por el trazo | GPU mediana 1.07 ms | p95 1.07 ms
+10 m | B1 hueco + pieza + lamina por celdas | GPU mediana 1.08 ms | p95 1.08 ms
+10 m | C  bordos sin hueco | GPU mediana 1.17 ms | p95 1.17 ms
+10 m | E  tallada por pixel, agua por el trazo | GPU mediana 1.27 ms | p95 1.27 ms
+10 m | E1 tallada por pixel, lamina por celdas | GPU mediana 1.28 ms | p95 1.28 ms
+campo con muestra 0.5 m: 31 ms en CPU para 3361 m de acequia en 128x128 m
+campo con muestra 0.25 m: 122 ms en CPU para 3361 m de acequia en 128x128 m
+campo con muestra 0.125 m: 548 ms en CPU para 3361 m de acequia en 128x128 m

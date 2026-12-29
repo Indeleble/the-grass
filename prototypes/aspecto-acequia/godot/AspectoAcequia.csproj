@@ -1,0 +1,9 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- PROTOTIPO — NO PARA PRODUCCIÓN. Pregunta: aspecto de la acequia. Fecha: 2026-12-29 -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>SpikeGodot</RootNamespace>
+    <AssemblyName>AspectoAcequia</AssemblyName>
+  </PropertyGroup>
+</Project>
