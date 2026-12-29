@@ -1,5 +1,5 @@
 # Épica: Obras hidráulicas
-> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 44 y 2 prototipos (001-016, 012a, 012b, 015a, 017a-017j, 031-041 y 043-046; el aspecto y la 042)
+> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 46 y 2 prototipos (001-016, 012a, 012b, 015a, 017a-017j, 031-041 y 043-048; el aspecto y la 042)
 > **Especificación**: `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (aprobado) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-20 (sesión r437, permiso del usuario del 2026-12-20) por el hueco H5 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: hidrología dice «Fuera de esta épica: canales de cara, conductos y compuertas (ADR-0020, D1–D6; obras hidráulicas)» y esa épica no existía.
 
@@ -42,7 +42,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Implementada |
 | 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 6 | 002, 007, 008 | Implementada |
 | 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 4 | 009, 011 | Implementada |
-| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012 | Lista |
+| 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012, 048 | Bloqueada (048) |
 | 012b | [La lámina de la acequia en la GPU](../stories/obras-hidraulicas/historia-012b-la-lamina-de-la-acequia-en-la-gpu.md) | Integración | S | 3 | 012, 038 | Bloqueada (038) |
 | 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Implementada |
 | 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005, 040 | Bloqueada (040) |
@@ -76,6 +76,8 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 3 | — | Lista |
 | 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
 | 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Bloqueada (037, 038 y 044) |
+| 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Lista |
+| 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Bloqueada (047) |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).

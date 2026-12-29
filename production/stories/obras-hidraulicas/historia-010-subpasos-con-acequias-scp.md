@@ -66,7 +66,7 @@ Cuesta un 25 % más de subpasos, solo cuando la acequia manda.
 
 Hoy no llega al jugador (no hay herramienta y el resumen de la GPU no trae el campo). Sí llega con una orden de construir en la gemela, y al juego con la 012a y la 016.
 
-`[PREGUNTA: qué hacer con las caras muy cortas. Recomendada: un largo mínimo en el planificador, sin medir; cambia ADR-0020 D4. Alternativa: un largo mínimo de trazo, que contradice el caso límite 18 de la especificación. No aplicada ninguna. Debe decidirse antes de la 012a y la 016.]`
+**Decidido** (usuario, 2026-12-29): un largo mínimo para el cálculo del agua, sin limitar el trazo (nota de ADR-0020). Historias 047 y 048, antes de la 012a y la 016.
 
 ## Desviaciones
 - `WaterSimulation` lleva el largo de las caras a partir de las ediciones de cada paso (clase `ChannelLengths`, en su mismo archivo), no `WaterProcesses` leyendo la rejilla.

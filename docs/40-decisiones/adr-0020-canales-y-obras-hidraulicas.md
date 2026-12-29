@@ -486,3 +486,10 @@ Fuente: obras-hidraulicas 010; `production/informes/revisiones/previa-r1136-subp
 - N₂ usa α · `cfl_channel_factor` (0,8, en `data/water/core`): N₂ = ⌈Δt_paso · √(g · h) / (α · 0,8 · L_min)⌉. El factor de la superficie sigue sin aplicarse al canal. Matiza la nota del 2026-12-04 («SCp no cambia»): SCp sigue sin llevar la velocidad, y este factor es su margen.
 - Motivo: con α = 0,85 a secas, la oscilación de una acequia cerrada de 1 m llega a Courant 1,12 y echa 191 L al campo en 2 h; con 0,8, Courant 0,80 y 0 L.
 - Coste: un 25 % más de subpasos sobre N₂, solo cuando la acequia manda. Con caras de 1,414 m, el sobrecoste máximo de D4 (+36 a +41 %) pasa a +70 a +76 % `[cálculo]`.
+
+### 2026-12-29: largo mínimo de cara para el cálculo del agua (D2 a D4). Decisión del usuario
+
+Fuente: obras-hidraulicas 010, hallazgo 1 de `production/informes/revisiones/previa-r1136-subpasos.md`.
+- Una cara más corta que `min_channel_face_length_m` (en `data/water/core`) entra en el agua con ese largo. Se aplica al cuantizar la fila, así que vale igual para el flujo, los subpasos y los dos solvers. La fila de la rejilla y el trazo no cambian: se puede trazar lo que se quiera (caso límite 18).
+- Motivo: N₂ usa la cara más corta de todo el mapa; una de 1 cm llevaría unos 24.000 subpasos.
+- Valor inicial 1 m, sin medir (obras 048).

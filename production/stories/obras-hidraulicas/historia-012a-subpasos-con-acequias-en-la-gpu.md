@@ -1,7 +1,7 @@
 # Historia 012a: Subpasos con acequias en la GPU: `MaxChannelDepth` y el mismo N
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4 (GPU)
-> **Estado**: Lista (tras 010, 011 y 012)
+> **Estado**: Bloqueada (048)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -40,7 +40,7 @@ Tests: `tests/WaterGpu.Harness/`.
 Con acequias, el número de subpasos de la GPU. Sin ellas, nada.
 
 ## Dependencias
-- Depende de: 010, 011, 012.
+- Depende de: 010, 011, 012, 048.
 - Desbloquea: 016.
 - En serie con: 012b (las dos tocan `GpuWaterSolver.cs`).
 
