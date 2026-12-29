@@ -231,7 +231,7 @@ public sealed class WaterSavingTests
     }
 
     // The water refers to no content.
-    private sealed class NoContent : ILoadContext
+    internal sealed class NoContent : ILoadContext
     {
         public SaveHeader Header => throw new NotSupportedException("The water reads no header.");
 

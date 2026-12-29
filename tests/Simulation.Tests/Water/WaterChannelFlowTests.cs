@@ -1,7 +1,9 @@
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Tests.Guardado;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -18,6 +20,15 @@ public sealed class WaterChannelFlowTests
     private const int StormStep = 2;
     private static readonly GridShape Shape = new(8, 8, 4);
     private static readonly FaceIndex Face = new(9);
+    private static readonly ChannelFace Ditch = new(50, 3_000, 200, 1_000, false);
+
+    // The block of channels in the section: the marker, how many there are and the first of them, each with its
+    // face, its flow and its remainder.
+    private const int ChannelCountOffset = sizeof(long);
+    private const int FirstFaceOffset = ChannelCountOffset + sizeof(int);
+    private const int FirstFlowOffset = FirstFaceOffset + sizeof(int);
+    private const int FirstChannelRemainderOffset = FirstFlowOffset + sizeof(double);
+    private const int ChannelBytes = sizeof(int) + sizeof(double) + sizeof(int);
 
     // The section main wrote (commit c98ffcc26) after 5 steps of the test valley with the storm at step 2,
     // and the hash of that world.
@@ -124,12 +135,11 @@ public sealed class WaterChannelFlowTests
         loaded.SetChannelFlow(Face, 4);
         loaded.SetChannelFlow(new FaceIndex(12), 5);
         solver.Load(loaded);
-        var channel = new ChannelFace(50, 3_000, 200, 1_000, false);
 
         // The first input after a load sends every channel again; the next removes one and adds another.
-        Step(solver, 1, new(Face, channel), new(new FaceIndex(12), channel));
+        Step(solver, 1, new(Face, Ditch), new(new FaceIndex(12), Ditch));
         var kept = solver.ExportState();
-        Step(solver, 2, ChannelEdit.Removal(Face), new(new FaceIndex(20), channel));
+        Step(solver, 2, ChannelEdit.Removal(Face), new(new FaceIndex(20), Ditch));
         var edited = solver.ExportState();
 
         Assert.Equal(4.0, kept.ChannelFlowAt(Face));
@@ -190,6 +200,145 @@ public sealed class WaterChannelFlowTests
         Assert.Equal(FixtureHash, loaded.Hash());
         Assert.Equal(section.ToArray(), SavableStateRoundTrip.Exported(loaded.Water.State));
     }
+
+    // ADR-0020 D1: otherwise the gate would give back its old flow on opening again.
+    [Fact]
+    public void ShutGate_LosesItsFlow_AndTheOthersKeepTheirs()
+    {
+        var other = new FaceIndex(12);
+        using var solver = NewSolver();
+        var loaded = WithChannel(Face);
+        loaded.AddChannel(other);
+        foreach (var face in new[] { Face, other })
+        {
+            loaded.SetChannelFlow(face, 4);
+            loaded.SetChannelRemainder(face, 7);
+        }
+
+        solver.Load(loaded);
+
+        Step(solver, 1, new(Face, Ditch), new(other, Ditch));
+        Step(solver, 2, new ChannelEdit(Face, Ditch with { OpeningPermille = 0 }));
+        var shut = solver.ExportState();
+
+        // One more substep, so that both states of the solver are seen.
+        Step(solver, 3, new ChannelEdit(Face, Ditch));
+        var open = solver.ExportState();
+
+        foreach (var state in new[] { shut, open })
+        {
+            Assert.Equal((0.0, 0), (state.ChannelFlowAt(Face), state.ChannelRemainderAt(Face)));
+            Assert.Equal((4.0, 7), (state.ChannelFlowAt(other), state.ChannelRemainderAt(other)));
+        }
+    }
+
+    // The first input after a load is the whole table: what does not come in it has no row any more.
+    [Fact]
+    public void FirstStepAfterALoad_ForgetsTheChannelsWithoutARow()
+    {
+        using var solver = NewSolver();
+        var loaded = WithChannel(Face);
+        loaded.AddChannel(new FaceIndex(12));
+        loaded.SetChannelFlow(new FaceIndex(12), 5);
+        solver.Load(loaded);
+
+        Step(solver, 1, new ChannelEdit(new FaceIndex(12), Ditch));
+        var first = solver.ExportState();
+        Step(solver, 2);
+        var second = solver.ExportState();
+
+        foreach (var state in new[] { first, second })
+        {
+            Assert.Equal(1, state.ChannelCount);
+            Assert.Equal(5.0, state.ChannelFlowAt(new FaceIndex(12)));
+        }
+    }
+
+    [Fact]
+    public void RowRemovedBetweenSteps_SavedAndLoaded_HashesAsWithoutSaving()
+    {
+        using var uncut = Scripted();
+        uncut.PlaceChannels(new FaceChannelRow(Face, 50, 3_000, 2_000, 1_000, false));
+        uncut.Run(2);
+        uncut.RemoveChannels(Face);
+
+        // The grid of the loaded world has no channel, as that of the save.
+        using var loaded = Scripted();
+        loaded.Load(SavableStateRoundTrip.Exported(uncut.Water.State), uncut.CompletedSteps);
+        Assert.Equal(uncut.Hash(), loaded.Hash());
+
+        uncut.Run(1);
+        loaded.Run(1);
+
+        Assert.Equal(uncut.Hash(), loaded.Hash());
+    }
+
+    [Theory]
+    [InlineData(ChannelCountOffset, 0, "channels")]
+    [InlineData(FirstFaceOffset, -1, "channel face")]
+    [InlineData(FirstFaceOffset, 8 * 8 * 2, "channel face")]
+    [InlineData(FirstFaceOffset + ChannelBytes, 0, "channel face")] // Repeated.
+    [InlineData(FirstFaceOffset, 3, "channel face")] // The second, 2, is out of order.
+    [InlineData(FirstChannelRemainderOffset, WaterKernelCoefficients.RemainderScale, "channel remainder")]
+    [InlineData(FirstChannelRemainderOffset, -WaterKernelCoefficients.RemainderScale, "channel remainder")]
+    public void CorruptChannel_FailsNamingIt(int offset, int value, string field)
+    {
+        var section = SectionWithTwoChannels();
+        BinaryPrimitives.WriteInt32LittleEndian(section.AsSpan(offset), value);
+
+        AssertRejected(section, $"a {field} of");
+    }
+
+    [Theory]
+    [InlineData(0.1, "a channel flow of")] // Not of single precision.
+    [InlineData(1e39, "a channel flow of")]
+    [InlineData(-0.0, "a channel flow of")] // Kept as 0, so it would not be the state saved.
+    [InlineData(double.NaN, "NaN and infinity")] // Refused by the reader itself.
+    [InlineData(double.PositiveInfinity, "NaN and infinity")]
+    public void ChannelFlowNoGameWrites_Fails(double flow, string message)
+    {
+        var section = SectionWithTwoChannels();
+        BinaryPrimitives.WriteDoubleLittleEndian(section.AsSpan(FirstFlowOffset), flow);
+
+        AssertRejected(section, message);
+    }
+
+    [Fact]
+    public void SectionCutWithinTheChannels_Fails()
+    {
+        var section = SectionWithTwoChannels();
+        using var target = Scripted();
+
+        for (var length = 0; length <= FirstFaceOffset + (2 * ChannelBytes); length++)
+        {
+            var cut = section[..length];
+            Assert.Throws<InvalidDataException>(() => Import(target, cut));
+        }
+    }
+
+    // The channels of the faces 0 and 2.
+    private static byte[] SectionWithTwoChannels()
+    {
+        using var world = Scripted();
+        world.Run(1);
+        SetChannels(world, 2);
+
+        return SavableStateRoundTrip.Exported(world.Water.State);
+    }
+
+    private static void AssertRejected(byte[] section, string message)
+    {
+        using var target = Scripted();
+        var before = SavableStateRoundTrip.Exported(target.Water.State);
+
+        var error = Assert.Throws<InvalidDataException>(() => Import(target, section));
+
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
+        Assert.Equal(before, SavableStateRoundTrip.Exported(target.Water.State));
+    }
+
+    private static void Import(TestWorld target, byte[] section) => target.Water.State.ImportState(
+        new CanonicalReader(section), target.Water.State.StateVersion, new WaterSavingTests.NoContent());
 
     // Through the snapshot, as the solver is who holds the state.
     private static void SetChannels(TestWorld world, int count, double flowOffset = 0)
