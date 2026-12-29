@@ -58,14 +58,21 @@ public sealed class ChannelFlowTests
         AssertBalance(canal);
     }
 
-    [Fact]
-    public void AShutFace_LetsNothingThrough()
+    // Conduits carry no water until obras hidráulicas OH7.
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1_000, true)]
+    public void AShutFaceOrAConduit_LetsNothingThrough(int openingPermille, bool isConduit)
     {
         using var canal = Pit(depth: 1);
-        var shut = Chain(canal, Sill).Select((edit, i) =>
-            i == 0 ? new ChannelEdit(edit.Face, edit.Channel!.Value with { OpeningPermille = 0 }) : edit);
+        var closed = Chain(canal, Sill).Select((edit, i) =>
+            i == 0 ? new ChannelEdit(edit.Face, edit.Channel!.Value with
+            {
+                OpeningPermille = (ushort)openingPermille,
+                IsConduit = isConduit,
+            }) : edit);
 
-        canal.Step(Substeps, ChannelTestSolver.Edits(shut));
+        canal.Step(Substeps, ChannelTestSolver.Edits(closed));
         canal.Run(99, Substeps);
 
         Assert.Equal(0, canal.WaterAt(PitSide + 1, Row));
@@ -134,7 +141,7 @@ public sealed class ChannelFlowTests
         var one = RunPit(WaterTestValley.Runner, chunks: 0);
         var sixteen = RunPit(new PartitionRunner(16), chunks: 0);
 
-        AssertSame(one, sixteen);
+        ChannelTestSolver.AssertSameState(one, sixteen);
     }
 
     // CA-23.
@@ -144,7 +151,7 @@ public sealed class ChannelFlowTests
         var whole = RunPit(WaterTestValley.Runner, chunks: 0);
         var pieces = RunPit(WaterTestValley.Runner, chunks: 3);
 
-        AssertSame(whole, pieces);
+        ChannelTestSolver.AssertSameState(whole, pieces);
     }
 
     [Fact]
@@ -153,7 +160,7 @@ public sealed class ChannelFlowTests
         var active = RunPit(WaterTestValley.Runner, chunks: 0);
         var every = RunPit(WaterTestValley.Runner, chunks: 0, computeEveryChunk: true);
 
-        AssertSame(every, active);
+        ChannelTestSolver.AssertSameState(every, active);
     }
 
     private static WaterState RunPit(IPartitionRunner runner, int chunks, bool computeEveryChunk = false)
@@ -165,19 +172,6 @@ public sealed class ChannelFlowTests
         Assert.True(canal.DitchDepth(PitSide + 1, Row) > 0);
 
         return canal.State;
-    }
-
-    private static void AssertSame(WaterState expected, WaterState actual)
-    {
-        WaterTestValley.AssertSameState(expected, actual);
-        Assert.Equal(expected.ChannelCount, actual.ChannelCount);
-        for (var i = 0; i < expected.ChannelCount; i++)
-        {
-            var face = expected.ChannelFaceAt(i);
-            Assert.Equal(face, actual.ChannelFaceAt(i));
-            Assert.Equal(expected.ChannelFlowAt(face), actual.ChannelFlowAt(face));
-            Assert.Equal(expected.ChannelRemainderAt(face), actual.ChannelRemainderAt(face));
-        }
     }
 
     private static ChannelTestSolver Pit(

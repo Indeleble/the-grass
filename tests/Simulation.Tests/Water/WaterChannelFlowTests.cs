@@ -20,6 +20,7 @@ public sealed class WaterChannelFlowTests
     private const int StormStep = 2;
     private static readonly GridShape Shape = new(8, 8, 4);
     private static readonly FaceIndex Face = new(9);
+    private static readonly FaceIndex OtherFace = new(12);
     private static readonly ChannelFace Ditch = new(50, 3_000, 200, 1_000, false);
 
     // The block of channels in the section: the marker, how many there are and the first of them, each with its
@@ -148,47 +149,46 @@ public sealed class WaterChannelFlowTests
 
     // ADR-0020 D1: otherwise the gate would give back its old flow on opening again.
     [Fact]
-    public void ShutGate_LosesItsFlow_AndTheOthersKeepTheirs()
+    public void ShutGate_LosesItsFlow_AndOpensAgainFromRest()
     {
-        var other = new FaceIndex(12);
         using var solver = NewSolver();
-        var loaded = WithChannel(Face);
-        loaded.AddChannel(other);
-
-        // Water in one cell of each ditch, so that both channels move it.
-        loaded.SetWater(new CellIndex(Face.Value / 2), 3_000);
-        loaded.SetWater(new CellIndex(other.Value / 2), 3_000);
-        solver.Load(loaded);
-
-        Step(solver, 1, new(Face, Ditch), new(other, Ditch));
+        solver.Load(TwoWetDitches());
+        Step(solver, 1, new(Face, Ditch), new(OtherFace, Ditch));
         Assert.NotEqual(0.0, solver.ExportState().ChannelFlowAt(Face));
 
         Step(solver, 2, new ChannelEdit(Face, Ditch with { OpeningPermille = 0 }));
         var shut = solver.ExportState();
-
         Assert.Equal((0.0, 0), (shut.ChannelFlowAt(Face), shut.ChannelRemainderAt(Face)));
-        Assert.NotEqual(0.0, shut.ChannelFlowAt(other));
+        Assert.NotEqual(0.0, shut.ChannelFlowAt(OtherFace));
+
+        // The same water with a gate that never was: its channel starts at rest.
+        shut.RemoveChannel(Face);
+        using var fromRest = NewSolver();
+        fromRest.Load(shut);
+        Step(solver, 3, new ChannelEdit(Face, Ditch));
+        Step(fromRest, 3, new(Face, Ditch), new(OtherFace, Ditch));
+        AssertSameForTwoSteps(fromRest, solver);
+        Assert.NotEqual(0.0, solver.ExportState().ChannelFlowAt(Face));
     }
 
-    // The first input after a load is the whole table: what does not come in it has no row any more.
+    // The first input after a load is the whole table: what does not come in it has no row any more, and what does
+    // goes on with the flow it was saved with.
     [Fact]
-    public void FirstStepAfterALoad_ForgetsTheChannelsWithoutARow()
+    public void FirstStepAfterALoad_ForgetsTheChannelsWithoutARow_AndKeepsTheFlowOfTheOthers()
     {
-        using var solver = NewSolver();
-        var loaded = WithChannel(Face);
-        loaded.AddChannel(new FaceIndex(12));
-        solver.Load(loaded);
+        using var uncut = NewSolver();
+        uncut.Load(TwoWetDitches());
+        Step(uncut, 1, new(Face, Ditch), new(OtherFace, Ditch));
+        var saved = uncut.ExportState();
+        Assert.NotEqual(0.0, saved.ChannelFlowAt(OtherFace));
 
-        Step(solver, 1, new ChannelEdit(new FaceIndex(12), Ditch));
-        var first = solver.ExportState();
-        Step(solver, 2);
-        var second = solver.ExportState();
+        using var loaded = NewSolver();
+        loaded.Load(saved);
+        Step(uncut, 2, ChannelEdit.Removal(Face));
+        Step(loaded, 2, new ChannelEdit(OtherFace, Ditch));
 
-        foreach (var state in new[] { first, second })
-        {
-            Assert.Equal(1, state.ChannelCount);
-            Assert.Equal(new FaceIndex(12), state.ChannelFaceAt(0));
-        }
+        Assert.Equal(1, loaded.ExportState().ChannelCount);
+        AssertSameForTwoSteps(uncut, loaded);
     }
 
     [Theory]
@@ -359,12 +359,36 @@ public sealed class WaterChannelFlowTests
         return state;
     }
 
+    // Two ditches apart, each with a little more water on one side of its face than on the other, so that the flow
+    // stays below the cap of the donor and the old one counts.
+    private static WaterState TwoWetDitches()
+    {
+        var state = WithChannel(Face);
+        state.AddChannel(OtherFace);
+        state.SetWater(new CellIndex(4), 2_500);
+        state.SetWater(new CellIndex(12), 2_300);
+        state.SetWater(new CellIndex(6), 2_500);
+        state.SetWater(new CellIndex(7), 2_300);
+
+        return state;
+    }
+
+    // One more step, so that both states of each solver are seen.
+    private static void AssertSameForTwoSteps(CpuWaterSolver expected, CpuWaterSolver actual)
+    {
+        ChannelTestSolver.AssertSameState(expected.ExportState(), actual.ExportState());
+        Step(expected, 4);
+        Step(actual, 4);
+        ChannelTestSolver.AssertSameState(expected.ExportState(), actual.ExportState());
+    }
+
     private static CpuWaterSolver NewSolver()
     {
         var bed = new Elevation[Shape.CellCount];
         Array.Fill(bed, new Elevation(100_000));
 
-        return new CpuWaterSolver(Shape, bed, WaterTestValley.Parameters, WaterTestValley.Runner);
+        return new CpuWaterSolver(
+            Shape, bed, WaterTestValley.Parameters with { StepSeconds = 1 }, WaterTestValley.Runner);
     }
 
     private static void Step(CpuWaterSolver solver, long step, params ChannelEdit[] edits)

@@ -5,6 +5,7 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
+using Xunit;
 
 namespace TheGrass.Simulation.Tests.Water;
 
@@ -134,6 +135,20 @@ internal sealed class ChannelTestSolver : IDisposable
 
     public static WaterStepInput Edits(IEnumerable<ChannelEdit> edits) =>
         new() { ChannelEdits = [.. edits.OrderBy(edit => edit.Face.Value)] };
+
+    /// <summary>The same water, flows and remainders, also those of the faces with channel.</summary>
+    public static void AssertSameState(WaterState expected, WaterState actual)
+    {
+        WaterTestValley.AssertSameState(expected, actual);
+        Assert.Equal(expected.ChannelCount, actual.ChannelCount);
+        for (var i = 0; i < expected.ChannelCount; i++)
+        {
+            var face = expected.ChannelFaceAt(i);
+            Assert.Equal(face, actual.ChannelFaceAt(i));
+            Assert.Equal(expected.ChannelFlowAt(face), actual.ChannelFlowAt(face));
+            Assert.Equal(expected.ChannelRemainderAt(face), actual.ChannelRemainderAt(face));
+        }
+    }
 
     public void Dispose()
     {
