@@ -1,7 +1,7 @@
 # Historia 017b: Datos de aspecto de la acequia
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (nota a ADR-0017 D5: sí del usuario)
+> **Estado**: Lista (nota a ADR-0017 D5 aprobada el 2026-12-29)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S

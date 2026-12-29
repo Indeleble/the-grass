@@ -37,7 +37,7 @@ D5 dice hoy que la acequia es una malla aparte, y la nota del 2026-12-28 lo mant
 - **012b**: en una celda con zanja, profundidad = η − cota del terreno, no η − fondo (motivo en la 017h).
 
 ## Preguntas abiertas
-- `[PREGUNTA]` ¿Se aprueba la nota a ADR-0017 D5? Sin ella solo se puede hacer la 017a.
+- Nota a ADR-0017 D5: aprobada por el usuario y escrita en el ADR el 2026-12-29.
 - `[PREGUNTA: aplicada la recomendada: se corrigen]` ¿Molestan las rayas a partir de unos 60 m? (017j)
 - `[PREGUNTA: aplicada la recomendada: sí]` ¿Talud casi vertical y 0,3 m de hondo? (017b)
 - `[PREGUNTA: aplicada la recomendada: se abre la boca]` ¿Cómo se ve donde la acequia es más honda que 0,3 m? (017c)

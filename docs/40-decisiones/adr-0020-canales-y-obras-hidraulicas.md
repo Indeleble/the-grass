@@ -451,3 +451,9 @@ Fuente: `production/informes/revisiones/codigo-agua-adversaria-2026-12-12.md`, H
 - La regla de activación supone que el agua cruza **una cara por subpaso**. El enlace de conducto salta la celda de muro (2 celdas), y los enlaces extendidos de TFx son diagonales.
 - Con conductos, validar al montar el solver que **periodo de activación (`cadencia_activacion_subpasos`) × salto máximo ≤ lado del trozo** (`lado_trozo_celdas`), con salto 2. Si no, el agua sale de los trozos activos y se pierde.
 - La historia de canales añade la prueba de un conducto en el borde de un trozo.
+
+### 2026-12-29: registro de la zanja y memoria en la GPU (D3). Con permiso del usuario
+Fuente: obras-hidraulicas 008 y 011; `production/informes/revisiones/previa-r1110-acequia-gpu.md`.
+- El tercer «largo» del registro de 16 B guarda los bits bajos de la **superficie de la zanja**, no un largo: la superficie llega exacta a la GPU, como la usa la gemela (D9). El hondo se guarda en 22 bits.
+- El caudal de canal y su resto son 32 B más por registro (dos copias), 48 B en total.
+- Memoria medida a 4 km: 0,79 / 1,81 / 10,96 MB con 0 / 200 / 2.000 acequias (referencia de D3: 0,7 / 1,3 / 6,7); con los búferes crecidos, hasta 21,14 MB, por debajo de los 32 MB densos que D3 descartó.
