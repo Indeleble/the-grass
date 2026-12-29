@@ -27,7 +27,7 @@ public class DugTrialShapesTests
     {
         const int Ground = 10_000;
 
-        var ditches = DugTrialShapes.Ditches(_ => Ground);
+        var ditches = DugTrialShapes.Ditches((_, _) => Ground);
 
         Assert.Equal([500, 1_000], ditches.Select(ditch => ditch.WidthMm).Distinct().Order());
         Assert.Equal(ditches.Count, ditches.Select(ditch => ditch.Id).Distinct().Count());
@@ -39,7 +39,7 @@ public class DugTrialShapesTests
     [Fact]
     public void DenseDitches_OfTheTrialScene_LieOneEveryFourMetres()
     {
-        var ditches = DugTrialShapes.DenseDitches(_ => 10_000);
+        var ditches = DugTrialShapes.DenseDitches((_, _) => 10_000);
 
         var rows = ditches.Select(ditch => ditch.Trace[0].Z).Order().ToList();
         Assert.True(rows.Count >= 20);

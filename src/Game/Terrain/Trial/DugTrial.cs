@@ -5,7 +5,6 @@ using Godot;
 using TheGrass.Content;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Terrain.Trial;
@@ -26,7 +25,7 @@ public sealed partial class DugTrial : Node3D
     private const string LowSunArgument = "--dug-low-sun";
     private const string GapsArgument = "--dug-gaps";
     private const string DitchesArgument = "--dug-ditches";
-    // One universal unit conversion and the step between two heights of the broken ground.
+    // A universal unit conversion, and the step between two heights of the broken ground.
     private const float MillimetresPerCell = CellMetres * 1_000;
     private const int BrokenUnits = 1_000;
     private const float SunPitch = -0.5f;
@@ -207,26 +206,16 @@ public sealed partial class DugTrial : Node3D
         var chunkSideMm = (int)(ChunkCells * MillimetresPerCell);
         var field = new DitchField(settings, chunkSideMm, MapCells / ChunkCells, MapCells / ChunkCells);
         var pump = new DugFieldUploadPump(chunkCount, tilesPerFrameMax);
-        pump.Mark(field.Update([.. DugTrialShapes.Ditches(GroundAt), .. DugTrialShapes.DenseDitches(GroundAt)]));
+        pump.Mark(field.Update([.. DugTrialShapes.Ditches(HeightOf), .. DugTrialShapes.DenseDitches(HeightOf)]));
         while (pump.UploadFrame(field, _view.Ditches) > 0)
         {
         }
     }
 
-    // As the ground is drawn: between the heights at the centres of the cells.
-    private int GroundAt(Mm2 point)
-    {
-        var (x, z) = ((point.X / MillimetresPerCell) - 0.5f, (point.Z / MillimetresPerCell) - 0.5f);
-        var (column, row) = ((int)x, (int)z);
-        var north = float.Lerp(HeightOf(column, row), HeightOf(column + 1, row), x - column);
-        var south = float.Lerp(HeightOf(column, row + 1), HeightOf(column + 1, row + 1), x - column);
-        return (int)float.Lerp(north, south, z - row);
-    }
-
     // It stands on the bed of a ditch of 1 m and sticks out of it: the near bank must hide its foot.
     private void AddBoxInDitch()
     {
-        var bed = (GroundAt(new Mm2(295_000, 34_000)) / 10_000f) - 0.3f;
+        var bed = (DugTrialShapes.GroundAt(HeightOf, 295_000, 34_000) / 10_000f) - 0.3f;
         AddChild(new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = new Vector3(0.5f, 0.55f, 0.5f) },

@@ -41,8 +41,8 @@ public static class DugTrialShapes
     /// 45 degrees, arcs of 2, 5 and 20 m of radius, a T, a Y and a cross, two into the trench of 2 m that runs from
     /// (40, 100) to (80, 120), and some over a slope and over broken ground.
     /// </summary>
-    /// <param name="groundUnitsAt">The height of the ground, which the bed of each face follows.</param>
-    public static IReadOnlyList<PublishedDitch> Ditches(Func<Mm2, int> groundUnitsAt)
+    /// <param name="heightOfCell">The height of the ground at the centre of a cell (column, row), which the beds follow.</param>
+    public static IReadOnlyList<PublishedDitch> Ditches(Func<int, int, int> heightOfCell)
     {
         (int Width, Mm2[] Trace)[] drawn =
         [
@@ -80,17 +80,28 @@ public static class DugTrialShapes
             (500, Line(275_000, 190_000, 325_000, 176_000)),
         ];
 
-        return [.. drawn.Select((ditch, at) => Ditch(at + 1, ditch.Width, ditch.Trace, groundUnitsAt))];
+        return [.. drawn.Select((ditch, at) => Ditch(at + 1, ditch.Width, ditch.Trace, heightOfCell))];
     }
 
     /// <summary>Ditches side by side every 4 m, to fill the screen for the GPU meter.</summary>
-    /// <param name="groundUnitsAt">As in <see cref="Ditches"/>.</param>
-    public static IReadOnlyList<PublishedDitch> DenseDitches(Func<Mm2, int> groundUnitsAt) =>
+    /// <param name="heightOfCell">As in <see cref="Ditches"/>.</param>
+    public static IReadOnlyList<PublishedDitch> DenseDitches(Func<int, int, int> heightOfCell) =>
     [
         .. Enumerable.Range(0, 25).Select(row => Ditch(
             1_000 + row, row % 2 == 0 ? 500 : 1_000,
-            Line(400_000, 20_000 + (row * 4_000), 500_000, 20_000 + (row * 4_000)), groundUnitsAt)),
+            Line(400_000, 20_000 + (row * 4_000), 500_000, 20_000 + (row * 4_000)), heightOfCell)),
     ];
+
+    /// <summary>The ground of the trial as it is drawn: between the heights at the centres of its cells of 2 m.</summary>
+    public static int GroundAt(Func<int, int, int> heightOfCell, int xMm, int zMm)
+    {
+        ArgumentNullException.ThrowIfNull(heightOfCell);
+        var (x, z) = ((xMm / 2_000f) - 0.5f, (zMm / 2_000f) - 0.5f);
+        var (column, row) = ((int)x, (int)z);
+        var north = float.Lerp(heightOfCell(column, row), heightOfCell(column + 1, row), x - column);
+        var south = float.Lerp(heightOfCell(column, row + 1), heightOfCell(column + 1, row + 1), x - column);
+        return (int)float.Lerp(north, south, z - row);
+    }
 
     private static Mm2[] Line(int fromX, int fromZ, int toX, int toZ) => [new(fromX, fromZ), new(toX, toZ)];
 
@@ -110,7 +121,7 @@ public static class DugTrialShapes
     }
 
     // Faces of about a cell, each 0.3 m under the ground at its middle, as the types of data/ dig them.
-    private static PublishedDitch Ditch(long id, int widthMm, Mm2[] trace, Func<Mm2, int> groundUnitsAt)
+    private static PublishedDitch Ditch(long id, int widthMm, Mm2[] trace, Func<int, int, int> heightOfCell)
     {
         var lengths = trace.Zip(trace.Skip(1), LengthMm).ToArray();
         var total = lengths.Sum();
@@ -119,7 +130,7 @@ public static class DugTrialShapes
         for (var face = 0; face < faces.Length; face++)
         {
             var middle = PointAlong(trace, lengths, (face + 0.5) * faceMm);
-            faces[face] = new PublishedDitchFace((int)Math.Round(faceMm), groundUnitsAt(middle) - 3_000);
+            faces[face] = new PublishedDitchFace((int)Math.Round(faceMm), GroundAt(heightOfCell, middle.X, middle.Z) - 3_000);
         }
 
         return new PublishedDitch(id, 0, widthMm, trace, faces, []);
