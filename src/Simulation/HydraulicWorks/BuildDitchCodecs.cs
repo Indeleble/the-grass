@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Immutable;
+using System.IO;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Hashing;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Simulation.HydraulicWorks;
+
+/// <summary>The codec of <c>ditches.build</c> (ADR-0003 D11).</summary>
+public static class BuildDitchCodecs
+{
+    public static void AddTo(CommandCodecs codecs)
+    {
+        ArgumentNullException.ThrowIfNull(codecs);
+        codecs.Add(new Codec());
+    }
+
+    // The stroke, the type, the slope, the fixed beds and the faces.
+    private sealed class Codec : ICommandCodec<BuildDitchCommand>
+    {
+        public void Write(in BuildDitchCommand command, ICanonicalWriter writer)
+        {
+            StrokeState.Write(writer, BuildDitches.StrokeOf(command));
+            writer.Write(command.TypeId);
+            writer.Write(command.Slope.Numerator);
+            writer.Write(command.Slope.Denominator);
+            writer.WriteCount(command.Pins.Length);
+            foreach (var pin in command.Pins)
+            {
+                writer.Write(pin.Face);
+                writer.Write(pin.Bed.Units);
+            }
+
+            writer.WriteCount(command.Faces.Length);
+            foreach (var face in command.Faces)
+            {
+                writer.Write(face.Value);
+            }
+        }
+
+        public BuildDitchCommand Read(ICanonicalReader reader, int version)
+        {
+            try
+            {
+                return BuildDitches.CommandOf(
+                    StrokeState.Read(reader), reader.ReadInt32(), new Ratio(reader.ReadInt64(), reader.ReadInt64()),
+                    ReadPins(reader), ReadFaces(reader));
+            }
+            catch (Exception error) when (error is ArgumentException or OverflowException)
+            {
+                throw new InvalidDataException($"It is not a ditch: {error.Message}", error);
+            }
+        }
+
+        private static ImmutableArray<PinnedBed> ReadPins(ICanonicalReader reader)
+        {
+            var count = reader.ReadCount();
+
+            // Without a capacity: a corrupt count must not reserve memory.
+            var pins = ImmutableArray.CreateBuilder<PinnedBed>();
+            for (var at = 0; at < count; at++)
+            {
+                pins.Add(new(reader.ReadInt32(), new Elevation(reader.ReadInt32())));
+            }
+
+            return pins.ToImmutable();
+        }
+
+        private static ImmutableArray<FaceIndex> ReadFaces(ICanonicalReader reader)
+        {
+            var count = reader.ReadCount();
+            var faces = ImmutableArray.CreateBuilder<FaceIndex>();
+            for (var at = 0; at < count; at++)
+            {
+                faces.Add(new(reader.ReadInt32()));
+            }
+
+            return faces.ToImmutable();
+        }
+    }
+}
