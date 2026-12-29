@@ -205,3 +205,4 @@ Son 9 historias y 1 prototipo. 042 y 043 pueden ir en paralelo con el agua. La �
 - **Pregunta 3 (2026-12-29):** tamaño por defecto 0,5 × 0,5 m.
 - **Pregunta 4 (2026-12-29):** sí, se cuenta el rozamiento de las paredes antes de seguir.
 - **Pregunta 5 (2026-12-29):** acequias sin pendiente por defecto, con botones para inclinarlas (`default_ditch_slope_m_m` = 0); el mínimo de 0,1 mm de lámina no cambia; corte máximo `max_ditch_depth_m` = 1,5 m (solo cuenta en terreno que sube).
+- **Pregunta 6 (2026-12-29):** sí, al cruzar una zanja quedan dos acequias.
