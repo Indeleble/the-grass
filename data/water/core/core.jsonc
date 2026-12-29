@@ -9,9 +9,11 @@
   // R: steps between the solver and what the view shows (ADR-0001 D5).
   "read_delay_steps": 8,
 
-  // Alpha, the factor on it for the surface flow, and theta of the diffusion (ADR-0001 D8).
+  // Alpha, the factors on it for the surface flow and for the flow along the ditches (ADR-0020 D4), and theta of the
+  // diffusion (ADR-0001 D8).
   "cfl_alpha": 0.85,
   "cfl_surface_factor": 0.7,
+  "cfl_channel_factor": 0.8,
   "diffusion_theta": 0.9,
 
   // A face whose sheet is no deeper than this carries no flow: 0.1 mm.

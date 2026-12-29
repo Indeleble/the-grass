@@ -35,12 +35,13 @@ public static class WaterSubstepPlanner
             GridResolve.CellSizeMm * MetresPerMillimetre,
             Deepest(laggedSummary, chunk => chunk.MaxDepthTenthsOfMillimetre));
 
-        // Without the factor of the surface (ADR-0020, note of 2026-12-04).
+        // With its own factor, not that of the surface: the margin for the speed of the water, which the wave speed
+        // leaves out (obras hidráulicas 010, decision of 2026-12-29).
         var alongChannels = shortestChannelFaceCm == 0
             ? 0
             : Substeps(
                 parameters.StepSeconds,
-                alpha,
+                alpha * SurfaceFlux.ToDouble(parameters.CflChannelFactor),
                 shortestChannelFaceCm * MetresPerCentimetre,
                 Deepest(laggedSummary, chunk => chunk.MaxChannelDepthTenthsOfMillimetre));
 
