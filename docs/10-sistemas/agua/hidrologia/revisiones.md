@@ -10,6 +10,11 @@ relacionados:
 
 # Revisiones — Hidrología
 
+## Cambio admin (2026-12-29): acequias, infiltración y desagüe de los extremos
+Decisiones del usuario (2026-12-29). Modo admin; `estado` sin cambios.
+- F2: la lámina que cabe en una acequia infiltra por la superficie que moja, no por la celda entera. CA-48 nuevo. La aplica obras hidráulicas 033.
+- Regla 15: el extremo de una acequia que toca terreno más bajo que su fondo desagua por él. La regla es de `agua/obras-hidraulicas` (regla 3); la aplica su historia 046.
+
 ## Cambio admin (2026-12-03): ADR-0020 y ADR-0021
 Fuente: ADR-0020 (aprobado el 2026-12-03), D7 y «Migración». De ADR-0021 nada afecta a hidrología. Modo admin; `estado` sin cambios.
 - Regla 12: el pendiente queda resuelto por D7 (reparto contra el agua del inicio del paso; saldo ajustado cuando vuelve lo servido; traslado cerrado en el acto; peticiones sin respuesta en el guardado). Casos límite y «Pendiente de arquitectura» ajustados.

@@ -469,3 +469,13 @@ Fuente: `docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md` y sus se
 - **Roce de las paredes.** El rozamiento de las caras con canal usa el radio hidráulico `ancho × altura / (ancho + 2 × altura)`, igual en la gemela y en la GPU. Sin él, una acequia de 0,2 × 0,2 llevaría el doble de lo real y una de 0,2 × 1, cinco veces más. Los spikes S-7 a S-7g se midieron sin él: sus caudales de referencia cambian.
 - **Salida libre en las bocas.** En una cara con la solera por encima de una de sus celdas, el nivel del agua de esa celda no cuenta por debajo de la solera, como en el conducto de D5.
 - **Pendiente por defecto 0 y corte máximo 1,5 m** (decisión del usuario). Con fondo plano la única pendiente es la de la superficie del agua: el temblor de la lámina en horizontal pasa a ser el caso normal y se mide primero.
+
+### 2026-12-29: desagüe de los extremos (D1 a D3). Con permiso del usuario; sin cambiar el texto anterior
+Fuente: decisión del usuario del 2026-12-29 (obras hidráulicas, regla 3, «Desagüe de los extremos»; CA-58 a CA-61). La implementa la historia 046. Sin medir.
+- **Qué pasaba.** La última celda de una cadena solo tiene canal en una cara. Por las demás, el agua pasa como lámina sobre la más alta de las dos celdas: la zanja no vaciaba hasta llenarse, aunque tuviera un barranco al lado.
+- **Cara abierta (derivada, no es estado).** Cara sin fila de una celda de extremo (una sola cara con canal) o de esquina, cuya otra celda tiene la cota efectiva **por debajo del fondo de la zanja**. Solo cuentan las celdas que comparten cara. Se excluye la celda del hueco de una boca. No distingue lo natural de lo excavado.
+- **Esquina.** Celda con dos caras con canal en ángulo recto, si ninguna de sus dos vecinas en la acequia es también un giro. Los escalones de una diagonal van siempre seguidos y no cuentan. `[PREGUNTA: aplicada la recomendada]`
+- **Para el agua es un canal más:** ancho y largo de la cara con canal de su celda y solera igual al fondo de la zanja (negativa bajo la cota de la cara, como en una boca). Valen la salida libre y el remanso de la nota anterior. Su caudal y su resto son estado del agua, como los de cualquier cara con canal.
+- **Dónde se calcula:** al formar los `ChannelEdits`, a partir de la rejilla, cuando cambian las caras o la cota de las celdas. La gemela y la GPU reciben lo mismo; ni el formato de D3 ni el sombreador cambian.
+- **Superficie de la zanja:** la cara abierta no suma en la fórmula de D1; si sumara, abrir un extremo agrandaría la zanja. En la celda baja, si no tiene otro canal, la capacidad es 0, como en el hueco de una boca.
+- **Lo que no toca:** la tabla de caras de la rejilla, la ocupación y el bloqueo de columna (N1), F1 y el comando.

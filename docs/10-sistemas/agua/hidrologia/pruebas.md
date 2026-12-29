@@ -165,3 +165,9 @@ Fuera de esta lista: los avisos y la capa hídrica se prueban cuando exista su e
 |----|--------------------------------|--------------------------------------|------|
 | CA-46 | GIVEN un doble de clima con una tormenta de lámina L, duración D pasos y paso de inicio k0 dentro del día WHEN corren los pasos del día THEN en la subfase 2a de cada paso hidrología pide la lluvia de ese paso, la de los pasos k0 a k0+D−1 es la diferencia entre las fracciones acumuladas aplicadas a L (en enteros), la suma es L exacta, ningún paso lleva toda la lámina, la infiltración de la tormenta se hace en el primer paso (CA-42) y fuera de esos pasos no entra lluvia; el resultado es igual a cualquier velocidad | Regla 4; F0, paso 1; F2; ADR-0023 D7 | Lógica |
 | CA-47 | GIVEN un paso diario en el que unos sitios pasan a Inundado y otros dejan de estarlo WHEN hidrología evalúa los estados THEN publica las dos listas (entran y salen), cada una en orden de índice de sitio, sin sitios que no hayan cambiado | Estados («Sitios que entran y salen»); ADR-0022 D5 | Lógica |
+
+## Cambio admin (2026-12-29): infiltración de las acequias
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre (regla, fórmula o caso límite) | Tipo |
+|----|--------------------------------|--------------------------------------|------|
+| CA-48 | GIVEN limo a 50 mm por día natural, suelo seco y una celda con una acequia recta de 0,5 × 0,3 m WHEN pasa un día natural con 0,15 m de agua en la zanja THEN infiltran 0,08 m³ (1,6 de 4 m²); con la zanja justo llena, 0,11 (2,2 m²); al rebosar, 0,2 (la celda entera); la superficie mojada nunca cuenta más de 4 m², la infiltración de la tormenta no cambia y el balance es exacto | F2 (acequias); ADR-0013 D4 y su nota del 2026-12-29 | Lógica |
