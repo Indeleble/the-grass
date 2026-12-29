@@ -1,13 +1,13 @@
 # Historia 012: El agua corre por la acequia en la GPU: el núcleo, con paridad y coste
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3 (GPU)
-> **Estado**: En curso (falta el coste con 2.000 acequias y la revisión de `godot-shaders-specialist`)
+> **Estado**: En curso (falta la revisión de `godot-shaders-specialist`)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L
 > **Rama**: sesion/r1128-agua-gpu
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1128: núcleo y paridad; coste sin cumplir)
+> **Última actualización**: 2026-12-29 (r1128: núcleo, paridad y coste medido en reposo)
 
 ## Contexto
 **Origen**: lo mismo que la 009, en el solver del juego. ADR-0020, pauta: «todo cambio de estos núcleos debe hacerse a la vez en la gemela y en la GPU»; aquí va justo detrás y se mide contra ella. Historia de núcleo (criterios revisados por `qa-tester` antes de `Lista`) y de sombreadores: la revisa `godot-shaders-specialist` antes de `Implementada` `[PREGUNTA: aplicada la recomendada: los núcleos de cálculo `.glsl` cuentan como sombreadores para esa regla]`.
@@ -39,7 +39,7 @@
 - [x] `GpuWaterChannels` da sus búferes y dice cuándo han cambiado; `GpuWaterSolver` se los pasa a `GpuWaterCore`, que enlaza los que declara `water_step.glsl` (los de la copia que se lee y la que se escribe) y rehace sus conjuntos cuando los búferes crecen. Test antes en el arnés: con agua en una acequia, un paso con acequias nuevas bastantes para que los búferes crezcan, y otro después; agua, caudal y resto iguales a los de la gemela y sin errores de Godot (aserción que falla: sin rehacer los conjuntos, el paso siguiente falla o difiere). — `channel-water-grow`
 - [ ] (Partido en la 012a) `MaxChannelDepth` en el resumen de la GPU y el mismo N con los dos solvers. Aquí no se toca; la paridad del criterio 2 se mide con N fijado a mano hasta que la 012a esté.
 - [ ] (Partido en la 012b) La lámina que lee la vista, `water_surface.glsl`. Aquí no se toca.
-- [ ] Coste en la GPU frente al núcleo sin canales, a 4 km (criterio 1 de ADR-0020): sin acequias ≤ 5 % (se repite la medida de S-7d), con 200 ≤ 5 %, con 2.000 ≤ 10 % (CA-46). Se anota la máquina y si estaba libre; si no lo está, queda pendiente en reposo (punto 3 de «Revisión independiente antes de integrar»). — **NO CUMPLIDO** con 2.000 (ver «Coste»)
+- [x] Coste en la GPU frente al núcleo sin canales, a 4 km (criterio 1 de ADR-0020): sin acequias ≤ 5 % (se repite la medida de S-7d), con 200 ≤ 5 %, con 2.000 ≤ 10 % (CA-46). Se anota la máquina y si estaba libre; si no lo está, queda pendiente en reposo (punto 3 de «Revisión independiente antes de integrar»). — máquina en reposo: como mucho +0,5 % con 0, +1,0 % con 200 y +5,9 % con 2.000 (ver «Coste»); `channel-core-cost`
 - [x] Los cinco casos de `ChannelCases` con el resultado escrito vuelven a compararse con la gemela, sin caudales en caras secas. — `channel-flow-removed`, `-shut`, `-first-input`, `-first-input-shut`, `-moved`
 - [x] Mismo hash con el paso repartido en fotogramas (criterio 8). — `channel-water-repeat` (bit a bit, también con dos ejecuciones)
 
@@ -80,9 +80,9 @@ channel-flow-removed: FAIL - channel flows: (130, 3204448256, -5678) (1), expect
 `-film-below` y `-repeat` pasaban ya: son guardas. Comprobado aparte que sin rehacer los conjuntos al empezar el paso, `-grow` falla (741 unidades y `uniform_set is null`).
 **Verde final** (2026-12-29):
 ```
-Arnés de GPU                                   99 casos, 0 fallan (los 3 «no-compute» con gl_compatibility; sin channel-core-cost)
+Arnés de GPU                                   100 casos, 0 fallan (los 3 «no-compute» con gl_compatibility; sin los 2 de coste)
 dotnet format (solución y arnés), build        sin avisos
-dotnet test TheGrass.sln "Category!=Slow"      15343 pasan, 0 fallan, 1 omitido
+dotnet test TheGrass.sln "Category!=Slow"      15366 pasan, 0 fallan, 1 omitido (con main 4657260ee)
 ```
 No cambia `src/Simulation`, `src/ModApi`, `src/Content`, `data/` ni SimCli: no se repiten las lentas ni el hash con río.
 
@@ -93,18 +93,25 @@ No cambia `src/Simulation`, `src/ModApi`, `src/Content`, `data/` ni SimCli: no s
 - `[PREGUNTA: aplicada la recomendada: manda ADR-0020 D9 (tolerancia en la lámina; igualdad bit a bit solo en extracciones, traslados y servido). El «bit a bit el agua por celda y el resto por cara» del criterio 2 no se puede cumplir con float32 frente a double y no se exige]`
 - `[PREGUNTA: aplicada la recomendada: «el río del valle» es un valle sintético de 64 × 64 con hidrograma y una acequia que sale del río; el del juego se verá al montar]`
 
-### Coste (indicativo: otra sesión compilaba; repetir en reposo)
-`channel-core-cost`, 2.048², todo el mapa con 20 cm, ms por subpaso, frente al núcleo anterior (`558133fae`), dos tandas alternas comparando la misma posición de la serie:
+### Coste (2026-12-29, máquina en reposo: única sesión, GPU al 0 % antes, sin otros `dotnet` ni Godot)
+RTX 4070 Laptop, Vulkan. `channel-core-cost` con la carga de S-7d: 2.000² celdas, lámina de 5 cm, subpaso de 0,4 s, terreno irregular y acequias de 100 celdas al este, al sur o en escalera (la misma receta con otro generador de azar). Marca 10.526 de 15.625 trozos (67,4 %) con 2.000; el spike, 10.488 (67,1 %). Referencia: el núcleo sin canales (`558133fae`). Dos tandas de cuatro procesos alternos, comparando la misma posición de la serie; mediana, ms por subpaso:
 
-| Acequias de 100 caras | Antes | Ahora | Sobrecoste | Tope |
+| Carga de S-7d | Sin canales | Este núcleo | Sobrecoste (entre tandas y posiciones) | Tope |
 |---|---|---|---|---|
-| 0 | 0,66–0,85 | 0,67–0,83 | ±1 % (una serie +5 %) | ≤ 5 % |
-| 200 | 0,67–0,84 | 0,71–0,87 | +4 a +7 % | ≤ 5 % |
-| 2.000 | 0,65–0,78 | 1,18–1,28 | **+60 a +75 %** | ≤ 10 % |
+| 0 | 1,195–1,200 | 1,199–1,204 | +0,3 a +0,5 % | ≤ 5 % |
+| 200 dispersas (11 % de trozos) | 1,199–1,205 | 1,206–1,209 | +0,2 a +0,9 % | ≤ 5 % |
+| 200 agrupadas (4,6 %) | 1,190–1,203 | 1,201–1,208 | +0,2 a +1,0 % | ≤ 5 % |
+| 2.000 (67,4 %) | 1,193–1,198 | 1,259–1,265 | **+5,4 a +5,9 %** (+0,07 ms) | ≤ 10 % |
 
-- El caso de 2.000 de aquí marca casi todos los trozos (en S-7d, 67 %, y dio +2,9 %).
-- Desglose (sondas desechadas): una búsqueda de registro por celda, ≈ 0; las tres del camino con zanja, +10 a +13 %; el resto, la superficie de zanja (tres por hilo) y el caudal de canal. Atajar la división de `mul_div` no mejora nada.
-- **Pendiente (historia propuesta, antes de integrar o con decisión del usuario):** optimizar el camino con zanja (p. ej. calcular cada superficie de zanja una vez, en un pase propio) y medir en reposo con la carga de S-7d.
+`channel-core-cost-dense` (2.048², 20 cm, acequias al este cada diez filas, 57 % de los trozos; cuatro procesos alternos):
+
+| Caso denso | Sin canales | Este núcleo | Sobrecoste |
+|---|---|---|---|
+| 2.000, terreno irregular | 1,248–1,298 | 1,288–1,340 | **+3,2 %** |
+| 2.000, terreno liso (el caso de la medida anterior) | 0,693–0,694 | 1,222 | +76 % |
+
+- **El +60 a +75 % de la medida anterior era de la carga, no del núcleo.** Con terreno liso el mapa sin acequias cuesta 0,7 ms, casi la mitad que con terreno irregular (1,25); con acequias, los dos cuestan lo mismo (≈ 1,2–1,3). Explicación probable, no medida: la memoria manda y la tarjeta comprime lo que se repite. El terreno del juego es irregular.
+- **Probado y descartado: un pase propio para las zanjas** (el de movimiento sin saber nada de ellas y, detrás, un hilo por registro que rehace sus caras). Paridad en los cuatro casos de agua pasados y sin coste con 0, pero **+42 % con 2.000**, +3 a +4 % con 200 y +88 % en el denso liso. Con sondas: recorrer los registros, +1 %; quitar las superficies de zanja, el caudal de canal o las caras entrantes no lo baja de +36 %. Lo caro parece volver a traer de memoria lo que el pase de movimiento acaba de leer. Por eso una superficie de zanja calculada una vez tampoco ayudaría, y el núcleo se queda como estaba.
 
 **Decisiones propias** `[PREGUNTA: aplicada la recomendada]`:
 1. Los búferes de canal van en el set 2; `GpuWaterChannels.Generation` avisa de que han cambiado.
