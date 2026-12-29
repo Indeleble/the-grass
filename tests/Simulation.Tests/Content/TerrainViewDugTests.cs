@@ -115,7 +115,7 @@ public sealed class TerrainViewDugTests : IDisposable
 
         File.WriteAllText(
             DataFile,
-            File.ReadAllText(DataFile).Replace("\"schema_version\": 6", "\"schema_version\": 4", StringComparison.Ordinal));
+            File.ReadAllText(DataFile).Replace("\"schema_version\": 7", "\"schema_version\": 4", StringComparison.Ordinal));
 
         Assert.Equal(BaseDug(), View().Dug);
     }

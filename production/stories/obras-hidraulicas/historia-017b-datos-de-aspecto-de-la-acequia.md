@@ -1,11 +1,11 @@
 # Historia 017b: Datos de aspecto de la acequia
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista (nota a ADR-0017 D5 aprobada el 2026-12-29)
+> **Estado**: En curso (nota a ADR-0017 D5 aprobada el 2026-12-29)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1125-datos-aspecto
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
 
@@ -60,7 +60,9 @@ Nada: es presentación.
 
 ## Evidencias
 **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**: (lo rellena /dev-story, con la aserción que falla)
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Content.TerrainViewDitchTests"`, con `DitchView` y `TerrainView.Ditch` solo como firmas:
+- `BaseData_…` y `Load_OlderVersion_…(5 y 6)`: `Expected: DitchView { FieldCellMm = 250, … } Actual: DitchView { FieldCellMm = 0, … }`.
+- `Load_DitchValueOutOfRange_…` y `Load_SampleThatDoesNotDivideTheChunk_…`: `Assert.Throws() Failure: No exception was thrown`.
 **Verde final** (lo rellena /dev-story):
 **Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
 

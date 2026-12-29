@@ -56,7 +56,8 @@ public sealed record TerrainView(
     GrassView Grass,
     FootbridgeView Footbridge,
     DugView Dug,
-    SunShadowView SunShadow);
+    SunShadowView SunShadow,
+    DitchView Ditch);
 
 /// <summary>How finely the shadows of the sun are drawn, which is most of what they cost.</summary>
 /// <param name="Cascades">How many shadow maps share the distance: one, two or four.</param>
@@ -276,7 +277,8 @@ public static class TerrainViewBinding
             DugOf(entry.Value),
             new SunShadowView(
                 IntegerOf(entry.Value, "sun_shadow_cascades"),
-                IntegerOf(entry.Value, "sun_shadow_atlas_side_px")));
+                IntegerOf(entry.Value, "sun_shadow_atlas_side_px")),
+            new DitchView(0, 0, 0, 0, 0, 0, 0, 0));
     }
 
     private static DugView DugOf(JsonObject values) => new(
