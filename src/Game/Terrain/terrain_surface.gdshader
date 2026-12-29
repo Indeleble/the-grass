@@ -730,7 +730,8 @@ const int DUG_BISECTIONS = 6;
 // Most a step advances over the map: half a cell, so that a ray cannot jump over the narrowest block left undug.
 const float DUG_ADVANCE_MAX_M = 1.0;
 
-// Distance, bottom and the gradient of the distance; the margin where there is no tile.
+// Distance, bottom and how the drawn ground rises above its toe, along x and z: with the distance and with the bottom,
+// which also changes where two shapes meet. The margin where there is no tile.
 vec4 dug_field(vec2 world) {
  vec4 none = vec4(dug_margin_m, 0.0, 0.0, 0.0);
  if (dug_chunk_side_m <= 0.0) {
@@ -752,8 +753,10 @@ vec4 dug_field(vec2 world) {
  vec2 s01 = texelFetch(dug_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
  vec2 s11 = texelFetch(dug_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
  vec2 value = mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
- vec2 gradient = vec2(mix(s10.x - s00.x, s11.x - s01.x, f.y), mix(s01.x - s00.x, s11.x - s10.x, f.x)) / dug_sample_m;
- return vec4(value, gradient);
+ vec2 along_x = mix(s10 - s00, s11 - s01, f.y);
+ vec2 along_z = mix(s01 - s00, s11 - s10, f.x);
+ vec2 rise = (vec2(along_x.x, along_z.x) * dug_bank_slope + vec2(along_x.y, along_z.y)) / dug_sample_m;
+ return vec4(value, rise);
 }
 
 bool dug_reaches(vec4 field) {
@@ -842,7 +845,7 @@ bool dug_paint(inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, inout
  if (jumped) {
  dug_normal = dug_wall_normal(at.xz, land_here, land_slope);
  } else if (field.x > -dug_toe_m) {
- dug_normal = normalize(vec3(-field.z * dug_bank_slope, 1.0, -field.w * dug_bank_slope));
+ dug_normal = normalize(vec3(-field.z, 1.0, -field.w));
  }
  // One pixel of soft lip: what is seen at the height of the land is still land.
  float cover = clamp((land_here - at.y) / max(pixel_m, DUG_LIP_MIN_M), 0.0, 1.0);
