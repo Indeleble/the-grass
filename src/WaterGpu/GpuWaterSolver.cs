@@ -109,6 +109,9 @@ public sealed class GpuWaterSolver : IWaterSolver
         FinishStep();
     }
 
+    /// <summary>For the harness only: a flow not finite in a channel, between two steps.</summary>
+    internal void SpoilChannelFlow(FaceIndex face, float flow) => _channels.SpoilFlow(face, flow, _buffers.Current);
+
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>
     /// <exception cref="InvalidOperationException">The step under way still has substeps to run and the solver is

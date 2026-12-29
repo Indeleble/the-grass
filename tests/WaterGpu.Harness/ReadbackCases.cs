@@ -354,7 +354,7 @@ internal static class ReadbackCases
         return HarnessCases.Difference(saved, cpu.ExportState(), "saved on the GPU, loaded on the twin");
     }
 
-    private static string? InvalidUntilLoad(GpuWaterSolver gpu, CoreValley valley, long step, string count)
+    internal static string? InvalidUntilLoad(GpuWaterSolver gpu, CoreValley valley, long step, string count)
     {
         string? message = null;
         try

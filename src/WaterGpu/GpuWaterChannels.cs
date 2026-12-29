@@ -123,6 +123,14 @@ internal sealed class GpuWaterChannels : IDisposable
             [.. faces.Select(face => (int)remainders[face.Slot])]);
     }
 
+    /// <summary>For the harness only: writes a flow that no <see cref="WaterState"/> would take on a face with a row.
+    /// </summary>
+    public void SpoilFlow(FaceIndex face, float flow, int current)
+    {
+        var slot = _records.Faces().Single(entry => entry.Face == face).Slot;
+        Update(_flows[current], slot * sizeof(uint), [BitConverter.SingleToUInt32Bits(flow)]);
+    }
+
     /// <summary>Blocking: the table as the buffers hold it.</summary>
     public IReadOnlyList<(FaceIndex Face, ChannelFace Channel)> ReadTable() =>
         GpuChannelRecords.Decode(_shape, Words(_headers), Words(_table));

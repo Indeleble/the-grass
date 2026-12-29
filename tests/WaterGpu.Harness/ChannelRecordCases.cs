@@ -9,7 +9,7 @@ namespace TheGrass.WaterGpu.Harness;
 
 /// <summary>
 /// What the flow of a channel leaves in its record on the GPU (obras hidráulicas 012): at rest when its chunk goes
-/// 
+/// still or its block goes to other ditches, bit for bit when its block moves, and never a number that is not finite.
 /// </summary>
 internal static class ChannelRecordCases
 {
@@ -23,6 +23,8 @@ internal static class ChannelRecordCases
         ["channel-water-still"] = StillChunkAtRest,
         ["channel-water-reused"] = ReusedBlockAtRest,
         ["channel-water-kept"] = KeptBitForBit,
+        ["invalid-channel-nan"] = () => InvalidFlow(float.NaN),
+        ["invalid-channel-infinity"] = () => InvalidFlow(float.PositiveInfinity),
     };
 
     // ChannelFlowTests.AChannelWhoseChunkGoesStill_IsLeftAtRest: in a ditch of 1 m², 21 units are just above a film of
@@ -128,6 +130,20 @@ internal static class ChannelRecordCases
                     chain.Select(channel => channel.Face), channel => channel.Face))
                 ? null
                 : "the chain has other flows or remainders after its block moved");
+    }
+
+    // CA-HID029c-6 for the channels: nothing caps a flow that is not finite there, so it would last and be saved.
+    private static string? InvalidFlow(float flow)
+    {
+        var map = ChannelWaterMaps.Pit();
+        using var gpu = map.Valley.NewGpu();
+        gpu.Load(map.Valley.Start);
+        Step(gpu, 1, map.StepInput(1), map.Substeps);
+        gpu.WaitSummary(1);
+        gpu.SpoilChannelFlow(map.Channels[0].Face, flow);
+        Step(gpu, 2, new WaterStepInput(), map.Substeps);
+
+        return ReadbackCases.InvalidUntilLoad(gpu, map.Valley, 2, "channel flow not finite");
     }
 
     private static ChannelEdit[] DryDitches(CoreValley valley, int firstRow, int rows) =>
