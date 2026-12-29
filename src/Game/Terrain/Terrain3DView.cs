@@ -35,9 +35,6 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
     // With any other texture, PLAIN_GROUND must go from the shader, which skips the materials (story render 046).
     private const int PlainTextureSide = 16;
 
-    // The names of the uniforms of dug_field.gdshaderinc start so.
-    private const string DugUniformPrefix = "dug_";
-
     // Kept for the life of the game: a name or an argument list built per call allocates (96 B a name, 144 B the
     // list), which was 3.5 KB of garbage per frame of uploads (measured in render 030; now 0 B).
     private static readonly StringName EditedProperty = "edited";
@@ -82,8 +79,6 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _greeneryLook = look;
     }
 
-    public IDugFieldTarget Ditches => throw new NotImplementedException();
-
     public void Build(TerrainBuildSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -122,59 +117,10 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
         _dug = dug;
     }
 
-    // As with the grass: what was already made is freed if this cannot be.
-    private static DugTileTextures? DugFor(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery)
-    {
-        try
-        {
-            return source.Dug is { } dug ? new DugTileTextures(source.Layout, dug) : null;
-        }
-        catch
-        {
-            roads?.Dispose();
-            greenery?.Dispose();
-            throw;
-        }
-    }
-
-    /// <summary>
-    /// Gives the sheet of water the field of what has been dug that the ground carves, so that both are cut against the
-    /// same shape (suavizado 007b): every uniform of the sheet that the field names, with the value of the ground.
-    /// </summary>
-    public void ShareDug(ShaderMaterial sheet)
-    {
-        ArgumentNullException.ThrowIfNull(sheet);
-        _ = DugBuilt();
-        var ground = _terrain!.Get("material").As<GodotObject>();
-        foreach (var uniform in sheet.Shader.GetShaderUniformList())
-        {
-            var name = uniform.AsGodotDictionary()["name"].AsString();
-            if (name.StartsWith(DugUniformPrefix, StringComparison.Ordinal))
-            {
-                var value = ground.Call("get_shader_param", name);
-                if (value.VariantType == Variant.Type.Nil)
-                {
-                    // A uniform of the field the ground does not set would leave the water uncut without a word.
-                    throw new InvalidOperationException($"The ground does not set the uniform '{name}' of the dug field.");
-                }
-
-                sheet.SetShaderParameter(name, value);
-            }
-        }
-    }
-
 #if TOOLS
     /// <summary>The material of the ground, for the GPU meter of the trial scene, which leaves parts of it out.</summary>
     internal GodotObject SurfaceMaterial => _terrain!.Get("material").As<GodotObject>();
 #endif
-
-    public bool WriteDugTile(int chunkIndex, DugFieldTile tile) => DugBuilt().WriteTile(chunkIndex, tile);
-
-    public bool RemoveDugTile(int chunkIndex) => DugBuilt().RemoveTile(chunkIndex);
-
-    public void CommitDugTiles() => DugBuilt().CommitTiles();
-
-    private DugTileTextures DugBuilt() => _dug ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Dug));
 
     // Gives the material of the new ground the textures of what the build brings.
     private void BindParts(TerrainBuildSource source, RoadTileTextures? roads, GreeneryTextures? greenery, DugTileTextures? dug)
@@ -207,14 +153,6 @@ public sealed partial class Terrain3DView : Node3D, ITerrainView, ITerrainColour
             throw;
         }
     }
-
-    public void WriteTile(int chunkIndex, RoadFieldTile tile) => RoadsBuilt().WriteTile(chunkIndex, tile);
-
-    public void RemoveTile(int chunkIndex) => RoadsBuilt().RemoveTile(chunkIndex);
-
-    public void CommitTiles() => RoadsBuilt().CommitTiles();
-
-    private RoadTileTextures RoadsBuilt() => _roads ?? throw FieldTileSlots.NotBuiltError(viewBuilt: _data is not null, nameof(TerrainBuildSource.Roads));
 
     public void UploadGreenery(int chunkIndex, ReadOnlySpan<byte> green, ReadOnlySpan<byte> dry) =>
         GreeneryBuilt().Write(chunkIndex, green, dry);
