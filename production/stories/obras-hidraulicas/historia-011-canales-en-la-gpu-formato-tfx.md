@@ -87,7 +87,7 @@ Fecha: 2026-12-29 · Revisión independiente de r1113 (`production/informes/revi
 6. (Menor) Recorrido de marcas duplicado y búferes sin liberar si falla el constructor. — **Corregido**: el recorrido es solo de `DitchCells`; el constructor libera lo creado (sin test: no se puede provocar el fallo del dispositivo desde el arnés).
 7. (Menor) Faltaban esta sección y la nota de ADR-0020. — **Corregido**: la nota queda apuntada en la decisión 1.
 
-Repaso del revisor: pendiente.
+Repaso del revisor: aprobado (2026-12-29).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
