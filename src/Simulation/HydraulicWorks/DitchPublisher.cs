@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
