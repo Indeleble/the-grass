@@ -10,7 +10,8 @@ namespace TheGrass.WaterGpu;
 /// <summary>
 /// The channels of the GPU solver (obras hidráulicas 011): the headers and records of the table
 /// (<see cref="GpuChannelRecords"/>) and the flow and remainder of the two faces of each record, two copies that
-/// follow those of the water. <see cref="GpuWaterCore"/> binds them as set 2 of water_step.glsl.
+/// follow those of the water. <see cref="GpuWaterCore"/> binds them as set 2 of water_step.glsl;
+/// <see cref="GpuWaterSummary"/>, the headers and the flows as set 1 of water_summary.glsl.
 /// </summary>
 internal sealed class GpuWaterChannels : IDisposable
 {
