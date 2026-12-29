@@ -1,29 +1,30 @@
 # Revisión previa: `sesion/r1099-cruce` (suavizado 011 y 012)
 
-Revisión independiente (`r1100-revision-cruce`), 2026-12-29. Primera pasada sobre `main...854d89bef`; **repaso de `854d89bef..cc2860073`**, solo lo cambiado. Las sondas se hicieron en una copia temporal fuera del repositorio. No he repetido la batería ni el hash.
+Revisión independiente (`r1100-revision-cruce`), 2026-12-29. Primera pasada sobre `main...854d89bef`; repaso de `854d89bef..cc2860073`; **segundo repaso de `cc2860073..45bbc0d1d`**, solo lo cambiado. Las sondas se hicieron en una copia temporal fuera del repositorio. No he repetido la batería ni el hash.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2 (R1 y R2)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-## Abiertos tras el repaso
-**R1 (medio). Surcos donde la zanja honda está a medias, nuevos con la 012** (`DugFieldTile.FlattenBeside`).
-- **Causa:** la distancia solo se aplana en las muestras a las que llegan las dos formas. En el frente de la obra la honda deja de valer de una muestra a la siguiente: la muestra de al lado no recibe su oferta y conserva su distancia de muy adentro (−3500). Al mezclarla con el talud de la honda, el suelo dibujado baja más que las cuatro muestras.
-- **Escenario:** zanja menos honda terminada; otra más honda la cruza y solo está cavada hasta la mitad del cruce. Dura mientras se cava, y para siempre si se cancela ahí.
-- **Medido** en el centro de cada cuadro de 0,5 m, con la honda a 90° y 4 m de ancho: 3 m más honda, 6 cuadros y hasta 1,00 m por debajo de su muestra más baja; 1 m más honda, 1 cuadro y 0,25 m. Con la regla de unión anterior, 0 en los dos casos. Ejemplo, cuadro (34 500, 22 000): alturas 85 000, 90 000, 90 000 y 90 000; centro, 75 000.
-- **Arreglo propuesto (sin probar):** aplanar según el fondo que manda en las muestras de alrededor, no según las ofertas de la propia muestra. En el borde del trozo hay que mirar una muestra más allá, o dos trozos vecinos dejarían de coincidir.
-- **Test que falta:** `Update_BetweenTheSamplesOfACrossing_NeverGoesBelowThem` con la honda cavada a medias.
+## Segundo repaso: R1, R2 y sombreador
+**R1 (medio), surcos en el frente de la honda: cerrado.** La distancia se aplana en toda muestra con otro fondo entre sus ocho vecinas (`DugRuling.HasAnotherBottomBeside`). Con eso, en un cuadro con dos fondos el suelo dibujado es la media de sus muestras y no puede bajar de la más baja. Cada trozo calcula un anillo de una muestra más, y `MarkAround` rehace también al vecino.
 
-**R2 (menor). En cruces muy oblicuos con poca diferencia de fondo falta un pico de la menos honda** (`DugHistory.HoldsAtItsBottomBeside`, arreglo de M1).
-- **Escenario:** honda cavada antes, 0,25 m más honda (un paso de altura de la herramienta), cruzada a 10° o 20°.
-- **Medido:** a 10°, 8 muestras hasta 0,32 m demasiado altas con 4 m de ancho y 19 hasta 0,40 m con 8 m; a 20° y 4 m, 2 hasta 0,15 m. Con 1 y 3 m de diferencia, ninguna; tampoco desde 35°, ni con la honda cavada después.
-- **Causa probable, por lectura:** en la punta del cruce, las ocho casillas vecinas son de la honda o quedan fuera de la banda, y ninguna está en el fondo de la menos honda.
-- **Test que falta:** el cruce oblicuo con 0,25 m en `DeepAxes`.
+**R2 (menor), picos en cruces muy oblicuos: cerrado.** Deciden las casillas más cercanas que la menos honda sí tenía que cavar, hasta 6 (`DugHistory.HasComeUpTo`). El cuadro de 13 casillas cabe en el trozo de 16, así que `IsInOrNear` no se salta ninguno.
 
-## Cerrados en el repaso
-- **M1** (la menos honda cambiaba la honda antes de llegar): cerrado. En 108 cruces (4 anchos, 3 diferencias de fondo, 9 ángulos), confirmar la menos honda sin cavar no cambia ninguna muestra. Los tests cubren también la cancelada antes del cruce y la llegada por el trozo vecino. Deja R2.
+**Sonda** en la copia temporal: 720 cruces (4 fondos, 4 anchos de la menos honda, 3 de la honda, 15 ángulos de 3° a 170°), con la honda antes, después y a medias, y la menos honda confirmada o avanzando en 9 pasos:
+- Ningún surco; los trozos vecinos coinciden en su borde; rehacer solo lo cambiado da lo mismo que empezar de cero.
+- M1 sigue cerrado: confirmar la menos honda no cambia nada.
+- El campo da el suelo más bajo en todos salvo 2, a 3°. En otros 3 (a 3° y 13°), la menos honda aparece unos 8 m por delante de su obra. En los ejemplos que he mirado de los 5, el talud queda por encima del terreno y no se dibuja: no es un hallazgo.
+- Los 77 tests `DugField*` pasan en la copia (incluida la sonda).
+
+**Sombreador, por lectura:** correcto. El fondo cuenta siempre en la normal y la distancia solo sobre el pie; con un solo fondo da lo mismo que antes. `dug_is_wall` depende solo del punto, y su umbral (2 veces el talud) queda por encima de lo que sube un talud en diagonal (1,41). El rayo que se pasa vuelve al suelo con la bisección, como dice el comentario.
+
+**Orden y filtro:** los tests de R1 y R2 van antes que su arreglo. `comprobar-antes-de-revisar -SinCompilar`, sin avisos; `comprobar-deuda`, solo CARPETA ajenas. No he vuelto a medir el tiempo de rehacer un trozo.
+
+## Cerrados en el primer repaso
+- **M1** (la menos honda cambiaba la honda antes de llegar): cerrado. En 108 cruces (4 anchos, 3 diferencias de fondo, 9 ángulos), confirmar la menos honda sin cavar no cambia ninguna muestra. Los tests cubren también la cancelada antes del cruce y la llegada por el trozo vecino. Dejó R2, ya cerrado.
 - **M2** (coste de `Take`): cerrado. Ya no hay índice por casilla y un test limita la memoria. Los tiempos son los de la ficha 011 (1,56 ms y 35 KB); no los he vuelto a medir.
-- **M3** (escalón del cruce, historia 012): cerrado con las dos zanjas terminadas. En los mismos cruces, en los dos órdenes, el campo da el suelo más bajo salvo en R2, y no hay surcos. Con la honda a medias, R1.
+- **M3** (escalón del cruce, historia 012): cerrado con las dos zanjas terminadas. En los mismos cruces, en los dos órdenes, el campo da el suelo más bajo salvo en R2, y no hay surcos. Con la honda a medias quedaba R1. Los dos, ya cerrados.
 - **m1** (relleno de la escena en `Filled`): cerrado, con test.
 - **Sombreador, por lectura:** la normal suma talud y cambio de fondo en las mismas unidades, y con un solo fondo da lo mismo que antes. El avance del rayo sigue siendo válido.
 - **Orden:** cada arreglo de comportamiento lleva su test antes y los refactors van aparte.
@@ -43,5 +44,5 @@ Deuda solucionable pendiente: 2 (R1 y R2)
 ## No se puede cerrar ahora (no son hallazgos)
 - **m2:** las 9 capturas sobrantes de `suavizado-011/`. El borrado se denegó; lo decide el usuario.
 - Capturas `bottoms` y `bottoms-reversed` de `suavizado-012/`: las revisa el usuario.
-- `godot-shaders-specialist` sobre el cambio del sombreador: lo reparte la principal.
+- Repaso de `godot-shaders-specialist` sobre los arreglos que pidió (`8890b165d`): lo reparte la principal.
 - El soak, que pasa la principal.
