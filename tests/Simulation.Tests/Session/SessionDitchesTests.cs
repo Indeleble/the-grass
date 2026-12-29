@@ -14,6 +14,7 @@ namespace TheGrass.Simulation.Tests.Session;
 public sealed class SessionDitchesTests
 {
     private const int Narrow = 0;
+    private const int StepsAfterLoad = 3;
 
     private static readonly Ratio Slope = new(3, 1_000);
 
@@ -40,6 +41,11 @@ public sealed class SessionDitchesTests
         Assert.True(loaded.Result.Status == LoadStatus.Loaded, $"{loaded.Result}");
         var id = Assert.Single(DitchesOf(played).Ids.ToArray());
         Assert.Equal(DitchesOf(played).FacesOf(id), DitchesOf(loaded.Session!).FacesOf(id));
+        Assert.Equal(played.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
+
+        // The first step after loading hands the whole table of canals to the water again (ADR-0002 D11).
+        SessionFixture.Run(played, StepsAfterLoad);
+        SessionFixture.Run(loaded.Session!, StepsAfterLoad);
         Assert.Equal(played.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
     }
 

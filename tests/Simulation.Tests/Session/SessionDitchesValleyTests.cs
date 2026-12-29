@@ -38,6 +38,8 @@ public sealed class SessionDitchesValleyTests
             },
             valley.Terrain, 8);
         var session = GameSession.Build(Request());
+        // The first step of a game hands every canal to the water; only a later one proves that a new ditch reaches it.
+        SessionFixture.Run(session, 1);
         var surface = SurfaceOf(session);
         var stroke = FromTheRiver(session, valley.Terrain.StaticWater.Channel);
 
