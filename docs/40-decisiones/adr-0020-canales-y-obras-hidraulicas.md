@@ -457,3 +457,15 @@ Fuente: obras-hidraulicas 008 y 011; `production/informes/revisiones/previa-r111
 - El tercer «largo» del registro de 16 B guarda los bits bajos de la **superficie de la zanja**, no un largo: la superficie llega exacta a la GPU, como la usa la gemela (D9). El hondo se guarda en 22 bits.
 - El caudal de canal y su resto son 32 B más por registro (dos copias), 48 B en total.
 - Memoria medida a 4 km: 0,79 / 1,81 / 10,96 MB con 0 / 200 / 2.000 acequias (referencia de D3: 0,7 / 1,3 / 6,7); con los búferes crecidos, hasta 21,14 MB, por debajo de los 32 MB densos que D3 descartó.
+
+### 2026-12-29: tamaño libre, bocas y roce de las paredes (D1 a D4). Con permiso del usuario; sin cambiar el texto anterior
+Fuente: `docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md` y sus seis respuestas. Lo que sigue manda sobre D1 a D4 donde difiera. Las cifras son cálculo; las mide la historia 034.
+- **D1, ancho.** `channelWidth` es el ancho **elegido** por el jugador, de 20 a 100 cm, no el de un tipo de 50 o 100. El juego trae un solo tipo, `earth`, con rangos.
+- **D1, fondo de la zanja.** Es la solera más baja de sus caras con canal **y nunca por encima de la celda**. En la celda de hueco de una boca la zanja tiene capacidad 0 y el nivel es el de la celda.
+- **Boca.** Cara en la que la acequia se abre a una zanja excavada o al cauce; solo puede ser la primera del trazo, la última o ambas. En F1 cuenta la celda de tierra. `channelBed` sigue midiéndose bajo la cota de la cara (la menor de las dos celdas), así que ahí puede ser **negativo**. La fila de la cara lleva una marca de boca: con el signo no basta, porque una acequia más honda que el hueco da una solera positiva y su celda ocupada también debe ser la de tierra (historia 044).
+- **D2, comando y estado.** Se añaden el ancho, el hondo y qué extremos son bocas; de las soleras fijadas se admite la de la primera cara (la toma). Tramos de ancho o hondo distinto son trazos distintos.
+- **D3, palabra de cara.** En vez de 16 bits de ancho y 16 de solera sin signo, 8 bits de ancho (hasta 200 cm) y 24 de solera con signo. Sin memoria nueva.
+- **D4.** «Gratis con río» solo vale si el río es más hondo que la acequia. En el valle actual el río lleva 2–10 cm (28–50 subpasos) y una acequia llena de 1 m los sube a unos 157 en todo el mapa.
+- **Roce de las paredes.** El rozamiento de las caras con canal usa el radio hidráulico `ancho × altura / (ancho + 2 × altura)`, igual en la gemela y en la GPU. Sin él, una acequia de 0,2 × 0,2 llevaría el doble de lo real y una de 0,2 × 1, cinco veces más. Los spikes S-7 a S-7g se midieron sin él: sus caudales de referencia cambian.
+- **Salida libre en las bocas.** En una cara con la solera por encima de una de sus celdas, el nivel del agua de esa celda no cuenta por debajo de la solera, como en el conducto de D5.
+- **Pendiente por defecto 0 y corte máximo 1,5 m** (decisión del usuario). Con fondo plano la única pendiente es la de la superficie del agua: el temblor de la lámina en horizontal pasa a ser el caso normal y se mide primero.

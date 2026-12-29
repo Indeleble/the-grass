@@ -298,7 +298,8 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `ancho_talud_max_m` (de terraformación) | `max_batter_width_m` | T |
 | `ancho_cauce_m` (de hidrología) | `channel_width_m` | C |
 | `ancho_rambla_max_m` (de hidrología) | `max_wadi_width_m` | C |
-| `ancho_acequia_m` (de obras hidráulicas) | `ditch_width_m` | E |
+| `ancho_min_acequia_m` / `ancho_max_acequia_m` / `ancho_defecto_acequia_m` (de obras hidráulicas; 2026-12-29, sustituyen a `ancho_acequia_m`, `ditch_width_m`) | `min_ditch_width_m` / `max_ditch_width_m` / `default_ditch_width_m` | E |
+| `paso_ancho_acequia_m` | `ditch_width_step_m` | E |
 | `separacion_pilares_m` | `pillar_spacing_m` | C, T |
 | `separacion_bordes_min_m` | `min_edge_spacing_m` | T |
 | `separacion_puntos_terreno_min_m` | `min_terrain_point_spacing_m` | historia 091 de herramientas de trazado |
@@ -333,8 +334,12 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `profundidad_visible_min_m` (de hidrología) | `min_visible_depth_m` | C, T, E |
 | `profundidad_cauce_m` (de hidrología) | `channel_depth_m` | C |
 | `profundidad_rambla_m` (de hidrología) | `wadi_depth_m` | C |
-| `profundidad_acequia_m` / `profundidad_max_acequia_m` (de obras hidráulicas) | `ditch_depth_m` / `max_ditch_depth_m` | E |
-| tabla de tipos de acequia (obras hidráulicas 001) | `ditch_types`, con los ids `narrow` y `wide` | C |
+| `profundidad_min_acequia_m` / `profundidad_elegible_max_acequia_m` / `profundidad_defecto_acequia_m` (de obras hidráulicas; 2026-12-29, sustituyen a `profundidad_acequia_m`, `ditch_depth_m`) | `min_ditch_depth_m` / `max_chosen_ditch_depth_m` / `default_ditch_depth_m` | E |
+| `profundidad_max_acequia_m` (de obras hidráulicas; tope del corte) | `max_ditch_depth_m` | E |
+| `profundidad_toma_min_m` (de obras hidráulicas) | `min_ditch_intake_depth_m` | E |
+| `paso_profundidad_acequia_m` / `paso_toma_acequia_m` | `ditch_depth_step_m` / `ditch_intake_step_m` | E |
+| tabla de tipos de acequia (obras hidráulicas 001; 035) | `ditch_types`, con el id `earth` (hasta la 035, `narrow` y `wide`) | C |
+| boca de una acequia (obras hidráulicas 037 y 044) | `mouth` | C |
 | rechazo por acequia más honda que su tope (obras hidráulicas 003) | `ditch_too_deep` | C |
 | comando de construir una acequia (obras hidráulicas 005) | `ditches.build` | C |
 | rechazos al construir una acequia (obras hidráulicas 005) | `ditch_face_under_works`, `ditch_face_in_wall`, `ditch_face_occupied`, `ditch_without_faces`, `ditch_negative_slope`, `ditch_fixed_beds_unsupported` | C |

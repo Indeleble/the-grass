@@ -206,3 +206,21 @@ Son 9 historias y 1 prototipo. 042 y 043 pueden ir en paralelo con el agua. La �
 - **Pregunta 4 (2026-12-29):** sí, se cuenta el rozamiento de las paredes antes de seguir.
 - **Pregunta 5 (2026-12-29):** acequias sin pendiente por defecto, con botones para inclinarlas (`default_ditch_slope_m_m` = 0); el mínimo de 0,1 mm de lámina no cambia; corte máximo `max_ditch_depth_m` = 1,5 m (solo cuenta en terreno que sube).
 - **Pregunta 6 (2026-12-29):** sí, al cruzar una zanja quedan dos acequias.
+
+## Aplicación y correcciones por la respuesta 5 (2026-12-29, sesión r1137)
+Aplicado con permiso del usuario a la especificación, `pruebas.md`, la extensión de trazado, el glosario y las notas de ADR-0001, 0008, 0017 y 0020. Lo de arriba queda como se escribió; **con pendiente 0 y tope de 1,5 m, estas cuentas lo sustituyen** `[cálculo]`:
+
+| Dónde | Decía (pendiente 0,003) | Ahora |
+|---|---|---|
+| §2, A: caudal con 0,60 | unos 13 L/s | depende del largo: 8,3 L/s con 20 m, 5,4 con 50 y 3,8 con 100. Lo que entra y lo que no, igual |
+| §2, C | corte de 0,61 m | 0,60 |
+| §2, E | llega a 9,58; cae 0,28 m | llega a 9,70; cae 0,40 m con 0,3 m de agua en la zanja; remansa si pasa de 9,70 |
+| §2, F bis | corta 0,71–0,75 m; una de 0,95 se rechaza | corta 0,70; con hondo 0,3 se admite hasta 1,2 m de hondonada |
+| §2, G y aviso del tope | `1,2 − hondo − 0,003 × largo`; 67 m con 1 m | `1,5 − hondo − pendiente × largo`. Sin pendiente no hay largo máximo en llano; con 0,003, 166 m con 1 m de hondo, 333 con 0,5, 400 con 0,3 y 433 con 0,2 |
+| §4, criterio de altura «con pendiente > 0» | ± 10 % de Manning | igual con pendiente; **con pendiente 0, ± 10 % de la curva de remanso calculada desde la salida**, y «sección llena» es el mayor caudal que cabe en 200 m |
+| §4, duración de 2 h | — | en llano, hasta que el caudal a 150 m cambie < 1 % en 30 min (tope 12 h): una de 0,2 × 0,2 tarda 2–3 h solo en llenarse |
+| §4, escalón mínimo | «en horizontal puede temblar» | es el caso por defecto: se mide primero |
+
+Caudal máximo con fondo plano, paredes y salida libre, en L/s con 50, 100 y 200 m: 0,2 × 0,2 → 6,2 / 4,4 / 3,1; 0,5 × 0,3 → 44 / 31 / 23; 0,5 × 0,5 → 108 / 78 / 56; 1 × 1 → 899 / 673 / 493; 0,2 × 1 → 88 / 63 / 45.
+
+Dos cosas que §3 y §8 no contaban y salen al mirar el código: la fila de cara **sí** cambia (marca de boca; historia 044) y el campo nuevo del dibujo son más de 5 archivos (se parte en 043 y 045).
