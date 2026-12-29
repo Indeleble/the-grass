@@ -24,7 +24,7 @@
 
 ## Pendiente
 - Que el usuario revise `production/informes/evidencias/suavizado-012/` (`bottoms`, `bottoms-reversed`).
-- `godot-shaders-specialist` no ha revisado el cambio del sombreador (sesión sin subagentes): lo reparte la principal.
+- Repaso de los arreglos del sombreador por `godot-shaders-specialist` (sesión sin subagentes): lo reparte la principal.
 
 ## Evidencias
 **Fallo inicial**
@@ -44,7 +44,12 @@ Field_OfTheTrialScene_GivesWhatIsFilledBackAsFilledAndNotAsCut: Assert.Empty() F
 - Capturas de la escena repetidas tras el último cambio de código. No toca `src/Simulation` ni `data/`: sin hash ni lentas.
 
 ## Revisión de código
-Pendiente del repaso del revisor (`previa-r1099-cruce.md`, M3 y m1).
+**`godot-shaders-specialist` (2026-12-29), `terrain_surface.gdshader`: 1 medio y 1 menor, arreglados.**
+- **Medio, normal en el fondo plano:** la pendiente del fondo solo contaba por encima del pie, y `FlattenBeside` deja distancias justo en él: una rampa entre dos fondos se iluminaba como horizontal. Ahora el fondo cuenta siempre y la distancia solo sobre el pie (`dug_field`).
+- **Menor, normal según la cámara:** donde cambia el fondo el rayo puede pasarse del suelo, y eso elegía la normal de pared. Ahora la pared se reconoce por el campo en el punto (`dug_is_wall`: no llega nada, o sube más del doble que el talud), no por cómo llegó el rayo. El rayo aún puede pasarse; la bisección lo devuelve al suelo, y el comentario de `dug_step` lo dice.
+- **Comprobación:** las 11 capturas de `DugTrial`, antes y después, cambian entre 1 y 32 píxeles de 1,44 millones. No hay regresión, pero la escena tampoco enseñaba el moteado: el arreglo se apoya en la lectura del código.
+
+**Previa de la rama:** pendiente del repaso del revisor (`previa-r1099-cruce.md`, M3 y m1).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

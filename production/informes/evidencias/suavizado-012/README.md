@@ -7,4 +7,6 @@ Escena `src/Game/Terrain/Trial/DugTrial.tscn`, 1600×900, 2026-12-29. **Pendient
 | `bottoms` | Zanja de 2 m sobre una de 4 m un metro más honda, cavada **después**: la menos honda se abre en el talud de la honda, sin escalón ni borde de casilla |
 | `bottoms-reversed` | Lo mismo con la honda cavada **antes** |
 
+Repetidas tras los arreglos de la revisión de `godot-shaders-specialist`: cambian 6 y 9 píxeles.
+
 Queda un dentado leve donde el talud oscuro de la zanja menos honda llega al cruce: es la muestra de 0,5 m del campo, como en los demás bordes en diagonal.
