@@ -27,6 +27,9 @@ public class DugFieldCrossingTests
     private const int Ground = 100_000;
     private const int Bottom = 90_000;
     private const int Deeper = 80_000;
+    private const int FarDeeper = 60_000;
+    // A step of the height of the tool under the shallow one: 0.25 m.
+    private const int BarelyDeeper = 87_500;
     private const float ToleranceMm = 1f;
     // In the units of the relief: 2 mm.
     private const double HeightTolerance = 20;
@@ -54,19 +57,24 @@ public class DugFieldCrossingTests
     public DugFieldCrossingTests() => (_registry, _mirror) = (Registry(_grid.Publish), new ViewMirror(_relief));
 
     // Other directions of the deeper one, so that the cells of its band stick out in other ways.
-    public static readonly TheoryData<int, int, int, int> DeepAxes = new()
+    public static readonly TheoryData<int, int, int, int, int> DeepAxes = new()
     {
-        { 16_000, 8_000, 44_000, 36_000 },
-        { 44_000, 8_000, 16_000, 36_000 },
-        { 26_000, 4_000, 34_300, 40_000 },
-        { 12_000, 12_700, 48_000, 31_000 },
+        { 16_000, 8_000, 44_000, 36_000, Deeper },
+        { 44_000, 8_000, 16_000, 36_000, Deeper },
+        { 26_000, 4_000, 34_300, 40_000, Deeper },
+        { 12_000, 12_700, 48_000, 31_000, Deeper },
+        { 30_000, 4_000, 30_000, 40_000, Deeper },
+        { 30_000, 4_000, 30_000, 40_000, FarDeeper },
+        // Very oblique, at 10 degrees: where it leaves the shallow one its bank barely hides it.
+        { 10_000, 20_473, 50_000, 27_527, BarelyDeeper },
     };
 
     [Theory]
     [MemberData(nameof(DeepAxes))]
-    public void Update_WithTheDeeperTrenchDugLast_GivesTheLowestGroundOfBoth(int fromX, int fromZ, int toX, int toZ)
+    public void Update_WithTheDeeperTrenchDugLast_GivesTheLowestGroundOfBoth(
+        int fromX, int fromZ, int toX, int toZ, int bottom)
     {
-        var deep = Trench(Deeper, 4_000, (fromX, fromZ), (toX, toZ));
+        var deep = Trench(bottom, 4_000, (fromX, fromZ), (toX, toZ));
         Dig(Shallow);
         Dig(deep);
 
@@ -75,9 +83,10 @@ public class DugFieldCrossingTests
 
     [Theory]
     [MemberData(nameof(DeepAxes))]
-    public void Update_WithTheDeeperTrenchDugFirst_GivesTheLowestGroundOfBoth(int fromX, int fromZ, int toX, int toZ)
+    public void Update_WithTheDeeperTrenchDugFirst_GivesTheLowestGroundOfBoth(
+        int fromX, int fromZ, int toX, int toZ, int bottom)
     {
-        var deep = Trench(Deeper, 4_000, (fromX, fromZ), (toX, toZ));
+        var deep = Trench(bottom, 4_000, (fromX, fromZ), (toX, toZ));
         Dig(deep);
         Dig(Shallow);
 
@@ -95,37 +104,59 @@ public class DugFieldCrossingTests
     // What is drawn between two samples mixes them: where one trench gives way to the other it must not dig a groove.
     [Theory]
     [MemberData(nameof(DeepAxes))]
-    public void Update_BetweenTheSamplesOfACrossing_NeverGoesBelowThem(int fromX, int fromZ, int toX, int toZ)
+    public void Update_BetweenTheSamplesOfACrossing_NeverGoesBelowThem(
+        int fromX, int fromZ, int toX, int toZ, int bottom)
     {
         Dig(Shallow);
-        Dig(Trench(Deeper, 4_000, (fromX, fromZ), (toX, toZ)));
-        var field = Field();
+        Dig(Trench(bottom, 4_000, (fromX, fromZ), (toX, toZ)));
 
-        var grooves = new List<string>();
-        for (var z = 14_000; z < 30_000; z += SampleMm)
+        Assert.Empty(Grooves(Field()));
+    }
+
+    // While it is dug, and for good if it is cancelled there: at its front the deeper one stops from a sample to the next.
+    [Theory]
+    [MemberData(nameof(DeepAxes))]
+    public void Update_WithTheDeeperOneDugHalfWayAcross_NeverGoesBelowTheSamples(
+        int fromX, int fromZ, int toX, int toZ, int bottom)
+    {
+        Dig(Shallow);
+        DigUpToTheCrossing(Trench(bottom, 4_000, (fromX, fromZ), (toX, toZ)));
+
+        Assert.Empty(Grooves(Field()));
+    }
+
+    // At the points of a very oblique crossing no cell beside is at the bottom of the shallow one.
+    [Theory]
+    [InlineData(4_000, BarelyDeeper)]
+    [InlineData(8_000, BarelyDeeper)]
+    [InlineData(4_000, Deeper)]
+    [InlineData(8_000, Deeper)]
+    public void Update_AtAnyAngle_GivesTheLowestGroundOfBoth(int widthMm, int bottom)
+    {
+        var shallow = Trench(Bottom, widthMm, (10_000, 22_000), (50_000, 22_000));
+        for (var degrees = 10; degrees <= 90; degrees += 10)
         {
-            for (var x = 20_000; x < 40_000; x += SampleMm)
-            {
-                (int X, int Z)[] corners = [(x, z), (x + SampleMm, z), (x, z + SampleMm), (x + SampleMm, z + SampleMm)];
-                var middle = HeightOf(
-                    corners.Average(at => (double)Distance(field, at.X, at.Z)), corners.Average(at => BottomAt(field, at.X, at.Z)));
-                var lowest = corners.Min(at => HeightAt(field, at.X, at.Z));
-                if (middle < lowest - HeightTolerance)
-                {
-                    grooves.Add($"({x}, {z}): {middle} under {lowest}");
-                }
-            }
-        }
+            var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+            var (x, z) = ((int)(18_000 * cos), (int)(18_000 * sin));
+            var deep = Trench(bottom, 4_000, (30_000 - x, 22_000 - z), (30_000 + x, 22_000 + z));
+            StartAgain();
+            Dig(deep);
+            Dig(shallow);
 
-        Assert.Empty(grooves);
+            AssertLowestOf(Field(), shallow, deep);
+        }
     }
 
     // Both sides of the border between two chunks.
-    [Fact]
-    public void Update_WhereACrossingSpansTwoChunks_TheyRepeatTheirBorder()
+    [Theory]
+    [InlineData(MapSide)]
+    [InlineData(ChunkSide - 1)]
+    [InlineData(ChunkSide)]
+    [InlineData(ChunkSide + 1)]
+    public void Update_WhereACrossingSpansTwoChunks_TheyRepeatTheirBorder(int deepColumns)
     {
         Dig(Shallow);
-        Dig(Deep);
+        Dig(cells => cells.Where(cell => cell.Value % MapSide < deepColumns), Deep);
         var field = Field();
         var (west, east) = (field.TileOf(0)!, field.TileOf(1)!);
         var last = west.SamplesPerSide - 1;
@@ -257,6 +288,28 @@ public class DugFieldCrossingTests
         Assert.Empty(wrong);
     }
 
+    // Where the middle of what is drawn between four samples lies under all of them.
+    private static List<string> Grooves(DugField field)
+    {
+        var grooves = new List<string>();
+        for (var z = 14_000; z < 30_000; z += SampleMm)
+        {
+            for (var x = 20_000; x < 40_000; x += SampleMm)
+            {
+                (int X, int Z)[] corners = [(x, z), (x + SampleMm, z), (x, z + SampleMm), (x + SampleMm, z + SampleMm)];
+                var middle = HeightOf(
+                    corners.Average(at => (double)Distance(field, at.X, at.Z)), corners.Average(at => BottomAt(field, at.X, at.Z)));
+                var lowest = corners.Min(at => HeightAt(field, at.X, at.Z));
+                if (middle < lowest - HeightTolerance)
+                {
+                    grooves.Add($"({x}, {z}): {middle} under {lowest}");
+                }
+            }
+        }
+
+        return grooves;
+    }
+
     // To the edge of an endless trench along the axis: the crossing is far from the ends of both.
     private static double EdgeDistance(in ExcavationShape trench, int x, int z)
     {
@@ -292,6 +345,27 @@ public class DugFieldCrossingTests
 
         _entries.Add(new PublishedExcavation(
             _entries.Count + 1, [.. shapes], [.. dug.Select(cell => new CellIndex(cell))]));
+    }
+
+    // The cells before the middle of its axis, which lies in the crossing.
+    private void DigUpToTheCrossing(in ExcavationShape shape)
+    {
+        var (from, to) = (shape.Axis[0], shape.Axis[1]);
+        var (middleX, middleZ) = ((from.X + to.X) / 2, (from.Z + to.Z) / 2);
+        Dig(
+            cells => cells.Where(cell =>
+            {
+                long x = (cell.Value % MapSide * CellMm) + (CellMm / 2) - middleX;
+                long z = (cell.Value / MapSide * CellMm) + (CellMm / 2) - middleZ;
+                return (x * (to.X - from.X)) + (z * (to.Z - from.Z)) < 0;
+            }),
+            shape);
+    }
+
+    private void StartAgain()
+    {
+        _entries.Clear();
+        Array.Fill(_ground, Ground);
     }
 
     private void Fill(in ExcavationShape shape)
