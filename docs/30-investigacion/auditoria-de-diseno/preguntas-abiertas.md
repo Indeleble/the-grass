@@ -26,6 +26,9 @@ Ideas para considerar a futuro (no decididas, sin sistema ni historia):
 - Expediciones de restauración, hasta cambiar el clima a nivel regional.
 - Encontrar bases genéticas y clonar y restaurar ecosistemas a partir de la información conservada (quizá ciencia ficción). Toca la pregunta 3.
 
+### 2. Daño ladera abajo (2026-12-30): **b**, lavado mínimo
+El suelo desnudo en pendiente pierde materia orgánica con la lluvia y se deposita abajo; el relieve no cambia.
+
 ## Las que deciden casi todo lo demás
 
 ### 1. ¿Qué mantiene el interés cuando la colonia ya está a salvo?
