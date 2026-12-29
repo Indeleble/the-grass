@@ -10,6 +10,8 @@ Encargo del usuario: [encargo.md](encargo.md). Plan aprobado el 2026-12-22. Lo q
 | B, por fuera | 4 y la base científica de 3 | `juegos-de-referencia.md`, `base-cientifica-de-la-ecologia.md` |
 | C, síntesis (después de que el usuario lea A y B) | 3, 5, 6, 8, 9 y preguntas | `auditoria-de-simulacion-ecologica.md`, `oportunidades-de-diseno.md`, `rejugabilidad.md`, `direccion-de-diseno-propuesta.md`, `hoja-de-ruta-de-diseno.md`, `preguntas-abiertas.md`, `resumen-ejecutivo.md` |
 
+Paso 2 de la hoja de ruta (2026-12-30, borradores): [arco de la partida](paso-2-arco-de-la-partida.md), [comida que se estropea](paso-2-comida-que-se-estropea.md), [nopal](paso-2-nopal.md) y [números de los dos primeros años](paso-2-numeros-del-primer-ano.md).
+
 ## Reglas
 - Todo en español, cabecera YAML y `estado: borrador`. Nombres sin tildes ni eñes, sin prefijos numéricos.
 - Solo se escribe en esta carpeta. No se tocan la visión, documentos aprobados, ADR, historias, código ni datos. Nada se convierte en ADR, épica ni historia sin aprobación del usuario.
