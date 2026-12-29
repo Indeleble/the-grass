@@ -114,6 +114,18 @@ public sealed class DitchesTests
     }
 
     [Fact]
+    public void Load_ADitchWithAFixedBed_KeepsIt()
+    {
+        var ditches = Empty();
+        var pin = new PinnedBed(2, new Elevation(90_000));
+        var id = Dig(ditches, Straight(), Narrow, pin);
+
+        var loaded = Loaded(ditches, Context());
+
+        Assert.Equal([pin], loaded.DitchOf(id).Pins);
+    }
+
+    [Fact]
     public void Load_RebuildsTheChainTheHandlerGave()
     {
         var ditches = Empty();
@@ -192,7 +204,7 @@ public sealed class DitchesTests
     private Catalogue Context() => new(_types);
 
     // What the handler of the command does: resolve the faces, dig them and register the ditch.
-    private DitchId Dig(Ditches ditches, Stroke stroke, string type)
+    private DitchId Dig(Ditches ditches, Stroke stroke, string type, params PinnedBed[] pins)
     {
         var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Faces(_terrain));
         Assert.Equal(ChannelFault.None, chain.Fault);
@@ -202,7 +214,7 @@ public sealed class DitchesTests
             .Select(face => new FaceChannelRow(face.Face, width, 3_000, face.LengthMm, 1_000, false))
             .ToArray()));
 
-        return ditches.Add(stroke, typeId, Slope, [], chain);
+        return ditches.Add(stroke, typeId, Slope, pins, chain);
     }
 
     private void Edit(TerrainEdit edit)
