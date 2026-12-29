@@ -123,6 +123,7 @@ public sealed class GameSession : ICreationWorld
         var publishers = SessionProcesses.Publishers(game, states, Terraforming, Commands, channel, order);
         publishers.Register(_systems.Water.Ceiling);
         publishers.Register(Roads.Publisher);
+        publishers.Register(_systems.Ditches.Publisher);
         publishers.Register(Vegetation.Publisher);
         Publishers = publishers;
         Terrain = states.Terrain;
