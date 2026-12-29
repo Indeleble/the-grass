@@ -56,7 +56,7 @@ Nada (función pura sin uso todavía).
 **Decisiones propias**: V en cm³ (`Volume`), sumado exacto y redondeado una vez al final; los redondeos van al más cercano, mitades hacia arriba; la caída usa el largo de la propia cara (`L_i`, F1); profundidad igual al máximo se acepta; pendiente negativa lanza `ArgumentOutOfRangeException` (la 005 debe rechazarla antes); una solera fijada lanza `NotSupportedException` en vez de ignorarse; `GroundOf` da la cota de la cara, para que herramienta y manejador usen la misma.
 
 ## Revisión de código
-Revisión independiente `r1106-revision-datos` (`previa-r1104-acequia-datos.md`, 2026-12-29): CON DEFECTOS. Arreglados aquí, pendientes del repaso del revisor:
+Revisión independiente `r1106-revision-datos` (`previa-r1104-acequia-datos.md`, 2026-12-29): CON DEFECTOS. Arreglados aquí, aprobadas en el repaso (2026-12-29) del revisor:
 - Hallazgo 1 (desbordamiento con pendientes válidas): la solera se calcula en `Int128` con `Exact.Rounded`, sin copia local; una pendiente enorme acaba en `ditch_too_deep`. Fallo inicial: `System.OverflowException` en los cuatro casos nuevos.
 - Hallazgo 2 (cadena no válida aceptada): `ArgumentException` si la cadena trae `Fault` o si no hay una cota por cara. Fallo inicial: `Assert.IsType() Failure: Value is null`.
 

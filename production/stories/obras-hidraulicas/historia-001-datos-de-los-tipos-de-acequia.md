@@ -67,7 +67,7 @@ Batería de la rama (2026-12-29, con la 001 y la 003): rápidas de `TheGrass.sln
 **Decisiones propias**: `x-owner` `hydraulic_works`; una longitud más fina que la unidad guardada (p. ej. ancho 0,505 m) no carga; `ditch_depth_m` igual a `max_ditch_depth_m` carga.
 
 ## Revisión de código
-Revisión independiente `r1106-revision-datos` (`previa-r1104-acequia-datos.md`, 2026-12-29): CON DEFECTOS. Arreglados aquí, pendientes del repaso del revisor:
+Revisión independiente `r1106-revision-datos` (`previa-r1104-acequia-datos.md`, 2026-12-29): CON DEFECTOS. Arreglados aquí, aprobadas en el repaso (2026-12-29) del revisor:
 - Hallazgo 3 (CA-25 sin test por mod): dos casos con `LoadWithMods`, ancho de 2,5 m y profundidad mayor que su máximo. Pasaban sin tocar el código: solo faltaba la cobertura.
 - Hallazgo 4 (`TryLength` lanzaba): devuelve `AmountOutOfRange`. Fallo inicial: `Assert.Null() Failure: Value is not null`, con `System.OverflowException`.
 
