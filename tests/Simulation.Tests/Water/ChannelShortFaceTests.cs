@@ -10,8 +10,10 @@ namespace TheGrass.Simulation.Tests.Water;
 /// <summary>
 /// What the shortest length of a face costs the water (obras hidráulicas 048; ADR-0020, note of 2026-12-29): a pond
 /// drains through a ditch with a face of 10 cm and another of 1 cm, both raised to the minimum. It is held against a
-/// ditch as long, shared evenly among its faces, and not against the same faces with their real length: those choke
-/// the flow, and the more substeps the less of it, so they are no reference (the figures are in the story).
+/// ditch as long, shared evenly among its faces, which takes about the same substeps: a regression check, not the
+/// error of raising the faces. The same faces with their real length are no reference at the θ of the game, because
+/// the diffusion of θ is applied once per substep and they ask for so many that it brakes the water; the error
+/// against them with θ = 1 is in the story.
 /// </summary>
 public sealed class ChannelShortFaceTests(ITestOutputHelper output)
 {
@@ -49,24 +51,25 @@ public sealed class ChannelShortFaceTests(ITestOutputHelper output)
         Assert.InRange(difference, -MostDifference, MostDifference);
     }
 
-    // 0.5 m wide, between a face of 1.41 m and the one of 1 cm, and between those of 10 cm and 1 cm.
+    // 0.5 m wide, between a face of 1.41 m and the one of 1 cm, between those of 10 cm and 1 cm, and by the one
+    // of 1 cm alone: the worst case, as a single face is not halved between two.
     [Theory]
     [InlineData(141, 3_550, 6_025)]
     [InlineData(10, 275, 5_000)]
-    public void TheDitchOfACellByAFaceOfOneCentimetre_GrowsToTheMinimum(int otherCm, int realCm2, int clippedCm2)
+    [InlineData(null, 50, 5_000)]
+    public void TheDitchOfACellByAFaceOfOneCentimetre_GrowsToTheMinimum(int? otherCm, int realCm2, int clippedCm2)
     {
         Assert.Equal(realCm2, AreaBetween(otherCm, 1, minLengthCm: 0));
         Assert.Equal(clippedCm2, AreaBetween(otherCm, 1, MinLengthCm));
     }
 
-    private static long AreaBetween(int westCm, int eastCm, int minLengthCm)
+    private static long AreaBetween(int? westCm, int eastCm, int minLengthCm)
     {
         using var canal = new ChannelTestSolver(new GridShape(8, 8, 4), (_, _) => Ground);
-        canal.Step(1, ChannelTestSolver.Edits(
-        [
-            Quantised(canal, canal.East(1, 1), PondBed, westCm, minLengthCm),
-            Quantised(canal, canal.East(2, 1), PondBed, eastCm, minLengthCm),
-        ]));
+        var east = Quantised(canal, canal.East(2, 1), PondBed, eastCm, minLengthCm);
+        canal.Step(1, ChannelTestSolver.Edits(westCm is { } west
+            ? [Quantised(canal, canal.East(1, 1), PondBed, west, minLengthCm), east]
+            : [east]));
         Assert.True(canal.Solver.Ditches.TryGet(canal.Shape.IndexOf(new GridCell(2, 1)), out var ditch));
 
         return ditch.AreaCm2;
