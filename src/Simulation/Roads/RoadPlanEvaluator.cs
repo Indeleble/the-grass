@@ -247,10 +247,10 @@ internal sealed partial class RoadPlanChecks
             return new([], []);
         }
 
-        var strip = RoadPlanSurface.Bearing(
-            _shape, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), DecksOfSection(section));
+        var decks = DecksOfSection(section);
+        var strip = RoadPlanSurface.Bearing(_shape, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), decks);
 
-        return new(strip, _junctions.PlatformsOf(section));
+        return new(RoadPlanSurface.Under(strip, UndersidesOf(decks)), _junctions.PlatformsOf(section));
     }
 
     private DeckEnd[] DecksOfSection(int section) =>
@@ -259,6 +259,8 @@ internal sealed partial class RoadPlanChecks
             .SelectMany(piece => DecksOf(section, piece.Stop))
             .Distinct(),
     ];
+
+    private DeckUnderside[] UndersidesOf(DeckEnd[] decks) => [.. decks.Select(deck => new DeckUnderside(deck, _terrain))];
 
     private Func<Mm2, long, int> LevelAt(int section)
     {

@@ -74,6 +74,19 @@ internal static class RoadPlanSurface
         ];
     }
 
+    /// <summary>The strip with none of its cells over the decks it leaves.</summary>
+    public static ImmutableArray<TargetCell> Under(
+        ImmutableArray<TargetCell> strip, IReadOnlyList<DeckUnderside> decks) =>
+        decks.Count == 0
+            ? strip
+            : [.. strip.Select(cell => LimitOf(cell.Cell, decks) is { } limit && limit < cell.Target.Units
+                ? cell with { Target = new Elevation(limit) }
+                : cell)];
+
+    /// <summary>The lowest height the decks leave a cell, or null if it is under none.</summary>
+    public static int? LimitOf(CellIndex cell, IReadOnlyList<DeckUnderside> decks) =>
+        decks.Select(deck => deck.LimitOf(cell)).Min();
+
     /// <summary>The cells of the strip of a section already in the network, in ascending order.</summary>
     public static IEnumerable<CellIndex> StripCells(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm) =>
         Strip(shape, new(axis, [axis], widthMm), (_, _) => 0).Select(cell => cell.Cell);

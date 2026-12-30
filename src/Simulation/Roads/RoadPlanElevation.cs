@@ -30,6 +30,7 @@ internal sealed class RoadPlanElevation
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
     private readonly GroundSurface _ground;
+    private readonly RoadPlan _plan;
     private readonly PlanNodeHeights _nodes;
 
     // Only looked up, never walked.
@@ -46,6 +47,7 @@ internal sealed class RoadPlanElevation
         _ground = ground;
         _nodes = new PlanNodeHeights(plan, topology, _rules.Elevation, ground, ImposedByTheNetwork);
         _topology = topology;
+        _plan = plan;
         _plannedDecks = [.. Enumerable.Range(0, topology.Length).Where(i => plan.Sections[i].IsDeck)];
         _plannedDeckEnds =
         [
@@ -133,7 +135,8 @@ internal sealed class RoadPlanElevation
                 var stops = StopDistancesOf(_topology[i]);
                 var heightAt = _nodes.ProfileOf(i, stops).HeightAt;
                 yield return EndOfDeck(
-                    _topology[i].Axis.AsMemory(), heightAt(0), heightAt(stops[^1]), first == stop.Identity);
+                    _topology[i].Axis.AsMemory(), heightAt(0), heightAt(stops[^1]), _plan.Sections[i].WidthMm,
+                    first == stop.Identity);
             }
         }
     }
@@ -151,20 +154,21 @@ internal sealed class RoadPlanElevation
             .Where(road => road.TypeId == footbridge.TypeId)
             .Select(road => EndOfDeck(
                 _roads.Axis(road.Id), _roads.Node(road.Start).HeightTenthMm, _roads.Node(road.End).HeightTenthMm,
-                road.Start == node));
+                road.WidthMm, road.Start == node));
     }
 
-    private static DeckEnd EndOfDeck(ReadOnlyMemory<Mm2> axis, int startHeight, int endHeight, bool isStart)
+    private static DeckEnd EndOfDeck(
+        ReadOnlyMemory<Mm2> axis, int startHeight, int endHeight, int widthMm, bool isStart)
     {
         if (isStart)
         {
-            return new(axis, startHeight, endHeight);
+            return new(axis, startHeight, endHeight, widthMm);
         }
 
         var backwards = axis.ToArray();
         Array.Reverse(backwards);
 
-        return new(backwards, endHeight, startHeight);
+        return new(backwards, endHeight, startHeight, widthMm);
     }
 
     private static long[] StopDistancesOf(RoadSectionTopology topology)

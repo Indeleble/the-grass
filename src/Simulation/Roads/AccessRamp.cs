@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
@@ -18,21 +20,48 @@ internal readonly record struct DeckRamp(long FromMm, long ToMm);
 /// <summary>A deck as a road that leaves it at one of its ends sees it.</summary>
 /// <param name="Axis">The axis of the deck, from that end.</param>
 /// <param name="HeightTenthMm">Its height at that end.</param>
-internal readonly record struct DeckEnd(ReadOnlyMemory<Mm2> Axis, int HeightTenthMm, int FarHeightTenthMm)
+/// <param name="FarHeightTenthMm">Its height at the other end.</param>
+/// <param name="WidthMm">Its width.</param>
+internal readonly record struct DeckEnd(
+    ReadOnlyMemory<Mm2> Axis, int HeightTenthMm, int FarHeightTenthMm, int WidthMm)
 {
     private const int CellMm = GridResolve.CellSizeMm;
 
-    public bool IsFalling => FarHeightTenthMm < HeightTenthMm;
+    /// <summary>Whether the height of the ground under the deck is read from a cell centre, its ends left out: whether
+    /// the point of the deck nearest to it is less than a cell from it each way.</summary>
+    public bool IsOver(Mm2 centre)
+    {
+        var closest = RoadPlanTopology.ClosestOn(Axis, centre);
+        var distance = (long)Exact.Root((UInt128)closest.SquaredDistanceMm2);
+        var each = Math.Max(
+            Math.Abs((long)centre.X - closest.Position.X), Math.Abs((long)centre.Z - closest.Position.Z));
 
-    /// <summary>Whether the ground at a cell centre is part of what lies under the deck.</summary>
-    public bool IsOver(Mm2 centre) => RoadPlanTopology.ClosestOn(Axis, centre) is var closest
-        && closest.LengthAlongMm > 0 && closest.SquaredDistanceMm2 < (long)CellMm * CellMm;
+        return closest.LengthAlongMm > 0
+            && (distance <= WidthMm / 2 || each * (distance - (WidthMm / 2)) < CellMm * distance);
+    }
 
-    /// <summary>The height of the deck beside a point, rounded down; that of its end for one behind it.</summary>
+    /// <summary>How far past the other end a point is, along the way the deck goes there; less than zero before it.
+    /// </summary>
+    public long PastTheFarEnd(Mm2 point)
+    {
+        var (from, to) = (Axis.Span[^2], Axis.Span[^1]);
+        var (x, z) = ((long)to.X - from.X, (long)to.Z - from.Z);
+        var along = ((Int128)((long)point.X - to.X) * x) + ((Int128)((long)point.Z - to.Z) * z);
+
+        return (long)Exact.Rounded(along, Exact.Root((UInt128)((x * x) + (z * z))));
+    }
+
+    /// <summary>The height of the deck beside a point, rounded down: that of its end for one behind it, and that of
+    /// the deck had it gone on for one past the other end.</summary>
     public int HeightBeside(Mm2 point)
     {
         var length = TerrainFollowingProfile.LengthsOf(Axis.Span)[^1];
-        var fall = (Int128)((long)HeightTenthMm - FarHeightTenthMm) * RoadPlanTopology.ClosestOn(Axis, point).LengthAlongMm;
+        var closest = RoadPlanTopology.ClosestOn(Axis, point);
+        var along = closest.Position == Axis.Span[^1]
+            ? length + Math.Max(0, PastTheFarEnd(point))
+            : closest.LengthAlongMm;
+
+        var fall = (Int128)((long)HeightTenthMm - FarHeightTenthMm) * along;
 
         // The fall is rounded up, so that the height is never over the deck.
         return HeightTenthMm - (int)(fall > 0 ? (fall + length - 1) / length : fall / length);
@@ -60,6 +89,275 @@ internal readonly record struct DeckEnd(ReadOnlyMemory<Mm2> Axis, int HeightTent
                 }
             }
         }
+    }
+}
+
+/// <summary>
+/// How high the earthworks of a road may leave each cell for the ground not to pass the deck it leaves (roads rule 9).
+/// The ground goes straight from one cell centre to the next, so that the last ones before the far end give way to those
+/// past it, which the deck does not cover. No cell has to go under the ground there is.
+/// </summary>
+internal sealed class DeckUnderside
+{
+    private const int CellMm = GridResolve.CellSizeMm;
+
+    // Where the width of the far end is looked at: a technical value, an eighth of a cell.
+    private const int SpacingMm = CellMm / 8;
+
+    // The millimetre that distances along an axis are rounded to: the ground is not over a deck by less.
+    private const int Rounding = GroundSurface.TenthMmPerMm;
+
+    private readonly DeckEnd _deck;
+    private readonly ITerrainReader _terrain;
+
+    // The cells the height of the ground at the far end is read from, and how much they stay under the deck. Only looked up, never walked.
+    private readonly Dictionary<CellIndex, long> _givenWay = [];
+
+    public DeckUnderside(DeckEnd deck, ITerrainReader terrain)
+    {
+        _deck = deck;
+        _terrain = terrain;
+        var (from, tip) = (deck.Axis.Span[^2], deck.Axis.Span[^1]);
+        var (x, z) = ((long)tip.X - from.X, (long)tip.Z - from.Z);
+        var length = Exact.Root((UInt128)((x * x) + (z * z)));
+        var steps = (deck.WidthMm + SpacingMm - 1) / SpacingMm;
+        for (var step = 0; step <= steps; step++)
+        {
+            var across = ((long)deck.WidthMm * step / steps) - (deck.WidthMm / 2);
+            GiveWayAt(new(
+                (int)(tip.X - (long)Exact.Rounded((Int128)z * across, length)),
+                (int)(tip.Z + (long)Exact.Rounded((Int128)x * across, length))));
+        }
+    }
+
+    /// <summary>The cells the height of the ground under the deck is read from, with the height none may pass, in
+    /// ascending order.</summary>
+    public IEnumerable<TargetCell> Limits() => RoadPlanSurface
+        .CellsUnder(_terrain.Shape, _deck.Axis, _deck.WidthMm + (4 * CellMm))
+        .Union(_givenWay.Keys)
+        .OrderBy(cell => cell.Value)
+        .Select(cell => (Cell: cell, Limit: LimitOf(cell)))
+        .Where(under => under.Limit is not null)
+        .Select(under => new TargetCell(under.Cell, new Elevation(under.Limit!.Value)));
+
+    /// <summary>The height a cell may not pass, or null if the deck has nothing to do with it.</summary>
+    public int? LimitOf(CellIndex cell)
+    {
+        var centre = RoadPlanSurface.CentreOf(_terrain.Shape, cell);
+        if (!_givenWay.TryGetValue(cell, out var way) && !_deck.IsOver(centre))
+        {
+            return null;
+        }
+
+        return (int)Math.Max(_terrain.Surface(cell).Units, _deck.HeightBeside(centre) - way);
+    }
+
+    // At a point of the far end the ground is the mean of the four cells around it, each by its share: what those past
+    // the end have over the deck, those before it have to make up for. They all give way alike, but for those that reach
+    // the ground there is, whose part falls to the rest.
+    private void GiveWayAt(Mm2 point)
+    {
+        var before = new List<(CellIndex Cell, long Part, long Room)>(4);
+        var (over, share) = (0L, 0L);
+        foreach (var (cell, part) in SharesAt(point))
+        {
+            var centre = RoadPlanSurface.CentreOf(_terrain.Shape, cell);
+            _givenWay.TryAdd(cell, 0);
+            var room = (long)_deck.HeightBeside(centre) - _terrain.Surface(cell).Units;
+            if (_deck.PastTheFarEnd(centre) >= 0)
+            {
+                over += part * Math.Max(0, -room);
+            }
+            else
+            {
+                before.Add((cell, part, room));
+                share += part;
+            }
+        }
+
+        if (over <= (long)Rounding * CellMm * CellMm)
+        {
+            return;
+        }
+
+        foreach (var (cell, part, room) in before.OrderBy(cell => cell.Room))
+        {
+            var way = Math.Min(room, (over + share - 1) / share);
+            _givenWay[cell] = Math.Max(_givenWay.GetValueOrDefault(cell), way);
+            over -= part * way;
+            share -= part;
+        }
+    }
+
+    // The cells the height of the ground at a point is read from, as GroundSurface does, and the share of each in it.
+    private IEnumerable<(CellIndex Cell, long Part)> SharesAt(Mm2 point)
+    {
+        foreach (var (row, south) in Along(point.Z, _terrain.Shape.HeightCells))
+        {
+            foreach (var (column, east) in Along(point.X, _terrain.Shape.WidthCells))
+            {
+                yield return (_terrain.Shape.IndexOf(new(column, row)), south * east);
+            }
+        }
+    }
+
+    private static IEnumerable<(int At, long Part)> Along(int position, int cells)
+    {
+        var fromFirst = Math.Clamp(position - (CellMm / 2), 0, (cells - 1) * CellMm);
+        var (low, part) = (fromFirst / CellMm, fromFirst % CellMm);
+        yield return (low, CellMm - part);
+        if (part > 0)
+        {
+            yield return (low + 1, part);
+        }
+    }
+}
+
+/// <summary>The banks of the earth that bears the decks a road leaves: they fit under them (roads rule 9).</summary>
+internal sealed class DeckBanks
+{
+    private const double CellM = GridResolve.CellSizeMm / 1_000.0;
+
+    // Heights are whole units: a difference of two can be one over what was meant.
+    private const int RoundingUnits = 2;
+
+    private readonly ITerrainReader _terrain;
+
+    // What a bank of new earth falls in a metre, in units of elevation; none if the road lays no earth.
+    private readonly double? _fallPerM;
+
+    /// <param name="road">The strip of the road, with nothing laid for the decks.</param>
+    /// <param name="earthworks">Its works.</param>
+    public DeckBanks(ITerrainReader terrain, ImmutableArray<TargetCell> road, WorkOrderEvaluation earthworks)
+    {
+        _terrain = terrain;
+        var laid = road.Select(cell => cell.Cell).ToHashSet();
+        var raised = Raised(road);
+        var banks = earthworks.Segments.SelectMany(segment => segment.Cells)
+            .Where(cell => !laid.Contains(cell.Cell) && IsRaised(cell));
+
+        // A bank is the highest of those that reach its cell, so none falls less than any of them would say.
+        _fallPerM = banks
+            .SelectMany(bank => raised.Select(from => (from.Target.Units - bank.Target.Units) / RunM(from.Cell, bank.Cell)))
+            .Where(fall => fall > 0)
+            .Select(fall => (double?)fall)
+            .Max();
+    }
+
+    /// <summary>The strip with its earth low enough for its banks to stay under the decks, and no steeper itself than
+    /// a bank. No cell goes under the ground there is.</summary>
+    public ImmutableArray<TargetCell> Fitted(ImmutableArray<TargetCell> strip, IReadOnlyList<DeckUnderside> decks)
+    {
+        if (_fallPerM is not { } fall)
+        {
+            return strip;
+        }
+
+        var laid = strip.Select(cell => cell.Cell).ToHashSet();
+        var limits = decks.SelectMany(deck => deck.Limits()).Where(limit => !laid.Contains(limit.Cell)).ToList();
+        var heights = strip.ToDictionary(cell => cell.Cell, cell => cell.Target.Units);
+        var raised = Raised(strip);
+        foreach (var (cell, target) in raised)
+        {
+            var lowest = limits
+                .Select(limit => limit.Target.Units + (int)Math.Floor(fall * RunM(cell, limit.Cell)))
+                .DefaultIfEmpty(target.Units)
+                .Min();
+            LowerTo(heights, cell, lowest);
+        }
+
+        // Every turn lowers a cell at least a unit, and none goes under its ground, which ends it.
+        while (raised.Aggregate(false, (isLowered, cell) => Ease(heights, cell.Cell, fall) || isLowered))
+        {
+        }
+
+        return [.. strip.Select(cell => cell with { Target = new Elevation(heights[cell.Cell]) })];
+    }
+
+    private TargetCell[] Raised(ImmutableArray<TargetCell> strip) => [.. strip.Where(IsRaised)];
+
+    private bool IsRaised(TargetCell cell) => cell.Target.Units > _terrain.Surface(cell.Cell).Units;
+
+    private bool LowerTo(Dictionary<CellIndex, int> heights, CellIndex cell, int height)
+    {
+        var lowered = Math.Max(height, _terrain.Surface(cell).Units);
+        if (lowered >= heights[cell])
+        {
+            return false;
+        }
+
+        heights[cell] = lowered;
+
+        return true;
+    }
+
+    // Terraforming reads the slope on the triangles of a cell and its neighbours each way: the highest of each gives
+    // way until the triangle is no steeper than a bank.
+    private bool Ease(Dictionary<CellIndex, int> heights, CellIndex cell, double fallPerM)
+    {
+        var steepest = (fallPerM * CellM) - RoundingUnits;
+        var at = _terrain.Shape.CellAt(cell);
+        var isLowered = false;
+        for (var i = 0; i < 4; i++)
+        {
+            var (x, z) = ((i & 1) == 0 ? 1 : -1, (i & 2) == 0 ? 1 : -1);
+            if (HeightAt(heights, at.X + x, at.Z) is { } besideX)
+            {
+                // As the corner of the triangle, and as the cell beside the corner.
+                if (HeightAt(heights, at.X, at.Z + z) is { } besideZ)
+                {
+                    isLowered |= LowerTo(heights, cell, OverBoth(besideX, besideZ, steepest));
+                }
+
+                if (HeightAt(heights, at.X + x, at.Z + z) is { } pastX)
+                {
+                    isLowered |= LowerTo(heights, cell, OverTheCorner(besideX, pastX, steepest));
+                }
+            }
+
+            if (HeightAt(heights, at.X, at.Z + z) is { } corner && HeightAt(heights, at.X + x, at.Z + z) is { } pastZ)
+            {
+                isLowered |= LowerTo(heights, cell, OverTheCorner(corner, pastZ, steepest));
+            }
+        }
+
+        return isLowered;
+    }
+
+    private int? HeightAt(Dictionary<CellIndex, int> heights, int x, int z) =>
+        x >= 0 && z >= 0 && x < _terrain.Shape.WidthCells && z < _terrain.Shape.HeightCells
+            && heights.TryGetValue(_terrain.Shape.IndexOf(new(x, z)), out var height)
+            ? height
+            : null;
+
+    // The highest a corner may be with its two neighbours at those heights: the rises to it, one across the other, make
+    // the steepest slope.
+    private static int OverBoth(int one, int other, double steepest)
+    {
+        double apart = one - other;
+        var left = (2 * steepest * steepest) - (apart * apart);
+
+        return left <= steepest * steepest
+            ? Math.Max(one, other)
+            : (int)Math.Floor((one + (double)other + Math.Sqrt(left)) / 2);
+    }
+
+    // The highest a neighbour of a corner may be, for the slope the other neighbour already gives it.
+    private static int OverTheCorner(int corner, int other, double steepest)
+    {
+        double apart = corner - other;
+
+        return corner + (int)Math.Floor(Math.Sqrt(Math.Max(0, (steepest * steepest) - (apart * apart))));
+    }
+
+    // The way a bank goes from one cell to another, which starts at the border of the first (terraforming, F1).
+    private double RunM(CellIndex from, CellIndex to)
+    {
+        var (at, end) = (_terrain.Shape.CellAt(from), _terrain.Shape.CellAt(to));
+        double x = end.X - at.X;
+        double z = end.Z - at.Z;
+
+        return Math.Sqrt((x * x) + (z * z)) * CellM * (1 - (0.5 / Math.Max(Math.Abs(x), Math.Abs(z))));
     }
 }
 
