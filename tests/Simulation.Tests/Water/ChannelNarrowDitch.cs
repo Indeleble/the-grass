@@ -7,6 +7,7 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
+using Xunit;
 
 namespace TheGrass.Simulation.Tests.Water;
 
@@ -330,8 +331,20 @@ internal sealed class ChannelNarrowDitch : IDisposable
             ? DitchLevel.Surface(_beds[_cells[k].Value], water, ditch)
             : _beds[_cells[k].Value] + water;
 
+    /// <summary>Puts the same depth of water, in metres, in every cell of the ditch.</summary>
+    public void Fill(double depth)
+    {
+        const double cellAreaCm2 = WaterKernelCoefficients.CellSideMetres * WaterKernelCoefficients.CellSideMetres * 10_000;
+        foreach (var cell in _cells)
+        {
+            Assert.True(Solver.Solver.Ditches.TryGet(cell, out var ditch));
+            Solver.Solver.Current.SetWater(
+                cell, (int)Math.Round(depth / WaterKernelCoefficients.UnitDepthMetres * ditch.AreaCm2 / cellAreaCm2));
+        }
+    }
+
     // Over the bed of a face, the mean of the surfaces of its two cells, in metres.
-    private double Level(int face)
+    public double Level(int face)
     {
         var current = Solver.Solver.Current;
         var sum = Surface(face, current.WaterAt(_cells[face])) + Surface(face + 1, current.WaterAt(_cells[face + 1]));
