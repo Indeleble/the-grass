@@ -169,6 +169,33 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
         rig.AssertBalance();
     }
 
+    // The mouth opened on its own, or with the faces next to it, once the summary has long brought the rest dry. With a
+    // trench shallower than the ditch the row of the mouth is above 0.
+    [Theory]
+    [InlineData(100, 9_000, 100, 10_000, 1, 300)]
+    [InlineData(100, 9_000, 100, 10_000, 2, 300)]
+    [InlineData(100, 9_000, 141, 10_000, 1, 400)]
+    [InlineData(50, 5_000, 100, 10_000, 1, 60)]
+    [InlineData(100, 9_000, 100, 8_000, 1, 300)]
+    public void ADryDitchWhoseMouthIsOpenedLast_HardlySpills(
+        int widthCm, int depth, int faceCm, int hollow, int facesLeft, int litres)
+    {
+        var setting = MouthSetting.OfTheGame with { WidthCm = widthCm, FaceCm = faceCm, HollowUnits = hollow };
+        using var rig = MouthRig.FromTheTrench(depth, hollow / 10_000.0, setting);
+        var last = rig.LeaveOut(facesLeft);
+        rig.Run(setting.DelaySteps + 4);
+        Assert.Equal(0, rig.DitchWater);
+
+        rig.Build(last);
+        rig.Run(30);
+
+        output.WriteLine(rig.Measures);
+        Assert.Equal(hollow < depth, rig.MouthRow > 0);
+        Assert.True(rig.DitchWater > 0);
+        Assert.InRange(rig.MostOutside / 10.0, 0, litres);
+        rig.AssertBalance();
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -356,6 +383,18 @@ internal sealed class MouthRig : IDisposable
             return DitchLevel.Surface(bed, state.WaterAt(cell), ditch) * WaterKernelCoefficients.UnitDepthMetres;
         })];
     }
+
+    /// <summary>Takes the first faces from the mouth out of the ditch about to be built, and returns them.</summary>
+    public ChannelEdit[] LeaveOut(int faces)
+    {
+        ChannelEdit[] left = [.. _pending.Take(faces)];
+        _pending = [.. _pending.Skip(faces)];
+
+        return left;
+    }
+
+    /// <summary>These faces go in with the next step.</summary>
+    public void Build(ChannelEdit[] faces) => _pending = [.. faces];
 
     public void RunHour() => Run(3_600 / _setting.StepSeconds);
 

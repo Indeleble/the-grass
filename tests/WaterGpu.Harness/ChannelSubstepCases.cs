@@ -27,6 +27,16 @@ internal static class ChannelSubstepCases
     private const int WidthCm = 50;
     private const double DitchDepthMetres = 1;
     private const int DitchSubsteps = 157;
+
+    // A trench with a ditch beside it, 0.9 m deep and in faces of 1 m, whose mouth is opened last.
+    private const int MouthFaceCm = 100;
+    private const int MouthRow = 2;
+    private const int TrenchX = 2;
+    private const int MouthDitchFaces = 4;
+    private const double TrenchDepthMetres = 1;
+    private const int ElevationPerMetre = 10_000;
+    private const double TrenchWaterMetres = 0.95;
+    private const double MouthDitchDepthMetres = 0.9;
     private const double CellAreaCm2 = 40_000;
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
@@ -36,6 +46,7 @@ internal static class ChannelSubstepCases
         ["channel-substeps-deep-river"] = () => SameSubsteps(river: 2, expected: null, loaded: false),
         ["channel-substeps-loaded"] = () => SameSubsteps(river: 0.05, DitchSubsteps, loaded: true),
         ["channel-substeps-new-ditch"] = NewDryDitch,
+        ["channel-substeps-late-mouth"] = LateMouth,
     };
 
     // Still water, so that the two summaries are the same to the unit.
@@ -141,22 +152,57 @@ internal static class ChannelSubstepCases
         var (twin, _) = Run(cpu, valley, Start(valley), channels);
         var (other, _) = Run(gpu, valley, Start(valley), channels);
 
-        // Saved after the first step, with the ditch still new.
-        var first = new WaterSimulation(cpu, valley.Parameters, Start(valley));
-        first.BeginStep(new WaterStepInput { ChannelEdits = channels });
-        while (first.Advance(int.MaxValue) > 0)
-        {
-        }
-
-        var (loaded, _) = Run(gpu, valley, first.Export(), channels);
+        // Saved by each solver after the first step, with the ditch still new, and loaded by the other.
+        var (_, fromTheTwin) = RunInputs(cpu, valley, Start(valley), [channels]);
+        var (_, fromTheGpu) = RunInputs(gpu, valley, Start(valley), [channels]);
+        var (loaded, _) = Run(gpu, valley, fromTheTwin, channels);
+        var (loadedByTheTwin, _) = Run(cpu, valley, fromTheGpu, channels);
         GD.Print($"N without ditches {cells}; twin {string.Join(" ", twin)}; GPU {string.Join(" ", other)}; "
-            + $"GPU loaded {string.Join(" ", loaded)}");
+            + $"GPU loaded {string.Join(" ", loaded)}; twin loaded {string.Join(" ", loadedByTheTwin)}");
 
         var expected = Enumerable.Range(0, Steps).Select(step => step < ReadDelay ? DitchSubsteps : cells).ToArray();
 
         return !twin.SequenceEqual(expected) ? $"N of the twin {string.Join(" ", twin)}"
             : !other.SequenceEqual(expected) ? $"N of the GPU {string.Join(" ", other)}"
             : !loaded.Take(Steps - 1).SequenceEqual(expected.Skip(1)) ? $"N once loaded {string.Join(" ", loaded)}"
+            : !loadedByTheTwin.SequenceEqual(loaded) ? $"N saved by the GPU {string.Join(" ", loadedByTheTwin)}"
+            : null;
+    }
+
+    // The mouth opened when the summary has long brought the dry ditch: what limits its hollow is the still water of the
+    // trench in the summary of each solver. Saved by the GPU with the mouth still new, it goes on the same.
+    private static string? LateMouth()
+    {
+        var valley = ChannelWaterMaps.Valley(
+            new GridShape(Side, Side, ChunkSide),
+            (x, z) => z == MouthRow && x == TrenchX ? Ground - TrenchDepthMetres : Ground,
+            (x, z) => z == MouthRow && x == TrenchX ? TrenchWaterMetres : 0, CoreValley.TwinParameters);
+        var faces = Enumerable.Range(TrenchX, MouthDitchFaces).Select(x => ChannelWaterMaps.Channel(
+            valley, ChannelWaterMaps.East(valley, x, MouthRow), Ground - MouthDitchDepthMetres, MouthFaceCm, WidthCm))
+            .ToArray();
+        ChannelEdit[][] before = [faces[1..], .. Enumerable.Repeat(Array.Empty<ChannelEdit>(), ReadDelay)];
+        ChannelEdit[][] after = [.. Enumerable.Repeat(Array.Empty<ChannelEdit>(), ReadDelay - 1)];
+        using var cpu = valley.NewCpu();
+        using var gpu = valley.NewGpu();
+        var (twin, _) = RunInputs(cpu, valley, Start(valley), [.. before, faces[..1], .. after]);
+        var (other, _) = RunInputs(gpu, valley, Start(valley), [.. before, faces[..1], .. after]);
+        var (_, saved) = RunInputs(gpu, valley, Start(valley), [.. before, faces[..1]]);
+        ChannelEdit[][] rest = [faces, .. after[1..]];
+        var (twinLoaded, _) = RunInputs(cpu, valley, saved, rest);
+        var (loaded, _) = RunInputs(gpu, valley, saved, rest);
+        GD.Print($"twin {string.Join(" ", twin)}; GPU {string.Join(" ", other)}; saved by the GPU: twin "
+            + $"{string.Join(" ", twinLoaded)}, GPU {string.Join(" ", loaded)}");
+
+        var units = (int)(TrenchDepthMetres * ElevationPerMetre);
+        var full = WaterSubstepPlanner.Plan(
+            valley.StartSummary(), valley.Parameters, MouthFaceCm, new NewDitchDepth(0, 0, units));
+        var expected = Enumerable.Repeat(full, ReadDelay).ToArray();
+
+        return full <= SubstepsOfTheCells(valley) ? $"the mouth does not rule: {full}"
+            : !twin.Skip(before.Length).SequenceEqual(expected) ? $"N of the twin {string.Join(" ", twin)}; {full}"
+            : !other.SequenceEqual(twin) ? $"N of the GPU {string.Join(" ", other)}"
+            : !twinLoaded.SequenceEqual(expected.Skip(1)) ? $"N of the twin loaded {string.Join(" ", twinLoaded)}"
+            : !loaded.SequenceEqual(expected.Skip(1)) ? $"N of the GPU loaded {string.Join(" ", loaded)}"
             : null;
     }
 
@@ -187,15 +233,20 @@ internal static class ChannelSubstepCases
             : null;
     }
 
+    // The first input after a new game or a load brings the whole table.
     private static (List<int> Substeps, WaterSnapshot End) Run(
-        IWaterSolver solver, CoreValley valley, WaterSnapshot start, ChannelEdit[] channels)
+        IWaterSolver solver, CoreValley valley, WaterSnapshot start, ChannelEdit[] channels) =>
+        RunInputs(solver, valley, start, [channels, .. Enumerable.Repeat(Array.Empty<ChannelEdit>(), Steps - 1)]);
+
+    // As many steps as inputs.
+    private static (List<int> Substeps, WaterSnapshot End) RunInputs(
+        IWaterSolver solver, CoreValley valley, WaterSnapshot start, ChannelEdit[][] inputs)
     {
         var recorder = new RecordingSolver(solver);
         var water = new WaterSimulation(recorder, valley.Parameters, start);
-        for (var step = 0; step < Steps; step++)
+        foreach (var channels in inputs)
         {
-            // The first input after a new game or a load brings the whole table.
-            water.BeginStep(step == 0 ? new WaterStepInput { ChannelEdits = channels } : new WaterStepInput());
+            water.BeginStep(new WaterStepInput { ChannelEdits = channels });
             while (water.Advance(int.MaxValue) > 0)
             {
             }
