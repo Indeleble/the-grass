@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1159-boca
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1159: implementada)
+> **Última actualización**: 2026-12-30 (r1159: implementada y arreglos de la revisión r1162)
 
 ## Contexto
 **Origen**: decisión del usuario (2026-12-29): el hondo se mide desde el terreno por el que corre la acequia, y solo entra agua si la del origen supera el fondo de la acequia en la toma. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2 y §3.
@@ -73,14 +73,20 @@ Nada: ninguna partida tiene bocas todavía.
 - Acequia cerrada llenada desde el extremo (zanja a 9,80): tras 4 h queda un vaivén de 9,793 a 9,807 m en agua quieta, con la media en 9,80.
 - Llenado en seco (OH12), pasos de 60 s y retardo de 8, primeros 30 min:
 
-| Ancho | Hondo | Agua en la zanja | Courant máximo | Fuera de la acequia | Subpasos máx. |
-|---|---|---|---|---|---|
-| 0,5 | 0,5 | 0,55 m (5 cm sobre la solera) | 0,29 | 0 L | 118 |
-| 0,5 | 0,5 | 1 m (a ras de suelo) | 0,84 | 49 L | 158 |
-| 1 | 0,95 | 0,1 m (5 cm sobre la solera) | 0,69 | 0 L | 50 |
-| 1 | 0,9 | 1 m (a ras de suelo) | 1,12 | 366 L | 158 |
+| Ancho | Hondo | Agua en la zanja | Largo de cara | Courant máximo | Fuera de la acequia | Subpasos máx. |
+|---|---|---|---|---|---|---|
+| 0,5 | 0,5 | 0,55 m (5 cm sobre la solera) | 2 m | 0,29 | 0 L | 118 |
+| 0,5 | 0,5 | 1 m (a ras de suelo) | 2 m | 0,84 | 49 L | 158 |
+| 0,5 | 0,5 | 1 m | 1,41 m (45°) | 1,20 | 88 L | 196 |
+| 0,5 | 0,5 | 1 m | 1 m (mínimo) | 1,74 | 112 L | 276 |
+| 1 | 0,95 | 0,1 m (5 cm sobre la solera) | 2 m | 0,69 | 0 L | 50 |
+| 1 | 0,9 | 1 m (a ras de suelo) | 2 m | 1,12 | 366 L | 158 |
+| 1 | 0,9 | 1 m | 1,41 m (45°) | 1,59 | 412 L | 191 |
+| 1 | 0,9 | 1 m | 1 m (mínimo) | 2,17 | **11.460 L** | 273 |
 
-  Con boca real el arranque es mucho más suave que con el aporte forzado de la 034 (hasta 18,8 m³ fuera en la r1146). `[PREGUNTA: aplicada la recomendada: se queda como dato de OH12, aceptado en ADR-0020 para el MVP, sin mitigación]`. No se ha medido la escalera a 45°.
+  **Causa** (revisión r1162): con caras de 2 m no es el retardo, porque los subpasos de la zanja llena dan los mismos 366 L; es la velocidad del agua al entrar, que el planificador no cuenta. Con caras cortas se suma el retardo: durante 8 pasos el resumen no trae la acequia y su cara corta no cuenta. El caso de 1 m es un extremo (las 50 caras); el de 45° es normal.
+  **Destino**: es un defecto del planificador de subpasos, no de la boca, y su arreglo toca D4 del ADR-0020 (aprobado). La aceptación de OH12 no lo cubre: habla de llegar un 20 % tarde, no de agua fuera. `[PREGUNTA: historia nueva «subpasos al abrir una boca», antes de la 040; pendiente del usuario]`. Propuesta de la revisión: contar la acequia y su cara corta desde el paso de la edición (11.460 → 197 L) y medir un margen por velocidad solo en esos pasos; criterio con caras de 1,41 y 1 m y un tope de litros fuera. Hoy no afecta a ninguna partida: no hay bocas hasta la 040.
+- Acequia más honda que el hueco (hueco de 0,5 m con 5 cm de agua, caras de 2 m, mismos pasos; la fila de la boca es positiva): 0,5 × 0,6 da Courant 1,32 y 1 × 1 da 1,08; 0 L fuera en las dos.
 
 ## Decisiones propias
 - `DitchBed.Resolve` gana una sobrecarga con `rowReferences` detrás de `faceGrounds`; la firma anterior la llama con la misma lista.
@@ -88,14 +94,18 @@ Nada: ninguna partida tiene bocas todavía.
 - Solo cambia el canal; la lámina sobre el terreno no.
 - En la gemela, la zanja es una celda con el agua repuesta en cada subpaso.
 - La comparación de la caída usa 40 subpasos fijos en las dos partidas: el plan cuenta la hondura de la zanja.
-- Los textos de los dos `Skip` de Courant de `ChannelNarrowTests` ya no remiten a esta historia como pendiente.
+- Los textos de los dos `Skip` de Courant de `ChannelNarrowTests` ya no remiten a esta historia como pendiente, y dicen que con una boca real el Courant también puede pasar de 1.
 
 ## Desviaciones
 - La ficha estaba `Bloqueada (036)`: la 036 ya está integrada en `main` y se ha seguido.
 - La 049 (difusión y subpasos) sigue sin hacer; aquí no se toca.
 
 ## Revisión de código
-Pendiente: es simulación de agua y necesita revisión independiente antes de integrar (`.claude/rules/sesiones.md`).
+Revisión independiente r1162 (2026-12-30, sobre `8002c9504`): `production/informes/revisiones/previa-r1159-boca.md`, CON DEFECTOS, 1 medio y 1 menor; el código de producción, bien. Arreglados en la rama, a falta del repaso del revisor:
+1. **Medio** (llenado en seco): `MouthRig` admite el largo de cara y se miden 1,41 y 1 m; corregidos la causa en `ChannelMouthTests`, los dos `Skip` de `ChannelNarrowTests` y «Medidas», con su destino.
+2. **Menor** (acequia más honda que el hueco): `DitchBedTests.Resolve_MouthOfADitchDeeperThanTheHollow_HasItsBedUnderBothCells` y `ChannelMouthTests.ABedUnderTheHollow_TakesItsWaterWithoutSpilling`.
+
+Pasan a la primera porque la producción no cambia: son cobertura, sin fallo inicial. Release, `ChannelMouthTests`, `DitchBedTests` y `ChannelNarrowTests`: 109 pasan, 5 omitidos (los conocidos), 0 fallos.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

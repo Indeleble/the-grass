@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2026-12-30 (r1159: caso del arnés con fila positiva)
 
 ## Contexto
 **Origen**: el juego calcula el agua en la GPU, que hoy rechaza una solera por encima de la celda. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §3.
@@ -26,6 +26,7 @@
 - [ ] 200 cm se acepta y 201 se rechaza; −8.388.608 y 8.388.607 unidades se aceptan, y una más allá se rechaza. Los rechazos llevan su mensaje.
 - [ ] El fondo de la zanja que recibe la GPU es el de la 037: capacidad 0 en la celda del hueco.
 - [ ] Caída y remanso, como en la gemela. Casos nuevos del arnés, con las condiciones de paridad de `channel-water-straight0`: `channel-water-mouth-out` (sale de un hueco de 1 m con 0,5 m de agua, hondo 0,6), `channel-water-mouth-dry` (hondo 0,3: 0 unidades en los dos solvers) y `channel-water-mouth-in` (cae a un hueco; después el hueco sube y remansa).
+- [ ] Acequia más honda que el hueco (fila positiva, lo normal en un cauce poco hondo; revisión r1162): caso `channel-water-mouth-deep`, que sale de un hueco de 0,5 m con 5 cm de agua, hondo 0,6 m y 0,5 m de ancho. La primera fila vale +1.000 unidades; mismas condiciones de paridad, entra agua y quedan 0 unidades fuera de la acequia.
 - [ ] Los casos de canal que ya existen no cambian su resultado.
 - [ ] Revisión de `godot-shaders-specialist` antes de `Implementada`.
 
