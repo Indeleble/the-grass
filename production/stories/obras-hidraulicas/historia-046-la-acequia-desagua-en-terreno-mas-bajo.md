@@ -41,7 +41,7 @@ Acequia plana de 0,5 × 0,3 m en terreno a 10,00 (solera a 9,70), caras de 2 m, 
 - [x] **Qué celdas cuentan** (tabla de casos sobre las caras abiertas, sin agua): un hueco a 9,00 al lado del extremo abre su cara; en diagonal o a una celda de distancia, ninguna. Con hueco a los tres lados, tres caras. En el primer extremo, igual que en el último. En una celda recta, en una unión de tres caras y en el borde del mapa, ninguna.
   Test: `End_OpensOnlyTowardsAHoleThatSharesAFace, End_WithAHoleOnItsThreeSides…, StraightCellAndJunction_OpenNothing, EndOnTheBorder…`.
 - [x] **Codo**: una acequia en L (5 caras y 5 caras) con el terreno de fuera de la esquina a 9,50 abre las dos caras de fuera. Una a 45° y otra en pendiente 1:3 por la rejilla, con todo el terreno de un lado a 9,50, no abren ninguna salvo en sus extremos.
-  Test: `Corner_OpensItsTwoOuterFaces, Staircase_OpensOnlyAtItsEnds`.
+  Test: `Corner_OpensItsTwoOuterFaces, Corner_LetsTheWaterOut…, CornerOfTwoSections…, Staircase_OpensOnlyAtItsEnds`.
 - [x] **Boca**: en la celda del hueco de una boca no se abre ninguna cara, tampoco con una celda más baja a su lado.
   Test: `HoleCellOfAMouth_OpensNothing`.
 - [x] **Excavar junto al extremo después**: terreno llano, zanja con 0,15 m de agua. Se baja la celda de al lado a 9,80: no pasa nada. A 9,00: desde el paso siguiente el agua pasa a ella. El terreno acepta la excavación, porque la celda no está bloqueada.
@@ -58,8 +58,8 @@ Acequia plana de 0,5 × 0,3 m en terreno a 10,00 (solera a 9,70), caras de 2 m, 
   Test: `cada paso de DitchOpenEndsTests; hilos en SlopeBeyondTheEnd…`.
 - [x] **Guardar y cargar** con el agua saliendo por el extremo: el hash tras 100 pasos es el de la partida que no se cortó.
   Test: `DiggingBesideAnEnd_SendsItsOpenFace_AndASaveMidwayGivesTheSameHash`.
-- [x] **Paridad con la GPU**: casos nuevos del arnés `channel-water-open-end` (ladera) y `channel-water-open-end-shut` (sale, se tapa y se vuelve a abrir), con las condiciones de paridad de `channel-water-straight0`. El sombreador no cambia.
-  Test: `arnés channel-water-open-end y -shut: PASS`.
+- [x] **Paridad con la GPU**: casos nuevos del arnés `channel-water-open-end-slope` (ladera), `channel-water-open-end` (vaguada) y `channel-water-open-end-shut` (sale, se tapa y se vuelve a abrir), con las condiciones de paridad de `channel-water-straight0`. El sombreador no cambia.
+  Test: `arnés channel-water-open-end, -open-end-slope y -open-end-shut: PASS`.
 - [x] Sin acequias no se mira ninguna cara y el hash no cambia (punto del día 1 a las 12:00).
   Test: punto del día 1 (ver Verde final).
 
@@ -105,27 +105,32 @@ sin comportamiento): `dotnet test tests/Simulation.Tests -m:1 --filter
 - `WaterOutsideAboveTheBed_BacksUpIntoTheDitch`: `Actual: 9,70` (se esperaban 9,85 ± 1 cm).
 - `OpenFacesOfAnEnd_AddNothingToItsSurfaceInPlan(open: 3)`: `Expected: 10000 Actual: 20000`.
 **Verde final**:
-- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 15.919 superados, 0 con error, 1 omitido. Build sin avisos y
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: 15.928 superados, 0 con error, 1 omitido. Build sin avisos y
   `dotnet format` limpio.
-- Lentas en Release: `Water` 111, `Session` 39 y `SimCli` 30 superados, 0 con error (`Water`, 5 omitidos).
+- Lentas en Release: `Water`, 111 superados, 0 con error, 5 omitidos. `Session` (39) y `SimCli` (30), antes de los dos
+  refactors finales, que no cambian comportamiento; las repite la batería de la principal.
 - SimCli `--seed 1 --days 1`, con río: día 1 a las 12:00 `53c88b320adbd892`, el mismo que antes.
-- Rápidas, lentas y hash se pasaron antes del último commit de código (no buscar caras en un paso sin cambios). Tras
-  él: rápidas de `Water` y `Session` (1.212 superados) y el arnés.
-- Arnés de GPU: `channel-water-open-end`, `-open-end-shut`, `-straight0`, `-mouth-out`, `-mouth-in`, `-shut`, `-moved`
-  y `-grow`, PASS. En los dos nuevos, IoU 1,0 y 0 unidades de diferencia en un paso desde el mismo estado.
+- Arnés de GPU: `channel-water-open-end`, `-open-end-slope`, `-open-end-shut`, `-straight0`, `-mouth-out`, `-mouth-in` y
+  `-shut`, PASS (`-moved` y `-grow`, en la primera ronda). En los tres nuevos, IoU 1,0 y 0 unidades de diferencia en un
+  paso desde el mismo estado.
+- Arreglos de la revisión previa (r1194): los tests nuevos nacen en verde, porque el comportamiento ya era correcto. Con
+  seis cambios puestos a propósito en `DitchOpenEnds.cs` (apertura heredada, conducto heredado, primera o última cara en
+  el codo, compuerta cerrada sin contar, boca solo por un lado) falla en cada caso el test que le toca.
 
 **Deuda**: ninguna EXACTA. De las CARPETA (TD-434, TD-452 y TD-485) no se cumple ningún disparador.
 **Pendiente**: el soak, que pasa la principal por tanda.
 
 ## Revisión de código
 2026-12-30, r1191: repaso propio del diff, sin defectos abiertos. Halló que se buscaban caras abiertas también en los
-pasos sin cambios (corregido). Falta la revisión independiente, obligatoria antes de integrar.
+pasos sin cambios (corregido).
+Revisión independiente `previa-r1191-desague.md` (r1194): 3 hallazgos menores, cerrados en la rama; falta su repaso.
 
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada]` La cara abierta va siempre abierta del todo y no es conducto, aunque la cara
   con canal de la celda tenga la compuerta cerrada (`DitchOpenEnds.From`).
-- `[PREGUNTA: aplicada la recomendada]` En el arnés la ladera es una vaguada de una celda de ancho. Con la ladera
-  ancha, la lámina deja celdas justo en el umbral mojado y el IoU bajaba a 0,973 con 1 unidad de diferencia.
+  Tests: `OpenFace_IsWhollyOpenAndNoConduit…, ShuttingTheGateOfTheLastFace…, ShutGateInAStraightStretch…`.
+- En el arnés, los 600 pasos van en una vaguada de una celda de ancho y la ladera ancha, en 100: después la lámina deja
+  celdas justo en el umbral mojado y el IoU bajaba a 0,973 con 1 unidad de diferencia (medido en la revisión previa).
 - El hueco de una boca es la celda baja por **superficie**, como en `FaceChannels.TakesUp`.
 - Una celda sin más canal que caras abiertas suma su superficie como las demás (mitad si son varias); su solera
   queda en su propia cota, así que no tiene zanja.
