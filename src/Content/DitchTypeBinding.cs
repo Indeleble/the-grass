@@ -37,6 +37,11 @@ public static class DitchTypeBinding
 
         return new DitchType
         {
+            MinWidthCm = 0,
+            MaxWidthCm = 0,
+            MinDepthUnits = 0,
+            MaxChosenDepthUnits = 0,
+            MinIntakeDepthUnits = 0,
             WidthCm = Length(entry, "ditch_width_m", CmPerMetre, errors),
             DepthUnits = Length(entry, DepthKey, Elevation.UnitsPerMetre, errors),
             MaxDepthUnits = Length(entry, MaxDepthKey, Elevation.UnitsPerMetre, errors),

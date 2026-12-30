@@ -8,7 +8,21 @@ namespace TheGrass.Simulation.HydraulicWorks;
 /// <summary>One type of ditch the player can trace (hydraulic works, rule 1).</summary>
 public sealed record DitchType : IContentRecord
 {
+    public required int MinWidthCm { get; init; }
+
+    public required int MaxWidthCm { get; init; }
+
+    /// <summary>The width a new ditch takes unless the player chooses another.</summary>
     public required int WidthCm { get; init; }
+
+    public required int MinDepthUnits { get; init; }
+
+    /// <summary>The deepest the player may choose; a ditch may still be cut down to <see cref="MaxDepthUnits"/>.
+    /// </summary>
+    public required int MaxChosenDepthUnits { get; init; }
+
+    /// <summary>The shallowest the player may leave the bed of the first face, where the water comes in.</summary>
+    public required int MinIntakeDepthUnits { get; init; }
 
     /// <summary>Depth of the bed below the ground, in units of elevation.</summary>
     public required int DepthUnits { get; init; }

@@ -18,6 +18,11 @@ public sealed class DitchBedTests
 
     private static readonly DitchType Narrow = new()
     {
+        MinWidthCm = 20,
+        MaxWidthCm = 100,
+        MinDepthUnits = 2_000,
+        MaxChosenDepthUnits = 10_000,
+        MinIntakeDepthUnits = 500,
         WidthCm = 50,
         DepthUnits = 3_000,
         MaxDepthUnits = 12_000,

@@ -1,13 +1,13 @@
 # Historia 035: Un solo tipo de acequia, con rangos de ancho y de hondo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH8
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo (datos)
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1173-tipo
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2026-12-30 (r1173: en curso)
 
 ## Contexto
 **Origen**: decisiones del usuario del 2026-12-29: ancho y hondo libres de 0,2 a 1 m, por defecto 0,5 × 0,5; pendiente 0 por defecto; corte máximo de 1,5 m. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §6.
@@ -55,7 +55,17 @@ El hash del contenido. Ninguna partida tiene acequias, así que el estado no cam
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: tests de carga y validación en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchTypeBindingTests"`, con solo las propiedades nuevas declaradas (a cero) y la tabla sin tocar:
+```
+BaseData_TheOnlyType_IsEarthWithTheApprovedValues
+  Assert.Equal() Failure: Values differ
+  Expected: 1
+  Actual:   2
+Load_TypeWithoutAParameter_IsRejectedNamingIt(key: "min_ditch_width_m")
+  Assert.Contains() Failure: Filter not matched in collection
+Load_ValuesOutOfOrder_AreRejectedNamingTheTypeAndTheParameter(key: "max_ditch_depth_m", value: 0,99)
+  Assert.Single() Failure: The collection was empty
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
