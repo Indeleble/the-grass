@@ -1,13 +1,13 @@
 # Historia 039: La acequia guarda su ancho, su hondo y sus bocas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1178-estado
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2026-12-30 (r1178: implementada)
 
 ## Contexto
 **Origen**: con tamaño libre, el tipo ya no dice cuánto mide una acequia: tiene que recordarlo ella. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §6.
@@ -22,11 +22,11 @@
 - Ninguna partida real tiene acequias: no hay herramienta.
 
 ## Criterios de aceptación
-- [ ] `Ditch` lleva además ancho (cm), hondo (0,1 mm), si el arranque es boca y si el final es boca. Test antes (aserción que falla: el hash de dos acequias que solo se diferencian en el ancho es el mismo). Lo mismo con el hondo y con cada boca.
-- [ ] Guardar y cargar devuelve los cuatro valores y las soleras fijadas; el hash antes y después es igual.
-- [ ] La sección pasa a versión 2. La versión 1 se lee **solo si está vacía**; con acequias se rechaza como guardado ilegible, con su mensaje `[PREGUNTA: aplicada la recomendada: no hay partidas que migrar]`.
-- [ ] Al cargar se rechaza como corrupto un ancho o un hondo ≤ 0. No se comprueban contra los rangos de los datos: un mod puede haberlos cambiado después.
-- [ ] `BuildDitchHandler` escribe el ancho y el hondo por defecto del tipo y ninguna boca, hasta la 040. La acequia construida es la misma que hoy, cara a cara.
+- [x] `Ditch` lleva además ancho (cm), hondo (0,1 mm), si el arranque es boca y si el final es boca. Test antes (aserción que falla: el hash de dos acequias que solo se diferencian en el ancho es el mismo). Lo mismo con el hondo y con cada boca. — `Hash_ADitchThatDiffersOnlyInItsProfile_Differs`
+- [x] Guardar y cargar devuelve los cuatro valores y las soleras fijadas; el hash antes y después es igual. — `Load_ADitch_KeepsItsProfilePinsAndHash`, `SavedWithADitch_AndLoadedByTheRoot_GivesTheSameHashAndChain`
+- [x] La sección pasa a versión 2. La versión 1 se lee **solo si está vacía**; con acequias se rechaza como guardado ilegible, con su mensaje `[PREGUNTA: aplicada la recomendada: no hay partidas que migrar]`. — `Load_AnEmptySectionOfVersion1_IsRead`, `Load_ADitchOfVersion1_IsRefusedAsUnreadable`
+- [x] Al cargar se rechaza como corrupto un ancho o un hondo ≤ 0. No se comprueban contra los rangos de los datos: un mod puede haberlos cambiado después. — `Load_AWidthOrDepthThatIsNotPositive_FailsNamingTheDitch`, `Load_AProfileOutOfTheRangesOfTheData_KeepsIt`
+- [x] `BuildDitchHandler` escribe el ancho y el hondo por defecto del tipo y ninguna boca, hasta la 040. La acequia construida es la misma que hoy, cara a cara. — `Build_AStraightDitch_RegistersItAndDigsItsFaces`, `Build_InAGame_GivesTheDitchTheDefaultProfileOfItsType`
 
 ## Archivos
 Producción: 4 (≤ 5).
@@ -34,13 +34,13 @@ Producción: 4 (≤ 5).
 - src/Simulation/HydraulicWorks/Ditches.cs
 - src/Simulation/HydraulicWorks/Ditches.Saving.cs
 - src/Simulation/HydraulicWorks/BuildDitchHandler.cs
-Tests: `tests/Simulation.Tests/HydraulicWorks/DitchesTests.cs`, `Session/SessionDitchesTests.cs`.
+Tests: `tests/Simulation.Tests/HydraulicWorks/DitchesTests.cs`, `HydraulicWorks/BuildDitchTests.cs`, `Session/SessionDitchesTests.cs`.
 
 ## Fuera de alcance
 - Que el comando los reciba ([040](historia-040-construir-acequia-con-tamano-y-toma.md)). Publicar el hondo a la vista ([043](historia-043-campo-de-la-acequia-con-eje-y-ancho.md)).
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los cuatro.
+- `comprobar-deuda.ps1 -Archivos` con los cuatro: ninguna deuda abierta (2026-12-30).
 
 ## Qué cambia en el hash, la huella y el soak
 El hash con acequias. Sin ellas, el del estado no debe cambiar: se comprueba el punto del día 1 a las 12:00.
@@ -51,8 +51,36 @@ El hash con acequias. Sin ellas, el del estado no debe cambiar: se comprueba el 
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchesTests"`, con solo las firmas (commit `c01e72dd4`):
+```
+Hash_ADitchThatDiffersOnlyInItsProfile_Differs (ancho, hondo y cada boca)
+  Assert.NotEqual() Failure: Collections are equal
+Load_ADitch_KeepsItsProfilePinsAndHash
+  Expected: DitchProfile { WidthCm = 20, DepthUnits = 2000, OpensAtStart = True, OpensAtEnd = False }
+  Actual:   DitchProfile { WidthCm = 0, DepthUnits = 0, OpensAtStart = False, OpensAtEnd = False }
+Load_ADitchOfVersion1_IsRefusedAsUnreadable
+  Assert.Throws() Failure: No exception was thrown
+```
+Dos pruebas de red, ya con la implementación hecha y sin fallo previo: el perfil exacto en `Build_AStraightDitch_RegistersItAndDigsItsFaces` y `Load_AWidthThatIsNotThatOfItsCanals_FailsNamingDitchAndFace`.
+
+**Verde final**, 2026-12-30:
+- Build sin avisos y `dotnet format --verify-no-changes` limpio.
+- Rápidas de la solución: 3.801 de Presentation y 11.957 de Simulation (1 omitida), 0 fallan. Después solo cambiaron tests y una línea en blanco: se repitieron las de acequias, 128 en verde.
+- Lentas en Release: `Session` 39 y `SimCli` 30, 0 fallan. `HydraulicWorks` no tiene lentas.
+- SimCli con río, semilla 1, día 1: 12:00 `53c88b320adbd892` y 24:00 `0c6d60f624eafa2c`, los de referencia: sin acequias no cambia nada.
+
+**Desviaciones**: la 035 estaba `Implementada`, no `Hecha`; se siguió porque su código ya está en `main`.
+
+**Decisiones propias**:
+- Los cuatro valores van juntos en `DitchProfile` (`Ditch.Profile`), con `OpensAtStart` y `OpensAtEnd`, los nombres que prevé la 040.
+- Al cargar, el ancho de los canales se compara con el que guarda la acequia; antes, con el de su primera cara.
+- `Ditches.Add` rechaza también un ancho o un hondo ≤ 0, como la carga.
+
+## Revisión de código
+Repaso de la propia sesión sobre su diff (2026-12-30); **no sustituye a la revisión independiente**, pendiente.
+- Corregido: el perfil por defecto solo se probaba como «mayor que 0», y nada probaba el ancho guardado contra la rejilla.
+- `Ditches.Add` tiene 6 parámetros (antes 5; umbral orientativo, 4): es interno, con un solo llamador en producción.
+- Sin sugerencias pendientes.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
