@@ -1,7 +1,7 @@
 # Historia 042b: El extremo de la pasarela se apoya en la tierra de la rampa
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (042 y la aprobación del mismo texto)
+> **Estado**: Lista
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: plan de las rampas (`production/informes/revisiones/plan-rampas-pasarela-2026-12-30.md`, sección 2)
