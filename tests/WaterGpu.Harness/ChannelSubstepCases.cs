@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.WaterGpu.Harness;
+
+/// <summary>
+/// What the ditches change in the substeps (obras hidráulicas 012a; ADR-0020 D4): the depth over their floor in the
+/// summary of the GPU, and the same N from the planner with both solvers.
+/// </summary>
+internal static class ChannelSubstepCases
+{
+    private const int Side = 16;
+    private const int ChunkSide = 4;
+    private const double Ground = 10;
+    private const double PitBed = 9;
+
+    private const int ReadDelay = 3;
+    private const int Steps = 3 * ReadDelay;
+    private const int RiverRow = 12;
+
+    // A face of 1.77 m under 1 m of water asks for 157 substeps of a step of 60 s (ADR-0020, note on D4).
+    private const int DitchFaceCm = 177;
+    private const int WidthCm = 50;
+    private const double DitchDepthMetres = 1;
+    private const int DitchSubsteps = 157;
+    private const double CellAreaCm2 = 40_000;
+
+    public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>
+    {
+        ["channel-summary-depth"] = SummaryDepth,
+        ["channel-substeps-deep-ditch"] = () => SameSubsteps(river: 0.05, DitchSubsteps, loaded: false),
+        ["channel-substeps-deep-river"] = () => SameSubsteps(river: 2, expected: null, loaded: false),
+        ["channel-substeps-loaded"] = () => SameSubsteps(river: 0.05, DitchSubsteps, loaded: true),
+    };
+
+    // Still water, so that the two summaries are the same to the unit.
+    private static string? SummaryDepth()
+    {
+        // Cells of a pit under 0.3 m, over its rim of 0.5 m of ditch: the water over the ditch counts too.
+        static bool InPit(int x, int z) => z == 1 && x is 5 or 6;
+        var water = new Dictionary<(int X, int Z), int>
+        {
+            [(1, 1)] = 2_000, [(2, 1)] = 2_000,
+            [(5, 1)] = 12_000, [(6, 1)] = 12_000,
+
+            // 1,001 units in 0.6 m² of ditch: a depth that is not whole, which rounds up.
+            [(9, 1)] = 1_001, [(10, 1)] = 1_001,
+
+            // A crossing: its middle cell has half of four faces.
+            // Its middle cell holds twice as much, to be level with its neighbours.
+            [(1, 6)] = 4_000, [(0, 6)] = 2_000, [(2, 6)] = 2_000, [(1, 5)] = 2_000, [(1, 7)] = 2_000,
+
+            // Two ditches in one chunk, the deeper one counts.
+            [(8, 8)] = 1_000, [(9, 8)] = 1_000, [(8, 10)] = 3_000, [(9, 10)] = 3_000,
+
+            // Water without a ditch.
+            [(13, 13)] = 2_000,
+        };
+        var valley = ChannelWaterMaps.Valley(
+            new GridShape(Side, Side, ChunkSide), (x, z) => InPit(x, z) ? PitBed : Ground,
+            (x, z) => water.GetValueOrDefault((x, z)) / (double)CoreValley.UnitsPerMetre, CoreValley.TwinParameters);
+        ChannelEdit East(int x, int z, double bed, int width = WidthCm) => ChannelWaterMaps.Channel(
+            valley, ChannelWaterMaps.East(valley, x, z), bed, widthCm: width);
+        ChannelEdit South(int x, int z, double bed) =>
+            ChannelWaterMaps.Channel(valley, ChannelWaterMaps.South(valley, x, z), bed);
+        var channels = ChannelWaterMaps.Sorted(
+        [
+            East(1, 1, 9.5), East(5, 1, 8.5), East(9, 1, 9.5, width: 30),
+            East(0, 6, 9.5), East(1, 6, 9.5), South(1, 5, 9.5), South(1, 6, 9.5),
+            East(8, 8, 9.5), East(8, 10, 9.5),
+
+            // Dry.
+            East(12, 4, 9.5),
+        ]);
+
+        using var cpu = valley.NewCpu();
+        using var gpu = valley.NewGpu();
+        var summaries = new List<WaterChunkSummary>();
+        foreach (var solver in new IWaterSolver[] { cpu, gpu })
+        {
+            solver.Load(valley.Start);
+            solver.BeginStep(1, new WaterStepInput { ChannelEdits = channels }, 2);
+            solver.Advance(2);
+            summaries.Add(solver.WaitSummary(1));
+        }
+
+        for (var chunk = 0; chunk < valley.Shape.ChunkCount; chunk++)
+        {
+            var (twin, other) = (summaries[0].At(new TerrainChunk(chunk)), summaries[1].At(new TerrainChunk(chunk)));
+            if (twin != other)
+            {
+                return $"chunk {chunk}: {other.MaxChannelDepthTenthsOfMillimetre} tenths of mm in a ditch on the GPU, "
+                    + $"{twin.MaxChannelDepthTenthsOfMillimetre} in the twin (GPU {other}; twin {twin})";
+            }
+        }
+
+        // The case proves nothing if the twin does not see the depths it is built for.
+        var depths = Enumerable.Range(0, valley.Shape.ChunkCount)
+            .Select(chunk => summaries[0].At(new TerrainChunk(chunk)).MaxChannelDepthTenthsOfMillimetre)
+            .Where(depth => depth > 0).ToArray();
+
+        return depths.SequenceEqual([2_000, 6_750, 1_669, 2_000, 3_000])
+            ? null
+            : $"the twin sees other depths: {string.Join(", ", depths)}";
+    }
+
+    // Both solvers under the simulation, which plans each step with the summary of R steps back.
+    private static string? SameSubsteps(double river, int? expected, bool loaded)
+    {
+        var (valley, channels) = RiverAndDitch(river);
+        var cells = SubstepsOfTheCells(valley);
+        using var cpu = valley.NewCpu();
+        using var gpu = valley.NewGpu();
+        var snapshot = Start(valley);
+        if (loaded)
+        {
+            // A game saved once its summaries are those of the ditch.
+            var (_, saved) = Run(cpu, valley, snapshot, channels);
+            snapshot = saved;
+        }
+
+        var (twin, _) = Run(cpu, valley, snapshot, channels);
+        var (other, _) = Run(gpu, valley, snapshot, channels);
+        GD.Print($"N without ditches {cells}; twin {string.Join(" ", twin)}; GPU {string.Join(" ", other)}");
+
+        var last = expected ?? cells;
+
+        return !twin.SequenceEqual(other) ? $"N of the GPU {string.Join(" ", other)}; twin {string.Join(" ", twin)}"
+            : twin[^1] != last ? $"N is {twin[^1]}; {last} expected"
+            : expected is null && twin.Any(substeps => substeps != cells) ? $"the deep river does not rule: {cells}"
+            : null;
+    }
+
+    private static (List<int> Substeps, WaterSnapshot End) Run(
+        IWaterSolver solver, CoreValley valley, WaterSnapshot start, ChannelEdit[] channels)
+    {
+        var recorder = new SubstepRecorder(solver);
+        var water = new WaterSimulation(recorder, valley.Parameters, start);
+        for (var step = 0; step < Steps; step++)
+        {
+            // The first input after a new game or a load brings the whole table.
+            water.BeginStep(step == 0 ? new WaterStepInput { ChannelEdits = channels } : new WaterStepInput());
+            while (water.Advance(int.MaxValue) > 0)
+            {
+            }
+        }
+
+        return (recorder.Substeps, water.Export());
+    }
+
+    private static WaterSnapshot Start(CoreValley valley) => WaterSnapshot.Initial(valley.Start, Cells(valley), ReadDelay);
+
+    private static WaterChunkSummary Cells(CoreValley valley)
+    {
+        var bed = valley.Bed
+            .Select(elevation => (long)elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit)
+            .ToArray();
+
+        return new WaterChunkSummary(0, WaterChunkSummarizer.Summarize(valley.Start, bed));
+    }
+
+    private static int SubstepsOfTheCells(CoreValley valley) =>
+        WaterSubstepPlanner.Plan(Cells(valley), valley.Parameters);
+
+    // A still river in a trough and, apart from it, a face of ditch full to the brim.
+    private static (CoreValley Valley, ChannelEdit[] Channels) RiverAndDitch(double river)
+    {
+        var full = DitchFaceCm * WidthCm * DitchDepthMetres / CellAreaCm2;
+        var valley = ChannelWaterMaps.Valley(
+            new GridShape(Side, Side, ChunkSide), (_, z) => z == RiverRow ? Ground - 2.5 : Ground,
+            (x, z) => z == RiverRow ? river : z == 2 && x is 2 or 3 ? full : 0, CoreValley.TwinParameters);
+        var ditch = ChannelWaterMaps.Channel(
+            valley, ChannelWaterMaps.East(valley, 2, 2), Ground - DitchDepthMetres, DitchFaceCm, WidthCm);
+
+        return (valley, [ditch]);
+    }
+
+    private sealed class SubstepRecorder(IWaterSolver solver) : IWaterSolver
+    {
+        public List<int> Substeps { get; } = [];
+
+        public void Load(WaterState state) => solver.Load(state);
+
+        public void BeginStep(long worldStep, WaterStepInput input, int substeps)
+        {
+            Substeps.Add(substeps);
+            solver.BeginStep(worldStep, input, substeps);
+        }
+
+        public int Advance(int maxSubsteps) => solver.Advance(maxSubsteps);
+
+        public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
+            solver.TryTakeSummary(worldStep, out summary);
+
+        public WaterChunkSummary WaitSummary(long worldStep) => solver.WaitSummary(worldStep);
+
+        public void RequestSheet(long worldStep) => solver.RequestSheet(worldStep);
+
+        public bool TryTakeSheet(out WaterSheet sheet) => solver.TryTakeSheet(out sheet);
+
+        public WaterSheet WaitSheet(long worldStep) => solver.WaitSheet(worldStep);
+
+        public WaterState ExportState() => solver.ExportState();
+
+        // The solvers are of whoever made the recorder.
+        public void Dispose()
+        {
+        }
+    }
+}

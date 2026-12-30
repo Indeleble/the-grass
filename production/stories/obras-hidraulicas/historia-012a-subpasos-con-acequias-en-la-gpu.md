@@ -1,13 +1,13 @@
 # Historia 012a: Subpasos con acequias en la GPU: `MaxChannelDepth` y el mismo N
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4 (GPU)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1164-subpasos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: hondos de 1 m y río poco hondo; r685: partida de la 012 por la revisión previa)
+> **Última actualización**: 2026-12-30 (r1164: desarrollo); antes 2026-12-29 (r1137: hondos de 1 m y río poco hondo; r685: partida de la 012 por la revisión previa)
 
 ## Contexto
 **Origen**: la 012 se pasaba de 5 archivos al contar `GpuWaterSolver.cs` y `GpuWaterSummary.cs`. Esto es la GPU de lo que la 010 hace en la gemela. Núcleo y sombreador: lo revisa `godot-shaders-specialist` antes de `Implementada`.
@@ -46,7 +46,14 @@ Con acequias, el número de subpasos de la GPU. Sin ellas, nada.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: arnés en verde; el test antes que la implementación; revisión de `godot-shaders-specialist`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-30, casos nuevos en `ChannelSubstepCases.cs`, antes de implementar; `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness -- --case channel-summary-depth,channel-substeps-deep-ditch,channel-substeps-deep-river,channel-substeps-loaded`, RTX 4070 Laptop):
+```
+case channel-summary-depth: FAIL - chunk 0: 0 tenths of mm in a ditch on the GPU, 2000 in the twin
+case channel-substeps-deep-ditch: FAIL - N of the GPU 75 75 75 75 75 75 75 75 75; twin 75 75 75 157 157 157 157 157 157
+case channel-substeps-deep-river: PASS
+case channel-substeps-loaded: FAIL - N of the GPU 157 157 157 75 75 75 75 75 75; twin 157 157 157 157 157 157 157 157 157
+```
+`channel-substeps-deep-river` pasa antes de implementar, como debe: con el río más hondo la acequia no manda.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
