@@ -81,6 +81,8 @@ public sealed class BuildDitchTests
         Assert.Equal(id.Value, outcome.ResultValue);
         Assert.Equal(chain.Faces, game.Ditches.FacesOf(id));
         Assert.Equal(Slope, game.Ditches.DitchOf(id).Slope);
+        Assert.Equal(
+            new DitchProfile(TypeWidthCm, TypeDepthUnits, false, false), game.Ditches.DitchOf(id).Profile);
         var beds = DitchBed.Resolve(
             chain, [.. chain.Faces.Select(_ => new Elevation(Ground))], game.Types.Get(0), Slope, []).BedUnits;
         for (var i = 0; i < chain.Faces.Count; i++)

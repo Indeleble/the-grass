@@ -178,7 +178,6 @@ public sealed partial class Ditches : ISavableState
                 reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean());
             Require(AreInOrder(pins), id, "has fixed beds out of order");
             Require(slope.Numerator >= 0 && Enum.IsDefined(state), id, "has a wrong slope or state");
-
             Require(IsDiggable(profile), id, "has a width or a depth that is not positive");
 
             return new(stroke, slope, pins, state, profile);

@@ -211,6 +211,18 @@ public sealed class DitchesTests
         AssertCorrupt(ditches, id, face);
     }
 
+    // Every canal of the grid has the same width, but not the one the ditch says.
+    [Fact]
+    public void Load_AWidthThatIsNotThatOfItsCanals_FailsNamingDitchAndFace()
+    {
+        var ditches = Empty();
+        var chain = ChainOf(Straight());
+        PlaceCanals(chain, Profile.WidthCm + 1);
+        var id = ditches.Add(Straight(), _types.IdOf(Earth), Profile, Slope, [], chain);
+
+        AssertCorrupt(ditches, id, chain.Faces[0].Face);
+    }
+
     // The data of today may differ from those of the save (ADR-0012 D12): what is dug keeps its width.
     [Fact]
     public void Load_ATypeWithAnotherWidthToday_KeepsTheDitch()
@@ -292,9 +304,7 @@ public sealed class DitchesTests
         var profile = new DitchProfile(widthCm, depthUnits, opensAtStart, opensAtEnd);
         var pin = new PinnedBed(0, new Elevation(90_000));
         var chain = ChainOf(Straight());
-        Edit(TerrainEdit.ChannelPlacement(chain.Faces
-            .Select(face => new FaceChannelRow(face.Face, (ushort)widthCm, 3_000, face.LengthMm, 1_000, false))
-            .ToArray()));
+        PlaceCanals(chain, widthCm);
         var id = ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [pin], chain);
 
         var loaded = Loaded(ditches, Context());
@@ -345,9 +355,7 @@ public sealed class DitchesTests
         var ditches = Empty();
         var profile = Profile with { WidthCm = widthCm, DepthUnits = depthUnits };
         var chain = ChainOf(Straight());
-        Edit(TerrainEdit.ChannelPlacement(chain.Faces
-            .Select(face => new FaceChannelRow(face.Face, (ushort)widthCm, 3_000, face.LengthMm, 1_000, false))
-            .ToArray()));
+        PlaceCanals(chain, widthCm);
         var id = ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [], chain);
 
         Assert.Equal(profile, Loaded(ditches, Context()).DitchOf(id).Profile);
@@ -458,13 +466,16 @@ public sealed class DitchesTests
         var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Faces(_terrain));
         Assert.Equal(ChannelFault.None, chain.Fault);
         var typeId = _types.IdOf(type);
-        var width = (ushort)_types.Get(typeId).WidthCm;
-        Edit(TerrainEdit.ChannelPlacement(chain.Faces
-            .Select(face => new FaceChannelRow(face.Face, width, 3_000, face.LengthMm, 1_000, false))
-            .ToArray()));
+        var width = _types.Get(typeId).WidthCm;
+        PlaceCanals(chain, width);
 
         return ditches.Add(stroke, typeId, Profile with { WidthCm = width }, Slope, pins, chain);
     }
+
+    private void PlaceCanals(ChannelChain chain, int widthCm) =>
+        Edit(TerrainEdit.ChannelPlacement(chain.Faces
+            .Select(face => new FaceChannelRow(face.Face, (ushort)widthCm, 3_000, face.LengthMm, 1_000, false))
+            .ToArray()));
 
     // On a bare grid, whatever the terrain of the test already holds.
     private static ChannelChain ChainOf(Stroke stroke) =>
