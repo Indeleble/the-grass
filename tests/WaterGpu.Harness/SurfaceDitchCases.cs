@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Godot;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -13,7 +12,6 @@ namespace TheGrass.WaterGpu.Harness;
 /// </summary>
 internal static class SurfaceDitchCases
 {
-    private const int ChannelsPerTexel = 2;
     private const int Substeps = 8;
 
     // A flat ground at 10 m with a chain of ditches to the east, 0.3 m deep and narrow enough to truncate.
@@ -65,7 +63,7 @@ internal static class SurfaceDitchCases
         gpu.Advance(int.MaxValue);
         var all = Painted(surface, map.Valley, map.Channels, gpu.ReadWater(), "a mouth");
 
-        var hole = map.Valley.Cell(HoleX, ChannelWaterMaps.PitRow).Value * ChannelsPerTexel;
+        var hole = map.Valley.Cell(HoleX, ChannelWaterMaps.PitRow).Value * SurfaceCases.ChannelsPerTexel;
         var texels = Texels(surface);
         var (level, depth) = (Units(texels[hole]), Units(texels[hole + 1]));
 
@@ -147,8 +145,8 @@ internal static class SurfaceDitchCases
             var level = ditches.TryGet(new CellIndex(cell), out var ditch)
                 ? DitchLevel.Surface(bed[cell], water[cell], ditch)
                 : DitchLevel.Surface(bed[cell], water[cell]);
-            var painted = (
-                Level: Units(texels[cell * ChannelsPerTexel]), Depth: Units(texels[(cell * ChannelsPerTexel) + 1]));
+            var texel = cell * SurfaceCases.ChannelsPerTexel;
+            var painted = (Level: Units(texels[texel]), Depth: Units(texels[texel + 1]));
             if (painted.Level != level || painted.Depth != level - bed[cell])
             {
                 return $"{when}: cell {cell} painted level {painted.Level} and depth {painted.Depth} units, expected "
@@ -164,10 +162,7 @@ internal static class SurfaceDitchCases
     private static float[] Texels(GpuWaterSurface surface)
     {
         surface.Refresh();
-        var bytes = RenderingServer.GetRenderingDevice().TextureGetData(surface.Texture.Texture, 0);
-        var texels = new float[bytes.Length / sizeof(float)];
-        Buffer.BlockCopy(bytes, 0, texels, 0, bytes.Length);
 
-        return texels;
+        return SurfaceCases.Texels(surface.Texture.Texture);
     }
 }
