@@ -99,7 +99,8 @@ internal sealed class LoadedEdits(IReadOnlyList<Elevation> mountedBed)
 /// D1). It keeps the faces the solver has a channel on, so that a face put and removed within one step sends nothing.
 /// Derived, not saved: after a load the whole table goes again.
 /// </summary>
-internal sealed class WaterChannelEdits
+/// <param name="minFaceLengthCm">The shortest length a face has for the water.</param>
+internal sealed class WaterChannelEdits(int minFaceLengthCm)
 {
     // Only asked whether it holds a face, never walked: its order does not matter.
     private readonly HashSet<int> _sent = [];
@@ -117,7 +118,7 @@ internal sealed class WaterChannelEdits
             if (terrain.TryGetChannel(face, out var row))
             {
                 _sent.Add(face.Value);
-                edits.Add(new ChannelEdit(face, ChannelQuantisation.Of(row)));
+                edits.Add(new ChannelEdit(face, ChannelQuantisation.Of(row, minFaceLengthCm)));
             }
             else if (_sent.Remove(face.Value))
             {
@@ -138,7 +139,7 @@ internal sealed class WaterChannelEdits
             foreach (var row in terrain.Channels(new TerrainChunk(chunk)))
             {
                 _sent.Add(row.Face.Value);
-                edits.Add(new ChannelEdit(row.Face, ChannelQuantisation.Of(row)));
+                edits.Add(new ChannelEdit(row.Face, ChannelQuantisation.Of(row, minFaceLengthCm)));
             }
         }
 
@@ -528,7 +529,7 @@ public sealed class WaterProcesses
         CellStates = cellStates;
         Requests = new WaterRequests(water.Ledger);
 
-        var inputs = new InputsProcess(sources, Requests);
+        var inputs = new InputsProcess(sources, Requests, water.MinChannelFaceLengthCm);
         All = Array.AsReadOnly<IStepProcess>(
         [
             inputs,
@@ -556,12 +557,13 @@ public sealed class WaterProcesses
     public ISavableState State { get; }
 
     // 2a: the edits of phase 1, the requests since the last 2a, the rain and the river of the step.
-    private sealed class InputsProcess(WaterInputSources sources, WaterRequests requests) : IStepProcess
+    private sealed class InputsProcess(WaterInputSources sources, WaterRequests requests, int minFaceLengthCm)
+        : IStepProcess
     {
         public ProcessDescriptor Descriptor { get; } =
             new("water.inputs", StepPhase.PerStep, Cadence.EveryStep, [], []);
 
-        private readonly WaterChannelEdits _channels = new();
+        private readonly WaterChannelEdits _channels = new(minFaceLengthCm);
 
         public WaterStepInput Input { get; private set; } = new();
 

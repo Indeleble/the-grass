@@ -19,6 +19,10 @@
   // A face whose sheet is no deeper than this carries no flow: 0.1 mm.
   "min_flow_depth_m": 0.0001,
 
+  // A channel face shorter than this counts as this long for the water, so that one tiny face does not set the
+  // substeps of the whole map (ADR-0020, note of 2026-12-29).
+  "min_channel_face_length_m": 1,
+
   // Taken from the 'fused' prototype, which activates every 8 substeps and rounds the substeps of a step up to even.
   "activation_period_substeps": 8,
   "min_substeps": 2,

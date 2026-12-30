@@ -122,6 +122,7 @@ public sealed class SessionWaterCreationTests
             ManningRoughness = SessionBase.TableOf<HydrologyParameters>(SessionFixture.Content).Get(0)
                 .Settlement.ManningN,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
         };
     }
 

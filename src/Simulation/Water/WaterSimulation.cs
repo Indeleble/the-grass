@@ -38,11 +38,15 @@ public sealed class WaterSimulation
         _solver = solver;
         _parameters = parameters;
         Ledger = new WaterLedger(systemIds);
+        MinChannelFaceLengthCm = ChannelQuantisation.MinLengthCm(parameters.MinChannelFaceLengthMetres);
         Load(snapshot);
     }
 
     /// <summary>The water withdrawn and not yet returned, by system (hydrology, rule 12).</summary>
     public WaterLedger Ledger { get; }
+
+    /// <summary>A shorter channel face goes to the solver with this length (ADR-0020, note of 2026-12-29).</summary>
+    internal int MinChannelFaceLengthCm { get; }
 
     /// <summary>The world step the next <see cref="BeginStep"/> runs.</summary>
     public long NextStep => _nextStep;

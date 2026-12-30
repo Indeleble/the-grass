@@ -18,6 +18,7 @@ public sealed class WaterCoreDataTests : IDisposable
 {
     private const string ChunkSide = "chunk_side_cells";
     private const string MinFlowDepth = "min_flow_depth_m";
+    private const string MinFaceLength = "min_channel_face_length_m";
     private const string SchemaPath = "water/core/core.schema.json";
     private const string Budget = "gpu_budget_ms_per_frame";
     private const string StormBudget = "storm_gpu_budget_ms_per_frame";
@@ -35,6 +36,7 @@ public sealed class WaterCoreDataTests : IDisposable
         ["min_substeps"] = "2",
         ["gpu_budget_ms_per_frame"] = "4",
         ["storm_gpu_budget_ms_per_frame"] = "10",
+        [MinFaceLength] = "1",
     };
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-water-");
@@ -58,7 +60,8 @@ public sealed class WaterCoreDataTests : IDisposable
                 ActivationPeriodSubsteps: 8,
                 MinSubsteps: 2,
                 GpuBudgetMsPerFrame: new Ratio(4, 1),
-                StormGpuBudgetMsPerFrame: new Ratio(10, 1)),
+                StormGpuBudgetMsPerFrame: new Ratio(10, 1),
+                MinChannelFaceLengthMetres: new Ratio(1, 1)),
             parameters);
     }
 
@@ -87,6 +90,7 @@ public sealed class WaterCoreDataTests : IDisposable
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
             ManningRoughness = hydrology.Settlement.ManningN,
         };
 
@@ -204,6 +208,7 @@ public sealed class WaterCoreDataTests : IDisposable
         { "diffusion_theta", "0.5", "1" },
         { "activation_period_substeps", "1", "16" },
         { "min_substeps", "1", "16" },
+        { MinFaceLength, "0.1", "1.41" },
     };
 
     public static TheoryData<string, string> JustOutsideRanges() => new()
@@ -231,6 +236,8 @@ public sealed class WaterCoreDataTests : IDisposable
         { "gpu_budget_ms_per_frame", "17" },
         { "storm_gpu_budget_ms_per_frame", "0.9" },
         { "storm_gpu_budget_ms_per_frame", "34" },
+        { MinFaceLength, "0.09" },
+        { MinFaceLength, "1.42" },
     };
 
     public static TheoryData<string> Keys() => [.. BaseValues.Keys];
@@ -250,12 +257,13 @@ public sealed class WaterCoreDataTests : IDisposable
             baseline with { MinSubsteps = 4 },
             baseline with { GpuBudgetMsPerFrame = new Ratio(5, 1) },
             baseline with { StormGpuBudgetMsPerFrame = new Ratio(11, 1) },
+            baseline with { MinChannelFaceLengthMetres = new Ratio(1, 2) },
         ];
     }
 
     private static WaterCoreParameters Parameters() => new(
         16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(8, 10), new Ratio(9, 10), new Ratio(1, 10_000), 8, 2,
-        new Ratio(4, 1), new Ratio(10, 1));
+        new Ratio(4, 1), new Ratio(10, 1), new Ratio(1, 1));
 
     private static string HashOf(WaterCoreParameters parameters)
     {

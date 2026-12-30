@@ -32,6 +32,7 @@ internal sealed class WaterTestValley : IDisposable
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),
         MinFlowDepthMetres = new Ratio(1, 10_000),
+        MinChannelFaceLengthMetres = new Ratio(1, 1),
     };
 
     private readonly CpuWaterSolver _solver;

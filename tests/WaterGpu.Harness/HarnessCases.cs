@@ -30,6 +30,7 @@ internal static class HarnessCases
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(3, 100),
         MinFlowDepthMetres = new Ratio(1, 1000),
+        MinChannelFaceLengthMetres = new Ratio(1, 1),
     };
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>

@@ -23,7 +23,7 @@ public sealed class GpuChannelRecordsTests
         var records = NewRecords();
         var row = new FaceChannelRow(East(5, 5), 50, 3_000, 1_414, 1_000, false);
 
-        records.Apply([], [new ChannelEdit(row.Face, ChannelQuantisation.Of(row))]);
+        records.Apply([], [new ChannelEdit(row.Face, ChannelQuantisation.Of(row, 100))]);
 
         var record = records.RecordsOf(0);
         Assert.Equal(141u, record[3] & 0x1FF);
