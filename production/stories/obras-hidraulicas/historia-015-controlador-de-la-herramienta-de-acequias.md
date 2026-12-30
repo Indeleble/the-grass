@@ -25,7 +25,7 @@
 - [ ] `DitchPlanController`: plano propio; colocar punto (recto o curva tangente), terminar trazo, confirmar (un solo comando por plano, que se rechaza entero si un trazo falla: regla 27, historia 052), deshacer, rehacer, descartar; evalúa con la 014 en el ejecutor de vista previa de siempre.
 - [ ] **Ancho, hondo, toma y pendiente**, cada uno sube y baja un paso y se para en el límite de su rango; se recuerdan entre trazos (regla 31). Valores de partida, los del tipo `earth` (0,5 m, 0,5 m, toma igual al hondo y pendiente 0); rangos, los del tipo; pasos, los de la 015a, que aquí solo se leen. No hay botones de tipo mientras `data/` traiga uno solo.
 - [ ] **Toma**: mientras el jugador no la toca, sigue al hondo. Tocada, se queda donde está aunque cambie el hondo, hasta que se vuelva a igualar `[PREGUNTA: aplicada la recomendada]`.
-- [ ] **Rechazo del comando**: el número de motivo lleva el trazo y la causa (historia 052); la herramienta los separa con la función inversa de `DitchReasons` y dice qué trazo falla y por qué.
+- [ ] **Rechazo del comando**: el número de motivo lleva el trazo y la causa (historia 052); la herramienta los separa con `DitchReasons.TryRead` y dice qué trazo falla y por qué.
 - [ ] Cambiar una opción con un trazo en curso lo reevalúa; los trazos ya terminados del plano no cambian.
 - [ ] Un trazo que cruza una zanja o el cauce llega de la 041 como dos acequias: deshacer quita las dos y confirmar manda las dos.
 - [ ] Textos de los motivos de rechazo de la acequia en `data/locale/en/tools.po` y `data/locale/es/tools.po`, con su test de que cada id de `DitchReasons` tiene texto en los dos idiomas, también los cuatro nuevos de la 040 (ancho, hondo, toma y boca sin hueco).

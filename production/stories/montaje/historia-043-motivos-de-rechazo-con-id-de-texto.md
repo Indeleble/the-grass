@@ -9,7 +9,7 @@
 `GameSession.StartMods` pasa a `ModHost` un `ReasonIds` vacío. `ModCommandBridge.ReasonIdOf` lanza `InvalidOperationException` ante un motivo que no conoce, y el anfitrión lo contaría como fallo del mod. No basta con llenar la tabla: se indexa por `ReasonCode`, y cada sistema numera los suyos desde el principio, así que dos motivos distintos comparten número.
 
 ## Criterios de aceptación
-- [ ] CA-H043-1: un mod cuyo comando rechaza un sistema lee el id de texto de ese motivo y su llamada no falla. Hoy lanza `Rejection reason <n> has no text id.` El motivo de `ditches.build` lleva además el trazo dentro del número (historia obras 052): el id es el de la causa.
+- [ ] CA-H043-1: un mod cuyo comando rechaza un sistema lee el id de texto de ese motivo y su llamada no falla. Hoy lanza `Rejection reason <n> has no text id.` El motivo de `ditches.build` lleva además el trazo dentro del número (historia obras 052): el id es el de la causa, que se separa con `DitchReasons.TryRead`. El error de una orden `terraforming.confirm` mal formada dice además qué parte del lote, muro o forma está mal (`ConfirmWorkOrder.cs`; hallazgo K4).
 - [ ] CA-H043-2: dos sistemas que rechazan con el mismo número dan ids distintos.
 - [ ] CA-H043-3: un test recorre los motivos de todos los comandos que un mod puede enviar y falla si uno no tiene id.
 
