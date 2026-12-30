@@ -1,6 +1,7 @@
 // What the core, the summary and the surface of the water read of the channel table (GpuChannelRecords and
 // ChannelRecordFormat of the twin): the record of a cell and the level of the water in its ditch (DitchLevel). Not a
-// shader on its own: GpuCompute puts it where a shader includes it, after it declares channel_headers and channel_table.
+// shader on its own: GpuCompute puts it where a shader includes it, after it declares channel_headers and
+// channel_table.
 
 const uint CHANNEL_HEADER_WORDS = 12u;
 const uint RECORD_WORDS = 4u;

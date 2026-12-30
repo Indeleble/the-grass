@@ -6,7 +6,8 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.WaterGpu;
 
 /// <summary>The texture the render reads the water from (render 024): one texel per cell, x east and y south; red is
-/// the level of the surface and green the depth, in metres.</summary>
+/// the level of the surface and green that level less the bed of the cell, in metres: the depth of the water, but in a
+/// cell with a ditch it is negative while the water is inside the ditch.</summary>
 /// <param name="Texture">A texture of the main rendering device, to wrap in a Texture2DRD. Let it go before the
 /// water is released: the texture goes with it.</param>
 public readonly record struct WaterSurfaceTexture(Rid Texture, int WidthCells, int HeightCells);

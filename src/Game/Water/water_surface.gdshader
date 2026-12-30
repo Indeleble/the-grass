@@ -4,7 +4,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
-// One texel per cell, x east and y south: red is the level of the surface and green the depth, in metres (render 024).
+// One texel per cell, x east and y south: red is the level of the surface and green that level less the bed of the
+// cell, in metres (render 024): the depth of the water, but negative while the water is inside the ditch of the cell.
 // Read texel by texel, never filtered: the view does not interpolate the solver (ADR-0010 D9), and a 32-bit float
 // texture need not be filterable on every GPU.
 uniform highp sampler2D surface : filter_nearest, repeat_disable;
