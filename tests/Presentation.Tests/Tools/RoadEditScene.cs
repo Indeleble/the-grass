@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
@@ -15,13 +16,18 @@ internal sealed class RoadEditScene
     {
         Edit = new(Plan, Inbox);
         Sight = new(Edit, RoadEditNetwork.Footbridge);
-        Selector = new(new RoadToolSlot(Plan, Sight, Edit), new ToolPlan(SpacingMm), RoadToolInputTests.Profiles());
+        Walls = new(Inbox, new GridShape(64, 64, 16));
+        Selector = new(
+            new RoadToolSlot(Plan, Sight, Edit, Walls), new ToolPlan(SpacingMm), RoadToolInputTests.Profiles());
         Input = new(Selector, Sight, Edit, new RoadEditPicking(
             point => NoGround ? null : new Vector3(point.X, 0, point.Y),
             _ => MetresPerPixel,
             RadiusPx,
             SpacingMm,
-            RoadEditNetwork.Footbridge));
+            RoadEditNetwork.Footbridge))
+        {
+            Walls = new(Walls, Plan),
+        };
         Input.Refused += Refusals.Add;
         Selector.Select(ToolKind.Roads);
         Selector.SelectSubTool(2);
@@ -36,6 +42,8 @@ internal sealed class RoadEditScene
     public RoadEditController Edit { get; }
 
     public RoadEditSight Sight { get; }
+
+    public WallDemolitionController Walls { get; }
 
     public ToolSelector Selector { get; }
 

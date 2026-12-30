@@ -25,6 +25,9 @@ public sealed record ToolPanelState(
     /// <summary>What is marked to be erased, shown instead of a plan; null with no marks.</summary>
     public EraseSummary? Erase { get; init; }
 
+    /// <summary>Whether what would be discarded are marks of walls, not a plan or sections.</summary>
+    public bool MarksAreWalls { get; init; }
+
     /// <summary>How many marks were lost on their own, to be said.</summary>
     public int LostMarks { get; init; }
 
@@ -114,11 +117,20 @@ public partial class ToolPanel : Control, IModalDialog
     /// <summary>The player closed it: nothing is erased.</summary>
     public event Action? EraseCancelled;
 
+    /// <summary>The player accepted the dialog of <see cref="AskToDemolish"/>.</summary>
+    public event Action? DemolitionConfirmed;
+
+    /// <summary>The player closed it: nothing is demolished.</summary>
+    public event Action? DemolitionCancelled;
+
     /// <summary>The player asked to give up the last terrain order: at once, with no dialog.</summary>
     public event Action? CancelOrderPressed;
 
     /// <summary>Opens the dialog that breaks down what will be destroyed (tools rule 15).</summary>
     public void AskToErase(EraseSummary summary) => _dialog.AskToErase(_catalogue!, summary);
+
+    /// <summary>Opens the dialog that says how many walls will be demolished.</summary>
+    public void AskToDemolish(int walls) => _dialog.AskToDemolish(_catalogue!, walls);
 
     /// <summary>Closes the dialog of discarding, if it is open, with nothing discarded.</summary>
     public void CloseDiscard() => _dialog.CloseDiscard();
@@ -152,12 +164,20 @@ public partial class ToolPanel : Control, IModalDialog
         _confirm.Pressed += () => ConfirmPressed?.Invoke();
         _undo.Pressed += () => UndoPressed?.Invoke();
         _redo.Pressed += () => RedoPressed?.Invoke();
-        _discard.Pressed += () => _dialog.AskToDiscard(_catalogue!, marks: _state.Erase is not null);
+        _discard.Pressed += () => _dialog.AskToDiscard(_catalogue!, Discards);
         _cancelOrder.Pressed += () => CancelOrderPressed?.Invoke();
+        RaiseWhatTheDialogSays();
+        Visible = false;
+    }
+
+    // The dialog is not public: its answers are raised by the panel.
+    private void RaiseWhatTheDialogSays()
+    {
         _dialog.DiscardConfirmed += () => DiscardConfirmed?.Invoke();
         _dialog.EraseConfirmed += () => EraseConfirmed?.Invoke();
         _dialog.EraseCancelled += () => EraseCancelled?.Invoke();
-        Visible = false;
+        _dialog.DemolitionConfirmed += () => DemolitionConfirmed?.Invoke();
+        _dialog.DemolitionCancelled += () => DemolitionCancelled?.Invoke();
     }
 
     /// <summary>Starts showing the panel of a game; before this it is hidden. Once only.</summary>
@@ -204,6 +224,10 @@ public partial class ToolPanel : Control, IModalDialog
             (_textsStale, _drawnState, _drawnTool) = (false, _state, active);
         }
     }
+
+    private DiscardKind Discards => _state.MarksAreWalls ? DiscardKind.Walls
+        : _state.Erase is not null ? DiscardKind.Marks
+        : DiscardKind.Plan;
 
     private void CloseDialog()
     {

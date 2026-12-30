@@ -5,7 +5,7 @@ namespace TheGrass.Game.Tools;
 /// <summary>
 /// Joins the roads tool of the valley frame by frame (story 018b-1b): the answer to the plan goes to the drawing and
 /// the state of the plan to the panel, whose undo, redo, discard and confirm act on the plan (story 018b-2a) or on the
-/// marks of Edit, with the dialog of erasing them (story 142). It also gives Edit its frame (story 141). No rules here:
+/// marks of Edit, with the dialogs of erasing them (story 142) and of demolishing marked walls (story 157-3). It also gives Edit its frame (story 141). No rules here:
 /// they are those of <see cref="RoadToolFeed"/>.
 /// </summary>
 public sealed class RoadToolSession
@@ -31,6 +31,9 @@ public sealed class RoadToolSession
         feed.EraseConfirmationRequested += panel.AskToErase;
         panel.EraseConfirmed += feed.AcceptErase;
         panel.EraseCancelled += feed.CancelErase;
+        feed.DemolitionConfirmationRequested += panel.AskToDemolish;
+        panel.DemolitionConfirmed += feed.AcceptDemolition;
+        panel.DemolitionCancelled += feed.CancelDemolition;
 
         // Enter and the click on the last point confirm as the button does (story 081a), and so does Enter in Edit.
         node.ConfirmRequested += feed.Confirm;
@@ -91,18 +94,19 @@ public sealed class RoadToolSession
         var rules = turn.Buttons == ToolKind.Roads;
         if (rules || _ruledPanel)
         {
-            _panel.SetPlanState(Shown(turn.State));
+            _panel.SetPlanState(Shown(turn.State, _feed.Discardable.Walls is not null));
         }
 
         _ruledPanel = rules;
     }
 
-    private static ToolPanelState Shown(PanelPlanState state) =>
+    private static ToolPanelState Shown(PanelPlanState state, bool marksAreWalls) =>
         new(state.Summary, state.IsCalculating, state.HasPlan, state.CanUndo, state.CanRedo)
         {
             Queued = state.Queued,
             Outcome = state.Outcome,
             Erase = state.Erase,
             LostMarks = state.LostMarks,
+            MarksAreWalls = marksAreWalls,
         };
 }

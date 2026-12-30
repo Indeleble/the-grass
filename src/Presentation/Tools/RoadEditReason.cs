@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -13,7 +14,8 @@ public sealed class RoadEditReason(
 
     // What a reason speaks of. The lists of the controller are new ones whenever they change, so they are compared by
     // reference.
-    private Circumstances Now => new(selector.ActiveSubTool, plan.Version, edit.Marked, input.Target);
+    private Circumstances Now =>
+        new(selector.ActiveSubTool, plan.Version, edit.Marked, input.Target, input.Walls?.Controller.Marked);
 
     /// <param name="reason">One of <see cref="RoadEditReasons"/>.</param>
     public void Say(string reason) => _said = (reason, Now);
@@ -31,5 +33,6 @@ public sealed class RoadEditReason(
     }
 
     private readonly record struct Circumstances(
-        SubTool? SubTool, int PlanVersion, IReadOnlyList<long> Marked, RoadSelection Target);
+        SubTool? SubTool, int PlanVersion, IReadOnlyList<long> Marked, RoadSelection Target,
+        IReadOnlyList<WallId>? Walls);
 }

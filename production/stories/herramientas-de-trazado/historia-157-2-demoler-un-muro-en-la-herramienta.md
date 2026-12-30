@@ -1,22 +1,24 @@
 # Historia 157-2: Demoler un muro desde Editar: la tecla y el envío
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: Implementada · **Rama**: sesion/r1153-muro-editar
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: M
 > **Origen**: partición de la historia 157 (2026-12-30); decisión del usuario, 2026-12-28.
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada); `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
 
 ## Criterios de aceptación
-- [ ] En Editar, Supr con un muro bajo el cursor (y ningún camino seleccionado ni bajo el cursor) lo marca con `WallDemolitionController.Mark`, con el radio de selección de Editar. Test antes.
-- [ ] Cada publicación llega a `WallDemolitionController.PublicationApplied`, también con la herramienta cerrada. Test antes.
-- [ ] Con muros marcados, Intro y «Confirmar» piden confirmación (un aviso de la alimentación, como el de borrar) y solo al aceptarla se envía la demolición. Descartar quita la marca. Test antes.
-- [ ] Una orden devuelta dice su motivo (`WallDemolitionController.TextOf`) en el estado del panel, y el muro vuelve marcado. Test antes.
+- [x] En Editar, Supr con un muro bajo el cursor (y ningún camino seleccionado ni bajo el cursor) lo marca con `WallDemolitionController.Mark`, con el radio de selección de Editar. Test antes. — `RoadEditWallInputTests`
+- [x] Cada publicación llega a `WallDemolitionController.PublicationApplied`, también con la herramienta cerrada. Test antes. — `EveryPublication_ReachesTheWalls_WithTheToolClosed`
+- [x] Con muros marcados, Intro y «Confirmar» piden confirmación (un aviso de la alimentación, como el de borrar) y solo al aceptarla se envía la demolición. Descartar quita la marca. Test antes. — `RoadToolFeedTests.Walls`
+- [x] Una orden devuelta dice su motivo (`WallDemolitionController.TextOf`) en el estado del panel, y el muro vuelve marcado. Test antes. — `ADemolitionTurnedDown_*`
 
 Hasta la 157-3 no hay diálogo que acepte, así que **desde el juego todavía no se envía nada**.
 
-## Archivos (4)
+## Archivos (6)
 - src/Presentation/Tools/RoadEditInput.cs
+- src/Presentation/Tools/RoadEditReason.cs
 - src/Presentation/Tools/RoadToolFeed.cs
+- src/Presentation/Tools/RoadToolFeed.Walls.cs (nuevo)
 - src/Presentation/Tools/RoadToolSlot.cs
 - src/Game/Valley/ValleyTools.cs
 
@@ -26,6 +28,22 @@ Hasta la 157-3 no hay diálogo que acepte, así que **desde el juego todavía no
 
 ## Dependencias
 Historia 157.
+
+## Evidencias
+**Fallo inicial** (firmas puestas, sin comportamiento):
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadEditWallInputTests|FullyQualifiedName~RoadToolFeedTests" -m:1` → 18 fallan de 96, p. ej. `Delete_OverAWallAndNoRoad_MarksIt`: `Assert.Equal() Failure: Collections differ`; `EveryPublication_ReachesTheWalls_WithTheToolClosed` y `Confirm_WithWallsMarked_AsksWithTheirCount_AndSendsNothing`: `Assert.True() Failure`.
+
+**Verde final** (2026-12-30): `dotnet build -m:1` 0 advertencias; `dotnet format --verify-no-changes` sin cambios; `dotnet test tests/Presentation.Tests --filter "Category!=Slow" -m:1` → 3789 de 3789. La simulación no cambia (ni soak ni hash).
+
+## Desviaciones y decisiones
+- Seis archivos, no cuatro: el aviso junto al cursor también se olvida al marcar un muro, y lo del muro del suministro va en un parcial para no engordar `RoadToolFeed`.
+- `[PREGUNTA: aplicada la recomendada]` Con marcas de caminos y de muros a la vez (una orden devuelta puede traerlas), se confirman y descartan primero las de caminos.
+- `[PREGUNTA: aplicada la recomendada]` Como en caminos, no se marca un muro habiendo trazos sin confirmar, y con muros marcados Dibujar no traza.
+- `[PREGUNTA: aplicada la recomendada]` Las marcas de muro no tienen deshacer: solo descartar.
+- La petición de confirmar aún no abre diálogo (157-3).
+
+## Revisión de código
+Autorrevisión de la sesión, 2026-12-30, sobre `e9e819a93`. **No sustituye a la revisión independiente.** Sin hallazgos abiertos propios. Visto: sin reglas de juego en `Game`; la comprobación por fotograma no reserva memoria; el diálogo de descartar todavía no distingue muros de plano (157-3).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

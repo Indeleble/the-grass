@@ -253,7 +253,7 @@ public partial class ValleyView : Node3D
         // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
         // it (story 088d3b2), and so are the built walls, which only mind the chunks around them (story 088d4b).
         var (sight, walls) = (mounted.Sight, mounted.Walls);
-        var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround);
+        var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround) { Demolition = mounted.Demolition };
         _builtWalls.Attach(built, BaseGameContent.DrawingTool(game.Content).PlanView);
         var footbridges = FootbridgesOf(view.Footbridge, footbridgeTypeId, ground);
         _showFootbridges = () => ShowTheFootbridges(footbridges, roadField);

@@ -14,21 +14,19 @@ public partial class BuiltWallsNode : Node3D
     private readonly WallRibbon _ribbon = new();
     // Null until it is attached.
     private BuiltWallSight? _sight;
-    private Material _fill = null!;
-    private Material _edge = null!;
+    private Look _plain = null!;
+    private Look _marked = null!;
 
     public override void _Ready() => AddChild(_ribbon);
 
     /// <summary>Takes what says what to draw and the look of the plan, whose colour with no class and border shade the
-    /// wall takes.</summary>
+    /// wall takes; one marked to be demolished takes the colour of what cannot be built, as what is marked to be
+    /// erased does.</summary>
     public void Attach(BuiltWallSight sight, PlanViewParameters look)
     {
         _sight = sight;
-        var colour = PlanMaterials.ColourOf(look.UnknownColour, opacity: 1);
-        _fill = SolidOf(colour);
-        // The line of the crown and the ends, shaded as the border of the elevation of the plan.
-        var shade = (float)look.BorderShade;
-        _edge = SolidOf(new Color(colour.R * shade, colour.G * shade, colour.B * shade));
+        _plain = LookOf(PlanMaterials.ColourOf(look.UnknownColour, opacity: 1), (float)look.BorderShade);
+        _marked = LookOf(PlanMaterials.ColourOf(look.NotBuildableColour, opacity: 1), (float)look.BorderShade);
     }
 
     /// <summary>Called once a frame, after the publications have been taken.</summary>
@@ -36,9 +34,19 @@ public partial class BuiltWallsNode : Node3D
     {
         if (_sight?.TakeDrawing() is { } stretches)
         {
-            _ribbon.Draw([.. stretches.Select(stations => new WallSheet(stations, _fill, _edge))]);
+            _ribbon.Draw([.. stretches.Select(SheetOf)]);
         }
     }
+
+    private WallSheet SheetOf(DrawnWall wall)
+    {
+        var look = wall.IsMarked ? _marked : _plain;
+        return new WallSheet(wall.Stations, look.Fill, look.Edge);
+    }
+
+    // The line of the crown and the ends, shaded as the border of the elevation of the plan.
+    private static Look LookOf(Color colour, float shade) =>
+        new(SolidOf(colour), SolidOf(new Color(colour.R * shade, colour.G * shade, colour.B * shade)));
 
     private static StandardMaterial3D SolidOf(Color colour) => new()
     {
@@ -46,4 +54,6 @@ public partial class BuiltWallsNode : Node3D
         AlbedoColor = colour,
         CullMode = BaseMaterial3D.CullModeEnum.Disabled,
     };
+
+    private sealed record Look(Material Fill, Material Edge);
 }

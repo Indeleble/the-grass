@@ -6,6 +6,7 @@ using System.Numerics;
 using TheGrass.Presentation.Text;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -13,7 +14,9 @@ namespace TheGrass.Presentation.Tools;
 /// changes.</summary>
 /// <param name="PlanVersion">Null if the marks are what is discarded.</param>
 /// <param name="Marks">Compared by reference: it is a new list whenever it changes.</param>
-public readonly record struct DiscardableContent(int? PlanVersion, IReadOnlyList<long>? Marks);
+/// <param name="Walls">The walls marked, if they are what is discarded; compared as <paramref name="Marks"/>.</param>
+public readonly record struct DiscardableContent(
+    int? PlanVersion, IReadOnlyList<long>? Marks, IReadOnlyList<WallId>? Walls = null);
 
 /// <summary>
 /// The roads tool between the valley and the publication (story 018b-1b): every publication the valley takes reaches
@@ -21,7 +24,7 @@ public readonly record struct DiscardableContent(int? PlanVersion, IReadOnlyList
 /// answer and what the panel shows, of the plan or of the marks of Edit, are worked out once per frame. No engine
 /// types: the session of the valley only hands its results to the nodes. It belongs to the view thread.
 /// </summary>
-public sealed class RoadToolFeed : ISimulationView
+public sealed partial class RoadToolFeed : ISimulationView
 {
     private readonly ISimulationView _view;
     private readonly CaptureBuilder _capture;
@@ -89,32 +92,36 @@ public sealed class RoadToolFeed : ISimulationView
     /// <summary>What the last confirmation gave; none with the tool closed, as <see cref="Summary"/>.</summary>
     public ConfirmationOutcome? Outcome => _open ? _controller.Outcome : null;
 
-    public bool IsCalculating => _open && Marks is null && _controller.HasSections && Result is null;
+    public bool IsCalculating => _open && !OnWalls && Marks is null && _controller.HasSections && Result is null;
 
     /// <summary>Whether the open tool has a plan or marks, whichever the buttons of the panel act on; false with the
     /// tool closed, as are undo and redo.</summary>
-    public bool HasPlan => _open && (Marks is { } marks ? marks.Marked.Count > 0 : Plan.HasContent);
+    public bool HasPlan => _open && (OnWalls || (Marks is { } marks ? marks.Marked.Count > 0 : Plan.HasContent));
 
     /// <summary>What <see cref="Discard"/> would empty now. While the dialog that asks is open, another one means that
     /// the player was not asked about it.</summary>
     public DiscardableContent Discardable =>
-        Marks is { } marks ? new(null, marks.Marked) : new(Plan.Version, null);
+        OnWalls ? new(null, null, Walls!.Marked)
+        : Marks is { } marks ? new(null, marks.Marked)
+        : new(Plan.Version, null);
 
-    public bool CanUndo => _open && (Marks?.CanUndo ?? Plan.CanUndo);
+    public bool CanUndo => _open && !OnWalls && (Marks?.CanUndo ?? Plan.CanUndo);
 
-    public bool CanRedo => _open && (Marks?.CanRedo ?? Plan.CanRedo);
+    public bool CanRedo => _open && !OnWalls && (Marks?.CanRedo ?? Plan.CanRedo);
 
     /// <summary>What the panel shows of the roads, of the plan or of the marks; an order to erase that came back says
     /// why also when there is nothing left to mark.</summary>
-    public PanelPlanState State => new(Marks is null ? Summary : null, IsCalculating, HasPlan, CanUndo, CanRedo)
+    public PanelPlanState State => new(IsOnPlan ? Summary : null, IsCalculating, HasPlan, CanUndo, CanRedo)
     {
         Queued = Queued.Count,
-        Outcome = (Marks is null ? RoadRejectionTexts.StatusOf(Outcome) : null) ?? EraseOutcome,
+        Outcome = (IsOnPlan ? RoadRejectionTexts.StatusOf(Outcome) : null) ?? EraseOutcome ?? DemolitionOutcome,
         Erase = Erase,
         LostMarks = LostMarks,
     };
 
     private ToolPlan Plan => _controller.Plan;
+
+    private bool IsOnPlan => !OnWalls && Marks is null;
 
     // Null while the buttons act on the plan. With both marks and strokes, or neither, the subtool rules.
     private RoadEditController? Marks
@@ -178,6 +185,7 @@ public sealed class RoadToolFeed : ISimulationView
         _controller.ReadOrders(publication);
         _controller.PublicationApplied(publication.ToolRegionChunks);
         _edit?.PublicationApplied(publication, _capture.Roads);
+        ApplyToWalls(publication);
         return true;
     }
 
@@ -198,6 +206,7 @@ public sealed class RoadToolFeed : ISimulationView
         if (!toolOpen)
         {
             CancelErase();
+            CancelDemolition();
         }
 
         // First, as in the terrain tool: a confirmation under way finishes and a rejected order gives its plan back, also
@@ -220,7 +229,7 @@ public sealed class RoadToolFeed : ISimulationView
 
     public void Undo()
     {
-        if (!_open)
+        if (!_open || OnWalls)
         {
             return;
         }
@@ -237,7 +246,7 @@ public sealed class RoadToolFeed : ISimulationView
 
     public void Redo()
     {
-        if (!_open)
+        if (!_open || OnWalls)
         {
             return;
         }
@@ -260,7 +269,11 @@ public sealed class RoadToolFeed : ISimulationView
             return;
         }
 
-        if (Marks is { } marks)
+        if (OnWalls)
+        {
+            Walls!.Discard();
+        }
+        else if (Marks is { } marks)
         {
             marks.Discard();
         }
@@ -279,7 +292,11 @@ public sealed class RoadToolFeed : ISimulationView
             return;
         }
 
-        if (Marks is { Marked.Count: > 0 })
+        if (OnWalls)
+        {
+            AskToDemolish(Walls!);
+        }
+        else if (Marks is { Marked.Count: > 0 })
         {
             AskToErase();
         }
@@ -367,10 +384,19 @@ public sealed class RoadToolFeed : ISimulationView
     private ShownMarks MarksShown() =>
         _open && _edit is { } edit
             ? new(Marks is not null, edit.Marked, edit.CanUndo, edit.CanRedo, edit.Rejection, LostMarks, Erase)
+            {
+                Walls = Walls?.Marked,
+                Demolition = DemolitionOutcome,
+            }
             : default;
 
     // What the panel shows that comes from the marks, to tell whether a frame changed it.
     private readonly record struct ShownMarks(
         bool Rules, IReadOnlyList<long> Marked, bool CanUndo, bool CanRedo, ReasonCode? Rejection, int LostMarks,
-        EraseSummary? Erase);
+        EraseSummary? Erase)
+    {
+        public IReadOnlyList<WallId>? Walls { get; init; }
+
+        public TextKey? Demolition { get; init; }
+    }
 }

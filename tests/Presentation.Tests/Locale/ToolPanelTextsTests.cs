@@ -26,6 +26,9 @@ public class ToolPanelTextsTests
         "tools.erase.title", "tools.erase.confirm", "tools.erase.cancel",
         "tools.discard_marks.title", "tools.discard_marks.question", "tools.discard_marks.keep",
         "tools.status.lost_marks",
+        // Story 157-3: the dialog of demolishing walls, and discarding their marks.
+        "tools.demolish.walls", "tools.demolish.title", "tools.demolish.confirm", "tools.demolish.cancel",
+        "tools.discard_walls.question",
         // Story 088e2: cancelling the last terrain order, and the costs of a terrain plan.
         "tools.action.cancel_order", "tools.disabled.cancel_order",
         "tools.summary.cost.terraforming_work", "tools.summary.cost.terraforming_cut",
@@ -80,6 +83,19 @@ public class ToolPanelTextsTests
         Assert.All(texts, entry => Assert.DoesNotContain(plan, entry.Text, System.StringComparison.OrdinalIgnoreCase));
     }
 
+    // Story 157-3: the delete key of Edit also marks walls.
+    [Theory]
+    [InlineData("en", "wall")]
+    [InlineData("es", "muro")]
+    public void TheReasonOfNothingThere_AlsoSpeaksOfWalls(string language, string wall)
+    {
+        var data = LocaleData.Base();
+
+        var text = data.Translated[language].SingleOrDefault(entry => entry.Key == "tools.edit.nothing_there")?.Text ?? "";
+
+        Assert.Contains(wall, text, System.StringComparison.OrdinalIgnoreCase);
+    }
+
     // Story 088e2: one reason for the grey button, the same whatever the cause.
     [Theory]
     [InlineData("es", "No hay ningún encargo de terreno que se pueda cancelar ahora")]
@@ -122,6 +138,7 @@ public class ToolPanelTextsTests
     [InlineData("tools.erase.sections")]
     [InlineData("tools.erase.junctions")]
     [InlineData("tools.status.lost_marks")]
+    [InlineData("tools.demolish.walls")]
     public void TheTextsWithACount_UseThePluralForm(string key)
     {
         var data = LocaleData.Base();

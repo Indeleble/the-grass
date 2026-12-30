@@ -53,7 +53,6 @@ public partial class RoadToolFeedTests
     {
         _registry.Register(new FakePublisher(PublishTheWorld));
         _registry.Register(new RoadNetworkPublisher(_network));
-        _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
         _view = new RecordingView(_registry.View);
         var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape, 0)
         {
@@ -63,8 +62,10 @@ public partial class RoadToolFeedTests
         _orders = new OrderTracker(_inbox);
         var controller = new RoadPlanController(_plan, _capture, _orders, world);
         _edit = new RoadEditController(_plan, _inbox);
-        _feed = new RoadToolFeed(_view, _capture, controller, _edit, () => _subTool);
+        _wallMarks = new WallDemolitionController(_inbox, Shape);
+        _feed = new RoadToolFeed(_view, _capture, controller, _edit, () => _subTool) { Walls = _wallMarks };
         _feed.EraseConfirmationRequested += _asked.Add;
+        _feed.DemolitionConfirmationRequested += _demolitions.Add;
 
         // As the valley does when it is built: it asks for the whole replica once.
         _feed.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
@@ -676,6 +677,7 @@ public partial class RoadToolFeedTests
         }
 
         _outcomes.Clear();
+        writer.Share(Earthworks([.. _standing]));
         if (context.WholeLayers)
         {
             for (var chunk = 0; chunk < AllChunks; chunk++)

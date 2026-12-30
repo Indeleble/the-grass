@@ -10,6 +10,10 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>A stretch of built wall as it is drawn.</summary>
+/// <param name="IsMarked">Whether it is marked to be demolished.</param>
+public sealed record DrawnWall(ImmutableArray<WallStation> Stations, bool IsMarked);
+
 /// <summary>
 /// What is shown of the built walls (story 088d4b): when they are drawn again and with which points, those of
 /// <see cref="WallProfile"/> over the same ground as the elevation of the plan.
@@ -31,6 +35,9 @@ public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout,
     private IReadOnlyList<BuiltWallRun> _drawn = [];
     private bool _groundChanged;
 
+    /// <summary>What says which walls are marked; none while the host does not offer demolishing.</summary>
+    public WallDemolitionController? Demolition { get; init; }
+
     /// <summary>Takes a chunk the replica received; it matches <see cref="ViewMirror.ChunkApplied"/>.</summary>
     public void OnChunkApplied(LayerId layer, int chunkIndex) =>
         _groundChanged |= layer == ValleyTerrainFeed.ReliefLayer && _watched.Contains(chunkIndex);
@@ -38,8 +45,13 @@ public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout,
     /// <summary>Asked once a frame.</summary>
     /// <returns>The points of every stretch of wall, none when there is no wall left; null while what is drawn is
     /// still right.</returns>
-    public ImmutableArray<ImmutableArray<WallStation>>? TakeDrawing()
+    public ImmutableArray<DrawnWall>? TakeDrawing()
     {
+        if (Demolition is { } demolition)
+        {
+            _walls.Mark(demolition.Marked);
+        }
+
         var runs = _walls.Runs;
         var newWalls = !ReferenceEquals(runs, _drawn);
         if (!newWalls && !_groundChanged)
@@ -53,7 +65,7 @@ public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout,
         }
 
         (_drawn, _groundChanged) = (runs, false);
-        return [.. runs.SelectMany(StretchesOf)];
+        return [.. runs.SelectMany(run => StretchesOf(run).Select(stations => new DrawnWall(stations, run.IsMarked)))];
     }
 
     private IEnumerable<ImmutableArray<WallStation>> StretchesOf(BuiltWallRun run)

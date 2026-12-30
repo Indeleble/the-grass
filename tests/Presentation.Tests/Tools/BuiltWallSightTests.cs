@@ -50,8 +50,8 @@ public class BuiltWallSightTests
         // The centres are at the odd metres: the last one before the point, not the one under it.
         var expected = profile.SelectMany(run => run.Stations).Select(
             s => s with { GroundM = (((2 * MathF.Ceiling((s.Metres.X - 1) / 2)) - 1) * 0.5f) - SinkM });
-        Assert.Equal(expected, Assert.Single(drawing));
-        Assert.All(drawing[0], station => Assert.Equal(12.5f, station.CrownM));
+        Assert.Equal(expected, Assert.Single(drawing).Stations);
+        Assert.All(drawing[0].Stations, station => Assert.Equal(12.5f, station.CrownM));
     }
 
     // CA-H088d4b-1 and 4: the ground is drawn with triangles between cell centres, which can pass under the
@@ -65,7 +65,7 @@ public class BuiltWallSightTests
 
         var drawing = _sight.TakeDrawing()!.Value;
 
-        Assert.All(Assert.Single(drawing), station => Assert.True(station.GroundM <= 0f, $"{station}"));
+        Assert.All(Assert.Single(drawing).Stations, station => Assert.True(station.GroundM <= 0f, $"{station}"));
     }
 
     // CA-H088d4b-3
@@ -173,7 +173,7 @@ public class BuiltWallSightTests
         _sight.OnChunkApplied(Relief, (2 * ChunksX) + 2);
         var drawing = _sight.TakeDrawing()!.Value;
 
-        Assert.All(Assert.Single(drawing), station => Assert.Equal(1f - SinkM, station.GroundM));
+        Assert.All(Assert.Single(drawing).Stations, station => Assert.Equal(1f - SinkM, station.GroundM));
     }
 
     private void DrawTheWallOfTheMiddle()

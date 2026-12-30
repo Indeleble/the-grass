@@ -30,6 +30,10 @@ public static class RoadEditReasons
     public const string NothingThere = "tools.edit.nothing_there";
 }
 
+/// <summary>What the delete key marks built walls with.</summary>
+/// <param name="Plan">The plan of the roads: with strokes in it no wall is marked.</param>
+public sealed record RoadEditWalls(WallDemolitionController Controller, ToolPlan Plan);
+
 /// <summary>
 /// What the click, the cursor, the delete key and Enter do with the roads tool in Edit (drawing tools, rules 4 and 15).
 /// Going back is of the selector, through <see cref="RoadToolSlot"/>. It belongs to the view thread.
@@ -46,6 +50,9 @@ public sealed class RoadEditInput(
     // What was last under the cursor, and the section there, looked for only when the target is asked for.
     private Query? _under;
     private (Query? Query, RoadSelection Section) _pointed;
+
+    /// <summary>What marks walls; none while the host does not offer it.</summary>
+    public RoadEditWalls? Walls { get; init; }
 
     /// <summary>Why deleting marked nothing.</summary>
     public event Action<string>? Refused;
@@ -129,9 +136,9 @@ public sealed class RoadEditInput(
         // The cursor may have moved since the last frame.
         _under = QueryAt(cursor);
         var target = Target;
-        var reason = target.Kind == RoadSelectionKind.None
-            ? RoadEditReasons.NothingThere
-            : ReasonOf(edit.Mark(target));
+        var reason = target.Kind != RoadSelectionKind.None ? ReasonOf(edit.Mark(target))
+            : Walls is { } walls ? MarkWall(walls, cursor)
+            : RoadEditReasons.NothingThere;
         if (reason is { } told)
         {
             Refused?.Invoke(told);
@@ -151,6 +158,21 @@ public sealed class RoadEditInput(
 
         ConfirmRequested?.Invoke();
         return true;
+    }
+
+    // Why no wall was marked under the cursor; null if one was. [PREGUNTA: aplicada la recomendada] As with roads, no
+    // wall is marked over strokes not yet confirmed.
+    private string? MarkWall(RoadEditWalls walls, ScreenPoint? cursor)
+    {
+        if (walls.Plan.HasContent)
+        {
+            return RoadEditReasons.PendingStrokes;
+        }
+
+        return cursor is { } point && picking.GroundUnder(point) is { } ground
+            && walls.Controller.Mark(ToMillimetres(ground), RadiusMmAt(ground))
+                ? null
+                : RoadEditReasons.NothingThere;
     }
 
     // Null with no cursor, no network or no ground under it.
