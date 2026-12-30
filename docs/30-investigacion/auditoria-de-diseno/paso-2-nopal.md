@@ -164,5 +164,5 @@ Por orden de importancia.
 1. **Decidido (2026-12-30): 1.200 nopales** de arranque.
 2. **Decidido (2026-12-30): sí,** la fruta que nadie coge extiende el nopal. Cambia la decisión del 2026-11-27; se aplica por `/propagate-design-change`.
 3. **Decidido (2026-12-30): sí,** zona de desbroce para arrancar plantas.
-4. `[PREGUNTA]` ¿Vale la plaga así: solo en nopalares grandes y únicos, más o menos una vez cada diez años? **Recomendada: sí,** y ajustar los números al probarla.
+4. **Decidido (2026-12-30): sí,** la plaga así, ajustando los números al probarla.
 5. `[PREGUNTA]` ¿Separación de 5 m al plantar? **Recomendada: sí.** Es lo que más corrige la ventaja del nopal.
