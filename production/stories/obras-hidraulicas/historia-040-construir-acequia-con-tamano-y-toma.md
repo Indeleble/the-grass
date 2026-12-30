@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1183-construir
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1183: implementación)
+> **Última actualización**: 2026-12-30 (r1183: implementación y arreglos de la revisión)
 
 ## Contexto
 **Origen**: decisiones del usuario del 2026-12-29 (tamaño libre, toma ajustable desde la primera versión). Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2 y §6.
@@ -26,7 +26,7 @@
 - [x] **Toma**: se admite una solera fijada, solo en la cara 0. Su hondo va de 0,05 m a 1,5 m bajo el terreno; fuera, `ditch_intake_out_of_range` (0,04 y 1,51 se rechazan; 0,05 y 1,50 se aceptan). En llano con hondo 0,5: a 0,1 m, solo cambia la primera cara (las demás a 0,5); a 0,8, todas a 0,8. Una solera fijada en otra cara sigue dando `ditch_fixed_beds_unsupported`. — `Build_WithAnIntake_*`, `Resolve_Intake*`, `Build_WithASecondFixedBed_IsRejected`
 - [x] **Boca**: en el extremo marcado, F1 usa la celda de tierra (037) y la fila lleva la marca (044). Si la celda de fuera no está más baja que la de tierra, `ditch_mouth_without_hole`. El manejador no mira el agua ni adivina bocas. — `Build_WithAMouth_*`, `Build_WithAnIntakeInAMouth_MeasuresItFromTheLand`
 - [x] Con las dos bocas y una sola cara no hay celda de tierra: se rechaza con `ditch_mouth_without_hole`. — `Build_OfOneFaceWithBothMouths_IsRejected`
-- [x] La acequia guardada lleva los cuatro valores y la toma; al cargar, sus caras cuadran con la rejilla. — `SavedWithMouthsAndAnIntake_*`, `SavedWithAChosenSectionAndAnIntake_*`
+- [x] La acequia guardada lleva los cuatro valores y la toma; al cargar, sus caras cuadran con la rejilla, también las bocas con la marca de sus caras. — `Load_MouthsThatAreNotTheMarkedCanals_*`, `SavedWithMouthsAndAnIntake_*`, `SavedWithAChosenSectionAndAnIntake_*`
 - [ ] **En el valle** (`SessionDitchesValleyTests`, semilla 1): desde el río, con boca: 30 m, desde el primer paso, en la primera orilla con el terreno 0,45–0,50 m sobre el lecho. Hondo 0,3: 0 unidades tras 2 días; 0,5: ≥ 1 cm en la última celda antes de 2 días. Si no hay una orilla así, la sesión para y lo dice. Sustituye al caso actual, que toma con 0,3 y sin boca.
   - **A medias** (r1183). Cumplido: 0,5 m recibe ≥ 1 cm (`TheWaterOfTheRiver_GetsThroughAMouthIntoADitchDeepEnough`).
     **No se cumple** «0,3: 0 unidades»: el río de la semilla 1 lleva en las orillas de 0,45–0,50 m una mediana de 41 cm
@@ -37,13 +37,14 @@
 - [x] Las razones nuevas van **al final** de la lista numerada de `DitchReasons`; las que hay no cambian de número. — `CodeOf_AReason_KeepsItsNumber` (16 a 19)
 
 ## Archivos
-Producción: 5 (≤ 5). Tests, además: `Session/SessionDitchPublicationTests.cs`.
+Producción: 5, más 5 de los arreglos de la revisión (r1183): `Ditches.Saving.cs` e `IDitchReader.cs` (las bocas al cargar);
+`Ditches.cs`, `World/Terrain/FaceChannels.cs` y `Water/ChannelQuantisation.cs` (solo comentarios). Tests, además: `Session/SessionDitchPublicationTests.cs`.
 - src/Simulation/HydraulicWorks/BuildDitchCommands.cs
 - src/Simulation/HydraulicWorks/BuildDitchCodecs.cs
 - src/Simulation/HydraulicWorks/BuildDitchHandler.cs
 - src/Simulation/HydraulicWorks/DitchBed.cs
 - src/Simulation/HydraulicWorks/DitchReasons.cs
-Tests: `tests/Simulation.Tests/HydraulicWorks/BuildDitchTests.cs`, `DitchBedTests.cs`; `Session/SessionDitchesTests.cs` y `SessionDitchesValleyTests.cs`.
+Tests: `tests/Simulation.Tests/HydraulicWorks/BuildDitchTests.cs`, `DitchBedTests.cs`, `DitchesTests.cs`; `Session/SessionDitchesTests.cs` y `SessionDitchesValleyTests.cs`.
 Al integrar, la principal añade las cuatro razones al glosario de identificadores.
 
 ## Fuera de alcance
@@ -70,6 +71,11 @@ El hash con acequias. Sin ellas, nada.
 **Verde final** (2026-12-30): build sin avisos; `dotnet format --verify-no-changes` limpio; rápidas de `TheGrass.sln`:
 Presentation 3.801 y Simulation 12.026 (1 omitido), 0 fallos; lentas en Release de `SessionDitches*` (2) y `HydraulicWorks`,
 0 fallos. SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
+
+**Arreglos de la revisión** (`previa-r1183-construir`, 3 menores, 2026-12-30):
+- Fallo inicial de `Load_MouthsThatAreNotTheMarkedCanals_FailsNamingDitchAndFace` (7 casos): `Assert.Throws() Failure: No exception was thrown`.
+- Verde: rápidas de `TheGrass.sln`, Presentation 3.801 y Simulation 12.033 (1 omitido), 0 fallos; lentas en Release de
+  `SessionDitches*` (2), 0 fallos (`HydraulicWorks` no tiene lentas). Mismos hashes del día 1, con río.
 
 **Decisiones propias** (`[PREGUNTA: aplicadas las recomendadas]`):
 - El comando lleva los cuatro valores juntos en `DitchProfile`.
