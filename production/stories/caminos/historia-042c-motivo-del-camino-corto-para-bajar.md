@@ -17,8 +17,8 @@
 ## Fallo esperado
 CA-H042c-1: `Assert.Contains() Failure: Filter not matched`, con `slope_too_steep` en la colección. En Presentation, `EveryReasonCodeOfTheEvaluator_HasItsOwnKey(access_too_short)`: se obtiene `tools.reason.unknown`.
 
-## Archivos (5 de producción)
-`src/Simulation/Roads/RoadPlanReasons.cs`, `src/Simulation/Roads/RoadPlanElevation.cs` (nace en la 042), `src/Presentation/Tools/PlanMarkBuilder.cs`, `data/locale/en/tools.po`, `data/locale/es/tools.po`.
+## Archivos (6 de producción)
+`src/Simulation/Roads/RoadPlanReasons.cs`, `src/Simulation/Roads/RoadPlanElevation.cs` (nace en la 042), `src/Simulation/Roads/ShortAccess.cs` (nuevo, por la revisión), `src/Presentation/Tools/PlanMarkBuilder.cs`, `data/locale/en/tools.po`, `data/locale/es/tools.po`.
 
 ## Dependencias
 042.
@@ -41,18 +41,29 @@ CA-H042c-1: `Assert.Contains() Failure: Filter not matched`, con `slope_too_stee
 - SimCli `--seed 1 --days 1` (Release, 8 hilos): día 1 12:00 `53c88b320adbd892`, el de referencia; 24:00
   `0c6d60f624eafa2c`. Sin soak: el hash de referencia no cambia.
 
+**Arreglos de la revisión** (`previa-r1181-camino-corto.md`, 2026-12-30):
+- Fallo inicial: `Assert.DoesNotContain() Failure: Item found in collection`, `["joined_node", "access_too_short"]`, en
+  talud (4 casos), rampa que sube y desnivel (2), tramo que sigue (2) y T o cruce del plano (4); y la propiedad del
+  «necesita», `Filter matched in collection`, `(-10000, -40000, 3250, 2371)`. 13 casos en total.
+- Verde: sobre `0f8dc3da9`, rápidas: Presentation 3805 y Simulation 11979 pasan, 1 omitida; lentas de `Roads` en
+  Release: 162 pasan; SimCli `--seed 1 --days 1`: `53c88b320adbd892` a las 12:00 y `0c6d60f624eafa2c` a las 24:00, sin
+  cambios. Las lentas de `Session` y `SimCli` no se han repetido tras los arreglos.
+
 **Decisiones propias** (marcadas en el código con `[PREGUNTA: aplicada la recomendada]`):
 1. El «necesita» supone que, pasado el extremo, el suelo sigue en línea recta como del tablero al extremo dibujado.
-2. Solo da `access_too_short` el camino de un solo extremo en pasarela cuyos demás puntos no imponen altura. El que
-   acaba en un nodo, o cruza un camino, antes de llegar al suelo sigue con `slope_too_steep`; igual entre dos
-   pasarelas.
+2. Solo da `access_too_short` el camino de un solo extremo en pasarela cuyos demás puntos no imponen altura ni son de
+   otro tramo del mismo plano. El que acaba en un nodo, cruza un camino (de la red o del plano) antes de llegar al
+   suelo, o sigue en otro tramo del plano, queda con `slope_too_steep`; igual entre dos pasarelas.
 3. Un «necesita» que no quepa en un parámetro (suelo casi tan empinado como la rampa) se recorta a `int.MaxValue`.
 
 ## Revisión de código
 Repaso de la propia sesión sobre el diff (no sustituye a la revisión independiente), hasta `144d82da6`.
 - Sin defectos conocidos. Premisas sin hallazgos; deuda afectada solo de CARPETA, sin disparador cumplido.
-- `RoadPlanElevation.cs` pasa del umbral orientativo de 300 líneas (unas 380). Separar el acceso corto pide un sexto
-  archivo de producción, fuera del límite de la sesión: queda para la principal.
+- Hallazgo 1 (talud): el motivo solo sale si el último paso va hacia el mismo lado que la rampa, medido en el perfil.
+  Vale también para la rampa que sube y se encuentra un desnivel. Propiedad: el «necesita» es 0 o mayor que la longitud.
+- Hallazgo 2 (tramos del plano): un punto compartido con otro tramo, o repetido en el mismo, no deja libre el extremo.
+  Se aplica también a los cruces intermedios.
+- Hallazgo 3: `ShortAccess.cs` sale de `RoadPlanElevation.cs` (de 361 a 322 líneas) en un `refactor` previo.
 - CA-H042c-5: la orden solo devuelve `NotBuildable`; que no devuelva `PlanChanged` prueba la misma huella, y el
   motivo sale del mismo evaluador.
 
