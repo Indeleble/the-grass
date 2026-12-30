@@ -1,13 +1,13 @@
 # Historia 041: El trazo se recorta en la boca y se parte al cruzar un hueco
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r1202-bocas
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
+> **Última actualización**: 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
 
 ## Contexto
 **Origen**: respuesta 6 del usuario (2026-12-29): si el trazo cruza una zanja, quedan dos acequias. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2.
@@ -21,31 +21,51 @@
 - Las zanjas excavadas con forma se publican en `PublishedEarthworks.Excavations`. El cauce **no se publica**: solo está en `InitialTerrain.StaticWater` (cauce, ramblas, meandros y charca), que sale de la semilla. `ValleyTools.cs` crea el `CaptureBuilder` y puede pasárselo.
 
 ## Criterios de aceptación
-- [ ] `DitchMouths` recibe la cadena de celdas y las celdas de hueco, y devuelve los tramos de tierra con sus bocas. Test antes (aserción que falla: una cadena que acaba con 3 celdas dentro de una zanja conserva 3 caras (la de la orilla y 2 interiores) y se espera 1).
-- [ ] Empieza dentro: se corta en la celda del hueco pegada a la orilla y `OpensAtStart` es verdadero. Acaba dentro: igual, con `OpensAtEnd`.
-- [ ] Cruza un hueco: dos acequias en el mismo plano, sin ninguna cara dentro. Cruza dos huecos: tres. La toma ajustada solo vale para la primera.
-- [ ] Un trazo entero dentro de un hueco no deja caras y se descarta sin preguntar (caso límite de la extensión).
-- [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm).
-- [ ] Una hondonada natural, una explanada, un bancal y un camino **no** son huecos **para recortar o partir el trazo**: la acequia corre por ellos. Una rama que nace de otra acequia tampoco.
-- [ ] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: si el jugador rellena el cauce, esa celda deja de ser hueco]`. Para **desaguar** es otra regla: cuenta cualquier terreno más bajo que toque el extremo, explanadas y bancales incluidos, y la aplica el agua, no el trazo ([046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md); usuario, 2026-12-29).
-- [ ] De ida: evaluar → comando → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores.
-- [ ] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce.
+- [x] `DitchMouths` recibe la cadena de celdas y las celdas de hueco, y devuelve los tramos de tierra con sus bocas. Test antes (aserción que falla: una cadena que acaba con 3 celdas dentro de una zanja conserva 3 caras (la de la orilla y 2 interiores) y se espera 1). *Test:* `DitchMouthsTests.Split_GivesTheStretchesOfLandWithTheirMouths`.
+- [x] Empieza dentro: se corta en la celda del hueco pegada a la orilla y `OpensAtStart` es verdadero. Acaba dentro: igual, con `OpensAtEnd`. *Test:* `Evaluate_StartingInTheWater_…`, `Evaluate_EndingInTheWater_…`.
+- [x] Cruza un hueco: dos acequias en el mismo plano, sin ninguna cara dentro. Cruza dos huecos: tres. La toma ajustada solo vale para la primera. *Test:* `Evaluate_CrossingAHole_…`, `Evaluate_CrossingTwoHoles_…`.
+- [x] Un trazo entero dentro de un hueco no deja caras y se descarta sin preguntar (caso límite de la extensión). *Test:* `Evaluate_WhollyInAHole_IsDiscarded`.
+- [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm). *Test:* `AssertStretch` (extremos ± 1 mm), `Evaluate_AnArcCrossingAHole_KeepsItsCircle`. **Parcial:** ± 1 mm en rectas; en el arco probado, 1,06 mm (ver Decisiones propias).
+- [x] Una hondonada natural, una explanada, un bancal y un camino **no** son huecos **para recortar o partir el trazo**: la acequia corre por ellos. Una rama que nace de otra acequia tampoco. *Test:* `Evaluate_WhatIsNoHole_…`, `Evaluate_OverWhatWasDug_…`, `Evaluate_ABranchFromAnotherDitch_IsNotCut`.
+- [x] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: si el jugador rellena el cauce, esa celda deja de ser hueco]`. Para **desaguar** es otra regla: cuenta cualquier terreno más bajo que toque el extremo, explanadas y bancales incluidos, y la aplica el agua, no el trazo ([046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md); usuario, 2026-12-29). *Test:* `Evaluate_WhatIsNoHole_IsNotCut`, `Split_…` (celdas `f`).
+- [x] De ida: evaluar → comando → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores. *Test:* los `world.Send(…)` de `DitchPlanEvaluatorTests.Mouths.cs`.
+- [x] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce. *Test:* `CaptureBuilderTests.Build_AfterTenMovesOfTheCursor_AsksForTheWaterOnce`.
 
 ## Archivos
-Producción: 5 (≤ 5).
+Producción: 6 (la ficha preveía 5; `GameSession.cs` para dar el cauce, reclamado por la sesión).
 - src/Simulation/Preview/DitchMouths.cs (nuevo)
-- src/Simulation/Preview/DitchPlanEvaluator.cs (lo crea la 014)
+- src/Simulation/Preview/DitchPlanEvaluator.cs
 - src/Simulation/Preview/WorldCapture.cs
 - src/Presentation/Tools/CaptureBuilder.cs
-- src/Game/Valley/ValleyTools.cs (le da el cauce)
-Tests: `tests/Simulation.Tests/Preview/DitchMouthsTests.cs` (nuevo) y los del evaluador; `tests/Presentation.Tests/Tools/`.
+- src/Game/Valley/ValleyTools.cs
+- src/Simulation/Session/GameSession.cs
+
+Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs` (nuevos), `DitchPlanEvaluatorTests.cs` y
+`tests/Presentation.Tests/Tools/CaptureBuilderTests.cs`.
+
+## Decisiones propias
+- `[PREGUNTA: aplicada la recomendada]` El corte queda 1 mm (hasta 8, y hasta 2 de lado en una esquina) dentro de
+  la celda del hueco: en la orilla exacta el trazo no llegaría a cruzar la cara de la boca.
+- `[PREGUNTA: aplicada la recomendada]` Una cadena sin ninguna celda de tierra se descarta, también a lo largo de un
+  cauce rellenado: no tiene vecina de tierra con la que compararse.
+- `[PREGUNTA: aplicada la recomendada]` Un trozo que ningún corte reproduce se deja fuera (no se ha visto: el test de
+  ángulos y arcos corta todos).
+- Un trozo recortado puede tomar una esquina por la otra celda (las cuerdas de un arco más corto no son las mismas);
+  empieza y acaba en las mismas celdas.
+- Un arco abierto al radio mínimo marca «ajustada» solo las acequias que lo contienen.
+- `[PREGUNTA: aplicada la recomendada: aceptar ± 2 mm en arcos]` El largo de un arco es el de sus cuerdas (ADR-0020
+  D2) y uno más corto se parte en otras, así que ± 1 mm solo se cumple siempre en rectas.
+- `[PREGUNTA: aplicada la recomendada]` Si una orilla del hueco no queda por encima de él (una zanja en ladera, por el
+  lado de abajo), sus celdas dejan de ser hueco una tras otra mientras no bajen, y la acequia corre por ellas.
+- `DitchTracePreview.Source` dice de qué trazo dibujado sale cada acequia (lo necesitará la 016).
+- `DitchMouths.cs` pasa de 300 líneas: partirlo era un séptimo archivo.
 
 ## Fuera de alcance
 - Alargar el trazo hasta el terreno más bajo, o avisar de que el extremo va a desaguar: ni una cosa ni la otra (decisión del usuario).
 - El dibujo del plano ([016](historia-016-trazar-una-acequia-en-el-valle.md)). Un acueducto para pasar sin llenar la zanja: fuera del MVP.
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los cinco.
+- `comprobar-deuda.ps1 -Archivos`: ninguna deuda abierta en los archivos de la historia.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada: la captura y el evaluador están fuera del hash.
@@ -63,7 +83,11 @@ Nada: la captura y el evaluador están fuera del hash.
 - `Evaluate_CrossingAHole_…`: `Expected: 2 · Actual: 1`. `Evaluate_WhollyInAHole_IsDiscarded`: `Collection was not empty`.
 `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests"`:
 `Build_AfterTenMovesOfTheCursor_AsksForTheWaterOnce` → `Expected: 1 · Actual: 0`.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-30): `dotnet build` sin avisos y `dotnet format --verify-no-changes` limpio.
+- Rápidas, `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3811 pasan; Simulation 12211 pasan y 1
+  omitido. Después solo cambiaron comentarios y tests de `Preview`, que se repitieron: 57 pasan.
+- Lentas en Release: `Session` 39 pasan; `Tools` (Presentation) 5 pasan.
+- Hash con río y SimCli: no se pasan; el evaluador y la captura están fuera del hash y `GameSession` solo gana una lectura.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
