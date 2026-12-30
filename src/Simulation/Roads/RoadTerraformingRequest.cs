@@ -470,7 +470,7 @@ internal sealed partial class RoadPlanChecks
     private List<TargetCell> OverTheDecks(int section, PlannedPiece piece, DeckEnd[] decks)
     {
         var laid = piece.Surface.Strip.ToDictionary(cell => cell.Cell, cell => cell.Target.Units);
-        var earthworks = _earthworks.Evaluate(
+        var earthworks = _world.Earthworks.Evaluate(
             _asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece));
 
         return

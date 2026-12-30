@@ -168,7 +168,8 @@ internal sealed partial class RoadPlanChecks
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
     private readonly IRoadObstacleReader? _obstacles;
-    private readonly IRoadEarthworksReader _earthworks;
+    // Its earthworks are only read for a deck: not all readers have them.
+    private readonly IWorldReaders _world;
 
     // Only the plans whose sections come close to each other need them.
     private CurveNodeRows? _rows;
@@ -177,7 +178,7 @@ internal sealed partial class RoadPlanChecks
     {
         var roads = world.Roads;
         _obstacles = world.Obstacles;
-        _earthworks = world.Earthworks;
+        _world = world;
         _graph = new RoadPlanGraph(plan, roads, rules);
         _asked = _graph.Asked;
         _plan = _graph.Plan;
