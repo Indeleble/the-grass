@@ -43,7 +43,7 @@ public sealed partial class Ditches : IDitchReader
         var row = RowOf(id);
         var (stroke, slope, pins, state) = _traced[row];
 
-        return new(id, stroke, _typeIds[row], slope, pins, state);
+        return new(id, stroke, _typeIds[row], slope, pins, state, default);
     }
 
     public IReadOnlyList<ResolvedFace> FacesOf(DitchId id) => _chains[RowOf(id)].Faces;
@@ -61,7 +61,8 @@ public sealed partial class Ditches : IDitchReader
     /// No such type, a negative slope, a chain with a fault or without faces, or fixed beds out of it or of order.
     /// </exception>
     internal DitchId Add(
-        Stroke stroke, int typeId, Ratio slope, IReadOnlyList<PinnedBed> pins, ChannelChain chain)
+        Stroke stroke, int typeId, DitchProfile profile, Ratio slope, IReadOnlyList<PinnedBed> pins,
+        ChannelChain chain)
     {
         ArgumentNullException.ThrowIfNull(stroke);
         ArgumentNullException.ThrowIfNull(pins);

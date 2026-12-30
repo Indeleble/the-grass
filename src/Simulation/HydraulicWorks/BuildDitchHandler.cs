@@ -37,7 +37,7 @@ public sealed class BuildDitchHandler(
         editor.Apply(edit);
         var stroke = BuildDitches.StrokeOf(command);
 
-        return ditches.Add(stroke, command.TypeId, command.Slope, command.Pins, chain!).Value;
+        return ditches.Add(stroke, command.TypeId, default, command.Slope, command.Pins, chain!).Value;
     }
 
     // Why the order cannot be taken, or else the faces and the edit that digs them.
