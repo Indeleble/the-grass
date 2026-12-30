@@ -126,7 +126,8 @@ public sealed class DitchWaterRibbonTests
         var ditches = Over((_, _) => groundM);
         var arc = Enumerable.Range(0, 25)
             .Select(i => i * Math.PI / 24)
-            .Select(a => ((int)Math.Round(15_000 + (2_000 * Math.Cos(a))), (int)Math.Round(15_000 + (2_000 * Math.Sin(a)))))
+            .Select(a => (
+                (int)Math.Round(15_000 + (2_000 * Math.Cos(a))), (int)Math.Round(15_000 + (2_000 * Math.Sin(a)))))
             .ToArray();
 
         ditches.Update([Ditch(1, 1_000, arc)]);
@@ -170,7 +171,8 @@ public sealed class DitchWaterRibbonTests
         Assert.Equal(14.5f, hidden.Min(stretch => stretch.FromZ), ToleranceM);
         Assert.Equal(15.5f, hidden.Max(stretch => stretch.ToZ), ToleranceM);
         Assert.Equal(1f, hidden.Sum(stretch => stretch.ToZ - stretch.FromZ), ToleranceM);
-        Assert.Equal(15f, other.Where(stretch => stretch.Draws).Sum(stretch => stretch.ToZ - stretch.FromZ), ToleranceM);
+        var drawn = other.Where(stretch => stretch.Draws).Sum(stretch => stretch.ToZ - stretch.FromZ);
+        Assert.Equal(15f, drawn, ToleranceM);
     }
 
     [Fact]
@@ -257,7 +259,8 @@ public sealed class DitchWaterRibbonTests
         }
     }
 
-    private static List<(float FromX, float ToX, float FromZ, float ToZ, bool Draws)> Stretches(DitchWaterRibbon ribbon) =>
+    private static List<(float FromX, float ToX, float FromZ, float ToZ, bool Draws)> Stretches(
+        DitchWaterRibbon ribbon) =>
     [
         .. ribbon.Vertices.Chunk(4).Select(four => (
             (four[0].Point.X + four[1].Point.X) / 2, (four[2].Point.X + four[3].Point.X) / 2,
