@@ -12,8 +12,11 @@ namespace TheGrass.Simulation.Water;
 /// <param name="LengthCm">Its share of the length of the stroke, or the minimum of data/ if that is longer.</param>
 /// <param name="OpeningPermille">How open it is, in thousandths; 0 is shut.</param>
 /// <param name="IsConduit">One of the two faces of a conduit under a wall.</param>
+/// <param name="IsOpenEnd">Not a canal of the grid: the open side of the end or of a corner of a ditch, towards
+/// lower ground (obras hidráulicas 046).</param>
 public readonly record struct ChannelFace(
-    ushort WidthCm, int BedUnits, ushort LengthCm, ushort OpeningPermille, bool IsConduit);
+    ushort WidthCm, int BedUnits, ushort LengthCm, ushort OpeningPermille, bool IsConduit,
+    bool IsOpenEnd = false);
 
 /// <summary>The new channel of a face, or the removal of its row when <see cref="Channel"/> is null (ADR-0020 D1).
 /// </summary>

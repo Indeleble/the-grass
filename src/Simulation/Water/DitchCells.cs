@@ -8,7 +8,8 @@ namespace TheGrass.Simulation.Water;
 /// <param name="Floor">The lowest bed of its faces, never above the cell, as an absolute elevation in water units of
 /// depth. Above the cell there is no ditch to fill: the hollow that a mouth opens into holds its water as before.
 /// </param>
-/// <param name="AreaCm2">Its surface in plan: half of what its faces cover, or all of its only face.</param>
+/// <param name="AreaCm2">Its surface in plan: half of what its faces cover, or all of its only face. The open faces
+/// (obras hidráulicas 046) only count in a cell that has no other.</param>
 internal readonly record struct DitchCell(long Floor, long AreaCm2);
 
 /// <summary>
@@ -26,7 +27,8 @@ internal sealed class DitchCells(
     // Not a design value: the longest link between cells, that of a conduit under a wall (ADR-0020 D3).
     private const int MarkReachCells = 2;
 
-    private const int FacesAroundACell = 4;
+    /// <summary>The most that <see cref="FacesAround"/> writes.</summary>
+    internal const int FacesAroundACell = 4;
 
     // Only looked up by cell, never walked: its order does not matter.
     private readonly Dictionary<int, DitchCell> _cells = [];
@@ -48,7 +50,7 @@ internal sealed class DitchCells(
     public void UpdateFace(FaceIndex face)
     {
         Update(face.Value / 2);
-        if (TryGetNeighbour(face.Value, out var neighbour))
+        if (TryGetNeighbour(shape, face.Value, out var neighbour))
         {
             Update(neighbour);
         }
@@ -64,7 +66,7 @@ internal sealed class DitchCells(
         }
 
         Span<int> faces = stackalloc int[FacesAroundACell];
-        var count = FacesAround(cell.Value, faces);
+        var count = FacesAround(shape, cell.Value, faces);
         foreach (var face in faces[..count])
         {
             UpdateFace(new FaceIndex(face));
@@ -75,17 +77,19 @@ internal sealed class DitchCells(
     {
         onCell?.Invoke(cell);
         Span<int> faces = stackalloc int[FacesAroundACell];
+        var count = FacesAround(shape, cell, faces);
+        var (area, used) = Covered(faces[..count], open: false);
+        if (used == 0)
+        {
+            (area, used) = Covered(faces[..count], open: true);
+        }
+
         var floor = bed[cell];
-        var area = 0L;
-        var used = 0;
-        var count = FacesAround(cell, faces);
         foreach (var face in faces[..count])
         {
             if (channels.TryGetValue(face, out var channel))
             {
                 floor = Math.Min(floor, FloorOf(face, channel));
-                area += (long)channel.WidthCm * channel.LengthCm;
-                used++;
             }
         }
 
@@ -107,17 +111,35 @@ internal sealed class DitchCells(
         _cells[cell] = new DitchCell(floor, used == 1 ? area : area / 2);
     }
 
+    // What the canals of the grid around a cell cover in plan, or what its open faces do, and how many they are.
+    private (long AreaCm2, int Faces) Covered(ReadOnlySpan<int> faces, bool open)
+    {
+        var area = 0L;
+        var used = 0;
+        foreach (var face in faces)
+        {
+            if (channels.TryGetValue(face, out var channel) && channel.IsOpenEnd == open)
+            {
+                area += (long)channel.WidthCm * channel.LengthCm;
+                used++;
+            }
+        }
+
+        return (area, used);
+    }
+
     // The elevation of a face is the lower of its two cells; on the border of the map, that of its only one.
     private long FloorOf(int face, in ChannelFace channel)
     {
         var cell = face / 2;
-        var elevation = TryGetNeighbour(face, out var neighbour) ? Math.Min(bed[cell], bed[neighbour]) : bed[cell];
+        var elevation =
+            TryGetNeighbour(shape, face, out var neighbour) ? Math.Min(bed[cell], bed[neighbour]) : bed[cell];
 
         return elevation - (channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
     }
 
     // The cell on the other side of the face from the one that owns it; false on the border of the map.
-    private bool TryGetNeighbour(int face, out int neighbour)
+    internal static bool TryGetNeighbour(GridShape shape, int face, out int neighbour)
     {
         var cell = face / 2;
         var width = shape.WidthCells;
@@ -127,8 +149,9 @@ internal sealed class DitchCells(
         return isEast ? (cell % width) + 1 < width : (cell / width) + 1 < shape.HeightCells;
     }
 
-    // Its own two faces, the east one of the west neighbour and the south one of the north neighbour.
-    private int FacesAround(int cell, Span<int> faces)
+    /// <summary>Its own two faces, the east one of the west neighbour and the south one of the north neighbour.
+    /// </summary>
+    internal static int FacesAround(GridShape shape, int cell, Span<int> faces)
     {
         var width = shape.WidthCells;
         var count = 0;

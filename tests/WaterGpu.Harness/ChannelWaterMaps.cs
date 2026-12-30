@@ -78,6 +78,17 @@ internal static class ChannelWaterMaps
     private static readonly StrokeSection WideSection = new(100, 1, 6_000);
     private static readonly StrokeSection SpikeSection = new(50, DitchDepthMetres, InflowUnitsPerStep);
 
+    // The open end of obras hidráulicas 046: a flat ditch of 20 faces and, beyond it, a gully of one cell or a
+    // slope as wide as the map, falling. The sheet on the slope only runs for a while: later its edges sit on the wet
+    // threshold, 1 unit apart between the solvers (IoU 0.973).
+    private const int OpenEndHead = 2;
+    private const int OpenEndFaces = 20;
+    private const double OpenEndGround = 9.5;
+    private const double OpenEndFall = 0.02;
+    private const int OpenEndInflowUnits = 300;
+    private const int OpenEndShutStep = 200;
+    private const int OpenEndReopenStep = 300;
+
     // Half a centimetre: its water never gets to the 5 cm of the other maps.
     private const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
 
@@ -168,6 +179,46 @@ internal static class ChannelWaterMaps
         {
             Far = valley.Cell(PitSide - 1, PitRow),
             Hole = valley.Cell(PitSide, PitRow),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    /// <summary>A ditch fed at its head, whose end opens to ground below its bed (obras hidráulicas 046).</summary>
+    /// <param name="steps">How long it runs.</param>
+    /// <param name="shutsOnTheWay">Whether the open face goes for a while, as when the hole is covered and dug
+    /// again.</param>
+    /// <param name="wide">Whether the lower ground is a slope as wide as the map, not a gully of one cell.</param>
+    public static DitchMap OpenEnd(int steps, bool shutsOnTheWay = false, bool wide = false)
+    {
+        const int end = OpenEndHead + OpenEndFaces;
+        var valley = Valley(
+            PitShape,
+            (x, z) => x > end && (wide || z == PitRow) ? OpenEndGround - (OpenEndFall * (x - end - 1)) : Land,
+            (_, _) => 0,
+            Parameters);
+        var open = Channel(valley, East(valley, end, PitRow), Land - MouthInDepth);
+        open = open with { Channel = open.Channel!.Value with { IsOpenEnd = true } };
+        ChannelEdit[] chain =
+        [
+            .. Enumerable.Range(OpenEndHead, OpenEndFaces)
+                .Select(x => Channel(valley, East(valley, x, PitRow), Land - MouthInDepth)),
+            open,
+        ];
+        var source = new WaterDeposit(valley.Cell(OpenEndHead, PitRow), OpenEndInflowUnits);
+
+        WaterStepInput InputOf(long step) => new()
+        {
+            RiverInflows = [source],
+            Outlets = CoreValley.EastColumn(PitShape),
+            ChannelEdits = !shutsOnTheWay ? []
+                : step == OpenEndShutStep ? [ChannelEdit.Removal(open.Face)]
+                : step == OpenEndReopenStep ? [open]
+                : [],
+        };
+
+        return new DitchMap(valley, chain, InputOf, steps, 8)
+        {
+            Far = valley.Cell(end + 2, PitRow),
             WetUnits = StrokeWetUnits,
         };
     }
