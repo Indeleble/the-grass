@@ -2,11 +2,13 @@
 
 Sesión r1167-revisar-marca, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1166-marca-boca`, commit `d2976b025`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Serios 0 · medios 1 · menores 2. **La ocupación, el rechazo sin desnivel, el hash y la ida y vuelta de la versión 3 están bien.** Falla la lectura de guardados antiguos: funciona en la rejilla suelta, pero no al cargar una partida que ya tenga acequias.
+**Repaso de los arreglos** (r1169, 2026-12-30, commits `23c991dfe`..`55d808868`): los tres hallazgos están cerrados; el detalle, en «Repaso», al final. La primera revisión acabó con defectos: 3 abiertos y 1 deuda solucionable. El hallazgo 1 y sus casos parecidos describían mal dónde se rechaza el guardado; llevan su corrección debajo.
+
+Primera revisión: serios 0 · medios 1 · menores 2. **La ocupación, el rechazo sin desnivel, el hash y la ida y vuelta de la versión 3 están bien.** Falla la lectura de guardados antiguos: funciona en la rejilla suelta, pero no al cargar una partida que ya tenga acequias.
 
 ## Hallazgos
 
@@ -26,9 +28,13 @@ La versión sigue subiendo a 3. Son unas 10 líneas en dos archivos ya tocados. 
 **Test antes:** el hash de una rejilla con un canal sin marca es el de los bytes de la versión 2, escritos a mano en el test. Mejor aún si además se carga por `WorldLoader` un guardado con la sección en versión 2.
 **Alternativa:** dejar el byte aparte y corregir la ficha: los guardados anteriores con acequias no cargan, por P15. No la recomiendo, porque el arreglo es pequeño.
 
+**Corrección (r1169, leído en el código):** el escenario de arriba no llega al hash. `StateSectionSet.Restore` (línea 66) llama antes de importar nada a `FormatVersionCheck.ThrowIfStateVersionsDiffer` (`FormatVersionCheck.cs:37`), que exige la versión actual exacta en cada sección. Por tanto, una partida de versión 1 o 2 se rechaza **tenga o no acequias**, y «Sin acequias sí carga» también era falso. El estado es `Damaged`, con el detalle «The section 'world.terrain' has state version 2; this game reads 3». Es lo previsto antes del vertical slice (ADR-0012 D10 y P15), no un defecto de la rama. El arreglo sigue valiendo: conserva los bytes de las filas antiguas para cuando existan los lectores de D10.
+
 **Casos parecidos, ya en `main` y fuera de la rama** (misma causa: aceptan versiones viejas, pero lo añadido entra en el hash de cada fila):
 - `src/Simulation/Roads/RoadNetwork.Saving.cs:115`: versión 1 con algún tramo (recuento de pilares).
 - `src/Simulation/World/Terraforming/WorkOrders.Saving.cs:59`: versiones 1 a 3 con órdenes (formas; muros con largo y línea).
+
+**Corrección (r1169):** estos dos tampoco llegan hoy al hash; los para la misma comprobación de versión, con o sin filas. El problema del hash solo aparecería al quitar esa comprobación para escribir los lectores de D10.
 
 Los demás sistemas solo leen su versión actual, o no han cambiado de versión. El paso de la 1 a la 2 de la rejilla no tenía este fallo: las versiones de trozo no entran en el hash.
 
@@ -63,3 +69,12 @@ Buscados todos los usos de `ChannelCell`, `IsColumnLocked` y «lower cell» en `
 
 ## Queda apuntado (no se puede solucionar aquí)
 - El criterio nuevo que propone la ficha para CA-33 (sembrar y edificar en una boca) espera el sí del usuario.
+
+## Repaso (r1169-repaso-marca, 2026-12-30)
+1. **Cerrado.** Conducto y boca comparten byte (bits 0 y 1), y `Write(bool)` ya escribía ese byte como 0 o 1, así que una fila sin boca conserva bytes y hash. La versión 3 admite de 0 a 3; la 1 y la 2, solo 0 y 1; lo demás se rechaza. `TerrainOldSaveTests` compara con bytes escritos a mano en versiones 1 y 2. No pasa por `WorldLoader` porque hoy no puede; la ficha lo dice.
+2. **Cerrado.** Los tres comentarios están al día y el test de arquitectura exime a `CellsOf`.
+3. **Cerrado.** No quedan líneas de más de 120 caracteres en los archivos de código tocados.
+
+**Comprobado:** el commit de tests va antes que el arreglo. Tests rápidos de `World.Terrain`, `FormatVersion` y `FreeCells` sobre `55d808868` (Debug): 341 pasan, 0 fallos. No se han repetido la batería, las lentas ni SimCli; valen los de la ficha, sobre `92478adb8`, último commit con código.
+
+**Para la principal:** K1 de `hallazgos-abiertos.md` repite el error de la primera revisión. El rechazo es por versión, con o sin tramos u órdenes. Lo que queda para la historia de lectores de D10 es que, al admitir versiones viejas, el hash de esas filas no coincidirá con el del pie.
