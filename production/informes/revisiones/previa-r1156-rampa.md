@@ -10,8 +10,8 @@ relacionados:
 
 > Revisión independiente de solo lectura, sesión `r1157-revisar-rampa`, 2026-12-30 · Diff `main...sesion/r1156-rampa`, commits `c2f28a369`..`69b86f217` (3 archivos de producción).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
 El caso del usuario funciona, también con la orden real. Los defectos salen alrededor: un talud tras la rampa, una unión cerca del extremo y dos bordes.
@@ -109,3 +109,10 @@ Solo `3076095d6`..`472d42df6`. **H4 cerrado; sale H5, menor, en el mismo arreglo
 - **Consecuencia:** pasa del margen de 0,134 m que fija el propio arreglo. Los mismos casos con cruce a 2,8 m sí se rechazan, porque ahí se miran los bordes. No es una regresión.
 - **Arreglo:** comparar también en los dos bordes del extremo (`LinesOf(limits.WidthMm)` y `RampEdges.Beside`), con el mismo margen. Mismo archivo.
 - **Test:** cruce a 2,5 m, en los dos sentidos: a ras con lateral del 25 % y a 0,13 m con lateral del 20 %, no construibles; a ras con lateral del 10 % (0,075 m), construible.
+
+## Repaso de H5 (`r1163-repaso-rampa`, 2026-12-30)
+Solo `3ec118411`..`0129b38d8`. **H5 cerrado, sin hallazgos nuevos: APROBADA.** 112 de 112 tests de rampas, accesos, perfil y evaluador en verde (Debug); rápidas, lentas y hash, los de la ficha. El test va antes que el arreglo.
+- **H5:** `StepsOffDecks` compara la cota del tablero con la de la plataforma en el eje y en los dos bordes (`LinesOf` y `RampEdges.Beside`, como `IsSteeper`), con el mismo margen de 0,134 m. Los casos pedidos están en los tests: a ras con lateral del ±25 % y a ±0,13 m con el 20 %, no construibles; a ras con el 10 %, construible en los dos sentidos. Un barrido de 462 casos fija el margen con cruce a 2,0, 2,5 y 2,7 m.
+- **Por lectura:** ahora solo se miran los extremos que caen en un tramo con plataforma. No se pierde ninguno: fuera de ellos la cota es la del perfil y el escalón es 0. `PointBeside` es la expresión que ya usaba `IsSteeper`, sin cambio de comportamiento.
+- **Consecuencia aceptada:** a ras y con 1,5 m de ancho se admite hasta un 17 % de ladera lateral si la plataforma alcanza el tablero; está anotado en la `[PREGUNTA]` de la ficha.
+- Al integrar, la principal: la ficha aún dice «Pendiente el repaso de H5».
