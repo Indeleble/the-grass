@@ -127,8 +127,9 @@ internal sealed class WaterChannelEdits(int minFaceLengthCm)
             }
         }
 
-        // Without a canal in the water or among the changes there is no open face to look for.
-        if (_sent.Count > 0 || !changed.IsEmpty)
+        // Without a canal in the water or among the changes there is no open face to look for, and most steps change
+        // nothing.
+        if (!changed.IsEmpty || (_sent.Count > 0 && !changedCells.IsEmpty))
         {
             UpdateOpenFaces(terrain, FacesNear(terrain.Shape, changed, changedCells), edits);
         }
