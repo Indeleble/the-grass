@@ -54,8 +54,7 @@ public sealed class DitchTypeBindingTests : IDisposable
             table.Get(table.IdOf(Earth)));
     }
 
-    // Each range of the specification, one value past each end. The other values are moved where needed so that
-    // only the range is broken.
+    // The ranges of the specification, just past their ends.
     [Theory]
     [InlineData(MinWidth, 0.19)]
     [InlineData(MaxWidth, 1.01)]
