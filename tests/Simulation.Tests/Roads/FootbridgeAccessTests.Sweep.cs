@@ -26,6 +26,10 @@ public sealed partial class FootbridgeAccessTests
 
     private static readonly int[] ShortDecks = [2_000, 4_000, 8_000];
     private static readonly int[] FarRises = [0, Half];
+    private static readonly int[] AccessWidths = [Width, 4_000];
+
+    // Thousandths of the length each way.
+    private static readonly Mm2[] Ways = [new(0, 1_000), new(707, 707), new(866, 500), new(500, 866)];
     private static readonly bool[] Either = [false, true];
 
     public static TheoryData<Mm2, int> Decks
@@ -85,6 +89,38 @@ public sealed partial class FootbridgeAccessTests
             from fault in OverTheDeck(crossing, BuiltWithBoth(crossing, isFarFirst))
             select $"far first {isFarFirst}: {fault}");
 
+    // An access that comes from the west to a deck that goes away at an angle: along a side of its cells, across them and
+    // at neither, with a narrow road and with one whose cells reach under the deck.
+    [Trait("Category", "Slow")]
+    [Theory]
+    [MemberData(nameof(Decks))]
+    public void Ground_FitsUnderADeckAtAnAngleToItsAccess(Mm2 end, int lengthMm) =>
+        AssertNone(
+            from way in Ways
+            from width in AccessWidths
+            from fall in Falls
+                // A little longer, which the millimetres of the way cut short.
+            let far = new Mm2(end.X + ((lengthMm + 5) * way.X / 1_000), end.Z + ((lengthMm + 5) * way.Z / 1_000))
+            let rise = (int)((long)fall * lengthMm / 1_000)
+            from fault in OverADeckTo(end, far, rise == 0 ? Half : rise, rise == 0 ? Half : 0, width)
+            select $"to {way}, access of {width}, fall {fall}: {fault}");
+
+    private static IEnumerable<string> OverADeckTo(Mm2 end, Mm2 far, int rise, int farRise, int accessWidthMm)
+    {
+        var game = new Game();
+        var deck = game.Network.Section(game.Build(game.Footbridge(end, far, Ground + rise, Ground + farRise)));
+        var access = Game.Access(deck.Start, end, Ground + rise, LongAccessMm, accessWidthMm);
+        if (game.WhyNotBuildable(access) is { Length: > 0 } why)
+        {
+            return [why];
+        }
+
+        game.Build(access);
+        game.Run(StepsToShape);
+
+        return OverTheDeck(end, far, rise, farRise, game);
+    }
+
     public static TheoryData<Mm2> NodePositions => new() { AtCentre, OnASide, OnACorner, OffTheGrid };
 
     private readonly record struct Crossing(Mm2 End, int LengthMm, int FallPerM, int FarRise, bool HasChannel)
@@ -117,7 +153,7 @@ public sealed partial class FootbridgeAccessTests
         game.Build(Game.Access(deck.Start, crossing.End, Ground + crossing.Rise, LongAccessMm));
         game.Run(StepsToShape);
 
-        return OverTheDeck(crossing, game).Concat(PastTheBank(crossing, game));
+        return OverTheDeck(crossing, game).Concat(PastTheBank(crossing, game)).Concat(ShortOfTheEnd(crossing, game));
     }
 
     private static Game BuiltWithBoth(Crossing crossing, bool isFarFirst)
@@ -136,19 +172,41 @@ public sealed partial class FootbridgeAccessTests
         return game;
     }
 
+    private static IEnumerable<string> OverTheDeck(Crossing crossing, Game game) =>
+        OverTheDeck(crossing.End, crossing.FarEnd, crossing.Rise, crossing.FarRise, game)
+            .Select(fault => $"{crossing}: {fault}");
+
     // The worst point of the deck, if the ground is over it by more than the millimetre distances are rounded to.
-    private static IEnumerable<string> OverTheDeck(Crossing crossing, Game game)
+    private static IEnumerable<string> OverTheDeck(Mm2 end, Mm2 far, int rise, int farRise, Game game)
     {
         var ground = new GroundSurface(game.Terrain);
+        var (x, z) = ((double)far.X - end.X, (double)far.Z - end.Z);
+        var length = Math.Sqrt((x * x) + (z * z));
+        var steps = (int)(length / 100);
         var worst = (
-            from along in Enumerable.Range(0, (crossing.LengthMm / 100) + 1).Select(i => i * 100)
+            from step in Enumerable.Range(0, steps + 1)
             from across in Enumerable.Range(-Width / 100, (Width / 50) + 1).Select(i => i * 50)
-            let deck = Ground + crossing.Rise - ((double)(crossing.Rise - crossing.FarRise) * along / crossing.LengthMm)
-            let at = new Mm2(crossing.End.X + along, crossing.End.Z + across)
-            select (Over: ((double)ground.FineAt(at) / GroundSurface.FinePerTenthMm) - deck, along, across)).Max();
+            let deck = Ground + rise - ((double)(rise - farRise) * step / steps)
+            let at = new Mm2(
+                (int)Math.Round(end.X + (x * step / steps) - (z * across / length)),
+                (int)Math.Round(end.Z + (z * step / steps) + (x * across / length)))
+            select (Over: ((double)ground.FineAt(at) / GroundSurface.FinePerTenthMm) - deck, step, across)).Max();
 
         return worst.Over > GroundSurface.TenthMmPerMm
-            ? [$"{crossing}: {worst.Over} over the deck at {worst.along}, {worst.across}"]
+            ? [$"{worst.Over} over a deck of {length} mm at {worst.step} of {steps}, {worst.across}"]
+            : [];
+    }
+
+    // CA-H042b-1, where CA-H042b-2 leaves room for it: under a level deck, and under one whose far end is not so near that
+    // the same cells are read at both.
+    private static IEnumerable<string> ShortOfTheEnd(Crossing crossing, Game game)
+    {
+        var under = Ground + crossing.Rise
+            - ((double)new GroundSurface(game.Terrain).FineAt(crossing.End) / GroundSurface.FinePerTenthMm);
+        var allowed = crossing.FallPerM == 0 ? Tolerance : SteepTolerance;
+
+        return (crossing.FallPerM == 0 || crossing.LengthMm >= 6_000) && under > allowed
+            ? [$"{crossing}: the ground is {under} under its end"]
             : [];
     }
 

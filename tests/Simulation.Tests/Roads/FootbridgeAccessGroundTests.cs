@@ -139,7 +139,7 @@ public sealed partial class FootbridgeAccessTests
         AssertGroundAt(game, end, rise, Tolerance);
     }
 
-    // A cell the strip cannot lower, as that of a platform, which prevails over it: it is asked for once.
+    // A cell the strip cannot lower, as that of a platform, which prevails over it.
     [Fact]
     public void Plan_WithEarthOverTheDeckThatCannotBeLowered_IsStillPriced()
     {

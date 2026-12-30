@@ -87,10 +87,12 @@ public sealed partial class FootbridgeAccessTests
         public RoadPlan Footbridge() => Footbridge(new(24_000, RowZ), 16_000, Ground + Rise, Ground + Rise);
 
         // It goes east from its end, which is what the accesses start from.
-        public RoadPlan Footbridge(Mm2 end, int lengthMm, int endTenthMm, int farTenthMm) => Plan(new RoadPlanSection(
+        public RoadPlan Footbridge(Mm2 end, int lengthMm, int endTenthMm, int farTenthMm) =>
+            Footbridge(end, new Mm2(end.X + lengthMm, end.Z), endTenthMm, farTenthMm);
+
+        public RoadPlan Footbridge(Mm2 end, Mm2 far, int endTenthMm, int farTenthMm) => Plan(new RoadPlanSection(
             new Stroke(
-                [new StrokePoint(end, HeightTenthMm: endTenthMm),
-                    new StrokePoint(new(end.X + lengthMm, end.Z), HeightTenthMm: farTenthMm)],
+                [new StrokePoint(end, HeightTenthMm: endTenthMm), new StrokePoint(far, HeightTenthMm: farTenthMm)],
                 [default(Primitive)]),
             _rules.Types[_deckType].MinWidthMm,
             _deckType,
@@ -99,21 +101,38 @@ public sealed partial class FootbridgeAccessTests
         public static RoadPlan Access(RoadNodeId node) => Access(node, new(24_000, RowZ), Ground + Rise);
 
         // From the west; from the east with a length less than zero.
-        public static RoadPlan Access(RoadNodeId node, Mm2 end, int endTenthMm, int lengthMm = 12_000) => Plan(new RoadPlanSection(
+        public static RoadPlan Access(
+            RoadNodeId node, Mm2 end, int endTenthMm, int lengthMm = 12_000, int widthMm = Width) => Plan(new RoadPlanSection(
             new Stroke(
                 [new StrokePoint(new(end.X - lengthMm, end.Z)),
                     new StrokePoint(end, new Anchor(AnchorKind.Node, node.Value), endTenthMm)],
                 [default(Primitive)]),
-            Width,
+            widthMm,
             Dirt));
 
         public RoadSectionId Build(RoadPlan plan)
         {
-            var evaluation = new PlanEvaluation();
-            new RoadPlanEvaluator(_rules).Evaluate(plan, Readers, evaluation);
+            var evaluation = Evaluated(plan);
+            Assert.Equal("", WhyNotBuildable(evaluation));
             Send(BuildRoads.CommandOf(plan, [RoadPlanMode.Straight], evaluation.Fingerprint()));
 
             return Network.SectionIds.ToArray().Max();
+        }
+
+        // Nothing if it is.
+        public string WhyNotBuildable(RoadPlan plan) => WhyNotBuildable(Evaluated(plan));
+
+        private static string WhyNotBuildable(PlanEvaluation evaluation) => string.Join(
+            ", ",
+            evaluation.Parts.Where(part => part.Class == PlanPartClass.NotBuildable).SelectMany(part => part.Reasons)
+                .Select(reason => $"{reason.Code} {string.Join(' ', reason.Parameters)}"));
+
+        private PlanEvaluation Evaluated(RoadPlan plan)
+        {
+            var evaluation = new PlanEvaluation();
+            new RoadPlanEvaluator(_rules).Evaluate(plan, Readers, evaluation);
+
+            return evaluation;
         }
 
         public RoadSectionSurface PreviewSurface(RoadPlan plan) =>
