@@ -157,4 +157,4 @@ Ahumar, bodegas excavadas, y graneros elevados contra animales cuando haya fauna
 Por orden de importancia.
 1. **Decidido (2026-12-30): sí,** se estropea un poco cada día, sin fechas ni lotes.
 2. **Decidido (2026-12-30): sí,** se puede secar fruta desde el primer día, sin técnica.
-3. `[PREGUNTA]` ¿Una despensa en sitio fresco conserva mejor? **Recomendada: más adelante,** cuando la sombra y el agua cambien de verdad el calor de cada sitio. Primero, solo «al aire libre» o «cubierto».
+3. **Decidido (2026-12-30): más adelante.** Primero, solo «al aire libre» o «cubierto»; el frescor del sitio contará cuando la sombra y el agua lo cambien.
