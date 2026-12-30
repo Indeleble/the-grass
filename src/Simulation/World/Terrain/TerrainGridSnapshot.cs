@@ -73,6 +73,16 @@ internal readonly ref struct TerrainStateView
     public ReadOnlySpan<ChunkVersionRow> Versions { get; init; }
 }
 
+// The marks of a channel in the canonical form, all in one byte: a row without an intake keeps the bytes, and so the
+// hash, it had when that byte was only the conduit flag.
+[Flags]
+internal enum FaceChannelMarks : byte
+{
+    None = 0,
+    Conduit = 1,
+    Intake = 2,
+}
+
 // The one writer of the canonical form of the grid (ADR-0008 D3, D11).
 internal static class TerrainStateWriter
 {
@@ -164,6 +174,10 @@ internal static class TerrainStateWriter
         }
     }
 
+    private static FaceChannelMarks MarksOf(in FaceChannelRow row) =>
+        (row.IsConduit ? FaceChannelMarks.Conduit : FaceChannelMarks.None)
+        | (row.IsIntake ? FaceChannelMarks.Intake : FaceChannelMarks.None);
+
     private static void Channels(ICanonicalWriter writer, ReadOnlySpan<FaceChannelRow> rows)
     {
         writer.WriteCount(rows.Length);
@@ -174,8 +188,7 @@ internal static class TerrainStateWriter
             writer.Write(row.BedUnits);
             writer.Write((int)row.LengthMm);
             writer.Write((int)row.OpeningPermille);
-            writer.Write(row.IsConduit);
-            writer.Write(row.IsIntake);
+            writer.Write((byte)MarksOf(row));
         }
     }
 }

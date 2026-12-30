@@ -178,9 +178,12 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
             previous = NextKey(reader.ReadInt32(), previous + 1, Shape.FaceCount, "face");
             var width = ReadUInt16(reader);
             var bed = reader.ReadInt32();
+            var length = ReadUInt16(reader);
+            var opening = ReadUInt16(reader);
+            var marks = ReadMarks(reader, hasIntakeMark);
             channels[i] = new FaceChannelRow(
-                new FaceIndex(previous), width, bed, ReadUInt16(reader), ReadUInt16(reader), reader.ReadBoolean(),
-                hasIntakeMark && reader.ReadBoolean());
+                new FaceIndex(previous), width, bed, length, opening,
+                marks.HasFlag(FaceChannelMarks.Conduit), marks.HasFlag(FaceChannelMarks.Intake));
         }
 
         // The same rules as for a channel a command puts; the cells they take up are rebuilt later.
@@ -215,6 +218,16 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
             ChangeRecorder.Restore(
                 new ChunkVersionRow((TerrainLayerGroup)group, new TerrainChunk(chunk), version));
         }
+    }
+
+    private static FaceChannelMarks ReadMarks(ICanonicalReader reader, bool hasIntakeMark)
+    {
+        var known = hasIntakeMark ? FaceChannelMarks.Conduit | FaceChannelMarks.Intake : FaceChannelMarks.Conduit;
+        var marks = (FaceChannelMarks)reader.ReadByte();
+
+        return (marks & ~known) == FaceChannelMarks.None
+            ? marks
+            : throw new InvalidDataException($"{(byte)marks} is not the marks of a channel.");
     }
 
     private static ushort ReadUInt16(ICanonicalReader reader)
