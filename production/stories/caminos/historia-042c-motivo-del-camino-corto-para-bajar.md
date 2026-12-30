@@ -11,7 +11,7 @@
 - [x] CA-H042c-1: un camino de 3 m desde un extremo a 1,00 m, en llano, no es construible con `access_too_short`, y no lleva además `slope_too_steep`. *(Road_TooShortToComeDown_SaysSoAndHowLongItHasToBe)*
 - [x] CA-H042c-2: sus dos parámetros son los milímetros que tiene y los que necesita, redondeados hacia arriba (3 000 y 3 733, ± 1). *(el anterior y Road_TooShortOverFallingGround_NeedsTheLengthThatGroundAsksFor)*
 - [x] CA-H042c-3: si el camino no puede tocar el suelo en su recorrido porque el terreno baja tanto como la rampa, sale el mismo motivo y el segundo parámetro es 0. *(Road_OverGroundThatFallsAsFastAsTheRamp_NeedsNoLengthThatWouldDo)*
-- [x] CA-H042c-4: el motivo tiene texto propio en los dos idiomas: «El camino es corto para bajar de la pasarela al suelo: alárgalo» / «The road is too short to come down from the footbridge: make it longer». *(TheShortAccess_HasItsText)*
+- [x] CA-H042c-4: el motivo tiene texto propio en los dos idiomas: «El camino es corto para bajar de la pasarela al suelo: alárgalo» / «The road is too short to come down from the footbridge: make it longer». Cuando el segundo parámetro es 0 (ninguna longitud serviría), el texto es otro: «El terreno baja demasiado deprisa: por aquí el camino no llega al suelo» / «The ground falls away too fast: the road cannot reach it this way» (`tools.reason.access_off_ground`). [PREGUNTA: aplicada la recomendada: estos dos textos, que hablan de bajar, también cuando la rampa sube.] *(TheShortAccess_HasItsTexts, TheShortAccess_AsksForALongerRoad_OnlyIfALengthWouldDo)*
 - [x] CA-H042c-5: vista previa y orden dan el mismo motivo y la misma huella. *(Order_OfARoadTooShort_HasTheReasonAndTheFingerprintOfThePreview)*
 
 ## Fallo esperado
@@ -48,6 +48,12 @@ CA-H042c-1: `Assert.Contains() Failure: Filter not matched`, con `slope_too_stee
 - Verde: sobre `0f8dc3da9`, rápidas: Presentation 3805 y Simulation 11979 pasan, 1 omitida; lentas de `Roads` en
   Release: 162 pasan; SimCli `--seed 1 --days 1`: `53c88b320adbd892` a las 12:00 y `0c6d60f624eafa2c` a las 24:00, sin
   cambios. Las lentas de `Session` y `SimCli` no se han repetido tras los arreglos.
+
+**Hallazgo 4 de la revisión** (texto propio con «necesita» 0; vía corta):
+- Fallo inicial: `Assert.Equal() Failure: Strings differ`, `Expected: "tools.reason.access_off_ground"`,
+  `Actual: "tools.reason.access_too_short"`; y el texto de la clave nueva, `Actual: null` en los dos idiomas.
+- Verde: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMark|FullyQualifiedName~ReasonTexts" -m:1`.
+  La simulación y el hash no cambian.
 
 **Decisiones propias** (marcadas en el código con `[PREGUNTA: aplicada la recomendada]`):
 1. El «necesita» supone que, pasado el extremo, el suelo sigue en línea recta como del tablero al extremo dibujado.

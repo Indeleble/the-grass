@@ -14,6 +14,7 @@ namespace TheGrass.Presentation.Tools;
 internal static class PlanMarkBuilder
 {
     private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
+    private static readonly TextKey AccessOffGroundKey = new("tools.reason.access_off_ground");
 
     private static readonly Dictionary<PlanMarkClass, TextKey> ClassKeys = new()
     {
@@ -97,8 +98,7 @@ internal static class PlanMarkBuilder
     private static PlanMark MarkOfParts(List<PlanPart> parts, List<SectionSource> sources, List<Vector2> metres)
     {
         var worst = parts.Max(part => PlanCut.ClassOf(part.Class));
-        var reasons = parts.SelectMany(part => part.Reasons)
-            .Select(reason => ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey));
+        var reasons = parts.SelectMany(part => part.Reasons).Select(KeyOf);
         if (sources.Any(source => source.IsAdjusted))
         {
             worst = (PlanMarkClass)Math.Max((int)worst, (int)PlanMarkClass.Adjusted);
@@ -111,6 +111,13 @@ internal static class PlanMarkBuilder
 
         return new PlanMark(worst, [ClassKeys[worst], .. reasons.Distinct()], metres);
     }
+
+    // The second parameter of a short access is the length it needs, and zero when none would do: asking for a
+    // longer road would then be false advice.
+    private static TextKey KeyOf(PlanReason reason) =>
+        reason.Code == RoadPlanReasons.AccessTooShort && reason.Parameters is [_, 0]
+            ? AccessOffGroundKey
+            : ReasonKeys.GetValueOrDefault(reason.Code, UnknownReasonKey);
 }
 
 /// <summary>What the marks are made from.</summary>
