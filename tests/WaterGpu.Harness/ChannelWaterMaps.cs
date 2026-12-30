@@ -20,6 +20,12 @@ internal sealed record DitchMap(
     /// <summary>The water from which a cell counts for the extent of the case.</summary>
     public int WetUnits { get; init; } = CoreValley.WetUnits;
 
+    /// <summary>The cells of the ditch, those of the hole of a mouth aside.</summary>
+    public CellIndex[] Ditch { get; init; } = [];
+
+    /// <summary>The cell of the hole that a mouth opens into.</summary>
+    public CellIndex Hole { get; init; }
+
     /// <summary>The input of a step, with the channels in the first one.</summary>
     public WaterStepInput StepInput(long step) =>
         step == 1 ? InputOf(step) with { ChannelEdits = Channels } : InputOf(step);
@@ -41,6 +47,22 @@ internal static class ChannelWaterMaps
     private const double PitBed = 9;
     private const double Sill = 9.7;
     private const double OutOfThePit = 8.7;
+
+    // The mouths (obras hidráulicas 038): flat ditches over land at 10 m, out of the pit or into a small hole.
+    private const double Land = 10;
+    private const double HoleBed = 9;
+    private const double ShallowHoleBed = 9.5;
+    private const int HoleSide = 3;
+    private const int HoleRiseFrom = 200;
+    private const int HoleRiseSteps = 100;
+    private const int HoleRiseUnits = 150;
+    private const int MouthInflowUnits = 100;
+    private const double MouthInDepth = 0.3;
+
+    /// <summary>The water of a cell of the hole whose surface is level with the bed of a ditch that ends in it.
+    /// </summary>
+    public const int UnitsAtTheBedOfTheMouth =
+        (int)((Land - MouthInDepth - HoleBed) * CoreValley.UnitsPerMetre);
 
     // The ditch of ChannelFidelityTests (spike S-7c).
     private const int TotalMm = 300_000;
@@ -103,6 +125,78 @@ internal static class ChannelWaterMaps
         return new DitchMap(valley, chain, _ => new WaterStepInput(), steps, 8)
         {
             Far = valley.Cell(PitSide - 1 + ChainFaces, PitRow),
+        };
+    }
+
+    /// <summary>Out of a hole 1 m deep with 0.5 m of water, 0.6 m below the land: 10 cm over the bed.</summary>
+    public static DitchMap MouthOut(int steps) => FromTheHole(steps, HoleBed, water: 0.5, depth: 0.6);
+
+    /// <summary>As <see cref="MouthOut"/> with its bed 20 cm above the water.</summary>
+    public static DitchMap MouthDry(int steps) => FromTheHole(steps, HoleBed, water: 0.5, depth: 0.3);
+
+    /// <summary>Out of a hole 0.5 m deep with 5 cm of water, the ditch 10 cm deeper than it.</summary>
+    public static DitchMap MouthDeep(int steps) => FromTheHole(steps, ShallowHoleBed, water: 0.05, depth: 0.6);
+
+    /// <summary>Fed at its closed head, it ends at a hole with 0.3 m of water that later rises over its bed.
+    /// </summary>
+    public static DitchMap MouthIn(int steps)
+    {
+        const int head = PitSide - ChainFaces;
+        static bool InHole(int x, int z) =>
+            x >= PitSide && x < PitSide + HoleSide && Math.Abs(z - PitRow) <= HoleSide / 2;
+        var valley = Valley(
+            PitShape, (x, z) => InHole(x, z) ? HoleBed : Land, (x, z) => InHole(x, z) ? MouthInDepth : 0,
+            Parameters);
+        var chain = Enumerable.Range(head, ChainFaces)
+            .Select(x => Channel(valley, East(valley, x, PitRow), Land - MouthInDepth))
+            .ToArray();
+        var rise = Enumerable.Range(0, PitShape.CellCount)
+            .Select(i => new CellIndex(i))
+            .Where(cell => InHole(PitShape.CellAt(cell).X, PitShape.CellAt(cell).Z))
+            .Select(cell => new WaterDeposit(cell, HoleRiseUnits))
+            .ToArray();
+        var source = new WaterDeposit(valley.Cell(head, PitRow), MouthInflowUnits);
+
+        WaterStepInput InputOf(long step) => new()
+        {
+            RiverInflows = step >= HoleRiseFrom && step < HoleRiseFrom + HoleRiseSteps
+                ? [source, .. rise]
+                : [source],
+        };
+
+        return new DitchMap(valley, chain, InputOf, steps, 8)
+        {
+            Far = valley.Cell(PitSide - 1, PitRow),
+            Hole = valley.Cell(PitSide, PitRow),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    /// <summary>The water of the cells that are neither of the pit nor of the ditch.</summary>
+    public static long OutOfTheDitch(DitchMap map, WaterState state) =>
+        Enumerable.Range(0, map.Valley.Shape.CellCount)
+            .Select(i => new CellIndex(i))
+            .Where(cell => !IsInThePit(map.Valley.Shape.CellAt(cell)) && !map.Ditch.Contains(cell))
+            .Sum(cell => (long)state.WaterAt(cell));
+
+    private static bool IsInThePit(GridCell cell) => cell.X < PitSide && cell.Z < PitSide;
+
+    // The chain of the pit over flat land, the first face its mouth.
+    private static DitchMap FromTheHole(int steps, double holeBed, double water, double depth)
+    {
+        var valley = Valley(
+            PitShape, (x, z) => IsInThePit(new GridCell(x, z)) ? holeBed : Land,
+            (x, z) => IsInThePit(new GridCell(x, z)) ? water : 0, Parameters);
+        var chain = Enumerable.Range(PitSide - 1, ChainFaces)
+            .Select(x => Channel(valley, East(valley, x, PitRow), Land - depth))
+            .ToArray();
+        CellIndex[] ditch = [.. Enumerable.Range(PitSide, ChainFaces).Select(x => valley.Cell(x, PitRow))];
+
+        return new DitchMap(valley, chain, _ => new WaterStepInput(), steps, 8)
+        {
+            Far = ditch[^1],
+            Ditch = ditch,
+            WetUnits = StrokeWetUnits,
         };
     }
 

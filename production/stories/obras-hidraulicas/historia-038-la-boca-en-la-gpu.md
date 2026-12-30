@@ -1,13 +1,13 @@
 # Historia 038: La boca de la acequia en la GPU
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1168-boca-gpu
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1159: caso del arnés con fila positiva)
+> **Última actualización**: 2026-12-30 (r1168: en curso)
 
 ## Contexto
 **Origen**: el juego calcula el agua en la GPU, que hoy rechaza una solera por encima de la celda. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §3.
@@ -52,7 +52,9 @@ Nada: los registros son derivados y ninguna partida tiene bocas.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: tests y arnés en verde; el test antes que la implementación; revisión de sombreadores.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-30, antes de tocar la producción):
+- `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~GpuChannelRecordsTests"`: 10 fallan y 18 pasan. `ASignedBed_GoesAndComesBackExactly(-7000)`: `ArgumentOutOfRangeException : edits ('-7000') must be a non-negative value`; `(15000)`: Expected 3840020, Actual 983040020 (solera en los bits 16–31); `TheEdgesOfTheFaceWord_AreAccepted(8388607)`: rechazada por «less than or equal to '65535'».
+- Arnés (`Godot_…_console.exe --path tests/WaterGpu.Harness -- --case …`, RTX 4070 Laptop): `mouth-out` FAIL (`edits ('-4000') must be a non-negative value`), `mouth-dry` y `mouth-in` FAIL (`('-7000')`). `mouth-deep` PASS (su fila es positiva) y `TheHollowCellOfAMouth_HasNoDitchBelowIt` pasa: el fondo ya lo da la 037; son cobertura.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
