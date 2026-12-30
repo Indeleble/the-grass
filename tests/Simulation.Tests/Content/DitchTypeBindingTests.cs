@@ -76,7 +76,27 @@ public sealed class DitchTypeBindingTests : IDisposable
     {
         var errors = ErrorsOf(type => type[key] = (decimal)value);
 
-        Assert.Contains(errors, error => error.ToString().Contains(key, StringComparison.Ordinal));
+        // The order rules name two keys, so their errors would hide a limit missing from the schema.
+        Assert.Contains(errors, error => error.ToString().Contains(key, StringComparison.Ordinal)
+            && !error.Reason.Contains("must be at most", StringComparison.Ordinal));
+    }
+
+    // With shallow depths no order rule reaches the lower limit of the cap: only the schema holds it.
+    [Theory]
+    [InlineData(0.5, 0)]
+    [InlineData(0.49, 1)]
+    public void Load_CapAtItsLowerLimit_IsHeldByTheSchema(double cap, int expectedErrors)
+    {
+        var errors = ErrorsOf(type =>
+        {
+            type[MinDepth] = 0.4m;
+            type[Depth] = 0.4m;
+            type[MaxChosenDepth] = 0.4m;
+            type[MaxDepth] = (decimal)cap;
+        });
+
+        Assert.Equal(expectedErrors, errors.Count);
+        Assert.All(errors, error => Assert.Contains(MaxDepth, error.ToString(), StringComparison.Ordinal));
     }
 
     [Theory]
@@ -156,7 +176,7 @@ public sealed class DitchTypeBindingTests : IDisposable
     [Fact]
     public void Load_WidthFinerThanACentimetre_IsRejectedNamingTheParameter()
     {
-        var error = Assert.Single(ErrorsOf(narrow => narrow[Width] = 0.505m));
+        var error = Assert.Single(ErrorsOf(type => type[Width] = 0.505m));
 
         Assert.Contains(Width, error.ToString(), StringComparison.Ordinal);
     }
