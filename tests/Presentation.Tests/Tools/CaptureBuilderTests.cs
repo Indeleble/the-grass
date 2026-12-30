@@ -75,13 +75,7 @@ public class CaptureBuilderTests
             Water = () =>
             {
                 asked++;
-                return new InitialStaticWater
-                {
-                    Channel = [new CellIndex(1)],
-                    Wadis = [new CellIndex(2)],
-                    Meanders = [new CellIndex(3)],
-                    Pond = [new CellIndex(4)],
-                };
+                return [new CellIndex(1), new CellIndex(2), new CellIndex(3), new CellIndex(4)];
             },
         };
         builder.Declare([Plan], ViewInterest.None);

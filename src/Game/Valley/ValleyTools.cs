@@ -131,7 +131,7 @@ internal sealed class ValleyTools
         var region = BaseGameContent.ToolRegion(_game.Content);
         return new CaptureBuilder(_game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths)
         {
-            Water = () => _game.Session.StaticWater,
+            Water = () => _game.Session.WaterGround(),
         };
     }
 

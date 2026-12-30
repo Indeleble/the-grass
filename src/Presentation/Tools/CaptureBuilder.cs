@@ -50,7 +50,7 @@ public sealed class CaptureBuilder
     }
 
     /// <summary>The ground meant for water, which the publications do not carry; asked once.</summary>
-    public Func<InitialStaticWater>? Water { private get; init; }
+    public Func<IEnumerable<CellIndex>>? Water { private get; init; }
 
     /// <returns>What is left to declare of a reach around a plan: the margin of the region already holds the rest.
     /// </returns>
@@ -132,14 +132,11 @@ public sealed class CaptureBuilder
             _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks)
             {
                 Ditches = _ditches,
-                Water = _waterCells ??= CellsOf(Water?.Invoke()),
+                Water = _waterCells ??= new HashSet<CellIndex>(Water?.Invoke() ?? []),
             });
 
         return new(capture, null);
     }
-
-    private static HashSet<CellIndex> CellsOf(InitialStaticWater? water) =>
-        water is null ? [] : [.. water.Channel, .. water.Wadis, .. water.Meanders, .. water.Pond];
 
     // A loop with direct calls: a delegate for each check would reserve memory on every call.
     private bool HasChunkWhere(ImmutableArray<int> chunks, bool missing)
