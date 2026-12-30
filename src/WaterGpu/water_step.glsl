@@ -199,13 +199,19 @@ uint record_of(uint cell)
     return record_at(chunk_of(cell), local);
 }
 
+// DitchLevel.Surface: the floor of the ditch plus the water over it.
+int ditched_surface(int cell_bed, int water, uint record)
+{
+    uint drop = ditch_drop(record, uint(k.units_per_elevation));
+    return cell_bed - int(drop) + int(depth_in_ditch(record, uint(water), drop, uint(k.cell_side_cm)));
+}
+
 Side ditched_side(uint cell, uint record)
 {
     Side side = plain_side(cell);
     if (record != NO_RECORD)
     {
-        side.surface = ditched_surface(
-            side.bed, side.water, record, uint(k.units_per_elevation), uint(k.cell_side_cm));
+        side.surface = ditched_surface(side.bed, side.water, record);
     }
 
     return side;
@@ -504,8 +510,7 @@ bool is_above_film_in_its_ditch(uint cell)
 
     uint record = record_of(cell);
     return record != NO_RECORD
-        && ditched_surface(
-            bed[cell], water_now[cell], record, uint(k.units_per_elevation), uint(k.cell_side_cm)) - bed[cell]
+        && ditched_surface(bed[cell], water_now[cell], record) - bed[cell]
             + int(ditch_drop(record, uint(k.units_per_elevation))) > k.film_units;
 }
 

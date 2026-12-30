@@ -30,7 +30,10 @@ varying vec2 world_xz;
 varying float near_water;
 
 vec2 level_and_depth(ivec2 cell) {
-	return texelFetch(surface, clamp(cell, ivec2(0), map_cells - ivec2(1)), 0).rg;
+	vec2 texel = texelFetch(surface, clamp(cell, ivec2(0), map_cells - ivec2(1)), 0).rg;
+	// A ditch that holds its water paints a negative depth: for the sheet it is dry ground at the level of the cell, or
+	// it would draw the shore of the water beside it back.
+	return vec2(texel.r - min(texel.g, 0.0), max(texel.g, 0.0));
 }
 
 // What has been dug with a shape (suavizado 007b): the terrain carves it from the same field.
