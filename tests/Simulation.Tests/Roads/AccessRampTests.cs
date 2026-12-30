@@ -67,4 +67,43 @@ public sealed class AccessRampTests
         Assert.Equal(0, heights[10]);
         Assert.Equal((2 * Metre) - (9 * Step), heights[9]);
     }
+
+    // Its foot is where the profile crosses it, however far the profile is from it at the next sample.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void Ramp_ThatTheProfileCrossesBetweenTwoSamples_EndsThere(int sign)
+    {
+        var heights = Enumerable.Range(0, 11).Select(i => i < 3 ? 0 : sign * 20 * Step).ToArray();
+
+        var foot = AccessRamp.Lay(heights, Distances, new(0, 10, sign * 6 * Step), QuarterPpm);
+
+        Assert.Equal(3, foot);
+        Assert.Equal([6, 5, 4, 20, 20], heights.Take(5).Select(height => (int)(sign * height / Step)));
+    }
+
+    // An end within one step of the profile touches it already: from there the ramp climbs as from a flush one.
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(Step / 2)]
+    public void Ramp_FromAnEndOnAProfileThatClimbs_ClimbsToIt(long end)
+    {
+        var heights = Enumerable.Range(0, 11).Select(i => System.Math.Min(i * 2, 6) * Step).ToArray();
+
+        var foot = AccessRamp.Lay(heights, Distances, new(0, 10, end), QuarterPpm);
+
+        Assert.InRange(foot!.Value, 5, 6);
+    }
+
+    // The sample at the end is on the ramp as soon as the deck is off the profile.
+    [Theory]
+    [InlineData(0L, false)]
+    [InlineData(Step / 2, true)]
+    public void Ramp_OfOneStep_FreesTheSampleOfTheEnd(long end, bool isFree)
+    {
+        var isRamp = AccessRamp.LayAll(new long[Distances.Length], Distances, [new(0, 10, end)], QuarterPpm);
+
+        Assert.Equal(isFree, isRamp[0]);
+        Assert.DoesNotContain(true, isRamp.Skip(1));
+    }
 }
