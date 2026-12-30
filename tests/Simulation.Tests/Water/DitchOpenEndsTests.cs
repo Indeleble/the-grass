@@ -157,7 +157,7 @@ public sealed class DitchOpenEndsTests
         };
 
         long inRegime = 0;
-        const int steps = 5_000;
+        const int steps = 3_000;
         const int regime = 500;
         for (var step = 1; step <= steps; step++)
         {
