@@ -2,11 +2,13 @@
 titulo: Recursos y materiales
 sistema: produccion/recursos-y-materiales
 estado: aprobado
-fecha: 2026-11-26
+fecha: 2026-12-30
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/mundo/generacion-del-mapa/especificacion.md, docs/10-sistemas/mundo/terraformacion/especificacion.md, docs/10-sistemas/logistica/caminos/especificacion.md, docs/10-sistemas/agua/hidrologia/especificacion.md, docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md, ./revisiones.md]
 ---
 
 # Recursos y materiales
+
+> **Cambio admin 2026-12-30** (decisión del usuario del 2026-12-30: «la comida se estropea» y «el nopal tiene dos caras»; `production/informes/cambios-de-diseno/impacto-2026-12-30-comida-y-nopal.md`). La comida se deteriora con una vida media (reglas 2, 11, 12 y 14). Vale para cuando entren plantas y colonos: el MVP sigue siendo solo hierba. Datos y código, pendientes en `production/epics/comida-y-nopal.md`. Las cifras nuevas son cuentas de papel, sin medir en el juego.
 
 ## Resumen
 Catálogo único de los recursos del juego, en `data/` y con IDs estables. Fija tres reglas para todos los sistemas:
@@ -64,7 +66,7 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
    - una etiqueta o un atributo no declarados;
    - un valor de atributo fuera de los que declara su recurso;
    - una referencia de otros datos (especies, procesos, obras) a un ID que no existe;
-   - un deterioro con vida útil (en días de juego, regla 14) ≤ 0, sin recurso de destino, con un destino que no existe, con un destino que se mide en piezas, sin un valor para cada atributo discreto del destino, o que forma un ciclo (A caduca a B y B a A, o A a sí mismo);
+   - un deterioro con vida media (en días naturales, regla 11) ≤ 0, sin recurso de destino, con un destino que no existe, con un destino que se mide en piezas, sin un valor para cada atributo discreto del destino, o que forma un ciclo (A caduca a B y B a A, o A a sí mismo);
    - un sustrato del catálogo de generación sin su propiedad `tipo` (`tierra` | `roca`) (regla 4; la valida también generación, su regla 6);
    - una especie que no da nada al talarla o retirarla (una obra puede retirar cualquier planta: terraformación, regla 13): de madera, leña y residuo vegetal por planta, al menos una cantidad tiene que ser > 0 (regla 10).
 3. **Unidades** (elección del usuario, 2026-11-26).
@@ -140,12 +142,14 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     - La madera se puede trocear y convertir en leña mediante un proceso de `produccion/procesos-y-subproductos`. La leña nunca se convierte en madera.
     - La madera no lleva la etiqueta combustible: para quemarla, primero se trocea (elección del usuario, 2026-11-26). Así quemar siempre pasa por la leña, y la tensión de D35 se lee en una sola pila.
 11. **Deterioro** (elección del usuario, 2026-11-26).
-    - El esquema admite una vida útil opcional, que depende de cómo se guarda el recurso (las condiciones las define `logistica/almacenamiento`). **La vida útil corre como tasa lenta**, en días naturales (por día de juego × `factor_calendario`), no en días de juego: así las existencias, k veces mayores, no caducan k veces más despacio (Cambio admin 2026-11-30; `[PREGUNTA: aplicada la recomendada — caducidad como tasa lenta]`).
-    - Al caducar, un recurso no desaparece: se convierte en el recurso que declare su definición, como un residuo orgánico (pilar 3). La cantidad del destino es la que conserva la masa (F2). Es una salida del recurso que caduca y una entrada de su destino (regla 6).
+    - El esquema admite una vida media opcional, en días naturales: el tiempo en que se estropea la mitad de lo guardado al aire libre. Cada día de juego se estropea la fracción 1 − 0,5^(`factor_calendario` / (vida media × factor de la condición de guarda)). El factor lo da `logistica/almacenamiento` (regla 11). No hay lotes ni fechas de caducidad.
+    - Al estropearse, un recurso no desaparece: se convierte en el recurso que declare su definición, como un residuo orgánico (pilar 3). La cantidad del destino es la que conserva la masa (F2). Es una salida del recurso que caduca y una entrada de su destino (regla 6).
     - **Dónde nace el destino** (decisión del usuario, 2026-11-26, tras la segunda revisión). El recurso en que se convierte nace **libre en el mismo sitio** que el original: en un almacenamiento, libre en él; en un montón, en ese montón; en tránsito, en la misma carga. No hereda la reserva ni el compromiso del original: los de este bajan en la cantidad perdida, y su consumidor o su grupo vuelven a reservar (regla 8). Lo que está en obra lo declara el dueño de la obra.
     - **Deterioro en una carga en tránsito** (fuera del MVP; decisión del usuario, 2026-11-26, tras la tercera revisión): el destino lo decide `logistica/transporte`. Aquí solo se garantiza la conservación de la masa (F2, F4).
     - El deterioro declara los valores de los atributos discretos de su destino, y el destino no puede medirse en piezas (la cantidad que conserva la masa no tiene por qué ser entera). La validación lo exige (regla 2).
-    - En el MVP, ninguno de los recursos se deteriora (tampoco `comida` ni `ceniza`; el deterioro de la comida llega con `produccion/cocina` y los almacenes cubiertos).
+    - Se deterioran los tres alimentos de la regla 12, y su destino es `residuos_vegetales`. Los demás recursos no se deterioran.
+    - Vidas medias al aire libre (cifras de papel; grano al aire libre y tuna seca, supuestos): `comida` 1.460 días naturales, `prickly_pear_fruit` 10, `dried_prickly_pear` 365.
+    - Se ve: fruta pocha en el montón y residuo junto a la pila. Ni aviso ni cuenta atrás.
 12. **Recursos del MVP.**
 
     | ID | Unidad | Etiquetas | Atributos discretos | Origen | Destino |
@@ -155,12 +159,14 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     | `madera` | m³ | construcción | — | Plantas taladas o retiradas; muros y pasarelas recuperados | Pasarelas y muros de madera (caminos, terraformación) |
     | `lena` | m³ | combustible | — | Plantas taladas o retiradas; trocear madera | Calor mínimo de `colonos/necesidades` en el MVP (decisión del usuario, 2026-11-26); más adelante, cocina y procesos |
     | `residuos_vegetales` | m³ | `compostable` | — | Plantas taladas o retiradas (también las xerófilas, que no dan madera) | En un montón se pudre y vuelve al suelo (regla 9); en un almacenamiento, su sumidero es Compostar (`procesos-y-subproductos`) |
-    | `comida` | kg (masa 1) | alimento | — | `agricultura/cultivos` (el grano de mijo y lenteja es `comida`, directo, sin molienda ni deterioro; la semilla también es `comida`) y `produccion/recoleccion`; existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida de `colonos/necesidades` |
+    | `comida` | kg (masa 1) | alimento | — | `agricultura/cultivos` (el grano de mijo y lenteja es `comida`, directo, sin molienda; la semilla también es `comida`); existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida de `colonos/necesidades`; al estropearse, `residuos_vegetales` |
+    | `prickly_pear_fruit` (tuna fresca) | kg (masa 1) | alimento | — | Recolección y plantaciones de nopal | Necesidad de comida; al estropearse, `residuos_vegetales`; secar |
+    | `dried_prickly_pear` (tuna seca) | kg (masa 1) | alimento | — | Secar (`produccion/cocina`, sin especificación) | Necesidad de comida; al estropearse, `residuos_vegetales` |
     | `ceniza` | m³ | enmienda | — | Quemar leña (calor mínimo de `colonos/necesidades`) | Enmienda del suelo (`mundo/suelo`); sin sumidero en el MVP |
     | `serrin` | m³ | `compostable` | — | Trocear madera (`procesos-y-subproductos`) | Compostar |
     | `compost` | m³ | enmienda | — | Compostar (`procesos-y-subproductos`) | Enmienda del suelo (`mundo/suelo`); sin sumidero hasta que suelo la aplique, como la `ceniza` |
 
-    - `comida` y `ceniza` los define `colonos/necesidades` como recursos mínimos del MVP (cambio aprobado por el usuario, 2026-11-27, con su pregunta 5). La comida es genérica: cualquier recurso con la etiqueta `alimento` cubre el hambre; `colonos/nutricion` añadirá alimentos concretos sin tocar `comida`.
+    - `comida` y `ceniza` los define `colonos/necesidades` como recursos mínimos del MVP (cambio aprobado por el usuario, 2026-11-27, con su pregunta 5). `comida` es el grano. Cualquier recurso con la etiqueta `alimento` cubre el hambre, con su valor por kilo (`colonos/necesidades`, regla 27); `colonos/nutricion` añadirá otros sin tocar estos.
     - **Quemar leña es un solo comando** (necesidades, regla 15 y F5): sale la leña, consumida por una necesidad, y entra la ceniza, producida por un proceso que consume leña (regla 6 b). Es una sola operación indivisible (regla 14).
     - **La ceniza queda en montón suelto**, en la celda libre más cercana al punto donde se quema (regla 9); no se guarda en un almacenamiento en el MVP (ningún tipo la admite) y, como montón suelto, no cuenta en las existencias. Sin almacenamiento ni reserva en el MVP (aceptado por el usuario, 2026-11-27): su uso llegará con procesos o el compost.
     - **Masa de la ceniza:** 600 kg/m³, provisional hasta el soak (decisión del usuario, 2026-11-27; tabla de parámetros).
@@ -169,7 +175,7 @@ Lo que el jugador nunca debe sentir es que un material aparece en un almacén si
     - La grava, la arena y la arcilla que se sacan de una cantera, de un pozo o de un depósito no son recursos aparte: son `tierra` con ese sustrato, normalmente sin suelo (elección del usuario, 2026-11-26). Un proceso que pida arcilla pide `tierra` con `sustrato` = arcilla.
     - Quemar leña deja `ceniza`. La define con este esquema quien queme: `colonos/necesidades` en el MVP (inventario). La `ceniza` lleva la etiqueta `enmienda` (decisión del usuario, 2026-11-27; la ficha de enmienda, con su efecto en `mo_pct` y `ph`, es de `mundo/suelo`).
 13. **Lo que el jugador no puede hacer:** crear ni borrar recursos, ni moverlos a mano (Desc §3). Actúa con zonas, obras, almacenamientos y prioridades, y los colonos mueven los recursos.
-14. **Ritmo.** En el MVP no hay nada que avance por tick ni por día en este subsistema. Las existencias cambian por comando: lo que piden los comandos emitidos en el paso k se aplica en la fase 1 del paso k + 1, en el orden total de los comandos de `partida/tiempo` (sus reglas 10 y 12), nunca dentro de la fase del sistema que causa el cambio (tercera revisión, 2026-11-26: la redacción anterior contradecía la regla 12 de tiempo). Cuando haya deterioro, avanzará por día de juego, y su vida útil se mide en días de juego (regla 11).
+14. **Ritmo.** Lo único que avanza por día en este subsistema es el deterioro. Las existencias cambian por comando: lo que piden los comandos emitidos en el paso k se aplica en la fase 1 del paso k + 1, en el orden total de los comandos de `partida/tiempo` (sus reglas 10 y 12), nunca dentro de la fase del sistema que causa el cambio (tercera revisión, 2026-11-26: la redacción anterior contradecía la regla 12 de tiempo). El deterioro avanza una vez por día de juego, con la vida media en días naturales (regla 11).
     - **Operaciones indivisibles** (decisión del usuario, 2026-11-26, tras la segunda revisión; la tercera revisión la extiende a entradas y salidas, la única lectura compatible con `partida/tiempo`). Cada traspaso de una cantidad entre E, T, O y S (de un almacenamiento al transporte, del transporte a una obra o a otro almacenamiento, de un montón al transporte…) es **una sola operación indivisible** de recursos: sale de un sitio y entra en el otro a la vez, aunque los dos sitios sean de sistemas distintos. Igual cada entrada y cada salida (regla 6): el acumulado de F4 y la cantidad de su sitio cambian a la vez, en la misma operación. Así F4 cuadra al final de cada fase y nada se cuenta dos veces. Quién guarda el estado de cada sitio lo decide un ADR.
     - Si al aplicarse un comando su operación ya no es posible (la obra de destino se canceló antes en la misma fase 1, o la cantidad ya no está), se rechaza sin cambios, como una salida mayor que lo que hay (regla 3): la cantidad sigue en su sitio y el emisor lo resuelve. No es un fallo de F4.
 
@@ -180,25 +186,25 @@ Estados de una cantidad de recurso:
 |---|---|---|---|
 | Libre (en un almacenamiento) | Sí | Reservada | Un consumidor la reserva |
 | | | En tránsito | El dueño del almacenamiento la traslada a otro (vaciar un acopio) |
-| | | Otro recurso | Caduca (regla 11; fuera del MVP) |
+| | | Otro recurso | Caduca (regla 11) |
 | | | Suelta | El almacenamiento se destruye con contenido (fuera del MVP; Casos límite) |
 | Comprometida | Sí, como comprometida | Reservada | Su grupo la reserva (regla 8) |
 | | | Libre | Su grupo ya no la necesita, se cancela o se atasca (terraformación, regla 4) |
 | | | En tránsito, comprometida | Una obra pisa su acopio y su dueño lo vacía (terraformación, regla 5); el vaciado que pide el jugador no la mueve |
-| | | Otro recurso, libre | Caduca (regla 11; fuera del MVP): el compromiso baja en esa cantidad |
+| | | Otro recurso, libre | Caduca (regla 11): el compromiso baja en esa cantidad |
 | | | Suelta | El almacenamiento se destruye con contenido: el compromiso se cancela (fuera del MVP; Casos límite) |
 | Reservada | Sí, como reservada | Libre o comprometida | Se cancela o se libera la reserva (vuelve a lo que era) |
 | | | En tránsito, hacia su consumidor | Transporte la saca para entregarla |
 | | | En tránsito, reservada | Una obra pisa su acopio y su dueño lo vacía: conserva la reserva (terraformación, regla 5) |
 | | | En obra o consumida | En el modo de validación, sin transporte (terraformación, regla 2) |
-| | | Otro recurso, libre | Caduca (regla 11; fuera del MVP): la reserva baja en esa cantidad |
+| | | Otro recurso, libre | Caduca (regla 11): la reserva baja en esa cantidad |
 | | | Suelta | El almacenamiento se destruye con contenido: la reserva se cancela (fuera del MVP; Casos límite) |
 | En tránsito | No (cuenta en T) | En obra o consumida | Se entrega a su consumidor |
 | | | Libre, reservada o comprometida | Llega a un almacenamiento, con lo que llevaba, salvo la reserva o el compromiso que se hayan cancelado durante el viaje, que vuelven a lo que eran antes (regla 8) |
 | | | Suelta | Quien la lleva no puede dejarla en ningún sitio (confirmado por `logistica/transporte`, regla 9: queda como montón suelto en la celda libre más cercana, 2026-11-30) |
-| | | Otro recurso, en la misma carga | Caduca (regla 11; fuera del MVP): sin reserva |
+| | | Otro recurso, en la misma carga | Caduca (regla 11): sin reserva |
 | Suelta (montón) | No (cuenta en S) | En tránsito | Transporte la recoge, o una obra la traslada fuera de su huella |
-| | | Otro recurso, en el mismo montón | Caduca (regla 11; fuera del MVP) |
+| | | Otro recurso, en el mismo montón | Caduca (regla 11) |
 | | | Libre | Se prepara un acopio sobre su celda: absorbe, si cabe, solo la tierra y la piedra; el resto pasa a tránsito y se traslada como un montón de una huella (terraformación, regla 5) |
 | En obra | No (cuenta en O) | Consumida o devuelta | A medida que avanza la obra o al terminar, según declare su dueño |
 | | | En tránsito | La obra se cancela y devuelve lo no gastado al acopio más cercano (terraformación, regla 12) |
@@ -497,7 +503,7 @@ Decisiones del usuario del 2026-11-26:
 - existencias = lo almacenado;
 - variantes por atributos discretos y continuos;
 - etiquetas de uso;
-- deterioro opcional, sin deterioro en el MVP;
+- deterioro opcional, sin deterioro en el MVP (superado el 2026-12-30: los alimentos se deterioran);
 - masa por unidad, una por recurso;
 - montón suelto en su sitio, que no corta el paso, que traslada la obra y que no se recoge con agua;
 - grava, arena y arcilla = `tierra`.
@@ -507,3 +513,7 @@ Decisiones de la primera revisión (2026-11-26, `revisiones.md`):
 - lo que una planta da sin madera es residuo vegetal, quinto recurso del MVP;
 - la madera de una pasarela borrada vuelve como recuperada (propuesta para caminos);
 - un montón con agua en la huella de una obra se traslada como un tramo Bajo agua, y lo que dejan las plantas retiradas por una obra sale fuera de la huella.
+
+### Cambio admin 2026-12-30: preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada — en tránsito y en obra la comida se estropea como al aire libre, y el residuo sigue en la misma carga (regla 11); `logistica/transporte` decide adónde va]` La regla 11 dejaba el deterioro en tránsito fuera del MVP.
+- `[PREGUNTA: aplicada la recomendada — el secadero llega con una especificación mínima de `produccion/cocina`]` Proceso `dry_prickly_pear`: 1 kg de tuna fresca da 0,2 kg de seca y 0,8 kg de agua al aire, 0,10 h de referencia por kg fresco y 6 días naturales (todo supuesto). Hasta que exista, `dried_prickly_pear` no tiene origen.

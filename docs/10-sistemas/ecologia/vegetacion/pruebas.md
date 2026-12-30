@@ -91,3 +91,13 @@ Las preguntas 1 a 21 y 22 a 28 de la especificación están resueltas (usuario, 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
 | CA-69 | GIVEN dos plantas en celdas de terreno distintas de la misma celda de microclima y una tercera en la celda de microclima vecina, con fotos distintas WHEN corre el paso diario THEN las dos primeras leen la misma T_min_loc y T_max_loc, y la tercera, las de la suya, sin interpolar | Clima, regla 10; ADR-0023 D1 | automático |
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-NOP-01 | GIVEN un nopal con 6 kg sin cosechar WHEN se cierra la ventana THEN lanza un propágulo a ≤ 60 m, que germina con probabilidad 0,1 × v en celda libre; cosechado del todo, ninguno; la misma semilla da el mismo resultado | Reglas 16 y 28 | automático |
+| CA-NOP-02 | GIVEN un nopal con 29 nopales adultos a 20 m, o con menos de 8 de cada 10 leñosas nopales WHEN pasan 100 años THEN no se infesta; con 30 y 8 de cada 10, puede | Regla 30 | automático |
+| CA-NOP-03 | GIVEN un nopal infestado WHEN pasan 3 años THEN muere, y antes pasa la plaga a los nopales a ≤ 10 m; retirarlo a tiempo la elimina; el estado sobrevive a guardar y cargar | Regla 30 | automático |
+| CA-NOP-04 | GIVEN la nopalera de arranque de 1.200 con `densidad_nopalera_max_por_ha` 60 WHEN se evalúa la condición THEN ningún nopal la cumple | Regla 30 | automático |

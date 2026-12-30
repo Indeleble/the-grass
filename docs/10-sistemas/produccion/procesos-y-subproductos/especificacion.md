@@ -2,11 +2,13 @@
 titulo: Procesos y subproductos
 sistema: produccion/procesos-y-subproductos
 estado: aprobado
-fecha: 2026-11-30
+fecha: 2026-12-30
 relacionados: [docs/00-vision/descripcion-del-juego.md, docs/00-vision/pilares.md, docs/10-sistemas/produccion/recursos-y-materiales/especificacion.md, docs/10-sistemas/produccion/zonas/especificacion.md, docs/10-sistemas/colonos/trabajo/especificacion.md, docs/10-sistemas/construccion/edificios/especificacion.md, docs/10-sistemas/logistica/almacenamiento/especificacion.md, docs/10-sistemas/logistica/transporte/especificacion.md, docs/10-sistemas/produccion/mineria/especificacion.md, docs/10-sistemas/agricultura/cultivos/especificacion.md, docs/10-sistemas/partida/tiempo/especificacion.md, docs/10-sistemas/partida/tiempo/propuesta-tiempo-observable.md]
 ---
 
 # Procesos y subproductos
+
+> **Cambio admin 2026-12-30** (decisión del usuario del 2026-12-30: «la comida se estropea» y «el nopal tiene dos caras»; `production/informes/cambios-de-diseno/impacto-2026-12-30-comida-y-nopal.md`). Secar fruta es un proceso de cocina (regla 14). Vale para cuando entren plantas y colonos: el MVP sigue siendo solo hierba. Datos y código, pendientes en `production/epics/comida-y-nopal.md`. Las cifras nuevas son cuentas de papel, sin medir en el juego.
 
 > Borrador de la sesión en paralelo «procesos». El usuario aceptó las diez recomendadas el 2026-11-30 (ya son decisiones). Lo que afecta a documentos aprobados va como propuesta en «Propuestas a otros sistemas». Primera revisión lean: `revisiones.md`.
 
@@ -109,7 +111,7 @@ Decide **dónde** poner la mesa de corte y la compostera y **qué importa más**
     - **De `produccion/cocina`**: toda receta cuya salida `principal` tenga la etiqueta `alimento` (moler, cocinar, hornear, conservar, ahumar), su deterioro y su consumo por `colonos/nutricion`. Los **subproductos no comestibles** de sus recetas (salvado, huesos, orujo) siguen las reglas 5 y 6 de aquí: cocina los declara con este esquema.
     - **De `produccion/herramientas`**: qué es una herramienta, su desgaste y su efecto en `ef`. **Fabricar** una herramienta es un proceso de este esquema (receta, ancla, trabajo) que declara herramientas, no este subsistema.
     - **Molienda del grano**: fuera del MVP. Cuando exista, es una receta de cocina (su salida es `alimento`). Decisión del usuario, 2026-11-30 (pregunta 7): la frontera es la etiqueta `alimento` de la salida principal.
-14. **Alcance del MVP.** Solo `trocear_madera` y `compostar`, con el edificio `aserradero` (función `proceso`) y la subzona `compostera`. Decisión del usuario, 2026-11-30 (pregunta 1): `aserrar_tablas`, ladrillo y adobe quedan fuera porque ningún sistema aprobado consume tablas, ladrillo ni adobe (sin consumidor no hay cadena). Ver «Catálogo futuro».
+14. **Alcance del MVP.** Secar fruta (`dry_prickly_pear`) es un proceso de `produccion/cocina` (regla 13), al aire libre en el secadero y desde el primer día, sin técnica ni leña; llega después del MVP. Del MVP, solo `trocear_madera` y `compostar`, con el edificio `aserradero` (función `proceso`) y la subzona `compostera`. Decisión del usuario, 2026-11-30 (pregunta 1): `aserrar_tablas`, ladrillo y adobe quedan fuera porque ningún sistema aprobado consume tablas, ladrillo ni adobe (sin consumidor no hay cadena). Ver «Catálogo futuro».
 15. **Lo que el jugador no puede hacer:** crear ni borrar recursos, ordenar un ciclo, escoger qué colono trabaja (salvo cupos y fijaciones opcionales de trabajo, reglas 31–33) ni cambiar las fracciones de una receta (son datos). Sí puede: delimitar una zona con su aserradero o compostera, cambiar la prioridad de un proceso, y subir o bajar las prioridades y límites de los almacenamientos.
 16. **Determinismo.** No hay azar en los procesos del MVP: las cantidades salen de las fracciones y las masas de `data/`; el orden de reserva (regla 7) y la elección del almacenamiento (regla 4) son totales. Un mod de código que añada azar usa el RNG con semilla de la simulación.
 

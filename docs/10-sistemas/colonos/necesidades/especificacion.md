@@ -2,7 +2,7 @@
 titulo: Necesidades
 sistema: colonos/necesidades
 estado: aprobado
-fecha: 2026-12-24
+fecha: 2026-12-30
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -17,6 +17,8 @@ relacionados:
 ---
 
 # Necesidades
+
+> **Cambio admin 2026-12-30** (decisión del usuario del 2026-12-30: «la comida se estropea» y «el nopal tiene dos caras»; `production/informes/cambios-de-diseno/impacto-2026-12-30-comida-y-nopal.md`). Cada alimento tiene su valor por kilo y la comida se estropea (reglas 14, 26, 27 y F2). Vale para cuando entren plantas y colonos: el MVP sigue siendo solo hierba. Datos y código, pendientes en `production/epics/comida-y-nopal.md`. Las cifras nuevas son cuentas de papel, sin medir en el juego.
 
 ## Resumen
 Cada colono tiene cuatro necesidades con nivel (agua, comida, descanso y calor) y una condición (el refugio). El nivel baja con las horas y sube cuando el colono acude a una fuente: bebe en el agua del valle, come de las existencias, duerme en su vivienda y quema leña. Un horario único para toda la colonia reparte el día en dormir, servicios, trabajo y tiempo libre, y es el dueño de la jornada. Una necesidad sin cubrir resta rendimiento en el trabajo y, si se agota mucho tiempo, mata. En el MVP la comida es genérica y el calor es mínimo: quema leña según el frío del clima, deja ceniza y es el sumidero de la leña. El jugador no manda a nadie a comer: crea las condiciones (agua cerca, comida, leña apilada junto a las casas, viviendas) y ve el resultado en el mundo.
@@ -116,7 +118,7 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 12. **Fuente más cercana.** La elige el colono entre las fuentes alcanzables de la necesidad, por el menor coste de camino (`colonos/transporte`; en su defecto, `logistica/caminos`) y, si empatan, por menor identificador. Para la comida y el combustible la fuente se reserva al decidir con la cantidad ya fijada (regla 29); el agua no se reserva (regla 13). Si al aplicarse el comando la fuente ya no es posible, el colono vuelve a elegir en el paso siguiente.
     **Excepción: la comida de la jornada** (decisión del usuario, 2026-11-27, modelo de trabajo). En una franja de servicio que cubre la comida y cae entre dos franjas `trabajo` (con el horario propuesto, `mediodia`), un colono **con puesto** come en el **edificio de trabajadores de la zona urbana de su puesto** (el más cercano a su sitio de trabajo si hay varios; empate por identificador), o en el campamento si su puesto es del campamento. La comida sale de la fuente de comida más cercana a ese edificio (normalmente, la pila local de la zona); la reserva y el servicio son los de la regla 29. Un colono sin puesto, o con puesto en una zona sin edificio de trabajadores, sigue esta regla sin excepción. El resto de las comidas (`manana`, `cena`) siguen en el hogar o en la fuente más cercana.
 13. **Agua.** La fuente es una celda con agua visible de `agua/hidrologia` (estado Con agua o Inundado): el colono acude a su orilla y bebe. El litro que bebe es una extracción de hidrología sobre esa celda (hidrología, regla 12): nunca más de la que hay. **Agua escasa** (decisión del usuario, 2026-11-27: se adopta la regla de hidrología, aprobada): si varios colonos piden a la vez a la misma celda y no hay para todos, cada uno recibe la misma fracción de lo que pidió, sin depender del orden, y su nivel sube en proporción a lo recibido; si no hay agua, recibe 0 y elige de nuevo en el paso siguiente. El agua no se reserva ni se rechaza. **Saldo diferido** (ADR-0020 D7; hidrología, regla 12): lo recibido se conoce unos pasos de agua después de aplicarse la extracción; el nivel sube entonces y el colono no pide otra vez mientras espera. **El agua bebida sale del valle** (decisión del usuario, 2026-12-24): desaparece de la celda de la que se bebe y no vuelve. No hay aporte diario a la casa. En el saldo de hidrología queda como agua retirada y no devuelta por este sistema, es decir, como salida por consumo, no como pérdida sin explicar (pilar 3). *Idea futura, no es regla: simular la orina de los colonos, que devolvería parte de esa agua.* Los pozos y el agua acarreada llegan con `agua/obras-hidraulicas` (decisión del usuario, 2026-11-27); la calidad del agua, con `colonos/salud`.
-14. **Comida.** La necesidad es genérica: cualquier recurso con la etiqueta `alimento` la cubre; en el MVP solo existe `comida` (regla 27). La fuente es un almacenamiento con existencias libres de comida. El colono reserva la ración (F2, regla 29: puede ser parcial si queda poco), va al almacenamiento y la consume allí. No hay cocina ni mesa en el MVP (`produccion/cocina`, Vertical slice). La variedad de la dieta (qué comida da qué nutrientes) es de `colonos/nutricion`: este sistema solo cubre el hambre.
+14. **Comida.** La necesidad es genérica: cualquier recurso con la etiqueta `alimento` la cubre; son `comida` (grano), `prickly_pear_fruit` y `dried_prickly_pear` (regla 27; las dos tunas, después del MVP). La fuente es un almacenamiento con existencias libres de alimento; en él, el colono toma antes el de vida media más corta. El colono reserva la ración (F2, regla 29: puede ser parcial si queda poco), va al almacenamiento y la consume allí. No hay cocina ni mesa en el MVP (`produccion/cocina`, Vertical slice). La variedad de la dieta (qué comida da qué nutrientes) es de `colonos/nutricion`: este sistema solo cubre el hambre.
 15. **Calor mínimo** (decisión del usuario, 2026-11-26).
     - El frío del día es la diferencia entre `temp_confort_c` y la temperatura mínima local del día en el sitio del hogar del colono, que es la de la celda de microclima (8 m) en la que está ese sitio, sin interpolar (reglas 10 y 11 de `mundo/clima`, F7; ADR-0023). Sin frío, el calor no baja (F4).
     - El nivel de calor baja con el frío del día y por el hogar (más leña sin refugio, F4), mientras el colono está despierto. **Mientras duerme en su hogar durante la franja `dormir` el calor no baja** (decisión del usuario, 2026-11-27, «fuego de la noche»): su coste se paga antes de dormir (ver abajo).
@@ -161,16 +163,16 @@ Referencias: Banished (el invierno como examen y la leña como recurso) y Worker
 
     | ID | Unidad | Etiquetas | Atributos | Origen | Destino |
     |---|---|---|---|---|---|
-    | `comida` | kg (masa 1) | alimento | — | Cultivos y recolección (sin especificar); existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida |
+    | `comida` | kg (masa 1) | alimento | — | Cultivos; existencias iniciales de `partida/inicio-y-fin` | Necesidad de comida |
     | `ceniza` | m³ | enmienda | — | Calor mínimo (F5) | Enmienda del suelo (`mundo/suelo`); sin sumidero en el MVP |
 
-    Ninguno se deteriora en el MVP (recursos, regla 11); el deterioro de la comida llega con `produccion/cocina` y los almacenes cubiertos. **Cuando llegue, la caducidad es una tasa lenta** (por día natural × `factor_calendario`, no por día de juego) para que las existencias, k veces mayores, no caduquen k veces más despacio (Cambio admin 2026-11-30; `[PREGUNTA: aplicada la recomendada — caducidad como tasa lenta]`).
+    La `ceniza` no se deteriora; la `comida`, sí (recursos, regla 11). **Se estropea como tasa lenta** (por día natural × `factor_calendario`, no por día de juego) para que las existencias, k veces mayores, no caduquen k veces más despacio (Cambio admin 2026-11-30; `[PREGUNTA: aplicada la recomendada — caducidad como tasa lenta]`).
 
     - **Masa de la ceniza:** 600 kg/m³ (`masa_por_unidad_kg` de `ceniza`), provisional hasta el soak (decisión del usuario, 2026-11-27). La de `comida` es 1 kg por kg.
     - **Ceniza sin almacenamiento ni reserva en el MVP** (aceptado por el usuario, 2026-11-27): ningún tipo de almacenamiento la admite, así que nunca es existencia ni se reserva. Su uso llegará con procesos o el compost.
     - **Avisos nuevos:** `colono_en_carencia` y `sin_existencias` usan la regla 13 general de `interfaz/avisos` (repetición e histéresis), sin cadencia propia (decisión del usuario, 2026-11-27).
 
-27. **Comida genérica.** El MVP no distingue entre alimentos: `comida` cubre el hambre por kilo (F2). Un alimento nuevo, de nutrición o de un mod, con la etiqueta `alimento` también la cubre (con un valor por kilo propio cuando exista nutrición).
+27. **Valor por kilo.** Cada alimento declara cuántos puntos de hambre cubre un kilo (F2): grano 32, tuna fresca 32, tuna seca 128 (128 = 32 × 0,8 / 0,2, cifra de papel). Un alimento de nutrición o de un mod declara el suyo.
 
 28. **Reglas del horario** (decisión del usuario, 2026-11-27; propuesta del creative-director):
     1. **Un servicio empezado se termina.** Un colono que ha salido hacia una fuente, o está en ella, cuando cambia la franja, termina el servicio aunque pise la franja siguiente. El tiempo que pisa una franja de trabajo no cuenta como trabajado (requisito 2). Un servicio nuevo no urgente solo empieza si la franja vigente cubre la necesidad.
@@ -233,7 +235,7 @@ Este sistema es dueño de los niveles, del horario, de la jornada, de las plazas
 | Sistema | Entra a necesidades | Sale de necesidades | Dueño |
 |---|---|---|---|
 | partida/tiempo | Hora del día, paso, cambio de día (fase 3), franjas de ritmo | El horario (para que las franjas coincidan, regla 6) | Tiempo (el reloj); necesidades (el horario) |
-| produccion/recursos-y-materiales | Existencias de `comida` y `lena` libres; reservas | Comandos de reservar y consumir (comida, leña); entrada de ceniza; los IDs `comida` y `ceniza` | Recursos (conservación); necesidades (cuánto se consume) |
+| produccion/recursos-y-materiales | Existencias libres de alimentos y de `lena`; reservas | Comandos de reservar y consumir (comida, leña); entrada de ceniza; los IDs `comida` y `ceniza` | Recursos (conservación); necesidades (cuánto se consume) |
 | mundo/clima | Temperatura mínima local del día en la celda de microclima del sitio del hogar (ADR-0023) | — | Clima (el dato); necesidades (el umbral de confort y el consumo) |
 | agua/hidrologia | Agua visible por celda (para elegir fuente) | Comando de extracción al beber; el agua bebida no vuelve (regla 13) | Hidrología (el agua); necesidades (cuánto beben) |
 | logistica/almacenamiento | Almacenamientos con comida y leña libres; dónde están | Reservas y consumos (a través de recursos); dónde se pide que haya leña y comida | Almacenamiento (el hueco y los límites); necesidades (quién consume) |
@@ -330,7 +332,7 @@ con `desgaste_efectivo`:
 La fórmula `cantidad` se define, por servicio, como la cantidad de recurso que lleva el nivel a 100, con tope por servicio:
 
 - **agua:** `litros = min(litros_max_bebida, (100 − nivel) / agua_pts_por_l)`;
-- **comida:** `kg = min(kg_max_comida, (100 − nivel) / comida_pts_por_kg)`;
+- **comida:** `kg = min(kg_max_comida × comida_pts_por_kg(comida) / comida_pts_por_kg(alimento), (100 − nivel) / comida_pts_por_kg(alimento))`: `kg_max_comida` se expresa en kg equivalentes de grano;
 - **calor:** `m³ = min(m3_max_quema, (100 − nivel + calor_noche_pendiente) / calor_pts_por_unidad)`, con `calor_noche_pendiente` = 0 fuera de la franja previa al sueño (regla 15). El nivel sube `min(100 − nivel, m³ × calor_pts_por_unidad)` y el resto quemado descuenta el pendiente;
 - **descanso** (sin recurso): `nivel' = min(100, nivel + descanso_recuperacion_h × factor_refugio_descanso × dt_h)`, solo si duerme en su hogar. `factor_refugio_descanso` = 1 con plaza y `factor_descanso_al_raso` al raso.
 
@@ -342,7 +344,7 @@ El nivel sube cuando se aplica el comando de consumo: `nivel' = min(100, nivel +
 | Variable | Tipo | Rango | Unidad | Origen | Descripción |
 |---|---|---|---|---|---|
 | `agua_pts_por_l` | real | 5–100 | puntos/l | data/ | Propuesta: 32 (3 l al día, F6) |
-| `comida_pts_por_kg` | real | 5–100 | puntos/kg | data/ | Propuesta: 32 (1,5 kg al día, F6) |
+| `comida_pts_por_kg` | real | 5–200 | puntos/kg | data/ | Un valor por alimento: `comida` 32 (1,5 kg de grano al día, F6), `prickly_pear_fruit` 32, `dried_prickly_pear` 128 |
 | `calor_pts_por_unidad` (por recurso `combustible`; `lena`) | real | 500–50.000 | puntos/unidad (m³) | data/ | Propuesta: `lena` 6.000 |
 | `litros_max_bebida`, `kg_max_comida`, `m3_max_quema` | real | > 0 | l, kg, m³ | data/ | Tope por servicio (propuesta: 1,5 l, 1 kg, 0,01 m³ = 60 puntos) |
 | `descanso_recuperacion_h` | real | 1–40 | puntos/h | data/ | Propuesta: 12,5 |
@@ -491,7 +493,7 @@ El mapa de sistemas ya lista, en la fila 10, todas las dependencias de esta tabl
 | `jornada_max_h` | 10 (horas de trabajo; provisional; defecto de 8 h, también provisional) | 8–12 | La jornada larga sale gratis (D31, pilar 2) | No hay jornada de producción | Regla 5b; validación de la jornada; `colonos/trabajo`, regla 35 |
 | `fraccion_jornada_antes_comida` | 0,5625 (4,5 de 8 h) | 0,25–0,75 | La comida llega al final de la jornada | La comida llega al principio | Regla 5b |
 | `factor_descanso_al_raso` | 0,6 | 0,3–1 | El refugio no importa | Los doce colapsan antes de la primera casa | F2; refugio |
-| `agua_pts_por_l`, `comida_pts_por_kg` | 32 / 32 | 5–100 | Consumo mínimo, sin tensión de producción | Consumo disparado | F2; F6 |
+| `agua_pts_por_l`, `comida_pts_por_kg` (por alimento) | 32 / 32 (grano y tuna fresca); tuna seca 128, fuera del rango, que pasa a 5–200 | 5–100 | Consumo mínimo, sin tensión de producción | Consumo disparado | F2; F6 |
 | `calor_pts_por_unidad` de `lena` | 6.000 | 500–50.000 | La leña casi no pesa | El invierno vacía la pila en días | F2; F4 |
 | `lena_inicial_campamento_m3` (para inicio y fin) | 1 (**natural**, provisional; lo ajusta el soak; `partida/inicio-y-fin` la convierte al mundo con k una sola vez al crear la existencia: 6,09 m³; E-B2) | > 0 | Sin presión de talar al empezar | Muertes por frío los primeros días | Requisito 8; F4 |
 | `temp_confort_c` | 10 | 0–25 | Se quema leña todo el año | Solo hay calor en los inviernos más duros | F4; clima |
@@ -599,3 +601,8 @@ Las 16 primeras, resueltas por el usuario el 2026-11-27 (la recomendación). La 
 14. **Resuelta (usuario, 2026-11-27): trabajo extra y descanso.** Nada en el MVP: el descanso baja igual trabajando que no (F1); si el trabajo duro hubiera de cansar más, entra con `colonos/animo`.
 15. **Resuelta (usuario, 2026-11-27): consumo de ayer en el resumen.** Se muestra (dato pasado); el consumo de hoy y los días que quedan, no (regla 20).
 16. **Resuelta (usuario, 2026-11-27): calibración conjunta de niveles y horas letales.** Se calibran con el soak cuando existan cultivos, recolección y ciclo de vida, revisando si la muerte por frío o por sed llega demasiado deprisa.
+
+### Cambio admin 2026-12-30: preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada — el orden «antes lo que antes se estropea» se aplica dentro del almacenamiento elegido; la fuente sigue siendo la más cercana (regla 12)]` La propuesta también decía «fruta fresca, fruta seca y grano, en ese orden» sin hablar de almacenamientos.
+- `[PREGUNTA: aplicada la recomendada — una ración es de un solo alimento; si queda poco, es parcial (regla 29)]` No está decidido si una ración mezcla alimentos.
+- `[PREGUNTA: aplicada la recomendada — el rango seguro de `comida_pts_por_kg` sube a 5–200]` La tuna seca (128) queda fuera del rango 5–100 de F2.

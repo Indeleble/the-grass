@@ -225,3 +225,13 @@ Con zonas, almacenamiento, recursos y los dobles de trabajo, transporte, edifici
 | Casos límite (obra retira planta, edificio, agua, pila) | CA-28, CA-29, CA-40, CA-41, CI-10 |
 | Requisitos visuales | CA-43 |
 | Rendimiento (ADR) | CA-44 |
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+Cambian los criterios de arriba: `recoger_frutos` da `prickly_pear_fruit` (donde dicen `comida` como salida de la fruta), la nopalera de arranque es de 1.200 y los tipos con plantas son tres. Los análisis y los CA-30 a CA-33 y CI-01 a CI-03 no cuentan el deterioro: se rehacen en la historia que lo meta.
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-DES-01 | GIVEN una zona `clearing` sobre nopales, uno de ellos con la etiqueta `difunto` WHEN trabaja un genérico THEN arranca los demás a `horas_retirar_planta` cada uno, con raíz, deja su residuo vegetal y no toca el del difunto | Reglas 2 y 4 | automático |
+| CA-DES-02 | GIVEN `recoger_frutos` sobre un nopal con fruta madura WHEN se cosecha THEN entra `prickly_pear_fruit`, no `food`, y los kilos cosechados ya no dispersan | Reglas 2 y 5 | automático |

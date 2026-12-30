@@ -2,7 +2,7 @@
 titulo: Edificios
 sistema: construccion/edificios
 estado: aprobado
-fecha: 2026-11-29
+fecha: 2026-12-30
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -21,6 +21,8 @@ relacionados:
 ---
 
 # Edificios
+
+> **Cambio admin 2026-12-30** (decisión del usuario del 2026-12-30: «la comida se estropea» y «el nopal tiene dos caras»; `production/informes/cambios-de-diseno/impacto-2026-12-30-comida-y-nopal.md`). La despensa es el primer almacén cubierto (regla 2). Vale para cuando entren plantas y colonos: el MVP sigue siendo solo hierba. Datos y código, pendientes en `production/epics/comida-y-nopal.md`. Las cifras nuevas son cuentas de papel, sin medir en el juego.
 
 ## Resumen
 
@@ -73,7 +75,7 @@ El jugador abre la zona, elige «vivienda básica» y arrastra un rectángulo ju
    - sus **componentes** de obra (regla 5): para cada uno, su tipo de tramo, su base de cálculo (`perimetro` o `area`), las horas por unidad de base y el material por unidad de base (recurso y cantidad);
    - la `fraccion_material_recuperado` por recurso y la `fraccion_trabajo_demoler` (regla 12);
    - su categoría y atributos de trabajo, a través del tipo de tramo (obras, regla 6).
-   - **MVP:** `vivienda_basica` y `edificio_de_trabajadores`, el edificio mínimo de 4 plazas (4 × 4 m = 16 m² = 4 de aforo), que ya es el «edificio de trabajadores» del modelo de trabajo y no un edificio de trabajo genérico. El `aserradero` (función `proceso`, `puestos_proceso` = 2; lo declara `produccion/procesos-y-subproductos`, cambio admin 2026-11-30) es el único edificio de proceso del MVP. Los almacenes cubiertos (almacenamiento) y los demás edificios de proceso (horno, taller) son tipos futuros, no del MVP; la función `proceso` y sus `puestos_proceso` quedan especificadas aquí para que esos tipos no cambien el sistema.
+   - **MVP:** `vivienda_basica` y `edificio_de_trabajadores`, el edificio mínimo de 4 plazas (4 × 4 m = 16 m² = 4 de aforo), que ya es el «edificio de trabajadores» del modelo de trabajo y no un edificio de trabajo genérico. El `aserradero` (función `proceso`, `puestos_proceso` = 2; lo declara `produccion/procesos-y-subproductos`, cambio admin 2026-11-30) es el único edificio de proceso del MVP. La `pantry` (despensa; después del MVP) es el único almacén cubierto: 4 × 6 m, 1,36 m³ de madera y 114 h de referencia (cifras de papel; `logistica/almacenamiento`, regla 2). Los demás almacenes y edificios de proceso (horno, taller) son tipos futuros; la función `proceso` y sus `puestos_proceso` quedan especificadas aquí para que esos tipos no cambien el sistema.
    - La **validación al arrancar** rechaza: un recurso o un tipo de tramo que no existe, un `lado_min_m` > `lado_max_m`, una `superficie_min_m2` imposible con esos lados, `m2_por_plaza` ≤ 0, un componente sin horas ni material, una capacidad no declarada, una fracción fuera de 0–1 y un tipo de función `proceso` sin `puestos_proceso` ≥ 1. Avisa (no rechaza) de un tipo de trabajadores cuya `superficie_min_m2` da 0 de aforo (zonas, Parámetros) y de `histeresis_anegado_m` = 0 (caso 8).
 3. **Colocar un edificio** (herramienta de edificios; comando del jugador o de un mod, regla 15).
    - Se elige tipo, se dibuja la huella dentro de **una** zona y, opcionalmente, se orienta la puerta (regla 9). El comando se emite al confirmar.
@@ -499,3 +501,6 @@ Las aplica la sesión principal (en los aprobados, en modo admin; no cambian su 
 - **`docs/10-sistemas/mapa-de-sistemas.md`**: fila 14, estado `borrador`; y filas de `colonos/salud`, `colonos/animo` y `produccion/herramientas` para que lean la medida de hacinamiento y el almacén de herramientas.
 - **`docs/10-sistemas/trazabilidad-borradores.md`**: filas de zone-system (§Edificio, §Capacidad de Trabajadores), medicine (hacinamiento), tools (almacén de herramientas) y ecology (cubiertas vegetales, aplazadas).
 - **Registro TR** (`requisitos-tecnicos.md`): los TR derivados de los puntos de «Pendiente de arquitectura».
+
+### Cambio admin 2026-12-30: preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada — la `pantry` declara una función nueva `almacen`; el reparto de su material y sus horas por componentes se hace al escribir la historia, con los coeficientes de los demás edificios]` La regla 2 no tiene una función para un almacén.

@@ -51,3 +51,8 @@ relacionados: [./especificacion.md]
 | CA-40 | GIVEN datos con `plazas_campamento` < 0 WHEN arranca la validación THEN la partida no se crea y el error nombra el parámetro; con `plazas_campamento` < `num_colonos_iniciales` hay un aviso y la partida se crea | Parámetros (validación) | automático |
 | CA-41 | GIVEN una creación válida con 12 fundadores WHEN se crean THEN este sistema emite 12 comandos de colocación en el punto de inicio a `colonos/transporte` (uno por fundador, en orden de identificador) y no modifica ninguna posición por su cuenta; transporte aplica la colocación (C-A5) | Interacción con transporte; regla 8 | automático |
 | CA-33 | GIVEN la partida creada WHEN se captura el campamento al amanecer THEN se ven los 12 fundadores, la pila de leña y la comida con su cantidad real, sin marcadores ni avisos de días restantes | Requisitos visuales | captura |
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+CA-20 no cuenta el deterioro ni el secado: con ellos, el puente pide secar la fruta y tener despensa (`produccion/recoleccion`, F4). Se rehace en la historia que meta el deterioro.
