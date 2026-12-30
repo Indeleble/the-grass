@@ -46,7 +46,7 @@ Terraformación 012b (hecha) y herramientas 088d4b. Comparte la herramienta de b
 
 ## Desviaciones y decisiones
 - `[PREGUNTA: aplicada la recomendada]` «El muro entero» es el muro de la simulación (un tramo recto); un muro dibujado con un quiebro son dos.
-- `[PREGUNTA: aplicada la especificación]` La demolición corta el talud del lado alto (regla 9, aprobada): con desnivel el terreno no queda «como estaba». Se mantiene la especificación.
+- La demolición corta el talud del lado alto (regla 9, aprobada): con desnivel el terreno no queda «como estaba». **Decidido por el usuario (2026-12-30): se queda así.**
 - Se pueden marcar varios muros y confirmar envía una orden por muro.
 - Texto propio para `wall_without_support` (demoler dejaría otro muro sin apoyo); los demás motivos de obra usan los del terreno.
 - `RoadFieldSection.DistanceToSegment` pasa a `internal` para no repetirla.
