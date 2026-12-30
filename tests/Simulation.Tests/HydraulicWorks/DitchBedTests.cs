@@ -188,11 +188,38 @@ public sealed class DitchBedTests
         Assert.Throws<ArgumentOutOfRangeException>(
             () => DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Earth, new Ratio(-1, 1_000), []));
 
-    // Fixed beds come after the MVP: better to say so than to ignore them.
+    // Only the first face takes a fixed bed yet: better to say so than to ignore the others.
     [Fact]
-    public void Resolve_WithAPinnedBed_IsNotSupportedYet() =>
+    public void Resolve_WithAFixedBedBeyondTheFirstFace_IsNotSupportedYet() =>
         Assert.Throws<NotSupportedException>(() => DitchBed.Resolve(
             ChainOf(Lengths(2)), Grounds(0, 0), Earth, Slope, [new PinnedBed(1, new Elevation(-5_000))]));
+
+    // CA-56: the player fixes the bed of the first face, where the water comes in.
+    [Theory]
+    [InlineData(1_000, 3_000)]
+    [InlineData(8_000, 8_000)]
+    public void Resolve_IntakeOnTheFirstFace_StartsTheBedThere(int intake, int others)
+    {
+        var result = DitchBed.Resolve(
+            ChainOf(Lengths(3)), Grounds(0, 0, 0), Earth, default, [new PinnedBed(0, new Elevation(-intake))]);
+
+        Assert.Null(result.Reason);
+        Assert.Equal([intake, others, others], result.BedUnits);
+    }
+
+    [Theory]
+    [InlineData(499, DitchReasons.IntakeOutOfRange)]
+    [InlineData(500, null)]
+    [InlineData(12_000, null)]
+    [InlineData(12_001, DitchReasons.IntakeOutOfRange)]
+    public void Resolve_IntakeAtTheEndsOfItsRange_IsAcceptedAndBeyondThemIsNot(int intake, string? reason)
+    {
+        var result = DitchBed.Resolve(
+            ChainOf(Lengths(2)), Grounds(0, 0), Earth, default, [new PinnedBed(0, new Elevation(-intake))]);
+
+        Assert.Equal(reason, result.Reason);
+        Assert.Equal(reason is null ? null : 0, result.FaultFace);
+    }
 
     // Ground at 10 m and a hollow at 9 m: in a mouth the depth is measured from the ground the ditch runs on, and the
     // row keeps the bed below the lower cell, which there makes it negative (obras hidráulicas 037).

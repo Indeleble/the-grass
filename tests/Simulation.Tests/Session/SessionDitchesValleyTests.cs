@@ -20,6 +20,9 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
 {
     private const int LengthMm = 30_000;
 
+    // Of the ditch that takes water: its bank is chosen for this very depth.
+    private const int DepthUnits = 5_000;
+
     [Fact]
     public void ADitchFromTheRiver_IsOnTheGridInTheNextStepAndSurvivesASave()
     {
@@ -60,10 +63,11 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
         Assert.Equal(session.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
     }
 
-    // Obras hidráulicas 009: nobody orders it, the water of the river runs into the ditch. The cap is generous: the
-    // time it takes is only noted.
+    // CA-10 and CA-50: from the river, through a mouth, the water gets into a ditch of 0.5 m. Nobody orders it. The
+    // cap is generous: the time it takes is only noted. [PREGUNTA: that one of 0.3 m stays dry is not asserted: the
+    // river of this valley carries some 0.4 m at almost every such bank, not the few cm the story counts on.]
     [Fact]
-    public void TheWaterOfTheRiver_ReachesTheEndOfTheDitchWithinTwoDays()
+    public void TheWaterOfTheRiver_GetsThroughAMouthIntoADitchDeepEnough()
     {
         const int stepsPerDay = 1_440;
         const double arrivalMetres = 0.010;
@@ -82,8 +86,10 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
             },
             valley.Terrain, 8));
         SessionFixture.Run(session, 1);
-        var stroke = FromTheRiver(session, valley.Terrain.StaticWater.Channel);
-        SessionDitchesTests.Send(session, SessionDitchesTests.Command(session, stroke));
+        var stroke = FromALowBank(session, valley.Terrain.StaticWater.Channel);
+        var command = SessionDitchesTests.Command(session, stroke);
+        SessionDitchesTests.Send(
+            session, command with { Profile = command.Profile with { DepthUnits = DepthUnits, OpensAtStart = true } });
         var ditches = SessionDitchesTests.DitchesOf(session);
         var faces = ditches.FacesOf(Assert.Single(ditches.Ids.ToArray()));
         var end = EndOf(session.Terrain.Shape, faces);
@@ -132,32 +138,13 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
     // asked with the same rule as the handler of the command.
     private static Stroke FromTheRiver(GameSession session, IReadOnlyList<CellIndex> river)
     {
-        var shape = session.Terrain.Shape;
         var type = SessionBase.TableOf<DitchType>(SessionFixture.Content).Get(0);
-        var faces = new FaceChannels(shape);
-        const int cell = GridResolve.CellSizeMm;
-        const int cells = LengthMm / cell;
         foreach (var start in river)
         {
-            var (x, z) = (start.Value % shape.WidthCells, start.Value / shape.WidthCells);
-            foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            foreach (var (stroke, _) in StraightFrom(session.Terrain.Shape, start))
             {
-                var (endX, endZ) = (x + (dx * cells), z + (dz * cells));
-                if (endX < 0 || endZ < 0 || endX >= shape.WidthCells || endZ >= shape.HeightCells)
-                {
-                    continue;
-                }
-
-                // From centre to centre, so that each face it takes is between two cells of the line.
-                var stroke = SessionDitchesTests.Line(
-                    new((x * cell) + (cell / 2), (z * cell) + (cell / 2)),
-                    new((endX * cell) + (cell / 2), (endZ * cell) + (cell / 2)));
                 var chain = SessionDitchesTests.ChainOf(session, stroke);
-                var grounds = chain.Faces.Select(face =>
-                {
-                    var (owner, neighbour) = faces.CellsOf(face.Face);
-                    return DitchBed.GroundOf(session.Terrain.Surface(owner), session.Terrain.Surface(neighbour));
-                }).ToArray();
+                var grounds = GroundsOf(session, chain);
                 if (DitchBed.Resolve(chain, grounds, type, SessionDitchesTests.Slope, []).Reason is null)
                 {
                     return stroke;
@@ -166,6 +153,78 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
         }
 
         throw new InvalidOperationException("No ditch of 30 m can be dug from the river.");
+    }
+
+    // The first river cell, in the order of the list, beside a bank between 0.45 and 0.50 m over its bed, from
+    // which 30 m in a straight line can be dug as deep as the test does.
+    private static Stroke FromALowBank(GameSession session, IReadOnlyList<CellIndex> river)
+    {
+        const int lowest = 4_500;
+        const int highest = 5_000;
+        var shape = session.Terrain.Shape;
+        foreach (var start in river)
+        {
+            foreach (var (stroke, bank) in StraightFrom(shape, start))
+            {
+                var rise = session.Terrain.Surface(bank).Units - session.Terrain.Surface(start).Units;
+                if (rise is >= lowest and <= highest && CanDig(session, stroke, bank))
+                {
+                    return stroke;
+                }
+            }
+        }
+
+        throw new InvalidOperationException("No bank of the river is between 0.45 and 0.50 m over its bed.");
+    }
+
+    // With the mouth on the first face, whose ground is that of the bank.
+    private static bool CanDig(GameSession session, Stroke stroke, CellIndex bank)
+    {
+        var type = SessionBase.TableOf<DitchType>(SessionFixture.Content).Get(0);
+        var chain = SessionDitchesTests.ChainOf(session, stroke);
+        var grounds = GroundsOf(session, chain);
+        var rows = (Elevation[])grounds.Clone();
+        grounds[0] = session.Terrain.Surface(bank);
+
+        return DitchBed.Resolve(
+            chain, grounds, rows, type with { DepthUnits = DepthUnits }, SessionDitchesTests.Slope, []).Reason is null;
+    }
+
+    private static Elevation[] GroundsOf(GameSession session, ChannelChain chain)
+    {
+        var faces = new FaceChannels(session.Terrain.Shape);
+
+        return
+        [
+            .. chain.Faces.Select(face =>
+            {
+                var (owner, neighbour) = faces.CellsOf(face.Face);
+                return DitchBed.GroundOf(session.Terrain.Surface(owner), session.Terrain.Surface(neighbour));
+            }),
+        ];
+    }
+
+    // The straight strokes of 30 m that start in the cell and stay on the map, each with its second cell. From centre
+    // to centre, so that each face it takes is between two cells of the line.
+    private static IEnumerable<(Stroke Stroke, CellIndex Second)> StraightFrom(GridShape shape, CellIndex start)
+    {
+        const int cell = GridResolve.CellSizeMm;
+        const int cells = LengthMm / cell;
+        var (x, z) = (start.Value % shape.WidthCells, start.Value / shape.WidthCells);
+        foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+        {
+            var (endX, endZ) = (x + (dx * cells), z + (dz * cells));
+            if (endX < 0 || endZ < 0 || endX >= shape.WidthCells || endZ >= shape.HeightCells)
+            {
+                continue;
+            }
+
+            var stroke = SessionDitchesTests.Line(
+                new((x * cell) + (cell / 2), (z * cell) + (cell / 2)),
+                new((endX * cell) + (cell / 2), (endZ * cell) + (cell / 2)));
+
+            yield return (stroke, new CellIndex(start.Value + dx + (dz * shape.WidthCells)));
+        }
     }
 
     private sealed class RecordingSolver(IWaterSolver twin, List<WaterStepInput> inputs) : IWaterSolver

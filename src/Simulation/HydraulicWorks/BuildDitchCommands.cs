@@ -9,23 +9,25 @@ namespace TheGrass.Simulation.HydraulicWorks;
 
 /// <summary><c>ditches.build</c>: a traced ditch and the faces the player saw it take (ADR-0020 D2). The result
 /// value is the id of the new ditch.</summary>
-/// <param name="Points">Of the canonical stroke of what was drawn. A fixed height is refused, like a fixed bed.</param>
+/// <param name="Points">Of the canonical stroke of what was drawn. A fixed height is refused.</param>
 /// <param name="Primitives">Of the same stroke, one between each two points.</param>
 /// <param name="TypeId">The load integer of its type in the table of ditch types.</param>
+/// <param name="Profile">The width and depth the player chose, and which of its ends are mouths.</param>
 /// <param name="Slope">Fall of the bed per metre of ditch.</param>
-/// <param name="Pins">Fixed beds; none are taken until they come after the MVP.</param>
+/// <param name="Pins">Fixed beds; only one on the first face, the intake, until the rest come after the MVP.</param>
 /// <param name="Faces">The faces from the start of the stroke. Their lengths do not travel.</param>
 public readonly record struct BuildDitchCommand(
     ImmutableArray<StrokePoint> Points,
     ImmutableArray<Primitive> Primitives,
     int TypeId,
+    DitchProfile Profile,
     Ratio Slope,
     ImmutableArray<PinnedBed> Pins,
     ImmutableArray<FaceIndex> Faces) : ICommand<Ditches>
 {
     public static CommandDeclaration Declaration { get; } = new(
         "ditches.build",
-        Version: 1,
+        Version: 2,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -43,11 +45,12 @@ public static class BuildDitches
     }
 
     public static BuildDitchCommand CommandOf(
-        Stroke stroke, int typeId, Ratio slope, ImmutableArray<PinnedBed> pins, ImmutableArray<FaceIndex> faces)
+        Stroke stroke, int typeId, DitchProfile profile, Ratio slope, ImmutableArray<PinnedBed> pins,
+        ImmutableArray<FaceIndex> faces)
     {
         ArgumentNullException.ThrowIfNull(stroke);
 
-        return new([.. stroke.Points], [.. stroke.Primitives], typeId, slope, pins, faces);
+        return new([.. stroke.Points], [.. stroke.Primitives], typeId, profile, slope, pins, faces);
     }
 
     /// <summary>The stroke a well-formed command carries.</summary>

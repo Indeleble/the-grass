@@ -18,13 +18,18 @@ public static class BuildDitchCodecs
         codecs.Add(new Codec());
     }
 
-    // The stroke, the type, the slope, the fixed beds and the faces.
+    // The stroke, the type, the profile, the slope, the fixed beds and the faces. Version 1 had no profile and is not
+    // read. [PREGUNTA: the recommended option is applied: no game or replay holds it, so it is not migrated.]
     private sealed class Codec : ICommandCodec<BuildDitchCommand>
     {
         public void Write(in BuildDitchCommand command, ICanonicalWriter writer)
         {
             StrokeState.Write(writer, BuildDitches.StrokeOf(command));
             writer.Write(command.TypeId);
+            writer.Write(command.Profile.WidthCm);
+            writer.Write(command.Profile.DepthUnits);
+            writer.Write(command.Profile.OpensAtStart);
+            writer.Write(command.Profile.OpensAtEnd);
             writer.Write(command.Slope.Numerator);
             writer.Write(command.Slope.Denominator);
             writer.WriteCount(command.Pins.Length);
@@ -43,17 +48,25 @@ public static class BuildDitchCodecs
 
         public BuildDitchCommand Read(ICanonicalReader reader, int version)
         {
+            if (version != BuildDitchCommand.Declaration.Version)
+            {
+                throw new InvalidDataException($"Version {version} does not say the width and depth of the ditch.");
+            }
+
             try
             {
                 return BuildDitches.CommandOf(
-                    StrokeState.Read(reader), reader.ReadInt32(), new Ratio(reader.ReadInt64(), reader.ReadInt64()),
-                    ReadPins(reader), ReadFaces(reader));
+                    StrokeState.Read(reader), reader.ReadInt32(), ReadProfile(reader),
+                    new Ratio(reader.ReadInt64(), reader.ReadInt64()), ReadPins(reader), ReadFaces(reader));
             }
             catch (Exception error) when (error is ArgumentException or OverflowException)
             {
                 throw new InvalidDataException($"It is not a ditch: {error.Message}", error);
             }
         }
+
+        private static DitchProfile ReadProfile(ICanonicalReader reader) =>
+            new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean());
 
         private static ImmutableArray<PinnedBed> ReadPins(ICanonicalReader reader)
         {

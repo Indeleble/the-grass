@@ -27,7 +27,7 @@ public sealed class DitchesTests
     private static readonly GridShape Shape = new(Side, Side, Side);
 
     private readonly TypeTable _types = new(Earth, ModDitch);
-    private readonly TerrainGrid _terrain = FlatTerrain();
+    private readonly TerrainGrid _terrain = GentleTerrain();
 
     [Fact]
     public void Add_OneDitch_CountsIt()
@@ -223,6 +223,28 @@ public sealed class DitchesTests
         AssertCorrupt(ditches, id, chain.Faces[0].Face);
     }
 
+    // The mouths are told twice, by the ditch and by the marks of its canals: both have to agree.
+    [Theory]
+    [InlineData(true, false, 0)]
+    [InlineData(false, true, 9)]
+    [InlineData(false, false, 0, 0)]
+    [InlineData(false, false, 9, 9)]
+    [InlineData(false, false, 4, 4)]
+    [InlineData(true, false, 4, 0, 4)]
+    [InlineData(true, true, 9, 0)]
+    public void Load_MouthsThatAreNotTheMarkedCanals_FailsNamingDitchAndFace(
+        bool opensAtStart, bool opensAtEnd, int wrong, params int[] marked)
+    {
+        var ditches = Empty();
+        var profile = Profile with { OpensAtStart = opensAtStart, OpensAtEnd = opensAtEnd };
+        var chain = ChainOf(Straight());
+        Assert.Equal(10, chain.Faces.Count);
+        PlaceCanals(chain, profile.WidthCm, marked);
+        var id = ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [], chain);
+
+        AssertCorrupt(ditches, id, chain.Faces[wrong].Face);
+    }
+
     // The data of today may differ from those of the save (ADR-0012 D12): what is dug keeps its width.
     [Fact]
     public void Load_ATypeWithAnotherWidthToday_KeepsTheDitch()
@@ -304,7 +326,7 @@ public sealed class DitchesTests
         var profile = new DitchProfile(widthCm, depthUnits, opensAtStart, opensAtEnd);
         var pin = new PinnedBed(0, new Elevation(90_000));
         var chain = ChainOf(Straight());
-        PlaceCanals(chain, widthCm);
+        PlaceCanals(chain, widthCm, opensAtStart ? 0 : chain.Faces.Count - 1);
         var id = ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [pin], chain);
 
         var loaded = Loaded(ditches, Context());
@@ -472,14 +494,16 @@ public sealed class DitchesTests
         return ditches.Add(stroke, typeId, Profile with { WidthCm = width }, Slope, pins, chain);
     }
 
-    private void PlaceCanals(ChannelChain chain, int widthCm) =>
+    /// <param name="mouths">The places in the chain of the canals marked as a mouth.</param>
+    private void PlaceCanals(ChannelChain chain, int widthCm, params int[] mouths) =>
         Edit(TerrainEdit.ChannelPlacement(chain.Faces
-            .Select(face => new FaceChannelRow(face.Face, (ushort)widthCm, 3_000, face.LengthMm, 1_000, false))
+            .Select((face, place) => new FaceChannelRow(
+                face.Face, (ushort)widthCm, 3_000, face.LengthMm, 1_000, false, mouths.Contains(place)))
             .ToArray()));
 
     // On a bare grid, whatever the terrain of the test already holds.
     private static ChannelChain ChainOf(Stroke stroke) =>
-        GridResolve.ResolveChannel(stroke, Side, Side, new Faces(FlatTerrain()));
+        GridResolve.ResolveChannel(stroke, Side, Side, new Faces(GentleTerrain()));
 
     private static PinnedBed[] PinsAt(int[] places) =>
         places.Select(place => new PinnedBed(place, new Elevation(90_000))).ToArray();
@@ -499,7 +523,7 @@ public sealed class DitchesTests
             new CommandDeclaration("test.trace_ditch", 1, ApplyStage.Terrain, ImmutableArray.Create(CommandOrigin.Mod)),
             (in Trace _) => null);
         var queue = new CommandQueue(types, new EmitterTable([], ["mod.first", "mod.second"]));
-        var terrain = FlatTerrain();
+        var terrain = GentleTerrain();
         var ditches = new Ditches(_types, terrain);
         queue.RegisterHandler<Trace>(new Tracer(command =>
             ditches.Add(
@@ -531,9 +555,10 @@ public sealed class DitchesTests
     private static Stroke Line(Mm2 start, Mm2 end, int sagittaMm) =>
         new([new StrokePoint(start), new StrokePoint(end)], [new Primitive(sagittaMm)]);
 
-    private static TerrainGrid FlatTerrain()
+    // It climbs 0.1 mm per column: a canal can only be marked as a mouth between two cells of different elevation.
+    private static TerrainGrid GentleTerrain()
     {
-        var surface = Enumerable.Repeat(100_000, Shape.CellCount).ToArray();
+        var surface = Enumerable.Range(0, Shape.CellCount).Select(cell => 100_000 + (cell % Side)).ToArray();
 
         return new TerrainGrid(new InitialTerrain
         {

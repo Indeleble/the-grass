@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
@@ -11,6 +12,7 @@ using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Tests.Guardado;
 using TheGrass.Simulation.Tests.Roads;
 using TheGrass.Simulation.World.Terraforming;
@@ -30,6 +32,10 @@ public sealed class BuildDitchTests
     private const int DirtRoad = 0;
     private const int Footbridge = 1;
 
+    private const int Deep = 5_000;
+    private const int Hollow = Ground - 10_000;
+
+    private static readonly DitchProfile Standard = new(TypeWidthCm, TypeDepthUnits, false, false);
     private static readonly Ratio Slope = new(3, 1_000);
     private static readonly GridShape Shape = new(Side, Side, Side);
 
@@ -43,7 +49,8 @@ public sealed class BuildDitchTests
         var stroke = new Stroke(
             [new(new(1_000, 2_000), new Anchor(AnchorKind.Node, 3), 40), new(new(9_000, 2_000))], [new Primitive(500)]);
         var command = BuildDitches.CommandOf(
-            stroke, 1, new Ratio(-3, 1_000), [new(2, new Elevation(90_000))], [new(4), new(9)]);
+            stroke, 1, new(20, 4_000, true, false), new Ratio(-3, 1_000), [new(2, new Elevation(90_000))],
+            [new(4), new(9)]);
         var writer = new CanonicalWriter();
 
         codecs.Write(in command, writer);
@@ -52,6 +59,7 @@ public sealed class BuildDitchTests
         Assert.Equal(stroke.Points.ToArray(), read.Points);
         Assert.Equal(stroke.Primitives.ToArray(), read.Primitives);
         Assert.Equal(command.TypeId, read.TypeId);
+        Assert.Equal(command.Profile, read.Profile);
         Assert.Equal(command.Slope, read.Slope);
         Assert.Equal(command.Pins, read.Pins);
         Assert.Equal(command.Faces, read.Faces);
@@ -184,7 +192,7 @@ public sealed class BuildDitchTests
         var outside = Line(new(1_000, 5_000), new(65_000, 5_000));
 
         game.AssertRejected(
-            BuildDitches.CommandOf(outside, 0, Slope, [], Game.FacesOf(Straight())), DitchReasons.OutsideMap);
+            BuildDitches.CommandOf(outside, 0, Standard, Slope, [], Game.FacesOf(Straight())), DitchReasons.OutsideMap);
     }
 
     // A malformed order must not break the queue: a vertex of this arc does not fit a position.
@@ -195,7 +203,7 @@ public sealed class BuildDitchTests
         var stroke = new Stroke(
             [new(new(int.MaxValue, 0)), new(new(int.MaxValue, 2_000_000))], [new Primitive(900_000)]);
 
-        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Slope, [], []), DitchReasons.OutsideMap);
+        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], []), DitchReasons.OutsideMap);
     }
 
     [Fact]
@@ -219,7 +227,7 @@ public sealed class BuildDitchTests
             ],
             new Primitive[5]);
 
-        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Slope, [], []), DitchReasons.FaceHasChannel);
+        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], []), DitchReasons.FaceHasChannel);
     }
 
     // CA-07
@@ -270,7 +278,7 @@ public sealed class BuildDitchTests
         var game = new Game();
 
         game.AssertRejected(
-            BuildDitches.CommandOf(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Slope, [], []),
+            BuildDitches.CommandOf(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Standard, Slope, [], []),
             DitchReasons.WithoutFaces);
     }
 
@@ -419,6 +427,208 @@ public sealed class BuildDitchTests
         Assert.Equal(first.Count, reversed.Count);
     }
 
+    [Fact]
+    public void Codec_VersionOne_IsRefused()
+    {
+        var types = new CommandTypeRegistry();
+        BuildDitches.Register(types);
+        var codecs = new CommandCodecs(types);
+        BuildDitchCodecs.AddTo(codecs);
+        var writer = new CanonicalWriter();
+        writer.Write(BuildDitchCommand.Declaration.TextId);
+        writer.Write(1);
+        StrokeState.Write(writer, Straight());
+        writer.Write(0);
+        writer.Write(Slope.Numerator);
+        writer.Write(Slope.Denominator);
+        writer.WriteCount(0);
+        writer.WriteCount(0);
+
+        Assert.Equal(2, BuildDitchCommand.Declaration.Version);
+        Assert.Throws<InvalidDataException>(() => codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray())));
+    }
+
+    // Story 040: the ditch takes the section the player chose, not that of its type.
+    [Fact]
+    public void Build_WithAChosenWidthAndDepth_DigsThem()
+    {
+        var game = new Game();
+        var profile = new DitchProfile(20, 3_500, false, false);
+
+        Assert.True(game.Send(Game.Command(Straight(), profile) with { Slope = default }).Applied);
+
+        Assert.Equal(profile, game.Ditches.DitchOf(Assert.Single(game.Ditches.Ids.ToArray())).Profile);
+        Assert.All(Rows(game, Straight()), row => Assert.Equal((20, 3_500), (row.WidthCm, row.BedUnits)));
+    }
+
+    // CA-53
+    [Theory]
+    [InlineData(19, 5_000, DitchReasons.WidthOutOfRange)]
+    [InlineData(101, 5_000, DitchReasons.WidthOutOfRange)]
+    [InlineData(50, 1_900, DitchReasons.DepthOutOfRange)]
+    [InlineData(50, 10_100, DitchReasons.DepthOutOfRange)]
+    public void Build_WithASectionOutOfTheRangeOfItsType_IsRejected(int widthCm, int depthUnits, string reason)
+    {
+        var game = new Game();
+
+        game.AssertRejected(Game.Command(Straight(), new(widthCm, depthUnits, false, false)), reason);
+    }
+
+    [Theory]
+    [InlineData(20, 2_000)]
+    [InlineData(100, 10_000)]
+    public void Build_WithASectionAtTheEndOfTheRange_IsAccepted(int widthCm, int depthUnits)
+    {
+        var game = new Game();
+
+        Assert.True(game.Send(Game.Command(Straight(), new(widthCm, depthUnits, false, false))).Applied);
+    }
+
+    // CA-53 and CA-56: on flat ground, a raised intake changes the first face alone and a lowered one sinks all.
+    [Theory]
+    [InlineData(500, Deep)]
+    [InlineData(1_000, Deep)]
+    [InlineData(8_000, 8_000)]
+    [InlineData(15_000, 15_000)]
+    public void Build_WithAnIntake_FixesTheBedOfTheFirstFace(int intake, int others)
+    {
+        var game = new Game();
+
+        Assert.True(game.Send(WithIntake(Game.Command(Straight(), Flat()), intake)).Applied);
+
+        var beds = Rows(game, Straight()).Select(row => row.BedUnits).ToArray();
+        Assert.Equal(intake, beds[0]);
+        Assert.All(beds.Skip(1), bed => Assert.Equal(others, bed));
+        var id = Assert.Single(game.Ditches.Ids.ToArray());
+        Assert.Equal(new PinnedBed(0, new Elevation(Ground - intake)), Assert.Single(game.Ditches.DitchOf(id).Pins));
+    }
+
+    [Theory]
+    [InlineData(400)]
+    [InlineData(15_100)]
+    public void Build_WithAnIntakeOutOfItsRange_IsRejected(int intake)
+    {
+        var game = new Game();
+
+        game.AssertRejected(WithIntake(Game.Command(Straight(), Flat()), intake), DitchReasons.IntakeOutOfRange);
+    }
+
+    [Fact]
+    public void Build_WithASecondFixedBed_IsRejected()
+    {
+        var game = new Game();
+        var command = Game.Command(Straight()) with
+        {
+            Pins = [new(0, new Elevation(95_000)), new(1, new Elevation(95_000))],
+        };
+
+        game.AssertRejected(command, DitchReasons.FixedBedsUnsupported);
+    }
+
+    // Rule 3 and F1: in a mouth the depth is measured from the land, and the row says which cell is the hollow.
+    [Theory]
+    [InlineData(1_000, 21_000, 0, true)]
+    [InlineData(1_000, 21_000, 10, false)]
+    [InlineData(21_000, 1_000, 10, true)]
+    [InlineData(21_000, 1_000, 0, false)]
+    public void Build_WithAMouth_MarksItsFaceAndTakesUpTheLandCell(int fromX, int toX, int hollowX, bool atStart)
+    {
+        var game = new Game(heightAt: cell => cell == Cell(hollowX, 2) ? Hollow : Ground);
+        var stroke = Line(new(fromX, 5_000), new(toX, 5_000));
+        var profile = new DitchProfile(TypeWidthCm, Deep, atStart, !atStart);
+
+        Assert.True(game.Send(Game.Command(stroke, profile) with { Slope = default }).Applied);
+
+        var rows = Rows(game, stroke);
+        var mouth = atStart ? 0 : rows.Length - 1;
+        Assert.All(Enumerable.Range(0, rows.Length), at => Assert.Equal(at == mouth, rows[at].IsIntake));
+        Assert.All(Enumerable.Range(0, rows.Length), at => Assert.Equal(at == mouth ? -Deep : Deep, rows[at].BedUnits));
+        var land = Cell(hollowX == 0 ? 1 : 9, 2);
+        Assert.True(game.Terrain.Occupancy(land).HasFlag(CellOccupancy.ChannelCell));
+        Assert.False(game.Terrain.Occupancy(Cell(hollowX, 2)).HasFlag(CellOccupancy.ChannelCell));
+    }
+
+    // The intake of a mouth is measured from the land too.
+    [Fact]
+    public void Build_WithAnIntakeInAMouth_MeasuresItFromTheLand()
+    {
+        var game = new Game(heightAt: cell => cell == Cell(0, 2) ? Hollow : Ground);
+        var command = Game.Command(Straight(), Flat() with { OpensAtStart = true });
+
+        Assert.True(game.Send(WithIntake(command, 8_000)).Applied);
+
+        Assert.Equal(-2_000, Rows(game, Straight())[0].BedUnits);
+    }
+
+    [Theory]
+    [InlineData(Ground, true)]
+    [InlineData(Ground, false)]
+    [InlineData(Ground + 100, true)]
+    [InlineData(Ground + 100, false)]
+    public void Build_WithAMouthWithoutAHollow_IsRejected(int outer, bool atStart)
+    {
+        var outerCell = Cell(atStart ? 0 : 10, 2);
+        var game = new Game(heightAt: cell => cell == outerCell ? outer : Ground);
+
+        game.AssertRejected(
+            Game.Command(Straight(), new(TypeWidthCm, Deep, atStart, !atStart)), DitchReasons.MouthWithoutHole);
+    }
+
+    // With one face and both mouths no cell is the land one.
+    [Fact]
+    public void Build_OfOneFaceWithBothMouths_IsRejected()
+    {
+        var game = new Game(heightAt: cell => cell == Cell(0, 2) ? Hollow : Ground);
+        var stroke = Line(new(1_000, 5_000), new(3_000, 5_000));
+
+        game.AssertRejected(
+            Game.Command(stroke, new(TypeWidthCm, Deep, true, true)), DitchReasons.MouthWithoutHole);
+        Assert.True(game.Send(Game.Command(stroke, new(TypeWidthCm, Deep, true, false))).Applied);
+    }
+
+    [Fact]
+    public void SavedWithMouthsAndAnIntake_GivesBackTheDitchAndItsFaces()
+    {
+        var game = new Game(heightAt: cell => cell == Cell(0, 2) || cell == Cell(10, 2) ? Hollow : Ground);
+        var profile = new DitchProfile(30, 4_000, true, true);
+        Assert.True(game.Send(WithIntake(Game.Command(Straight(), profile) with { Slope = default }, 6_000)).Applied);
+        var id = Assert.Single(game.Ditches.Ids.ToArray());
+
+        var loaded = new Ditches(game.Types, game.Terrain);
+        SavableStateRoundTrip.Load(
+            loaded, SavableStateRoundTrip.Exported(game.Ditches), game.Ditches.StateVersion, new Catalogue(game.Types));
+
+        var (saved, read) = (game.Ditches.DitchOf(id), loaded.DitchOf(id));
+        Assert.Equal(profile, read.Profile);
+        Assert.Equal(saved.Pins, read.Pins);
+        Assert.Equal(game.Ditches.FacesOf(id), loaded.FacesOf(id));
+    }
+
+    // The number of a reason is kept in the order log: the new ones go after those there were.
+    [Theory]
+    [InlineData(DitchReasons.FaceInWall, 15)]
+    [InlineData(DitchReasons.WidthOutOfRange, 16)]
+    [InlineData(DitchReasons.DepthOutOfRange, 17)]
+    [InlineData(DitchReasons.IntakeOutOfRange, 18)]
+    [InlineData(DitchReasons.MouthWithoutHole, 19)]
+    public void CodeOf_AReason_KeepsItsNumber(string reason, int number) =>
+        Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(reason));
+
+    private static DitchProfile Flat() => new(TypeWidthCm, Deep, false, false);
+
+    // With no slope, so that the bed only moves with the intake.
+    private static BuildDitchCommand WithIntake(BuildDitchCommand command, int depthUnits) =>
+        command with { Slope = default, Pins = [new(0, new Elevation(Ground - depthUnits))] };
+
+    private static FaceChannelRow[] Rows(Game game, Stroke stroke) =>
+    [
+        .. Game.ChainOf(stroke).Faces.Select(face =>
+        {
+            Assert.True(game.Terrain.TryGetChannel(face.Face, out var row));
+            return row;
+        }),
+    ];
+
     private static (byte[] Hash, int Count) HashAfterOneStep(params (string Mod, Stroke Stroke)[] sent)
     {
         var game = new Game();
@@ -495,9 +705,12 @@ public sealed class BuildDitchTests
 
         public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) => [.. ChainOf(stroke).Faces.Select(face => face.Face)];
 
-        // What the tool sends for a stroke it has resolved.
+        public static BuildDitchCommand Command(Stroke stroke, DitchProfile profile) =>
+            Command(stroke) with { Profile = profile };
+
+        // What the tool sends for a stroke it has resolved, with the section of the type and no mouths.
         public static BuildDitchCommand Command(Stroke stroke) =>
-            BuildDitches.CommandOf(stroke, 0, Slope, [], FacesOf(stroke));
+            BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], FacesOf(stroke));
 
         public CommandOutcome Build(Stroke stroke) => Send(Command(stroke));
 
@@ -577,6 +790,14 @@ public sealed class BuildDitchTests
         public bool IsFootbridge(RoadSectionId id) => network.Section(id).TypeId == Footbridge;
     }
 
+    private sealed class Catalogue(TypeTable types) : ILoadContext
+    {
+        public SaveHeader Header => throw new NotSupportedException("This test gives no header.");
+
+        public int[] ResolveContentIds(string table, IReadOnlyList<string> savedTextIds) =>
+            [.. savedTextIds.Select(types.IdOf)];
+    }
+
     private sealed class Bare : IFaceReader
     {
         public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
@@ -610,7 +831,7 @@ public sealed class BuildDitchTests
             MinIntakeDepthUnits = 500,
             WidthCm = TypeWidthCm,
             DepthUnits = TypeDepthUnits,
-            MaxDepthUnits = 12_000,
+            MaxDepthUnits = 15_000,
             DefaultSlope = Slope,
             MinCurveRadiusMm = minRadiusMm,
         };
