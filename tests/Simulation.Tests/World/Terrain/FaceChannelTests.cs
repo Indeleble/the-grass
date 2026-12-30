@@ -359,4 +359,44 @@ public class FaceChannelTests
 
         AssertRefused(Put(channel), TerrainEditReasons.InvalidChannel);
     }
+
+    // What the record of the GPU holds (ADR-0020 D3): 200 cm, 511 cm once rounded, and 22 bits of depth.
+    [Theory]
+    [InlineData(200, 2_000, 3_000)]
+    [InlineData(40, 5_114, 3_000)]
+    [InlineData(40, 2_000, -8_388_608)]
+    [InlineData(40, 2_000, 4_194_303)]
+    public void CanApply_AChannelAtTheEdgesOfTheGpuRecord_IsAccepted(ushort width, ushort length, int bed) =>
+        Applied(new TerrainGrid(Flat()), Put(new FaceChannelRow(EastOf(Middle), width, bed, length, 1_000, false)));
+
+    [Theory]
+    [InlineData(201, 2_000, 3_000)]
+    [InlineData(40, 5_115, 3_000)]
+    [InlineData(40, 2_000, -8_388_609)]
+    [InlineData(40, 2_000, 4_194_304)]
+    [InlineData(40, 2_000, 8_388_608)]
+    [InlineData(40, 2_000, int.MaxValue)]
+    public void CanApply_AChannelBeyondTheGpuRecord_IsRefused(ushort width, ushort length, int bed) => AssertRefused(
+        Put(new FaceChannelRow(EastOf(Middle), width, bed, length, 1_000, false)), TerrainEditReasons.InvalidChannel);
+
+    // The ditch of the higher cell is as deep as its bed lies below that cell, with the rise on it.
+    [Theory]
+    [InlineData(1_000, 0, 4_193_303, true)]
+    [InlineData(1_000, 0, 4_193_304, false)]
+    [InlineData(0, 1_000, 4_193_303, true)]
+    [InlineData(0, 1_000, 4_193_304, false)]
+    public void CanApply_AChannelBesideAHigherCell_CountsItsDepthFromThere(
+        int higherBy, int rise, int bed, bool isAccepted)
+    {
+        var surfaces = Filled(Surface);
+        surfaces[East] += higherBy;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        Applied(grid, TerrainEdit.ObstacleRise(new CellThickness[] { new(new CellIndex(East), rise) }));
+
+        var canApply = new TerrainEditor(grid).CanApply(
+            Put(Channel(EastOf(Middle)) with { BedUnits = bed }), out var reason);
+
+        Assert.Equal(isAccepted, canApply);
+        Assert.Equal(isAccepted ? ReasonCode.None : TerrainEditReasons.InvalidChannel, reason);
+    }
 }

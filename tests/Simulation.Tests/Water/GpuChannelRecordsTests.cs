@@ -27,7 +27,7 @@ public sealed class GpuChannelRecordsTests
 
         var record = records.RecordsOf(0);
         Assert.Equal(141u, record[3] & 0x1FF);
-        Assert.Equal(50u | (3_000u << 16), record[1]);
+        Assert.Equal(50u | (3_000u << 8), record[1]);
         Assert.Equal(0u, record[2]);
     }
 
@@ -60,8 +60,8 @@ public sealed class GpuChannelRecordsTests
     public static TheoryData<int, int, int, bool> Unsupported => new()
     {
         { 201, 3_000, 1_000, false },
-        { 50, -1, 1_000, false },
-        { 50, 65_536, 1_000, false },
+        { 50, -8_388_609, 1_000, false },
+        { 50, 8_388_608, 1_000, false },
         { 50, 3_000, 500, false },
         { 50, 3_000, 1_000, true },
     };
@@ -76,6 +76,93 @@ public sealed class GpuChannelRecordsTests
         var error = Record.Exception(() => NewRecords().ThrowIfUnsupported([new ChannelEdit(East(1, 1), channel)]));
 
         Assert.True(error is ArgumentOutOfRangeException or NotSupportedException, $"{error}");
+    }
+
+    // The bed of a row is negative where it lies above the cell, as in a mouth (obras hidráulicas 038).
+    [Theory]
+    [InlineData(-50_000)]
+    [InlineData(-7_000)]
+    [InlineData(0)]
+    [InlineData(15_000)]
+    [InlineData(30_000)]
+    public void ASignedBed_GoesAndComesBackExactly(int bed)
+    {
+        ChannelEdit[] edits =
+        [
+            new(East(5, 5), Ditch with { WidthCm = 20, BedUnits = bed }),
+            new(South(5, 5), Ditch with { WidthCm = 100, BedUnits = bed }),
+        ];
+        var records = NewRecords();
+
+        records.ThrowIfUnsupported(edits);
+        records.Apply([], edits);
+
+        var headers = Headers(records);
+        Assert.Equal(
+            edits.Select(edit => (edit.Face, edit.Channel!.Value)),
+            GpuChannelRecords.Decode(Shape, headers, Lay(records, headers)));
+        Assert.Equal(20u | (uint)(bed << 8), records.RecordsOf(0)[1]);
+    }
+
+    [Theory]
+    [InlineData(200, 3_000)]
+    [InlineData(50, -8_388_608)]
+    [InlineData(50, 8_388_607)]
+    public void TheEdgesOfTheFaceWord_AreAccepted(int width, int bed) => NewRecords().ThrowIfUnsupported(
+        [new ChannelEdit(East(1, 1), Ditch with { WidthCm = (ushort)width, BedUnits = bed })]);
+
+    [Theory]
+    [InlineData(201, 3_000, "width")]
+    [InlineData(50, -8_388_609, "bed")]
+    [InlineData(50, 8_388_608, "bed")]
+    public void BeyondTheFaceWord_IsRefusedWithItsReason(int width, int bed, string reason)
+    {
+        var channel = Ditch with { WidthCm = (ushort)width, BedUnits = bed };
+
+        var error = Assert.Throws<ArgumentOutOfRangeException>(
+            () => NewRecords().ThrowIfUnsupported([new ChannelEdit(East(1, 1), channel)]));
+
+        Assert.Contains($"The face record holds a {reason}", error.Message, StringComparison.Ordinal);
+    }
+
+    // The floor of the ditch is that of the twin (037): a hollow holds its water as before, with no capacity.
+    [Fact]
+    public void TheHollowCellOfAMouth_HasNoDitchBelowIt()
+    {
+        var bed = Enumerable.Repeat(new Elevation(BedUnits), Shape.CellCount).ToArray();
+        bed[Cell(5, 5).Value] = new Elevation(BedUnits - 10_000);
+        var records = new GpuChannelRecords(Shape, bed);
+
+        records.Apply([], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = -7_000 })]);
+
+        var hollow = records.RecordsOf(0);
+        Assert.Equal(0u, hollow[0] >> 10);
+    }
+
+    // The depth of the ditch has 22 bits: on flat ground it is the bed of its deepest face.
+    [Fact]
+    public void ADitchAtTheDeepestOfItsWord_GoesExactly_AndOneDeeperThrows()
+    {
+        const int deepest = 4_194_303;
+        var records = NewRecords();
+
+        records.Apply([], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = deepest })]);
+
+        Assert.Equal((uint)deepest, records.RecordsOf(0)[0] >> 10);
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() => NewRecords().Apply(
+            [], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = deepest + 1 })]));
+        Assert.Contains("The ditch record holds a depth", error.Message, StringComparison.Ordinal);
+    }
+
+    // The ground beside a ditch may still rise after it is dug.
+    [Fact]
+    public void ARiseThatLeavesTheDitchTooDeep_Throws()
+    {
+        var records = NewRecords();
+        records.Apply([], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = 4_194_303 })]);
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => records.Apply([new BedElevationEdit(Cell(6, 5), new Elevation(BedUnits + 1))], []));
     }
 
     [Fact]

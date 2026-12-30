@@ -373,6 +373,27 @@ public sealed class BuildDitchTests
         Assert.True(game.Build(Line(new(1_998, 5_000), new(2_003, 5_000))).Applied);
     }
 
+    // The record of the GPU holds up to 511 cm of a face, and a stroke may wind within a cell.
+    [Fact]
+    public void Build_WindingInACellBeyondWhatAFaceHolds_IsRejected()
+    {
+        var game = new Game();
+        var stroke = Polyline(new(200, 200), new(1_800, 200), new(200, 1_000), new(1_800, 1_000), new(3_000, 1_800));
+
+        game.AssertRejected(Game.Command(stroke), DitchReasons.FaceTooLong);
+    }
+
+    [Fact]
+    public void Build_WithAFaceOf5115Millimetres_IsRejectedAndOneOf5114IsAccepted()
+    {
+        var game = new Game();
+
+        game.AssertRejected(Game.Command(WindingTo(2_101)), DitchReasons.FaceTooLong);
+        Assert.True(game.Build(WindingTo(2_100)).Applied);
+        var id = Assert.Single(game.Ditches.Ids.ToArray());
+        Assert.Equal(5_114, Assert.Single(game.Ditches.FacesOf(id)).LengthMm);
+    }
+
     [Fact]
     public void Build_ThatTheGridRefuses_IsRejectedAndRegistersNothing()
     {
@@ -410,6 +431,12 @@ public sealed class BuildDitchTests
     }
 
     private static Stroke Straight() => Line(new(1_000, 5_000), new(21_000, 5_000));
+
+    private static Stroke WindingTo(int endX) => Polyline(
+        new(100, 100), new(1_557, 100), new(1_557, 200), new(100, 200), new(100, 300), new(endX, 300));
+
+    private static Stroke Polyline(params Mm2[] points) =>
+        new([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
 
     private static Stroke Line(Mm2 start, Mm2 end) => new([new(start), new(end)], [default(Primitive)]);
 

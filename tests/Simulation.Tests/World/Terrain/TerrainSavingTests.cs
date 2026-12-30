@@ -358,6 +358,9 @@ public class TerrainSavingTests
     [InlineData(21, 0)]
     [InlineData(21, 70_000)]
     [InlineData(13, 0)]
+    [InlineData(21, 201)]
+    [InlineData(17, 4_194_304)]
+    [InlineData(13, 5_115)]
     [InlineData(9, 1_001)]
     public void Import_AMalformedChannel_IsRejected(int fromTheEnd, int value)
     {

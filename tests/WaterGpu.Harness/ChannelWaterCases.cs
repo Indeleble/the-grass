@@ -28,6 +28,10 @@ internal static class ChannelWaterCases
         ["channel-water-flooded"] = () => Parity(ChannelWaterMaps.Flooded(200), "flooded"),
         ["channel-water-arcs5"] = () => Parity(ChannelWaterMaps.Stroke("arcs5", 600), "arcs of 5 m"),
         ["channel-water-river"] = () => Parity(ChannelWaterMaps.River(400), "river"),
+        ["channel-water-mouth-out"] = () => Parity(ChannelWaterMaps.MouthOut(600), "out of a hole"),
+        ["channel-water-mouth-dry"] = MouthDry,
+        ["channel-water-mouth-deep"] = MouthDeep,
+        ["channel-water-mouth-in"] = MouthIn,
         ["channel-water-shut"] = ShutHalfWay,
         ["channel-water-film-below"] = () => ThinSheet(-1),
         ["channel-water-film-above"] = () => ThinSheet(1),
@@ -39,7 +43,29 @@ internal static class ChannelWaterCases
         ["channel-core-cost-dense"] = CoreCostDense,
     };
 
-    private static string? Parity(DitchMap map, string label, bool reaches = true)
+    // A bed above the water of the hole takes nothing, in either solver (CA-49).
+    private static string? MouthDry() => Parity(
+        ChannelWaterMaps.MouthDry(600), "out of a hole, bed above its water", reaches: false,
+        also: (map, state) => map.Ditch.Sum(cell => (long)state.WaterAt(cell)) is var units && units != 0
+            ? $"{units} units in the ditch"
+            : null);
+
+    // A ditch deeper than the hollow it takes from: water comes in and none goes over the land.
+    private static string? MouthDeep() => Parity(
+        ChannelWaterMaps.MouthDeep(600), "deeper than the hollow",
+        also: (map, state) => ChannelWaterMaps.OutOfTheDitch(map, state) is var units && units != 0
+            ? $"{units} units out of the ditch"
+            : null);
+
+    // Falls into the hole, which then rises over the bed and backs the water up (CA-51).
+    private static string? MouthIn() => Parity(
+        ChannelWaterMaps.MouthIn(600), "into a hole that rises",
+        also: (map, state) => state.WaterAt(map.Hole) <= ChannelWaterMaps.UnitsAtTheBedOfTheMouth
+            ? $"{state.WaterAt(map.Hole)} units in the hole: it never backs the water up"
+            : null);
+
+    private static string? Parity(
+        DitchMap map, string label, bool reaches = true, Func<DitchMap, WaterState, string?>? also = null)
     {
         using var pair = new ChannelPair(map.Valley) { WetUnits = map.WetUnits };
         for (var step = 1; step <= map.Steps; step++)
@@ -58,11 +84,18 @@ internal static class ChannelWaterCases
         }
 
         pair.Report(label);
-        if (!reaches)
-        {
-            return pair.Compare(label);
-        }
 
+        return Broken(map, pair, also) is { } broken ? $"{label}: {broken}"
+            : reaches ? Reached(map, pair, label)
+            : pair.Compare(label);
+    }
+
+    // What a case asks beyond parity, of both solvers.
+    private static string? Broken(DitchMap map, ChannelPair pair, Func<DitchMap, WaterState, string?>? also) =>
+        also is null ? null : also(map, pair.Twin) ?? also(map, pair.Gpu.ExportState());
+
+    private static string? Reached(DitchMap map, ChannelPair pair, string label)
+    {
         var water = pair.Gpu.ExportState();
 
         return water.WaterAt(map.Far) == 0 ? $"{label}: no water at the far end of the ditch"

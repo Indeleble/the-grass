@@ -27,7 +27,8 @@ public sealed record ChannelUpload(
 /// mask of 256 cells, counts before each word of the mask, flags) and 4 words per cell with a ditch:
 /// <list type="bullet">
 /// <item>the ditch: area in cm² from bit 9 up (bits 0–9) and depth below the bed in units of elevation (10–31);</item>
-/// <item>the east and the south face: width in cm (bits 0–15) and bed below the face (16–31), 0 without a row;</item>
+/// <item>the east and the south face: width in cm (bits 0–7) and bed below the face, signed (8–31), negative where it
+/// lies above the lower of its cells, as in a mouth; 0 without a row;</item>
 /// <item>the length in cm of each face (bits 0–8 and 9–17), the low 9 bits of the area (18–26) and whether each
 /// gate is shut (27 and 28).</item>
 /// </list>
@@ -39,15 +40,24 @@ public sealed class GpuChannelRecords
     public const int HeaderWords = 12;
     public const int RecordWords = 4;
 
+    /// <summary>A channel is no wider than its cell (CA-25): 200 cm, within the 8 bits of the record.</summary>
+    public const int MaxWidthCm = GridResolve.CellSizeMm / 10;
+
+    /// <summary>The longest length in mm that still rounds to the 511 cm of the record.</summary>
+    public const int MaxLengthMm = (ChannelRecordFormat.MaxLengthCm * 10) + ChannelQuantisation.MinLengthMm - 1;
+
+    /// <summary>The highest a bed may lie above its face, in units of elevation, as a negative number.</summary>
+    public const int MinBedUnits = ChannelRecordFormat.MinBedUnits;
+
+    /// <summary>The deepest ditch below the bed of its cell, in units of elevation.</summary>
+    public const int MaxDitchDepthUnits = ChannelRecordFormat.MaxDepthUnits;
+
     // Bit 1 of the flags, «extended», stays at 0 until there are conduits and gates (obras hidráulicas OH5).
     private const uint NearFlag = 1;
 
     private const int MaxChunkSideCells = 16;
     private const int PrefixWord = 9;
     private const int FlagsWord = 11;
-
-    // A channel is no wider than its cell (CA-25).
-    private const int MaxWidthCm = GridResolve.CellSizeMm / 10;
 
     private readonly GridShape _shape;
     private readonly long[] _bed;
@@ -90,7 +100,7 @@ public sealed class GpuChannelRecords
 
     /// <summary>Refuses what the record cannot say, before anything changes.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A face beyond the map, a width over a cell, a bed that does not
-    /// fit 16 bits or a length over 511 cm.</exception>
+    /// fit 24 signed bits or a length over 511 cm.</exception>
     /// <exception cref="NotSupportedException">A conduit or a gate half open (OH5 and OH7).</exception>
     public void ThrowIfUnsupported(IReadOnlyList<ChannelEdit> edits)
     {
@@ -103,11 +113,9 @@ public sealed class GpuChannelRecords
                 continue;
             }
 
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(channel.WidthCm, MaxWidthCm, nameof(edits));
+            ThrowIfBeyondTheFaceWord(channel);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(
                 channel.LengthCm, ChannelRecordFormat.MaxLengthCm, nameof(edits));
-            ArgumentOutOfRangeException.ThrowIfNegative(channel.BedUnits, nameof(edits));
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(channel.BedUnits, ushort.MaxValue, nameof(edits));
             if (channel.IsConduit || channel.OpeningPermille is not (0 or ChannelRecordFormat.FullyOpenPermille))
             {
                 throw new NotSupportedException(
@@ -116,7 +124,24 @@ public sealed class GpuChannelRecords
         }
     }
 
+    private static void ThrowIfBeyondTheFaceWord(in ChannelFace channel)
+    {
+        if (channel.WidthCm > MaxWidthCm)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(channel), channel.WidthCm, $"The face record holds a width of up to {MaxWidthCm} cm.");
+        }
+
+        if (channel.BedUnits is < ChannelRecordFormat.MinBedUnits or > ChannelRecordFormat.MaxBedUnits)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(channel), channel.BedUnits, "The face record holds a bed in 24 signed bits of elevation units.");
+        }
+    }
+
     /// <summary>Takes the edits of a step, the bed first as the solvers do.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A ditch deeper than <see cref="MaxDitchDepthUnits"/>. The grid
+    /// refuses to dig one, but the ground beside it may rise later.</exception>
     public ChannelUpload Apply(
         IReadOnlyList<BedElevationEdit> elevationEdits, IReadOnlyList<ChannelEdit> channelEdits)
     {
@@ -373,9 +398,16 @@ internal static class ChannelRecordFormat
     private const int LengthBits = 9;
     public const int MaxLengthCm = (1 << LengthBits) - 1;
     private const int DepthShift = 10;
+    public const int MaxDepthUnits = (int)(uint.MaxValue >> DepthShift);
     private const uint AreaHighMask = (1 << DepthShift) - 1;
     private const int AreaLowShift = 2 * LengthBits;
     private const int ShutShift = 27;
+
+    // The face word: the width in its low bits, the signed bed in the rest.
+    private const int BedShift = 8;
+    private const uint WidthMask = (1 << BedShift) - 1;
+    public const int MaxBedUnits = int.MaxValue >> BedShift;
+    public const int MinBedUnits = int.MinValue >> BedShift;
 
     // The opening in thousandths, a technical coding (ADR-0020 D10).
     public const ushort FullyOpenPermille = 1_000;
@@ -383,6 +415,12 @@ internal static class ChannelRecordFormat
     /// <param name="depth">Of the ditch below the bed of the cell, in units of elevation.</param>
     public static ChannelRecord Pack(long depth, long areaCm2, ChannelFace? east, ChannelFace? south)
     {
+        if (depth is < 0 or > MaxDepthUnits)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(depth), depth, $"The ditch record holds a depth of up to {MaxDepthUnits} elevation units.");
+        }
+
         var area = (uint)areaCm2;
         var areaLow = (area & MaxLengthCm) << AreaLowShift;
 
@@ -392,7 +430,7 @@ internal static class ChannelRecordFormat
     }
 
     private static uint FaceWord(ChannelFace? face) =>
-        face is { } channel ? channel.WidthCm | ((uint)channel.BedUnits << 16) : 0;
+        face is { } channel ? channel.WidthCm | ((uint)channel.BedUnits << BedShift) : 0;
 
     private static uint LengthWord(ChannelFace? face, int side) =>
         face is { } channel
@@ -430,7 +468,7 @@ internal static class ChannelRecordFormat
     }
 
     private static ChannelFace FaceOf(uint face, uint lengths, int side) => new(
-        (ushort)face, (int)(face >> 16), (ushort)((lengths >> (LengthBits * side)) & MaxLengthCm),
+        (ushort)(face & WidthMask), (int)face >> BedShift, (ushort)((lengths >> (LengthBits * side)) & MaxLengthCm),
         (lengths & (1u << (ShutShift + side))) != 0 ? (ushort)0 : FullyOpenPermille, false);
 }
 
