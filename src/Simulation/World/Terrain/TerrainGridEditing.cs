@@ -3,7 +3,7 @@ using System;
 namespace TheGrass.Simulation.World.Terrain;
 
 // The changes to the layers. Only the editor calls them, once it has checked the whole edit; an architecture
-// test holds it to that. Separates, which only reads, is open to others.
+// test holds it to that. Separates and CellsOf, which only read, are open to others.
 public sealed partial class TerrainGrid
 {
     // Cells come in ascending order, and the pile is rearranged once per edit rather than once per cell.

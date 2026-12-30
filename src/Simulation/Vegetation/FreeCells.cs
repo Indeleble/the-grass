@@ -43,7 +43,7 @@ public sealed class FreeCells(FreeCellSources sources)
     /// <summary>In place of a substrate, where nothing may grow.</summary>
     internal const int None = -1;
 
-    // A face with a channel takes up its lower cell for sowing (ADR-0008, N1).
+    // A face with a channel takes up one of its two cells for sowing, the one ChannelCell marks (ADR-0008, N1).
     private const CellOccupancy Closed = CellOccupancy.NoSowing | CellOccupancy.ChannelCell;
 
     public bool IsFree(CellIndex cell) =>

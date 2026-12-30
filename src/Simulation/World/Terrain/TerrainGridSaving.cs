@@ -15,8 +15,8 @@ public interface ILoadedWalkingClosures
     void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells);
 }
 
-// A save holds the edited chunks, the sparse layers and the versions of the chunks; the rest comes back with the regenerated valley, which
-// is the grid they are loaded onto (ADR-0008 D10, ADR-0012 D5).
+// A save holds the edited chunks, the sparse layers and the versions of the chunks; the rest comes back with the
+// regenerated valley, which is the grid they are loaded onto (ADR-0008 D10, ADR-0012 D5).
 public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
 {
     // The content table the substrate IDs belong to.
