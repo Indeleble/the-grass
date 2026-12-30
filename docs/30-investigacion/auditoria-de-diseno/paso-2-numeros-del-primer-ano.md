@@ -138,5 +138,5 @@ Construir incluye extraer y acarrear piedra y tierra, con 12 h por m³ de piedra
 
 ## Preguntas abiertas
 Por orden de importancia.
-1. `[PREGUNTA]` ¿Las manos libres son para las obras del valle y para construir bonito? **Recomendada: sí,** sin hacer más pesada la supervivencia. La alternativa es encarecer la comida y la leña hasta ocupar a media colonia, que daría un arranque más duro y más repetitivo.
+1. **Decidido (2026-12-30): una mezcla de las dos por ahora.** Parte de las manos libres va a las obras del valle y a construir bonito, y la supervivencia se endurece algo. El reparto se ajusta al equilibrar.
 2. `[PREGUNTA]` ¿Aceptamos que calentarse obligue a trocear madera y que el soto inicial quede casi justo desde el año 3? **Recomendada: sí.** Empuja a plantar árboles y a abrigar las casas. La alternativa es un soto inicial mayor.
