@@ -37,11 +37,7 @@ public sealed class BuildDitchHandler(
         editor.Apply(edit);
         var stroke = BuildDitches.StrokeOf(command);
 
-        // Until the command carries them: the width and depth of the type, and no mouth.
-        var type = types.Get(command.TypeId);
-        var profile = new DitchProfile(type.WidthCm, type.DepthUnits, OpensAtStart: false, OpensAtEnd: false);
-
-        return ditches.Add(stroke, command.TypeId, profile, command.Slope, command.Pins, chain!).Value;
+        return ditches.Add(stroke, command.TypeId, command.Profile, command.Slope, command.Pins, chain!).Value;
     }
 
     // Why the order cannot be taken, or else the faces and the edit that digs them.
@@ -52,22 +48,32 @@ public sealed class BuildDitchHandler(
             return new(refused);
         }
 
-        var type = types.Get(command.TypeId);
-        var chain = ChainOf(BuildDitches.StrokeOf(command));
+        var stroke = BuildDitches.StrokeOf(command);
+        var chain = ChainOf(stroke);
         if (ReasonToRefuse(chain, command) is { } wrong)
         {
             return new(wrong);
         }
 
+        var faceGrounds = GroundsOf(chain);
+        Elevation[] runGrounds = [.. faceGrounds];
+        if (!TryOpenMouths(stroke, chain, command.Profile, runGrounds))
+        {
+            return new(DitchReasons.MouthWithoutHole);
+        }
+
         // [PREGUNTA: CA-05 says that the earlier stretches are kept; a command is atomic, so the whole trace is
         // refused until the user decides.]
-        var beds = DitchBed.Resolve(chain, GroundsOf(chain), type, command.Slope, command.Pins);
+        // F1 reads the section of the ditch from the type, so it is given the one the player chose.
+        var profile = command.Profile;
+        var chosen = types.Get(command.TypeId) with { WidthCm = profile.WidthCm, DepthUnits = profile.DepthUnits };
+        var beds = DitchBed.Resolve(chain, runGrounds, faceGrounds, chosen, command.Slope, command.Pins);
         if (beds.Reason is not null)
         {
             return new(beds.Reason);
         }
 
-        var edit = TerrainEdit.ChannelPlacement(RowsOf(chain, type, beds.BedUnits));
+        var edit = TerrainEdit.ChannelPlacement(RowsOf(chain, profile, beds.BedUnits));
 
         return editor.CanApply(edit, out _) ? new(null, chain, edit) : new(DitchReasons.RefusedByTheGround);
     }
@@ -85,13 +91,30 @@ public sealed class BuildDitchHandler(
             return DitchReasons.NegativeSlope;
         }
 
-        if (command.Pins.Length > 0 || command.Points.Any(point => point.HeightTenthMm is not null))
+        if (command.Pins is not ([] or [{ Face: 0 }]) || command.Points.Any(point => point.HeightTenthMm is not null))
         {
             return DitchReasons.FixedBedsUnsupported;
         }
 
+        if (ReasonToRefuseSection(command.Profile, types.Get(command.TypeId)) is { } section)
+        {
+            return section;
+        }
+
         return BendsTooTight(BuildDitches.StrokeOf(command), types.Get(command.TypeId).MinCurveRadiusMm)
             ? DitchReasons.CurveTooTight
+            : null;
+    }
+
+    private static string? ReasonToRefuseSection(DitchProfile profile, DitchType type)
+    {
+        if (profile.WidthCm < type.MinWidthCm || profile.WidthCm > type.MaxWidthCm)
+        {
+            return DitchReasons.WidthOutOfRange;
+        }
+
+        return profile.DepthUnits < type.MinDepthUnits || profile.DepthUnits > type.MaxChosenDepthUnits
+            ? DitchReasons.DepthOutOfRange
             : null;
     }
 
@@ -165,6 +188,31 @@ public sealed class BuildDitchHandler(
         _ => throw new ArgumentOutOfRangeException(nameof(chain), chain.Fault, "Not a fault of a chain."),
     };
 
+    // In a mouth the ditch runs on the land, the inner cell of its end face (rule 3). False if the outer cell of a
+    // mouth is not lower than that: there is no hole to open into. Neither the water nor an unmarked end is looked at.
+    private bool TryOpenMouths(Stroke stroke, ChannelChain chain, DitchProfile profile, Elevation[] runGrounds)
+    {
+        var start = GridResolve.StartCellOf(GridResolve.PolylineOf(stroke), terrain.Shape.WidthCells);
+        var end = chain.Faces.Aggregate(start, (cell, face) => Across(face.Face, cell));
+
+        return (!profile.OpensAtStart || TryOpen(chain.Faces[0].Face, start, out runGrounds[0]))
+            && (!profile.OpensAtEnd || TryOpen(chain.Faces[^1].Face, end, out runGrounds[^1]));
+    }
+
+    private bool TryOpen(FaceIndex face, CellIndex outer, out Elevation land)
+    {
+        land = terrain.Surface(Across(face, outer));
+
+        return terrain.Surface(outer).Units < land.Units;
+    }
+
+    private CellIndex Across(FaceIndex face, CellIndex from)
+    {
+        var (owner, neighbour) = faces.CellsOf(face);
+
+        return from == owner ? neighbour : owner;
+    }
+
     private List<Elevation> GroundsOf(ChannelChain chain) =>
     [
         .. chain.Faces.Select(face =>
@@ -175,10 +223,11 @@ public sealed class BuildDitchHandler(
         }),
     ];
 
-    private static FaceChannelRow[] RowsOf(ChannelChain chain, DitchType type, IReadOnlyList<int> beds) =>
+    private static FaceChannelRow[] RowsOf(ChannelChain chain, DitchProfile profile, IReadOnlyList<int> beds) =>
     [
         .. chain.Faces.Select((face, i) => new FaceChannelRow(
-            face.Face, checked((ushort)type.WidthCm), beds[i], face.LengthMm, FullyOpen, false)),
+            face.Face, checked((ushort)profile.WidthCm), beds[i], face.LengthMm, FullyOpen, IsConduit: false,
+            IsIntake: (i == 0 && profile.OpensAtStart) || (i == chain.Faces.Count - 1 && profile.OpensAtEnd))),
     ];
 
     private readonly record struct Dig(string? Reason, ChannelChain? Chain = null, TerrainEdit Edit = default);

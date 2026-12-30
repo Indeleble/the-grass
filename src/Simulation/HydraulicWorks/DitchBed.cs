@@ -45,9 +45,10 @@ public static class DitchBed
     /// the ditch opens into a trench or the river, it is that of the cell of the land.</param>
     /// <param name="rowReferences">The elevation of each face (<see cref="GroundOf"/>), which the bed of its row is
     /// below.</param>
-    /// <param name="type">The type of the ditch.</param>
+    /// <param name="type">The type of the ditch, with the width and depth of this one.</param>
     /// <param name="slope">Fall of the bed per metre of ditch; never negative.</param>
-    /// <param name="pins">Fixed beds; none until they come after the MVP.</param>
+    /// <param name="pins">None, or the intake: the bed of the first face, within the range of its type below the
+    /// ground of that face. The rest of fixed beds come after the MVP.</param>
     /// <returns>The bed of each face and the earth taken out, or why it cannot be dug.</returns>
     /// <exception cref="ArgumentException">The chain has a fault, or there is not one elevation per face.</exception>
     public static DitchBedResult Resolve(
@@ -64,6 +65,44 @@ public static class DitchBed
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(pins);
         ArgumentOutOfRangeException.ThrowIfNegative(slope.Numerator, nameof(slope));
+        ThrowIfUnfit(chain, faceGrounds, rowReferences, pins);
+
+        if (pins.Count > 0 && chain.Faces.Count > 0 && !IsIntakeInRange(faceGrounds[0].Units, pins[0].Bed, type))
+        {
+            return new DitchBedResult([], default, DitchReasons.IntakeOutOfRange, 0);
+        }
+
+        var below = new int[chain.Faces.Count];
+
+        // Int128 because a slope may be any ratio: a fall that no elevation can hold must end as too deep.
+        var bed = Int128.Zero;
+        var product = 0L;
+        for (var i = 0; i < below.Length; i++)
+        {
+            var (ground, lengthMm) = (faceGrounds[i].Units, chain.Faces[i].LengthMm);
+            long atDepth = ground - type.DepthUnits;
+            // The first face takes the intake if the player fixed one; the rest only fall from there.
+            bed = i > 0 ? Int128.Min(bed - DropOf(slope, lengthMm), atDepth) : StartBed(pins, atDepth);
+
+            var depth = ground - bed;
+            if (depth > type.MaxDepthUnits)
+            {
+                return new DitchBedResult([], default, DitchReasons.TooDeep, i);
+            }
+
+            below[i] = (int)(rowReferences[i].Units - bed);
+            product += (long)type.WidthCm * (int)depth * lengthMm;
+        }
+
+        return new DitchBedResult(below, new Volume((long)Exact.Rounded(product, ProductPerCubicCentimetre)));
+    }
+
+    private static void ThrowIfUnfit(
+        ChannelChain chain,
+        IReadOnlyList<Elevation> faceGrounds,
+        IReadOnlyList<Elevation> rowReferences,
+        IReadOnlyList<PinnedBed> pins)
+    {
         if (chain.Fault != ChannelFault.None)
         {
             throw new ArgumentException($"A chain with a fault ({chain.Fault}) is not a ditch.", nameof(chain));
@@ -81,32 +120,20 @@ public static class DitchBed
                 $"There are {rowReferences.Count} references for {chain.Faces.Count} faces.", nameof(rowReferences));
         }
 
-        if (pins.Count > 0)
+        if (pins.Count > 1 || (pins.Count == 1 && pins[0].Face != 0))
         {
-            throw new NotSupportedException("Fixed beds are not supported yet.");
+            throw new NotSupportedException("Only the bed of the first face can be fixed yet.");
         }
+    }
 
-        var below = new int[chain.Faces.Count];
+    private static long StartBed(IReadOnlyList<PinnedBed> pins, long atDepth) =>
+        pins.Count == 0 ? atDepth : pins[0].Bed.Units;
 
-        // Int128 because a slope may be any ratio: a fall that no elevation can hold must end as too deep.
-        var bed = Int128.Zero;
-        var product = 0L;
-        for (var i = 0; i < below.Length; i++)
-        {
-            var (ground, lengthMm) = (faceGrounds[i].Units, chain.Faces[i].LengthMm);
-            long atDepth = ground - type.DepthUnits;
-            bed = i == 0 ? atDepth : Int128.Min(bed - DropOf(slope, lengthMm), atDepth);
-            var depth = ground - bed;
-            if (depth > type.MaxDepthUnits)
-            {
-                return new DitchBedResult([], default, DitchReasons.TooDeep, i);
-            }
+    private static bool IsIntakeInRange(int ground, Elevation bed, DitchType type)
+    {
+        var depth = (long)ground - bed.Units;
 
-            below[i] = (int)(rowReferences[i].Units - bed);
-            product += (long)type.WidthCm * (int)depth * lengthMm;
-        }
-
-        return new DitchBedResult(below, new Volume((long)Exact.Rounded(product, ProductPerCubicCentimetre)));
+        return depth >= type.MinIntakeDepthUnits && depth <= type.MaxDepthUnits;
     }
 
     // The slope times the length, rounded once.
