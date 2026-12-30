@@ -419,10 +419,12 @@ internal sealed partial class RoadPlanChecks
             ImmutableArray<TargetCell> strip = IsFootbridge(section)
                 ? []
                 : RoadPlanSurface.Strip(_shape, source, levelAt);
+            var decks = DecksOf(section, stop);
+            strip = RoadPlanSurface.Bearing(_shape, strip, decks);
             var cells = strip.Select(cell => cell.Cell).ToHashSet();
             var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
 
-            yield return new(
+            var piece = new PlannedPiece(
                 topology.Stops[stop],
                 topology.Stops[stop + 1],
                 axis,
@@ -431,7 +433,70 @@ internal sealed partial class RoadPlanChecks
                 new(strip, [.. reached.Select(over => over.Platform)]),
                 source.BuiltLengthMm * source.WidthMm,
                 [.. reached.SelectMany(over => over.Nodes)]);
+
+            yield return UnderTheDecks(section, piece, decks);
         }
+    }
+
+    // The decks a piece leaves in a ramp: those at its ends that are ends of a road that follows the terrain.
+    private DeckEnd[] DecksOf(int section, int stop)
+    {
+        var (planned, stops) = (_plan.Sections[section], _topology[section].Stops);
+        if (planned.IsDeck || planned.ProfileMode != RoadProfileMode.FollowTerrain)
+        {
+            return [];
+        }
+
+        return [.. new[] { stop, stop + 1 }.Where(i => i == 0 || i == stops.Length - 1)
+            .SelectMany(i => _elevation.DecksAt(stops[i]))];
+    }
+
+    // The bank of the earth that bears a deck falls less steeply over its first cell than the steepest deck: where it
+    // would pass the deck, its cell is laid at the height of the deck. The cell laid has a bank of its own, so it is
+    // asked again; every turn lays or lowers at least one cell under a deck, which ends it. A platform prevails over
+    // the strip, so what it leaves over a deck is asked only once.
+    private PlannedPiece UnderTheDecks(int section, PlannedPiece piece, DeckEnd[] decks)
+    {
+        var falling = decks.Where(deck => deck.IsFalling).ToArray();
+        while (falling.Length > 0 && OverTheDecks(section, piece, falling) is { Count: > 0 } caps)
+        {
+            var laid = caps.Select(cap => cap.Cell).ToHashSet();
+            ImmutableArray<TargetCell> strip =
+            [
+                .. piece.Surface.Strip.Where(cell => !laid.Contains(cell.Cell))
+                    .Concat(caps.GroupBy(cap => cap.Cell).Select(same => same.MinBy(cap => cap.Target.Units)))
+                    .OrderBy(cell => cell.Cell.Value),
+            ];
+            piece = piece with { Surface = piece.Surface with { Strip = strip } };
+        }
+
+        return piece;
+    }
+
+    // The cells the earthworks of a piece would leave over a deck and its strip does not hold down, at the height they
+    // have to take.
+    private List<TargetCell> OverTheDecks(int section, PlannedPiece piece, DeckEnd[] decks)
+    {
+        var laid = piece.Surface.Strip.ToDictionary(cell => cell.Cell, cell => cell.Target.Units);
+        var earthworks = _earthworks.Evaluate(
+            _asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece));
+
+        return
+        [
+            .. earthworks.Segments.SelectMany(segment => segment.Cells)
+                .SelectMany(cell => decks.Where(deck => deck.IsOver(CentreOf(cell.Cell)))
+                    .Select(deck => new TargetCell(cell.Cell, new Elevation(deck.HeightBeside(CentreOf(cell.Cell)))))
+                    .Where(cap => cell.Target.Units > cap.Target.Units
+                        && !(laid.TryGetValue(cap.Cell, out var held) && held <= cap.Target.Units))),
+        ];
+    }
+
+    private Mm2 CentreOf(CellIndex cell)
+    {
+        const int Half = GridResolve.CellSizeMm / 2;
+        var at = _shape.CellAt(cell);
+
+        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
     }
 
     /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of

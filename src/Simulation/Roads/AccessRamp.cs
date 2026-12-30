@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -12,6 +14,54 @@ internal readonly record struct RampStart(int From, int To, long Height);
 
 /// <summary>The part of a profile on the ramp of a deck, from and to along its axis: up to its foot.</summary>
 internal readonly record struct DeckRamp(long FromMm, long ToMm);
+
+/// <summary>A deck as a road that leaves it at one of its ends sees it.</summary>
+/// <param name="Axis">The axis of the deck, from that end.</param>
+/// <param name="HeightTenthMm">Its height at that end.</param>
+internal readonly record struct DeckEnd(ReadOnlyMemory<Mm2> Axis, int HeightTenthMm, int FarHeightTenthMm)
+{
+    private const int CellMm = GridResolve.CellSizeMm;
+
+    public bool IsFalling => FarHeightTenthMm < HeightTenthMm;
+
+    /// <summary>Whether the ground at a cell centre is part of what lies under the deck.</summary>
+    public bool IsOver(Mm2 centre) => RoadPlanTopology.ClosestOn(Axis, centre) is var closest
+        && closest.LengthAlongMm > 0 && closest.SquaredDistanceMm2 < (long)CellMm * CellMm;
+
+    /// <summary>The height of the deck beside a point, rounded down; that of its end for one behind it.</summary>
+    public int HeightBeside(Mm2 point)
+    {
+        var length = TerrainFollowingProfile.LengthsOf(Axis.Span)[^1];
+        var fall = (Int128)((long)HeightTenthMm - FarHeightTenthMm) * RoadPlanTopology.ClosestOn(Axis, point).LengthAlongMm;
+
+        // The fall is rounded up, so that the height is never over the deck.
+        return HeightTenthMm - (int)(fall > 0 ? (fall + length - 1) / length : fall / length);
+    }
+
+    /// <summary>
+    /// The cells the height of the ground at the end is read from, those less than a cell from it each way, at the
+    /// height of the end or of the deck over them if lower: the earth of the ramp reaches the deck and never passes it
+    /// (roads rule 9).
+    /// </summary>
+    public IEnumerable<TargetCell> Bearing(GridShape shape)
+    {
+        var end = Axis.Span[0];
+        var (column, row) = ((end.X - (CellMm / 2)) / CellMm, (end.Z - (CellMm / 2)) / CellMm);
+        for (var z = row; z <= row + 1; z++)
+        {
+            for (var x = column; x <= column + 1; x++)
+            {
+                var centre = new Mm2((x * CellMm) + (CellMm / 2), (z * CellMm) + (CellMm / 2));
+                if (x >= 0 && z >= 0 && x < shape.WidthCells && z < shape.HeightCells
+                    && Math.Abs(centre.X - end.X) < CellMm && Math.Abs(centre.Z - end.Z) < CellMm)
+                {
+                    var height = Math.Min(HeightTenthMm, HeightBeside(centre));
+                    yield return new(shape.IndexOf(new(x, z)), new Elevation(height));
+                }
+            }
+        }
+    }
+}
 
 /// <summary>The ramp a road that follows the terrain leaves a deck with (roads rule 9). Pure.</summary>
 internal static class AccessRamp

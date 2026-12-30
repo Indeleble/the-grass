@@ -52,6 +52,28 @@ internal static class RoadPlanSurface
         ];
     }
 
+    /// <summary>The strip with the cells that bear the ends of the decks it leaves, which may lie beside its width.
+    /// One that bears two takes the lower.</summary>
+    public static ImmutableArray<TargetCell> Bearing(
+        GridShape shape, ImmutableArray<TargetCell> strip, IReadOnlyList<DeckEnd> decks)
+    {
+        if (decks.Count == 0)
+        {
+            return strip;
+        }
+
+        var bearing = decks.SelectMany(deck => deck.Bearing(shape))
+            .GroupBy(cell => cell.Cell)
+            .ToDictionary(cells => cells.Key, cells => cells.MinBy(cell => cell.Target.Units));
+
+        return
+        [
+            .. strip.Where(cell => !bearing.ContainsKey(cell.Cell))
+                .Concat(bearing.Values)
+                .OrderBy(cell => cell.Cell.Value),
+        ];
+    }
+
     /// <summary>The cells of the strip of a section already in the network, in ascending order.</summary>
     public static IEnumerable<CellIndex> StripCells(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm) =>
         Strip(shape, new(axis, [axis], widthMm), (_, _) => 0).Select(cell => cell.Cell);
