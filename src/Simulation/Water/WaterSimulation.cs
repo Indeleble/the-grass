@@ -168,24 +168,27 @@ public sealed class WaterSimulation
 }
 
 /// <summary>
-/// The length of every face with channel, in cm, as the edits of the steps leave them, and the depth of the faces
+/// The length and the bed of every face with channel, as the edits of the steps leave them, and the depth of the faces
 /// added in the last R steps, which no summary planned with brings yet.
 /// </summary>
 internal sealed class ChannelLengths
 {
-    // 0 for a face of a loaded state that the first input has not brought yet.
-    private readonly Dictionary<int, ushort> _byFace;
+    private readonly Dictionary<int, (ushort LengthCm, int BedUnits)> _byFace;
 
     // Oldest first.
     private readonly NewDitchDepth[] _new;
 
-    private ChannelLengths(Dictionary<int, ushort> byFace, NewDitchDepth[] added)
+    // Of a load the faces are known, but not their rows: the next input brings the whole table, and a face that does
+    // not come in it is gone, with no removal to say so. The solvers do the same with its flow.
+    private readonly bool _awaitsTable;
+
+    private ChannelLengths(
+        Dictionary<int, (ushort LengthCm, int BedUnits)> byFace, NewDitchDepth[] added, bool awaitsTable = false)
     {
-        _byFace = byFace;
-        _new = added;
+        (_byFace, _new, _awaitsTable) = (byFace, added, awaitsTable);
 
         // Neither the minimum nor the maximum depends on the order of the dictionary or of the list.
-        ShortestCm = byFace.Values.Where(length => length > 0).DefaultIfEmpty().Min();
+        ShortestCm = byFace.Values.Select(row => row.LengthCm).DefaultIfEmpty().Min();
         NewDitch = new NewDitchDepth(
             0,
             added.Select(entry => entry.DepthUnits).DefaultIfEmpty().Max(),
@@ -194,7 +197,7 @@ internal sealed class ChannelLengths
 
     public static ChannelLengths None { get; } = new([], []);
 
-    /// <summary>0 without channels.</summary>
+    /// <summary>0 without channels, and until the first input after a load.</summary>
     public int ShortestCm { get; }
 
     /// <summary>The deepest of the new faces, of whatever step; all 0 without any.</summary>
@@ -202,13 +205,13 @@ internal sealed class ChannelLengths
 
     public static ChannelLengths Loaded(WaterState state, IReadOnlyList<NewDitchDepth> added)
     {
-        var byFace = new Dictionary<int, ushort>(state.ChannelCount);
+        var byFace = new Dictionary<int, (ushort LengthCm, int BedUnits)>(state.ChannelCount);
         for (var position = 0; position < state.ChannelCount; position++)
         {
-            byFace.Add(state.ChannelFaceAt(position).Value, 0);
+            byFace.Add(state.ChannelFaceAt(position).Value, default);
         }
 
-        return new ChannelLengths(byFace, [.. added]);
+        return new ChannelLengths(byFace, [.. added], awaitsTable: true);
     }
 
     /// <summary>The faces that a step still counts as new: those added less than R steps before it.</summary>
@@ -219,24 +222,17 @@ internal sealed class ChannelLengths
     public ChannelLengths After(IReadOnlyList<ChannelEdit> edits, long step, int readDelaySteps)
     {
         var added = StillNewAt(step, readDelaySteps);
-        if (edits.Count == 0)
+        if (edits.Count == 0 && !_awaitsTable)
         {
             return added.Length == _new.Length ? this : new ChannelLengths(_byFace, added);
         }
 
-        var byFace = new Dictionary<int, ushort>(_byFace);
-        // The row of a mouth is below 0: the drop from its bed to that of its hollow.
-        var (deepest, drop) = (0, 0);
+        var byFace = _awaitsTable ? [] : new Dictionary<int, (ushort LengthCm, int BedUnits)>(_byFace);
         foreach (var edit in edits)
         {
             if (edit.Channel is { } channel)
             {
-                if (!byFace.ContainsKey(edit.Face.Value))
-                {
-                    (deepest, drop) = (Math.Max(deepest, channel.BedUnits), Math.Max(drop, -channel.BedUnits));
-                }
-
-                byFace[edit.Face.Value] = channel.LengthCm;
+                byFace[edit.Face.Value] = (channel.LengthCm, channel.BedUnits);
             }
             else
             {
@@ -244,8 +240,29 @@ internal sealed class ChannelLengths
             }
         }
 
-        var entry = new NewDitchDepth(step, deepest, drop > 0 ? drop + deepest : 0);
+        var entry = DepthOfTheNewFaces(byFace, edits, step);
 
-        return new ChannelLengths(byFace, entry.DepthUnits > 0 || entry.HollowUnits > 0 ? [.. added, entry] : added);
+        return new ChannelLengths(byFace, entry.HollowUnits > 0 ? [.. added, entry] : added);
+    }
+
+    // The water that comes in by a new face can fill the whole ditch it joins, dry until then even if it was dug long
+    // before: the deepest bed of the table counts, whatever face it is of.
+    private NewDitchDepth DepthOfTheNewFaces(
+        Dictionary<int, (ushort LengthCm, int BedUnits)> byFace, IReadOnlyList<ChannelEdit> edits, long step)
+    {
+        var beds = edits
+            .Where(edit => edit.Channel is not null && !_byFace.ContainsKey(edit.Face.Value))
+            .Select(edit => edit.Channel!.Value.BedUnits)
+            .ToArray();
+        if (beds.Length == 0)
+        {
+            return default;
+        }
+
+        // The row of a mouth is below 0: the drop from its bed to that of its hollow.
+        var drop = Math.Max(0, -beds.Min());
+        var deepest = Math.Max(0, byFace.Values.Max(row => row.BedUnits));
+
+        return new NewDitchDepth(step, Math.Max(0, beds.Max()), drop + deepest);
     }
 }

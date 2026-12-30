@@ -53,8 +53,9 @@ public static class WaterSubstepPlanner
         return Math.Max(Math.Max(overCells, alongChannels), parameters.MinSubsteps);
     }
 
-    // The hollow of a mouth is counted by the summary as part of the ditch, with the water it holds: no more than the
-    // deepest water on the map, so that an open end over a dry ravine adds nothing.
+    // A new face can let water into a ditch dug before, and the hollow of a mouth is counted by the summary as part of
+    // the ditch, with the water it holds: no more than the deepest water on the map, so that an open end over a
+    // dry ravine does not count its whole drop.
     private static double Of(NewDitchDepth newDitch, WaterChunkSummary summary) =>
         Math.Max(
             newDitch.DepthUnits * MetresPerTenthOfMillimetre,

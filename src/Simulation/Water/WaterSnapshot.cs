@@ -40,6 +40,6 @@ public sealed record WaterSnapshot(long NextStep, WaterState State, IReadOnlyLis
 /// <summary>How deep the faces of ditch that a step added can be filled, in units of elevation.</summary>
 /// <param name="Step">The world step whose input added them.</param>
 /// <param name="DepthUnits">How far their beds are below the land, the deepest one.</param>
-/// <param name="HollowUnits">With a mouth among them, the depth to the land of the hollow it opens into, as deep
-/// as the deepest of the two; 0 without. Only water that is there counts for it.</param>
+/// <param name="HollowUnits">The depth of the deepest ditch of the map, which they may join, and with a mouth among
+/// them how far its bed drops to that of the hollow it opens into. Only water that is there counts for it.</param>
 public readonly record struct NewDitchDepth(long Step, int DepthUnits, int HollowUnits);

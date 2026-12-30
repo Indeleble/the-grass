@@ -62,6 +62,7 @@ internal sealed partial class WaterStateHashing : ISavableState
         var nextStep = WaterSectionFormat.AtLeast(first, 0, "next step");
         ReadSheet(reader, state);
         var summaries = ReadSummaries(reader, shape);
+        ThrowIfNotStillNew(added, nextStep, summaries.Length);
         var (balances, waiting) = ReadLedger(reader, summaries, water.Ledger.SystemIds);
         var river = reader.ReadInt64();
         WaterSectionFormat.Accepted(() => sources.River.Restore(river), "river remainder", river);
@@ -176,12 +177,26 @@ internal sealed partial class WaterStateHashing : ISavableState
         {
             var step = WaterSectionFormat.AtLeast(reader.ReadInt64(), previous + 1, "new ditch step");
             var depth = WaterSectionFormat.Units(reader, "new ditch depth");
-            var hollow = WaterSectionFormat.Units(reader, "new ditch hollow");
+
+            // The deepest ditch of the map is no less deep than the new faces, and a step that adds none is not written.
+            var hollow = (int)WaterSectionFormat.AtLeast(reader.ReadInt32(), Math.Max(depth, 1), "new ditch hollow");
             added[i] = new NewDitchDepth(step, depth, hollow);
             previous = step;
         }
 
         return added;
+    }
+
+    // The faces a step left before the save whose summary is still pending; no other are ever written.
+    private static void ThrowIfNotStillNew(NewDitchDepth[] added, long nextStep, int readDelaySteps)
+    {
+        foreach (var entry in added)
+        {
+            if (entry.Step >= nextStep || nextStep - entry.Step >= readDelaySteps)
+            {
+                throw WaterSectionFormat.Corrupt("new ditch step", entry.Step);
+            }
+        }
     }
 
     // Only a value written from single precision comes back as itself; by its bits, as -0 and 0 differ in the hash.
