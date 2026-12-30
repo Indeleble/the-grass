@@ -2,9 +2,11 @@
 
 Sesión r1162-revisar-boca, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1159-boca`, commit `8002c9504`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, commit `913c459bd`; los arreglos son solo tests y fichas): los 2 hallazgos están cerrados y `comprobar-antes-de-revisar.ps1` da 0 avisos. Queda una línea de test de más de 120 caracteres, que se parte al integrar. Lo que sigue es la primera revisión.
 
 Serios 0 · medios 1 · menores 1. La deuda solucionable son esos mismos dos hallazgos. **El código de producción está bien:** los dos arreglos son de tests, comentarios y ficha.
 
