@@ -1,7 +1,6 @@
 using System.Linq;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
-using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Roads;
