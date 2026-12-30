@@ -104,8 +104,6 @@ internal sealed class LoadedEdits(IReadOnlyList<Elevation> mountedBed)
 /// <param name="minFaceLengthCm">The shortest length a face has for the water.</param>
 internal sealed class WaterChannelEdits(int minFaceLengthCm)
 {
-    private const int FacesAroundACell = 4;
-
     // Only looked up by face, never walked: its order does not matter.
     private readonly Dictionary<int, ChannelFace> _sent = [];
 
@@ -192,24 +190,9 @@ internal sealed class WaterChannelEdits(int minFaceLengthCm)
     private static SortedSet<int> FacesNear(
         GridShape shape, ReadOnlySpan<FaceIndex> changed, ReadOnlySpan<CellIndex> changedCells)
     {
-        var seeds = new List<int>(changedCells.Length + (2 * changed.Length));
-        foreach (var cell in changedCells)
-        {
-            seeds.Add(cell.Value);
-        }
-
-        foreach (var face in changed)
-        {
-            seeds.Add(face.Value / 2);
-            if (DitchCells.TryGetNeighbour(shape, face.Value, out var neighbour))
-            {
-                seeds.Add(neighbour);
-            }
-        }
-
+        var seeds = CellsOf(shape, changed, changedCells);
         var cells = new HashSet<int>(seeds);
-        var faces = new SortedSet<int>();
-        Span<int> around = stackalloc int[FacesAroundACell];
+        Span<int> around = stackalloc int[DitchCells.FacesAroundACell];
         foreach (var seed in seeds)
         {
             foreach (var face in around[..DitchCells.FacesAround(shape, seed, around)])
@@ -223,6 +206,7 @@ internal sealed class WaterChannelEdits(int minFaceLengthCm)
         }
 
         // Only to fill a sorted set: the order of the walk does not reach the edits.
+        var faces = new SortedSet<int>();
         foreach (var cell in cells)
         {
             foreach (var face in around[..DitchCells.FacesAround(shape, cell, around)])
@@ -232,6 +216,28 @@ internal sealed class WaterChannelEdits(int minFaceLengthCm)
         }
 
         return faces;
+    }
+
+    // The changed cells and the two of each changed face; some may come twice.
+    private static List<int> CellsOf(
+        GridShape shape, ReadOnlySpan<FaceIndex> changed, ReadOnlySpan<CellIndex> changedCells)
+    {
+        var cells = new List<int>(changedCells.Length + (2 * changed.Length));
+        foreach (var cell in changedCells)
+        {
+            cells.Add(cell.Value);
+        }
+
+        foreach (var face in changed)
+        {
+            cells.Add(face.Value / 2);
+            if (DitchCells.TryGetNeighbour(shape, face.Value, out var neighbour))
+            {
+                cells.Add(neighbour);
+            }
+        }
+
+        return cells;
     }
 
     private static ChannelEdit[] ByFace(List<ChannelEdit> edits)

@@ -10,8 +10,6 @@ namespace TheGrass.Simulation.Water;
 /// </summary>
 internal static class DitchOpenEnds
 {
-    private const int FacesAroundACell = 4;
-
     /// <summary>The open canal of a face that has none in the grid; null when it is shut.</summary>
     public static ChannelFace? Of(ITerrainReader terrain, FaceIndex face, int minLengthCm)
     {
@@ -28,7 +26,7 @@ internal static class DitchOpenEnds
     // The face seen from a cell of a ditch towards the ground beyond it.
     private static ChannelFace? From(ITerrainReader terrain, int cell, int beyond, int minLengthCm)
     {
-        Span<FaceChannelRow> around = stackalloc FaceChannelRow[FacesAroundACell];
+        Span<FaceChannelRow> around = stackalloc FaceChannelRow[DitchCells.FacesAroundACell];
         var rows = around[..CanalsAround(terrain, cell, around)];
         if (!CanOpen(terrain, cell, rows) || IsHoleOfAMouth(terrain, cell, rows))
         {
@@ -54,7 +52,7 @@ internal static class DitchOpenEnds
 
     private static int CanalsAround(ITerrainReader terrain, int cell, Span<FaceChannelRow> rows)
     {
-        Span<int> faces = stackalloc int[FacesAroundACell];
+        Span<int> faces = stackalloc int[DitchCells.FacesAroundACell];
         var around = DitchCells.FacesAround(terrain.Shape, cell, faces);
         var count = 0;
         foreach (var face in faces[..around])
@@ -81,7 +79,7 @@ internal static class DitchOpenEnds
             return false;
         }
 
-        Span<FaceChannelRow> next = stackalloc FaceChannelRow[FacesAroundACell];
+        Span<FaceChannelRow> next = stackalloc FaceChannelRow[DitchCells.FacesAroundACell];
         foreach (var row in rows)
         {
             if (TryGetAcross(terrain.Shape, row.Face, cell, out var across)

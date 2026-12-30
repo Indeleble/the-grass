@@ -27,7 +27,8 @@ internal sealed class DitchCells(
     // Not a design value: the longest link between cells, that of a conduit under a wall (ADR-0020 D3).
     private const int MarkReachCells = 2;
 
-    private const int FacesAroundACell = 4;
+    /// <summary>The most that <see cref="FacesAround"/> writes.</summary>
+    internal const int FacesAroundACell = 4;
 
     // Only looked up by cell, never walked: its order does not matter.
     private readonly Dictionary<int, DitchCell> _cells = [];
