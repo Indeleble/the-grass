@@ -90,19 +90,20 @@ public sealed partial class FootbridgeAccessTests
         AssertNoSteeperThan(TenDegreesPpm, height, 20_000);
     }
 
-    // CA-H042-6: the ground climbs 2 m just past the end.
+    // CA-H042-6: the ground climbs at 50 % from the end, where it is 0.5 m up, and levels off 2 m up.
     [Fact]
     public void Road_WhereTheGroundClimbsFromTheEnd_RampsUpToIt()
     {
-        var bank = TestTerrain.Of((x, _) => x > 82_000 ? 2 * Metre : 0);
-        var world = World(bank, (0, End));
+        var bank = TestTerrain.Of((x, _) => Math.Min(Math.Max(0, x - 79_000) * 5, 2 * Metre));
+        var world = World(bank, (Metre / 2, End));
         var plan = Plan(Road(End, End + 20_000));
 
         var part = Assert.Single(Evaluate(plan, world).Parts);
         var height = HeightsOf(plan, world);
 
         AssertBuildable(part);
-        Assert.InRange(height(3_000), 1, (2 * Metre) - 1);
+        Assert.Equal(Metre / 2, height(0));
+        Assert.InRange(height(3_000), (Metre / 2) + 1, (2 * Metre) - 1);
         Assert.Equal(2 * Metre, height(15_000));
         AssertNoSteeperThan(FifteenDegreesPpm, height, 20_000);
     }

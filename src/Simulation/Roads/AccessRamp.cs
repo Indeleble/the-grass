@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
 
@@ -11,8 +13,100 @@ internal readonly record struct RampStart(int From, int To, long Height);
 /// <summary>The ramp a road that follows the terrain leaves a deck with (roads rule 9). Pure.</summary>
 internal static class AccessRamp
 {
+    // Millionths: a unit conversion.
+    private const int PpmPerOne = 1_000_000;
+
+    /// <summary>
+    /// Takes a profile down, or up, from the ends of the decks it starts or ends at. Two that do not both fit in it
+    /// are one uniform ramp from deck to deck.
+    /// </summary>
+    /// <param name="starts">The one at the start of the profile first.</param>
+    /// <returns>The samples on a ramp, which rule 4 governs and not the adjustment to the terrain.</returns>
+    public static bool[] LayAll(
+        long[] heights, ReadOnlySpan<long> distancesMm, IReadOnlyList<RampStart> starts, int maxRisePpm)
+    {
+        var isRamp = new bool[heights.Length];
+        if (starts is [var first, var second] && first.To == second.From && second.To == first.From)
+        {
+            LayBetween(heights, distancesMm, (first, second), maxRisePpm, isRamp);
+
+            return isRamp;
+        }
+
+        foreach (var start in starts)
+        {
+            Mark(isRamp, start, Lay(heights, distancesMm, start, maxRisePpm));
+        }
+
+        return isRamp;
+    }
+
     /// <summary>Takes the samples from the end of the deck at the limit until the profile is within reach.</summary>
     /// <returns>The first sample left on the profile; null when the ramp does not reach it.</returns>
-    public static int? Lay(Span<long> heights, ReadOnlySpan<long> distancesMm, RampStart start, int maxRisePpm) =>
-        throw new NotImplementedException();
+    public static int? Lay(Span<long> heights, ReadOnlySpan<long> distancesMm, RampStart start, int maxRisePpm)
+    {
+        var direction = Math.Sign(start.To - start.From);
+        heights[start.From] = start.Height;
+        for (var i = start.From + direction; ; i += direction)
+        {
+            var run = Math.Abs(distancesMm[i] - distancesMm[i - direction]);
+            // Rounded down, so that no step of the ramp is over the limit.
+            var reach = (long)((Int128)maxRisePpm * GroundSurface.FineOfMm(run) / PpmPerOne);
+            var rise = heights[i] - heights[i - direction];
+            if (Math.Abs(rise) <= reach)
+            {
+                return i;
+            }
+
+            if (i == start.To)
+            {
+                return null;
+            }
+
+            heights[i] = heights[i - direction] + (Math.Sign(rise) * reach);
+        }
+    }
+
+    private static void LayBetween(
+        long[] heights, ReadOnlySpan<long> distancesMm, (RampStart First, RampStart Second) decks, int maxRisePpm,
+        bool[] isRamp)
+    {
+        var (first, second) = decks;
+        var (forwards, backwards) = ((long[])heights.Clone(), (long[])heights.Clone());
+        var firstFoot = Lay(forwards, distancesMm, first, maxRisePpm);
+        var secondFoot = Lay(backwards, distancesMm, second, maxRisePpm);
+        if (firstFoot <= secondFoot)
+        {
+            forwards.AsSpan(0, firstFoot.Value).CopyTo(heights);
+            var after = secondFoot.Value + 1;
+            backwards.AsSpan(after).CopyTo(heights.AsSpan(after));
+            Mark(isRamp, first, firstFoot);
+            Mark(isRamp, second, secondFoot);
+
+            return;
+        }
+
+        var (length, rise) = (distancesMm[^1], (Int128)(second.Height - first.Height));
+        for (var i = 0; i < heights.Length; i++)
+        {
+            heights[i] = first.Height + (long)Exact.Rounded(rise * distancesMm[i], length);
+            isRamp[i] = true;
+        }
+    }
+
+    // A foot next to the end means the profile was within a step of the deck: there is no ramp.
+    private static void Mark(bool[] isRamp, RampStart start, int? foot)
+    {
+        var end = foot ?? start.To;
+        if (Math.Abs(end - start.From) <= 1)
+        {
+            return;
+        }
+
+        var direction = Math.Sign(end - start.From);
+        for (var i = start.From; i != end; i += direction)
+        {
+            isRamp[i] = true;
+        }
+    }
 }

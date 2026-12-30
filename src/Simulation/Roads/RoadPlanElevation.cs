@@ -8,6 +8,11 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
+/// <summary>What a profile takes at a distance along its axis.</summary>
+/// <param name="Height">Null where nothing imposes one.</param>
+/// <param name="DeckRisePpm">Set for an end of a deck: the slope of the ramp the profile leaves it with.</param>
+internal readonly record struct ImposedHeight(long At, int? Height, int? DeckRisePpm);
+
 /// <summary>The heights of a resolved plan against the ground (roads rules 1, 3 and 4). Pure.</summary>
 internal sealed class RoadPlanElevation
 {
@@ -19,6 +24,9 @@ internal sealed class RoadPlanElevation
     private readonly GroundSurface _ground;
     private readonly PlanNodeHeights _nodes;
 
+    // Only looked up, never walked.
+    private readonly HashSet<(RoadStopKind, long, Mm2)> _plannedDeckEnds;
+
     public RoadPlanElevation(
         RoadPlan plan, ImmutableArray<RoadSectionTopology> topology, IRoadNetworkReader roads,
         IRoadRulesReader rules, GroundSurface ground)
@@ -27,6 +35,11 @@ internal sealed class RoadPlanElevation
         _rules = rules;
         _ground = ground;
         _nodes = new PlanNodeHeights(plan, topology, _rules.Elevation, ground, ImposedByTheNetwork);
+        _plannedDeckEnds =
+        [
+            .. topology.Where((section, i) => plan.Sections[i].IsDeck)
+                .SelectMany(section => new[] { section.Stops[0].Identity, section.Stops[^1].Identity }),
+        ];
     }
 
     private static int SpacingOf(IRoadRulesReader rules) => Math.Max(1, rules.MinNodeSpacingMm / SamplesPerSpacing);
@@ -56,7 +69,7 @@ internal sealed class RoadPlanElevation
         }
         else
         {
-            var profile = FollowingProfileOf(topology, stops);
+            var profile = FollowingProfileOf(topology, stops, maxRise);
             var limits = new ProfileLimits(section.WidthMm, maxRise, _rules.Elevation.MaxTerrainAdjustmentMm);
             faults = profile.Faults(_ground, limits, SpacingMm);
         }
@@ -80,7 +93,7 @@ internal sealed class RoadPlanElevation
 
         return section.ProfileMode == RoadProfileMode.FixedGrade
             ? _nodes.ProfileOf(index, stops).HeightAt
-            : FollowingProfileOf(topology, stops).HeightAt;
+            : FollowingProfileOf(topology, stops, MaxRiseOf(section)).HeightAt;
     }
 
     private static long[] StopDistancesOf(RoadSectionTopology topology)
@@ -90,8 +103,21 @@ internal sealed class RoadPlanElevation
         return [.. topology.StopVertices.Select(vertex => lengths[vertex])];
     }
 
-    private TerrainFollowingProfile FollowingProfileOf(RoadSectionTopology topology, long[] stops) =>
-        Profile(topology.Axis.AsSpan(), topology.Stops.Select((stop, i) => (stops[i], HeightOf(stop))));
+    private TerrainFollowingProfile FollowingProfileOf(RoadSectionTopology topology, long[] stops, int maxRisePpm)
+    {
+        var last = topology.Stops.Length - 1;
+
+        return Profile(_ground, _rules, topology.Axis.AsSpan(), topology.Stops.Select((stop, i) => new ImposedHeight(
+            stops[i], HeightOf(stop), (i == 0 || i == last) && IsDeckEnd(stop) ? maxRisePpm : null)));
+    }
+
+    // Of a footbridge of the plan or of one already in the network.
+    private bool IsDeckEnd(RoadStop stop) => _plannedDeckEnds.Contains(stop.Identity)
+        || (stop.Kind == RoadStopKind.ExistingNode && IsDeckNode(_roads, _rules, new(stop.EntityId)));
+
+    private static bool IsDeckNode(IRoadNetworkReader roads, IRoadRulesReader rules, RoadNodeId node) =>
+        rules.Footbridge is { } footbridge
+        && RoadTerraformingRequest.SectionsEndingAt(roads, node).Any(road => road.TypeId == footbridge.TypeId);
 
     /// <summary>
     /// The platform of a junction, if the node is one, whether it leaves the ground by more than the adjustment
@@ -158,23 +184,29 @@ internal sealed class RoadPlanElevation
 
         var axis = roads.Axis(id);
         var length = TerrainFollowingProfile.LengthsOf(axis.Span)[^1];
-        var profile = Profile(
-            ground, rules, axis.Span,
-            [(0L, roads.Node(existing.Start).HeightTenthMm), (length, roads.Node(existing.End).HeightTenthMm)]);
+        var maxRise = rules.Elevation.MaxRisePpmByType[existing.TypeId];
+        ImposedHeight At(long distance, RoadNodeId node) => new(
+            distance, roads.Node(node).HeightTenthMm, IsDeckNode(roads, rules, node) ? maxRise : null);
+        var profile = Profile(ground, rules, axis.Span, [At(0, existing.Start), At(length, existing.End)]);
 
         return profile.HeightAt(RoadPlanTopology.ClosestOn(axis, at).LengthAlongMm);
     }
 
-    private TerrainFollowingProfile Profile(ReadOnlySpan<Mm2> axis, IEnumerable<(long At, int? Height)> imposed) =>
-        Profile(_ground, _rules, axis, imposed);
-
     private static TerrainFollowingProfile Profile(
-        GroundSurface ground, IRoadRulesReader rules, ReadOnlySpan<Mm2> axis, IEnumerable<(long At, int? Height)> imposed)
+        GroundSurface ground, IRoadRulesReader rules, ReadOnlySpan<Mm2> axis, IEnumerable<ImposedHeight> imposed)
     {
         var profile = TerrainFollowingProfile.Of(
             ground, axis, SpacingOf(rules), rules.Elevation.SmoothingLengthMm);
-        var pins = imposed.Where(pin => pin.Height is not null).Select(pin => new ProfilePin(pin.At, pin.Height!.Value));
-        profile.Pin([.. pins], rules.Elevation.JunctionRampMm);
+        var known = imposed.Where(at => at.Height is not null).ToList();
+        ProfilePin PinOf(ImposedHeight at) => new(at.At, at.Height!.Value);
+        ProfilePin[] pins = [.. known.Where(at => at.DeckRisePpm is null).Select(PinOf)];
+        profile.Pin(pins, rules.Elevation.JunctionRampMm);
+        var decks = known.Where(at => at.DeckRisePpm is not null).ToList();
+        if (decks.Count > 0)
+        {
+            // Both ends are of one section, whose ramps have one slope.
+            profile.LeaveDecks([.. decks.Select(PinOf)], pins, decks[0].DeckRisePpm!.Value);
+        }
 
         return profile;
     }

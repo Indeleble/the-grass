@@ -119,6 +119,7 @@ public sealed class TerrainFollowingProfile
     private readonly long[] _lengths;
     private readonly long[] _distances;
     private readonly long[] _heights;
+    private bool[]? _isRamp;
 
     private TerrainFollowingProfile(GroundSurface ground, Mm2[] axis, int spacingMm, int smoothingMm)
     {
@@ -176,15 +177,48 @@ public sealed class TerrainFollowingProfile
         }
     }
 
-    /// <summary>The parts steeper than the limit, and those too far from the ground anywhere across the width.</summary>
+    /// <summary>
+    /// Leaves each end of a deck in a ramp that goes no farther than the next pin on its way (rule 9).
+    /// </summary>
+    /// <param name="decks">The ends of the profile that are those of a deck, at its height.</param>
+    /// <param name="pins">The other heights it goes through.</param>
+    internal void LeaveDecks(IReadOnlyList<ProfilePin> decks, IReadOnlyList<ProfilePin> pins, int maxRisePpm)
+    {
+        var starts = decks.OrderBy(deck => deck.DistanceMm)
+            .Select(deck => StartOf(deck, pins))
+            .ToArray();
+        _isRamp = AccessRamp.LayAll(_heights, _distances, starts, maxRisePpm);
+    }
+
+    /// <summary>The parts steeper than the limit, and those too far from the ground anywhere across the width, its
+    /// ramps left out.</summary>
     internal IEnumerable<ProfileFault> Faults(GroundSurface ground, ProfileLimits limits, int spacingMm)
     {
         var steep = Enumerable.Range(0, _heights.Length - 1).Where(i => IsSteeper(i, limits.MaxRisePpm))
             .Select(i => (From: i, To: i + 1));
-        var apart = Enumerable.Range(0, _heights.Length).Where(i => IsApart(ground, i, limits, spacingMm))
+        var apart = Enumerable.Range(0, _heights.Length)
+            .Where(i => _isRamp?[i] != true && IsApart(ground, i, limits, spacingMm))
             .Select(i => (From: i, To: i));
 
         return Joined(RoadPlanReasons.SlopeTooSteep, steep).Concat(Joined(RoadPlanReasons.TerrainAdjustment, apart));
+    }
+
+    private RampStart StartOf(ProfilePin deck, IReadOnlyList<ProfilePin> pins)
+    {
+        var last = _distances.Length - 1;
+        var height = (long)deck.HeightTenthMm * GroundSurface.FinePerTenthMm;
+        if (deck.DistanceMm == 0)
+        {
+            var ahead = pins.Where(pin => pin.DistanceMm > 0).Select(pin => pin.DistanceMm)
+                .DefaultIfEmpty(_distances[last]).Min();
+
+            return new(0, Array.FindIndex(_distances, distance => distance >= ahead), height);
+        }
+
+        var behind = pins.Where(pin => pin.DistanceMm < deck.DistanceMm).Select(pin => pin.DistanceMm)
+            .DefaultIfEmpty(0).Max();
+
+        return new(last, Array.FindLastIndex(_distances, distance => distance <= behind), height);
     }
 
     private static int ToTenthMm(long fine) => Exact.ToGrid(Exact.Rounded(fine, GroundSurface.FinePerTenthMm));
