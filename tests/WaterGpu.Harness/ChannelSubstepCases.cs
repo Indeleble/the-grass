@@ -41,7 +41,7 @@ internal static class ChannelSubstepCases
     private static string? SummaryDepth()
     {
         // Cells of a pit under 0.3 m, over its rim of 0.5 m of ditch: the water over the ditch counts too.
-        static bool InPit(int x, int z) => z == 1 && x is 5 or 6;
+        static bool InPit(int x, int z) => (z == 1 && x is 5 or 6 or 13 or 14) || (z == 4 && x is 5 or 6 or 9 or 10);
         var water = new Dictionary<(int X, int Z), int>
         {
             [(1, 1)] = 2_000, [(2, 1)] = 2_000,
@@ -49,6 +49,13 @@ internal static class ChannelSubstepCases
 
             // 1,001 units in 0.6 m² of ditch: a depth that is not whole, which rounds up.
             [(9, 1)] = 1_001, [(10, 1)] = 1_001,
+
+            // As much as the ditch holds, and one unit more.
+            [(13, 1)] = 5_000, [(14, 1)] = 5_000,
+            [(5, 4)] = 5_001, [(6, 4)] = 5_001,
+
+            // A ditch no lower than its cell, as the hollow cell of a mouth: all the water is over its floor.
+            [(9, 4)] = 800, [(10, 4)] = 800,
 
             // A crossing: its middle cell has half of four faces.
             // Its middle cell holds twice as much, to be level with its neighbours.
@@ -70,11 +77,12 @@ internal static class ChannelSubstepCases
         var channels = ChannelWaterMaps.Sorted(
         [
             East(1, 1, 9.5), East(5, 1, 8.5), East(9, 1, 9.5, width: 30),
+            East(13, 1, 8.5), East(5, 4, 8.5), East(9, 4, PitBed),
             East(0, 6, 9.5), East(1, 6, 9.5), South(1, 5, 9.5), South(1, 6, 9.5),
             East(8, 8, 9.5), East(8, 10, 9.5),
 
             // Dry.
-            East(12, 4, 9.5),
+            East(13, 9, 9.5),
         ]);
 
         using var cpu = valley.NewCpu();
@@ -103,7 +111,7 @@ internal static class ChannelSubstepCases
             .Select(chunk => summaries[0].At(new TerrainChunk(chunk)).MaxChannelDepthTenthsOfMillimetre)
             .Where(depth => depth > 0).ToArray();
 
-        return depths.SequenceEqual([2_000, 6_750, 1_669, 2_000, 3_000])
+        return depths.SequenceEqual([2_000, 6_750, 1_669, 5_000, 2_000, 5_001, 200, 3_000])
             ? null
             : $"the twin sees other depths: {string.Join(", ", depths)}";
     }
