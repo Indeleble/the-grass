@@ -2,9 +2,11 @@
 
 Revisor: r1194-revisar-046 (solo lectura, 2026-12-30) · Diff: `main...242b26cf7`, 6 commits, 4 archivos de producción.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3 (los tres hallazgos; nada más queda apuntado)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Primera ronda (r1194, `242b26cf7`): con defectos, 3 hallazgos menores; cerrados en el repaso del final.
 
 Los tres son menores y de tests o limpieza. **No hay ningún defecto en el comportamiento.** 1 y 2 no tocan producción; 3 es un refactor.
 
@@ -68,3 +70,17 @@ Los tres son menores y de tests o limpieza. **No hay ningún defecto en el compo
 ## No son hallazgos
 - Decisiones para el usuario: cara siempre abierta del todo aunque la compuerta esté cerrada; qué cuenta como esquina.
 - Para la principal: `open_end` en el glosario, el soak de la tanda y la batería completa.
+
+## Repaso de los arreglos (r1197-repaso-046, 2026-12-30, `3b4846e0e`..`9fbcffe45`)
+1. **Cerrado.** Tests de compuerta cerrada en la última cara (se vacía el extremo; aguas arriba, exacto en cada paso) y en un tramo recto,
+   apertura 0 y 400, conducto, codo de dos anchos (la cara menor, primera o última de la celda) y codo con agua. Además, la boca por sus dos lados.
+2. **Cerrado.** Caso `channel-water-open-end-slope`: ladera ancha, 100 pasos, umbral sin tocar. La vaguada sigue con 600.
+3. **Cerrado.** Una sola `FacesAroundACell` en `Water`, en `DitchCells`; `CellsOf` sale de `FacesNear`.
+
+**El refactor no cambia comportamiento**: misma constante, mismas celdas de partida en el mismo orden y mismo `SortedSet` de caras. `DitchOpenEnds`
+solo cambia de constante. La ficha recoge los casos nuevos; no hay hallazgos nuevos.
+
+Pasado en `9fbcffe45`: rápidas de `Simulation.Tests.Water`, 923 superados, 0 con error; arnés de GPU `channel-water-open-end`, `-open-end-slope`,
+`-open-end-shut`, `-mouth-in` y `-shut`, PASS (IoU 1,0; 0 unidades en un paso); `comprobar-premisas` y `comprobar-historia`, limpios.
+No repetido: solución entera, lentas, hash con río ni los seis cambios a propósito de la ficha (habría que escribir fuentes). `Session` y `SimCli`
+lentas son anteriores al refactor: las cubre la batería de la principal.
