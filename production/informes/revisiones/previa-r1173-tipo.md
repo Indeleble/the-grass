@@ -2,9 +2,11 @@
 
 Sesión r1175-revisar-tipo, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1173-tipo`, commit `6e691da8e` (último con código de producción, `4cac2b9e8`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, commit `646aaca01`, solo tests): los 2 hallazgos están cerrados. Lo que sigue es la primera revisión.
 
 Serios 0 · medios 0 · menores 2. **Los datos y el código de producción están bien**; los dos hallazgos son de tests y caben en la vía corta.
 
