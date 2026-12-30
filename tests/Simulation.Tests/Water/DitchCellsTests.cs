@@ -57,6 +57,26 @@ public sealed class DitchCellsTests
         Assert.Equal((BedUnits - 3_500) * WaterPerElevationUnit, ditch.Floor);
     }
 
+    // In the hollow of a mouth the bed of the face is above the cell: the ditch holds nothing there.
+    [Fact]
+    public void Floor_IsNeverAboveTheCell()
+    {
+        var bed = FlatBed();
+        bed[Cell(3, 5).Value] = new Elevation(BedUnits - 10_000);
+        using var solver = NewSolver(bed);
+
+        Step(solver, 1, Put(East(3, 5), Ditch with { BedUnits = -7_000 }));
+
+        Assert.True(solver.Ditches.TryGet(Cell(3, 5), out var hollow));
+        var cellBed = (BedUnits - 10_000) * WaterPerElevationUnit;
+        Assert.Equal(cellBed, hollow.Floor);
+
+        // 0.5 m of water over the cell.
+        Assert.Equal(
+            cellBed + (ChannelTestSolver.UnitsPerMetre / 2),
+            DitchLevel.Surface(cellBed, ChannelTestSolver.UnitsPerMetre / 2, hollow));
+    }
+
     // [PREGUNTA: aplicada la recomendada de ADR-0020 D1: sin medir con agua (OH11)].
     [Fact]
     public void Junction_UsesTheSameFormula()

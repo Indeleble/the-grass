@@ -7,8 +7,10 @@ internal readonly record struct ChannelledMove(FaceMove Sheet, FaceMove Channel)
 
 /// <summary>
 /// The movement through a face with channel (ADR-0020 D1; spikes S-7 and S-7c): a rectangular section of the width
-/// of its row, with its bed below the elevation of the face and the same free surface as the two cells, over the
-/// length of its share of the stroke. The sheet takes the rest of the side of the cell. No θ diffusion in the channel.
+/// of its row, with its bed below the elevation of the face (above it where the row is negative, as in a mouth) and the
+/// same free surface as the two cells, over the length of its share of the stroke. Water falls freely off a bed above a
+/// cell: that cell does not count below it. The sheet takes the rest of the side of the cell. No θ diffusion in the
+/// channel.
 /// </summary>
 internal static class ChannelFlux
 {
@@ -34,12 +36,17 @@ internal static class ChannelFlux
         var width = channel.WidthCm / CmPerMetre;
         var sheetWidth = CellSideMetres - width;
         var sheetDepth = SurfaceFlux.DepthUnits(from, to);
-        var channelDepth = DepthOverTheBed(from, to, channel);
+        var bed = BedOf(from, to, channel);
+        var channelFrom = SurfaceSeenFrom(bed, from);
+        var channelTo = SurfaceSeenFrom(bed, to);
+        var channelDepth = Math.Max(channelFrom, channelTo) - bed;
 
         var sheetFlows = !flux.IsFilm(sheetDepth);
         var channelFlows = !flux.IsFilm(channelDepth);
         var sheetFlow = sheetFlows ? flux.SheetFlow(from, to, sheet, sheetDepth) : 0;
-        var channelFlow = channelFlows ? AlongFlow(flux, from, to, channel, inChannel, channelDepth) : 0;
+        var channelFlow = channelFlows
+            ? AlongFlow(flux, channelTo - channelFrom, channel, inChannel, channelDepth)
+            : 0;
 
         // The quarter of the donor is for the two flows together.
         var discharge = (sheetFlow * sheetWidth) + (channelFlow * width);
@@ -58,22 +65,20 @@ internal static class ChannelFlux
         return Capped(new ChannelledMove(sheetMove, channelMove), from, to);
     }
 
-    // The section of the channel stands on its bed, under the elevation of the face.
-    private static long DepthOverTheBed(in FaceSide from, in FaceSide to, in ChannelFace channel)
-    {
-        var bed = Math.Min(from.Bed, to.Bed)
-            - (channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
+    // The section of the channel stands on its bed, under or over the elevation of the face.
+    private static long BedOf(in FaceSide from, in FaceSide to, in ChannelFace channel) =>
+        Math.Min(from.Bed, to.Bed) - (channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
 
-        return Math.Max(from.Surface, to.Surface) - bed;
-    }
+    // Only for a bed above the cell, as in a conduit (ADR-0020 D5): a lower surface of a cell whose own ground is
+    // under the bed pulls no harder than the bed. A step inside a ditch keeps the whole difference.
+    private static long SurfaceSeenFrom(long channelBed, in FaceSide side) =>
+        channelBed > side.Bed ? Math.Max(side.Surface, channelBed) : side.Surface;
 
     // Its slope is over the share of the length of the stroke, not over the side of the cell.
     private static double AlongFlow(
-        SurfaceFlux flux, in FaceSide from, in FaceSide to, in ChannelFace channel, in FaceMemory inChannel,
-        long depthUnits)
+        SurfaceFlux flux, long surfaceRiseUnits, in ChannelFace channel, in FaceMemory inChannel, long depthUnits)
     {
-        var slope = (to.Surface - from.Surface) * WaterKernelCoefficients.UnitDepthMetres
-            / (channel.LengthCm / CmPerMetre);
+        var slope = surfaceRiseUnits * WaterKernelCoefficients.UnitDepthMetres / (channel.LengthCm / CmPerMetre);
 
         return flux.ChannelFlow(inChannel.Flow, depthUnits, slope, channel);
     }
