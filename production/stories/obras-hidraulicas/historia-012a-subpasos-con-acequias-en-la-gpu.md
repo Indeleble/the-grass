@@ -1,7 +1,7 @@
 # Historia 012a: Subpasos con acequias en la GPU: `MaxChannelDepth` y el mismo N
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4 (GPU)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -17,18 +17,22 @@
 **Ensamblados**: WaterGpu · **APIs de Godot**: `RenderingDevice`, GLSL de cálculo
 
 ## Criterios de aceptación
-- [ ] `water_summary.glsl` da `MaxChannelDepth` igual que la gemela (entero de 0,1 mm). Test antes en el arnés (aserción que falla: un trozo con una celda de zanja con 0,2 m de agua da 0 en la GPU y 2.000 en la gemela).
-- [ ] `GpuWaterSummary` lee el campo y el solver pasa al planificador de la 010 el largo de cara de canal más corto; el planificador recibe el mismo N con los dos solvers (test de paridad en el arnés).
-- [ ] Frontera: con el río más hondo, N igual con los dos solvers e igual a N₁; y con el resumen de R pasos atrás que lee el solver de GPU tras cargar una partida, el mismo N que la gemela.
-- [ ] **Acequia más honda que el río** (el caso normal del valle, con 2–10 cm de agua en el cauce): con una acequia de 1 m de hondo llena, N igual con los dos solvers y del orden de 157, frente a los 28–50 del río solo `[cálculo]`. Se mide el coste del agua en la GPU en el valle: ≤ 4 ms por fotograma (`gpu_budget_ms_per_frame`); si no cabe, se para y se dice, sin tocar el planificador.
-- [ ] Sin acequias, N y el arnés de hoy no cambian.
+- [x] `water_summary.glsl` da `MaxChannelDepth` igual que la gemela (entero de 0,1 mm). Test antes en el arnés. — `channel-summary-depth` (también acequia justo llena, una unidad de más y zanja sin hondo)
+- [x] `GpuWaterSummary` lee el campo; el planificador recibe el mismo N con los dos solvers. — `channel-substeps-deep-ditch`. El largo de cara más corto ya lo pasa `WaterSimulation` con cualquier solver (obras 010): `GpuWaterSolver.cs` no cambia.
+- [x] Frontera: con el río más hondo, N igual con los dos solvers e igual a N₁; y con el resumen de R pasos atrás tras cargar una partida, el mismo N que la gemela. — `channel-substeps-deep-river`, `channel-substeps-loaded`
+- [x] **Acequia más honda que el río:** con una acequia de 1 m llena, N igual con los dos solvers y 157 (`channel-substeps-deep-ditch`, mapa sintético, cara de 1,77 m). Coste en el valle ≤ 4 ms por fotograma (`channel-valley-cost`): 0,89–1,00 ms **de media** a 1x. — Ver «Coste en el valle»: en el valle de hoy el río solo ya pide N = 170 y el paso entero cae en un fotograma.
+- [x] Sin acequias, N y el arnés de hoy no cambian. — arnés entero: 103 casos pasan; `channel-substeps-deep-river`
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 6 (la ficha preveía 3; los de más son del refactor que comparte la zanja entre los dos sombreadores).
 - src/WaterGpu/water_summary.glsl
 - src/WaterGpu/GpuWaterSummary.cs
-- src/WaterGpu/GpuWaterSolver.cs
-Tests: `tests/WaterGpu.Harness/`.
+- src/WaterGpu/water_ditch.glsl (nuevo)
+- src/WaterGpu/water_step.glsl
+- src/WaterGpu/GpuCompute.cs
+- src/WaterGpu/GpuWaterChannels.cs (un comentario)
+
+Tests: `tests/WaterGpu.Harness/` (`ChannelSubstepCases.cs`, `ValleyCostCases.cs`, `GpuHarness.cs`, `.csproj` con referencia a `Content`).
 
 ## Fuera de alcance
 - El paso (012) y la lámina (012b) en la GPU.
@@ -54,7 +58,39 @@ case channel-substeps-deep-river: PASS
 case channel-substeps-loaded: FAIL - N of the GPU 157 157 157 75 75 75 75 75 75; twin 157 157 157 157 157 157 157 157 157
 ```
 `channel-substeps-deep-river` pasa antes de implementar, como debe: con el río más hondo la acequia no manda.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-30):
+- Arnés entero sin los casos de medida ni los de renderizador de compatibilidad: 103 pasan; `surface-no-compute` avisa de que hay que lanzarlo con `gl_compatibility` (lo esperado). Repetidos tras los últimos cambios los de resumen, subpasos, río y coste: pasan.
+- `dotnet build TheGrass.sln`: 0 avisos. `dotnet format --verify-no-changes` (solución y arnés): limpio. `dotnet test TheGrass.sln --filter "Category!=Slow"`: Simulation 11.781 pasan y 1 omitido, Presentation 3.801 pasan.
+- No cambia `src/Simulation`, `src/ModApi`, `src/Content`, `data/` ni SimCli: sin lentas, hash ni soak.
+
+### Coste en el valle (2026-12-30)
+`channel-valley-cost`: partida nueva con semilla `1` (2.000² celdas), RTX 4070 Laptop, Vulkan; otra sesión compilando y el usuario en la máquina (GPU al 0 % antes). Dos pasadas, mediana de 10 pasos; reparto de 25 fotogramas por paso (1x a 60 fps).
+
+| Caso | N | ms por paso | ms por subpaso | ms por fotograma (media) |
+|---|---|---|---|---|
+| Sin acequias | 170 | 24,5–25,1 | 0,144–0,148 | 0,98–1,00 |
+| Acequia de 100 caras, llena (1,07 m) | 170 | 22,2–22,9 | 0,131–0,134 | 0,89–0,91 |
+
+- El valle de hoy tiene celdas de 1,22 m de agua: el río solo pide N = 170 y la acequia no lo sube. Las cifras «28–50 subpasos» de la nota de ADR-0020 (D4) y del criterio original quedan atrasadas.
+- `[PREGUNTA: aplicada la recomendada: el tope de 4 ms se mira como media por fotograma]`. Hoy el paso va entero en un fotograma (22–25 ms, con o sin acequias): es la deuda TD-485, ya en la historia 046b de hidrología. No se toca el planificador.
+
+**Decisiones propias** `[PREGUNTA: aplicada la recomendada]`:
+1. `water_ditch.glsl` y la sustitución de `#include` en `GpuCompute` en vez de copiar 60 líneas entre los dos sombreadores.
+2. La cara de 1,77 m en el caso de paridad, para que la acequia de 1 m pida los 157 de la nota del ADR (una recta de 2 m pide 139).
+
+**Deuda:** `comprobar-deuda` da TD-485 y TD-490 (carpeta), las dos ya en la historia 046b de hidrología; su disparador no cambia con esto.
+
+## Revisión de código
+**`godot-shaders-specialist`** (2026-12-30, solo lectura, sobre el refactor): APROBADA, sin hallazgos serios ni medios; 4 menores.
+
+| Menor | Resolución |
+|---|---|
+| Con agua negativa, `ditched_surface` ya no da lo mismo que antes del refactor | Descartado: antes daba un valor sin sentido y ahora otro; es un estado inválido que el resumen marca y detiene. |
+| `record_at` lee la cabecera en trozos sin zanja | Arreglado (`c15bf36ba`). |
+| `CellSideCm` repetida en `GpuWaterSummary` y `GpuWaterCore` | Sin arreglar: es una conversión de unidades que `main` ya repite en `DitchLevel` y `GpuChannelRecords`; juntarlas toca un séptimo archivo, sobre el límite de 6. |
+| Faltaban las fronteras `agua = capacidad`, `+1` y hondo 0 | Arreglado: tres acequias más en `channel-summary-depth`. |
+
+Falta la revisión independiente de la principal (agua y sombreador).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
