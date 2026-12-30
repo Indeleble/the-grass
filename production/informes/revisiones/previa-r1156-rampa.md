@@ -89,3 +89,23 @@ El caso de 2,1 m con 0,66 m ya no es construible. Pero queda la segunda mitad de
 - **Consecuencia:** se acepta un acceso sin rampa, contra la regla 9 y la decisión de H2 de la ficha («la rampa tiene que caber antes de la plataforma»).
 - **Arreglo:** si la plataforma alcanza el extremo de un tablero, comparar la cota del tablero con la del plano en ese punto; si difieren, `ramp_too_steep`. Con el extremo a ras no cambia nada.
 - **Test:** 0,50 y 0,66 m con cruce a 2,5 m, en los dos sentidos, no construibles; a ras, construible.
+
+## Repaso del resto de H4 (`r1161-repaso-rampa`, 2026-12-30)
+Solo `3076095d6`..`472d42df6`. **H4 cerrado; sale H5, menor, en el mismo arreglo:** es el hallazgo abierto del recuento. 82 de 82 tests de rampas, accesos, perfil y evaluador en verde; rápidas, lentas y hash, los de la ficha. El test va antes que el arreglo. Las medidas son un barrido sobre la DLL compilada: cruce de 2,0 a 8 m, los dos sentidos, en llano, en ladera a lo largo de −25 a +25 % y en suelo irregular.
+- **H4, cerrado:** con la plataforma sobre el extremo (cruce de 2,0 a 2,7 m), todo tablero a más de 0,134 m del plano en el eje da `ramp_too_steep`, por encima o por debajo y en los dos sentidos. A ras es construible en llano y en ladera a lo largo de hasta el 25 %.
+- **Margen de un paso (0,134 m), aceptado:** rechazar cualquier diferencia, como pedía el repaso anterior, era demasiado estricto: en suelo irregular el plano y el suelo difieren unos centímetros aunque el extremo esté a ras. Queda como `[PREGUNTA]` en la ficha.
+- **Efecto del margen, sin hallazgo:** en llano, un extremo a 0,13 m se acepta con cruce de 2,0 a 2,7 m (escalón de 0,13 m), no de 2,8 a 3,2 m (rampa corta demasiado empinada) y sí desde 3,3 m. Los rechazos de esa franja no vienen de este arreglo.
+
+### H5 (menor, abierto): el escalón solo se mide en el eje, no en los bordes
+`src/Simulation/Roads/RoadPlanRamps.cs`, `StepsOffDecks`. La plataforma se inclina con la ladera y el tablero es horizontal de lado a lado. `IsSteeper` lee por eso el eje y los dos bordes (`LinesOf`); la comprobación nueva, solo el eje.
+- **Medido**, camino de 1,5 m con cruce a 2,0, 2,5 y 2,7 m, siempre **construible**. Cota de la superficie en el nodo, borde / eje / borde:
+
+| Extremo | Ladera lateral | Superficie | Escalón mayor en un borde |
+|---|---|---|---|
+| a ras | 20 % | −0,150 / 0 / 0,150 m | 0,150 m |
+| a ras | 25 % | −0,187 / 0 / 0,187 m | 0,187 m |
+| a 0,13 m | 25 % | −0,187 / 0 / 0,187 m | 0,317 m |
+
+- **Consecuencia:** pasa del margen de 0,134 m que fija el propio arreglo. Los mismos casos con cruce a 2,8 m sí se rechazan, porque ahí se miran los bordes. No es una regresión.
+- **Arreglo:** comparar también en los dos bordes del extremo (`LinesOf(limits.WidthMm)` y `RampEdges.Beside`), con el mismo margen. Mismo archivo.
+- **Test:** cruce a 2,5 m, en los dos sentidos: a ras con lateral del 25 % y a 0,13 m con lateral del 20 %, no construibles; a ras con lateral del 10 % (0,075 m), construible.
