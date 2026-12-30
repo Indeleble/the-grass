@@ -65,7 +65,7 @@ Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs
 - El dibujo del plano ([016](historia-016-trazar-una-acequia-en-el-valle.md)). Un acueducto para pasar sin llenar la zanja: fuera del MVP.
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos`: ninguna deuda abierta en los archivos de la historia.
+- `comprobar-deuda.ps1 -Archivos`: ninguna abierta en los cinco previstos; las de `GameSession.cs`, en «Revisión de código».
 
 ## Qué cambia en el hash, la huella y el soak
 Nada: la captura y el evaluador están fuera del hash.
@@ -88,6 +88,13 @@ Nada: la captura y el evaluador están fuera del hash.
   omitido. Después solo cambiaron comentarios y tests de `Preview`, que se repitieron: 57 pasan.
 - Lentas en Release: `Session` 39 pasan; `Tools` (Presentation) 5 pasan.
 - Hash con río y SimCli: no se pasan; el evaluador y la captura están fuera del hash y `GameSession` solo gana una lectura.
+
+## Revisión de código
+**Pendiente**: la hace una sesión independiente antes de integrar (toca `src/Simulation`). Filtro sin modelo, pasado:
+premisas sin hallazgos, sin `using` sobrantes y documentos sin errores. Deudas EXACTAS en `GameSession.cs`: TD-437 y
+TD-445, las dos con historia y bloqueadas por una decisión del usuario; ninguna de carpeta cumple su disparador.
+Qué mirar: el recorte de arcos en esquinas (`DitchMouths.Cut`), que un trozo sin corte posible se omite sin aviso, y el
+tamaño de `DitchMouths.cs`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
