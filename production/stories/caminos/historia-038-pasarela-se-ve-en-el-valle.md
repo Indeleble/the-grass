@@ -1,7 +1,7 @@
 # Historia 038: Pasarela: se ve en el valle
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: sesion/r1085-pasarela-vista
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0017 (aprobado)
 
@@ -42,3 +42,6 @@ Pendiente: revisión previa a la integración (`production/informes/revisiones/p
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores sin recopilar; soak de 10 dias no repetido desde caminos 041

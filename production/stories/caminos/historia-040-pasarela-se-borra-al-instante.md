@@ -1,7 +1,7 @@
 # Historia 040: Una pasarela puesta se borra al instante
 
 > **Épica**: caminos (`production/epics/caminos.md`); la lanza [pasarelas](../../epics/pasarelas.md) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: sesion/r1090-pasarela-borrar · **Última actualización**: 2026-12-28
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: S-M
 > **Origen**: pregunta 3 del plan de la pasarela; el usuario elige A el 2026-12-28.
@@ -77,3 +77,6 @@ dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~RoadShape
 
 ## Revisión de código
 Autorrevisión del diff en el commit `8433c9f2e`: sin hallazgos. Revisión independiente `r1092` (sobre `a3ae77241`): CON DEFECTOS (M1, m1-m3 y una deuda), arreglados arriba; falta el repaso del revisor.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores sin recopilar; soak de 10 dias no repetido desde caminos 041

@@ -1,7 +1,7 @@
 # Historia 041: Un camino no se traza sobre una acequia ya construida
 
 > **Épica**: caminos (`production/epics/caminos.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: sesion/r1135-caminos · **Última actualización**: 2026-12-29
 > **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Especificación**: `agua/obras-hidraulicas` (aprobada), regla 3 y CA-07 · **ADR**: ADR-0020 (aprobado)
@@ -58,3 +58,6 @@ Revisión independiente r1139 (solo lectura, 2026-12-29): `production/informes/r
 - Un hallazgo menor: faltaba esta sección.
 - Apuntado: TD-497 (`RoadPlanEvaluator.cs` pasa de 400 líneas), con historia herramientas-de-trazado 090.
 - Aparte del veredicto, el test `AFrameWithMarks_AndNothingNew_AllocatesNothing` dependía del orden de los tests (defecto de `main`): se calienta con un segundo fotograma en esta rama.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores sin recopilar; soak de 10 dias no repetido desde caminos 041

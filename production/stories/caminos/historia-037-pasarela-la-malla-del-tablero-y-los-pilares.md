@@ -1,7 +1,7 @@
 # Historia 037: Pasarela: la malla del tablero y de los pilares
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: sesion/r1080-pasarela-obra
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Origen**: la «historia de la malla» que faltaba (`plan-mvp-2026-12-24.md`, punto 10).
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 y «Requisitos visuales» · **ADR**: ADR-0017 (aprobado)
@@ -53,3 +53,6 @@ Autorrevisión de la sesión (2026-12-28): sin defectos conocidos; falta la revi
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: es la 038)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores sin recopilar; soak de 10 dias no repetido desde caminos 041
