@@ -62,7 +62,7 @@ HeightOnABuiltAccess_IsThatOfItsRamp                 Expected: 4641   Actual: 75
 Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp Expected: ReasonCode 0  Actual: ReasonCode 1
 AccessRampTests (7 casos)                            System.NotImplementedException
 ```
-**Verde final**: build sin warnings; `dotnet format --verify-no-changes` limpio; rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3 801 de Presentation y 11 724 de Simulation (1 omitido), 0 fallos; lentas de `Roads` en Release: 30 de 30; `SimCli --seed 1 --days 1`: 12:00 `53c88b320adbd892`, `data_hash` a901f7cf…
+**Verde final**: build sin warnings; `dotnet format --verify-no-changes` limpio; rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3 801 de Presentation y 11 724 de Simulation (1 omitido), 0 fallos; lentas de `Roads` en Release: 30 de 30; `SimCli --seed 1 --days 1`: 12:00 `53c88b320adbd892`, `data_hash` a901f7cf…. Después solo se quitaron cuatro `using` sin uso: build y formato otra vez limpios.
 **Deuda pagada**: TD-481, la parte de `PointAt` (búsqueda binaria, commit aparte); la altura sobre un tramo existente sigue rehaciendo su perfil.
 
 ## Revisión de código
