@@ -10,9 +10,11 @@ relacionados:
 
 > Revisión independiente de solo lectura, sesión `r1184-revisar-042c`, 2026-12-30 · Diff `main...sesion/r1181-camino-corto`, commits `894db9b0f`..`b0b5f092d` (5 archivos de producción).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, `e8b033998`..`0e5759aaa`): el hallazgo 4 está cerrado (presentación y textos, test antes).
 
 > Tras el repaso del 2026-12-30 (al final): 1, 2 y 3 cerrados; queda abierto el 4, medio. Lo que sigue hasta el repaso es la primera revisión, sin cambios.
 
