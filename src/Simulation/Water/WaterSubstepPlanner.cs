@@ -21,8 +21,11 @@ public static class WaterSubstepPlanner
     /// <param name="laggedSummary">The summary of R steps back.</param>
     /// <param name="parameters">The solver parameters.</param>
     /// <param name="shortestChannelFaceCm">The length of the shortest face with channel; 0 without channels.</param>
+    /// <param name="newDitch">The depths that the faces of ditch still missing from the summary can reach (ADR-0020,
+    /// note of 2026-12-30); all 0 without any.</param>
     public static int Plan(
-        WaterChunkSummary laggedSummary, WaterSolverParameters parameters, int shortestChannelFaceCm = 0)
+        WaterChunkSummary laggedSummary, WaterSolverParameters parameters, int shortestChannelFaceCm = 0,
+        NewDitchDepth newDitch = default)
     {
         ArgumentNullException.ThrowIfNull(laggedSummary);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -43,10 +46,22 @@ public static class WaterSubstepPlanner
                 parameters.StepSeconds,
                 alpha * SurfaceFlux.ToDouble(parameters.CflChannelFactor),
                 shortestChannelFaceCm * MetresPerCentimetre,
-                Deepest(laggedSummary, chunk => chunk.MaxChannelDepthTenthsOfMillimetre));
+                Math.Max(
+                    Deepest(laggedSummary, chunk => chunk.MaxChannelDepthTenthsOfMillimetre),
+                    Of(newDitch, laggedSummary)));
 
         return Math.Max(Math.Max(overCells, alongChannels), parameters.MinSubsteps);
     }
+
+    // A new face can let water into a ditch dug before, and the hollow of a mouth is counted by the summary as part of
+    // the ditch, with the water it holds: no more than the deepest water on the map, so that an open end over a
+    // dry ravine does not count its whole drop.
+    private static double Of(NewDitchDepth newDitch, WaterChunkSummary summary) =>
+        Math.Max(
+            newDitch.DepthUnits * MetresPerTenthOfMillimetre,
+            Math.Min(
+                newDitch.HollowUnits * MetresPerTenthOfMillimetre,
+                Deepest(summary, chunk => chunk.MaxDepthTenthsOfMillimetre)));
 
     // A wave must not cross more than the given share of a face in a substep; 0 with no water.
     private static int Substeps(int stepSeconds, double courant, double faceMetres, double depthMetres)

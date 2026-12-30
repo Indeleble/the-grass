@@ -10,7 +10,8 @@ namespace TheGrass.Simulation.Water;
 /// The state of the water in the hash (ADR-0002 D11; ADR-0001 D13, point 6): the exported sheet with the flow and the
 /// remainder of every face, the R pending summaries with who waits for each of their withdrawals, the water each
 /// system has withdrawn and not returned, the remainders of the river, the requests not yet closed (returns
-/// included), the sheet asked for, what is published and the states of the last day evaluated with the days without visible water.
+/// included), the sheet asked for, what is published, the states of the last day evaluated with the days without
+/// visible water, and the depths of the new faces of ditch that the substeps still count (obras hidráulicas 051).
 /// Soil and aquifer are added by their own historias.
 /// </summary>
 // Five parameters: one per owner of a part of the state, written in this order.
@@ -29,6 +30,7 @@ internal sealed partial class WaterStateHashing(
         // Blocking, and only between steps: the hash reads the state, never the working copy of the solver.
         var snapshot = water.Export();
         WriteChannels(writer, snapshot.State);
+        WriteNewDitchDepths(writer, snapshot.NewDitchDepths);
         writer.Write(snapshot.NextStep);
         WriteSheet(writer, snapshot.State);
         WriteSummaries(writer, snapshot.PendingSummaries);
@@ -76,6 +78,24 @@ internal sealed partial class WaterStateHashing(
             writer.Write(face.Value);
             writer.Write(state.ChannelFlowAt(face));
             writer.Write(state.ChannelRemainderAt(face));
+        }
+    }
+
+    // As the channels: nothing without any, and a marker of its own before the next step.
+    private static void WriteNewDitchDepths(ICanonicalWriter writer, IReadOnlyList<NewDitchDepth> added)
+    {
+        if (added.Count == 0)
+        {
+            return;
+        }
+
+        writer.Write(WaterSectionFormat.NewDitchDepthsMarker);
+        writer.WriteCount(added.Count);
+        foreach (var entry in added)
+        {
+            writer.Write(entry.Step);
+            writer.Write(entry.DepthUnits);
+            writer.Write(entry.HollowUnits);
         }
     }
 

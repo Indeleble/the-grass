@@ -22,6 +22,10 @@ public sealed record WaterSnapshot(long NextStep, WaterState State, IReadOnlyLis
     /// </summary>
     public IReadOnlyList<IReadOnlyList<int>> PendingWithdrawalSystems { get; init; } = [];
 
+    /// <summary>The steps that put new faces of ditch whose summary no step has planned with yet, oldest first
+    /// (ADR-0020, note of 2026-12-30). Empty without any.</summary>
+    public IReadOnlyList<NewDitchDepth> NewDitchDepths { get; init; } = [];
+
     /// <summary>A game about to run step 0: the first R steps plan with the summary of the initial state.</summary>
     public static WaterSnapshot Initial(WaterState state, WaterChunkSummary summary, int readDelaySteps)
     {
@@ -32,3 +36,10 @@ public sealed record WaterSnapshot(long NextStep, WaterState State, IReadOnlyLis
         return new WaterSnapshot(0, state, Enumerable.Repeat(summary, readDelaySteps).ToArray());
     }
 }
+
+/// <summary>How deep the faces of ditch that a step added can be filled, in units of elevation.</summary>
+/// <param name="Step">The world step whose input added them.</param>
+/// <param name="DepthUnits">How far their beds are below the land, the deepest one.</param>
+/// <param name="HollowUnits">The depth of the deepest ditch of the map, which they may join, and with a mouth among
+/// them how far its bed drops to that of the hollow it opens into. Only water that is there counts for it.</param>
+public readonly record struct NewDitchDepth(long Step, int DepthUnits, int HollowUnits);
