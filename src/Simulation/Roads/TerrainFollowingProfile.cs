@@ -277,11 +277,7 @@ public sealed class TerrainFollowingProfile
     // The point of the axis at a distance along it, with the chord it is on.
     private (Mm2 Point, int Chord) PointAt(long distanceMm)
     {
-        var chord = 0;
-        while (chord + 2 < _axis.Length && _lengths[chord + 1] < distanceMm)
-        {
-            chord++;
-        }
+        var chord = ChordAt(distanceMm);
 
         // An axis of one vertex, of a section left without length, has no chord.
         var next = Math.Min(chord + 1, _axis.Length - 1);
@@ -292,6 +288,27 @@ public sealed class TerrainFollowingProfile
         var z = from.Z + (run == 0 ? 0 : (long)Exact.Rounded((Int128)((long)to.Z - from.Z) * along, run));
 
         return (new((int)x, (int)z), chord);
+    }
+
+    // The first chord that does not end short of the distance, or the last one. A binary search: a long curved axis
+    // has many chords and every sample asks for one.
+    private int ChordAt(long distanceMm)
+    {
+        var (low, high) = (0, Math.Max(0, _axis.Length - 2));
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+            if (_lengths[middle + 1] < distanceMm)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        return low;
     }
 
     private bool IsSteeper(int i, int maxRisePpm) =>
