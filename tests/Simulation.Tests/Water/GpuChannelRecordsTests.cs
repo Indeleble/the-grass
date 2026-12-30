@@ -139,6 +139,32 @@ public sealed class GpuChannelRecordsTests
         Assert.Equal(0u, hollow[0] >> 10);
     }
 
+    // The depth of the ditch has 22 bits: on flat ground it is the bed of its deepest face.
+    [Fact]
+    public void ADitchAtTheDeepestOfItsWord_GoesExactly_AndOneDeeperThrows()
+    {
+        const int deepest = 4_194_303;
+        var records = NewRecords();
+
+        records.Apply([], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = deepest })]);
+
+        Assert.Equal((uint)deepest, records.RecordsOf(0)[0] >> 10);
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() => NewRecords().Apply(
+            [], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = deepest + 1 })]));
+        Assert.Contains("The ditch record holds a depth", error.Message, StringComparison.Ordinal);
+    }
+
+    // The ground beside a ditch may still rise after it is dug.
+    [Fact]
+    public void ARiseThatLeavesTheDitchTooDeep_Throws()
+    {
+        var records = NewRecords();
+        records.Apply([], [new ChannelEdit(East(5, 5), Ditch with { BedUnits = 4_194_303 })]);
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => records.Apply([new BedElevationEdit(Cell(6, 5), new Elevation(BedUnits + 1))], []));
+    }
+
     [Fact]
     public void FaceBeyondTheMap_IsRefused() => Assert.Throws<ArgumentOutOfRangeException>(
         () => NewRecords().ThrowIfUnsupported([new ChannelEdit(new FaceIndex(Shape.FaceCount), Ditch)]));
