@@ -11,7 +11,8 @@ namespace TheGrass.Simulation.Tests.Water;
 /// <summary>
 /// Criterion 2 of ADR-0020 (obras hidráulicas 009): the cases of spike S-7c on the twin. A ditch of 300 m, 0.3 m
 /// deep, falling 0.001 along its trace over ground that also falls 0.01 to its side, fed at its head for 2 h with
-/// no other water on the map. The references are those of the spike: the same ditch along the grid at 0.5 m.
+/// no other water on the map. The references are those of the same ditch along the grid with 8 times the substeps,
+/// measured again with the friction of the walls (obras hidráulicas 036): the spike had none.
 /// </summary>
 [Trait("Category", "Slow")]
 public sealed class ChannelFidelityTests(ITestOutputHelper output)
@@ -38,9 +39,9 @@ public sealed class ChannelFidelityTests(ITestOutputHelper output)
     private const double NarrowInflow = 0.03;
     private const double WideInflow = 0.06;
 
-    // The reference of S-7c for 0.5 m of width: arrival at 225 m in minutes and water stored in m³.
-    private const double ReferenceArrivalMinute = 11;
-    private const double ReferenceStored = 28.7;
+    // For 0.5 m of width: arrival at 225 m in minutes and water stored in m³ (without walls, S-7c: 11 and 28.7).
+    private const double ReferenceArrivalMinute = 13;
+    private const double ReferenceStored = 34.9;
     private static readonly int[] ControlsMm = [75_000, 150_000, 225_000];
 
     public static TheoryData<string> Strokes => ["straight0", "straight45", "arcs5", "turn90"];
@@ -64,7 +65,7 @@ public sealed class ChannelFidelityTests(ITestOutputHelper output)
     {
         var run = Run(StrokeOf("straight0"), Wide, WideInflow);
 
-        output.WriteLine($"OH12, 1 m wide: {run} (reference: 10 min, 55.8 m3)");
+        output.WriteLine($"OH12, 1 m wide: {run} (reference with 8 times the substeps: 12 min, 62.5 m3)");
         Assert.True(run.ArrivalMinute < Minutes);
         Assert.Equal(0, run.Imbalance);
     }

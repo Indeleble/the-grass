@@ -51,6 +51,11 @@ internal static class ChannelWaterMaps
     private const double DitchDepthMetres = 0.3;
     private const int InflowUnitsPerStep = 600;
 
+    // The two sections of obras hidráulicas 036, each with an inflow that it can carry: 4 and 300 L/s.
+    private static readonly StrokeSection NarrowSection = new(20, 0.2, 80);
+    private static readonly StrokeSection WideSection = new(100, 1, 6_000);
+    private static readonly StrokeSection SpikeSection = new(50, DitchDepthMetres, InflowUnitsPerStep);
+
     // Half a centimetre: its water never gets to the 5 cm of the other maps.
     private const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
 
@@ -60,6 +65,14 @@ internal static class ChannelWaterMaps
     private const int RiverDitchAt = 16;
     private const int RiverPeakUnits = 40_000;
     private const int RiverPeakStep = 150;
+
+    // A field under 0.3 m of water that runs east, with a ditch of 0.5 × 0.3 m along it, and what keeps it covered:
+    // about the flow of Manning, 0.24 m³/s in each row, in a step of 2 s.
+    private const int FloodedRow = 10;
+    private const int FloodedDitchFaces = 24;
+    private const double FloodedFall = 0.002;
+    private const double FloodedSheet = 0.3;
+    private const int FloodedInflowUnits = 4_900;
 
     // The cost loads: spike S-7d (4 km with a sheet of 5 cm, ditches of 100 cells anywhere) and a comb of ditches.
     private const int DitchCells = 100;
@@ -93,7 +106,15 @@ internal static class ChannelWaterMaps
         };
     }
 
-    public static DitchMap Stroke(string name, int steps)
+    /// <summary>The straight stroke with a ditch of 0.2 × 0.2 m, where the walls rub the most for its width.</summary>
+    public static DitchMap Narrow(int steps) => Stroke("straight0", steps, NarrowSection);
+
+    /// <summary>The straight stroke with a ditch of 1 × 1 m.</summary>
+    public static DitchMap Wide(int steps) => Stroke("straight0", steps, WideSection);
+
+    public static DitchMap Stroke(string name, int steps) => Stroke(name, steps, SpikeSection);
+
+    private static DitchMap Stroke(string name, int steps, StrokeSection section)
     {
         var (placed, cellsX, cellsZ) = OnAMap(StrokeOf(name));
         var polyline = PolylineOf(placed);
@@ -107,13 +128,13 @@ internal static class ChannelWaterMaps
             shape.IndexOf(new GridCell((int)(polyline[0].X / CellMm), (int)(polyline[0].Z / CellMm))).Value);
         var at = head.Value;
         var beforeTail = at;
-        var bed = BaseMetres - (DitchFall * chain.Faces[0].LengthMm / 2000.0) - DitchDepthMetres;
+        var bed = BaseMetres - (DitchFall * chain.Faces[0].LengthMm / 2000.0) - section.DepthMetres;
         var edits = new List<ChannelEdit>();
         for (var k = 0; k < chain.Faces.Count; k++)
         {
             var (face, length) = chain.Faces[k];
             bed -= k > 0 ? DitchFall * length / 1000.0 : 0;
-            edits.Add(Channel(valley, face, bed, ChannelQuantisation.LengthCm(length)));
+            edits.Add(Channel(valley, face, bed, ChannelQuantisation.LengthCm(length), section.WidthCm));
             var owner = face.Value / 2;
             beforeTail = at;
             at = at == owner ? owner + (face.Value % 2 == 0 ? 1 : shape.WidthCells) : owner;
@@ -122,7 +143,7 @@ internal static class ChannelWaterMaps
         var tail = new CellIndex(at);
         var input = new WaterStepInput
         {
-            RiverInflows = [new WaterDeposit(head, InflowUnitsPerStep)],
+            RiverInflows = [new WaterDeposit(head, section.InflowUnitsPerStep)],
             Outlets = [tail],
         };
 
@@ -166,6 +187,24 @@ internal static class ChannelWaterMaps
         {
             Far = valley.Cell(RiverDitchAt + RiverDitchFaces, row),
         };
+    }
+
+    /// <summary>A ditch well under the water, whose walls end at the ground (obras hidráulicas 036).</summary>
+    public static DitchMap Flooded(int steps)
+    {
+        static double GroundAt(int x) => Ground - (FloodedFall * x);
+        var valley = Valley(PitShape, (x, _) => GroundAt(x), (_, _) => FloodedSheet, Parameters);
+        var chain = Enumerable.Range(2, FloodedDitchFaces)
+            .Select(x => Channel(valley, East(valley, x, FloodedRow), GroundAt(x + 1) - DitchDepthMetres))
+            .ToArray();
+        var input = new WaterStepInput
+        {
+            RiverInflows = [.. Enumerable.Range(0, PitShape.HeightCells)
+                .Select(z => new WaterDeposit(valley.Cell(0, z), FloodedInflowUnits))],
+            Outlets = CoreValley.EastColumn(PitShape),
+        };
+
+        return new DitchMap(valley, chain, _ => input, steps, 8) { Far = valley.Cell(2 + FloodedDitchFaces, FloodedRow) };
     }
 
     /// <summary>The cost loads of spike S-7d: ditches to the east, to the south or in stairs, full to the brim.</summary>
@@ -254,14 +293,15 @@ internal static class ChannelWaterMaps
     public static FaceIndex South(CoreValley valley, int x, int z) => new((valley.Cell(x, z).Value * 2) + 1);
 
     /// <summary>The channel of a face with its bed at an absolute height.</summary>
-    public static ChannelEdit Channel(CoreValley valley, FaceIndex face, double bedMetres, int lengthCm = 200)
+    public static ChannelEdit Channel(
+        CoreValley valley, FaceIndex face, double bedMetres, int lengthCm = 200, int widthCm = 50)
     {
         var cell = face.Value / 2;
         var other = cell + (face.Value % 2 == 0 ? 1 : valley.Shape.WidthCells);
         var ground = Math.Min(valley.Bed[cell].Units, valley.Bed[other].Units);
 
         return new ChannelEdit(face, new ChannelFace(
-            50, ground - (int)Math.Round(bedMetres * ElevationPerMetre), (ushort)lengthCm, 1_000, false));
+            (ushort)widthCm, ground - (int)Math.Round(bedMetres * ElevationPerMetre), (ushort)lengthCm, 1_000, false));
     }
 
     public static ChannelEdit[] Sorted(IEnumerable<ChannelEdit> edits) => [.. edits.OrderBy(edit => edit.Face.Value)];
@@ -369,6 +409,8 @@ internal static class ChannelWaterMaps
 
         return new Stroke([.. points], [.. primitives]);
     }
+
+    private sealed record StrokeSection(int WidthCm, double DepthMetres, int InflowUnitsPerStep);
 
     private sealed class Free : IFaceReader
     {
