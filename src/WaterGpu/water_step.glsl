@@ -106,19 +106,13 @@ const uint WHOLE_BLOCK = 511u;
 const uint INPUTS = 1u;
 const uint OUTLETS = 2u;
 
-// The layout of the header and the record (GpuChannelRecords and ChannelRecordFormat of the twin).
-const uint HEADER_WORDS = 12u;
-const uint RECORD_WORDS = 4u;
-const uint MASK_WORD = 1u;
-const uint PREFIX_WORD = 9u;
+// What the core alone reads of the header and the record (the rest, in water_ditch.glsl).
 const uint FLAGS_WORD = 11u;
 const uint NEAR_FLAG = 1u;
-const uint NO_RECORD = 0xFFFFFFFFu;
-const uint LENGTH_BITS = 9u;
-const uint LENGTH_MASK = 511u;
-const uint DEPTH_SHIFT = 10u;
-const uint AREA_HIGH_MASK = 1023u;
 const uint SHUT_SHIFT = 27u;
+
+#include "water_ditch.glsl"
+
 // A unit conversion, not a design value.
 const float CM_PER_METRE = 100.0;
 const int NO_CAP = 2147483647;
@@ -192,67 +186,21 @@ Side plain_side(uint cell)
 
 bool has_ditch_near(uint chunk)
 {
-    return (channel_headers[chunk * HEADER_WORDS + FLAGS_WORD] & NEAR_FLAG) != 0u;
+    return (channel_headers[chunk * CHANNEL_HEADER_WORDS + FLAGS_WORD] & NEAR_FLAG) != 0u;
 }
 
-// The record of a cell, or NO_RECORD: its bit in the mask of its chunk, counted from the base of the chunk.
 uint record_of(uint cell)
 {
-    uint header = chunk_of(cell) * HEADER_WORDS;
     uint side = uint(k.chunk_side);
     uint local = (cell / uint(k.width) % side) * side + cell % uint(k.width) % side;
-    uint word = local / 32u;
-    uint bit = 1u << (local % 32u);
-    uint mask = channel_headers[header + MASK_WORD + word];
-    if ((mask & bit) == 0u)
-    {
-        return NO_RECORD;
-    }
-
-    uint before = (channel_headers[header + PREFIX_WORD + word / 4u] >> (8u * (word % 4u))) & 255u;
-    return channel_headers[header] + before + uint(bitCount(mask & (bit - 1u)));
+    return record_at(chunk_of(cell), local);
 }
 
-// a × b / divisor, rounded down, or up with round_up = divisor − 1. The product does not fit 32 bits: it is built in
-// two words and divided in three steps. It needs a divisor up to 2²⁰ and a quotient that fits 32 bits.
-uint mul_div(uint a, uint b, uint divisor, uint round_up)
-{
-    uint high;
-    uint low;
-    umulExtended(a, b, high, low);
-    uint carry_out;
-    low = uaddCarry(low, round_up, carry_out);
-    high += carry_out;
-
-    uint part = (high << 11) | (low >> 21);
-    uint quotient = part / divisor;
-    part = ((part % divisor) << 11) | ((low >> 10) & 2047u);
-    quotient = (quotient << 11) + part / divisor;
-    part = ((part % divisor) << 10) | (low & 1023u);
-    return (quotient << 10) + part / divisor;
-}
-
-// The drop from the bed of the cell to the floor of its ditch, in water units.
-int ditch_drop(uint record)
-{
-    return int(channel_table[record * RECORD_WORDS] >> DEPTH_SHIFT) * k.units_per_elevation;
-}
-
-// DitchLevel.Surface: the water fills the ditch first and then the whole cell; all in whole numbers.
+// DitchLevel.Surface: the floor of the ditch plus the water over it.
 int ditched_surface(int cell_bed, int water, uint record)
 {
-    uint at = record * RECORD_WORDS;
-    uint drop = uint(ditch_drop(record));
-    uint area = ((channel_table[at] & AREA_HIGH_MASK) << LENGTH_BITS)
-        | ((channel_table[at + 3u] >> (2u * LENGTH_BITS)) & LENGTH_MASK);
-    uint cell_area = uint(k.cell_side_cm * k.cell_side_cm);
-    int capacity = int(mul_div(area, drop, cell_area, cell_area - 1u));
-    if (water > capacity)
-    {
-        return cell_bed + (water - capacity);
-    }
-
-    return min(cell_bed, cell_bed - int(drop) + int(mul_div(uint(water), cell_area, max(area, 1u), 0u)));
+    uint drop = ditch_drop(record, uint(k.units_per_elevation));
+    return cell_bed - int(drop) + int(depth_in_ditch(record, uint(water), drop, uint(k.cell_side_cm)));
 }
 
 Side ditched_side(uint cell, uint record)
@@ -546,7 +494,8 @@ bool is_above_film_in_its_ditch(uint cell)
 
     uint record = record_of(cell);
     return record != NO_RECORD
-        && ditched_surface(bed[cell], water_now[cell], record) - bed[cell] + ditch_drop(record) > k.film_units;
+        && ditched_surface(bed[cell], water_now[cell], record) - bed[cell]
+            + int(ditch_drop(record, uint(k.units_per_elevation))) > k.film_units;
 }
 
 // ActiveChunks.Refresh, pass 1: only the chunks that were active look at their water (CpuWaterSolver.ReachOf).

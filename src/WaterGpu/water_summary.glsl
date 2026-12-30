@@ -52,20 +52,9 @@ const uint CHANNELS_NOT_FINITE = 4u;
 const uint HEADER_WORDS = 5u;
 const uint CHUNK_WORDS = 6u;
 const int INT32_MAX = 2147483647;
-
-// The header of the channels of a chunk (GpuChannelRecords of the twin): the base of its records and their mask.
-const uint CHANNEL_HEADER_WORDS = 12u;
-const uint MASK_WORD = 1u;
 const uint MASK_WORDS = 8u;
-const uint PREFIX_WORD = 9u;
 
-// The record of a cell (ChannelRecordFormat of the twin).
-const uint RECORD_WORDS = 4u;
-const uint NO_RECORD = 0xFFFFFFFFu;
-const uint LENGTH_BITS = 9u;
-const uint LENGTH_MASK = 511u;
-const uint DEPTH_SHIFT = 10u;
-const uint AREA_HIGH_MASK = 1023u;
+#include "water_ditch.glsl"
 
 // The counters of one chunk, added to the header once.
 struct Faults
@@ -110,56 +99,6 @@ uint channels_not_finite(uint chunk)
     return count;
 }
 
-// The record of a cell, or NO_RECORD: its bit in the mask of its chunk, counted from the base of the chunk.
-uint record_of(uint chunk, uint local)
-{
-    uint header = chunk * CHANNEL_HEADER_WORDS;
-    uint word = local / 32u;
-    uint bit = 1u << (local % 32u);
-    uint mask = channel_headers[header + MASK_WORD + word];
-    if ((mask & bit) == 0u)
-    {
-        return NO_RECORD;
-    }
-
-    uint before = (channel_headers[header + PREFIX_WORD + word / 4u] >> (8u * (word % 4u))) & 255u;
-    return channel_headers[header] + before + uint(bitCount(mask & (bit - 1u)));
-}
-
-// a × b / divisor, rounded down, or up with round_up = divisor − 1. The product does not fit 32 bits: it is built in
-// two words and divided in three steps. It needs a divisor up to 2²⁰ and a quotient that fits 32 bits.
-uint mul_div(uint a, uint b, uint divisor, uint round_up)
-{
-    uint high;
-    uint low;
-    umulExtended(a, b, high, low);
-    uint carry_out;
-    low = uaddCarry(low, round_up, carry_out);
-    high += carry_out;
-
-    uint part = (high << 11) | (low >> 21);
-    uint quotient = part / divisor;
-    part = ((part % divisor) << 11) | ((low >> 10) & 2047u);
-    quotient = (quotient << 11) + part / divisor;
-    part = ((part % divisor) << 10) | (low & 1023u);
-    return (quotient << 10) + part / divisor;
-}
-
-// DitchLevel.Surface less the floor of the ditch, in water units: the water fills the ditch first and then the whole
-// cell. In uint, as the drop plus the water may not fit int32.
-uint depth_in_ditch(uint water_units, uint record)
-{
-    uint at = record * RECORD_WORDS;
-    uint drop = (channel_table[at] >> DEPTH_SHIFT) * grid.units_per_elevation_unit;
-    uint area = ((channel_table[at] & AREA_HIGH_MASK) << LENGTH_BITS)
-        | ((channel_table[at + 3u] >> (2u * LENGTH_BITS)) & LENGTH_MASK);
-    uint cell_area = grid.cell_side_cm * grid.cell_side_cm;
-    uint capacity = mul_div(area, drop, cell_area, cell_area - 1u);
-    return water_units > capacity
-        ? drop + (water_units - capacity)
-        : min(drop, mul_div(water_units, cell_area, max(area, 1u), 0u));
-}
-
 // Depths round up, so that a film never reads as dry; in uint, as water + 3 may not fit int32.
 uint rounded_up(uint water_units)
 {
@@ -201,10 +140,12 @@ void main()
             uint low = volume.x + uint(units);
             volume.y += low < volume.x ? 1u : 0u;
             volume.x = low;
-            uint record = record_of(chunk, row * grid.chunk_side + column);
+            uint record = record_at(chunk, row * grid.chunk_side + column);
             if (record != NO_RECORD)
             {
-                deepest_in_ditch = max(deepest_in_ditch, rounded_up(depth_in_ditch(uint(units), record)));
+                uint drop = ditch_drop(record, grid.units_per_elevation_unit);
+                uint over_floor = depth_in_ditch(record, uint(units), drop, grid.cell_side_cm);
+                deepest_in_ditch = max(deepest_in_ditch, rounded_up(over_floor));
             }
         }
     }

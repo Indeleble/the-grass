@@ -10,18 +10,25 @@ internal static class GpuCompute
     // The local_size_x of every shader of the water.
     public const uint ThreadsPerGroup = 64;
 
+    // The one text that shaders share: the driver compiles from source and knows no #include.
+    private const string DitchInclude = "#include \"water_ditch.glsl\"";
+    private const string DitchName = "TheGrass.WaterGpu.water_ditch.glsl";
+
     /// <summary>Compiles a shader embedded in the assembly (the adapter has no res:// path).</summary>
     /// <exception cref="InvalidOperationException">The shader is missing or does not compile on this device.
     /// </exception>
     public static Rid CompileShader(RenderingDevice device, string name)
     {
-        using var stream = typeof(GpuCompute).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidOperationException($"The assembly has no {name}.");
-        using var reader = new StreamReader(stream);
+        var text = Text(name);
+        if (text.Contains(DitchInclude, StringComparison.Ordinal))
+        {
+            text = text.Replace(DitchInclude, Text(DitchName), StringComparison.Ordinal);
+        }
+
         var source = new RDShaderSource
         {
             Language = RenderingDevice.ShaderLanguage.Glsl,
-            SourceCompute = reader.ReadToEnd(),
+            SourceCompute = text,
         };
         var spirV = device.ShaderCompileSpirVFromSource(source);
         if (!string.IsNullOrEmpty(spirV.CompileErrorCompute))
@@ -30,6 +37,15 @@ internal static class GpuCompute
         }
 
         return device.ShaderCreateFromSpirV(spirV);
+    }
+
+    private static string Text(string name)
+    {
+        using var stream = typeof(GpuCompute).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"The assembly has no {name}.");
+        using var reader = new StreamReader(stream);
+
+        return reader.ReadToEnd();
     }
 
     /// <summary>A set of storage buffers, bound in the order given.</summary>
