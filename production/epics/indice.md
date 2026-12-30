@@ -31,6 +31,7 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Render de instancias](render-de-instancias.md) | Presentación | transversal (ADR-0018) | 0 | 0 | 0 | 0 | 0 | Aplazada (H6; recursos 017 y 018 la esperan) |
 | [Luz y entorno](luz-y-entorno.md) | Presentación | interfaz/ciclo-de-luz | 0 | 0 | 0 | 0 | 0 | Aplazada (H6) |
 | [Rutas y transporte de colonos](rutas-y-transporte-de-colonos.md) | Núcleo | colonos/transporte (ADR-0014, 0028) | 0 | 0 | 0 | 0 | 0 | Aplazada (H7; MVP sin colonos, D129) |
+| [La comida se estropea y el nopal](comida-y-nopal.md) | Funcionalidad | varios (cambio de diseño del 2026-12-30) | 0 | 0 | 0 | 0 | 0 | Aplazada (llega con plantas y colonos) |
 | [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 26 | 1 | 4 | 2 | Lista |
 | [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 23 | 10 | 0 | 8 | 5 | Lista |
 | [Vegetación](vegetacion.md) | Núcleo | ecologia/vegetacion (MVP solo hierba) | 48 | 3 | 0 | 3 | 42 | Lista (16 en el MVP, 32 después) |

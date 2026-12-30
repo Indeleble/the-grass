@@ -210,3 +210,6 @@ De lo aplazado (se preguntan al retomarlo):
 - Los criterios de la tabla que son del MVP, verificados con test o captura.
 - Soak de 10 días en PASS y línea base renovada con OK del usuario.
 - El usuario ha visto en el juego la escena de la «Visión general».
+
+## Cambio de diseño del 2026-12-30 (comida que se estropea y nopal)
+El nopal gana dispersión por la fruta y plaga (CN9, CN10): al retomar las aplazadas, sus criterios se amplían con `ecologia/vegetacion`, reglas 16, 28 y 30. Filas pendientes en [comida-y-nopal](comida-y-nopal.md). Ninguna historia cerrada se reabre.

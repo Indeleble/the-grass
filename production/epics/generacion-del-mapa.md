@@ -79,3 +79,6 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 - Todas las historias cerradas con /story-done.
 - Casos de `docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md` verificados; los que dependan de hidrología o vegetación quedan anotados como pendientes.
 - /soak-test sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
+
+## Cambio de diseño del 2026-12-30 (comida que se estropea y nopal)
+La nopalera de arranque pasa de 974 a 1.200 (CN6); el dato y la historia 017 siguen en 974 hasta entonces. Filas pendientes en [comida-y-nopal](comida-y-nopal.md). Ninguna historia cerrada se reabre.

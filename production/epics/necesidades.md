@@ -85,3 +85,6 @@ Revisión del qa-tester: no hecha (ahorro de tokens); los casos de prueba de cad
 - Todos los casos de `pruebas.md` del subsistema verificados (test o captura)
 - /soak-test sin regresiones si la épica toca la simulación (sin SimCli: desviación anotada hasta que exista)
 - CA-99 de ciclo de vida (muerte por privación con la causa de cada necesidad) verificado de extremo a extremo
+
+## Cambio de diseño del 2026-12-30 (comida que se estropea y nopal)
+La comida tiene un valor por kilo por alimento (CN4). Filas pendientes en [comida-y-nopal](comida-y-nopal.md). Ninguna historia cerrada se reabre.
