@@ -1,23 +1,59 @@
 # Historia 042: Un camino que sale de una pasarela baja en rampa hasta el suelo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (contar archivos contra el código y partir si pasan de 5)
-> **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: L
-> **Origen**: el usuario, jugando (2026-12-30): desde un extremo de pasarela no le deja trazar un camino («Demasiado lejos del suelo»). El plan de la pasarela (`production/informes/revisiones/pasarela-plan-2026-12-28.md`) avisaba de que la altura de 0,5 m pedía una historia de rampas, que no se escribió.
-> **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada; regla 1 y regla 9, «Extremos» y «Pasarela suelta»)
+> **Estado**: Bloqueada (el usuario tiene que aprobar el texto «antes/después» de `production/informes/revisiones/plan-rampas-pasarela-2026-12-30.md`, sección 3)
+> **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
+> **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
+> **Origen**: el usuario, jugando (2026-12-30): desde un extremo de pasarela no le deja trazar un camino («Demasiado lejos del suelo»). Hallazgo J7 de `hallazgos-abiertos.md`. Partida en 042, 042b, 042c, 042d y 042e.
+> **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), reglas 1, 3, 4 y 9 («Extremos») y F2 · **ADR**: ADR-0016 (aprobado) D3, D4 y D8
 
 ## Lo que pide el usuario
-Trazar un camino entre un extremo de pasarela y el suelo, con la rampa generada sola **hasta que toque el suelo**. El objetivo general: una herramienta completa de caminos e infraestructuras cuyo paso de colonos sea lo más real posible.
+Trazar un camino entre un extremo de pasarela y el suelo, con la rampa generada sola **hasta que toque el suelo**. El objetivo general: una herramienta completa de caminos cuyo paso de colonos sea lo más real posible.
+
+## Contexto
+- La herramienta manda todo camino como «seguir el terreno» (`RoadPlanAssembler.cs:263`). En ese modo el perfil no puede separarse más de `max_terrain_adjustment_m` = 0,5 m (`TerrainFollowingProfile.cs:184` e `IsApart`). La regla 9 pide tratar ese tramo como rasante fija y ningún código lo hace.
+- **Dónde va el arreglo:** en el perfil que calcula la simulación, no partiendo el trazo en la herramienta. La vista previa, el plano y la orden comparten evaluador; `PieceCutter` monta el plano sin leer el suelo; y un nodo en el pie de la rampa quedaría a 1,87 m del extremo con 0,5 m de altura, menos de los 2 m entre nodos.
 
 ## Criterios de aceptación
-- [ ] Test antes: desde el nodo de un extremo de pasarela se puede trazar un camino hacia el suelo; el tramo toma la altura del tablero en la unión.
-- [ ] La rampa baja con la pendiente máxima del tipo (o el límite del jugador) hasta tocar el suelo, y desde ahí sigue como se trace `[PREGUNTA: aplicada la recomendada]`. La regla 4 y la 9 describen una rampa uniforme entre los dos clics: si esto la cambia, se propone el texto antes de programar.
-- [ ] Si no llega al suelo antes del final del trazo, se rechaza con un motivo que diga que hace falta más largo.
-- [ ] El camino construido une las dos redes: se puede andar del suelo al tablero.
-- [ ] La rampa se ve en el valle, con su terreno.
-- [ ] Los avisos «Prolongar camino» y «No se puede construir» no se pisan en pantalla (captura del usuario, `caminopasarelamal_1.png`).
+Datos de prueba: camino de tierra de 1,5 m (15°), llano exacto salvo que se diga otra cosa, y pasarela ya construida.
+- [ ] CA-H042-1: con el extremo a 1,00 m, un camino de 20 m desde su nodo es construible. Toma la cota del tablero en el nodo y baja a 15°: toca el suelo a 3,73 m (± 0,5 m, el paso de muestreo). Desde ahí sigue el terreno.
+- [ ] CA-H042-2: con el extremo a 0,50 m, a 2 m del nodo el perfil ya está en el suelo.
+- [ ] CA-H042-3: con el extremo a 0,50 m y una ladera lateral del 5 %, es construible (el caso del usuario).
+- [ ] CA-H042-4: solo la rampa queda libre de `max_terrain_adjustment_m`. Pasado su pie, un lateral que incumple la regla 3 sigue sin ser construible. CA-13b (unión con otro camino a +0,75 m) no cambia.
+- [ ] CA-H042-5: con un límite de pendiente del jugador de 10°, la rampa de 1,00 m mide 5,67 m (± 0,5 m).
+- [ ] CA-H042-6: si el suelo sube desde el extremo, la rampa sube con el mismo límite hasta tocarlo; si el extremo está a ras, no hay rampa.
+- [ ] CA-H042-7: un camino de 3 m desde un extremo a 1,00 m no es construible. De momento, con `slope_too_steep`; el motivo propio es de la 042c.
+- [ ] CA-H042-8: entre dos extremos de pasarela, si las dos rampas no caben, el camino es una pendiente uniforme entre las dos cotas, y es construible si no pasa del máximo.
+- [ ] CA-H042-9: el sentido del trazo no cambia el resultado (suelo → pasarela y pasarela → suelo). Vale igual si la pasarela va en el mismo plano.
+- [ ] CA-H042-10: construido el camino, comparte nodo con la pasarela y el encargo de terraformación lleva las cotas de la rampa. Con el extremo a 1,50 m, todos los pasos del suelo al tablero son transitables con `StepPassability` (CA-60b).
+- [ ] CA-H042-11: sin pasarelas, ningún plano cambia: día 1 12:00 con la semilla 1, `53c88b320adbd892`.
+
+## Fallo esperado
+CA-H042-1: `Assert.Equal() Failure  Expected: Buildable  Actual: NotBuildable`, con `terrain_adjustment` entre los motivos. CA-H042-2: la cota a 2 m del nodo es 0,375 m y no 0 (hoy la diferencia se reparte en 8 m, `junction_ramp_m`).
+
+## Archivos (3 de producción)
+- `src/Simulation/Roads/AccessRamp.cs` (nuevo): la rampa, pura y en enteros.
+- `src/Simulation/Roads/TerrainFollowingProfile.cs`: el perfil usa la rampa en los extremos que son de un tablero, y `HeightOnSection` también.
+- `src/Simulation/Roads/RoadPlanElevation.cs` (nuevo): la clase sale de `TerrainFollowingProfile.cs` (488 líneas) en un `refactor(...)` previo.
+
+Tests: `tests/Simulation.Tests/Roads/AccessRampTests.cs` y `FootbridgeAccessTests.cs` (nuevos).
+**Deuda que toca:** TD-481 (EXACTA, S): `PointAt` busca la cuerda en orden. Se paga aquí, en commit aparte.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] El tramo se guarda como «seguir el terreno»; la rampa sale de que su nodo es de una pasarela.
+
+## Fuera de alcance
+Hueco entre tablero y tierra y captura (042b); motivo propio (042c); varios caminos en un extremo (042d); rótulos (042e). Que los colonos lo recorran en partida espera a la rejilla de rutas (TD-498).
+
+## Dependencias
+Aprobación del texto y su aplicación por `/propagate-design-change`.
+
+## Evidencias
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
