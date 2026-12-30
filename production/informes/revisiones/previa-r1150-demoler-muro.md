@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1152-revisar-muro (independiente, solo lectura, Opus) · **Diff**: `main...sesion/r1150-demoler-muro` hasta `396964b86`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, `396964b86..b314a48a3`): los cuatro hallazgos están cerrados. Los rechazos usan los textos del terreno, un muro aceptado sigue en cola hasta que cae (test antes, 2 de 18 fallaban), la 157-2 queda partida en 157-2, 157-3 y 157-4, y los textos corregidos. Solo `src/Presentation`, tests y fichas.
 
 Sin defectos serios. La parte de `src/Simulation` está bien; los arreglos caben en la rama, en archivos que ya toca. Los cuatro hallazgos se corrigen antes de integrar; no se cuentan otra vez como deuda.
 
