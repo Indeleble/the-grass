@@ -60,8 +60,8 @@ public sealed partial class RoadNetwork
     internal ReadOnlySpan<RoadNodeId> NodeIds => _nodes.Ids;
 
     /// <summary>
-    /// Grows with every change of a node, of a section or of its condition, so that the publisher knows when
-    /// to build again. It is not state: it is neither hashed nor saved.
+    /// Grows with every change of a node, of a section, of its condition or of its order, so that the publisher knows
+    /// when to build again. It is not state: it is neither hashed nor saved.
     /// </summary>
     internal long Revision { get; private set; }
 
@@ -116,10 +116,15 @@ public sealed partial class RoadNetwork
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order.Value, nameof(order));
         _workOrders[RowOf(_sections, id)] = order;
+        Revision++;
     }
 
     /// <summary>The section leaves the ground as it is, or as the orders of others take it.</summary>
-    public void ForgetWorkOrder(RoadSectionId id) => _workOrders[RowOf(_sections, id)] = default;
+    public void ForgetWorkOrder(RoadSectionId id)
+    {
+        _workOrders[RowOf(_sections, id)] = default;
+        Revision++;
+    }
 
     /// <summary>The pillars of a footbridge section, in the order given (roads rule 9).</summary>
     /// <exception cref="ArgumentOutOfRangeException">A pillar is outside the map or before the start of its

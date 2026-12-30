@@ -224,7 +224,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
     private RoadTie TieAt(int row) => new(_roadGroups[row], _nodeCells[row]);
 
     /// <summary>What is published of the orders, by ascending id: the unfinished ones, and the ended ones of a road,
-    /// whose walls still go with it.</summary>
+    /// whose walls still go with it and whose footprint is still the road's.</summary>
     internal ImmutableArray<PublishedWorkOrder> OrdersToPublish()
     {
         var published = ImmutableArray.CreateBuilder<PublishedWorkOrder>();
@@ -261,7 +261,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
         var id = _table.IdAt(row);
         if (IsEnded(row))
         {
-            return new PublishedWorkOrder(id, false, TieAt(row), [], [], []);
+            return new PublishedWorkOrder(id, false, TieAt(row), _footprints[row], [], []);
         }
 
         var targets = ImmutableArray.CreateBuilder<TargetCell>();
@@ -278,13 +278,13 @@ public sealed partial class WorkOrders : IWorkOrderSites
     private bool IsStillTrue(PublishedWorkOrder published, int row)
     {
         var id = _table.IdAt(row);
-        if (published.Id != id.Value || published.IsUnfinished == IsEnded(row) || published.Road != TieAt(row))
+        if (published.Id != id.Value || published.IsUnfinished == IsEnded(row) || published.Road != TieAt(row)
+            || published.Footprint != _footprints[row])
         {
             return false;
         }
 
-        return IsEnded(row)
-            || (published.Footprint == _footprints[row] && published.Segments.AsSpan().SequenceEqual(Segments.Of(id)));
+        return IsEnded(row) || published.Segments.AsSpan().SequenceEqual(Segments.Of(id));
     }
 
     /// <summary>The road of an order and the cells of its nodes: all it takes to say whether it goes with a site,

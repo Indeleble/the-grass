@@ -7,8 +7,8 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Publication;
 
-/// <summary>A work order as published: an unfinished one, or one of a road, whose nodes are still asked for after
-/// it has ended.</summary>
+/// <summary>A work order as published: an unfinished one, or one of a road, whose nodes and footprint are still
+/// asked for after it has ended.</summary>
 public sealed class PublishedWorkOrder
 {
     internal PublishedWorkOrder(
@@ -30,7 +30,8 @@ public sealed class PublishedWorkOrder
     /// <summary>The road the order is of; 0 if none.</summary>
     public long RoadGroup => Road.Group;
 
-    /// <summary>Its cells, ascending; empty once it has ended.</summary>
+    /// <summary>Its cells, ascending. Those of an order that has ended are in nobody's way: only its road still
+    /// has them.</summary>
     public ImmutableArray<int> Footprint { get; }
 
     /// <summary>The cells of all its segments with the level each one ends at, segment by segment; empty once it
@@ -171,13 +172,20 @@ public sealed class PublishedEarthworks : SharedSnapshot, ISurplusForecast
 
     internal bool GoesWith(WorkOrderId order, CellIndex cell, in RoadSite site)
     {
-        var row = Array.BinarySearch(_orderIds, order.Value);
-        return row >= 0 && Orders[row].Road.GoesWith(cell, site);
+        return OrderOf(order.Value)?.Road.GoesWith(cell, site) == true;
     }
 
-    // An order that has ended is published without a footprint.
+    /// <summary>The order with that id; null if it is not published.</summary>
+    internal PublishedWorkOrder? OrderOf(long id)
+    {
+        var row = Array.BinarySearch(_orderIds, id);
+
+        return row >= 0 ? Orders[row] : null;
+    }
+
+    // One that has ended keeps its footprint, but it holds no cell any more.
     private static bool Holds(PublishedWorkOrder order, CellIndex cell) =>
-        order.Footprint.BinarySearch(cell.Value) >= 0;
+        order.IsUnfinished && order.Footprint.BinarySearch(cell.Value) >= 0;
 
     private bool IsUnderAWorkOrder(CellIndex cell) => Orders.Any(order => Holds(order, cell));
 }

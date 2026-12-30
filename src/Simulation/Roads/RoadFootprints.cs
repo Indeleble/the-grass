@@ -74,7 +74,7 @@ public sealed class RoadFootprints(
     private RoadWorkOrderFootprint? FootprintOf(RoadSectionId id) =>
         network.WorkOrderOf(id) is { } order && orders.TryGetFootprint(order, out var footprint) ? footprint : null;
 
-    // An order is looked for every time: the network does not count a new one as a change.
+    // An order is looked for every time: its footprint may change without the network changing.
     private (ImmutableArray<CellIndex> Cells, RoadWorkOrderFootprint? Order) TakenBy(RoadSectionId id) =>
         FootprintOf(id) is { } order ? (order.Footprint, order) : (BareStripOf(id), null);
 

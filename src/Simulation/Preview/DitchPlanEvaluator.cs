@@ -28,8 +28,7 @@ public sealed record DitchTracePreview(
 
 /// <summary>
 /// The preview of a ditch plan over a capture, with the rules of the command handler. It keeps no state.
-/// [PREGUNTA: aplicada la recomendada: one <c>ditches.build</c> per trace, as story 005 declared it; rule 27 of the
-/// trace tools asks for one command per plan.]
+/// It gives one <c>ditches.build</c> per trace; the single command per plan of rule 27 of the trace tools is story 052.
 /// </summary>
 public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRulesReader roadRules)
 {
@@ -116,24 +115,25 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return opened.Count == 0 ? (drawn, opened) : (new Stroke(points.ToArray(), primitives.ToArray()), opened);
     }
 
-    // What the state asks its footprints, told with what is published: the cells of the orders of roads and the strip
-    // of every live section that is not a footbridge.
+    // What the state asks its footprints, told with what is published: of every live section that is not a footbridge,
+    // the cells of its order, ended or not, or its strip if it has none.
     private HashSet<CellIndex> DirtRoadCells(WorldCapture capture)
     {
-        var cells = capture.Earthworks.Orders.Where(order => order.RoadGroup != 0)
-            .SelectMany(order => order.Footprint)
-            .Select(cell => new CellIndex(cell))
-            .ToHashSet();
+        var cells = new HashSet<CellIndex>();
         var network = new CaptureRoadReader(capture);
         var far = new Mm2(
             capture.Shape.WidthCells * GridResolve.CellSizeMm, capture.Shape.HeightCells * GridResolve.CellSizeMm);
         foreach (var id in network.SectionsNear(new Mm2(0, 0), far))
         {
             var section = capture.Roads.Section(id.Value);
-            if (section.TypeId != roadRules.Footbridge?.TypeId)
+            if (section.TypeId == roadRules.Footbridge?.TypeId)
             {
-                cells.UnionWith(RoadPlanSurface.StripCells(capture.Shape, network.Axis(id), section.WidthMm));
+                continue;
             }
+
+            cells.UnionWith(section.WorkOrder is { } order && capture.Earthworks.OrderOf(order) is { } works
+                ? works.Footprint.Select(cell => new CellIndex(cell))
+                : RoadPlanSurface.StripCells(capture.Shape, network.Axis(id), section.WidthMm));
         }
 
         return cells;
