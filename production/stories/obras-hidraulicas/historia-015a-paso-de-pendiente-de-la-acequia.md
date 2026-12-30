@@ -1,6 +1,6 @@
 # Historia 015a: Pasos de los botones de la acequia (pendiente, ancho, hondo y toma)
 
-> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 31
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
 > **Estado**: Implementada
 > **Capa**: Datos
 > **Tipo**: Datos
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Origen**: la 015 necesita `ditch_slope_step_m_m` y tocarlo suma 3 archivos a los 5 de la 015. Se separa aquí. Desde el 2026-12-29 el jugador elige también ancho, hondo y toma con botones: sus pasos van en los mismos archivos.
-**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), reglas 31 y 32 y «Parámetros».
+**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), regla 32 y «Parámetros».
 **ADR**: ADR-0016 (aprobado), D3.
 **Ensamblados**: Presentation y datos · **APIs de Godot**: ninguna
 
@@ -52,6 +52,11 @@ Nada.
 - Nombres en los parámetros: `DitchSlopeStepMPerM`, `DitchWidthStepM`, `DitchDepthStepM`, `DitchIntakeStepM`.
 
 **Deuda:** `comprobar-deuda.ps1` solo da entradas de CARPETA; esta historia no cumple el disparador de ninguna.
+
+## Revisión de código
+Fecha: 2026-12-30 · Revisor: sesión independiente r1190-revisar-015a (`production/informes/revisiones/previa-r1187-pasos-acequia.md`) · Veredicto: CON DEFECTOS (2 menores, de texto); código y datos sin hallazgos. Arreglados por la vía corta; pendiente el repaso corto de la principal.
+1. Faltaba esta sección — arreglado.
+2. El comentario de `drawing.jsonc` y la ficha citaban la regla 31; los pasos salen solo de la 32 — arreglado.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
