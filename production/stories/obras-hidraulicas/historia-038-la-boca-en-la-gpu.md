@@ -1,7 +1,7 @@
 # Historia 038: La boca de la acequia en la GPU
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3
-> **Estado**: Bloqueada (037)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
