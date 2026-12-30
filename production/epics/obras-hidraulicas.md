@@ -63,7 +63,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040, 046 | Bloqueada (040 y 046) |
 | 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Bloqueada (036, 037 y 040; revisión de criterios por `qa-tester`) |
 | 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009, 037, 046 | Bloqueada (037 y 046) |
-| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Lista |
+| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Implementada |
 | 035 | [Un tipo con rangos](../stories/obras-hidraulicas/historia-035-un-tipo-de-acequia-con-rangos.md) | Datos | S | 4 | — | Lista |
 | 036 | [Roce de las paredes](../stories/obras-hidraulicas/historia-036-roce-de-las-paredes.md) | Lógica | M | 3 | 034 | Bloqueada (034) |
 | 037 | [La boca en la gemela](../stories/obras-hidraulicas/historia-037-la-boca-en-f1-y-en-la-gemela.md) | Lógica | M | 3 | 036 | Bloqueada (036) |
