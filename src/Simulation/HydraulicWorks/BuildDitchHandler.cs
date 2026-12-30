@@ -136,10 +136,20 @@ public sealed class BuildDitchHandler(
             return DitchReasons.FacesMismatch;
         }
 
-        // The water counts lengths in cm and takes no face that rounds to none.
-        return chain.Faces.Any(face => face.LengthMm < ChannelQuantisation.MinLengthMm)
-            ? DitchReasons.FaceTooShort
-            : null;
+        return ReasonOfLengths(chain);
+    }
+
+    // The water counts lengths in cm: it takes no face that rounds to none, nor one its record cannot hold.
+    // [PREGUNTA: the recommended option is applied.] A longer face is refused, not cut to 511 cm, which would change
+    // its slope.
+    private static string? ReasonOfLengths(ChannelChain chain)
+    {
+        if (chain.Faces.Any(face => face.LengthMm < ChannelQuantisation.MinLengthMm))
+        {
+            return DitchReasons.FaceTooShort;
+        }
+
+        return chain.Faces.Any(face => face.LengthMm > GpuChannelRecords.MaxLengthMm) ? DitchReasons.FaceTooLong : null;
     }
 
     private string ReasonOf(ChannelChain chain) => chain.Fault switch

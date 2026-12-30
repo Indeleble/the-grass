@@ -40,15 +40,24 @@ public sealed class GpuChannelRecords
     public const int HeaderWords = 12;
     public const int RecordWords = 4;
 
+    /// <summary>A channel is no wider than its cell (CA-25): 200 cm, within the 8 bits of the record.</summary>
+    public const int MaxWidthCm = GridResolve.CellSizeMm / 10;
+
+    /// <summary>The longest length in mm that still rounds to the 511 cm of the record.</summary>
+    public const int MaxLengthMm = (ChannelRecordFormat.MaxLengthCm * 10) + ChannelQuantisation.MinLengthMm - 1;
+
+    /// <summary>The highest a bed may lie above its face, in units of elevation, as a negative number.</summary>
+    public const int MinBedUnits = ChannelRecordFormat.MinBedUnits;
+
+    /// <summary>The deepest ditch below the bed of its cell, in units of elevation.</summary>
+    public const int MaxDitchDepthUnits = ChannelRecordFormat.MaxDepthUnits;
+
     // Bit 1 of the flags, «extended», stays at 0 until there are conduits and gates (obras hidráulicas OH5).
     private const uint NearFlag = 1;
 
     private const int MaxChunkSideCells = 16;
     private const int PrefixWord = 9;
     private const int FlagsWord = 11;
-
-    // A channel is no wider than its cell (CA-25): 200 cm, within the 8 bits of the record.
-    private const int MaxWidthCm = GridResolve.CellSizeMm / 10;
 
     private readonly GridShape _shape;
     private readonly long[] _bed;
@@ -131,6 +140,8 @@ public sealed class GpuChannelRecords
     }
 
     /// <summary>Takes the edits of a step, the bed first as the solvers do.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A ditch deeper than <see cref="MaxDitchDepthUnits"/>. The grid
+    /// refuses to dig one, but the ground beside it may rise later.</exception>
     public ChannelUpload Apply(
         IReadOnlyList<BedElevationEdit> elevationEdits, IReadOnlyList<ChannelEdit> channelEdits)
     {
@@ -387,6 +398,7 @@ internal static class ChannelRecordFormat
     private const int LengthBits = 9;
     public const int MaxLengthCm = (1 << LengthBits) - 1;
     private const int DepthShift = 10;
+    public const int MaxDepthUnits = (int)(uint.MaxValue >> DepthShift);
     private const uint AreaHighMask = (1 << DepthShift) - 1;
     private const int AreaLowShift = 2 * LengthBits;
     private const int ShutShift = 27;
@@ -403,6 +415,12 @@ internal static class ChannelRecordFormat
     /// <param name="depth">Of the ditch below the bed of the cell, in units of elevation.</param>
     public static ChannelRecord Pack(long depth, long areaCm2, ChannelFace? east, ChannelFace? south)
     {
+        if (depth is < 0 or > MaxDepthUnits)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(depth), depth, $"The ditch record holds a depth of up to {MaxDepthUnits} elevation units.");
+        }
+
         var area = (uint)areaCm2;
         var areaLow = (area & MaxLengthCm) << AreaLowShift;
 

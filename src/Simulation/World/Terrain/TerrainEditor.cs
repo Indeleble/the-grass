@@ -135,13 +135,26 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
                 return reason;
             }
 
-            if (!IsWellFormed(channels[i]) || IsIntakeWithoutHollow(channels[i]))
+            if (!IsWellFormed(channels[i]) || !FitsTheGpuRecord(channels[i]) || IsIntakeWithoutHollow(channels[i]))
             {
                 return TerrainEditReasons.InvalidChannel;
             }
         }
 
         return ReasonCode.None;
+    }
+
+    // The water must be the same on the GPU and on the twin (ADR-0020 D3), so neither gets what the record of the
+    // GPU cannot hold. The ditch is deepest in the higher cell, down to a bed told from the lower one.
+    private bool FitsTheGpuRecord(in FaceChannelRow channel)
+    {
+        var (owner, neighbour) = grid.CellsOf(channel.Face);
+        var step = Math.Abs((long)grid.Effective(owner).Units - grid.Effective(neighbour).Units);
+
+        return channel.WidthCm <= GpuChannelRecords.MaxWidthCm
+            && channel.LengthMm <= GpuChannelRecords.MaxLengthMm
+            && channel.BedUnits >= GpuChannelRecords.MinBedUnits
+            && step + channel.BedUnits <= GpuChannelRecords.MaxDitchDepthUnits;
     }
 
     // At the same elevation there is no hollow to take water from, so no side is the land one.
