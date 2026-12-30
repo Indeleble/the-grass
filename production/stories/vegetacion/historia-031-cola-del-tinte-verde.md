@@ -1,7 +1,7 @@
 # Historia 031: El verde llega al terreno por partes
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -86,3 +86,6 @@ Autorrevisión de la sesión r1006-veg031 sobre `13d3815f7..5a613a46e` (2026-12-
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo; la hierba en grava se revisa aparte (032b queda abierta)

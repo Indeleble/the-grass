@@ -1,7 +1,7 @@
 # Historia 038: Zanja, presa y verano seco, comprobados
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -128,3 +128,6 @@ Revisión previa (`production/informes/revisiones/previa-r1060-veg038.md`): dos 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo; la hierba en grava se revisa aparte (032b queda abierta)
