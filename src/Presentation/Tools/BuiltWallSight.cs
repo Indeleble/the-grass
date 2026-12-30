@@ -47,6 +47,11 @@ public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout,
     /// still right.</returns>
     public ImmutableArray<DrawnWall>? TakeDrawing()
     {
+        if (Demolition is { } demolition)
+        {
+            _walls.Mark(demolition.Marked);
+        }
+
         var runs = _walls.Runs;
         var newWalls = !ReferenceEquals(runs, _drawn);
         if (!newWalls && !_groundChanged)
@@ -60,7 +65,7 @@ public sealed class BuiltWallSight(BuiltWalls walls, TerrainHeightLayout layout,
         }
 
         (_drawn, _groundChanged) = (runs, false);
-        return [.. runs.SelectMany(StretchesOf).Select(stations => new DrawnWall(stations, false))];
+        return [.. runs.SelectMany(run => StretchesOf(run).Select(stations => new DrawnWall(stations, run.IsMarked)))];
     }
 
     private IEnumerable<ImmutableArray<WallStation>> StretchesOf(BuiltWallRun run)

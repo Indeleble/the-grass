@@ -22,6 +22,7 @@ public sealed class BuiltWalls(TerrainHeightLayout layout)
     private readonly TerrainHeightLayout _layout = layout;
     private ImmutableArray<StandingWall> _walls = [];
     private BuiltWallRun[] _runs = [];
+    private IReadOnlyList<WallId> _marked = [];
 
     /// <summary>The same object for as long as the walls do not change.</summary>
     public IReadOnlyList<BuiltWallRun> Runs => _runs;
@@ -38,7 +39,23 @@ public sealed class BuiltWalls(TerrainHeightLayout layout)
     }
 
     /// <summary>Tells apart the runs of these walls.</summary>
-    public void Mark(IReadOnlyList<WallId> marked) => _ = (marked, _layout);
+    public void Mark(IReadOnlyList<WallId> marked)
+    {
+        ArgumentNullException.ThrowIfNull(marked);
+
+        // Asked every frame: the same list is not compared again.
+        if (ReferenceEquals(marked, _marked))
+        {
+            return;
+        }
+
+        var unchanged = marked.SequenceEqual(_marked);
+        _marked = marked;
+        if (!unchanged)
+        {
+            Rebuild();
+        }
+    }
 
     public void Take(ImmutableArray<StandingWall> walls)
     {
@@ -57,11 +74,15 @@ public sealed class BuiltWalls(TerrainHeightLayout layout)
             return;
         }
 
-        _runs = [.. walls.GroupBy(wall => (wall.Order, wall.Crown)).SelectMany(RunsOf)];
+        Rebuild();
     }
 
-    // The sections of one order with one crown.
-    private IEnumerable<BuiltWallRun> RunsOf(IEnumerable<StandingWall> sections)
+    private void Rebuild() =>
+        _runs = [.. _walls.GroupBy(wall => (wall.Order, wall.Crown, IsMarked: _marked.Contains(wall.Wall)))
+            .SelectMany(group => RunsOf(group, group.Key.IsMarked))];
+
+    // The sections of one order with one crown, marked or not alike.
+    private IEnumerable<BuiltWallRun> RunsOf(IEnumerable<StandingWall> sections, bool isMarked)
     {
         var all = sections.ToArray();
         var crownM = all[0].Crown.Units / (float)Elevation.UnitsPerMetre;
@@ -70,7 +91,7 @@ public sealed class BuiltWalls(TerrainHeightLayout layout)
         return new Chains(drawn).All()
             .Select(chain => chain.Select(InMetres).ToImmutableArray())
             .Concat(all.Where(wall => wall.Line is null).Select(AcrossItsCell))
-            .Select(points => new BuiltWallRun(points, crownM));
+            .Select(points => new BuiltWallRun(points, crownM, isMarked));
     }
 
     private static WorldPoint InMetres(Mm2 point) =>

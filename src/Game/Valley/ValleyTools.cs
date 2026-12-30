@@ -14,10 +14,11 @@ using TheGrass.Simulation.Publication;
 namespace TheGrass.Game.Valley;
 
 /// <summary>The tools once mounted: the session of each frame of the roads, the marks of its plan, the feed of the
-/// terrain, what is shown of its plan, the trench's and the wall's, and the ground a wall is drawn against.</summary>
+/// terrain, what is shown of its plan, the trench's and the wall's, the ground a wall is drawn against
+/// and what marks built walls.</summary>
 internal sealed record MountedTools(
     RoadToolSession Session, PlanMarkModel Marks, TerrainToolFeed Terrain, TrenchSight Sight, WallSight Walls,
-    WallGround WallGround);
+    WallGround WallGround, WallDemolitionController Demolition);
 
 /// <summary>
 /// Mounts the drawing tools of the valley (story 097): their plans, feeds and selector on construction, then what their
@@ -119,7 +120,8 @@ internal sealed class ValleyTools
         var terrain = TerrainToolSetupOf(ground, wallGround);
         terrainNode.Attach(terrain);
         terrainNode.DialogGuard = dialogGuard;
-        return new MountedTools(session, road.Marks, _terrainFeed, terrain.Sight, terrain.Walls, wallGround);
+        return new MountedTools(
+            session, road.Marks, _terrainFeed, terrain.Sight, terrain.Walls, wallGround, _walls);
     }
 
     private ActionResolver KeyResolver() => new(_controls.Catalogue, _controls.Bindings, _controls.MovementKeys);
