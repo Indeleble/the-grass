@@ -87,6 +87,12 @@ Solo en partidas con acequias. Cambia el formato de la sección de agua del guar
 - Arnés (RTX 4070 Laptop): `channel-summary-depth`, `channel-substeps-deep-ditch`, `-deep-river`, `-loaded` y `-new-ditch` pasan. El caso nuevo se escribió después de la implementación.
 - SimCli `-c Release --seed 1 --days 1`: día 1 12:00 `53c88b320adbd892`, 24:00 `0c6d60f624eafa2c` (sin cambios). `dotnet format` limpio. `data/` sin cambios.
 
+## Revisión de código
+**Autorrevisión** (2026-12-30, la sesión que implementó); **falta la revisión independiente** (es agua: la pide `sesiones.md` antes de integrar).
+- Sin Godot, `DateTime` ni azar en `Simulation`; los mínimos y máximos sobre diccionario y lista no dependen del orden.
+- Sin números de diseño nuevos. `ChannelLengths.After` pasa en poco de las 30 líneas.
+- Sin defectos conocidos. A mirar: la regla del hueco de la boca y la boca construida en un paso distinto (ver «Decisiones propias»).
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
