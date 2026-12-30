@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
@@ -169,6 +168,33 @@ public sealed class DitchPlanEvaluatorTests
         AssertSameReason((world, Trace(Straight())), DitchReasons.FaceOccupied);
     }
 
+    // The trace stops at the batters, two metres short of the strip.
+    [Theory]
+    [InlineData(RoadWorks.NotStarted, DitchReasons.FaceOccupied)]
+    [InlineData(RoadWorks.Started, DitchReasons.FaceOccupied)]
+    [InlineData(RoadWorks.Finished, DitchReasons.FaceOccupied)]
+    [InlineData(RoadWorks.CancelledAndClosing, DitchReasons.FaceUnderWorks)]
+    public void Evaluate_OverTheBattersOfARoad_GivesTheReasonOfTheHandler(RoadWorks works, string reason)
+    {
+        var world = new World();
+        world.LayRoadWithWorks(works, Cell(2, 5));
+
+        AssertSameReason((world, Trace(Line(new(1_000, 11_000), new(5_000, 11_000)))), reason);
+    }
+
+    // Only the live section counts, not the other orders of its road.
+    [Fact]
+    public void Evaluate_OverTheBattersOfARoadTakenAway_IsBuildable()
+    {
+        var world = new World();
+        world.LayRoadWithWorks(RoadWorks.FinishedAndTakenAway, Cell(2, 5));
+
+        var preview = Assert.Single(world.Evaluate(Trace(Straight())));
+
+        Assert.Equal(PlanPartClass.Buildable, preview.Class);
+        Assert.True(world.Send(preview.Command!.Value).Applied);
+    }
+
     // Hydraulic works rule 13: a footbridge leaves the face free.
     [Fact]
     public void Evaluate_UnderAFootbridge_IsBuildable()
@@ -230,6 +256,16 @@ public sealed class DitchPlanEvaluatorTests
         Assert.Equal(DitchReasons.FaceHasChannel, previews[1].Findings[0].Reason);
         Assert.Null(previews[1].Command);
         Assert.True(world.Send(previews[0].Command!.Value).Applied);
+    }
+
+    /// <summary>How far the works of a road have got.</summary>
+    public enum RoadWorks
+    {
+        NotStarted,
+        Started,
+        Finished,
+        FinishedAndTakenAway,
+        CancelledAndClosing,
     }
 
     private static void AssertSameReason((World World, DitchTrace Trace) scenario, string reason)
@@ -348,7 +384,7 @@ public sealed class DitchPlanEvaluatorTests
             });
             var ditches = new Ditches(_types, Terrain);
             var faces = new DitchFaceUse(
-                Terrain, new RoadFootprints(_network, new NoOrders(), Terrain, _rules), _network,
+                Terrain, new RoadFootprints(_network, Orders(), Terrain, _rules), _network,
                 new RoadDecksByType(_network, _rules), _orders);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
@@ -378,7 +414,7 @@ public sealed class DitchPlanEvaluatorTests
         public void Build(Stroke stroke) => Assert.True(
             Send(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], FacesOf(stroke))).Applied);
 
-        public void LayRoad(bool isBuilt, int typeId = 0)
+        public RoadSectionId LayRoad(bool isBuilt, int typeId = 0)
         {
             var (start, end) = (new Mm2(9_000, 1_000), new Mm2(9_000, 21_000));
             var id = _network.AddSection(new(
@@ -389,7 +425,58 @@ public sealed class DitchPlanEvaluatorTests
                 _network.Transition(id, RoadSectionState.UnderConstruction);
                 _network.Transition(id, RoadSectionState.Built);
             }
+
+            return id;
         }
+
+        // The road with an order that digs its strip and a batter beside it.
+        public void LayRoadWithWorks(RoadWorks works, CellIndex batter)
+        {
+            var id = LayRoad(isBuilt: false);
+            var strip = RoadPlanSurface.StripCells(Shape, _network.Axis(id), _network.Section(id).WidthMm);
+            CellIndex[] cells = [batter, .. strip];
+            var order = _orders.Create(
+                [
+                    new(
+                        SegmentTask.Cut, new Duration(1_000),
+                        [.. cells.Select(cell => new TargetCell(cell, new Elevation(Ground - 1_000)))]),
+                ],
+                cells, group: new RoadGroupId(_network.Section(id).Road.Value));
+            _network.RememberWorkOrder(id, order);
+            if (works == RoadWorks.NotStarted)
+            {
+                return;
+            }
+
+            Assert.True(_orders.TryMove(order, WorkOrderState.Started));
+            _network.Transition(id, RoadSectionState.UnderConstruction);
+            if (works == RoadWorks.CancelledAndClosing)
+            {
+                Assert.True(_orders.TryMove(order, WorkOrderState.Closing));
+                _network.Transition(id, RoadSectionState.Cancelled);
+            }
+            else if (works != RoadWorks.Started)
+            {
+                Finish(order);
+                _network.Transition(id, RoadSectionState.Built);
+            }
+
+            if (works == RoadWorks.FinishedAndTakenAway)
+            {
+                _network.Transition(id, RoadSectionState.Dismantled);
+            }
+        }
+
+        private void Finish(WorkOrderId order)
+        {
+            var segment = _orders.Segments.Of(order)[0];
+            Assert.True(_orders.TryMove(segment, SegmentState.InProgress));
+            Assert.True(_orders.TryMove(segment, SegmentState.Finished));
+            Assert.True(_orders.TryMove(order, WorkOrderState.Finished));
+        }
+
+        // Neither the validation nor the cancellation is reached: the footprints only read the orders.
+        private RoadWorkOrders Orders() => new(null!, _orders, null!);
 
         public void OrderWorksAt(CellIndex cell) => _orders.Create(
             [new(SegmentTask.Cut, new Duration(1_000), [new(cell, new Elevation(Ground - 1_000))])], [cell]);
@@ -447,24 +534,6 @@ public sealed class DitchPlanEvaluatorTests
     private sealed class Bare : IFaceReader
     {
         public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
-    }
-
-    // The roads of these tests have no work order.
-    private sealed class NoOrders : IRoadWorkOrderReader
-    {
-        public bool TryGetState(WorkOrderId order, out WorkOrderState state) => throw new NotSupportedException();
-
-        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
-            throw new NotSupportedException();
-
-        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
-            throw new NotSupportedException();
-
-        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            throw new NotSupportedException();
-
-        public IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) =>
-            throw new NotSupportedException();
     }
 
     private sealed class TypeTable : IContentTable<DitchType>

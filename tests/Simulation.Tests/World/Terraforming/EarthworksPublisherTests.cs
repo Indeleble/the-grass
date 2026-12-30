@@ -152,6 +152,38 @@ public sealed class EarthworksPublisherTests
     }
 
     [Fact]
+    public void Publish_TheEndedOrderOfARoad_KeepsItsFootprint()
+    {
+        BuildTheWall();
+
+        var ended = Publish().Orders.Single(order => order.Id == _walled.Value);
+
+        Assert.False(ended.IsUnfinished);
+        Assert.Equal([OfWall.Value], ended.Footprint);
+    }
+
+    [Fact]
+    public void TheEndedOrderOfARoad_IsInNobodysWayAsInTheState()
+    {
+        BuildTheWall();
+        var stockpile = _stockpiles.Add([OfWall], _sites.Create());
+        _stockpiles.MarkPrepared(stockpile);
+        long[] cuts = [_stockpiles.Capacity.CubicCentimetres];
+        var surplus = SurplusDoubles.Surplus(Terrain(), _orders, _stockpiles, ["silt"], [], Side);
+
+        var published = Publish();
+
+        Assert.False(published.IsOverlapped(OfWall, default));
+        Assert.Equal(
+            Answers((cell, site) => _orders.IsOverlapped(cell, site)),
+            Answers((cell, site) => published.IsOverlapped(cell, site)));
+        Assert.Equal(
+            Answers((cell, site) => _orders.IsOfEarlierSegment(cell, site)),
+            Answers((cell, site) => published.IsOfEarlierSegment(cell, site)));
+        Assert.Equal(surplus.AutomaticsFor(cuts, [Free]), published.AutomaticsFor(cuts, [Free]));
+    }
+
+    [Fact]
     public void Publish_SharesTheStandingWallsInTheOrderOfTheState()
     {
         Assert.Empty(Publish().Walls);

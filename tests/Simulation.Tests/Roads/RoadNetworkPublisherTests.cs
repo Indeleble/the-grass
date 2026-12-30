@@ -8,6 +8,7 @@ using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terraforming;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Roads;
@@ -231,6 +232,21 @@ public sealed class RoadNetworkPublisherTests
 
         Assert.False(first.Section(_westSection.Value).IsCut);
         Assert.True(second.Section(_westSection.Value).IsCut);
+    }
+
+    [Fact]
+    public void Publish_AfterASectionTakesOrGivesUpItsOrder_SharesIt()
+    {
+        var first = Publish();
+
+        _network.RememberWorkOrder(_westSection, new WorkOrderId(7));
+        var second = Publish();
+        _network.ForgetWorkOrder(_westSection);
+        var third = Publish();
+
+        Assert.Equal(
+            [null, 7, null],
+            new[] { first, second, third }.Select(network => network.Section(_westSection.Value).WorkOrder));
     }
 
     [Fact]

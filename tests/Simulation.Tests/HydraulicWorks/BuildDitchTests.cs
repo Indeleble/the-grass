@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
@@ -240,6 +239,17 @@ public sealed class BuildDitchTests
         game.LayRoad(DirtRoad, state);
 
         game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
+    }
+
+    // What the order of a road dug beside its strip is still of the road once it has ended.
+    [Fact]
+    public void Build_OverTheBattersOfABuiltRoad_IsRejected()
+    {
+        var game = new Game();
+        game.LayRoadWithABatter(Cell(2, 2));
+
+        game.AssertRejected(
+            Game.Command(Line(new(1_000, 5_000), new(5_000, 5_000))), DitchReasons.FaceOccupied);
     }
 
     // CA-07: the water passes under a footbridge.
@@ -679,7 +689,8 @@ public sealed class BuildDitchTests
             });
             Types = new(minRadiusMm);
             Ditches = new(Types, Terrain);
-            var footprints = new RoadFootprints(_network, new NoOrders(), Terrain, RoadRulesOfData.Rules);
+            var footprints = new RoadFootprints(
+                _network, new RoadWorkOrders(null!, Orders, null!), Terrain, RoadRulesOfData.Rules);
             Faces = new(Terrain, footprints, _network, new Decks(_network), Orders);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
@@ -739,7 +750,7 @@ public sealed class BuildDitchTests
         }
 
         // A road from north to south across the straight ditch, at x = 9 m.
-        public void LayRoad(int typeId, RoadSectionState state)
+        public RoadSectionId LayRoad(int typeId, RoadSectionState state)
         {
             var (start, end) = (new Mm2(9_000, 1_000), new Mm2(9_000, 21_000));
             var id = _network.AddSection(new(
@@ -750,11 +761,27 @@ public sealed class BuildDitchTests
                 _network.Transition(id, RoadSectionState.UnderConstruction);
                 _network.Transition(id, RoadSectionState.Built);
             }
+
+            return id;
+        }
+
+        // A built road whose finished order also dug a cell beside its strip.
+        public void LayRoadWithABatter(CellIndex batter)
+        {
+            var id = LayRoad(DirtRoad, RoadSectionState.Built);
+            var order = OrderWorksAt(batter, new RoadGroupId(_network.Section(id).Road.Value));
+            _network.RememberWorkOrder(id, order);
+            Assert.True(Orders.TryMove(order, WorkOrderState.Started));
+            var segment = Orders.Segments.Of(order)[0];
+            Assert.True(Orders.TryMove(segment, SegmentState.InProgress));
+            Assert.True(Orders.TryMove(segment, SegmentState.Finished));
+            Assert.True(Orders.TryMove(order, WorkOrderState.Finished));
         }
 
         // An order that digs one cell and has not started.
-        public WorkOrderId OrderWorksAt(CellIndex cell) => Orders.Create(
-            [new(SegmentTask.Cut, new Duration(1_000), [new(cell, new Elevation(Ground - 1_000))])], [cell]);
+        public WorkOrderId OrderWorksAt(CellIndex cell, RoadGroupId group = default) => Orders.Create(
+            [new(SegmentTask.Cut, new Duration(1_000), [new(cell, new Elevation(Ground - 1_000))])], [cell],
+            group: group);
 
         public void RaiseWall(CellIndex[] cells) => new TerrainEditor(Terrain).Apply(
             TerrainEdit.ObstacleRise(cells.Select(cell => new CellThickness(cell, 20_000)).ToArray()));
@@ -766,23 +793,6 @@ public sealed class BuildDitchTests
                 .Select(face => Terrain.TryGetChannel(new FaceIndex(face), out var row) ? row : (FaceChannelRow?)null)
                 .OfType<FaceChannelRow>(),
         ];
-    }
-
-    // Flat roads ask for no order.
-    private sealed class NoOrders : IRoadWorkOrderReader
-    {
-        public bool TryGetState(WorkOrderId order, out WorkOrderState state) => throw new NotSupportedException();
-
-        public bool TryGetFootprint(WorkOrderId order, [NotNullWhen(true)] out RoadWorkOrderFootprint? footprint) =>
-            throw new NotSupportedException();
-
-        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
-            throw new NotSupportedException();
-
-        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
-            throw new NotSupportedException();
-
-        public IRoadEarthworksReader InPlaceOf(ImmutableArray<WorkOrderId> replaced) => throw new NotSupportedException();
     }
 
     private sealed class Decks(RoadNetwork network) : IRoadDecks
