@@ -1,7 +1,8 @@
 # Historia 042c: Un camino demasiado corto para bajar de la pasarela lo dice
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1181-camino-corto
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S · **Cambia la simulación**: sí (solo el motivo)
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Especificación**: `logistica/caminos` (aprobada), reglas 5 y 9; `interfaz/herramientas-de-trazado` (aprobada), regla 3 · **ADR**: ADR-0016 D8, ADR-0026, ADR-0027 (aprobados)
@@ -23,7 +24,15 @@ CA-H042c-1: `Assert.Contains() Failure: Filter not matched`, con `slope_too_stee
 042.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con solo la constante `AccessTooShort`):
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgeAccessTests"`: 9 fallan, 235 pasan.
+  `Road_ThatEndsBeforeTheGround_IsNotBuildable`: `Assert.Contains() Failure: Item not found in collection`,
+  `["joined_node", "slope_too_steep"]`, no está `"access_too_short"`; en `FootbridgeAccessTests.TooShort.cs`,
+  `Assert.DoesNotContain() Failure: Item found in collection`, `"slope_too_steep"`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~PlanMark|FullyQualifiedName~ReasonTexts"`:
+  4 fallan. `EveryReasonCodeOfTheEvaluator_HasItsOwnKey(access_too_short)`: `Expected:
+  "tools.reason.access_too_short"`, `Actual: "tools.reason.unknown"`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

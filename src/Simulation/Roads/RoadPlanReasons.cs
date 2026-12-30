@@ -32,6 +32,11 @@ public static class RoadPlanReasons
     /// type allows. Parameters: from and to along the section, in mm, of the whole ramp.</summary>
     public const string RampTooSteep = "ramp_too_steep";
 
+    /// <summary>Not buildable: the road ends before the ramp off a footbridge reaches the ground. Parameters: the
+    /// length it has and the one it needs, in mm, rounded up; a need of zero if no length would do, the ground
+    /// falling as fast as the ramp.</summary>
+    public const string AccessTooShort = "access_too_short";
+
     /// <summary>Not buildable: the surface is too far from the ground. Parameters: from and to along the section,
     /// in mm; zero and zero for the platform of a junction.</summary>
     public const string TerrainAdjustment = "terrain_adjustment";

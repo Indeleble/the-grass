@@ -119,6 +119,15 @@ public sealed partial class FootbridgeAccessTests
             return Network.SectionIds.ToArray().Max();
         }
 
+        // The order with the fingerprint of the preview, and why it was rejected, or nothing.
+        public (PlanEvaluation Preview, ReasonCode Rejection) SendAsShown(RoadPlan plan)
+        {
+            var evaluation = Evaluated(plan);
+            var command = BuildRoads.CommandOf(plan, [RoadPlanMode.Straight], evaluation.Fingerprint());
+
+            return (evaluation, Outcome(command));
+        }
+
         // Nothing if it is.
         public string WhyNotBuildable(RoadPlan plan) => WhyNotBuildable(Evaluated(plan));
 
@@ -150,13 +159,18 @@ public sealed partial class FootbridgeAccessTests
         public void Delete(RoadSectionId section) => Send(new DeleteSegmentsCommand([section]));
 
         private void Send<TCommand>(TCommand command)
+            where TCommand : struct, ICommand<RoadNetwork> =>
+            Assert.Equal(ReasonCode.None, Outcome(command));
+
+        private ReasonCode Outcome<TCommand>(TCommand command)
             where TCommand : struct, ICommand<RoadNetwork>
         {
             var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent);
             _queue.Enqueue(ticket, command);
             _queue.ApplyPending(_sent);
             Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
-            Assert.Equal(ReasonCode.None, outcome.Reason);
+
+            return outcome.Reason;
         }
 
         public void Run(int steps) => SessionFixture.Run(_session, steps);
