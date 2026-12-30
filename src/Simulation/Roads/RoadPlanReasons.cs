@@ -34,7 +34,7 @@ public static class RoadPlanReasons
 
     /// <summary>Not buildable: the road ends before the ramp off a footbridge reaches the ground. Parameters: the
     /// length it has and the one it needs, in mm, rounded up; a need of zero if no length would do, the ground
-    /// falling as fast as the ramp.</summary>
+    /// going away as fast as the ramp comes to it.</summary>
     public const string AccessTooShort = "access_too_short";
 
     /// <summary>Not buildable: the surface is too far from the ground. Parameters: from and to along the section,
