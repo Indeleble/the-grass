@@ -135,13 +135,26 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
                 return reason;
             }
 
-            if (!IsWellFormed(channels[i]))
+            if (!IsWellFormed(channels[i]) || IsIntakeWithoutHollow(channels[i]))
             {
                 return TerrainEditReasons.InvalidChannel;
             }
         }
 
         return ReasonCode.None;
+    }
+
+    // At the same elevation there is no hollow to take water from, so no side is the land one.
+    private bool IsIntakeWithoutHollow(in FaceChannelRow channel)
+    {
+        if (!channel.IsIntake)
+        {
+            return false;
+        }
+
+        var (owner, neighbour) = grid.CellsOf(channel.Face);
+
+        return grid.Surface(owner) == grid.Surface(neighbour);
     }
 
     private ReasonCode ReasonToRefuseRemoval(FaceIndex[] faces)

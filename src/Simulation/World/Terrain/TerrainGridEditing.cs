@@ -53,6 +53,8 @@ public sealed partial class TerrainGrid
 
     internal bool Separates(FaceIndex face) => _channels.Separates(face);
 
+    internal (CellIndex Owner, CellIndex Neighbour) CellsOf(FaceIndex face) => _channels.CellsOf(face);
+
     internal void SetChannels(ReadOnlySpan<FaceChannelRow> channels)
     {
         foreach (var channel in channels)

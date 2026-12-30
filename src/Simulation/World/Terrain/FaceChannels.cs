@@ -11,7 +11,8 @@ namespace TheGrass.Simulation.World.Terrain;
 /// <param name="LengthMm">Its share of the length of the stroke.</param>
 /// <param name="OpeningPermille">How open it is, in thousandths; 0 is shut.</param>
 /// <param name="IsConduit">One of the two faces of a conduit under a wall.</param>
-/// <param name="IsIntake">The face through which a ditch takes water.</param>
+/// <param name="IsIntake">The face through which a ditch takes water. Its lower cell is the hollow it takes it
+/// from, so the channel takes up the higher one, which is land.</param>
 public readonly record struct FaceChannelRow(
     FaceIndex Face, ushort WidthCm, int BedUnits, ushort LengthMm, ushort OpeningPermille, bool IsConduit,
     bool IsIntake = false);
@@ -86,7 +87,7 @@ internal sealed class FaceChannels(GridShape shape)
     public bool Locks(CellIndex cell) => FindAround(cell, stackalloc FaceIndex[FacesAroundACell]) > 0;
 
     /// <summary>Whether some channel around the cell takes it up: a channel takes the lower of its two cells,
-    /// and at the same elevation that of the lower index (N1).</summary>
+    /// and at the same elevation that of the lower index (N1); an intake takes the higher one.</summary>
     public bool TakesUp(CellIndex cell, ReadOnlySpan<int> surface)
     {
         Span<FaceIndex> faces = stackalloc FaceIndex[FacesAroundACell];
@@ -94,7 +95,9 @@ internal sealed class FaceChannels(GridShape shape)
         foreach (var face in faces[..count])
         {
             var (owner, neighbour) = CellsOf(face);
-            if (cell == (surface[neighbour.Value] < surface[owner.Value] ? neighbour : owner))
+            var lower = surface[neighbour.Value] < surface[owner.Value] ? neighbour : owner;
+            var higher = lower == owner ? neighbour : owner;
+            if (cell == (IsIntake(face) ? higher : lower))
             {
                 return true;
             }
@@ -102,6 +105,8 @@ internal sealed class FaceChannels(GridShape shape)
 
         return false;
     }
+
+    private bool IsIntake(FaceIndex face) => TryFind(face, out var at) && _rows[at].IsIntake;
 
     /// <summary>Whether the face is on the map and has a cell on both sides.</summary>
     public bool Separates(FaceIndex face)

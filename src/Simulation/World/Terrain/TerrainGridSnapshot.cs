@@ -175,6 +175,7 @@ internal static class TerrainStateWriter
             writer.Write((int)row.LengthMm);
             writer.Write((int)row.OpeningPermille);
             writer.Write(row.IsConduit);
+            writer.Write(row.IsIntake);
         }
     }
 }

@@ -371,8 +371,8 @@ public class TerrainSavingTests
     public void ExportThenImport_KeepsTheIntakeMark()
     {
         var grid = Worked();
-        var intake = Channel(Cell(15, 40)) with { IsIntake = true };
-        Apply(grid, TerrainEdit.Excavation(On(1, Cell(15, 40))));
+        var intake = Channel(Cell(10, 5)) with { IsIntake = true };
+        Apply(grid, TerrainEdit.Excavation(On(1, Cell(10, 5))));
         Apply(grid, TerrainEdit.ChannelPlacement(new[] { intake }));
 
         var loaded = Loaded(ExportOf(grid));
@@ -380,7 +380,7 @@ public class TerrainSavingTests
         Assert.True(loaded.TryGetChannel(intake.Face, out var read));
         Assert.Equal(intake, read);
         Assert.Equal(StateOf(grid), StateOf(loaded));
-        Assert.Equal(grid.Occupancy(Cell(16, 40)), loaded.Occupancy(Cell(16, 40)));
+        Assert.True(loaded.Occupancy(Cell(11, 5)).HasFlag(CellOccupancy.ChannelCell));
     }
 
     [Theory]

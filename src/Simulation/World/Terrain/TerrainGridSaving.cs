@@ -21,10 +21,12 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
 {
     // The content table the substrate IDs belong to.
     private const string SubstrateTable = "substrates";
-    private const int CurrentVersion = 2;
+    private const int CurrentVersion = 3;
 
-    // Version 1 has no versions of chunks: they stay at 0.
+    // Version 1 has no versions of chunks: they stay at 0. Before version 3 no face is an intake.
     private const int OldestReadable = 1;
+    private const int FirstWithChunkVersions = 2;
+    private const int FirstWithIntakeMark = 3;
 
     public int StateVersion => CurrentVersion;
 
@@ -57,8 +59,8 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
         ImportChunks(reader);
         ImportFills(reader, LoadIdsOf(reader, context));
         ImportRises(reader);
-        ImportChannels(reader);
-        if (savedStateVersion > OldestReadable)
+        ImportChannels(reader, hasIntakeMark: savedStateVersion >= FirstWithIntakeMark);
+        if (savedStateVersion >= FirstWithChunkVersions)
         {
             ImportVersions(reader);
         }
@@ -167,7 +169,7 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
         }
     }
 
-    private void ImportChannels(ICanonicalReader reader)
+    private void ImportChannels(ICanonicalReader reader, bool hasIntakeMark)
     {
         var channels = new FaceChannelRow[reader.ReadCount()];
         var previous = -1;
@@ -177,7 +179,8 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
             var width = ReadUInt16(reader);
             var bed = reader.ReadInt32();
             channels[i] = new FaceChannelRow(
-                new FaceIndex(previous), width, bed, ReadUInt16(reader), ReadUInt16(reader), reader.ReadBoolean());
+                new FaceIndex(previous), width, bed, ReadUInt16(reader), ReadUInt16(reader), reader.ReadBoolean(),
+                hasIntakeMark && reader.ReadBoolean());
         }
 
         // The same rules as for a channel a command puts; the cells they take up are rebuilt later.
