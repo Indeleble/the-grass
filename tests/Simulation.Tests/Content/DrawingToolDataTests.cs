@@ -237,7 +237,7 @@ public sealed class DrawingToolDataTests : IDisposable
             (drawing.DitchSlopeStepMPerM, drawing.DitchWidthStepM, drawing.DitchDepthStepM, drawing.DitchIntakeStepM));
     }
 
-    private LoadedContent Load() =>BaseGameContent.LoadWithPresentation(_folder.FullName);
+    private LoadedContent Load() => BaseGameContent.LoadWithPresentation(_folder.FullName);
 
     // The whole base data, with the file of the drawing tool and the limits of the roads written by the test.
     private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2") =>

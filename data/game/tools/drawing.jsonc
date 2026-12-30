@@ -56,6 +56,13 @@
       // How high over the ground of its point each end of a footbridge starts (roads rule 9).
       "default_footbridge_end_height_m": 0.5,
 
+      // What each press of the buttons of the ditch moves (rules 31 and 32 of extension.md): the slope in metres per
+      // metre; the width, the depth and the height of the intake in whole centimetres.
+      "ditch_slope_step_m_m": 0.001,
+      "ditch_width_step_m": 0.1,
+      "ditch_depth_step_m": 0.1,
+      "ditch_intake_step_m": 0.05,
+
       // How what the tools draw looks (rules 3, 7 and 11) and the mark of the orbit (camera rule 4). Greybox values.
       "plan_view": {
         // As #rrggbb. The classes differ in hue and in lightness; each has its own pattern as well, set by the code.
