@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/r1168-boca-gpu
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1168: implementada)
+> **Última actualización**: 2026-12-30 (r1168: arreglos de la revisión r1170)
 
 ## Contexto
 **Origen**: el juego calcula el agua en la GPU, que hoy rechaza una solera por encima de la celda. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §3.
@@ -31,16 +31,18 @@
 - [x] Revisión de `godot-shaders-specialist` antes de `Implementada`. — ver «Revisión de código»
 
 ## Archivos
-Producción: 2 (≤ 5).
+Producción: 4 (≤ 5; los dos últimos, por la revisión r1170).
 - src/Simulation/Water/GpuChannelRecords.cs
 - src/WaterGpu/water_step.glsl
-Tests: `tests/Simulation.Tests/Water/GpuChannelRecordsTests.cs`; `tests/WaterGpu.Harness/ChannelWaterMaps.cs` y `ChannelWaterCases.cs`.
+- src/Simulation/World/Terrain/TerrainEditor.cs
+- src/Simulation/HydraulicWorks/BuildDitchHandler.cs
+Tests: `tests/Simulation.Tests/Water/GpuChannelRecordsTests.cs`; `tests/WaterGpu.Harness/ChannelWaterMaps.cs` y `ChannelWaterCases.cs`; `FaceChannelTests.cs`, `TerrainSavingTests.cs` y `BuildDitchTests.cs`.
 
 ## Fuera de alcance
 - El nivel que lee la vista ([012b](historia-012b-la-lamina-de-la-acequia-en-la-gpu.md)).
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los dos.
+- `comprobar-deuda.ps1 -Archivos` con los cuatro: solo avisos de carpeta, ninguno exacto.
 
 ## Qué cambia en el hash, la huella y el soak
 Nada: los registros son derivados y ninguna partida tiene bocas.
@@ -62,16 +64,25 @@ Nada: los registros son derivados y ninguna partida tiene bocas.
 - `mouth-in` con `surface_seen_from` devolviendo `side.surface`: FAIL (paso 50, IoU 0,94737, 119 unidades en una celda); restaurado, PASS. `mouth-out` y `mouth-deep` no tienen caída.
 - SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
 
+**Arreglos de la revisión r1170** (2026-12-30, código en `55591405b`):
+- Fallo inicial, con aserción: 6 casos de `CanApply_AChannelBeyondTheGpuRecord_IsRefused` y 2 de `CanApply_AChannelBesideAHigherCell_…` (Expected False, Actual True); 3 de `Import_AMalformedChannel_IsRejected`, `ADitchAtTheDeepestOfItsWord_…` y `ARiseThatLeavesTheDitchTooDeep_Throws` (no lanzan); `Build_WindingInACell…` y `Build_WithAFaceOf5115Millimetres_…` (la orden se aplica).
+- Verde final: rápidas de `TheGrass.sln`, Presentation 3.801, Simulation 11.852 y 1 omitido, 0 fallos. Lentas de `Water` en Release: 106 y 5 omitidos (conocidos), 0 fallos. `HydraulicWorks` y `World/Terrain` no tienen lentas.
+- Arnés: 14 casos de canal, PASS (las cuatro bocas, `channels-rejected`, tabla, caudales, `straight0`, `moved`, `grow` y subpasos hondos). El sombreador no cambia.
+- SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
+
 ## Decisiones propias
 - Mensajes de rechazo: «The face record holds a width of up to 200 cm.» y «The face record holds a bed in 24 signed bits of elevation units.».
 - Casos de boca: terreno a 10,00 m, acequia plana de 10 caras, el hueco grande es el depósito de `channel-water-tank` (20 × 20). `mouth-in` acaba en un hueco de 3 × 3 con 0,3 m de agua, recibe 5 L/s por la cabecera y desde el paso 200 al 299 el hueco sube.
-- `[PREGUNTA: aplicada la recomendada: se deja]` La solera admite hasta 8.388.607, como pide el criterio, pero el hondo de la zanja en el registro tiene 22 bits (4.194.303). Para pasarse haría falta un desnivel de unos 419 m entre celdas vecinas o un guardado editado a mano; la orden de construir limita el hondo a 3 m.
+- La rejilla rechaza con `InvalidChannel`, al construir y al cargar, lo que el registro no puede guardar: más de 200 cm de ancho, más de 5.114 mm de largo, solera por debajo de −8.388.608 o zanja de más de 4.194.303 unidades de hondo (contado desde la celda más alta de la cara, con lo que lleve encima). Si el terreno de al lado sube después, el registro lanza en vez de truncar el hondo.
+- `[PREGUNTA: aplicada la recomendada]` Una acequia que recorre más de 5.114 mm por una sola cara se rechaza con `ditch_face_too_long`; no se recorta a 511 cm, porque eso cambiaría la pendiente sin decirlo.
 
 ## Desviaciones
 - `Record_OfAFaceOf1414Mm_…` cambia la palabra esperada y los casos rechazados de solera pasan de −1 y 65.536 a los límites de 24 bits: describían el formato antiguo.
 
 ## Revisión de código
-`godot-shaders-specialist` (2026-12-30, solo lectura): APROBADA con 2 menores, resueltos: comentario de `move_channelled_face` corregido (`235f0ace8`) y la caída del sombreador comprobada quitándola (ver «Verde final»). Falta la revisión independiente antes de integrar.
+`godot-shaders-specialist` (2026-12-30, solo lectura): APROBADA con 2 menores, resueltos: comentario de `move_channelled_face` corregido (`235f0ace8`) y la caída del sombreador comprobada quitándola (ver «Verde final»).
+
+Revisión independiente r1170 (2026-12-30, `production/informes/revisiones/previa-r1168-boca-gpu.md`): CON DEFECTOS, 1 medio y 1 menor, los dos arreglados en `55591405b`. Falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
