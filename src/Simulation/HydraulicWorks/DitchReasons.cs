@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.HydraulicWorks;
@@ -81,5 +82,17 @@ public static class DitchReasons
         return index >= 0
             ? new ReasonCode((trace * CodesPerTrace) + index + 1)
             : throw new ArgumentException($"'{reason}' is not a reason of the ditches.", nameof(reason));
+    }
+
+    /// <summary>The inverse of <see cref="CodeOf"/>, for whoever shows why an order was rejected.</summary>
+    /// <param name="code">What a <c>ditches.build</c> was rejected with.</param>
+    /// <param name="reason">One of these ids; null if the code is of none.</param>
+    /// <param name="trace">The place in the order of the trace at fault, from 0.</param>
+    /// <returns>Whether the code is of one of these ids: the common reasons are not.</returns>
+    public static bool TryRead(ReasonCode code, [NotNullWhen(true)] out string? reason, out int trace)
+    {
+        (reason, trace) = (null, 0);
+
+        return false;
     }
 }

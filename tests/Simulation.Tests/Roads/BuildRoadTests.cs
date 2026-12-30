@@ -724,6 +724,27 @@ public sealed class BuildRoadTests
         Assert.Equal(90_000, section.SlopeLimitPpm);
     }
 
+    // Its emitter has to know which of the sections of a plan is wrong.
+    [Fact]
+    public void CheckShape_AMalformedSecondSection_NamesIt()
+    {
+        var section = Along(new(1_000, 2_000), new(9_000, 2_000));
+        var command = BuildRoads.CommandOf(
+            Plan(section, section), [RoadPlanMode.Straight, RoadPlanMode.Straight], new PlanFingerprint(42));
+        var second = command.Sections[1];
+
+        Assert.Null(BuildRoadCommand.CheckShape(in command));
+        AssertFlaw(second with { Points = default }, "section 1: an array of it is unset");
+        AssertFlaw(second with { PlanMode = (RoadPlanMode)200 }, "section 1: it has an unknown mode");
+        AssertFlaw(second with { WidthMm = 0 }, "section 1: its width, type or slope limit is out of range");
+        AssertFlaw(second with { Primitives = [] }, "section 1: ");
+
+        void AssertFlaw(BuildRoadSection malformed, string flaw) => Assert.StartsWith(
+            flaw,
+            BuildRoadCommand.CheckShape(command with { Sections = [command.Sections[0], malformed] }),
+            StringComparison.Ordinal);
+    }
+
     private static RoadPlan Plan(params RoadPlanSection[] sections) => new([.. sections]);
 
     private static long OrderedWork(Game game) => game.Network.SectionIds.Select(game.Network.WorkOrderOf)

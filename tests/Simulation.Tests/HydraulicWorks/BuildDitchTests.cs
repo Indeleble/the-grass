@@ -680,12 +680,34 @@ public sealed class BuildDitchTests
     [Fact]
     public void Emit_ASecondTraceThatIsNoStroke_Throws()
     {
-        var game = new Game();
         var command = BuildDitches.CommandOf(
             Game.Command(Straight()), Game.Command(Further()) with { Primitives = [] });
 
-        Assert.Throws<ArgumentException>(() => game.Queue.SinkForMod("mod.first").Emit(command));
+        AssertMalformed(command, "trace 1: ");
     }
+
+    // The registry only sees the arrays of the command itself, and the queue would stop on one of these.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Emit_ATraceWithAnUnsetArray_ThrowsNamingTheTrace(int trace)
+    {
+        var whole = Game.Command(Straight());
+        DitchTraceOrder[] unset =
+        [
+            whole with { Points = default }, whole with { Primitives = default }, whole with { Pins = default },
+            whole with { Faces = default },
+        ];
+
+        Assert.All(unset, order => AssertMalformed(
+            trace == 0 ? BuildDitches.CommandOf(order) : BuildDitches.CommandOf(Game.Command(Further()), order),
+            $"trace {trace}: an array of it is unset"));
+    }
+
+    [Fact]
+    public void Emit_ASecondTraceOfANegativeType_ThrowsNamingTheTrace() => AssertMalformed(
+        BuildDitches.CommandOf(Game.Command(Straight()), Game.Command(Further()) with { TypeId = -1 }),
+        "trace 1: its type is out of range");
 
     [Fact]
     public void Emit_AnOrderWithoutTraces_Throws()
@@ -703,6 +725,51 @@ public sealed class BuildDitchTests
     [InlineData(2, 2_007)]
     public void CodeOf_AReasonOfATrace_SaysWhichTrace(int trace, int number) =>
         Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(DitchReasons.FaceOccupied, trace));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TryRead_TheCodeOfEveryReason_GivesBackTheReasonAndTheTrace(int trace)
+    {
+        string[] reasons =
+        [
+            .. typeof(DitchReasons).GetFields().Where(field => field.IsLiteral)
+                .Select(field => (string)field.GetRawConstantValue()!),
+        ];
+
+        Assert.NotEmpty(reasons);
+        Assert.All(reasons, reason =>
+        {
+            Assert.True(DitchReasons.TryRead(DitchReasons.CodeOf(reason, trace), out var read, out var readTrace));
+            Assert.Equal((reason, trace), (read, readTrace));
+        });
+    }
+
+    // None, the common reasons and the numbers between the last id of a trace and the first of the next.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-2)]
+    [InlineData(-999)]
+    [InlineData(int.MinValue)]
+    [InlineData(20)]
+    [InlineData(1_000)]
+    [InlineData(1_020)]
+    [InlineData(int.MaxValue)]
+    public void TryRead_ACodeOfNoReasonOfTheDitches_GivesNothing(int number)
+    {
+        Assert.False(DitchReasons.TryRead(new ReasonCode(number), out var reason, out var trace));
+        Assert.Equal((null, 0), (reason, trace));
+    }
+
+    private static void AssertMalformed(BuildDitchCommand command, string flaw)
+    {
+        var sink = new Game().Queue.SinkForMod("mod.first");
+
+        var error = Assert.Throws<ArgumentException>(() => sink.Emit(command));
+        Assert.Contains(flaw, error.Message, StringComparison.Ordinal);
+    }
 
     private static DitchProfile Flat() => new(TypeWidthCm, Deep, false, false);
 
