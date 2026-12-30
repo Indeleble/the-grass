@@ -32,6 +32,7 @@ internal static class PlanMarkBuilder
         [RoadPlanReasons.JunctionBranches] = new("tools.reason.junction_branches"),
         [RoadPlanReasons.SlopeTooSteep] = new("tools.reason.slope_too_steep"),
         [RoadPlanReasons.RampTooSteep] = new("tools.reason.ramp_too_steep"),
+        [RoadPlanReasons.AccessTooShort] = new("tools.reason.access_too_short"),
         [RoadPlanReasons.TerrainAdjustment] = new("tools.reason.terrain_adjustment"),
         [RoadPlanReasons.MinRadius] = new("tools.reason.min_radius"),
         [RoadPlanReasons.EarthworksRejected] = new("tools.reason.earthworks_rejected"),

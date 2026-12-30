@@ -41,7 +41,7 @@ public sealed partial class FootbridgeAccessTests
     [InlineData(3, 20_000)]
     public void Road_OverGroundThatFallsAsFastAsTheRamp_NeedsNoLengthThatWouldDo(int tenthMmPerMm, int lengthMm)
     {
-        var falling = TestTerrain.Of((x, _) => x > End ? (End - x) * tenthMmPerMm : 0);
+        var falling = TestTerrain.Of((x, _) => (End - x) * tenthMmPerMm);
         var plan = Plan(Road(End, End + lengthMm));
 
         var part = Assert.Single(Evaluate(plan, World(falling, (Metre, End))).Parts);
