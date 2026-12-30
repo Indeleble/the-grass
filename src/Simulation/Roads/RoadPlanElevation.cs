@@ -75,22 +75,50 @@ internal sealed class RoadPlanElevation
 
         var stops = StopDistancesOf(topology);
         var maxRise = MaxRiseOf(section);
-        IEnumerable<ProfileFault> faults;
+        IEnumerable<ProfileFault> NotReused(IEnumerable<ProfileFault> faults) => faults.Where(fault =>
+            !Enumerable.Range(0, reused.Count)
+                .Any(i => reused[i] && fault.FromMm >= stops[i] && fault.ToMm <= stops[i + 1]));
         if (section.ProfileMode == RoadProfileMode.FixedGrade)
         {
             // The earthworks take the difference with the ground (rule 4).
-            faults = _nodes.ProfileOf(index, stops).Faults(maxRise);
-        }
-        else
-        {
-            var profile = FollowingProfileOf(topology, stops, maxRise);
-            var limits = new ProfileLimits(section.WidthMm, maxRise, _rules.Elevation.MaxTerrainAdjustmentMm);
-            faults = profile.Faults(_ground, limits, SpacingMm);
+            return NotReused(_nodes.ProfileOf(index, stops).Faults(maxRise));
         }
 
-        return faults.Where(fault => !Enumerable.Range(0, reused.Count)
-            .Any(i => reused[i] && fault.FromMm >= stops[i] && fault.ToMm <= stops[i + 1]));
+        var profile = FollowingProfileOf(topology, stops, maxRise);
+        var limits = new ProfileLimits(section.WidthMm, maxRise, _rules.Elevation.MaxTerrainAdjustmentMm);
+
+        var faults = NotReused(profile.Faults(_ground, limits, SpacingMm)).ToList();
+
+        return FreeEndedAccessOf(topology, stops[^1], maxRise) is { } access
+            ? ShortAccess.Naming(access, profile, faults, _ground)
+            : faults;
     }
+
+    // A road off one deck whose other stops take any height: nothing but its length stops its ramp. [PREGUNTA:
+    // aplicada la recomendada] One that ends at a node, or meets a road of the network or of the plan before the ground,
+    // keeps slope_too_steep.
+    private FreeEndedAccess? FreeEndedAccessOf(RoadSectionTopology topology, long lengthMm, int maxRisePpm)
+    {
+        var isDeckFirst = IsDeckEnd(topology.Stops[0]);
+        var deck = isDeckFirst ? 0 : topology.Stops.Length - 1;
+        if (!IsDeckEnd(topology.Stops[deck])
+            || topology.Stops.Where((_, i) => i != deck)
+                .Any(stop => IsDeckEnd(stop) || HeightOf(stop) is not null || IsShared(stop))
+            || HeightOf(topology.Stops[deck]) is not { } height)
+        {
+            return null;
+        }
+
+        var (first, last) = (topology.Axis[0], topology.Axis[^1]);
+
+        return isDeckFirst
+            ? new(true, first, last, height, lengthMm, maxRisePpm)
+            : new(false, last, first, height, lengthMm, maxRisePpm);
+    }
+
+    // By another section of the plan, or by the same one where it comes back to it.
+    private bool IsShared(RoadStop stop) =>
+        _topology.Sum(section => section.Stops.Count(other => other.Identity == stop.Identity)) > 1;
 
     /// <summary>The steepest rise of a section: that of its type, or the one the player set if lower.</summary>
     public int MaxRiseOf(RoadPlanSection section)

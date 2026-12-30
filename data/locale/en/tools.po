@@ -208,6 +208,12 @@ msgstr "Too steep for this road"
 msgid "tools.reason.ramp_too_steep"
 msgstr "The ramp to the junction is too steep for this road"
 
+msgid "tools.reason.access_too_short"
+msgstr "The road is too short to come down from the footbridge: make it longer"
+
+msgid "tools.reason.access_off_ground"
+msgstr "The ground falls away too fast: the road cannot reach it this way"
+
 msgid "tools.reason.terrain_adjustment"
 msgstr "Too far from the ground"
 

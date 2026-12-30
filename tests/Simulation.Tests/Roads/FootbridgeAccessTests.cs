@@ -123,7 +123,7 @@ public sealed partial class FootbridgeAccessTests
         var part = Assert.Single(Evaluate(Plan(Road(End, End + 3_000)), World(TestTerrain.Flat, (Metre, End))).Parts);
 
         Assert.Equal(PlanPartClass.NotBuildable, part.Class);
-        Assert.Contains(RoadPlanReasons.SlopeTooSteep, part.Reasons.Select(reason => reason.Code));
+        Assert.Contains(RoadPlanReasons.AccessTooShort, part.Reasons.Select(reason => reason.Code));
     }
 
     // CA-H042-8: two ramps of 3.7 m do not fit in 5 m.
