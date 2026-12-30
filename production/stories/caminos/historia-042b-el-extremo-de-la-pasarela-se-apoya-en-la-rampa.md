@@ -13,8 +13,8 @@ El terreno solo tiene una altura cada 2 m, en el centro de cada celda. Si el ext
 
 ## Criterios de aceptación
 - [x] CA-H042b-1: con el extremo a 0,50 y a 1,00 m sobre llano, y su nodo en el centro, en un lado y en una esquina de celda, el terreno terminado queda en el nodo a 0,05 m o menos por debajo del tablero. — `Access_BringsTheGroundUpToTheEndOfTheDeck`
-- [ ] CA-H042b-2: ese terreno no pasa por encima del tablero en ningún punto, tampoco con el tablero bajando desde ese extremo a 15°. — **parcial**: `Ground_IsNeverOverTheDeck`; con el tablero bajando, salvo la última celda antes del otro extremo (ver «Decisiones propias»)
-- [ ] CA-H042b-3: solo cambian de cota celdas a menos de una celda del nodo; el resto del terreno bajo el tablero queda idéntico. — **parcial**: `Ground_UnderTheDeckIsLaidOnlyNextToTheNode`; el talud del relleno pasa de una celda (ver «Decisiones propias»)
+- [x] CA-H042b-2: ese terreno no pasa por encima del tablero en ningún punto, tampoco con el tablero bajando desde ese extremo a 15°. — `Ground_IsNeverOverTheDeck`, `Ground_IsNeverOverTheFarEndOfAShortDeck` y los tres barridos `Ground_FitsUnderADeck*` (hasta la punta, con 1 mm de redondeo)
+- [ ] CA-H042b-3: solo cambian de cota celdas a menos de una celda del nodo; el resto del terreno bajo el tablero queda idéntico. — **parcial**: `Ground_UnderTheDeckIsLaidOnlyNextToTheNode` y `Ground_UnderASteepDeckIsOnlyTheBankOfItsBearing`; más allá de una celda solo hay talud natural (ver «Decisiones propias»)
 - [x] CA-H042b-4: ningún paso de la rampa supera `max_walkable_slope_deg`. — `Ramp_HasNoStepOverTheWalkableSlope`
 - [x] CA-H042b-5: vista previa y orden dan la misma huella y el mismo coste. — `Order_TakesTheLevelsOfThePreview`; el coste, por la huella del plan que la orden comprueba al aplicarse
 - [x] CA-H042b-6: borrada la pasarela, la tierra se queda (caso límite «rasante fija»). — `Ground_StaysOnceTheFootbridgeIsGone`
@@ -24,16 +24,16 @@ El terreno solo tiene una altura cada 2 m, en el centro de cada celda. Si el ext
 CA-H042b-1, nodo en el lado de una celda y 0,50 m: `Assert.InRange() Failure`, terreno 0,38 m por debajo del tablero. Con el nodo en el centro ya pasa.
 
 ## Archivos (5 de producción)
-`src/Simulation/Roads/`: `AccessRamp.cs` (celdas de apoyo y su cota), `RoadPlanSurface.cs` (la franja las incluye), `RoadTerraformingRequest.cs` (`PiecesOf` y recorte del talud), `RoadPlanEvaluator.cs` (`SurfaceOf` y aviso de acequia), `RoadPlanElevation.cs` (los tableros que acaban en un nodo).
-Tests: `tests/Simulation.Tests/Roads/FootbridgeAccessGroundTests.cs` (nuevo) y `FootbridgeAccessTests.Game.cs` (la celda que apoya el extremo queda a la cota del tablero).
+`src/Simulation/Roads/`: `AccessRamp.cs` (celdas de apoyo, límite de cota bajo el tablero y ajuste del talud), `RoadPlanSurface.cs` (la franja las incluye), `RoadTerraformingRequest.cs` (`PiecesOf`), `RoadPlanEvaluator.cs` (`SurfaceOf` y aviso de acequia), `RoadPlanElevation.cs` (los tableros que acaban en un nodo).
+Tests: `tests/Simulation.Tests/Roads/FootbridgeAccessGroundTests.cs` y `FootbridgeAccessTests.Sweep.cs` (nuevos) y `FootbridgeAccessTests.Game.cs` (la celda que apoya el extremo queda a la cota del tablero).
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] La tolerancia es de 0,05 m. Si con el tablero en pendiente chocan los criterios 1 y 2, manda el 2.
+- [PREGUNTA: aplicada la recomendada] La tolerancia es de 0,05 m. Si con el tablero en pendiente chocan los criterios 1 y 2, manda el 2: a 15° el terreno queda hasta 0,21 m por debajo del extremo en tableros de 6 m o más. En los más cortos y empinados las mismas celdas sirven a los dos extremos y el escalón puede ser mayor (unos 0,25 m con 2 m de largo y 0,5 m de caída).
 - [PREGUNTA: aplicada la recomendada] **CA-H042b-3 no se cumple al pie de la letra y no puede:** el relleno de apoyo tiene su talud (terraformación, regla 8), que pasa de una celda bajo el tablero; en `main` ya pasaba con el nodo en el centro o en un lado. Se lee así: la cota que pone el acceso bajo el tablero queda a menos de una celda del nodo; más allá solo hay talud, que baja desde esa cota. La alternativa es un muro bajo la pasarela (historia propia).
-- [PREGUNTA: aplicada la recomendada] Con el tablero bajando más de unos 13° desde el extremo, el primer tramo del talud pasaría por encima de él: esas celdas se piden a la cota del tablero, repitiendo mientras sobresalga alguna. No añade tierra al talud, solo la recorta.
-- **Límite de CA-H042b-2:** con el tablero bajando se comprueba hasta una celda antes del otro extremo. En ese último tramo el terreno entre dos celdas puede pasar milímetros por encima, porque la de fuera ya no está bajo el tablero (con un tablero de 2 m que acaba a ras de suelo, hasta unos 12 cm: es la rejilla de 2 m).
+- [PREGUNTA: aplicada la recomendada] Donde el talud pasaría por encima del tablero (bajando más de unos 13°, o cerca del otro extremo), se baja la tierra de la que sale; no se pone tierra más allá. También se bajan sus vecinas lo justo para que la obra no se rechace por pendiente. Ninguna celda baja del suelo actual.
+- Entre la última celda bajo el tablero y la de fuera el terreno va en línea recta: esa última celda queda más baja para que la línea no pase por encima de la punta.
 - Las celdas de apoyo son las menos de una celda del nodo en cada eje (de 1 a 4), las que dan la cota del terreno en él; las de fuera del ancho del camino entran también en la orden.
-- `SurfacesOf` (solo la usan los tests) no recorta el talud; el coste y la orden sí.
+- `SurfacesOf` (solo la usan los tests) limita la franja, pero no ajusta el talud; el coste y la orden sí.
 
 ## Fuera de alcance
 Ver la rampa en 3D antes de confirmar: el plano sigue marcándola sobre el suelo de hoy, con su coste.
@@ -49,16 +49,19 @@ Ver la rampa en 3D antes de confirmar: el plano sigue marcándola sobre el suelo
 - `Order_TakesTheLevelsOfThePreview` (lado y esquina): `Assert.All() Failure` · `Assert.Contains() Failure: Filter not matched in collection`.
 - `Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp` (042, ajustado): `Assert.Equal() Failure` · `Expected: 115000` · `Actual: 112321`.
 - CA-H042b-3 y 4 son guardas: ya pasan sin la implementación.
-- `Plan_WithEarthOverTheDeckThatCannotBeLowered_IsStillPriced` guarda el fin del bucle de recorte: se colgaba (detector a 40 s) con la primera versión del bucle.
-**Verde final**: sobre `693ad672a`.
-- Rápidas (`Category!=Slow`): `Simulation.Tests`, 11856 pasan, 0 fallan, 1 omitido; `Presentation.Tests`, 3801 pasan (pasada antes del último arreglo, que solo toca `src/Simulation/Roads`).
-- Lentas en Release de `Roads`, `Session` y `SimCli`: 95 de 96. Falló `SessionVegetationCostTests.ADayOfTheGrass_InAGameOfFourKilometres_FitsItsTime` por tiempo (22,2 ms, tope 20) con la máquina ocupada; repetida sola, pasa.
-- Hash con río (`--seed 1 --days 1`): día 1 12:00 `53c88b320adbd892`, el esperado; 24:00 `0c6d60f624eafa2c`.
-- Build sin avisos y `dotnet format` limpio.
+- `Plan_WithEarthOverTheDeckThatCannotBeLowered_IsStillPriced` guardaba el fin de un bucle de recorte que ya no existe; se conserva como caso límite.
+**Fallo inicial de los arreglos de `previa-r1171-apoyo`** (barrido sobre `6713d771e`): 81 fallan, 111 pasan.
+- `Ground_UnderASteepDeckIsOnlyTheBankOfItsBearing`: `(24000, 33000) 12000 mm, fall 2679: 18753 laid at (29000, 33000)` (hallazgo 1).
+- `Ground_IsNeverOverTheFarEndOfAShortDeck`: `(24000, 33000) 2000 mm, fall 2500: 1250 over the deck at 2000, 0` (hallazgo 2).
+**Barrido**: largos de 2 a 12 m; caídas de 0, 5, 10, 12, 13, 14 y 15°; nodo en centro, lado, esquina y fuera de la rejilla. Con el tablero alineado con su camino: con y sin cauce, el otro extremo a ras y a 0,5 m, y los dos accesos en ambos órdenes. Con el tablero a 30, 45, 60 y 90° del camino: caminos de 1,5 y 4 m de ancho. Ninguno falla ni se rechaza.
+**Verde final**: sobre `abc26dad2`.
+- Rápidas (`Category!=Slow`): `Simulation.Tests`, 11864 pasan, 0 fallan, 1 omitido; `Presentation.Tests`, 3801 pasan.
+- Lentas en Release de `Roads`: 162 pasan. Las de `Session` y `SimCli` no se han repetido tras los arreglos.
+- Hash con río (`--seed 1 --days 1`): día 1 12:00 `53c88b320adbd892`, el esperado; 24:00 `0c6d60f624eafa2c`, igual que antes de los arreglos.
 - Pendientes: soak y captura (CA-H042b-7).
 
 ## Revisión de código
-Pendiente: revisión independiente antes de integrar (cambia `src/Simulation`).
+Primera pasada, `production/informes/revisiones/previa-r1171-apoyo.md` (r1174, 2026-12-30): 3 hallazgos (1 serio, 1 medio, 1 menor), arreglados en la rama. Pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
