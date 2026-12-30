@@ -6,7 +6,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
-using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terrain;
 

@@ -5,7 +5,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Roads;
