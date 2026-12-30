@@ -1,7 +1,7 @@
 # Historia 052: Un plano de acequias se construye con un solo comando, entero o nada
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2
-> **Estado**: Bloqueada (014)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
