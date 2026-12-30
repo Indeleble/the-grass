@@ -249,20 +249,20 @@ internal sealed partial class RoadPlanChecks
 
     private Func<Mm2, long, int> LevelAt(int section)
     {
-        var (pieces, heightAt) = RampedHeightsOf(section);
+        var (pieces, profile) = RampedHeightsOf(section);
 
         return RoadPlanRamps.Over(
-            _topology[section].Axis.AsMemory(), pieces, _rules.Elevation.JunctionRampMm, heightAt);
+            _topology[section].Axis.AsMemory(), pieces, _rules.Elevation.JunctionRampMm, profile.HeightAt);
     }
 
     // The profile of a section, and its pieces with the ramps of their platforms clear of those of its decks.
-    private (IReadOnlyList<RampedPiece> Pieces, Func<long, int> HeightAt) RampedHeightsOf(int section)
+    private (IReadOnlyList<RampedPiece> Pieces, SectionHeights Profile) RampedHeightsOf(int section)
     {
         var profile = _elevation.ProfileAlong(section, _plan.Sections[section], _topology[section]);
         var pieces = RoadPlanRamps.ClearOf(
             _topology[section].Axis.AsMemory(), _junctions.RampsOf(section), profile.DeckRamps);
 
-        return (pieces, profile.HeightAt);
+        return (pieces, profile);
     }
 
     // The profile keeps to the slope of its type (rule 3), and so must the ramps that join it to the platforms;
@@ -274,13 +274,15 @@ internal sealed partial class RoadPlanChecks
             return [];
         }
 
-        var (pieces, heightAt) = RampedHeightsOf(section);
+        var (pieces, profile) = RampedHeightsOf(section);
+        var axis = _topology[section].Axis.AsMemory();
         var limits = new RampLimits(
             _rules.Elevation.JunctionRampMm,
             _elevation.MaxRiseOf(_plan.Sections[section]),
             _plan.Sections[section].WidthMm);
 
-        return RoadPlanRamps.TooSteep(_topology[section].Axis.AsMemory(), pieces, limits, heightAt)
+        return RoadPlanRamps.TooSteep(axis, pieces, limits, profile.HeightAt)
+            .Concat(RoadPlanRamps.StepsOffDecks(axis, pieces, limits, profile, _elevation.SpacingMm))
             .Select(ramp => ClassedReason.NotBuildable(RoadPlanReasons.RampTooSteep, ramp.FromMm, ramp.ToMm));
     }
 

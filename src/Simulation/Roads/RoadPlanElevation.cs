@@ -15,7 +15,11 @@ internal readonly record struct ImposedHeight(long At, int? Height, int? DeckRis
 /// <summary>The surface of a section along its axis.</summary>
 /// <param name="HeightAt">Its height at a distance.</param>
 /// <param name="DeckRamps">The ramps it leaves the decks at its ends with.</param>
-internal readonly record struct SectionHeights(Func<long, int> HeightAt, IReadOnlyList<DeckRamp> DeckRamps);
+internal readonly record struct SectionHeights(Func<long, int> HeightAt, IReadOnlyList<DeckRamp> DeckRamps)
+{
+    /// <summary>How far along the axis its ends on a deck are.</summary>
+    public IReadOnlyList<long> DeckEnds { get; init; } = [];
+}
 
 /// <summary>The heights of a resolved plan against the ground (roads rules 1, 3 and 4). Pure.</summary>
 internal sealed class RoadPlanElevation
@@ -48,7 +52,8 @@ internal sealed class RoadPlanElevation
 
     private static int SpacingOf(IRoadRulesReader rules) => Math.Max(1, rules.MinNodeSpacingMm / SamplesPerSpacing);
 
-    private int SpacingMm => SpacingOf(_rules);
+    /// <summary>The step a profile is sampled at, at the longest.</summary>
+    public int SpacingMm => SpacingOf(_rules);
 
     public IEnumerable<HeightAdjustment> AdjustmentsOf(int section) => _nodes.AdjustmentsOf(section);
 
@@ -106,7 +111,10 @@ internal sealed class RoadPlanElevation
 
         var profile = FollowingProfileOf(topology, stops, MaxRiseOf(section));
 
-        return new(profile.HeightAt, profile.DeckRamps());
+        return new(profile.HeightAt, profile.DeckRamps())
+        {
+            DeckEnds = [.. new[] { 0, stops.Length - 1 }.Where(i => IsDeckEnd(topology.Stops[i])).Select(i => stops[i])],
+        };
     }
 
     private static long[] StopDistancesOf(RoadSectionTopology topology)

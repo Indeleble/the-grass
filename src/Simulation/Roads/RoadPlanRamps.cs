@@ -153,6 +153,24 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             .ToList();
     }
 
+    /// <summary>
+    /// The ends of decks a platform reaches at another height, which leaves no room for a ramp: from and to along the
+    /// axis, in mm. Within the rise of one sample at the limit the deck already touches the ground, as for its ramp.
+    /// </summary>
+    public static IEnumerable<(long FromMm, long ToMm)> StepsOffDecks(
+        ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, RampLimits limits, SectionHeights profile,
+        int sampleMm)
+    {
+        var level = Over(sectionAxis, pieces, limits.RampMm, profile.HeightAt);
+        var reach = (long)limits.MaxRisePpm * sampleMm * GroundSurface.TenthMmPerMm / PartsPerMillion;
+
+        return profile.DeckEnds
+            .Where(at => Math.Abs(
+                (long)level(sectionAxis.Span[at == 0 ? 0 : ^1], at) - profile.HeightAt(at)) > reach + RoundingUnits)
+            .Select(at => (at, at))
+            .ToList();
+    }
+
     // The ramps of a piece, one beside each of its platforms, along the axis of its section.
     private static List<Ramp> RampsOf(ReadOnlySpan<Mm2> sectionAxis, RampedPiece piece, int rampMm)
     {
