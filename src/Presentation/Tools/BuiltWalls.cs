@@ -11,7 +11,7 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Presentation.Tools;
 
 /// <summary>A stretch of built wall to draw: a polyline in metres with one crown.</summary>
-public sealed record BuiltWallRun(ImmutableArray<WorldPoint> Points, float CrownM);
+public sealed record BuiltWallRun(ImmutableArray<WorldPoint> Points, float CrownM, bool IsMarked = false);
 
 /// <summary>The built walls of the latest publication, as runs along the lines drawn for them.</summary>
 public sealed class BuiltWalls(TerrainHeightLayout layout)
@@ -36,6 +36,9 @@ public sealed class BuiltWalls(TerrainHeightLayout layout)
             Take(earthworks[^1].Walls);
         }
     }
+
+    /// <summary>Tells apart the runs of these walls.</summary>
+    public void Mark(IReadOnlyList<WallId> marked) => _ = (marked, _layout);
 
     public void Take(ImmutableArray<StandingWall> walls)
     {

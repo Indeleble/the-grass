@@ -1,7 +1,7 @@
 # Historia 157-4: Demoler un muro desde Editar: el muro marcado se ve
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1153-muro-editar
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: M
 > **Origen**: partición de la historia 157 (2026-12-30).
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada); `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
@@ -20,6 +20,10 @@
 
 ## Qué mirar en la captura
 Un muro libre construido junto al río: marcado antes de confirmar, desaparecido después, y el agua que retenía bajando.
+
+## Evidencias
+**Fallo inicial** (firmas puestas, sin comportamiento):
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BuiltWall" -m:1` → 3 fallan de 39: `TheMarkedWall_IsToldFromTheOthers`, `WithTheMarkTakenAway_TheWallIsAsTheOthersAgain` y `AMarkedWallThatJoinsAnother_IsItsOwnRun` (`Assert.Equal() Failure: Collections differ`).
 
 ## Dependencias
 Historia 157-3.

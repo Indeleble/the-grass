@@ -36,7 +36,7 @@ public partial class BuiltWallsNode : Node3D
     {
         if (_sight?.TakeDrawing() is { } stretches)
         {
-            _ribbon.Draw([.. stretches.Select(stations => new WallSheet(stations, _fill, _edge))]);
+            _ribbon.Draw([.. stretches.Select(wall => new WallSheet(wall.Stations, _fill, _edge))]);
         }
     }
 
