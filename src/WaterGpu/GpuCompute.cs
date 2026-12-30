@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Godot;
+using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.WaterGpu;
 
@@ -9,6 +10,10 @@ internal static class GpuCompute
 {
     // The local_size_x of every shader of the water.
     public const uint ThreadsPerGroup = 64;
+
+    // The side of a cell for water_ditch.glsl, one for every shader that includes it. A unit conversion, not a design
+    // value.
+    public const int CellSideCm = GridResolve.CellSizeMm / 10;
 
     // The one text that shaders share: the driver compiles from source and knows no #include.
     private const string DitchInclude = "#include \"water_ditch.glsl\"";

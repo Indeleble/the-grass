@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using Godot;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -30,9 +29,6 @@ internal sealed class GpuWaterCore : IDisposable
     // The bits of the chunk inputs of water_step.glsl.
     private const uint InputsBit = 1;
     private const uint OutletsBit = 2;
-
-    // A unit conversion of the side of a cell, not a design value.
-    private const int CellSideCm = GridResolve.CellSizeMm / 10;
 
     // Two words per outlet: what left, as a 64-bit unsigned integer (D41).
     private const int OutflowWords = 2;
@@ -228,7 +224,7 @@ internal sealed class GpuWaterCore : IDisposable
         [
             _shape.WidthCells, _shape.HeightCells, _shape.ChunkSideCells, _shape.ChunksX, _shape.ChunksZ,
             kernel.FilmUnits, WaterKernelCoefficients.DonorShare, WaterKernelCoefficients.RemainderScale,
-            kernel.ActivationReachCells, (int)WaterKernelCoefficients.UnitsPerElevationUnit, CellSideCm,
+            kernel.ActivationReachCells, (int)WaterKernelCoefficients.UnitsPerElevationUnit, GpuCompute.CellSideCm,
         ];
         float[] floats =
         [

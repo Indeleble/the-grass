@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -24,9 +23,6 @@ internal sealed class GpuWaterSummary : IDisposable
     private const int ChannelsNotFinite = 4;
     private const int HeaderWords = 5;
     private const int ChunkWords = 6;
-
-    // A unit conversion, not a design value.
-    private const int CellSideCm = GridResolve.CellSizeMm / 10;
 
     // Two words per outlet (D41).
     private const int OutflowWords = 2;
@@ -173,7 +169,7 @@ internal sealed class GpuWaterSummary : IDisposable
         uint[] grid =
         [
             (uint)_shape.ChunkCount, (uint)_shape.WidthCells, (uint)_shape.ChunkSideCells, (uint)_shape.ChunksX,
-            (uint)WaterKernelCoefficients.UnitsPerElevationUnit, CellSideCm, 0u, 0u,
+            (uint)WaterKernelCoefficients.UnitsPerElevationUnit, GpuCompute.CellSideCm, 0u, 0u,
         ];
         GpuCompute.Dispatch(_device, list, (uint)_shape.ChunkCount, grid);
         _device.ComputeListEnd();
