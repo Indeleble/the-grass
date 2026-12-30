@@ -101,6 +101,39 @@ public sealed class DitchCellsTests
         Assert.False(solver.Ditches.TryGet(Cell(0, 6), out _));
     }
 
+    // Obras hidráulicas 046: the open faces of an end take water out, they are no more ditch.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void OpenFacesOfAnEnd_AddNothingToItsSurfaceInPlan(int open)
+    {
+        using var solver = NewSolver();
+        var sides = new[] { East(5, 5), South(5, 4), South(5, 5) }.Take(open)
+            .Select(face => Put(face, Ditch with { IsOpenEnd = true }));
+
+        Step(solver, 1, [Put(East(4, 5)), .. sides]);
+
+        Assert.True(solver.Ditches.TryGet(Cell(5, 5), out var end));
+        Assert.Equal(10_000, end.AreaCm2);
+        Assert.Equal((BedUnits - 3_000) * WaterPerElevationUnit, end.Floor);
+    }
+
+    [Fact]
+    public void ACellWithOnlyOpenFaces_HasASurfaceAndNoDitchBelowIt()
+    {
+        var bed = FlatBed();
+        bed[Cell(6, 5).Value] = new Elevation(BedUnits - 10_000);
+        using var solver = NewSolver(bed);
+        var open = Ditch with { BedUnits = -7_000, IsOpenEnd = true };
+
+        Step(solver, 1, Put(East(4, 5)), Put(East(5, 5), open));
+
+        Assert.True(solver.Ditches.TryGet(Cell(6, 5), out var beyond));
+        Assert.Equal(10_000, beyond.AreaCm2);
+        Assert.Equal((BedUnits - 10_000) * WaterPerElevationUnit, beyond.Floor);
+    }
+
     // OH10: the trench stays with the gate shut.
     [Fact]
     public void ShutGate_KeepsTheNominalWidth()

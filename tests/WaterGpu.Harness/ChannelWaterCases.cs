@@ -33,6 +33,9 @@ internal static class ChannelWaterCases
         ["channel-water-mouth-deep"] = MouthDeep,
         ["channel-water-mouth-in"] = MouthIn,
         ["channel-water-shut"] = ShutHalfWay,
+        ["channel-water-open-end"] = () => Parity(ChannelWaterMaps.OpenEnd(600), "open end"),
+        ["channel-water-open-end-shut"] =
+            () => Parity(ChannelWaterMaps.OpenEnd(600, shutsOnTheWay: true), "open end shut and opened"),
         ["channel-water-film-below"] = () => ThinSheet(-1),
         ["channel-water-film-above"] = () => ThinSheet(1),
         ["channel-water-wakes"] = WakesAStillChunk,

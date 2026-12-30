@@ -1,13 +1,13 @@
 # Historia 046: La acequia desagua en el terreno más bajo que toca su extremo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1191-desague
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1141: creada)
+> **Última actualización**: 2026-12-30 (r1191: en curso)
 
 ## Contexto
 **Origen**: el usuario, 2026-12-29: «aclarar que una acequia desagua hacia cualquier agujero. Si la acequia termina en un valle y no tiene algo que tapone el agua, el agua se derramaría por el valle. Será tarea del jugador allanar el terreno o lo que necesite si prevé que la acequia puede terminar hacia algo que la desagüe».
@@ -79,7 +79,14 @@ El hash con acequias que tengan un extremo abierto (su caudal es estado del agua
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests y arnés en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con las firmas `ChannelFace.IsOpenEnd` y las celdas cambiadas de `WaterChannelEdits.Of`,
+sin comportamiento): `dotnet test tests/Simulation.Tests -m:1 --filter
+"FullyQualifiedName~DitchOpenEndsTests|FullyQualifiedName~DitchCellsTests|FullyQualifiedName~ChannelEditsInputTests"`
+→ 16 con error, 37 superados. Aserciones:
+- `SlopeBeyondTheEnd_CarriesAwayWhatComesIn`: `Assert.InRange() Failure ... Actual: 10,0104` (superficie ≤ 9,80).
+- `End_OpensOnlyTowardsAHoleThatSharesAFace`: `Expected: [FaceIndex { Value = 130 }] Actual: []`.
+- `WaterOutsideAboveTheBed_BacksUpIntoTheDitch`: `Actual: 9,70` (se esperaban 9,85 ± 1 cm).
+- `OpenFacesOfAnEnd_AddNothingToItsSurfaceInPlan(open: 3)`: `Expected: 10000 Actual: 20000`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -105,7 +105,8 @@ internal sealed class WaterChannelEdits(int minFaceLengthCm)
     // Only asked whether it holds a face, never walked: its order does not matter.
     private readonly HashSet<int> _sent = [];
 
-    public ChannelEdit[] Of(ITerrainReader terrain, ReadOnlySpan<FaceIndex> changed, bool everyChannel)
+    public ChannelEdit[] Of(
+        ITerrainReader terrain, ReadOnlySpan<FaceIndex> changed, ReadOnlySpan<CellIndex> changedCells, bool everyChannel)
     {
         if (everyChannel)
         {
@@ -604,6 +605,7 @@ public sealed class WaterProcesses
         private ChannelEdit[] ChannelEditsOf(long step) => _channels.Of(
             sources.Terrain,
             sources.TerrainChanges.Step == step ? sources.TerrainChanges.ChangedFaces : ReadOnlySpan<FaceIndex>.Empty,
+            sources.TerrainChanges.Step == step ? sources.TerrainChanges.ChangedCells : ReadOnlySpan<CellIndex>.Empty,
             sources.Loaded.TakeEveryChannel());
     }
 
