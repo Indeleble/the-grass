@@ -1,11 +1,11 @@
 # Historia 037: La boca de la acequia: solera desde la orilla, nivel y caída (gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (036)
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1159-boca
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1141: la usa también el extremo abierto; r1137: creada)
 
@@ -60,7 +60,12 @@ Nada: ninguna partida tiene bocas todavía.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con la sobrecarga nueva de `DitchBed.Resolve` todavía como la de hoy: una sola cota por cara, la menor): `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~DitchBedTests|FullyQualifiedName~DitchCellsTests|FullyQualifiedName~ChannelFluxTests|FullyQualifiedName~ChannelMouthTests"`
+- `DitchBedTests.Resolve_MouthAtTheStart_PutsTheBedBelowTheLand(3000)`: Expected 97000, Actual 87000 (la solera sale a 8,70).
+- `DitchBedTests.Resolve_MouthAtTheStart_MeasuresTheDepthFromTheLand`: Expected [-7000, 3000, …], Actual [3000, 13000, …].
+- `DitchCellsTests.Floor_IsNeverAboveTheCell`: Expected 360000, Actual 388000 (fondo a 9,70 en una celda a 9,00).
+- `ChannelFluxTests.AFall_DoesNotPullWithTheWholeDrop(±1)`: rango 0,09 a 0,15 m²/s, Actual 0,337.
+- `ChannelMouthTests.ABedAtOrAboveTheSource_TakesNothing(3000)`: Expected 0, Actual 281942 unidades.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

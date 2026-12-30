@@ -28,6 +28,15 @@ public static class DitchBed
     /// <summary>The elevation of a face is that of the lower of its two cells.</summary>
     public static Elevation GroundOf(Elevation first, Elevation second) => new(Math.Min(first.Units, second.Units));
 
+    public static DitchBedResult Resolve(
+        ChannelChain chain,
+        IReadOnlyList<Elevation> faceGrounds,
+        IReadOnlyList<Elevation> rowReferences,
+        DitchType type,
+        Ratio slope,
+        IReadOnlyList<PinnedBed> pins) =>
+        Resolve(chain, rowReferences, type, slope, pins);
+
     /// <param name="chain">The faces of the ditch, from its start; without a fault.</param>
     /// <param name="faceGrounds">The elevation of each face, in the order of the chain (<see cref="GroundOf"/>).</param>
     /// <param name="type">The type of the ditch.</param>

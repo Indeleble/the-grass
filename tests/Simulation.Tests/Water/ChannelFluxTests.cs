@@ -107,6 +107,55 @@ public sealed class ChannelFluxTests
     public void TheWallsOfAFloodedChannel_EndAtTheGround(int widthCm, int depth, double litresPerSecond) =>
         AssertSteadyFlow(widthCm, depth, sheetUnits: ChannelTestSolver.UnitsPerMetre, litresPerSecond);
 
+    // A free fall (obras hidráulicas 037): the water of a cell below the bed of the channel does not count below it.
+    // 10 cm over the bed and the other side 0.5 m under it: close to the critical flow, 0.10 m²/s, both ways.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void AFall_DoesNotPullWithTheWholeDrop(int direction)
+    {
+        var flow = SteadyFallFlow(direction, waterUnderTheBed: 0.5);
+
+        Assert.InRange(direction * flow, 0.09, 0.15);
+    }
+
+    [Fact]
+    public void BelowTheBed_TheLevelOfTheOtherSideDoesNotCount() => Assert.Equal(
+        SteadyFallFlow(1, waterUnderTheBed: 0.1), SteadyFallFlow(1, waterUnderTheBed: 0.3));
+
+    // A step of a sloping ditch: the surface of the far cell is under the bed of this face, but its bed is not above
+    // that cell, so its level still counts whole.
+    [Fact]
+    public void ALevelUnderABedThatIsNotAboveItsCell_CountsWhole()
+    {
+        var from = new FaceSide(Bed - 8_000, Bed, Plenty);
+        var to = new FaceSide(Bed - 16_000, Bed, Plenty);
+
+        var move = ChannelFlux.Move(Flux(), from, to, Ditch, default, default);
+
+        // 0.1 m over the bed, 0.3 m below the ground, and 0.2 m of fall over 2 m.
+        Assert.Equal(Gravity * 0.1 * SubstepSeconds * 0.1, move.Channel.Flow, 1e-9);
+    }
+
+    // The bed of the channel 1 m above the lower cell; metres of the far water under that bed.
+    private static double SteadyFallFlow(int direction, double waterUnderTheBed)
+    {
+        const long metre = ChannelTestSolver.UnitsPerMetre;
+        const long sill = Bed - metre;
+        var channel = new ChannelFace(50, -10_000, 200, 1_000, false);
+        var land = new FaceSide(sill + (metre / 10), sill + (3 * metre / 10), Plenty);
+        var hollow = new FaceSide(sill - (long)(waterUnderTheBed * metre), sill - metre, Plenty);
+        var (from, to) = direction > 0 ? (land, hollow) : (hollow, land);
+        var flux = Flux();
+        var move = default(ChannelledMove);
+        for (var substep = 0; substep < SubstepsToSettle; substep++)
+        {
+            move = ChannelFlux.Move(flux, from, to, channel, default, new FaceMemory(move.Channel.Flow, 0, 0));
+        }
+
+        return move.Channel.Flow;
+    }
+
     private static void AssertSteadyFlow(int widthCm, int depth, int sheetUnits, double litresPerSecond)
     {
         const int lengthCm = 200;

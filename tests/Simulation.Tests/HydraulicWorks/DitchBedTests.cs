@@ -189,6 +189,88 @@ public sealed class DitchBedTests
         Assert.Throws<NotSupportedException>(() => DitchBed.Resolve(
             ChainOf(Lengths(2)), Grounds(0, 0), Narrow, Slope, [new PinnedBed(1, new Elevation(-5_000))]));
 
+    // Ground at 10 m and a hollow at 9 m: in a mouth the depth is measured from the ground the ditch runs on, and the
+    // row keeps the bed below the lower cell, which there makes it negative (obras hidráulicas 037).
+    private const int Land = 100_000;
+    private const int Hollow = 90_000;
+
+    [Fact]
+    public void Resolve_MouthAtTheStart_MeasuresTheDepthFromTheLand()
+    {
+        var result = ResolveMouth(Lengths(5), mouth: 0, Deep(3_000), default);
+
+        Assert.Equal([-7_000, 3_000, 3_000, 3_000, 3_000], result.BedUnits);
+
+        // 50 cm x 0.3 m x 10 m: the earth above the hollow is taken out too.
+        Assert.Equal(new Volume(1_500_000), result.Excavated);
+    }
+
+    // CA-49
+    [Theory]
+    [InlineData(3_000, 97_000)]
+    [InlineData(5_000, 95_000)]
+    [InlineData(5_100, 94_900)]
+    [InlineData(6_000, 94_000)]
+    public void Resolve_MouthAtTheStart_PutsTheBedBelowTheLand(int depth, int bed)
+    {
+        var result = ResolveMouth(Lengths(3), mouth: 0, Deep(depth), default);
+
+        Assert.Equal(bed, Hollow - result.BedUnits[0]);
+    }
+
+    // CA-51: with a slope, 19 falls of 6 mm.
+    [Theory]
+    [InlineData(0, 97_000)]
+    [InlineData(3, 95_860)]
+    public void Resolve_MouthAtTheEnd_KeepsTheBedOfTheDitch(int permille, int bed)
+    {
+        var result = ResolveMouth(Lengths(20), mouth: 19, Deep(3_000), new Ratio(permille, 1_000));
+
+        Assert.Equal(bed, Hollow - result.BedUnits[19]);
+    }
+
+    // CA-54: the limit of 1.5 m is measured from the land, not from the hollow.
+    [Theory]
+    [InlineData(84, null)]
+    [InlineData(85, 84)]
+    public void Resolve_MouthWithASlope_HasItsLimitFromTheLand(int faces, int? fault)
+    {
+        var result = ResolveMouth(Lengths(faces), mouth: 0, Deep(10_000), Slope);
+
+        Assert.Equal(fault, result.FaultFace);
+    }
+
+    [Fact]
+    public void Resolve_MouthOnFlatGround_HasNoLimitOfLength()
+    {
+        var result = ResolveMouth(Lengths(1_000), mouth: 0, Deep(10_000), default);
+
+        Assert.Null(result.Reason);
+        Assert.Equal(1_000, result.BedUnits.Count);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void Resolve_NotOneReferencePerFace_IsNotAccepted(int references)
+    {
+        var error = Record.Exception(() => DitchBed.Resolve(
+            ChainOf(Lengths(2)), Grounds(0, 0), Grounds(new int[references]), Narrow, Slope, []));
+
+        Assert.Equal("rowReferences", Assert.IsType<ArgumentException>(error).ParamName);
+    }
+
+    private static DitchType Deep(int depthUnits) => Narrow with { DepthUnits = depthUnits, MaxDepthUnits = 15_000 };
+
+    private static DitchBedResult ResolveMouth(IReadOnlyList<int> lengthsMm, int mouth, DitchType type, Ratio slope)
+    {
+        var grounds = Grounds([.. Enumerable.Repeat(Land, lengthsMm.Count)]);
+        var references = (Elevation[])grounds.Clone();
+        references[mouth] = new Elevation(Hollow);
+
+        return DitchBed.Resolve(ChainOf(lengthsMm), grounds, references, type, slope, []);
+    }
+
     private static DitchBedResult Resolve(IReadOnlyList<int> lengthsMm, IReadOnlyList<Elevation> grounds) =>
         DitchBed.Resolve(ChainOf(lengthsMm), grounds, Narrow, Slope, []);
 
