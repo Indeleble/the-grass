@@ -135,13 +135,26 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
                 return reason;
             }
 
-            if (!IsWellFormed(channels[i]))
+            if (!IsWellFormed(channels[i]) || IsIntakeWithoutHollow(channels[i]))
             {
                 return TerrainEditReasons.InvalidChannel;
             }
         }
 
         return ReasonCode.None;
+    }
+
+    // At the same elevation there is no hollow to take water from, so no side is the land one.
+    private bool IsIntakeWithoutHollow(in FaceChannelRow channel)
+    {
+        if (!channel.IsIntake)
+        {
+            return false;
+        }
+
+        var (owner, neighbour) = grid.CellsOf(channel.Face);
+
+        return grid.Surface(owner) == grid.Surface(neighbour);
     }
 
     private ReasonCode ReasonToRefuseRemoval(FaceIndex[] faces)
@@ -173,7 +186,9 @@ public sealed class TerrainEditor(TerrainGrid grid) : ITerrainEditor
         // Openings are thousandths (ADR-0020 D1), so this is fully open.
         const int fullyOpen = 1000;
 
-        return channel.WidthCm > 0 && channel.LengthMm >= ChannelQuantisation.MinLengthMm && channel.OpeningPermille <= fullyOpen;
+        return channel.WidthCm > 0
+            && channel.LengthMm >= ChannelQuantisation.MinLengthMm
+            && channel.OpeningPermille <= fullyOpen;
     }
 
     private ReasonCode ReasonToRefuseCells(in TerrainEdit edit)
