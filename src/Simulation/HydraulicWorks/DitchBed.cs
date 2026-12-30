@@ -10,7 +10,8 @@ namespace TheGrass.Simulation.HydraulicWorks;
 public readonly record struct PinnedBed(int Face, Elevation Bed);
 
 /// <summary>The bed of a ditch, face by face from its start.</summary>
-/// <param name="BedUnits">Bed below the elevation of each face, in units of elevation; empty when refused.</param>
+/// <param name="BedUnits">Bed below the elevation of the row of each face, in units of elevation; negative where the
+/// bed is above it, as in a mouth. Empty when refused.</param>
 /// <param name="Excavated">The earth of the whole ditch; zero when refused.</param>
 /// <param name="Reason">One of <see cref="DitchReasons"/>; null if the ditch can be dug.</param>
 /// <param name="FaultFace">The place in the chain of the first face at fault.</param>
@@ -28,17 +29,22 @@ public static class DitchBed
     /// <summary>The elevation of a face is that of the lower of its two cells.</summary>
     public static Elevation GroundOf(Elevation first, Elevation second) => new(Math.Min(first.Units, second.Units));
 
+    /// <summary>F1 for a ditch without mouths: the depth and the rows are both measured from the elevation of the
+    /// faces.</summary>
     public static DitchBedResult Resolve(
         ChannelChain chain,
         IReadOnlyList<Elevation> faceGrounds,
-        IReadOnlyList<Elevation> rowReferences,
         DitchType type,
         Ratio slope,
         IReadOnlyList<PinnedBed> pins) =>
-        Resolve(chain, rowReferences, type, slope, pins);
+        Resolve(chain, faceGrounds, faceGrounds, type, slope, pins);
 
     /// <param name="chain">The faces of the ditch, from its start; without a fault.</param>
-    /// <param name="faceGrounds">The elevation of each face, in the order of the chain (<see cref="GroundOf"/>).</param>
+    /// <param name="faceGrounds">The ground the ditch runs on at each face, in the order of the chain: the depth and
+    /// the earth are measured from it. It is the elevation of the face (<see cref="GroundOf"/>), but in a mouth, where
+    /// the ditch opens into a trench or the river, it is that of the cell of the land.</param>
+    /// <param name="rowReferences">The elevation of each face (<see cref="GroundOf"/>), which the bed of its row is
+    /// below.</param>
     /// <param name="type">The type of the ditch.</param>
     /// <param name="slope">Fall of the bed per metre of ditch; never negative.</param>
     /// <param name="pins">Fixed beds; none until they come after the MVP.</param>
@@ -47,12 +53,14 @@ public static class DitchBed
     public static DitchBedResult Resolve(
         ChannelChain chain,
         IReadOnlyList<Elevation> faceGrounds,
+        IReadOnlyList<Elevation> rowReferences,
         DitchType type,
         Ratio slope,
         IReadOnlyList<PinnedBed> pins)
     {
         ArgumentNullException.ThrowIfNull(chain);
         ArgumentNullException.ThrowIfNull(faceGrounds);
+        ArgumentNullException.ThrowIfNull(rowReferences);
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(pins);
         ArgumentOutOfRangeException.ThrowIfNegative(slope.Numerator, nameof(slope));
@@ -65,6 +73,12 @@ public static class DitchBed
         {
             throw new ArgumentException(
                 $"There are {faceGrounds.Count} elevations for {chain.Faces.Count} faces.", nameof(faceGrounds));
+        }
+
+        if (rowReferences.Count != chain.Faces.Count)
+        {
+            throw new ArgumentException(
+                $"There are {rowReferences.Count} references for {chain.Faces.Count} faces.", nameof(rowReferences));
         }
 
         if (pins.Count > 0)
@@ -88,8 +102,8 @@ public static class DitchBed
                 return new DitchBedResult([], default, DitchReasons.TooDeep, i);
             }
 
-            below[i] = (int)depth;
-            product += (long)type.WidthCm * below[i] * lengthMm;
+            below[i] = (int)(rowReferences[i].Units - bed);
+            product += (long)type.WidthCm * (int)depth * lengthMm;
         }
 
         return new DitchBedResult(below, new Volume((long)Exact.Rounded(product, ProductPerCubicCentimetre)));

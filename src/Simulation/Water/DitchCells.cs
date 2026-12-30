@@ -5,7 +5,9 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.Water;
 
 /// <summary>The ditch of a cell (ADR-0020 D1): derived from its faces with channel, never state.</summary>
-/// <param name="Floor">The lowest bed of its faces, as an absolute elevation in water units of depth.</param>
+/// <param name="Floor">The lowest bed of its faces, never above the cell, as an absolute elevation in water units of
+/// depth. Above the cell there is no ditch to fill: the hollow that a mouth opens into holds its water as before.
+/// </param>
 /// <param name="AreaCm2">Its surface in plan: half of what its faces cover, or all of its only face.</param>
 internal readonly record struct DitchCell(long Floor, long AreaCm2);
 
@@ -73,7 +75,7 @@ internal sealed class DitchCells(
     {
         onCell?.Invoke(cell);
         Span<int> faces = stackalloc int[FacesAroundACell];
-        var floor = long.MaxValue;
+        var floor = bed[cell];
         var area = 0L;
         var used = 0;
         var count = FacesAround(cell, faces);
