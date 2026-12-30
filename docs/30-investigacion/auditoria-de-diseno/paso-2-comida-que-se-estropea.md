@@ -155,6 +155,6 @@ Ahumar, bodegas excavadas, y graneros elevados contra animales cuando haya fauna
 
 ## Preguntas abiertas
 Por orden de importancia.
-1. `[PREGUNTA]` ¿La comida se estropea un poco cada día, sin fechas? **Recomendada: sí.** Es fácil de entender y no obliga a vigilar lotes. La alternativa, una fecha por lote, es más realista pero llena la despensa de cuentas.
+1. **Decidido (2026-12-30): sí,** se estropea un poco cada día, sin fechas ni lotes.
 2. `[PREGUNTA]` ¿Se puede secar fruta desde el primer día, sin aprender una técnica? **Recomendada: sí.** Sin secar, quien viva solo de la fruta pasa hambre el día 44.
 3. `[PREGUNTA]` ¿Una despensa en sitio fresco conserva mejor? **Recomendada: más adelante,** cuando la sombra y el agua cambien de verdad el calor de cada sitio. Primero, solo «al aire libre» o «cubierto».
