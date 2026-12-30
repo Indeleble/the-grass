@@ -492,4 +492,4 @@ Fuente: obras-hidraulicas 010; `production/informes/revisiones/previa-r1136-subp
 Fuente: obras-hidraulicas 010, hallazgo 1 de `production/informes/revisiones/previa-r1136-subpasos.md`.
 - Una cara más corta que `min_channel_face_length_m` (en `data/water/core`) entra en el agua con ese largo. Se aplica al cuantizar la fila, así que vale igual para el flujo, los subpasos y los dos solvers. La fila de la rejilla y el trazo no cambian: se puede trazar lo que se quiera (caso límite 18).
 - Motivo: N₂ usa la cara más corta de todo el mapa; una de 1 cm llevaría unos 24.000 subpasos.
-- Valor inicial 1 m, sin medir (obras 048).
+- Valor 1 m, medido en obras 048 y dado por bueno por el usuario (2026-12-30): quita entre un 1,2 y un 4,9 % de caudal en el montaje del test y hasta un 16 % en cadenas de muchas caras cortas (`previa-r1143-caras-cortas.md`).
