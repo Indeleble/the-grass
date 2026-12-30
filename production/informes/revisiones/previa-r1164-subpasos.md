@@ -2,9 +2,11 @@
 
 Sesión r1165-revisar-subpasos, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1164-subpasos`, commit `4f39120c6`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, commit `d69828980`; una constante movida, tests y fichas): los 4 hallazgos están cerrados y `comprobar-antes-de-revisar.ps1` da 0 avisos. Lo que sigue es la primera revisión.
 
 Serios 0 · medios 1 · menores 3. **El código de producción calcula bien:** la GPU da la misma `MaxChannelDepth` y el mismo N que la gemela. Lo que falla es la explicación del coste en el valle (1) y tres repeticiones o formatos (2 a 4, que son la deuda solucionable).
 
