@@ -11,8 +11,10 @@ namespace TheGrass.Simulation.World.Terrain;
 /// <param name="LengthMm">Its share of the length of the stroke.</param>
 /// <param name="OpeningPermille">How open it is, in thousandths; 0 is shut.</param>
 /// <param name="IsConduit">One of the two faces of a conduit under a wall.</param>
+/// <param name="IsIntake">The face through which a ditch takes water.</param>
 public readonly record struct FaceChannelRow(
-    FaceIndex Face, ushort WidthCm, int BedUnits, ushort LengthMm, ushort OpeningPermille, bool IsConduit);
+    FaceIndex Face, ushort WidthCm, int BedUnits, ushort LengthMm, ushort OpeningPermille, bool IsConduit,
+    bool IsIntake = false);
 
 /// <summary>
 /// The channels of the map: a sparse table with at most one row per face, sorted by face (ADR-0008 D4 and D9),

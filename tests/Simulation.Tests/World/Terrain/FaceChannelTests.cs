@@ -48,6 +48,8 @@ public class FaceChannelTests
     private static FaceChannelRow Channel(FaceIndex face, ushort opening = 1000) =>
         new(face, WidthCm: 40, BedUnits: 3_000, LengthMm: 2_000, opening, IsConduit: false);
 
+    private static FaceChannelRow Intake(FaceIndex face) => Channel(face) with { IsIntake = true };
+
     private static TerrainEdit Put(params FaceChannelRow[] channels) => TerrainEdit.ChannelPlacement(channels);
 
     private static TerrainEdit Remove(params FaceIndex[] faces) => TerrainEdit.ChannelRemoval(faces);
@@ -141,6 +143,69 @@ public class FaceChannelTests
         Applied(grid, Put(Channel(eastFace ? EastOf(Middle) : SouthOf(Middle))));
 
         Assert.Equal([occupied], OccupiedCells(grid));
+    }
+
+    // The lower cell of an intake is the hollow it takes water from, so the ditch takes up the one on land.
+    [Theory]
+    [InlineData(true, true, 950, 1_000, East)]
+    [InlineData(true, true, 1_000, 950, Middle)]
+    [InlineData(true, true, 999, 1_000, East)]
+    [InlineData(true, false, 950, 1_000, South)]
+    [InlineData(true, false, 1_000, 950, Middle)]
+    [InlineData(false, true, 950, 1_000, Middle)]
+    [InlineData(false, true, 1_000, 950, East)]
+    public void Apply_AnIntake_TakesUpTheHigherCellAndLocksBoth(
+        bool isIntake, bool eastFace, int first, int second, int occupied)
+    {
+        var other = eastFace ? East : South;
+        var surfaces = Filled(Surface);
+        surfaces[Middle] = Surface + first;
+        surfaces[other] = Surface + second;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        var face = eastFace ? EastOf(Middle) : SouthOf(Middle);
+
+        Applied(grid, Put(isIntake ? Intake(face) : Channel(face)));
+
+        Assert.Equal([occupied], OccupiedCells(grid));
+        Assert.Equal([Middle, other], LockedCells(grid));
+    }
+
+    [Fact]
+    public void CanApply_AnIntakeBetweenCellsAtTheSameElevation_IsRefused()
+    {
+        AssertRefused(Put(Intake(EastOf(Middle))), TerrainEditReasons.InvalidChannel);
+    }
+
+    [Fact]
+    public void Apply_RemovingAnIntake_FreesTheCellItTookUp()
+    {
+        var surfaces = Filled(Surface);
+        surfaces[East] = Surface + 1;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        Applied(grid, Put(Intake(EastOf(Middle))));
+        Assert.Equal([East], OccupiedCells(grid));
+
+        Applied(grid, Remove(EastOf(Middle)));
+
+        Assert.Empty(OccupiedCells(grid));
+        Assert.Empty(LockedCells(grid));
+    }
+
+    // The mark alone moves the cell taken up, so it has to be noted as a change of occupancy.
+    [Fact]
+    public void Apply_MarkingAChannelAsAnIntake_MovesTheCellTakenUp()
+    {
+        var surfaces = Filled(Surface);
+        surfaces[East] = Surface + 1;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        Applied(grid, Put(Channel(EastOf(Middle))));
+        Publish(grid, 1);
+
+        Applied(grid, Put(Intake(EastOf(Middle))));
+
+        Assert.Equal([East], OccupiedCells(grid));
+        Assert.Equal([EastOf(Middle)], Publish(grid, 2).ChangedFaces.ToArray());
+        Assert.Equal(2, grid.ChunkVersion(new TerrainChunk(0), TerrainLayerGroup.Occupancy));
     }
 
     [Theory]

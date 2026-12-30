@@ -92,17 +92,17 @@ public class TerrainSavingTests
 
     private static byte[] ExportOf(TerrainGrid grid) => Written(grid.ExportState);
 
-    private static void Import(TerrainGrid grid, byte[] saved, int version = 2)
+    private static void Import(TerrainGrid grid, byte[] saved, int version = 3)
     {
         var context = new SaveContext(grid.SubstrateIds);
         grid.ImportState(new CanonicalReader(saved), version, context);
         grid.RebuildDerived(context);
     }
 
-    private static TerrainGrid Loaded(byte[] saved, string[]? substrates = null)
+    private static TerrainGrid Loaded(byte[] saved, string[]? substrates = null, int version = 3)
     {
         var grid = new TerrainGrid(Valley(substrates));
-        Import(grid, saved);
+        Import(grid, saved, version);
 
         return grid;
     }
@@ -111,14 +111,17 @@ public class TerrainSavingTests
     private static byte[] Saved(
         int[]? chunks = null, string[]? substrates = null, (int Cell, byte Substrate, int Thickness)[]? fills = null,
         (int Cell, int Rise)[]? rises = null, int[]? faces = null,
-        (byte Group, int Chunk, long Version)[]? versions = null) => Written(writer =>
+        (byte Group, int Chunk, long Version)[]? versions = null, int version = 3) => Written(writer =>
         {
             SavedChunks(writer, chunks ?? []);
             ContentIdList.Write(writer, substrates ?? ["substrate.earth", "substrate.rock"]);
             SavedFills(writer, fills ?? []);
             SavedRises(writer, rises ?? []);
-            SavedChannels(writer, faces ?? []);
-            SavedVersions(writer, versions ?? []);
+            SavedChannels(writer, faces ?? [], hasIntakeMark: version >= 3);
+            if (version >= 2)
+            {
+                SavedVersions(writer, versions ?? []);
+            }
         });
 
     private static void SavedVersions(ICanonicalWriter writer, (byte Group, int Chunk, long Version)[] versions)
@@ -189,7 +192,7 @@ public class TerrainSavingTests
         }
     }
 
-    private static void SavedChannels(ICanonicalWriter writer, int[] faces)
+    private static void SavedChannels(ICanonicalWriter writer, int[] faces, bool hasIntakeMark)
     {
         writer.WriteCount(faces.Length);
         foreach (var face in faces)
@@ -200,6 +203,10 @@ public class TerrainSavingTests
             writer.Write(2000);
             writer.Write(1000);
             writer.Write(false);
+            if (hasIntakeMark)
+            {
+                writer.Write(false);
+            }
         }
     }
 
@@ -239,7 +246,7 @@ public class TerrainSavingTests
         ((ILoadedWalkingClosures)grid).CloseToWalkingOnLoad([new CellIndex(5), new CellIndex(6)]);
 
         Assert.True(grid.Occupancy(new CellIndex(5)).HasFlag(CellOccupancy.NoWalking));
-        Assert.Equal(2, grid.StateVersion);
+        Assert.Equal(3, grid.StateVersion);
         Assert.Equal(exported, ExportOf(grid));
         Assert.Equal(state, StateOf(grid));
         Close(grid, 2);
@@ -345,13 +352,13 @@ public class TerrainSavingTests
         Assert.Throws<InvalidDataException>(() => Loaded(saved));
     }
 
-    // The row of the only channel is last but for the count of the versions: face, width, bed, length, opening and
-    // the conduit flag.
+    // The row of the only channel is last but for the count of the versions: face, width, bed, length, opening, the
+    // conduit flag and the intake mark.
     [Theory]
-    [InlineData(21, 0)]
-    [InlineData(21, 70_000)]
-    [InlineData(13, 0)]
-    [InlineData(9, 1_001)]
+    [InlineData(22, 0)]
+    [InlineData(22, 70_000)]
+    [InlineData(14, 0)]
+    [InlineData(10, 1_001)]
     public void Import_AMalformedChannel_IsRejected(int fromTheEnd, int value)
     {
         var saved = Saved(faces: [10]);
@@ -361,11 +368,48 @@ public class TerrainSavingTests
     }
 
     [Fact]
+    public void ExportThenImport_KeepsTheIntakeMark()
+    {
+        var grid = Worked();
+        var intake = Channel(Cell(15, 40)) with { IsIntake = true };
+        Apply(grid, TerrainEdit.Excavation(On(1, Cell(15, 40))));
+        Apply(grid, TerrainEdit.ChannelPlacement(new[] { intake }));
+
+        var loaded = Loaded(ExportOf(grid));
+
+        Assert.True(loaded.TryGetChannel(intake.Face, out var read));
+        Assert.Equal(intake, read);
+        Assert.Equal(StateOf(grid), StateOf(loaded));
+        Assert.Equal(grid.Occupancy(Cell(16, 40)), loaded.Occupancy(Cell(16, 40)));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Import_ASaveFromBeforeTheIntakeMark_ReadsItAsUnset(int version)
+    {
+        var loaded = Loaded(Saved(faces: [10, 12], version: version), version: version);
+
+        Assert.True(loaded.TryGetChannel(new FaceIndex(12), out var read));
+        Assert.False(read.IsIntake);
+    }
+
+    [Fact]
+    public void Import_AnIntakeBetweenCellsAtTheSameElevation_IsRejected()
+    {
+        var saved = Saved(faces: [10]);
+        // The mark is the last byte before the count of the versions.
+        saved[^(sizeof(int) + 1)] = 1;
+
+        Assert.Throws<InvalidDataException>(() => Loaded(saved));
+    }
+
+    [Fact]
     public void Import_AVersionItDoesNotKnow_IsRejected()
     {
         var saved = ExportOf(Worked());
 
-        Assert.Throws<InvalidDataException>(() => Import(new TerrainGrid(Valley()), saved, version: 3));
+        Assert.Throws<InvalidDataException>(() => Import(new TerrainGrid(Valley()), saved, version: 4));
     }
 
     [Fact]

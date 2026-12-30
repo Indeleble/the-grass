@@ -1,11 +1,11 @@
 # Historia 044: La rejilla sabe qué caras son boca, y ocupa la celda de tierra
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH1
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1166-marca-boca
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1137: creada)
 
@@ -52,7 +52,11 @@ El hash con acequias. Sin ellas, nada.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-30; `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FaceChannelTests|FullyQualifiedName~TerrainSavingTests|FullyQualifiedName~TerrainHashTests"`, solo con la firma `IsIntake`):
+- `Apply_AnIntake_TakesUpTheHigherCellAndLocksBoth` (9,50 / 10,00): `Expected: [166] Actual: [165]` (ocupa la baja).
+- `CanApply_AnIntakeBetweenCellsAtTheSameElevation_IsRefused`: `Assert.False() Failure, Expected: False`.
+- `Hash_TwoGridsThatOnlyDifferInTheIntakeMark_Differs`: `Expected: Not 8230212740299361095, Actual: 8230212740299361095`.
+- Guardado: `System 'world.terrain' cannot read state version 3 (it reads 1 to 2)`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
