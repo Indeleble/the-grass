@@ -2,11 +2,11 @@
 
 Sesión r1155-revisar-paredes, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1151-paredes`, commit `44199117c`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Serios 0 · medios 1 · menores 1. La deuda solucionable son esos mismos dos hallazgos.
+Tras el repaso de r1158 (al final). Primera pasada, sobre `44199117c`: con defectos, serios 0 · medios 1 · menores 1; la deuda solucionable eran esos mismos dos hallazgos.
 
 ## Hallazgos
 
@@ -63,3 +63,20 @@ Con 10 cm o menos sobre el terreno, la acequia suma caudal en los cuatro tamaño
 ## Para la principal
 - 037: añadir a su criterio de llenado en seco el caso de 1,004, que ocurre a los 14 s y no en los 10 primeros.
 - 050: su segundo criterio (tres casos al 80 % a 0,003) ya lo cumple la 036.
+- 037 (r1158): una solera negativa no llega hoy a la GPU: `GpuChannelRecords.cs:109` la rechaza y el sombreador lee el hondo sin signo (`row >> 16`). Si la 037 la admite, hay que cambiar las dos cosas; el `max(0, …)` no basta.
+- ADR-0020 (r1158): falta el sí del usuario al texto propuesto en la ficha; el código ya lo aplica.
+
+## Repaso de los arreglos (r1158, 2026-12-30, `17617916c`..`8ac74a51c`)
+**Hallazgos 1 (`25ac39934`) y 2 (`0fa2e7a87`), cerrados.** Gemela y GPU usan `min(altura, hondo)`, nunca menos de 0, en las mismas unidades enteras; el test va antes. Ninguna línea pasa de 120.
+
+**El caso inundado a 0,3 m no esconde una diferencia gemela/GPU.** A 1 m se pasa el límite también sin acequia. Sonda desechable fuera del repo, mismo campo que `Flooded`, 9 comprobaciones de un paso (límites: 2 unidades y 5e-4 m²/s):
+
+| Agua | Acequia | Unidades en el mapa / en su fila | Caudal del canal (m²/s) |
+|---|---|---|---|
+| 1 m | ninguna | 3 / 3 | – |
+| 1 m | 0,5 × 0,3; 0,2 × 0,2; 0,2 × 1 | 3; 4; 3 / 1 en las tres | 2,8e-5; 5,7e-5; 9,7e-5 |
+| 0,3 m | ninguna y las tres | 1 / 1 sin acequia, 0 con ella | ≤ 1,7e-5 |
+
+Otra fórmula se vería en el caudal del canal, que a 1 m difiere como mucho en 1 parte entre 9.000. El caso a 0,3 m sí detecta el fallo: 9 unidades y 4,7e-3 m²/s sin el arreglo, según la ficha (no repetido).
+
+**Repetido en r1151:** `Water.Channel*` en Release con lentas (171 pasan, 5 omitidas, 0 fallan) y arnés `flooded`, `narrow`, `wide`, `straight0`, `straight45` y `river`, en PASS. No repetido: el resto del arnés, las rápidas de la solución y SimCli.
