@@ -159,7 +159,7 @@ internal static class ChannelSubstepCases
     private static (List<int> Substeps, WaterSnapshot End) Run(
         IWaterSolver solver, CoreValley valley, WaterSnapshot start, ChannelEdit[] channels)
     {
-        var recorder = new SubstepRecorder(solver);
+        var recorder = new RecordingSolver(solver);
         var water = new WaterSimulation(recorder, valley.Parameters, start);
         for (var step = 0; step < Steps; step++)
         {
@@ -173,19 +173,11 @@ internal static class ChannelSubstepCases
         return (recorder.Substeps, water.Export());
     }
 
-    private static WaterSnapshot Start(CoreValley valley) => WaterSnapshot.Initial(valley.Start, Cells(valley), ReadDelay);
-
-    private static WaterChunkSummary Cells(CoreValley valley)
-    {
-        var bed = valley.Bed
-            .Select(elevation => (long)elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit)
-            .ToArray();
-
-        return new WaterChunkSummary(0, WaterChunkSummarizer.Summarize(valley.Start, bed));
-    }
+    private static WaterSnapshot Start(CoreValley valley) =>
+        WaterSnapshot.Initial(valley.Start, valley.StartSummary(), ReadDelay);
 
     private static int SubstepsOfTheCells(CoreValley valley) =>
-        WaterSubstepPlanner.Plan(Cells(valley), valley.Parameters);
+        WaterSubstepPlanner.Plan(valley.StartSummary(), valley.Parameters);
 
     // A still river in a trough and, apart from it, a face of ditch full to the brim.
     private static (CoreValley Valley, ChannelEdit[] Channels) RiverAndDitch(double river)
@@ -198,38 +190,5 @@ internal static class ChannelSubstepCases
             valley, ChannelWaterMaps.East(valley, 2, 2), Ground - DitchDepthMetres, DitchFaceCm, WidthCm);
 
         return (valley, [ditch]);
-    }
-
-    private sealed class SubstepRecorder(IWaterSolver solver) : IWaterSolver
-    {
-        public List<int> Substeps { get; } = [];
-
-        public void Load(WaterState state) => solver.Load(state);
-
-        public void BeginStep(long worldStep, WaterStepInput input, int substeps)
-        {
-            Substeps.Add(substeps);
-            solver.BeginStep(worldStep, input, substeps);
-        }
-
-        public int Advance(int maxSubsteps) => solver.Advance(maxSubsteps);
-
-        public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
-            solver.TryTakeSummary(worldStep, out summary);
-
-        public WaterChunkSummary WaitSummary(long worldStep) => solver.WaitSummary(worldStep);
-
-        public void RequestSheet(long worldStep) => solver.RequestSheet(worldStep);
-
-        public bool TryTakeSheet(out WaterSheet sheet) => solver.TryTakeSheet(out sheet);
-
-        public WaterSheet WaitSheet(long worldStep) => solver.WaitSheet(worldStep);
-
-        public WaterState ExportState() => solver.ExportState();
-
-        // The solvers are of whoever made the recorder.
-        public void Dispose()
-        {
-        }
     }
 }

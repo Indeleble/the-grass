@@ -75,6 +75,13 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
 
     public CpuWaterSolver NewCpu(int partitions = 1) => new(Shape, Bed, Parameters, new PartitionRunner(partitions));
 
+    /// <summary>The bed in units of water, as the summarizer takes it.</summary>
+    public static long[] BedUnits(Elevation[] bed) =>
+        bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit).ToArray();
+
+    /// <summary>The summary of the water it starts with, without ditches.</summary>
+    public WaterChunkSummary StartSummary() => new(0, WaterChunkSummarizer.Summarize(Start, BedUnits(Bed)));
+
     /// <summary>The substeps the simulation would give a step after this state (one chunk with its deepest cell).
     /// </summary>
     public int SubstepsAfter(WaterState state)

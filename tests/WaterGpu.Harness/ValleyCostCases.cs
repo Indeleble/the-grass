@@ -13,6 +13,8 @@ namespace TheGrass.WaterGpu.Harness;
 /// <summary>
 /// What the water costs on the GPU on the valley of a new game, with and without a ditch of 1 m full (obras
 /// hidráulicas 012a). A datum: it fails only if the case does not measure what it says.
+/// It measures the start of a game, without the inflow of the river nor the rain: in a real game the deepest water
+/// goes on rising for hours, and asks for more substeps than here.
 /// </summary>
 internal static class ValleyCostCases
 {
@@ -50,12 +52,8 @@ internal static class ValleyCostCases
     {
         using var gpu = valley.NewGpu();
         gpu.Load(valley.Start);
-        var bed = valley.Bed
-            .Select(elevation => (long)elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit)
-            .ToArray();
-        var summary = new WaterChunkSummary(0, WaterChunkSummarizer.Summarize(valley.Start, bed));
         var shortest = channels.Length == 0 ? 0 : DitchFaceCm;
-        var substeps = WaterSubstepPlanner.Plan(summary, valley.Parameters);
+        var substeps = WaterSubstepPlanner.Plan(valley.StartSummary(), valley.Parameters);
         var times = new List<double>();
         var (deepest, deepestInDitch) = (0, 0);
         for (var step = 1; step <= WarmUp + Measured; step++)
@@ -84,8 +82,8 @@ internal static class ValleyCostCases
         var wet = CoreValley.Water(gpu.ExportState()).Count(units => units > 0);
         GD.Print($"channel-valley-cost: {channels.Length} faces with channel, {wet} wet cells of "
             + $"{valley.Shape.CellCount}, N = {substeps}, {median:F1} ms per step, {median / substeps:F3} ms per "
-            + $"substep, {median / FramesPerStep:F2} ms per frame at 1x (least {times[0] / FramesPerStep:F2}); deepest cell "
-            + $"{deepest} tenths of mm, deepest ditch {deepestInDitch}");
+            + $"substep, {median / FramesPerStep:F2} ms per frame at 1x (least {times[0] / FramesPerStep:F2}); "
+            + $"deepest cell {deepest} tenths of mm, deepest ditch {deepestInDitch}");
 
         return channels.Length == 0 ? int.MaxValue : deepestInDitch;
     }
@@ -122,60 +120,23 @@ internal static class ValleyCostCases
     {
         var data = ProjectSettings.GlobalizePath("res://") + "../../data";
         var content = BaseGameContent.Load(data);
-        CapturingSolver? captured = null;
+        CoreValley? valley = null;
+        RecordingSolver? recorder = null;
         var request = BaseGameContent.NewGame(content, Seed) with
         {
             WaterSolver = (shape, bed, parameters) =>
-                captured = new CapturingSolver(SessionPortsSolver(shape, bed, parameters), shape, bed, parameters),
+            {
+                valley = new CoreValley(shape, [.. bed], new WaterState(shape), parameters);
+                recorder = new RecordingSolver(new SessionPorts().WaterSolver(shape, bed, parameters));
+
+                return recorder;
+            },
         };
-        var session = SessionCreation.Create(request).Session
-            ?? throw new InvalidOperationException("The new game was not created.");
-        GC.KeepAlive(session);
-
-        return new CoreValley(
-            captured!.Shape, [.. captured.Bed], captured.Loaded!, captured.Parameters);
-    }
-
-    private static IWaterSolver SessionPortsSolver(
-        GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters) =>
-        new SessionPorts().WaterSolver(shape, bed, parameters);
-
-    private sealed class CapturingSolver(
-        IWaterSolver solver, GridShape shape, IReadOnlyList<Elevation> bed, WaterSolverParameters parameters)
-        : IWaterSolver
-    {
-        public GridShape Shape => shape;
-
-        public Elevation[] Bed { get; } = [.. bed];
-
-        public WaterSolverParameters Parameters => parameters;
-
-        public WaterState? Loaded { get; private set; }
-
-        public void Load(WaterState state)
+        if (SessionCreation.Create(request).Session is null)
         {
-            Loaded = state;
-            solver.Load(state);
+            throw new InvalidOperationException("The new game was not created.");
         }
 
-        public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
-            solver.BeginStep(worldStep, input, substeps);
-
-        public int Advance(int maxSubsteps) => solver.Advance(maxSubsteps);
-
-        public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary) =>
-            solver.TryTakeSummary(worldStep, out summary);
-
-        public WaterChunkSummary WaitSummary(long worldStep) => solver.WaitSummary(worldStep);
-
-        public void RequestSheet(long worldStep) => solver.RequestSheet(worldStep);
-
-        public bool TryTakeSheet(out WaterSheet sheet) => solver.TryTakeSheet(out sheet);
-
-        public WaterSheet WaitSheet(long worldStep) => solver.WaitSheet(worldStep);
-
-        public WaterState ExportState() => solver.ExportState();
-
-        public void Dispose() => solver.Dispose();
+        return valley! with { Start = recorder!.Loaded! };
     }
 }
