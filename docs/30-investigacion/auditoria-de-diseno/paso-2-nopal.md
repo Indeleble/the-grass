@@ -162,7 +162,7 @@ Dar a la tuna su valor real como alimento, muy inferior al del grano. Obligaría
 ## Preguntas abiertas
 Por orden de importancia.
 1. **Decidido (2026-12-30): 1.200 nopales** de arranque.
-2. `[PREGUNTA]` ¿La fruta que nadie coge extiende el nopal? **Recomendada: sí,** aunque cambia tu decisión del 2026-11-27 (cosechar no afectaba a la dispersión). Da un motivo para cosechar o arrancar. La alternativa es que se extienda igual, se coseche o no.
+2. **Decidido (2026-12-30): sí,** la fruta que nadie coge extiende el nopal. Cambia la decisión del 2026-11-27; se aplica por `/propagate-design-change`.
 3. `[PREGUNTA]` ¿Añadimos la zona de desbroce para arrancar plantas? **Recomendada: sí.** Sin ella, el jugador no puede responder ni a la expansión ni a la plaga.
 4. `[PREGUNTA]` ¿Vale la plaga así: solo en nopalares grandes y únicos, más o menos una vez cada diez años? **Recomendada: sí,** y ajustar los números al probarla.
 5. `[PREGUNTA]` ¿Separación de 5 m al plantar? **Recomendada: sí.** Es lo que más corrige la ventaja del nopal.
