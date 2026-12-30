@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -127,6 +128,58 @@ public sealed partial class FootbridgeAccessTests
 
         AssertBuildable(AccessThatCrosses(hillside, 0, 2_500, isTowardsTheDeck: false));
     }
+
+    // H5: the deck is level across and the platform as tilted as the ground, so an edge can leave a step the axis
+    // does not: 0.75 m from it, the tilt across adds to the height of the deck.
+    [Theory]
+    [InlineData(0, 25, false)]
+    [InlineData(0, 25, true)]
+    [InlineData(0, -25, false)]
+    [InlineData(0, -25, true)]
+    [InlineData(1_300, 20, false)]
+    [InlineData(1_300, 20, true)]
+    [InlineData(-1_300, 20, false)]
+    public void Road_WhoseJunctionLeavesAStepAtAnEdgeOfTheDeck_IsNotBuildable(
+        int height, int acrossPercent, bool isTowardsTheDeck)
+    {
+        var part = AccessThatCrosses(SideSlope(acrossPercent), height, 2_500, isTowardsTheDeck);
+
+        Assert.Contains(RoadPlanReasons.RampTooSteep, part.Reasons.Select(reason => reason.Code));
+    }
+
+    // H5: 0.075 m at the edges.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Road_WhoseJunctionReachesADeckFlushWithASideSlope_IsBuildable(bool isTowardsTheDeck) =>
+        AssertBuildable(AccessThatCrosses(SideSlope(10), 0, 2_500, isTowardsTheDeck));
+
+    // H5: wherever the platform reaches the deck, the step allowed is the same on the axis and on both edges.
+    [Theory]
+    [InlineData(2_000, false)]
+    [InlineData(2_000, true)]
+    [InlineData(2_500, false)]
+    [InlineData(2_500, true)]
+    [InlineData(2_700, false)]
+    [InlineData(2_700, true)]
+    public void StepOffADeck_OnAnySideSlope_IsAllowedUpToThatOfASample(int crossingMm, bool isTowardsTheDeck)
+    {
+        const int allowed = (int)((long)FifteenDegreesPpm * SampleMm / 100_000);
+        int[] heights = [-3_000, -1_300, -600, 0, 600, 1_300, 3_000];
+        var cases = heights.SelectMany(_ => Enumerable.Range(-5, 11), (height, i) => (Height: height, Across: i * 5));
+
+        Assert.All(cases, one =>
+        {
+            var part = AccessThatCrosses(SideSlope(one.Across), one.Height, crossingMm, isTowardsTheDeck);
+            var step = Math.Abs(one.Height) + (Math.Abs(one.Across) * Width / 2 / 10);
+
+            Assert.Equal(
+                step > allowed, part.Reasons.Any(reason => reason.Code == RoadPlanReasons.RampTooSteep));
+        });
+    }
+
+    private static ITerrainReader SideSlope(int acrossPercent) =>
+        TestTerrain.Of((_, z) => (z - Z) * acrossPercent / 10);
 
     private static PlanPart AccessThatCrosses(
         ITerrainReader terrain, int height, int crossingMm, bool isTowardsTheDeck)
