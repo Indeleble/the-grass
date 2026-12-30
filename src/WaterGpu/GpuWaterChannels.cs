@@ -11,7 +11,8 @@ namespace TheGrass.WaterGpu;
 /// The channels of the GPU solver (obras hidráulicas 011): the headers and records of the table
 /// (<see cref="GpuChannelRecords"/>) and the flow and remainder of the two faces of each record, two copies that
 /// follow those of the water. <see cref="GpuWaterCore"/> binds them as set 2 of water_step.glsl;
-/// <see cref="GpuWaterSummary"/>, the headers, the flows and the table as set 1 of water_summary.glsl.
+/// <see cref="GpuWaterSummary"/>, the headers, the flows and the table as set 1 of water_summary.glsl;
+/// <see cref="GpuWaterSurface"/>, the headers and the table in the set of water_surface.glsl.
 /// </summary>
 internal sealed class GpuWaterChannels : IDisposable
 {
@@ -69,7 +70,8 @@ internal sealed class GpuWaterChannels : IDisposable
 
     public void ThrowIfUnsupported(IReadOnlyList<ChannelEdit> edits) => _records.ThrowIfUnsupported(edits);
 
-    /// <summary>A new state: no table, on the GPU either, and the flows of its channels wait for the first step.</summary>
+    /// <summary>A new state: no table, on the GPU either, and the flows of its channels wait for the first step.
+    /// </summary>
     public void Load(WaterState state)
     {
         _records.Clear();
@@ -254,8 +256,8 @@ internal sealed class GpuWaterChannels : IDisposable
         }
     }
 
-    // Twice the size, with what it held. Freeing a buffer frees the sets of the core that hold it: the generation
-    // tells it to build them again.
+    // Twice the size, with what it held. Freeing a buffer frees the sets of the core, the summary and the surface that
+    // hold it: the generation tells them to build theirs again.
     private void Grow(int slots)
     {
         if (slots <= _slots)

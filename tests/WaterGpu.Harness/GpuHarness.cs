@@ -23,6 +23,7 @@ public partial class GpuHarness : Node
             .Concat(ReadbackCases.All).Concat(ExitCases.All).Concat(SurfaceCases.All).Concat(BeginFailureCases.All)
             .Concat(ContractCases.All).Concat(ChannelCases.All).Concat(ChannelWaterCases.All)
             .Concat(ChannelRecordCases.All).Concat(ChannelSubstepCases.All).Concat(ValleyCostCases.All)
+            .Concat(SurfaceDitchCases.All)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
 
     // Run on a worker while the frames go by, as the simulation thread would.

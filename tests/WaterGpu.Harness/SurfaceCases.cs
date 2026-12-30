@@ -16,10 +16,12 @@ namespace TheGrass.WaterGpu.Harness;
 /// </summary>
 internal static class SurfaceCases
 {
+    /// <summary>The level and the depth, in this order.</summary>
+    internal const int ChannelsPerTexel = 2;
+
     // CA-H024-1: the level within 1 mm and the depth within 0.1 mm.
     private const double LevelToleranceMetres = 0.001;
     private const double DepthToleranceMetres = 0.0001;
-    private const int ChannelsPerTexel = 2;
     private const int Steps = 3;
 
     // CA-H024-6: the own cap of the painting within the 4 ms of the water.
@@ -400,7 +402,8 @@ internal static class SurfaceCases
         return null;
     }
 
-    private static float[] Texels(Rid texture)
+    /// <summary>Blocking: the texture as it is, not painted again.</summary>
+    internal static float[] Texels(Rid texture)
     {
         var bytes = RenderingServer.GetRenderingDevice().TextureGetData(texture, 0);
         var texels = new float[bytes.Length / sizeof(float)];
