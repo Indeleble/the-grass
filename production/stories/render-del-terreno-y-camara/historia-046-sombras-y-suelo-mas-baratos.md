@@ -1,7 +1,7 @@
 # Historia 046: Sombras y suelo más baratos en la GPU
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Visual (rendimiento) · **Estimación**: S
 > **Rama**: sesion/r1123-gpu-barato · **Última actualización**: 2026-12-29
 > **Origen**: S4 y C1 de [optimización de GPU](../../../docs/30-investigacion/optimizacion-gpu-2026-12-29.md) y su [medida M0](../../informes/evidencias/optimizacion-gpu/medida-m0-2026-12-29.md)
@@ -85,3 +85,6 @@ Pendiente: la hace la principal antes de integrar. La sesión iba sin subagentes
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (Capturas hechas con el medidor; falta el usuario.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas; decisiones menores sin recopilar
