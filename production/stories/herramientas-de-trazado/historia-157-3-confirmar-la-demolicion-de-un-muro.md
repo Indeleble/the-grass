@@ -1,7 +1,7 @@
 # Historia 157-3: Demoler un muro desde Editar: el diálogo de confirmación
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1153-muro-editar
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S
 > **Origen**: partición de la historia 157 (2026-12-30).
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada); `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 y ADR-0027 (aprobados)
@@ -20,6 +20,10 @@
 
 ## Qué mirar en la captura
 El diálogo abierto en los dos idiomas y el motivo de un rechazo.
+
+## Evidencias
+**Fallo inicial** (solo los textos; el diálogo es presentación pura):
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ToolPanelTextsTests" -m:1` → 8 fallan de 90: `'tools.demolish.walls' has no text in 'en'` y, en `TheReasonOfNothingThere_AlsoSpeaksOfWalls`, `Assert.Contains() Failure: Sub-string not found`.
 
 ## Dependencias
 Historia 157-2.
