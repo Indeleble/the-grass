@@ -80,7 +80,8 @@ void count_faults(uint cell, inout Faults faults)
     }
 }
 
-uint channels_not_finite(uint chunk)
+// The cells of a chunk with a ditch.
+uint record_count(uint chunk)
 {
     uint header = chunk * CHANNEL_HEADER_WORDS;
     uint records = 0u;
@@ -89,7 +90,12 @@ uint channels_not_finite(uint chunk)
         records += uint(bitCount(channel_headers[header + MASK_WORD + word]));
     }
 
-    uint first = channel_headers[header] * 2u;
+    return records;
+}
+
+uint channels_not_finite(uint chunk, uint records)
+{
+    uint first = channel_headers[chunk * CHANNEL_HEADER_WORDS] * 2u;
     uint count = 0u;
     for (uint slot = first; slot < first + records * 2u; slot++)
     {
@@ -119,6 +125,7 @@ void main()
     uint deepest = 0u;
     int highest = 0;
     uint deepest_in_ditch = 0u;
+    uint records = record_count(chunk);
     Faults faults = Faults(0u, 0u, 0u);
     for (uint row = 0u; row < grid.chunk_side; row++)
     {
@@ -140,7 +147,8 @@ void main()
             uint low = volume.x + uint(units);
             volume.y += low < volume.x ? 1u : 0u;
             volume.x = low;
-            uint record = record_at(chunk, row * grid.chunk_side + column);
+            // Most chunks have no ditch: their cells do not look for a record.
+            uint record = records == 0u ? NO_RECORD : record_at(chunk, row * grid.chunk_side + column);
             if (record != NO_RECORD)
             {
                 uint drop = ditch_drop(record, grid.units_per_elevation_unit);
@@ -172,7 +180,7 @@ void main()
         atomicAdd(summary[SURFACES_BEYOND_INT32], faults.beyond);
     }
 
-    uint channels = channels_not_finite(chunk);
+    uint channels = channels_not_finite(chunk, records);
     if (channels > 0u)
     {
         atomicAdd(summary[CHANNELS_NOT_FINITE], channels);
