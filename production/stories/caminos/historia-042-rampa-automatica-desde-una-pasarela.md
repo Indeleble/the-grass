@@ -1,7 +1,7 @@
 # Historia 042: Un camino que sale de una pasarela baja en rampa hasta el suelo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: el usuario, jugando (2026-12-30): desde un extremo de pasarela no le deja trazar un camino («Demasiado lejos del suelo»). Hallazgo J7 de `hallazgos-abiertos.md`. Partida en 042, 042b, 042c, 042d y 042e.
@@ -16,17 +16,17 @@ Trazar un camino entre un extremo de pasarela y el suelo, con la rampa generada 
 
 ## Criterios de aceptación
 Datos de prueba: camino de tierra de 1,5 m (15°), llano exacto salvo que se diga otra cosa, y pasarela ya construida.
-- [ ] CA-H042-1: con el extremo a 1,00 m, un camino de 20 m desde su nodo es construible. Toma la cota del tablero en el nodo y baja a 15°: toca el suelo a 3,73 m (± 0,5 m, el paso de muestreo). Desde ahí sigue el terreno.
-- [ ] CA-H042-2: con el extremo a 0,50 m, a 2 m del nodo el perfil ya está en el suelo.
-- [ ] CA-H042-3: con el extremo a 0,50 m y una ladera lateral del 5 %, es construible (el caso del usuario).
-- [ ] CA-H042-4: solo la rampa queda libre de `max_terrain_adjustment_m`. Pasado su pie, un lateral que incumple la regla 3 sigue sin ser construible. CA-13b (unión con otro camino a +0,75 m) no cambia.
-- [ ] CA-H042-5: con un límite de pendiente del jugador de 10°, la rampa de 1,00 m mide 5,67 m (± 0,5 m).
-- [ ] CA-H042-6: si el suelo sube desde el extremo, la rampa sube con el mismo límite hasta tocarlo; si el extremo está a ras, no hay rampa.
-- [ ] CA-H042-7: un camino de 3 m desde un extremo a 1,00 m no es construible. De momento, con `slope_too_steep`; el motivo propio es de la 042c.
-- [ ] CA-H042-8: entre dos extremos de pasarela, si las dos rampas no caben, el camino es una pendiente uniforme entre las dos cotas, y es construible si no pasa del máximo.
-- [ ] CA-H042-9: el sentido del trazo no cambia el resultado (suelo → pasarela y pasarela → suelo). Vale igual si la pasarela va en el mismo plano.
-- [ ] CA-H042-10: construido el camino, comparte nodo con la pasarela y el encargo de terraformación lleva las cotas de la rampa. Con el extremo a 1,50 m, todos los pasos del suelo al tablero son transitables con `StepPassability` (CA-60b).
-- [ ] CA-H042-11: sin pasarelas, ningún plano cambia: día 1 12:00 con la semilla 1, `53c88b320adbd892`.
+- [x] CA-H042-1: con el extremo a 1,00 m, un camino de 20 m desde su nodo es construible. Toma la cota del tablero en el nodo y baja a 15°: toca el suelo a 3,73 m (± 0,5 m, el paso de muestreo). Desde ahí sigue el terreno. *(Road_FromADeckOneMetreUp_RampsDownToTheGround)*
+- [x] CA-H042-2: con el extremo a 0,50 m, a 2 m del nodo el perfil ya está en el suelo. *(Road_FromADeckHalfAMetreUp_IsOnTheGroundTwoMetresOn)*
+- [x] CA-H042-3: con el extremo a 0,50 m y una ladera lateral del 5 %, es construible (el caso del usuario). *(Road_FromADeckOnASideSlope_IsBuildable)*
+- [x] CA-H042-4: solo la rampa queda libre de `max_terrain_adjustment_m`. Pasado su pie, un lateral que incumple la regla 3 sigue sin ser construible. CA-13b (unión con otro camino a +0,75 m) no cambia. *(Road_PastTheFootOfTheRamp_KeepsToTheGround; CA-13b en TerrainFollowingProfileTests, sin tocar)*
+- [x] CA-H042-5: con un límite de pendiente del jugador de 10°, la rampa de 1,00 m mide 5,67 m (± 0,5 m). *(Road_WithALimitOfThePlayer_RampsNoSteeper)*
+- [x] CA-H042-6: si el suelo sube desde el extremo, la rampa sube con el mismo límite hasta tocarlo; si el extremo está a ras, no hay rampa. *(Road_WhereTheGroundClimbsFromTheEnd_RampsUpToIt, Road_FromADeckFlushWithTheGround_HasNoRamp)*
+- [x] CA-H042-7: un camino de 3 m desde un extremo a 1,00 m no es construible. De momento, con `slope_too_steep`; el motivo propio es de la 042c. *(Road_ThatEndsBeforeTheGround_IsNotBuildable)*
+- [x] CA-H042-8: entre dos extremos de pasarela, si las dos rampas no caben, el camino es una pendiente uniforme entre las dos cotas, y es construible si no pasa del máximo. *(Road_BetweenTwoDecks… (tres tests))*
+- [x] CA-H042-9: el sentido del trazo no cambia el resultado (suelo → pasarela y pasarela → suelo). Vale igual si la pasarela va en el mismo plano. *(Road_DrawnTowardsTheDeck_IsTheSame, Road_FromAFootbridgeOfTheSamePlan_RampsAlike)*
+- [x] CA-H042-10: construido el camino, comparte nodo con la pasarela y el encargo de terraformación lleva las cotas de la rampa. Con el extremo a 1,50 m, todos los pasos del suelo al tablero son transitables con `StepPassability` (CA-60b). *(Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp)*
+- [x] CA-H042-11: sin pasarelas, ningún plano cambia: día 1 12:00 con la semilla 1, `53c88b320adbd892`. *(SimCli --seed 1 --days 1, con río)*
 
 ## Fallo esperado
 CA-H042-1: `Assert.Equal() Failure  Expected: Buildable  Actual: NotBuildable`, con `terrain_adjustment` entre los motivos. CA-H042-2: la cota a 2 m del nodo es 0,375 m y no 0 (hoy la diferencia se reparte en 8 m, `junction_ramp_m`).
@@ -34,13 +34,18 @@ CA-H042-1: `Assert.Equal() Failure  Expected: Buildable  Actual: NotBuildable`, 
 ## Archivos (3 de producción)
 - `src/Simulation/Roads/AccessRamp.cs` (nuevo): la rampa, pura y en enteros.
 - `src/Simulation/Roads/TerrainFollowingProfile.cs`: el perfil usa la rampa en los extremos que son de un tablero, y `HeightOnSection` también.
-- `src/Simulation/Roads/RoadPlanElevation.cs` (nuevo): la clase sale de `TerrainFollowingProfile.cs` (488 líneas) en un `refactor(...)` previo.
+- `src/Simulation/Roads/RoadPlanElevation.cs` (nuevo): la clase sale de `TerrainFollowingProfile.cs` (488 líneas) en un `refactor(...)` previo. Aquí se decide qué extremos son de un tablero.
 
-Tests: `tests/Simulation.Tests/Roads/AccessRampTests.cs` y `FootbridgeAccessTests.cs` (nuevos).
+Tests: `tests/Simulation.Tests/Roads/AccessRampTests.cs`, `FootbridgeAccessTests.cs` y `FootbridgeAccessTests.Game.cs` (nuevos).
 **Deuda que toca:** TD-481 (EXACTA, S): `PointAt` busca la cuerda en orden. Se paga aquí, en commit aparte.
 
 ## Decisiones propias
 - [PREGUNTA: aplicada la recomendada] El tramo se guarda como «seguir el terreno»; la rampa sale de que su nodo es de una pasarela.
+- [PREGUNTA: aplicada la recomendada] «Tocar el suelo» es la primera muestra del perfil a no más de un paso del límite. Con el extremo a ras no hay rampa, aunque el suelo se empine más adelante: eso es la regla 3 de siempre (`AccessRamp.Lay`).
+- [PREGUNTA: aplicada la recomendada] El tramo no guarda el límite del jugador: al unir un camino a una rampa **aún sin terraformar**, su cota se lee con el máximo del tipo. Terraformada, se lee del suelo (`RoadPlanElevation.HeightOnSection`).
+- [PREGUNTA: aplicada la recomendada] La rampa se para en la siguiente cota impuesta (nodo de la red en el trazo); si no la alcanza, `slope_too_steep`. La rampa única entre dos pasarelas solo se da sin cotas en medio.
+- [PREGUNTA: aplicada la recomendada] Solo los **extremos** de un tramo del plano salen en rampa; un tramo que pasa por el nodo de una pasarela sin terminar en él queda como antes (042d).
+- El test de «suelo que sube» se cambió tras el rojo: su banco empezaba 1 m más allá de un extremo a ras, que según CA-H042-6 no lleva rampa. Ahora sube desde el propio extremo.
 
 ## Fuera de alcance
 Hueco entre tablero y tierra y captura (042b); motivo propio (042c); varios caminos en un extremo (042d); rótulos (042e). Que los colonos lo recorran en partida espera a la rejilla de rutas (TD-498).
@@ -57,7 +62,11 @@ HeightOnABuiltAccess_IsThatOfItsRamp                 Expected: 4641   Actual: 75
 Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp Expected: ReasonCode 0  Actual: ReasonCode 1
 AccessRampTests (7 casos)                            System.NotImplementedException
 ```
-**Verde final** (lo rellena /dev-story):
+**Verde final**: build sin warnings; `dotnet format --verify-no-changes` limpio; rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3 801 de Presentation y 11 724 de Simulation (1 omitido), 0 fallos; lentas de `Roads` en Release: 30 de 30; `SimCli --seed 1 --days 1`: 12:00 `53c88b320adbd892`, `data_hash` a901f7cf…
+**Deuda pagada**: TD-481, la parte de `PointAt` (búsqueda binaria, commit aparte); la altura sobre un tramo existente sigue rehaciendo su perfil.
+
+## Revisión de código
+Solo autorrevisión de la sesión sobre su diff (casos límite: extremo a ras, a un paso justo, rampa que no llega, los dos sentidos, pasarela del mismo plano, trazo sin longitud); sin hallazgos. **Pendiente la revisión independiente** previa a integrar (es simulación).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
