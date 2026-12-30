@@ -135,6 +135,7 @@ public sealed class WorldCapture
 
         (Step, Shape, Roads, Earthworks) = (step, shape, published.Roads, published.Earthworks);
         Ditches = published.Ditches;
+        Water = published.Water ?? Water;
         _canals = Ditches is { Ditches.Count: > 0 } ? CanalsOf(shape, Ditches) : null;
         _crowns = Earthworks.Walls.IsEmpty ? null : CrownsOf(Earthworks);
         Chunks = [.. chunks.OrderBy(chunk => chunk.Chunk.Value)];

@@ -35,6 +35,7 @@ public sealed class CaptureBuilder
     private PublishedEarthworks? _earthworks;
     private PublishedDitches? _ditches;
     private long _step;
+    private IReadOnlySet<CellIndex>? _waterCells;
     private int[] _regionPlan = [];
     private ImmutableArray<int> _region = [];
 
@@ -131,10 +132,14 @@ public sealed class CaptureBuilder
             _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks)
             {
                 Ditches = _ditches,
+                Water = _waterCells ??= CellsOf(Water?.Invoke()),
             });
 
         return new(capture, null);
     }
+
+    private static HashSet<CellIndex> CellsOf(InitialStaticWater? water) =>
+        water is null ? [] : [.. water.Channel, .. water.Wadis, .. water.Meanders, .. water.Pond];
 
     // A loop with direct calls: a delegate for each check would reserve memory on every call.
     private bool HasChunkWhere(ImmutableArray<int> chunks, bool missing)

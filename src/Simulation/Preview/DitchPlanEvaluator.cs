@@ -41,7 +41,9 @@ public sealed record DitchTracePreview(
 /// </summary>
 public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRulesReader roadRules)
 {
-    /// <returns>The faces of a trace that can be built are taken for the later ones, as the command does.</returns>
+    /// <returns>One trace per ditch: a drawn one stops at the shore of the holes it ends in, gives one more for each
+    /// it crosses and none if it is wholly in one. The faces of a ditch that can be built are taken for the later
+    /// ones, as the command does.</returns>
     public DitchPlanPreview Evaluate(DitchPlan plan, WorldCapture capture)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -51,15 +53,19 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var faces = new DitchFaceUse(
             terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks));
         var survey = new DitchSurvey(types, terrain, faces);
+        var holes = new Holes(HoleCandidates(capture), terrain);
         var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
-        foreach (var trace in plan.Traces)
+        for (var source = 0; source < plan.Traces.Length; source++)
         {
-            var preview = PreviewOf(trace, survey);
-            planned.UnionWith(preview.Order?.Faces ?? []);
-            previews.Add(preview);
+            foreach (var (trace, opened) in PartsOf(plan.Traces[source], holes))
+            {
+                var preview = PreviewOf(trace, opened, survey) with { Source = source };
+                planned.UnionWith(preview.Order?.Faces ?? []);
+                previews.Add(preview);
+            }
         }
 
-        var traces = previews.MoveToImmutable();
+        var traces = previews.ToImmutable();
 
         return new(traces, CommandOf(traces));
     }
@@ -70,21 +76,94 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             ? BuildDitches.CommandOf([.. traces.Select(trace => trace.Order!.Value)])
             : null;
 
-    private DitchTracePreview PreviewOf(DitchTrace trace, DitchSurvey survey)
+    // The bed, the wadis, the pond and the dug trenches: what a road or a level area dug has no shape.
+    private static HashSet<CellIndex> HoleCandidates(WorldCapture capture)
     {
-        var (stroke, opened) = types.Contains(trace.TypeId)
-            ? Opened(trace.Stroke, LimitsOf(trace.TypeId))
-            : (trace.Stroke, []);
-        var order = BuildDitches.TraceOf(stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, []);
+        var candidates = new HashSet<CellIndex>(capture.Water);
+        foreach (var excavation in capture.Earthworks.Excavations.Where(each => !each.Shapes.IsEmpty))
+        {
+            candidates.UnionWith(excavation.Cells);
+        }
+
+        return candidates;
+    }
+
+    // What is left of a drawn trace out of the holes, each part with the arcs of it that were opened.
+    private List<(DitchTrace Trace, DitchFinding[] Opened)> PartsOf(DitchTrace drawn, Holes holes)
+    {
+        var limits = types.Contains(drawn.TypeId) ? LimitsOf(drawn.TypeId) : (CurveLimits?)null;
+        var (stroke, opened) = limits is { } curve ? Opened(drawn.Stroke, curve) : (drawn.Stroke, []);
+        var trace = drawn with { Stroke = stroke };
+        List<(DitchTrace, DitchFinding[])> whole = [(trace, [.. opened.Select(arc => arc.Finding)])];
+        if (holes.ChainOf(stroke) is not var (faces, cells))
+        {
+            return whole;
+        }
+
+        if (faces.Count == 0)
+        {
+            return holes.Candidates.Contains(cells[0]) ? [] : whole;
+        }
+
+        var stretches = DitchMouths.Split(cells, holes.Candidates, cell => holes.Terrain.Surface(cell).Units);
+        if (stretches is [{ OpensAtStart: false, OpensAtEnd: false }])
+        {
+            return whole;
+        }
+
+        var minRadiusMm = limits?.MinRadiusMm ?? 0;
+
+        return CutInto(trace, stretches, opened, faces.Count, stretch => DitchMouths.Cut(
+            trace.Stroke, faces, stretch, holes.Terrain.Shape, minRadiusMm));
+    }
+
+    private static List<(DitchTrace, DitchFinding[])> CutInto(
+        DitchTrace trace, IReadOnlyList<DitchStretch> stretches, List<OpenedArc> opened, int faceCount,
+        Func<DitchStretch, DitchPiece?> cut)
+    {
+        var parts = new List<(DitchTrace, DitchFinding[])>(stretches.Count);
+        foreach (var stretch in stretches)
+        {
+            // [PREGUNTA: applied the recommended: a stretch no cut gives, a corner case, is left out.]
+            if (cut(stretch) is { } piece)
+            {
+                var part = PartOf(trace, stretch, faceCount, isFirst: parts.Count == 0);
+                parts.Add((part with { Stroke = piece.Stroke }, [.. opened
+                    .Where(arc => arc.First <= piece.LastPrimitive && arc.Last >= piece.FirstPrimitive)
+                    .Select(arc => arc.Finding)]));
+            }
+        }
+
+        return parts;
+    }
+
+    // A cut end is a mouth; an end of the trace stays as asked. The chosen intake is that of the first ditch, the
+    // others take theirs at their depth.
+    private static DitchTrace PartOf(DitchTrace drawn, DitchStretch stretch, int faceCount, bool isFirst)
+    {
+        var keepsStart = stretch.FirstFace == 0 && drawn.Profile.OpensAtStart;
+        var keepsEnd = stretch.FirstFace + stretch.FaceCount == faceCount && drawn.Profile.OpensAtEnd;
+        var profile = drawn.Profile with
+        {
+            OpensAtStart = stretch.OpensAtStart || keepsStart,
+            OpensAtEnd = stretch.OpensAtEnd || keepsEnd,
+        };
+
+        return drawn with { Profile = profile, Pins = isFirst ? drawn.Pins : [] };
+    }
+
+    private static DitchTracePreview PreviewOf(DitchTrace trace, DitchFinding[] opened, DitchSurvey survey)
+    {
+        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, []);
         var result = survey.Examine(order, checksFaces: false);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
-            : opened.Count > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
+            : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
 
         return new(
             partClass,
             [.. result.Findings, .. opened],
-            stroke,
+            trace.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
             [.. result.Levels]);
     }
@@ -96,11 +175,12 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
 
     // An arc under the radius keeps its turn and grows, as in the curve modes, and what follows it moves with its
     // end. One that no arc can replace is left as drawn, for the rules to refuse.
-    private static (Stroke Stroke, List<DitchFinding> Opened) Opened(Stroke drawn, CurveLimits limits)
+    // With each opened arc, the first and last primitives of the result that replace it.
+    private static (Stroke Stroke, List<OpenedArc> Opened) Opened(Stroke drawn, CurveLimits limits)
     {
         var points = new List<StrokePoint> { drawn.Points[0] };
         var primitives = new List<Primitive>();
-        var opened = new List<DitchFinding>();
+        var opened = new List<OpenedArc>();
         var (movedX, movedZ) = (0, 0);
         for (var i = 0; i < drawn.Primitives.Length; i++)
         {
@@ -124,7 +204,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
                 primitives.Add(fit[part].Primitive);
             }
 
-            opened.Add(new(DitchReasons.CurveTooTight, Segment: i));
+            opened.Add(new(
+                new(DitchReasons.CurveTooTight, Segment: i), primitives.Count - fit.Count, primitives.Count - 1));
             (movedX, movedZ) = (points[^1].Position.X - asked.Position.X, points[^1].Position.Z - asked.Position.Z);
         }
 
@@ -153,5 +234,37 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         }
 
         return cells;
+    }
+
+    private readonly record struct OpenedArc(DitchFinding Finding, int First, int Last);
+
+    // Where the holes are and how a trace runs over them.
+    private sealed record Holes(HashSet<CellIndex> Candidates, CaptureTerrainReader Terrain)
+    {
+        /// <returns>The faces of a stroke and the cells they join, from its start; null if the rules of the ditch
+        /// have to refuse it whole.</returns>
+        public (IReadOnlyList<FaceIndex> Faces, List<CellIndex> Cells)? ChainOf(Stroke stroke)
+        {
+            var (width, height) = (Terrain.Shape.WidthCells, Terrain.Shape.HeightCells);
+            ChannelChain chain;
+            try
+            {
+                chain = GridResolve.ResolveChannel(stroke, width, height, DitchMouths.FreeFaces.Instance);
+            }
+            catch (ArgumentException)
+            {
+                // An arc may bend past what a position can hold.
+                return null;
+            }
+
+            if (chain.Fault != ChannelFault.None)
+            {
+                return null;
+            }
+
+            var faces = chain.Faces.Select(face => face.Face).ToArray();
+
+            return (faces, DitchMouths.CellsOf(stroke, faces, Terrain.Shape));
+        }
     }
 }

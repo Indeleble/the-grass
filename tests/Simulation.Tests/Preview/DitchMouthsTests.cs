@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -30,6 +31,57 @@ public sealed class DitchMouthsTests
         var stretches = DitchMouths.Split(chain, candidates, cell => cells[cell.Value] == 'h' ? Low : Land);
 
         Assert.Equal(expected, string.Join(",", stretches.Select(Told)));
+    }
+
+    // Through corners, grazing the lines of the grid and bent: no stretch is left without a cut.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2_500)]
+    [InlineData(-4_000)]
+    public void Cut_AtAnyAngle_GivesEveryStretchFromItsFirstCellToItsLast(int sagittaMm)
+    {
+        var shape = new GridShape(32, 32, 16);
+        var free = new Free();
+        for (var endZ = 11_000; endZ <= 49_000; endZ += 1_000)
+        {
+            var stroke = new Stroke(
+                [new(new(11_000, 11_000)), new(new(49_000, endZ))], [new Primitive(sagittaMm)]);
+            var faces = GridResolve.ResolveChannel(stroke, 32, 32, free).Faces.Select(face => face.Face).ToList();
+            var cells = CellsOf(stroke, faces, shape);
+            var holes = Enumerable.Range(0, shape.CellCount).Select(cell => new CellIndex(cell))
+                .Where(cell => shape.CellAt(cell).X is 8 or 15 or 16).ToHashSet();
+            var stretches = DitchMouths.Split(cells, holes, cell => holes.Contains(cell) ? Low : Land);
+
+            Assert.NotEmpty(stretches);
+            Assert.All(stretches, stretch =>
+            {
+                var piece = DitchMouths.Cut(stroke, faces, stretch, shape, minRadiusMm: 2_000);
+
+                Assert.True(piece is not null, $"to z {endZ}: {Told(stretch)} of {faces.Count}");
+                var given = GridResolve.ResolveChannel(piece.Stroke, 32, 32, free).Faces;
+                var ends = CellsOf(piece.Stroke, [.. given.Select(face => face.Face)], shape);
+                Assert.Equal(
+                    (cells[stretch.FirstFace], cells[stretch.FirstFace + stretch.FaceCount]), (ends[0], ends[^1]));
+            });
+        }
+    }
+
+    private static List<CellIndex> CellsOf(Stroke stroke, List<FaceIndex> faces, GridShape shape)
+    {
+        var cells = new List<CellIndex> { GridResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
+        foreach (var face in faces)
+        {
+            var owner = face.Value / 2;
+            var other = owner + (face.Value % 2 == 1 ? shape.WidthCells : 1);
+            cells.Add(new CellIndex(cells[^1].Value == owner ? other : owner));
+        }
+
+        return cells;
+    }
+
+    private sealed class Free : IFaceReader
+    {
+        public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
     }
 
     // "<" is a mouth at the start, ">" one at the end; then the first face and how many.

@@ -129,7 +129,10 @@ internal sealed class ValleyTools
     private CaptureBuilder CaptureBuilderOf()
     {
         var region = BaseGameContent.ToolRegion(_game.Content);
-        return new CaptureBuilder(_game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
+        return new CaptureBuilder(_game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths)
+        {
+            Water = () => _game.Session.StaticWater,
+        };
     }
 
     // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The

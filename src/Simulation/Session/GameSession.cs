@@ -94,6 +94,7 @@ public sealed class GameSession : ICreationWorld
 
         // Before the handlers: those of terraforming read the water.
         _systems = SessionWorldSystems.Mount(game, states);
+        StaticWater = request.Terrain.StaticWater;
         _riverEnds = [.. request.Terrain.RiverInlets, .. request.Terrain.RiverOutlets];
         _visibleWaterUnits = CellWaterStates.VisibleUnits(
             game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM);
@@ -306,6 +307,9 @@ public sealed class GameSession : ICreationWorld
     internal SessionRoads Roads => _systems.Roads;
 
     internal SessionVegetation Vegetation => _systems.Vegetation;
+
+    /// <summary>The ground meant for water, from the seed: what a ditch stops at.</summary>
+    public InitialStaticWater StaticWater { get; }
 
     /// <summary>What a view evaluates a roads plan with: the rules of the handlers and the readers of a capture.</summary>
     public RoadPlanning RoadPlanning => Roads.Planning;
