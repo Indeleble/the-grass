@@ -3,8 +3,10 @@
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1192-revisar-014 (solo lectura, Opus) · **Diff**: `main...sesion/r1189-evaluador` (`4e4862437` test → `8de1db404` feat → `ac103d951` fix → `7c017f6ee` docs → `96422341e` refactor)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
-Deuda solucionable pendiente: 2
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1
+
+Tras el repaso (r1193, al final): cerrados los seis de la primera ronda; queda abierto el 7, que ha entrado con el arreglo. La primera ronda daba 6 abiertos y 2 de deuda.
 
 Las reglas del trazo (`DitchSurvey`) son de verdad comunes y conservan el orden de motivos del manejador anterior. Lo que no es común es **qué celdas tienen camino**: ahí el plano y el manejador discrepan (hallazgos 1 y 2). Los dos salen de leer el código; no se han reproducido con un test, porque esta sesión no escribe fuentes.
 
@@ -56,3 +58,26 @@ Las reglas del trazo (`DitchSurvey`) son de verdad comunes y conservan el orden 
 - **Tramos demolidos**: salen del índice por trozos (`RoadNetwork.cs:205-208`), y el plano no los ve.
 - **`CheckRecords` frente al editor**: misma cuenta que `TerrainEditor.FitsTheGpuRecord`; ancho, largo y boca los descartan antes las otras comprobaciones.
 - **Para la 015**: un arco abierto desplaza lo que le sigue; la región que declare la herramienta tiene que cubrir el trazo ajustado, porque una celda sin capturar lanza excepción. Con el radio de 2 m del juego lo absorbe el margen de la región.
+
+## Repaso de los arreglos (r1193-repaso-014, 2026-12-30)
+Commits `d26e3eb52` (test), `ec752b758` (fix), `5929038a6`, `39ffb2720` y `21fe8aeaa`.
+
+| Hallazgo | Resultado |
+|---|---|
+| 1 y 2 | **Cerrados.** `DitchPlanEvaluator.cs:120-140` va de cada tramo vivo a su encargo, como `RoadFootprints.TakenBy`; tomar o dejar un encargo sube `Revision` y la red se vuelve a publicar. |
+| 3 | **Cerrado.** Cinco casos en el plano y el del talud en `BuildDitchTests`, con `RoadWorkOrders` real. |
+| 4 | **Cerrado** por la historia 052 (en `main`), de la que dependen la 041 y la 015; ficha y comentario la citan. |
+| 5 | **Cerrado.** Ninguna línea de más de 120 en los `.cs` de la rama. |
+| 6 | **Cerrado.** `FaceChannels` en un campo; la ficha tiene «Revisión de código». |
+
+7. **[SERIO, nuevo] La hierba deja de crecer para siempre en los taludes de un camino terminado, retirado o cancelado.**
+   - **Dónde**: `src/Simulation/Vegetation/FreeCells.cs:166-169` (`FreeSoilMap.MarkTaken`).
+   - **Causa**: es el quinto lector de la huella, y no pasa por `PublishedEarthworks.Holds`: recorre `WorkOrders.OrdersToPublish()` y marca ocupada toda `order.Footprint` sin mirar `IsUnfinished`. Se apoyaba en que un encargo terminado salía con la huella vacía; desde `ec752b758` (`WorkOrders.Roads.cs:264`) sale entera. El barrido de la ficha solo miró `PublishedEarthworks`, `Presentation` y `Game`.
+   - **Escenario**: camino con desmonte o terraplén, ya construido. El paso diario de la hierba (`HerbaceousDayStep.cs:53`) da sus taludes por ocupados siempre; antes quedaban libres al terminar la obra. Si el camino se retira, o su encargo se cancela, tampoco vuelve en la franja. Los encargos sin camino no se ven afectados: terminados no se publican.
+   - **Además**: `FreeCells.IsFree` (`:54`, `TryGetUnfinishedAt`) sigue diciendo que la celda está libre, así que las dos respuestas, que deben ser la misma, discrepan.
+   - **Por qué no lo ve nada**: el hash del día 1 no tiene caminos, y ningún test de `Vegetation` tiene un encargo de camino terminado. Cambia el estado (y el hash) de toda partida con un camino así.
+   - **Arreglo**: en `MarkTaken`, saltar los encargos con `!order.IsUnfinished`. Antes, en rojo: en `HerbaceousDayStepTests`, un encargo con `group` terminado, cuya celda tiene que reverdecer como dice `IsFree`. Corregir el barrido de la ficha. Un archivo de producción; al ser `src/Simulation`, no vale la vía corta.
+
+**Lectores de los encargos terminados**: `IsOverlapped`, `IsOfEarlierSegment`, `IsPlannedByRoad` y `AutomaticsFor` pasan por `Holds`, bien; `GoesWith` y `TerrainOrderCancel` no leen la huella; `RoadFootprints` lee el estado, no lo publicado. Solo falla el del 7.
+
+**Tests**: `Preview`, `HydraulicWorks`, `EarthworksPublisher`, `RoadNetworkPublisher`, `WorkOrder` y `RoadFootprints` (sin lentas): 644 superados. El 7 sale de leer el código; no se ha reproducido con un test, porque esta sesión no escribe fuentes.
