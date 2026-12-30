@@ -37,7 +37,11 @@ public sealed class BuildDitchHandler(
         editor.Apply(edit);
         var stroke = BuildDitches.StrokeOf(command);
 
-        return ditches.Add(stroke, command.TypeId, default, command.Slope, command.Pins, chain!).Value;
+        // Until the command carries them: the width and depth of the type, and no mouth.
+        var type = types.Get(command.TypeId);
+        var profile = new DitchProfile(type.WidthCm, type.DepthUnits, OpensAtStart: false, OpensAtEnd: false);
+
+        return ditches.Add(stroke, command.TypeId, profile, command.Slope, command.Pins, chain!).Value;
     }
 
     // Why the order cannot be taken, or else the faces and the edit that digs them.

@@ -339,7 +339,7 @@ public sealed class DitchesTests
     // What the data allow today does not rule what was dug (a mod may have changed them).
     [Theory]
     [InlineData(1, 1)]
-    [InlineData(500, 50_000)]
+    [InlineData(150, 50_000)]
     public void Load_AProfileOutOfTheRangesOfTheData_KeepsIt(int widthCm, int depthUnits)
     {
         var ditches = Empty();

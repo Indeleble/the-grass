@@ -41,9 +41,9 @@ public sealed partial class Ditches : IDitchReader
     public Ditch DitchOf(DitchId id)
     {
         var row = RowOf(id);
-        var (stroke, slope, pins, state) = _traced[row];
+        var (stroke, slope, pins, state, profile) = _traced[row];
 
-        return new(id, stroke, _typeIds[row], slope, pins, state, default);
+        return new(id, stroke, _typeIds[row], slope, pins, state, profile);
     }
 
     public IReadOnlyList<ResolvedFace> FacesOf(DitchId id) => _chains[RowOf(id)].Faces;
@@ -54,11 +54,13 @@ public sealed partial class Ditches : IDitchReader
     /// </summary>
     /// <param name="stroke">What was drawn.</param>
     /// <param name="typeId">The load integer of its type.</param>
+    /// <param name="profile">Its width and depth, both positive, and its mouths.</param>
     /// <param name="slope">Fall of the bed per metre of ditch; never negative.</param>
     /// <param name="pins">Fixed beds, in the order of the chain and one per face at most; none in the MVP.</param>
     /// <param name="chain">The faces the stroke resolves to; at least one and without a fault.</param>
     /// <exception cref="ArgumentException">
-    /// No such type, a negative slope, a chain with a fault or without faces, or fixed beds out of it or of order.
+    /// No such type, a width or depth that is not positive, a negative slope, a chain with a fault or without faces,
+    /// or fixed beds out of it or of order.
     /// </exception>
     internal DitchId Add(
         Stroke stroke, int typeId, DitchProfile profile, Ratio slope, IReadOnlyList<PinnedBed> pins,
@@ -71,6 +73,11 @@ public sealed partial class Ditches : IDitchReader
         if (!_types.Contains(typeId))
         {
             throw new ArgumentException($"There is no ditch type {typeId}.", nameof(typeId));
+        }
+
+        if (!IsDiggable(profile))
+        {
+            throw new ArgumentException($"A ditch has a width and a depth: {profile}.", nameof(profile));
         }
 
         if (chain.Fault != ChannelFault.None)
@@ -92,7 +99,7 @@ public sealed partial class Ditches : IDitchReader
         var id = _ditches.Add();
         var row = _ditches.Count - 1;
         _typeIds[row] = typeId;
-        _traced[row] = new(stroke, slope, ownPins, DitchState.Operational);
+        _traced[row] = new(stroke, slope, ownPins, DitchState.Operational, profile);
         _chains[row] = new(chain.Faces);
 
         return id;
@@ -108,6 +115,9 @@ public sealed partial class Ditches : IDitchReader
 
         return copy;
     }
+
+    // Not against the ranges of the type: a mod may change them, and what was dug stays.
+    private static bool IsDiggable(DitchProfile profile) => profile.WidthCm > 0 && profile.DepthUnits > 0;
 
     // One order alone, so that the same ditch always has the same hash.
     private static bool AreInOrder(PinnedBed[] pins)
@@ -135,7 +145,8 @@ public sealed partial class Ditches : IDitchReader
             ? row
             : throw new InvalidOperationException($"There is no ditch {id.Value}.");
 
-    private readonly record struct Traced(Stroke Stroke, Ratio Slope, PinnedBed[] Pins, DitchState State);
+    private readonly record struct Traced(
+        Stroke Stroke, Ratio Slope, PinnedBed[] Pins, DitchState State, DitchProfile Profile);
 
     private readonly record struct Chain(IReadOnlyList<ResolvedFace> Faces);
 }
