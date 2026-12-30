@@ -45,6 +45,7 @@ public sealed class WallDemolitionController(IPlayerCommandInbox inbox, GridShap
     public void Take(ImmutableArray<StandingWall> walls)
     {
         _walls = walls;
+        _queued.RemoveWhere(wall => !IsStanding(wall));
         if (_marked.RemoveWhere(wall => !IsStanding(wall)) > 0)
         {
             Refresh();
@@ -124,18 +125,24 @@ public sealed class WallDemolitionController(IPlayerCommandInbox inbox, GridShap
             return HoldsAnother;
         }
 
-        return reason == ReasonCode.None ? Withdrawn : Other;
+        if (reason == ReasonCode.None)
+        {
+            return Withdrawn;
+        }
+
+        return WorkOrderRejections.IdOf(reason) is { } id ? TerrainRejectionTexts.Of(id) : Other;
     }
 
     private void Settle(TrackedOrder order)
     {
-        var wall = new WallId(order.Label.PlanId);
-        _queued.Remove(wall);
+        // An applied one stays queued: the wall falls a step later, and Take forgets it then.
         if (order.State == OrderState.Applied)
         {
             return;
         }
 
+        var wall = new WallId(order.Label.PlanId);
+        _queued.Remove(wall);
         Rejection = order.Reason;
         if (IsStanding(wall) && _marked.Add(wall))
         {
