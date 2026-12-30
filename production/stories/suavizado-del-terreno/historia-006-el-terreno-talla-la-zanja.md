@@ -1,7 +1,7 @@
 # Historia 006: El terreno talla la zanja por píxel
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: M-L
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
 > **Spike**: `prototypes/spike-suavizado-terrain3d/INFORME.md`, fila 6 (`godot/shaders/terrain_game.gdshader`).
@@ -80,3 +80,5 @@ Encontrados al repetir las capturas y arreglados aquí:
 - Zanjas de más de 5,7 m: el campo se corta en el margen de 6 m: queda un escalón en lo alto y las esquinas salen algo dentadas. `[PREGUNTA: aplicada la recomendada, dejar el margen del spike]`.
 - Sin probar junto a la zanja: caminos y hierba del sombreador (la escena no los enlaza) y la GPU (007).
 
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

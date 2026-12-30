@@ -1,7 +1,7 @@
 # Historia 004: El suelo sin excavar (altura, color y hierba)
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: `sesion/r1095-campo-excavado` · **Última actualización**: 2026-12-28
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
@@ -44,3 +44,6 @@
 
 ## Revisión de código
 Pendiente de la revisión independiente, que reparte la principal.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

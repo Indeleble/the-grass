@@ -1,7 +1,7 @@
 # Historia 007: Las zanjas rectas en el valle
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: `sesion/r1101-zanjas-en-el-valle` · **Última actualización**: 2026-12-29
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: L
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
@@ -64,3 +64,6 @@ Sesión propia más `godot-shaders-specialist` (solo lectura), sobre `30c960f3c`
 - Menor, nadie comprobaba que la hierba vuelva a subir: `Feed_…_RedrawsTheGroundAndItsGrass`; con la línea quitada falla (`Expected: [0] · Actual: []`).
 - Menor, el corte del cruce se atribuía a la simulación: corregido en «Pendientes».
 - Medio, el agua en roca: en la ficha 007b.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

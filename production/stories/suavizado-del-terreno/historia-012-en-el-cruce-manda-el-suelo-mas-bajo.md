@@ -1,7 +1,7 @@
 # Historia 012: En el cruce de zanjas manda el suelo más bajo
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: `sesion/r1099-cruce` · **Última actualización**: 2026-12-29
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
 > **Origen**: ficha 011, «Pendiente» (2026-12-29): `DugFieldTile.Offer` une dos formas por el borde más cercano, no por la que deja el suelo más bajo; 28 y 24 muestras hasta 0,76 m demasiado altas. **Antes de la 007.**
@@ -63,3 +63,6 @@ Update_AtAnyAngle_GivesTheLowestGroundOfBoth / WithTheDeeperTrenchDugFirst (10°
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

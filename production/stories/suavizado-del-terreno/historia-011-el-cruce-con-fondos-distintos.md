@@ -1,7 +1,7 @@
 # Historia 011: En un cruce con fondos distintos, las dos zanjas se ven enteras
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: `sesion/r1099-cruce` · **Última actualización**: 2026-12-29
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017, ADR-0010 (aprobados)
 > **Origen**: `production/informes/revisiones/previa-r1097-tallado.md`, «Para una historia». **Antes de la 007.**
@@ -74,3 +74,6 @@ Revisión independiente `previa-r1099-cruce.md` (2026-12-29): CON DEFECTOS. M1, 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

@@ -1,7 +1,7 @@
 # Historia 013: El talud de una zanja no cierra la otra en el cruce
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), regla 8 y «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado)
 > **Origen**: `production/informes/revisiones/previa-r1101-zanjas-en-el-valle.md`, «Para una historia»; visto en la captura 03 de la 007.
@@ -48,3 +48,5 @@ Collection: ["(26500, 20000): 98000 instead of 93000", "(31500, 20000): 98000 in
 ## Revisión de código
 Autorrevisión de la sesión r1103-talud-cruce (2026-12-29) sobre `44944cbda`; falta la previa de la principal. Arquitectura: solo `Presentation`, lee la publicación y no toca la simulación. TDD: test `ff25179dc` antes del arreglo `44944cbda`. Sin números de diseño nuevos. `HoldsBelow`, que recorría las formas vecinas, pasa a `IsCutDown`, que solo consulta lo último que cortó la celda. Sin hallazgos abiertos.
 
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

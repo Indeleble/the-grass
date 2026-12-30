@@ -1,7 +1,7 @@
 # Historia 007b: La lámina de agua sigue la forma
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: `sesion/r1101-zanjas-en-el-valle` · **Última actualización**: 2026-12-29
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: M
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
@@ -63,3 +63,6 @@ Segunda pasada de `godot-shaders-specialist` y hallazgo 5 de la previa (2026-12-
 - Medio, lecturas de los vértices secos: medido arriba, no pesa.
 - Menor, con dos aguas a distinta altura una esquina tomaba la de la otra: la esquina toma la de la zanja a su pie y, si no la hay, la más alta de las más cercanas. En 6 casos, de 44 a 6,5 m² de hueco; el resto, en «Pendientes». Captura 16.
 - Medio (hallazgo 5), talud seco en las esquinas del extremo, en roca honda: diferencias centrales y bajada al borde en dos pasos. De hasta 5,2 m² a 0,02 m² como mucho (24 casos, 3 y 5 m de hondo). Captura 15.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

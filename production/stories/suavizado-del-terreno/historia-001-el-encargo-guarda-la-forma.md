@@ -1,7 +1,7 @@
 # Historia 001: El encargo de excavar guarda la forma dibujada
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: `sesion/r1093-forma-excavada` · **Última actualización**: 2026-12-28
 > **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: M
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017, ADR-0010, ADR-0012 (aprobados; notas del 2026-12-28)
@@ -46,3 +46,6 @@ Revisión independiente (`previa-r1093-forma-excavada.md`): m1 (arco imposible) 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia la simulación: /soak-test con semilla fija sin regresiones.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar

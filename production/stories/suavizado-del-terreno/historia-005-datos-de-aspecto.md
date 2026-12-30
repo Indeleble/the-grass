@@ -1,7 +1,7 @@
 # Historia 005: Datos de aspecto de lo excavado
 
 > **Épica**: suavizado-del-terreno (`production/epics/suavizado-del-terreno.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Datos · **Estimación**: S
 > **Especificación**: `mundo/terraformacion` (aprobada), «Forma de lo excavado» · **ADR**: ADR-0017 (aprobado; nota del 2026-12-28)
 > **Spike**: `prototypes/spike-suavizado-terrain3d/INFORME.md`, fila T5 del Destino.
@@ -37,3 +37,6 @@
 
 ## Revisión de código
 Autorrevisión de la sesión (falta la independiente antes de integrar): sin valores de diseño en el código salvo los congelados de la migración, como las versiones 2 a 4; sin hallazgos.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: capturas dadas por buenas sin verlas (los defectos saldran al jugar); decisiones menores sin recopilar
