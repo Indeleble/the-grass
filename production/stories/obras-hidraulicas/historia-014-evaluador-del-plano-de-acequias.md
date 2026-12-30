@@ -30,7 +30,7 @@
 - [x] Datos de hoy: el perfil de solera (cota del terreno y solera por cara, en orden de trazo) se da como dato; ningún motivo ni aviso depende del agua (regla 29). — `…Evaluate_GivesTheGroundAndTheBedOfEachFaceInTraceOrder`
 
 ## Archivos
-Producción: 6 (la ficha preveía 4), más 6 del arreglo de la revisión previa (abajo).
+Producción: 6 (la ficha preveía 4), más 7 del arreglo de la revisión previa (abajo).
 - src/Simulation/Preview/WorldCapture.cs
 - src/Simulation/Preview/CaptureTerrainReader.cs
 - src/Simulation/Preview/DitchPlanEvaluator.cs (nuevo) `[PREGUNTA: aplicada la recomendada: en `Preview`, junto a la captura, como los demás evaluadores que leen la captura; alternativa: `HydraulicWorks/`]`
@@ -44,6 +44,7 @@ Arreglo de los hallazgos 1 y 2 (pasa del límite de 6 archivos; va en esta misma
 - src/Simulation/Roads/RoadFootprints.cs (solo un comentario)
 - src/Simulation/Publication/PublishedEarthworks.cs (un encargo terminado conserva su huella y no estorba a nadie)
 - src/Simulation/World/Terraforming/WorkOrders.Roads.cs
+- src/Simulation/Vegetation/FreeCells.cs (hallazgo 7)
 
 Tests: `tests/Simulation.Tests/Preview/` (nuevos y los de `CaptureReadersTests.cs:265`, que hoy esperan la excepción y cambian).
 
@@ -77,6 +78,8 @@ Nada (la captura y el evaluador están fuera del hash).
 - Sin rojo previo, como cobertura: los encargos sin empezar y en obra, el camino retirado,
   `BuildDitchTests.Build_OverTheBattersOfABuiltRoad_IsRejected` (el manejador ya lo hacía bien) y
   `TheEndedOrderOfARoad_IsInNobodysWayAsInTheState` (vigila que la huella publicada no estorbe).
+**Fallo inicial del hallazgo 7**: `Run_AfterTheWorkOfARoadEnds_GreensItsBattersAgain`, `Finished` y `Cancelled`:
+`Assert.True() Failure`, la hierba de la celda del talud seguía en 0 aunque `IsFree` ya la daba por libre.
 **Verde final**:
 - `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio.
 - Rápidas (`TheGrass.sln`, `Category!=Slow`): Presentation 3810 superadas; Simulation 12079, con 2 fallos que corrigió
@@ -86,6 +89,8 @@ Nada (la captura y el evaluador están fuera del hash).
 - Tras los arreglos (`5929038a6`): rápidas, Simulation 12 090 y Presentation 3 810 superadas; lentas en Release de
   `Roads`, `Terraforming`, `Publicacion`, `Session`, `SimCli` y `Presentation`, 262 superadas; día 1 12:00
   `53c88b320adbd892`, sin cambios.
+- Tras el hallazgo 7: rápidas, Simulation 12 092 y Presentation 3 810 superadas; lentas en Release de `Vegetation` y
+  `Terraforming`, 53 superadas; día 1 12:00 `53c88b320adbd892`, sin cambios (ese día no hay caminos).
 - `comprobar-deuda.ps1`: sin deuda abierta en los archivos.
 
 ## Decisiones propias
@@ -102,15 +107,35 @@ Nada (la captura y el evaluador están fuera del hash).
 - Un canal que no cabe en el registro de la GPU da `ditch_refused_by_the_ground` también en el plano.
 
 ## Revisión de código
-**Revisión independiente** (r1192, `previa-r1189-evaluador.md`): CON DEFECTOS, 6 hallazgos. Repaso del revisor pendiente.
+**Revisión independiente** (r1192, `previa-r1189-evaluador.md`): CON DEFECTOS, 6 hallazgos; el repaso (r1193)
+cierra esos seis y abre el 7. Repaso del 7 pendiente.
 - 1 (serio, talud de un camino construido) y 2 (medio, camino cancelado en cierre): `ec752b758`. El plano va de cada tramo
   vivo a su encargo, como el manejador.
 - 3 (medio, encargos de camino sin test): `d26e3eb52`, con `RoadWorkOrders` real en los tests del plano y del manejador.
 - 4 (medio, un comando por plano): historia 052, delante de la 041 y la 015.
 - 5 y 6 (menores): `5929038a6` y esta sección.
-- Barrido de los lectores de la huella publicada: los cuatro de `PublishedEarthworks` (`IsOverlapped`,
-  `IsOfEarlierSegment`, `IsPlannedByRoad` y los montones bajo un encargo) pasan por `Holds`, que ahora mira
-  `IsUnfinished`. En `Presentation` y `Game` nadie lee `Footprint`.
+- 7 (serio, la hierba no volvía a los taludes de un camino terminado o cancelado): `FreeSoilMap.MarkTaken` ya solo cuenta
+  los encargos sin terminar, como `FreeCells.IsFree`. Lo destapó `ec752b758`, y el barrido de entonces no lo vio porque
+  solo miró `PublishedEarthworks`, `Presentation` y `Game`.
+
+**Barrido de los lectores de la huella de un encargo** (repetido entero en `src`):
+
+| Lector | Encargo terminado | Test |
+|---|---|---|
+| `FreeSoilMap.MarkTaken` | no cuenta (hallazgo 7) | `HerbaceousDayStepTests.Run_AfterTheWorkOfARoadEnds_GreensItsBattersAgain` |
+| `PublishedEarthworks`: `IsOverlapped`, `IsOfEarlierSegment`, `IsPlannedByRoad`, `AutomaticsFor` | no cuenta (`Holds`) | `EarthworksPublisherTests.TheEndedOrderOfARoad_IsInNobodysWayAsInTheState` |
+| `DitchPlanEvaluator.DirtRoadCells` | cuenta si su tramo vive | `DitchPlanEvaluatorTests.Evaluate_OverTheBattersOfARoad_…`, `…TakenAway_IsBuildable` |
+| `WorkOrders.StillPublishes` (`EarthworksPublisher`) | compara la huella | `EarthworksPublisherTests.Publish_AfterAChangeOfFootprint_SharesANewObject` |
+| `WorkOrders.TryGetUnfinishedAt` | no cuenta | `ConfirmWorkOrderTests.TryGetUnfinishedAt_…` (dos) |
+| … la usa `FreeCells.IsFree` | no cuenta | `FreeCellsTests.IsFree_InTheFootprintOfAnUnfinishedWork_IsFalse` y el del hallazgo 7 |
+| … la usa `StockpilePlacement` | no cuenta | `StockpileTests.Place_InTheFootprintOfAnUnfinishedOrder_…`, `StockpileSurplusTests.Surplus_SkipsTheStockpileUnderAnUnfinishedOrder` |
+| … la usa `ClosingSurroundings` (`IsOccupied`, `CanReceive`) | no cuenta | ninguno con otro encargo al lado; anterior a la rama |
+| `WorkOrders`: `IsOverlapped`, `IsOfEarlierSegment`, `IsPlannedByRoad` | no cuenta (`IsUnfinishedAt`) | `ConfirmWorkOrderTests.Confirm_OverAFinishedOrder_IsAccepted`, `RoadWorkOrderTests` |
+| `WorkOrders.TryGetRoadFootprint` → `RoadFootprints.At` | cuenta si su tramo vive | `RoadWorkOrderFootprintTests`, `RoadFootprintsTests`, `BuildDitchTests.Build_OverTheBattersOfABuiltRoad_IsRejected` |
+| `RoadWorkOrders`: `AskedOf`, `TakesBackBanks`, `InPlaceOf` | leen el estado, que la rama no cambia | `CutUnfinishedRoadTests`, `SharedBanksTests` (indirectos) |
+| Guardado y hash (`WorkOrders.Saving`) | entera, siempre | `WorkOrdersSavingTests.A_road_order_keeps_its_group_its_nodes_and_its_footprint` |
+
+`Presentation` y `Game` no la leen: `TerrainOrderCancel` solo mira el id y el estado.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
