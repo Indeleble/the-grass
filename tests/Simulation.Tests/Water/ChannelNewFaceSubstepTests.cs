@@ -54,6 +54,19 @@ public sealed class ChannelNewFaceSubstepTests
         Assert.Equal([Parameters.MinSubsteps], game.Solver.Substeps);
     }
 
+    // An open end over a ravine has a bed far above it: with no water there, only the ditch counts.
+    [Fact]
+    public void ANewFaceOverADryRavine_CountsOnlyTheDepthOfTheDitch()
+    {
+        using var game = new Game();
+        var ravine = new ChannelEdit(
+            new FaceIndex(2 * ((5 * Side) + 3)), new ChannelFace(50, -100_000, FaceCm, 1_000, false));
+
+        game.Run(ChannelTestSolver.Edits([.. Edit(BedUnits).ChannelEdits, ravine]));
+
+        Assert.Equal([Full], game.Solver.Substeps);
+    }
+
     [Fact]
     public void AFaceAlreadyThere_EditedAgain_DoesNotCountAsNew()
     {

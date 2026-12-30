@@ -35,6 +35,7 @@ internal static class ChannelSubstepCases
         ["channel-substeps-deep-ditch"] = () => SameSubsteps(river: 0.05, DitchSubsteps, loaded: false),
         ["channel-substeps-deep-river"] = () => SameSubsteps(river: 2, expected: null, loaded: false),
         ["channel-substeps-loaded"] = () => SameSubsteps(river: 0.05, DitchSubsteps, loaded: true),
+        ["channel-substeps-new-ditch"] = NewDryDitch,
     };
 
     // Still water, so that the two summaries are the same to the unit.
@@ -129,6 +130,36 @@ internal static class ChannelSubstepCases
             : $"the twin sees other depths: {string.Join(", ", depths)}";
     }
 
+    // A ditch dug dry counts its depth until the summary knows it, and then nothing, the same with both solvers and
+    // after saving midway (obras hidráulicas 051).
+    private static string? NewDryDitch()
+    {
+        var (valley, channels) = RiverAndDitch(river: 0.05, ditchWater: false);
+        var cells = SubstepsOfTheCells(valley);
+        using var cpu = valley.NewCpu();
+        using var gpu = valley.NewGpu();
+        var (twin, _) = Run(cpu, valley, Start(valley), channels);
+        var (other, _) = Run(gpu, valley, Start(valley), channels);
+
+        // Saved after the first step, with the ditch still new.
+        var first = new WaterSimulation(cpu, valley.Parameters, Start(valley));
+        first.BeginStep(new WaterStepInput { ChannelEdits = channels });
+        while (first.Advance(int.MaxValue) > 0)
+        {
+        }
+
+        var (loaded, _) = Run(gpu, valley, first.Export(), channels);
+        GD.Print($"N without ditches {cells}; twin {string.Join(" ", twin)}; GPU {string.Join(" ", other)}; "
+            + $"GPU loaded {string.Join(" ", loaded)}");
+
+        var expected = Enumerable.Range(0, Steps).Select(step => step < ReadDelay ? DitchSubsteps : cells).ToArray();
+
+        return !twin.SequenceEqual(expected) ? $"N of the twin {string.Join(" ", twin)}"
+            : !other.SequenceEqual(expected) ? $"N of the GPU {string.Join(" ", other)}"
+            : !loaded.Take(Steps - 1).SequenceEqual(expected.Skip(1)) ? $"N once loaded {string.Join(" ", loaded)}"
+            : null;
+    }
+
     // Both solvers under the simulation, which plans each step with the summary of R steps back.
     private static string? SameSubsteps(double river, int? expected, bool loaded)
     {
@@ -180,12 +211,13 @@ internal static class ChannelSubstepCases
         WaterSubstepPlanner.Plan(valley.StartSummary(), valley.Parameters);
 
     // A still river in a trough and, apart from it, a face of ditch full to the brim.
-    private static (CoreValley Valley, ChannelEdit[] Channels) RiverAndDitch(double river)
+    private static (CoreValley Valley, ChannelEdit[] Channels) RiverAndDitch(double river, bool ditchWater = true)
     {
         var full = DitchFaceCm * WidthCm * DitchDepthMetres / CellAreaCm2;
         var valley = ChannelWaterMaps.Valley(
             new GridShape(Side, Side, ChunkSide), (_, z) => z == RiverRow ? Ground - 2.5 : Ground,
-            (x, z) => z == RiverRow ? river : z == 2 && x is 2 or 3 ? full : 0, CoreValley.TwinParameters);
+            (x, z) => z == RiverRow ? river : ditchWater && z == 2 && x is 2 or 3 ? full : 0,
+            CoreValley.TwinParameters);
         var ditch = ChannelWaterMaps.Channel(
             valley, ChannelWaterMaps.East(valley, 2, 2), Ground - DitchDepthMetres, DitchFaceCm, WidthCm);
 

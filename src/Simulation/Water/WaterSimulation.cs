@@ -14,7 +14,8 @@ public sealed class WaterSimulation
     // in the solver: both together are always R.
     private readonly Queue<WaterChunkSummary> _unused = new();
 
-    // The faces with channel the solver has: the planner takes the shortest of them (ADR-0020 D4).
+    // The faces with channel the solver has: the planner takes the shortest of them, and the depth of those the
+    // summary does not bring yet (ADR-0020 D4).
     private ChannelLengths _channels = ChannelLengths.None;
     private long _nextToRead;
     private long _nextStep;
@@ -68,8 +69,8 @@ public sealed class WaterSimulation
         Ledger.Load(snapshot);
         _unused.Clear();
 
-        // The first input after a load brings the whole table again.
-        _channels = ChannelLengths.None;
+        // The first input after a load brings the whole table again: the faces of the state are not new.
+        _channels = ChannelLengths.Loaded(snapshot.State, snapshot.NewDitchDepths);
         foreach (var summary in snapshot.PendingSummaries)
         {
             _unused.Enqueue(summary);
@@ -110,9 +111,11 @@ public sealed class WaterSimulation
         var lagged = _unused.Peek();
 
         // With the channels of this step, which the solver puts in before its first substep.
-        var channels = _channels.After(input.ChannelEdits);
+        var channels = _channels.After(input.ChannelEdits, _nextStep, ReadDelaySteps);
         _solver.BeginStep(
-            _nextStep, input, WaterSubstepPlanner.Plan(lagged, _parameters, channels.ShortestCm));
+            _nextStep,
+            input,
+            WaterSubstepPlanner.Plan(lagged, _parameters, channels.ShortestCm, channels.NewDitch));
 
         // Only now: a step the solver rejects has used nothing. The balances move with the use of the summary, not
         // with its arrival, so that they do not depend on how fast the solver answers.
@@ -137,7 +140,12 @@ public sealed class WaterSimulation
             WaitForNextSummary();
         }
 
-        return Ledger.AddTo(new WaterSnapshot(_nextStep, state, Array.AsReadOnly(_unused.ToArray())));
+        var snapshot = new WaterSnapshot(_nextStep, state, Array.AsReadOnly(_unused.ToArray()))
+        {
+            NewDitchDepths = _channels.StillNewAt(_nextStep, ReadDelaySteps),
+        };
+
+        return Ledger.AddTo(snapshot);
     }
 
     // Reading them as they arrive keeps the solver from holding them; the order of use does not change.
@@ -159,37 +167,75 @@ public sealed class WaterSimulation
     }
 }
 
-/// <summary>The length of every face with channel, in cm, as the edits of the steps leave them.</summary>
+/// <summary>
+/// The length of every face with channel, in cm, as the edits of the steps leave them, and the depth of the faces
+/// added in the last R steps, which no summary planned with brings yet.
+/// </summary>
 internal sealed class ChannelLengths
 {
+    // 0 for a face of a loaded state that the first input has not brought yet.
     private readonly Dictionary<int, ushort> _byFace;
 
-    private ChannelLengths(Dictionary<int, ushort> byFace)
+    // Oldest first.
+    private readonly NewDitchDepth[] _new;
+
+    private ChannelLengths(Dictionary<int, ushort> byFace, NewDitchDepth[] added)
     {
         _byFace = byFace;
+        _new = added;
 
-        // The minimum does not depend on the order of the dictionary.
-        ShortestCm = byFace.Count == 0 ? 0 : byFace.Values.Min();
+        // Neither the minimum nor the maximum depends on the order of the dictionary or of the list.
+        ShortestCm = byFace.Values.Where(length => length > 0).DefaultIfEmpty().Min();
+        NewDitch = new NewDitchDepth(
+            0,
+            added.Select(entry => entry.DepthUnits).DefaultIfEmpty().Max(),
+            added.Select(entry => entry.HollowUnits).DefaultIfEmpty().Max());
     }
 
-    public static ChannelLengths None { get; } = new([]);
+    public static ChannelLengths None { get; } = new([], []);
 
     /// <summary>0 without channels.</summary>
     public int ShortestCm { get; }
 
-    /// <summary>A new table, as a step the solver rejects must leave this one as it was.</summary>
-    public ChannelLengths After(IReadOnlyList<ChannelEdit> edits)
+    /// <summary>The deepest of the new faces, of whatever step; all 0 without any.</summary>
+    public NewDitchDepth NewDitch { get; }
+
+    public static ChannelLengths Loaded(WaterState state, IReadOnlyList<NewDitchDepth> added)
     {
+        var byFace = new Dictionary<int, ushort>(state.ChannelCount);
+        for (var position = 0; position < state.ChannelCount; position++)
+        {
+            byFace.Add(state.ChannelFaceAt(position).Value, 0);
+        }
+
+        return new ChannelLengths(byFace, [.. added]);
+    }
+
+    /// <summary>The faces that a step still counts as new: those added less than R steps before it.</summary>
+    public NewDitchDepth[] StillNewAt(long step, int readDelaySteps) =>
+        [.. _new.Where(entry => step - entry.Step < readDelaySteps)];
+
+    /// <summary>A new table, as a step the solver rejects must leave this one as it was.</summary>
+    public ChannelLengths After(IReadOnlyList<ChannelEdit> edits, long step, int readDelaySteps)
+    {
+        var added = StillNewAt(step, readDelaySteps);
         if (edits.Count == 0)
         {
-            return this;
+            return added.Length == _new.Length ? this : new ChannelLengths(_byFace, added);
         }
 
         var byFace = new Dictionary<int, ushort>(_byFace);
+        // The row of a mouth is below 0: the drop from its bed to that of its hollow.
+        var (deepest, drop) = (0, 0);
         foreach (var edit in edits)
         {
             if (edit.Channel is { } channel)
             {
+                if (!byFace.ContainsKey(edit.Face.Value))
+                {
+                    (deepest, drop) = (Math.Max(deepest, channel.BedUnits), Math.Max(drop, -channel.BedUnits));
+                }
+
                 byFace[edit.Face.Value] = channel.LengthCm;
             }
             else
@@ -198,6 +244,8 @@ internal sealed class ChannelLengths
             }
         }
 
-        return new ChannelLengths(byFace);
+        var entry = new NewDitchDepth(step, deepest, drop > 0 ? drop + deepest : 0);
+
+        return new ChannelLengths(byFace, entry.DepthUnits > 0 || entry.HollowUnits > 0 ? [.. added, entry] : added);
     }
 }

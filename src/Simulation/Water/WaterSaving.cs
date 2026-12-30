@@ -52,6 +52,13 @@ internal sealed partial class WaterStateHashing : ISavableState
             first = reader.ReadInt64();
         }
 
+        NewDitchDepth[] added = [];
+        if (first == WaterSectionFormat.NewDitchDepthsMarker)
+        {
+            added = ReadNewDitchDepths(reader);
+            first = reader.ReadInt64();
+        }
+
         var nextStep = WaterSectionFormat.AtLeast(first, 0, "next step");
         ReadSheet(reader, state);
         var summaries = ReadSummaries(reader, shape);
@@ -68,6 +75,7 @@ internal sealed partial class WaterStateHashing : ISavableState
         {
             RetiredBalances = balances,
             PendingWithdrawalSystems = waiting,
+            NewDitchDepths = added,
         });
     }
 
@@ -159,6 +167,23 @@ internal sealed partial class WaterStateHashing : ISavableState
         }
     }
 
+    // A list without entries is never written.
+    private static NewDitchDepth[] ReadNewDitchDepths(ICanonicalReader reader)
+    {
+        var added = new NewDitchDepth[WaterSectionFormat.AtLeast(reader.ReadCount(), 1, "new ditch steps")];
+        var previous = -1L;
+        for (var i = 0; i < added.Length; i++)
+        {
+            var step = WaterSectionFormat.AtLeast(reader.ReadInt64(), previous + 1, "new ditch step");
+            var depth = WaterSectionFormat.Units(reader, "new ditch depth");
+            var hollow = WaterSectionFormat.Units(reader, "new ditch hollow");
+            added[i] = new NewDitchDepth(step, depth, hollow);
+            previous = step;
+        }
+
+        return added;
+    }
+
     // Only a value written from single precision comes back as itself; by its bits, as -0 and 0 differ in the hash.
     private static void ThrowIfRounded(double kept, double saved, string field)
     {
@@ -216,6 +241,9 @@ internal static class WaterSectionFormat
 {
     // Part of the format: the section starts with the next step, which is never negative.
     public const long ChannelsMarker = -1;
+
+    // Part of the format: announces the new faces of ditch, after the channels (obras hidráulicas 051).
+    public const long NewDitchDepthsMarker = -3;
 
     // Part of the format: a summary with water in a ditch starts with this, which no step can be. Without it the
     // summary is written as before obras hidráulicas 010.
