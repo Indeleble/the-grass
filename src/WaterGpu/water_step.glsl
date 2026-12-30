@@ -323,7 +323,8 @@ int surface_seen_from(int channel_bed, Side side)
 }
 
 // ChannelFlux.Move: the sheet takes the side of the cell less the width of the channel; the channel, a rectangular
-// section with its bed below the elevation of the face and the same free surface, over its own length.
+// section with its bed below the elevation of the face (above it where the row is negative, as in a mouth) and the
+// same free surface, over its own length.
 void move_channelled_face(uint cell, uint other, uint direction, Side from, Side to, uint record)
 {
     uint face = cell * 2u + direction;
