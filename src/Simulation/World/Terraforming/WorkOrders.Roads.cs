@@ -8,8 +8,8 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>The road an order is of and the nodes its segment shares cells at, which are those it ends at and those under
-/// its platforms; the default value is no road.</summary>
+/// <summary>The road an order is of and the nodes its segment shares cells at, which are those it ends at and those
+/// under its platforms; the default value is no road.</summary>
 /// <param name="Without">The orders given up for this one, which count as gone already. Only the state knows them: an
 /// order priced over a capture replaces none.</param>
 internal readonly record struct RoadSite(
@@ -300,9 +300,9 @@ public sealed partial class WorkOrders : IWorkOrderSites
                 .ThenBy(cell => cell.Cell),
         ];
 
-        /// <summary>Whether the site is of the same road, or the cell is of a node of both or of one where the site cuts
-        /// this road. The later of the two may have laid a platform there the other did not know of, so a cell of the node
-        /// for one of them is for both. An order of no road goes with nothing.</summary>
+        /// <summary>Whether the site is of the same road, or the cell is of a node of both or of one where the site
+        /// cuts this road. The later of the two may have laid a platform there the other did not know of, so a cell of
+        /// the node for one of them is for both. An order of no road goes with nothing.</summary>
         public bool GoesWith(CellIndex cell, in RoadSite site)
         {
             if (site.Group == default || Group == 0)

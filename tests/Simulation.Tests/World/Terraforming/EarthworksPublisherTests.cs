@@ -581,6 +581,7 @@ public sealed class EarthworksPublisherTests
 
         public bool IsWet(SiteId storage) => false;
 
-        public void Empty(SiteId storage, IReadOnlyCollection<CellIndex> footprint) => throw new NotSupportedException();
+        public void Empty(SiteId storage, IReadOnlyCollection<CellIndex> footprint) =>
+            throw new NotSupportedException();
     }
 }

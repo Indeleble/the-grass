@@ -41,7 +41,8 @@ public sealed class CaptureReadersTests
         var road = _network.AddRoad();
         var (west, centre, east, south) = (new Mm2(10_000, 100_000), new Mm2(100_000, 100_000),
             new Mm2(200_000, 100_000), new Mm2(100_000, 220_000));
-        var nodes = new[] { west, centre, east, south }.Select((at, i) => (Id: _network.AddNode(at, 10 * (i + 1)), At: at)).ToArray();
+        var nodes = new[] { west, centre, east, south }
+            .Select((at, i) => (Id: _network.AddNode(at, 10 * (i + 1)), At: at)).ToArray();
         _first = Add(road, nodes[0], nodes[1]);
         _second = Add(road, nodes[1], nodes[2]);
         _third = _network.AddSection(new(
@@ -102,7 +103,9 @@ public sealed class CaptureReadersTests
             Assert.Equal(
                 (expected.Id, expected.Road, expected.Start, expected.End, expected.TypeId, expected.WidthMm),
                 (read.Id, read.Road, read.Start, read.End, read.TypeId, read.WidthMm));
-            Assert.Equal((expected.PlanMode, expected.ProfileMode, expected.Condition), (read.PlanMode, read.ProfileMode, read.Condition));
+            Assert.Equal(
+                (expected.PlanMode, expected.ProfileMode, expected.Condition),
+                (read.PlanMode, read.ProfileMode, read.Condition));
             Assert.Equal(_network.Axis(id).ToArray(), reader.Axis(id).ToArray());
         }
     }
@@ -198,12 +201,14 @@ public sealed class CaptureReadersTests
             () => CapturedChunk.TakingOwnership(new TerrainChunk(3), stacked, deepColumn with { FillsByDepth = [] }));
     }
 
-    // CA-H033-1: a stroke has two points at least, so a section with no usable axis reads as the line between its nodes.
+    // CA-H033-1: a stroke has two points at least, so a section with no usable axis reads as the line between its
+    // nodes.
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    public void Section_WithAnAxisOfLessThanTwoDistinctPoints_IsTheStraightLineBetweenItsNodes_AndNeverThrows(int axisPoints)
+    public void Section_WithAnAxisOfLessThanTwoDistinctPoints_IsTheStraightLineBetweenItsNodes_AndNeverThrows(
+        int axisPoints)
     {
         var (start, end) = (new Mm2(0, 0), new Mm2(10_000, 0));
         var roads = new PublishedRoadNetwork(

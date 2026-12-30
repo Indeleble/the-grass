@@ -12,18 +12,21 @@ namespace TheGrass.Simulation.Preview;
 /// </summary>
 public sealed class CaptureTerrainReader : ITerrainReader
 {
-    private const string NotCaptured = "The capture does not hold it; its publication has to be extended, not given a default.";
+    private const string NotCaptured =
+        "The capture does not hold it; its publication has to be extended, not given a default.";
 
     // Openings are thousandths (ADR-0020 D1): a ditch has no gate yet, so it is fully open.
     private const ushort FullyOpen = 1_000;
 
     private readonly WorldCapture _capture;
+    private readonly FaceChannels _grid;
     private readonly IReadOnlySet<FaceIndex>? _planned;
 
     public CaptureTerrainReader(WorldCapture capture)
     {
         ArgumentNullException.ThrowIfNull(capture);
         _capture = capture;
+        _grid = new(capture.Shape);
     }
 
     /// <param name="planned">Faces that will have a canal once the earlier traces of a plan are built; a live set.
@@ -57,7 +60,7 @@ public sealed class CaptureTerrainReader : ITerrainReader
     {
         if (_capture.TryGetCanal(face, out var canal))
         {
-            var (owner, neighbour) = new FaceChannels(Shape).CellsOf(face);
+            var (owner, neighbour) = _grid.CellsOf(face);
             var ground = DitchBed.GroundOf(Surface(owner), Surface(neighbour));
             channel = new FaceChannelRow(
                 face, checked((ushort)canal.WidthCm), ground.Units - canal.BedElevationUnits,
@@ -78,7 +81,8 @@ public sealed class CaptureTerrainReader : ITerrainReader
 
     public ReadOnlySpan<FootprintOwner> EntitiesIn(TerrainChunk chunk) => throw new NotSupportedException(NotCaptured);
 
-    public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) => throw new NotSupportedException(NotCaptured);
+    public long ChunkVersion(TerrainChunk chunk, TerrainLayerGroup group) =>
+        throw new NotSupportedException(NotCaptured);
 
     public ChunkRows<FillStratumRow> FillStrata(TerrainChunk chunk) => throw new NotSupportedException(NotCaptured);
 

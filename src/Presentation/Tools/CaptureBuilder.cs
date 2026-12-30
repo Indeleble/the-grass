@@ -59,7 +59,8 @@ public sealed class CaptureBuilder
     /// <summary>The chunks last declared; empty with no tool open.</summary>
     public ImmutableArray<int> Region { get; private set; } = [];
 
-    /// <summary>Takes the chunks and the published objects of a publication; the caller gives it back afterwards.</summary>
+    /// <summary>Takes the chunks and the published objects of a publication; the caller gives it back afterwards.
+    /// </summary>
     public void Apply(StepPublication publication)
     {
         ArgumentNullException.ThrowIfNull(publication);
@@ -83,7 +84,8 @@ public sealed class CaptureBuilder
             : current with { ToolRegionChunks = Region };
     }
 
-    /// <summary>What a capture of these plan chunks would hold; equal signatures give captures of equal content.</summary>
+    /// <summary>What a capture of these plan chunks would hold; equal signatures give captures of equal content.
+    /// </summary>
     public CaptureSignature Signature(ReadOnlySpan<int> planChunks)
     {
         var chunks = 0L;
@@ -118,7 +120,8 @@ public sealed class CaptureBuilder
         if (HasChunkWhere(needed, missing: false))
         {
             var tooDeep = needed.Where(_replica.IsTooDeep);
-            return new(null, $"Chunks {string.Join(", ", tooDeep)} have a column deeper than {_replica.FillDepths} fills.");
+            return new(
+                null, $"Chunks {string.Join(", ", tooDeep)} have a column deeper than {_replica.FillDepths} fills.");
         }
 
         var capture = new WorldCapture(
@@ -165,9 +168,12 @@ public sealed class CaptureBuilder
         foreach (var chunk in chunks)
         {
             var (x, z) = (chunk % _shape.ChunksX, chunk / _shape.ChunksX);
-            for (var row = Math.Max(0, z - _marginChunks); row <= Math.Min(_shape.ChunksZ - 1, z + _marginChunks); row++)
+            var (firstRow, lastRow) = (Math.Max(0, z - _marginChunks), Math.Min(_shape.ChunksZ - 1, z + _marginChunks));
+            var (firstColumn, lastColumn) =
+                (Math.Max(0, x - _marginChunks), Math.Min(_shape.ChunksX - 1, x + _marginChunks));
+            for (var row = firstRow; row <= lastRow; row++)
             {
-                for (var column = Math.Max(0, x - _marginChunks); column <= Math.Min(_shape.ChunksX - 1, x + _marginChunks); column++)
+                for (var column = firstColumn; column <= lastColumn; column++)
                 {
                     around.Add((row * _shape.ChunksX) + column);
                 }

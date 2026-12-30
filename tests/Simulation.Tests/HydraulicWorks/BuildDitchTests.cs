@@ -714,7 +714,8 @@ public sealed class BuildDitchTests
         // On a bare grid of the same size, whatever the game already holds.
         public static ChannelChain ChainOf(Stroke stroke) => GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
 
-        public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) => [.. ChainOf(stroke).Faces.Select(face => face.Face)];
+        public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) =>
+            [.. ChainOf(stroke).Faces.Select(face => face.Face)];
 
         public static BuildDitchCommand Command(Stroke stroke, DitchProfile profile) =>
             Command(stroke) with { Profile = profile };

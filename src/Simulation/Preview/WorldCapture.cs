@@ -60,7 +60,8 @@ public sealed class CapturedChunk
 
     /// <summary>A chunk that keeps the layers it is given instead of copying them: the caller hands them over and
     /// never writes them again.</summary>
-    public static CapturedChunk TakingOwnership(TerrainChunk chunk, ChunkGroundLayers ground, ChunkColumnLayers column) =>
+    public static CapturedChunk TakingOwnership(
+        TerrainChunk chunk, ChunkGroundLayers ground, ChunkColumnLayers column) =>
         new(chunk, ground, column, copy: false);
 
     /// <param name="slot">The place of the cell in the chunk, row by row.</param>
