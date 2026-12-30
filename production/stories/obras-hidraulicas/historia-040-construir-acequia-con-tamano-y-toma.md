@@ -1,7 +1,7 @@
 # Historia 040: Construir una acequia con ancho, hondo, bocas y toma elegidos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (037, 038, 039 y 044)
+> **Estado**: Bloqueada (039 y 051)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -50,7 +50,7 @@ Al integrar, la principal añade las cuatro razones al glosario de identificador
 El hash con acequias. Sin ellas, nada.
 
 ## Dependencias
-- Depende de: 037, 038, 039 y 044.
+- Depende de: 037, 038, 039, 044 y 051.
 - Desbloquea: 031, 032, 012b y 014.
 
 ## Evidencias

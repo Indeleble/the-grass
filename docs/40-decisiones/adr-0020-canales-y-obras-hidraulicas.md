@@ -493,3 +493,10 @@ Fuente: obras-hidraulicas 010, hallazgo 1 de `production/informes/revisiones/pre
 - Una cara más corta que `min_channel_face_length_m` (en `data/water/core`) entra en el agua con ese largo. Se aplica al cuantizar la fila, así que vale igual para el flujo, los subpasos y los dos solvers. La fila de la rejilla y el trazo no cambian: se puede trazar lo que se quiera (caso límite 18).
 - Motivo: N₂ usa la cara más corta de todo el mapa; una de 1 cm llevaría unos 24.000 subpasos.
 - Valor 1 m, medido en obras 048 y dado por bueno por el usuario (2026-12-30): quita entre un 1,2 y un 4,9 % de caudal en el montaje del test y hasta un 16 % en cadenas de muchas caras cortas (`previa-r1143-caras-cortas.md`).
+
+### 2026-12-30: la acequia nueva cuenta en SCp desde el paso en que se construye (D4). Decisión del usuario
+
+Fuente: `production/informes/revisiones/previa-r1159-boca.md`; obras-hidraulicas 051.
+- Desde el paso de la edición y hasta que el resumen la trae, N₂ cuenta el largo de las caras nuevas y el hondo que pueden llegar a tener. Después, como antes. Sin acequias no cambia nada.
+- Motivo: con el retardo del resumen, abrir una boca echa agua fuera (hasta 11,5 m³ con 50 caras de 1 m; unos 200 L contando la acequia desde el principio).
+- El margen extra por velocidad se mide en la 051 y no se decide aquí.
