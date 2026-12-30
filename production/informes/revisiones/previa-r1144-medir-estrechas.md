@@ -3,8 +3,42 @@
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1146-rev-estrechas (solo lectura, Opus) · **Diff**: `main...sesion/r1144-medir-estrechas` (`80478f8ff`..`317325be8`; solo tests y ficha)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
+
+*(Estado tras el repaso r1148. La primera ronda, desde «En corto», cerró con 6 abiertos y se conserva tal cual.)*
+
+## Repaso r1148 (2026-12-30, `bf2d0fd92..ebec38183`)
+Los 6 hallazgos están corregidos. Queda uno nuevo, menor: el Courant del primer paso no se mide.
+
+**Comprobado**: rama recompilada en Release, 69 casos `ChannelNarrow*`: 64 pasan, 5 saltados, 0 fallan. Premisas, historia, documentos y deuda, sin hallazgos. Aparte, una sonda temporal con el montaje nuevo: Courant por cara en los primeros 60 s, y los 120 casos con la fórmula de paredes de la 036.
+
+| # | Estado | Prueba |
+|---|---|---|
+| 1 Aporte de golpe | Corregido | Se reparte en cada subpaso y el balance sigue exacto. El golpe queda anotado aparte |
+| 2 Caudal | Corregido | Media de todos los subpasos de la ventana |
+| 3 Altura | Corregido | Cada celda sobre el fondo de su zanja; `ChannelNarrowDitchTests`, con su fallo inicial |
+| 4 Desbordes | Corregido | `AssertDischarge` exige 0 L fuera; los 6 que rebosan están en su lista |
+| 5 `[PREGUNTA]` de 0,3 m | Corregido | Reescrita con las medidas nuevas; la recomendación se sostiene |
+| 6 Listas viejas | Corregido | `TheKnownFailures_StillFail`; lo vi caer con un binario que aún llevaba una rotura |
+
+**7. [MENOR] El Courant no se mira en el primer paso, y la ficha dice que sí** (`ChannelNarrowDitch.cs`, `Start`: avanza sin `Watch`).
+- En esos 2 s pasan de 1 otros **12 casos** que no están en la lista: son 44 de 120, no 32. El máximo es 2,87 (1 × 1 a 0,02, 45°, 80 %), no 1,23, y en 2 casos llega a la segunda cara.
+- No cambia la conclusión: es el mismo llenado en seco, va a la 037 y después del paso 5 no queda ninguno.
+- **Arreglo**: medir también el primer paso y corregir la lista, el `Skip` y la ficha (criterio, tabla y «Decisiones propias»). Ojo: antes del primer `Advance` la zanja aún no existe en `Ditches`; si se lee ahí la altura, sale toda la hondura como agua.
+
+**Diferencias con la primera ronda**
+- **Courant, 32 casos y no 0**: el error era de mi texto. El 0 con aporte repartido valía solo en régimen; mis propias medidas ya daban 5 de 6 casos por encima de 1 en la primera cara, al empezar. Los 32 salen iguales en la sonda.
+- **Altura, 89 casos y no 0**: no se contradicen. Mi 0 de 60 era con paredes y el doble de subpasos; la rama mide sin paredes. Con paredes y los subpasos de hoy, **0 de 90 fallan por debajo de 0,02** en altura, temblor y caudal, y 20 de 30 a 0,02. La 036 puede cumplir su criterio.
+
+**Para la principal**
+- 036: con paredes dejan de temblar **los dos** casos, también 1 × 1 a 0,003, que la ficha y la 050 dan a la 050. El de 0,2 × 0,2 llana asienta su caudal.
+- 036: 0,2 × 0,2 a 0,003, 45° y 80 % pasa de Courant 1 por milésimas tras los 10 primeros segundos; `TheCourantNumber_OnceTheHeadIsWet_IsUnderOne` caerá ahí.
+- 037: cita 32 casos y 1,23; son 44 y 2,87.
+
+**Sin comprobar**: los 120 casos con ×4 subpasos (repetidos solo los 8 que anota el test) y la llegada con paredes en este montaje.
+
+---
 
 **En corto**: casi todo el temblor, el +47 % de caudal y los 61 casos de Courant salen del montaje. Es del agua el freno a pendiente 0,02: llega tarde, sube el nivel y desborda. Antes de la 036 no hace falta una historia del agua, sino corregir el montaje en esta rama. La historia del freno va justo después de la 036.
 
