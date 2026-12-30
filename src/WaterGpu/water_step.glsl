@@ -110,6 +110,9 @@ const uint OUTLETS = 2u;
 const uint FLAGS_WORD = 11u;
 const uint NEAR_FLAG = 1u;
 const uint SHUT_SHIFT = 27u;
+// The face word: the width in cm in its low bits and the signed bed below the face in the rest.
+const int BED_SHIFT = 8;
+const uint WIDTH_MASK = 255u;
 
 #include "water_ditch.glsl"
 
@@ -312,6 +315,13 @@ int quarter(bool forwards, Side from, Side to)
     return (forwards ? from.water : to.water) / k.donor_share;
 }
 
+// ChannelFlux.SurfaceSeenFrom: water falls freely off a bed above a cell, as in a mouth, so that cell does not count
+// below it.
+int surface_seen_from(int channel_bed, Side side)
+{
+    return channel_bed > side.bed ? max(side.surface, channel_bed) : side.surface;
+}
+
 // ChannelFlux.Move: the sheet takes the side of the cell less the width of the channel; the channel, a rectangular
 // section with its bed below the elevation of the face and the same free surface, over its own length.
 void move_channelled_face(uint cell, uint other, uint direction, Side from, Side to, uint record)
@@ -319,13 +329,18 @@ void move_channelled_face(uint cell, uint other, uint direction, Side from, Side
     uint face = cell * 2u + direction;
     uint slot = record * 2u + direction;
     uint row = channel_table[record * RECORD_WORDS + 1u + direction];
-    float width = float(row & 0xFFFFu) / CM_PER_METRE;
+    uint width_cm = row & WIDTH_MASK;
+    // Signed: the shift keeps the sign.
+    int bed_units = int(row) >> BED_SHIFT;
+    float width = float(width_cm) / CM_PER_METRE;
     float length_metres = float((channel_table[record * RECORD_WORDS + 3u] >> (LENGTH_BITS * direction))
         & LENGTH_MASK) / CM_PER_METRE;
     float sheet_width = k.cell_side_metres - width;
     int over_ground = sheet_depth(from, to);
-    int over_bed = max(from.surface, to.surface)
-        - (min(from.bed, to.bed) - int(row >> 16) * k.units_per_elevation);
+    int channel_bed = min(from.bed, to.bed) - bed_units * k.units_per_elevation;
+    int channel_from = surface_seen_from(channel_bed, from);
+    int channel_to = surface_seen_from(channel_bed, to);
+    int over_bed = max(channel_from, channel_to) - channel_bed;
 
     bool sheet_flows = !is_film(over_ground);
     bool channel_flows = !is_film(over_bed);
@@ -333,8 +348,8 @@ void move_channelled_face(uint cell, uint other, uint direction, Side from, Side
     float along = 0.0;
     if (channel_flows)
     {
-        precise float slope = float(to.surface - from.surface) * k.unit_depth_metres / length_metres;
-        float walls = wall_factor(row & 0xFFFFu, int(row >> 16), over_bed);
+        precise float slope = float(channel_to - channel_from) * k.unit_depth_metres / length_metres;
+        float walls = wall_factor(width_cm, bed_units, over_bed);
         along = inertial(channel_flow_now[slot], channel_flow_now[slot], over_bed, slope, walls);
     }
 
