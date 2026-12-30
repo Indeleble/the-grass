@@ -42,7 +42,7 @@ Ver la rampa en 3D antes de confirmar: el plano sigue marcándola sobre el suelo
 042.
 
 ## Evidencias
-**Fallo inicial:** con los tests definitivos sobre el código de `dca553800`, `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~FootbridgeAccess" -m:1`: 19 fallan, 77 pasan.
+**Fallo inicial**: con los tests definitivos sobre el código de `dca553800`, `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~FootbridgeAccess" -m:1`: 19 fallan, 77 pasan.
 - `Access_BringsTheGroundUpToTheEndOfTheDeck` (lado y esquina): `Assert.InRange() Failure` · `Range: (104500000 - 105000000)` · `Actual: 103660500` (0,13 m bajo el tablero).
 - `Ground_StaysOnceTheFootbridgeIsGone` (lado y esquina): `Assert.InRange() Failure`, por lo mismo.
 - `Ground_IsNeverOverTheDeck` (tablero bajando): `34787 over the deck at Mm2 { X = 25100, Z = 33000 }`.
@@ -50,7 +50,7 @@ Ver la rampa en 3D antes de confirmar: el plano sigue marcándola sobre el suelo
 - `Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp` (042, ajustado): `Assert.Equal() Failure` · `Expected: 115000` · `Actual: 112321`.
 - CA-H042b-3 y 4 son guardas: ya pasan sin la implementación.
 - `Plan_WithEarthOverTheDeckThatCannotBeLowered_IsStillPriced` guarda el fin del bucle de recorte: se colgaba (detector a 40 s) con la primera versión del bucle.
-**Verde final:** sobre `693ad672a`.
+**Verde final**: sobre `693ad672a`.
 - Rápidas (`Category!=Slow`): `Simulation.Tests`, 11856 pasan, 0 fallan, 1 omitido; `Presentation.Tests`, 3801 pasan (pasada antes del último arreglo, que solo toca `src/Simulation/Roads`).
 - Lentas en Release de `Roads`, `Session` y `SimCli`: 95 de 96. Falló `SessionVegetationCostTests.ADayOfTheGrass_InAGameOfFourKilometres_FitsItsTime` por tiempo (22,2 ms, tope 20) con la máquina ocupada; repetida sola, pasa.
 - Hash con río (`--seed 1 --days 1`): día 1 12:00 `53c88b320adbd892`, el esperado; 24:00 `0c6d60f624eafa2c`.
