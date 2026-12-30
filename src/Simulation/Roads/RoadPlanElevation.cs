@@ -89,38 +89,14 @@ internal sealed class RoadPlanElevation
 
         var faults = NotReused(profile.Faults(_ground, limits, SpacingMm)).ToList();
 
-        return NamingShortAccess(faults, topology, profile, maxRise);
-    }
-
-    // Rule 9: the last step of a ramp that rides to the free end of its road, and is still off the ground there, is
-    // not a slope of the road: it is too short. The fault then gives two lengths, not where it is.
-    private IEnumerable<ProfileFault> NamingShortAccess(
-        List<ProfileFault> faults, RoadSectionTopology topology, TerrainFollowingProfile profile, int maxRisePpm)
-    {
-        if (FreeEndedAccessOf(topology) is not { } access)
-        {
-            return faults;
-        }
-
-        var length = TerrainFollowingProfile.LengthsOf(topology.Axis.AsSpan())[^1];
-        bool IsLastStep(ProfileFault fault) => fault.Code == RoadPlanReasons.SlopeTooSteep
-            && (access.IsDeckFirst ? fault.ToMm == length : fault.FromMm == 0);
-
-        // A ramp that reaches the ground before the end does not cover the whole road.
-        if (profile.DeckRamps() is not [var ramp] || ramp != new DeckRamp(0, length) || !faults.Any(IsLastStep))
-        {
-            return faults;
-        }
-
-        var needed = LengthNeededBy(access, length, maxRisePpm);
-
-        return faults.Where(fault => !IsLastStep(fault))
-            .Append(new(RoadPlanReasons.AccessTooShort, length, needed));
+        return FreeEndedAccessOf(topology, stops[^1], maxRise) is { } access
+            ? ShortAccess.Naming(access, profile, faults, _ground)
+            : faults;
     }
 
     // A road off one deck whose other stops take any height: nothing but its length stops its ramp. [PREGUNTA:
     // aplicada la recomendada] One that ends at a node or crosses a road before the ground keeps slope_too_steep.
-    private FreeEndedAccess? FreeEndedAccessOf(RoadSectionTopology topology)
+    private FreeEndedAccess? FreeEndedAccessOf(RoadSectionTopology topology, long lengthMm, int maxRisePpm)
     {
         var isDeckFirst = IsDeckEnd(topology.Stops[0]);
         var deck = isDeckFirst ? 0 : topology.Stops.Length - 1;
@@ -133,28 +109,9 @@ internal sealed class RoadPlanElevation
 
         var (first, last) = (topology.Axis[0], topology.Axis[^1]);
 
-        return isDeckFirst ? new(true, first, last, height) : new(false, last, first, height);
-    }
-
-    // [PREGUNTA: aplicada la recomendada] Past the free end the ground is taken to go on as it does from the deck to
-    // it, on a straight line. Zero when the ramp gets no nearer to it.
-    private long LengthNeededBy(FreeEndedAccess access, long length, int maxRisePpm)
-    {
-        var deck = (long)access.DeckHeight * GroundSurface.FinePerTenthMm;
-        var (under, ahead) = (_ground.FineAt(access.Deck), _ground.FineAt(access.Free));
-        var side = Math.Sign(deck - ahead);
-        var gap = side * (deck - under);
-        var fall = (long)((Int128)maxRisePpm * GroundSurface.FineOfMm(length) / 1_000_000);
-        var closed = fall + (side * (ahead - under));
-        if (closed <= 0)
-        {
-            return 0;
-        }
-
-        // Rounded up; a ground falling all but as fast as the ramp asks for more than a parameter holds.
-        var needed = (((Int128)length * gap) + closed - 1) / closed;
-
-        return (long)Int128.Min(needed, int.MaxValue);
+        return isDeckFirst
+            ? new(true, first, last, height, lengthMm, maxRisePpm)
+            : new(false, last, first, height, lengthMm, maxRisePpm);
     }
 
     /// <summary>The steepest rise of a section: that of its type, or the one the player set if lower.</summary>
@@ -350,8 +307,6 @@ internal sealed class RoadPlanElevation
 
         return profile;
     }
-
-    private readonly record struct FreeEndedAccess(bool IsDeckFirst, Mm2 Deck, Mm2 Free, int DeckHeight);
 
     // Only the plane of the platform is read here, which the profiles of the branches do not change.
     private sealed class LevelBranches : IBranchProfile
