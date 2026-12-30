@@ -20,6 +20,9 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
 {
     private const int LengthMm = 30_000;
 
+    // Of the ditch that takes water: its bank is chosen for this very depth.
+    private const int DepthUnits = 5_000;
+
     [Fact]
     public void ADitchFromTheRiver_IsOnTheGridInTheNextStepAndSurvivesASave()
     {
@@ -68,7 +71,6 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
     {
         const int stepsPerDay = 1_440;
         const double arrivalMetres = 0.010;
-        const int depthUnits = 5_000;
         var valley = SessionValley.Generate(
             new ValleyRequest(
                 SessionFixture.Content, "1", MapTestData.Base.River.MapSizeM, GameSession.ValidatePurposes()),
@@ -87,7 +89,7 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
         var stroke = FromALowBank(session, valley.Terrain.StaticWater.Channel);
         var command = SessionDitchesTests.Command(session, stroke);
         SessionDitchesTests.Send(
-            session, command with { Profile = command.Profile with { DepthUnits = depthUnits, OpensAtStart = true } });
+            session, command with { Profile = command.Profile with { DepthUnits = DepthUnits, OpensAtStart = true } });
         var ditches = SessionDitchesTests.DitchesOf(session);
         var faces = ditches.FacesOf(Assert.Single(ditches.Ids.ToArray()));
         var end = EndOf(session.Terrain.Shape, faces);
@@ -154,7 +156,7 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
     }
 
     // The first river cell, in the order of the list, beside a bank between 0.45 and 0.50 m over its bed, from
-    // which 30 m in a straight line can be dug 0.5 m deep.
+    // which 30 m in a straight line can be dug as deep as the test does.
     private static Stroke FromALowBank(GameSession session, IReadOnlyList<CellIndex> river)
     {
         const int lowest = 4_500;
@@ -185,7 +187,7 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
         grounds[0] = session.Terrain.Surface(bank);
 
         return DitchBed.Resolve(
-            chain, grounds, rows, type with { DepthUnits = 5_000 }, SessionDitchesTests.Slope, []).Reason is null;
+            chain, grounds, rows, type with { DepthUnits = DepthUnits }, SessionDitchesTests.Slope, []).Reason is null;
     }
 
     private static Elevation[] GroundsOf(GameSession session, ChannelChain chain)
