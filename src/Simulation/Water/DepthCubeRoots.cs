@@ -1,8 +1,8 @@
 namespace TheGrass.Simulation.Water;
 
 /// <summary>
-/// The cube root of the sheet over a face, by its depth in whole water units (D90, montaje 018). The depth of a face
-/// is always a whole number of units, so each root is the same bits as <see cref="SurfaceFlux.CubeRoot"/>; it is
+/// The cube root of a length of a face in whole water units of depth (D90, montaje 018): its depth and, in a face with
+/// channel, the width and the wetted perimeter of its section (obras hidráulicas 036). Each root is the same bits as <see cref="SurfaceFlux.CubeRoot"/>; it is
 /// computed once per depth instead of once per face and substep, where it was the dearest sum of the face.
 /// </summary>
 /// <remarks>
