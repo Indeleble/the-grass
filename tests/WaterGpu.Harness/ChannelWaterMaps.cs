@@ -78,7 +78,8 @@ internal static class ChannelWaterMaps
     private static readonly StrokeSection WideSection = new(100, 1, 6_000);
     private static readonly StrokeSection SpikeSection = new(50, DitchDepthMetres, InflowUnitsPerStep);
 
-    // The open end of obras hidráulicas 046: a flat ditch of 20 faces and the ground falling beyond it.
+    // The open end of obras hidráulicas 046: a flat ditch of 20 faces and a gully of one cell falling beyond it. A
+    // wider slope spreads a sheet whose edges sit on the wet threshold, 1 unit apart between the solvers (IoU 0.973).
     private const int OpenEndHead = 2;
     private const int OpenEndFaces = 20;
     private const double OpenEndGround = 9.5;
@@ -189,7 +190,8 @@ internal static class ChannelWaterMaps
     {
         const int end = OpenEndHead + OpenEndFaces;
         var valley = Valley(
-            PitShape, (x, _) => x <= end ? Land : OpenEndGround - (OpenEndFall * (x - end - 1)), (_, _) => 0,
+            PitShape,
+            (x, z) => x > end && z == PitRow ? OpenEndGround - (OpenEndFall * (x - end - 1)) : Land, (_, _) => 0,
             Parameters);
         var open = Channel(valley, East(valley, end, PitRow), Land - MouthInDepth);
         open = open with { Channel = open.Channel!.Value with { IsOpenEnd = true } };

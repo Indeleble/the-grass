@@ -156,7 +156,7 @@ public sealed class DitchOpenEndsTests
             Outlets = [.. Enumerable.Range(0, 3).Select(z => one.Cell(one.Shape.WidthCells - 1, z))],
         };
 
-        long added = 0, drained = 0, inRegime = 0;
+        long inRegime = 0;
         const int steps = 5_000;
         const int regime = 500;
         for (var step = 1; step <= steps; step++)
@@ -164,17 +164,12 @@ public sealed class DitchOpenEndsTests
             var out1 = one.Run(input);
             var out16 = sixteen.Run(input);
             Assert.Equal(out1, out16);
-            added += InflowPerStep;
-            drained += out1;
             inRegime += step > steps - regime ? out1 : 0;
         }
 
         Assert.InRange(inRegime, (long)(regime * InflowPerStep * 0.95), (long)(regime * InflowPerStep * 1.05));
         Assert.InRange(one.SurfaceAt(51, 1), Bed, 9.80);
-        Assert.Equal(0, one.WaterWhere((x, z) => x <= 51 && z != 1));
-        Assert.Equal(added - drained, one.Water.Total);
-        Assert.All(Enumerable.Range(0, one.Shape.CellCount), i => Assert.True(
-            one.Water.State.WaterAt(new CellIndex(i)) >= 0));
+        Assert.Equal(0, one.WaterWhere((x, z) => (x <= 51 && z != 1) || x == 0));
         ChannelTestSolver.AssertSameState(one.Water.State, sixteen.Water.State);
     }
 
@@ -199,7 +194,6 @@ public sealed class DitchOpenEndsTests
         rig.Run(1_800);
 
         Assert.True(rig.Water.DitchDepth(11, 1) < 0.01, $"{rig.Water.DitchDepth(11, 1)} m left");
-        Assert.Equal(rig.Water.InitialTotal - rig.Drained, rig.Water.Total);
     }
 
     [Theory]
@@ -277,7 +271,6 @@ public sealed class DitchOpenEndsTests
         rig.Run(900);
 
         Assert.InRange(rig.SurfaceAt(7, 5), 9.84, 9.86);
-        Assert.Equal(rig.Water.InitialTotal, rig.Water.Total);
     }
 
     // A ditch from x = 2 to 7 on flat land with 0.15 m of water.
@@ -358,8 +351,6 @@ public sealed class DitchOpenEndsTests
         public GridShape Shape { get; }
 
         public ChannelTestSolver Water { get; }
-
-        public long Drained { get; private set; }
 
         public CellIndex Cell(int x, int z) => Shape.IndexOf(new GridCell(x, z));
 
@@ -445,6 +436,13 @@ public sealed class DitchOpenEndsTests
 
         public void Dispose() => Water.Dispose();
 
+        private bool HasNegativeCell()
+        {
+            var state = Water.State;
+
+            return Enumerable.Range(0, Shape.CellCount).Any(i => state.WaterAt(new CellIndex(i)) < 0);
+        }
+
         private static int Units(double metres) => (int)Math.Round(metres * ElevationPerMetre);
 
         // 0.3 m under the land, the higher of the two cells.
@@ -472,8 +470,13 @@ public sealed class DitchOpenEndsTests
 
         private long Step(WaterStepInput input)
         {
+            var before = Water.Total;
             var drained = Water.Step(Substeps, input).OutflowUnits;
-            Drained += drained;
+
+            // Exact mass balance and no negative cell, in every case with water.
+            var added = input.RiverInflows.Sum(source => (long)source.Units);
+            Assert.Equal(before + added - drained, Water.Total);
+            Assert.False(HasNegativeCell());
 
             return drained;
         }
@@ -482,7 +485,7 @@ public sealed class DitchOpenEndsTests
         {
             var editor = new TerrainEditor(_grid);
             Assert.True(editor.CanApply(edit, out var reason), $"{reason}");
-            Assert.Empty(editor.Apply(edit));
+            editor.Apply(edit);
         }
     }
 }

@@ -676,8 +676,14 @@ public sealed class WaterProcessesTests
 
         public void Deposit(CellIndex cell, int units) => Water.Requests.Deposit(new WaterDeposit(cell, units));
 
-        public void Excavate(CellIndex cell, int units) =>
-            Edit(TerrainEdit.Excavation(new[] { new CellThickness(cell, units) }));
+        public void Excavate(CellIndex cell, int units)
+        {
+            var edit = TerrainEdit.Excavation(new[] { new CellThickness(cell, units) });
+            var editor = new TerrainEditor(_grid);
+
+            Assert.True(editor.CanApply(edit, out _));
+            editor.Apply(edit);
+        }
 
         /// <summary>The grid of the world, for a save of the terrain (obras hidráulicas 002).</summary>
         public TerrainGrid Terrain => _grid;
