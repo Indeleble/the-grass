@@ -75,7 +75,7 @@ internal static class ChannelFlux
         var slope = (to.Surface - from.Surface) * WaterKernelCoefficients.UnitDepthMetres
             / (channel.LengthCm / CmPerMetre);
 
-        return flux.Inertial(inChannel.Flow, inChannel.Flow, depthUnits, slope);
+        return flux.ChannelFlow(inChannel.Flow, depthUnits, slope, channel.WidthCm);
     }
 
     private static FaceMove Carry(SurfaceFlux flux, double flow, double width, int remainder)

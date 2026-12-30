@@ -63,6 +63,9 @@ internal sealed class SurfaceFlux
     private const double CellSideMetres = WaterKernelCoefficients.CellSideMetres;
     private const double UnitDepthMetres = WaterKernelCoefficients.UnitDepthMetres;
 
+    // A unit conversion: a centimetre is 100 units of elevation (0.1 mm).
+    private const long DepthUnitsPerCm = WaterKernelCoefficients.UnitsPerElevationUnit * 100;
+
     private readonly WaterKernelCoefficients _coefficients;
     private readonly DepthCubeRoots _cubeRoots;
 
@@ -119,7 +122,27 @@ internal sealed class SurfaceFlux
         var theta = _coefficients.Theta;
         var carried = (theta * memory.Flow) + ((1 - theta) * memory.NeighbourFlow);
 
-        return Inertial(carried, memory.Flow, depthUnits, slope);
+        return Inertial(carried, memory.Flow, depthUnits, slope, walls: 1);
+    }
+
+    /// <summary>
+    /// The new flow of a channel (m²/s), before the donor cap. Its walls rub too: with the hydraulic radius of the
+    /// rectangular section, width × depth / (width + 2 × depth), the friction of the bed is multiplied by
+    /// ((width + 2 × depth) / width)^(4/3) (ADR-0020, note of 2026-12-29).
+    /// </summary>
+    /// <param name="oldFlow">The old flow of the channel.</param>
+    /// <param name="depthUnits">The depth over the bed of the channel, not a film.</param>
+    /// <param name="slope">Fall of the surface per metre, negative towards the second side.</param>
+    /// <param name="widthCm">The width of the channel.</param>
+    public double ChannelFlow(double oldFlow, long depthUnits, double slope, int widthCm)
+    {
+        // The roots come from the table of depths: the width and the wetted perimeter are whole units too, and
+        // the quotient of their roots is the root of the quotient.
+        var width = widthCm * DepthUnitsPerCm;
+        var perimeter = width + (2 * depthUnits);
+        var walls = (double)perimeter / width * (_cubeRoots.Of(perimeter) / _cubeRoots.Of(width));
+
+        return Inertial(oldFlow, oldFlow, depthUnits, slope, walls);
     }
 
     /// <summary>
@@ -129,11 +152,12 @@ internal sealed class SurfaceFlux
     /// <param name="oldFlow">The old flow of the face, which the friction reads.</param>
     /// <param name="depthUnits">The depth that moves, not a film.</param>
     /// <param name="slope">Fall of the surface per metre, negative towards the second side.</param>
-    public double Inertial(double carried, double oldFlow, long depthUnits, double slope)
+    /// <param name="walls">How many times the friction of the bed that of the whole section is.</param>
+    private double Inertial(double carried, double oldFlow, long depthUnits, double slope, double walls)
     {
         var depth = depthUnits * UnitDepthMetres;
         var driven = carried - (Gravity * depth * _coefficients.SubstepSeconds * slope);
-        var friction = _coefficients.FrictionFactor * Math.Abs(oldFlow)
+        var friction = _coefficients.FrictionFactor * Math.Abs(oldFlow) * walls
             / (depth * depth * _cubeRoots.Of(depthUnits));
 
         return driven / (1 + friction);
