@@ -487,7 +487,8 @@ internal sealed class MouthRig : IDisposable
             if (flow != 0 && depths[k] > 0.0001)
             {
                 var speed = Math.Abs(flow) / depths[k];
-                WorstCourant = Math.Max(WorstCourant, (speed + Math.Sqrt(9.81 * depths[k])) * seconds / (_setting.FaceCm / 100.0));
+                var courant = (speed + Math.Sqrt(9.81 * depths[k])) * seconds / (_setting.FaceCm / 100.0);
+                WorstCourant = Math.Max(WorstCourant, courant);
             }
         }
     }
