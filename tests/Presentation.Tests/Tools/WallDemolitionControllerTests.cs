@@ -11,7 +11,7 @@ using static TheGrass.Presentation.Tests.Tools.RoadEditControllerTests;
 
 namespace TheGrass.Presentation.Tests.Tools;
 
-/// <summary>Story tools 157-1: from pointing at a built wall to the order that takes it down, and back.</summary>
+/// <summary>Story tools 157:from pointing at a built wall to the order that takes it down, and back.</summary>
 public class WallDemolitionControllerTests
 {
     private const int RadiusMm = 800;
@@ -163,6 +163,34 @@ public class WallDemolitionControllerTests
 
         Assert.Empty(_walls.Marked);
         Assert.Null(_walls.Rejection);
+    }
+
+    // The wall falls a step after the order is applied: paused in between, it still stands.
+    [Fact]
+    public void AnOrderApplied_WithTheWallStillStanding_CannotBeMarkedAgain()
+    {
+        _walls.Mark(new(12_000, 10_000), RadiusMm);
+        _walls.Confirm();
+        Publish(new CommandOutcome(FakeInbox.TicketOf(1), true, ReasonCode.None, 0));
+
+        Assert.True(_walls.Mark(new(12_000, 10_000), RadiusMm));
+
+        Assert.Empty(_walls.Marked);
+    }
+
+    [Fact]
+    public void TextOf_AReasonSharedWithTheWorkOrders_HasTheirText()
+    {
+        (ReasonCode Reason, string Id)[] shared =
+        [
+            (WorkOrderRejections.BatterDoesNotLand, "batter_does_not_land"),
+            (WorkOrderRejections.BuildingInFootprint, "building_in_footprint"),
+            (WorkOrderRejections.HydraulicWork, "hydraulic_work"),
+            (WorkOrderRejections.OverlapsWorkOrder, "overlaps_work_order"),
+        ];
+
+        Assert.All(shared, one => Assert.Equal(
+            new TextKey("tools.terrain_reason." + one.Id), WallDemolitionController.TextOf(one.Reason)));
     }
 
     [Fact]
