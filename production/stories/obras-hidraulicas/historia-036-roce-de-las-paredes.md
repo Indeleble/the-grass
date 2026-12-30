@@ -27,6 +27,7 @@ En la cara con canal, el rozamiento se multiplica por `((ancho + 2 × altura) / 
 ## Criterios de aceptación
 - [ ] Test antes de `ChannelFlux`, con altura constante, régimen y pendiente 0,003 (aserción que falla: 0,2 × 0,2 lleva unos 21 L/s y se esperan 10,3 ± 2 %). Casos, también ± 2 %: 0,5 × 0,3 → 62,2 L/s; 1 × 0,3 → 154; 1 × 1 → 752; 0,2 × 1 → 63,3.
 - [ ] El criterio de altura de la 034 pasa sin `Skip`: curva de remanso ± 10 %, con pendientes por debajo de 0,02. El tramo de 0,02 lo frena el tope de un cuarto y es de la [050](historia-050-el-tope-frena-la-acequia-en-pendiente.md) (revisión r1146). Los demás de la 034 siguen en verde.
+- [ ] La 0,2 × 0,2 llana a 45° y 5 % deja de temblar (2,7 mm, límite 2) y asienta el caudal (−10 %) (obras 034; sin medir que las paredes basten).
 - [ ] Una cara sin canal da **exactamente** lo mismo que hoy: los tests del agua sin acequias no cambian ningún valor.
 - [ ] El factor se calcula igual en la gemela y en la GPU, con la tolerancia de paridad de `channel-water-straight0`, en una de 0,2 × 0,2 y otra de 1 × 1.
 - [ ] `ChannelFidelityTests`: las referencias de S-7c (llegada 11 min a 225 m, 28,7 m³) se midieron sin paredes. Se sustituyen por las nuevas, medidas con 8 veces más subpasos, y la ficha anota las dos. Las tolerancias no se tocan.

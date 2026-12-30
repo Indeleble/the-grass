@@ -15,6 +15,7 @@ El tope que deja salir un cuarto del agua de una celda limita la velocidad a 0,3
 
 ## Criterios de aceptación
 - [ ] Test antes: los casos de la 034 a 0,02 (llegada ± 15 %, caudal ± 5 %, altura ± 10 %, nada fuera) sin `Skip`.
+- [ ] También los tres casos al 80 % a pendiente 0,003 (0,2 × 1 a 45°; 1 × 1 a 0° y 45°, que además tiembla 32 mm a 45°) (obras 034, 2026-12-30).
 - [ ] Balance exacto y ninguna celda negativa.
 - [ ] Se mide el coste en la gemela y en la GPU, y se busca algo más barato que doblar los subpasos de todo el mapa. Si cambia un ADR o el hash sin acequias, se propone y se para.
 
