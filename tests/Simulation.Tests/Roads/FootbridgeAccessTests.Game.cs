@@ -98,9 +98,10 @@ public sealed partial class FootbridgeAccessTests
 
         public static RoadPlan Access(RoadNodeId node) => Access(node, new(24_000, RowZ), Ground + Rise);
 
-        public static RoadPlan Access(RoadNodeId node, Mm2 end, int endTenthMm) => Plan(new RoadPlanSection(
+        // From the west; from the east with a length less than zero.
+        public static RoadPlan Access(RoadNodeId node, Mm2 end, int endTenthMm, int lengthMm = 12_000) => Plan(new RoadPlanSection(
             new Stroke(
-                [new StrokePoint(new(end.X - 12_000, end.Z)),
+                [new StrokePoint(new(end.X - lengthMm, end.Z)),
                     new StrokePoint(end, new Anchor(AnchorKind.Node, node.Value), endTenthMm)],
                 [default(Primitive)]),
             Width,

@@ -19,6 +19,9 @@ public sealed partial class FootbridgeAccessTests
 {
     private const int Half = Metre / 2;
     private const int Tolerance = 500;
+    // Half the fall of the deck over one cell, for the mean of the cell at the end and the one under the deck, and what
+    // both are lowered so that their bank fits under it.
+    private const int SteepTolerance = 2_100;
     private const int LevelDeckMm = 16_000;
     private const int FallingDeckMm = 8_000;
     private const int StepsToShape = 30;
@@ -56,10 +59,8 @@ public sealed partial class FootbridgeAccessTests
         var falling = Built(end, rise, FallingDeckMm, far, x => -Math.Max(0, x - end.X) * 3);
 
         AssertUnderTheDeck(level.Game, end, LevelDeckMm, rise, rise, LevelDeckMm);
-        // Up to a cell short of the far end, whose ground is read from cells past the deck.
-        AssertUnderTheDeck(falling.Game, end, FallingDeckMm, rise, far, FallingDeckMm - CellMm);
-        // Half the fall of one cell, at most: the mean of the cell at the end and the one under the deck.
-        AssertGroundAt(falling.Game, end, rise, 1_400);
+        AssertUnderTheDeck(falling.Game, end, FallingDeckMm, rise, far, FallingDeckMm);
+        AssertGroundAt(falling.Game, end, rise, SteepTolerance);
     }
 
     // CA-H042b-3: the earth laid under the deck is next to the node. Past it there is only the bank of that earth, as
