@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1146-rev-estrechas (solo lectura, Opus) · **Diff**: `main...sesion/r1144-medir-estrechas` (`80478f8ff`..`317325be8`; solo tests y ficha)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, `151c6d193` y `ea5f062bb`): el hallazgo 7 está cerrado. El montaje pone la zanja en un paso 0 sin agua y mide el Courant desde el primer paso; test antes (falló con 1,08), lista de casos conocidos, `Skip` y ficha corregidos. Solo tests y ficha.
 
 *(Estado tras el repaso r1148. La primera ronda, desde «En corto», cerró con 6 abiertos y se conserva tal cual.)*
 
