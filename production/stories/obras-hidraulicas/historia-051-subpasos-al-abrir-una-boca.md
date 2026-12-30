@@ -95,7 +95,7 @@ Ronda de arreglos de la revisión: 13 fallan por aserción.
 
 ## Revisión de código
 **Autorrevisión** (2026-12-30, la sesión que implementó): sin Godot, `DateTime` ni azar en `Simulation`; mínimos y máximos sin depender del orden; sin números de diseño nuevos.
-**Revisión independiente** (r1179, `previa-r1176-subpasos-boca.md`): CON DEFECTOS, 4 hallazgos, los cuatro arreglados en la rama con su test antes. **Falta el repaso del revisor.**
+**Revisión independiente** (r1179, `previa-r1176-subpasos-boca.md`): CON DEFECTOS, 4 hallazgos, los cuatro arreglados en la rama con su test antes. Repaso (r1182): APROBADA.
 - 1 (serio, boca sola) y 2 (medio, cara sin fila tras cargar): `ChannelLengths` en `WaterSimulation.cs`. 3 (bloque −3): `WaterSaving.cs`. 4: tests de dos ediciones, cara quitada y arnés (guardado desde la GPU y boca con agua).
 - Barrido de casos parecidos: boca de fila 0 o positiva y cara que une dos acequias, cubiertas por la misma regla. Bajar una boca ya construida o abrir su compuerta (razonado, sin medir): el agua de su hueco ya la cuenta el resumen.
 

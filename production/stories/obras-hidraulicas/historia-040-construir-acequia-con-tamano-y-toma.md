@@ -1,7 +1,7 @@
 # Historia 040: Construir una acequia con ancho, hondo, bocas y toma elegidos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Bloqueada (051)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M

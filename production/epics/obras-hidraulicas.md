@@ -70,13 +70,13 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 037 | [La boca en la gemela](../stories/obras-hidraulicas/historia-037-la-boca-en-f1-y-en-la-gemela.md) | Lógica | M | 3 | 036 | Implementada |
 | 038 | [La boca en la GPU](../stories/obras-hidraulicas/historia-038-la-boca-en-la-gpu.md) | Integración | S | 2 | 037 | Implementada |
 | 039 | [Estado con tamaño y bocas](../stories/obras-hidraulicas/historia-039-estado-y-guardado-con-tamano-y-bocas.md) | Lógica | S | 4 | 035 | Implementada |
-| 040 | [Construir con tamaño y toma](../stories/obras-hidraulicas/historia-040-construir-acequia-con-tamano-y-toma.md) | Lógica | M | 5 | 037, 038, 039, 044, 051 | Bloqueada (051) |
+| 040 | [Construir con tamaño y toma](../stories/obras-hidraulicas/historia-040-construir-acequia-con-tamano-y-toma.md) | Lógica | M | 5 | 037, 038, 039, 044, 051 | Lista |
 | 041 | [Recortar en la boca y partir](../stories/obras-hidraulicas/historia-041-recortar-en-la-boca-y-partir-al-cruzar.md) | Lógica | M | 5 | 014, 040 | Bloqueada (014) |
 | 042 | [Prototipo del dibujo de 0,2 m](../stories/obras-hidraulicas/historia-042-prototipo-del-dibujo-de-02-m.md) | Prototipo | 1 día | 0 | 017e | Lista |
 | 043 | [Campo con eje y ancho](../stories/obras-hidraulicas/historia-043-campo-de-la-acequia-con-eje-y-ancho.md) | Lógica | M | 5 | 039, 042 | Bloqueada (042) |
 | 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 6 | — | Implementada |
 | 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
-| 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Bloqueada (037, 038 y 044) |
+| 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Lista |
 | 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Hecha |
 | 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Hecha |
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |

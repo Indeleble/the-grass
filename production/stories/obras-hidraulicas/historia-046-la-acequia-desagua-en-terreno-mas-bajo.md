@@ -1,7 +1,7 @@
 # Historia 046: La acequia desagua en el terreno más bajo que toca su extremo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (037, 038 y 044)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
