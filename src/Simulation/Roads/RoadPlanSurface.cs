@@ -88,6 +88,15 @@ internal static class RoadPlanSurface
         return CellsOf(runs, shape).Select(cell => cell.Index);
     }
 
+    /// <summary>The centre of a cell of the map.</summary>
+    public static Mm2 CentreOf(GridShape shape, CellIndex cell)
+    {
+        const int Half = GridResolve.CellSizeMm / 2;
+        var at = shape.CellAt(cell);
+
+        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
+    }
+
     /// <summary>The cells of the runs with their centres, in the order of the runs.</summary>
     public static IEnumerable<(CellIndex Index, Mm2 Centre)> CellsOf(CellRowRun[] runs, GridShape shape)
     {

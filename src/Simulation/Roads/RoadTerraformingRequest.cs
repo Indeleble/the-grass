@@ -232,7 +232,7 @@ internal sealed class BuildRequests(
     {
         var asked = AskedOf(id);
         var parts = PartsOf(id);
-        var surfaces = asked.Surface.ToLookup(target => ClosestTo(CentreOf(target.Cell), parts));
+        var surfaces = asked.Surface.ToLookup(target => ClosestTo(RoadPlanSurface.CentreOf(shape, target.Cell), parts));
 
         return [.. parts.Select((part, i) =>
         {
@@ -360,14 +360,6 @@ internal sealed class BuildRequests(
     private static int ClosestTo(Mm2 centre, IReadOnlyList<CutPart> parts) => Enumerable.Range(0, parts.Count)
         .MinBy(i => RoadPlanTopology.ClosestOn(parts[i].Axis, centre).SquaredDistanceMm2);
 
-    private Mm2 CentreOf(CellIndex cell)
-    {
-        const int Half = GridResolve.CellSizeMm / 2;
-        var at = shape.CellAt(cell);
-
-        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
-    }
-
     // Those known already are kept: a part has the nodes its order had, with the cells of the platform it already reached.
     private RoadNodeCells CellsOf(PlannedNode node, ImmutableArray<RoadNodeCells> known)
     {
@@ -484,19 +476,12 @@ internal sealed partial class RoadPlanChecks
         return
         [
             .. earthworks.Segments.SelectMany(segment => segment.Cells)
-                .SelectMany(cell => decks.Where(deck => deck.IsOver(CentreOf(cell.Cell)))
-                    .Select(deck => new TargetCell(cell.Cell, new Elevation(deck.HeightBeside(CentreOf(cell.Cell)))))
+                .SelectMany(cell => decks.Select(deck => (Deck: deck, Centre: RoadPlanSurface.CentreOf(_shape, cell.Cell)))
+                    .Where(under => under.Deck.IsOver(under.Centre))
+                    .Select(under => new TargetCell(cell.Cell, new Elevation(under.Deck.HeightBeside(under.Centre))))
                     .Where(cap => cell.Target.Units > cap.Target.Units
                         && !(laid.TryGetValue(cap.Cell, out var held) && held <= cap.Target.Units))),
         ];
-    }
-
-    private Mm2 CentreOf(CellIndex cell)
-    {
-        const int Half = GridResolve.CellSizeMm / 2;
-        var at = _shape.CellAt(cell);
-
-        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
     }
 
     /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of
