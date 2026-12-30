@@ -91,21 +91,21 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 041 | [La parte ajustada se ve con su forma original y su motivo](../stories/herramientas-de-trazado/historia-041-la-parte-ajustada-a-la-vista.md) | Presentation + Game | UI | Hecha | 039, 040 |
 | 041b | [La silueta discontinua de la parte ajustada](../stories/herramientas-de-trazado/historia-041b-la-silueta-de-la-parte-ajustada.md) | Presentation | UI | Hecha | 041 |
 | 041c | [El texto del radio mínimo](../stories/herramientas-de-trazado/historia-041c-texto-del-radio-minimo.md) | Presentation | Datos | Hecha | — |
-| 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Implementada | 048 |
-| 048b2 | [Los botones de modo, aparte](../stories/herramientas-de-trazado/historia-048b2-los-botones-de-modo-aparte.md) | Presentation | UI | Implementada | 048b |
+| 048b | [El modo curva en el panel y junto al cursor](../stories/herramientas-de-trazado/historia-048b-el-modo-curva-en-el-panel-y-el-cursor.md) | Presentation | UI | Hecha | 048 |
+| 048b2 | [Los botones de modo, aparte](../stories/herramientas-de-trazado/historia-048b2-los-botones-de-modo-aparte.md) | Presentation | UI | Hecha | 048b |
 | 154 | [El plano de caminos sigue al suelo cuando cambia](../stories/herramientas-de-trazado/historia-154-el-plano-de-caminos-sigue-al-suelo.md) | Presentation | Lógica | Lista | 088d3b2 |
-| 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Implementada | 051 |
-| 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Implementada | 051 |
-| 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Implementada | caminos 029d-1 |
-| 110b | [La altura por defecto y el suelo de la pasarela](../stories/herramientas-de-trazado/historia-110b-la-altura-por-defecto-y-el-suelo-de-la-pasarela.md) | Presentation | Lógica | Implementada | 110 |
-| 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Implementada | 110 |
+| 051b | [Los quiebros rectos de un trazo con arcos se redondean](../stories/herramientas-de-trazado/historia-051b-los-quiebros-de-un-trazo-con-arcos.md) | Presentation | Lógica | Hecha | 051 |
+| 051c | [El fantasma dibuja el arco](../stories/herramientas-de-trazado/historia-051c-el-fantasma-dibuja-el-arco.md) | Presentation | Lógica | Hecha | 051 |
+| 110 | [El plano de caminos admite trazos de pasarela](../stories/herramientas-de-trazado/historia-110-el-plano-admite-trazos-de-pasarela.md) | Presentation | Lógica | Hecha | caminos 029d-1 |
+| 110b | [La altura por defecto y el suelo de la pasarela](../stories/herramientas-de-trazado/historia-110b-la-altura-por-defecto-y-el-suelo-de-la-pasarela.md) | Presentation | Lógica | Hecha | 110 |
+| 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Hecha | 110 |
 | 155 | [La pasarela se ve en 3D antes de confirmar](../stories/herramientas-de-trazado/historia-155-la-pasarela-en-3d-antes-de-confirmar.md) | Presentation | Visual | Lista | 111 |
 | 156 | [Elegir la altura de cada extremo de la pasarela](../stories/herramientas-de-trazado/historia-156-la-altura-de-cada-extremo-de-la-pasarela.md) | Presentation | UI | Lista | 111 |
 | 157 | [Demoler un muro al instante desde el valle](../stories/herramientas-de-trazado/historia-157-demoler-un-muro-al-instante.md) | Presentation | Integración | Lista | 088d4b |
 | 158 | [Botones en el panel para las medidas](../stories/herramientas-de-trazado/historia-158-botones-de-medidas-en-el-panel.md) | Presentation | UI | Lista | — |
 | 159 | [Elegir el ancho de caminos y pasarelas](../stories/herramientas-de-trazado/historia-159-elegir-el-ancho-de-caminos-y-pasarelas.md) | Presentation | UI | Bloqueada (158) | 158 |
 | 160 | [Los muros enganchan (imán)](../stories/herramientas-de-trazado/historia-160-el-iman-de-los-muros.md) | Presentation | Integración | Lista | 088d4 |
-| 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Implementada | 079b |
+| 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Hecha | 079b |
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
 | 116 | [El rechazo no culpa siempre al terreno](../stories/herramientas-de-trazado/historia-116-el-rechazo-no-culpa-siempre-al-terreno.md) | Presentation | Datos | Hecha | — |
@@ -169,18 +169,18 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 089b3 | [El área a rellenar se dibuja con la forma trazada](../stories/herramientas-de-trazado/historia-089b3-el-area-a-rellenar-se-dibuja.md) | Presentation | Lógica | Hecha | 089b0, 089b1, 089b2 |
 | 089b | [Rellenar un área en el valle](../stories/herramientas-de-trazado/historia-089b-rellenar-un-area-en-el-valle.md) | Game | Visual | Hecha | 097, 089b3 |
 | 088d0 | [Un muro sin altura no se construye](../stories/herramientas-de-trazado/historia-088d0-un-muro-sin-altura-no-se-construye.md) | Simulation | Lógica | Hecha | 087 |
-| 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Implementada | 088a, 087, 088c, 088d0, 097, 098, 100b |
-| 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Implementada | 088d, 100b |
-| 088d2b | [La altura del muro viaja con su plano](../stories/herramientas-de-trazado/historia-088d2b-la-altura-del-muro-viaja-con-su-plano.md) | Presentation | Lógica | Implementada | 088d2 |
+| 088d | [Muro libre para embalsar](../stories/herramientas-de-trazado/historia-088d-muro-libre-para-embalsar.md) | Simulation + Presentation + Game | Lógica | Hecha | 088a, 087, 088c, 088d0, 097, 098, 100b |
+| 088d2 | [La subherramienta Muro arma, evalúa y confirma la presa](../stories/herramientas-de-trazado/historia-088d2-muro-libre-en-la-herramienta.md) | Presentation | Lógica | Hecha | 088d, 100b |
+| 088d2b | [La altura del muro viaja con su plano](../stories/herramientas-de-trazado/historia-088d2b-la-altura-del-muro-viaja-con-su-plano.md) | Presentation | Lógica | Hecha | 088d2 |
 | 088d3 | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3-muro-libre-en-el-valle.md) | Game | UI | Partida | 088d2, 097 |
-| 088d3a | [El perfil de la presa y sus teclas](../stories/herramientas-de-trazado/historia-088d3a-el-perfil-de-la-presa-y-sus-teclas.md) | Presentation | Lógica | Implementada | 088d2 |
+| 088d3a | [El perfil de la presa y sus teclas](../stories/herramientas-de-trazado/historia-088d3a-el-perfil-de-la-presa-y-sus-teclas.md) | Presentation | Lógica | Hecha | 088d2 |
 | 088d3b | [La presa se entiende antes de confirmarla](../stories/herramientas-de-trazado/historia-088d3b-muro-libre-en-el-valle.md) | Game | UI | Partida | 088d3a |
-| 088d3b1 | [El alzado de la presa, montado](../stories/herramientas-de-trazado/historia-088d3b1-el-alzado-de-la-presa-montado.md) | Game | Visual | Implementada | 088d3a |
-| 088d3b2 | [El botón Muro se enciende](../stories/herramientas-de-trazado/historia-088d3b2-el-boton-muro-se-enciende.md) | Game + Presentation | UI | Implementada | 088d3b1 |
-| 088d3b3 | [Ctrl+Mayús+Z cancela el encargo de terreno](../stories/herramientas-de-trazado/historia-088d3b3-ctrl-mayus-z-cancela-el-encargo-de-terreno.md) | Presentation | Integración | Implementada | 088d3b1 |
-| 088d3b4 | [Las combinaciones con Ctrl van por letra](../stories/herramientas-de-trazado/historia-088d3b4-las-combinaciones-con-ctrl-van-por-letra.md) | Presentation | Lógica | Implementada | 088d3b3 |
-| 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Implementada | 050c |
-| 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Implementada | 088d3b2, 088d4 |
+| 088d3b1 | [El alzado de la presa, montado](../stories/herramientas-de-trazado/historia-088d3b1-el-alzado-de-la-presa-montado.md) | Game | Visual | Hecha | 088d3a |
+| 088d3b2 | [El botón Muro se enciende](../stories/herramientas-de-trazado/historia-088d3b2-el-boton-muro-se-enciende.md) | Game + Presentation | UI | Hecha | 088d3b1 |
+| 088d3b3 | [Ctrl+Mayús+Z cancela el encargo de terreno](../stories/herramientas-de-trazado/historia-088d3b3-ctrl-mayus-z-cancela-el-encargo-de-terreno.md) | Presentation | Integración | Hecha | 088d3b1 |
+| 088d3b4 | [Las combinaciones con Ctrl van por letra](../stories/herramientas-de-trazado/historia-088d3b4-las-combinaciones-con-ctrl-van-por-letra.md) | Presentation | Lógica | Hecha | 088d3b3 |
+| 088d4 | [Los muros levantados, leídos de la publicación](../stories/herramientas-de-trazado/historia-088d4-el-muro-levantado-se-ve.md) | Presentation | Lógica | Hecha | 050c |
+| 088d4b | [El muro levantado se dibuja](../stories/herramientas-de-trazado/historia-088d4b-el-muro-levantado-se-dibuja.md) | Presentation | Visual | Hecha | 088d3b2, 088d4 |
 | 098 | [La zanja sin confirmar se dibuja sobre la línea](../stories/herramientas-de-trazado/historia-098-la-zanja-sin-confirmar-se-dibuja-sobre-la-linea.md) | Presentation | Lógica | Hecha | 088c |
 | 099 | [Cada trazo lleva su ancho y su profundidad](../stories/herramientas-de-trazado/historia-099-cada-trazo-del-plano-de-terreno-lleva-su-ancho-y-su-profundidad.md) | Simulation + Presentation | Lógica | Hecha | 098 |
 | 100 | [El cambio de ancho solo afecta a lo nuevo](../stories/herramientas-de-trazado/historia-100-cambiar-el-ancho-o-la-profundidad-solo-afecta-a-lo-nuevo.md) | Presentation | Lógica | Hecha | 088c |
@@ -195,12 +195,12 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 109 | [El arnés visual mira la ladera y las clases](../stories/herramientas-de-trazado/historia-109-el-arnes-visual-mira-la-ladera-y-las-clases.md) | Game | Lógica | Lista | — |
 | 107 | [El aspecto del plano sale de data](../stories/herramientas-de-trazado/historia-107-el-aspecto-del-plano-sale-de-data.md) | Presentation + Game | Datos | Hecha | — |
 | 047 | [Modo curva: tangente y de tres puntos](../stories/herramientas-de-trazado/historia-047-modo-curva-tangente-y-de-tres-puntos.md) | Presentation | Lógica | Partida | en 050 y 051 |
-| 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Implementada | 040, 041, 051 |
+| 048 | [El modo curva en el valle: teclas, panel y arco a la vista](../stories/herramientas-de-trazado/historia-048-modo-curva-en-el-valle.md) | Game | UI | Hecha | 040, 041, 051 |
 | 049 | [Guías de alineación (lógica)](../stories/herramientas-de-trazado/historia-049-guias-de-alineacion-logica.md) | Presentation | Lógica | Bloqueada (042, 043); no prioritaria | 042, 043 |
 | 050 | [El plano de la herramienta guarda arcos y anclas, y deshace por clic](../stories/herramientas-de-trazado/historia-050-el-plano-guarda-arcos-y-anclas.md) | Presentation | Lógica | Hecha | — (en serie con 039 por `RoadPlanAssembler.cs`) |
-| 051 | [Modo curva: opciones, curva tangente y gesto de tres puntos](../stories/herramientas-de-trazado/historia-051-modo-curva-opciones-y-gesto.md) | Presentation | Lógica | Implementada | 050 |
+| 051 | [Modo curva: opciones, curva tangente y gesto de tres puntos](../stories/herramientas-de-trazado/historia-051-modo-curva-opciones-y-gesto.md) | Presentation | Lógica | Hecha | 050 |
 | 052 | [La red de caminos publicada lleva las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052-la-red-publicada-lleva-las-piezas.md) | Simulation | Lógica | Partida | 038 |
-| 052a | [La red de caminos guarda las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052a-la-red-guarda-sus-piezas.md) | Simulation | Lógica | Implementada | 038 |
+| 052a | [La red de caminos guarda las piezas de sus uniones](../stories/herramientas-de-trazado/historia-052a-la-red-guarda-sus-piezas.md) | Simulation | Lógica | Hecha | 038 |
 | 052b | [Publicar las piezas por trozo](../stories/herramientas-de-trazado/historia-052b-publicar-las-piezas-por-trozo.md) | Simulation | Lógica | Lista | 052a |
 | 053 | [Las guías en el valle: líneas cortas, icono, candado y teclas](../stories/herramientas-de-trazado/historia-053-guias-en-el-valle.md) | Game | UI | Bloqueada (049, 045); no prioritaria | 045, 049 |
 | 054 | [El valor escrito de una guía (J y su campo de texto)](../stories/herramientas-de-trazado/historia-054-valor-escrito-de-una-guia.md) | Game | UI | Bloqueada (053); no prioritaria | 053 |

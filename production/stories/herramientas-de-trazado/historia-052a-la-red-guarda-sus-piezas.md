@@ -1,7 +1,7 @@
 # Historia 052a: La red de caminos guarda las piezas de sus uniones
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (criterios revisados como `qa-tester` por r507, 2026-12-20; archivos y líneas recontados contra `main` en `9b27c417` por r759, 2026-12-24)
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Base (estado derivado de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M (Opus: núcleo de caminos)
@@ -117,3 +117,6 @@ Fecha: 2026-12-27 · Veredicto: APPROVED (autorrevisión; falta la revisión ind
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Derivado fuera del hash: punto del día 1 12:00; soak corto de 10 días si la partida del soak construye caminos, por el coste.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

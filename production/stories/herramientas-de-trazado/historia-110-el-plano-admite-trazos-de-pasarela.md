@@ -1,7 +1,7 @@
 # Historia 110: El plano de caminos admite trazos de pasarela
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: sesion/r1088-pasarela-trazos · **Última actualización**: 2026-12-28
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S-M
 > **Origen**: sin ella nadie puede pedir una pasarela: la subherramienta existe (`SubTool.Footbridge`) pero el ensamblador manda siempre el tipo 0.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9; `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
@@ -61,3 +61,6 @@ Repaso de la propia sesión (no es la independiente, que queda pendiente), sobre
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: es la 111)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

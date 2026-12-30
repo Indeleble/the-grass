@@ -1,7 +1,7 @@
 # Historia 048b2: Los botones de modo aparte y el texto del gesto lejos del imán
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada (2026-12-28; captura pendiente)
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: sesion/r1048-048b
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: XS
 > **Origen**: arreglo de la revisión previa de la 048b (`production/informes/revisiones/previa-r1048-048b.md`), hallazgos 1 y 2, y 3 y 4 del repaso.
@@ -46,3 +46,6 @@ Autorrevisión de la sesión (2026-12-28); falta el repaso del revisor independi
 - [ ] Si cambia la simulación: /soak-test. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

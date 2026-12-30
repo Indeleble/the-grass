@@ -1,7 +1,7 @@
 # Historia 088d3b2: La presa se entiende antes de confirmarla (el botón Muro se enciende)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada (2026-12-28; comprobación en el juego y captura pendientes, ver Evidencias)
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación
 > **Tipo**: UI (con captura)
 > **Estimación**: S
@@ -84,3 +84,6 @@ Revisión independiente `previa-r1058-088d3b2.md`: 2 hallazgos, los dos arreglad
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

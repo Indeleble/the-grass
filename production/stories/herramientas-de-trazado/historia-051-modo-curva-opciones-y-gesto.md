@@ -1,7 +1,7 @@
 # Historia 051: Modo curva: opciones, curva tangente y gesto de tres puntos
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí (usuario, 2026-12-24: «incluirlo»)
-> **Estado**: Implementada (2026-12-27)
+> **Estado**: Hecha (2026-12-30)
 > **Rama**: sesion/r1034-051
 > **Capa**: Presentación
 > **Tipo**: Lógica
@@ -67,3 +67,6 @@ Autorrevisión de la sesión (2026-12-27); falta la independiente previa a integ
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: es la 048b)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

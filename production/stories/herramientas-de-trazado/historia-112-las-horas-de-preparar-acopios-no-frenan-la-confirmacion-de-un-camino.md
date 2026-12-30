@@ -1,6 +1,6 @@
 # Historia 112: Las horas de preparar acopios no frenan la confirmación de un camino
 
-> **Épica**: herramientas-de-trazado · **Estado**: Implementada (r1017, 2026-12-27; rama `sesion/r1017-112`; 4 archivos) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: herramientas-de-trazado · **Estado**: Hecha (2026-12-30) · **Capa**: Simulación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo 2 de `production/informes/revisiones/previa-r774-herramientas-105-104.md`
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), regla 4 · **ADR**: ADR-0016 (aprobado) D7 y D8
 > **Cambia la simulación**: sí (lo que comparan la vista y el dueño; ni el estado ni las órdenes).
@@ -64,3 +64,6 @@ Autorrevisión de la sesión r1017 (2026-12-27) sobre el commit `c3bb5c185` y el
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

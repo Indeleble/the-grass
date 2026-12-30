@@ -1,7 +1,7 @@
 # Historia 051b: Los quiebros rectos de un trazo con arcos se redondean
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: `sesion/r1043-051b` · **Última actualización**: 2026-12-28
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: CA-H051-7 de la [051](historia-051-modo-curva-opciones-y-gesto.md), partida el 2026-12-25 (con ella eran 6 archivos).
 > **Especificación**: caminos (aprobada), regla 2; `pruebas.md:293` (I6) · **ADR**: ADR-0016 D3 (aprobado)
@@ -50,3 +50,6 @@ El quiebro entre una recta y un arco no tangente no se redondea (pediría geomet
 - [ ] Si cambia la simulación: /soak-test. (N/A)
 - [ ] Si cambia lo visible: captura y revisión por el usuario. (N/A: es la 048b)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041
