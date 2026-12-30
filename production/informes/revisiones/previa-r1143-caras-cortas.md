@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1147-rev-caras (solo lectura, Opus) · **Diff**: `main...sesion/r1143-caras-cortas` (8 commits, `bbb026616`..`203731828`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (2026-12-30), `cdea3feb3`: los dos hallazgos, cerrados (causa y error real en la ficha y el test; caso ×100). La primera revisión sigue debajo tal como se escribió.
 
 **El código está bien y 1 m es razonable.** Los dos hallazgos son de la ficha y de un comentario de test: la explicación del criterio 4 es falsa, y con ella tiene que decidir el usuario. Caben en la vía corta.
 
