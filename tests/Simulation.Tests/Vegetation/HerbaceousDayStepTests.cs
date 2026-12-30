@@ -318,6 +318,28 @@ public sealed class HerbaceousDayStepTests
         Assert.True(world.Layer.CoverAt(Cell) > 0);
     }
 
+    // The order of a road is still published once it ends, and the batters are of its footprint and not of the strip.
+    [Theory]
+    [InlineData(WorkOrderState.Finished)]
+    [InlineData(WorkOrderState.Cancelled)]
+    public void Run_AfterTheWorkOfARoadEnds_GreensItsBattersAgain(WorkOrderState end)
+    {
+        var world = new Meadow(Small);
+        var works = new WorkOrders();
+        world.Sources = world.Sources with { Works = works, Roads = new OneRoad(Other) };
+        world.Settle(30);
+        var order = Work(works, new RoadGroupId(1), Cell, Other);
+        world.Run(days: 1);
+        Assert.Equal(0, world.Layer.CoverAt(Cell));
+
+        End(works, order, end);
+        world.Run(days: 1);
+
+        Assert.True(new FreeCells(world.Sources).IsFree(Cell));
+        Assert.True(world.Layer.CoverAt(Cell) > 0);
+        Assert.Equal(0, world.Layer.CoverAt(Other));
+    }
+
     [Fact]
     public void Run_WithNoRoomForMoreDryGrass_GivesTheRestToTheSoil()
     {
@@ -467,8 +489,25 @@ public sealed class HerbaceousDayStepTests
 
     private static ulong HashOf(HerbaceousLayer layer) => new StateHasher([layer]).Compute().Total;
 
-    private static WorkOrderId Work(WorkOrders works, CellIndex cell) => works.Create(
-        [new SegmentDefinition(SegmentTask.Cut, new Duration(1), [new TargetCell(cell, new Elevation(0))])], [cell]);
+    private static WorkOrderId Work(WorkOrders works, CellIndex cell) => Work(works, default, cell);
+
+    private static WorkOrderId Work(WorkOrders works, RoadGroupId road, params CellIndex[] cells) => works.Create(
+        [new SegmentDefinition(SegmentTask.Cut, new Duration(1), [new TargetCell(cells[0], new Elevation(0))])],
+        cells,
+        group: road);
+
+    private static void End(WorkOrders works, WorkOrderId order, WorkOrderState end)
+    {
+        if (end == WorkOrderState.Finished)
+        {
+            Assert.True(works.TryMove(order, WorkOrderState.Started));
+            var segment = works.Segments.Of(order)[0];
+            Assert.True(works.TryMove(segment, SegmentState.InProgress));
+            Assert.True(works.TryMove(segment, SegmentState.Finished));
+        }
+
+        Assert.True(works.TryMove(order, end));
+    }
 
     // Patches that change within a chunk and from one to the next, rock among them.
     private static byte PatchAt(CellIndex cell)
