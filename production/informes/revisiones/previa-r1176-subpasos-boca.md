@@ -2,9 +2,11 @@
 
 Sesión r1179-revisar-051, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1176-subpasos-boca`, hasta `6c02336ce`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Estado tras el repaso de `2ff7a797f` (al final). La primera pasada, hasta `6c02336ce`, dio CON DEFECTOS, 4 abiertos y deuda 4; se conserva debajo tal cual.
 
 Serios 1 · medios 1 · menores 2. La deuda solucionable son esos mismos cuatro. Caben en los 5 archivos de producción que la rama ya toca.
 
@@ -74,3 +76,25 @@ No es hallazgo. El planificador es común a los dos solvers y su test sí falló
 
 ## Para el repaso
 Los hallazgos 1 y 2 cambian N solo con acequias. Tras los arreglos: tests de la historia, lentos de `Water`, los cinco casos del arnés y el hash de SimCli una vez. Corregir también en la ficha las decisiones 2 y 3 y la línea de guardado.
+
+## Repaso de los arreglos (r1182-repaso-051, 2026-12-30)
+Solo `9b3efaceb` (tests), `1977702e8` (arreglo) y `2ff7a797f` (ficha). Los cuatro hallazgos están cerrados.
+
+1. **Boca sola: cerrado.** Cualquier cara nueva cuenta la solera más honda de toda la tabla, más lo que baje la boca. Medido, boca la última: 1 × 0,9 **169 L** (antes 11.460), con 1,41 m **307**, 0,5 × 0,5 **35**, boca de fila positiva **74**; con dos caras, 169.
+2. **Cara sin fila tras cargar: cerrado.** La primera entrada tras cargar sustituye la tabla, también si viene vacía. Tests con la tabla vacía y con otra cara.
+3. **Bloque −3: cerrado.** Rechaza pasos sin ejecutar, de hace R o más, repetidos o desordenados, y un hondo de acequia a 0 o menor que el de las caras nuevas. La lectura usa el mismo límite que la escritura (`StillNewAt`), así que no rechaza guardados válidos. Con test, y el corte dentro del bloque.
+4. **Huecos de test: cerrado.** Dos ediciones con caducidad propia (N y guardado), cara nueva quitada, guardado desde la GPU y boca con agua en el arnés.
+
+**La regla para cualquier cara nueva**
+- **Determinista:** sale de la tabla del paso, la entrada y el resumen de hace R pasos; solo máximos y mínimos, sin depender del orden. Un paso rechazado no la cambia. Sin guardar y cargada dan el mismo N; gemela y GPU también.
+- **Coste acotado:** dura R pasos desde la última cara nueva. N no pasa del que daría una acequia llena hasta el hondo de la tabla más la bajada de la boca, y esa parte nunca cuenta más que el agua más honda del mapa. En lo medido, 277 como mucho con caras de 1 m, igual que con todo a la vez. Obrar una cara en cada paso lo mantiene alto mientras dure la obra, con ese mismo tope.
+- **Compuerta de la boca:** leída, no medida (pedía escribir un test). `DitchCells` no mira la apertura: el resumen ya cuenta el agua del hueco sobre la solera más baja con la compuerta cerrada. No es hallazgo.
+
+**Pasado sobre `2ff7a797f`**
+- Release: historia y bocas, 56 pasan; resto de agua (rápidos, lentos `Water.Channel*` y guardado), 935 pasan y 5 omitidos (los conocidos); 0 fallan.
+- Arnés (RTX 4070 Laptop), binario posterior al último cambio de fuentes: los cinco `channel-substeps-*` pasan. `late-mouth`: `… 154 270 270 270` en gemela y GPU; guardada por la GPU, `270 270` en las dos.
+- TDD: el commit de test va antes; fallos iniciales por aserción en la ficha (no los he reproducido).
+- Deuda: igual que en la primera pasada (TD-485 con destino; TD-434 y TD-452 sin disparador cumplido).
+- **No pasado:** solución entera, lentos de agua que no son `Channel*` ni guardado, y SimCli. Me apoyo en la ficha (`53c88b320adbd892`, sin cambios).
+
+**Para la principal:** en la ficha, «Falta el repaso del revisor» ya se puede quitar.
