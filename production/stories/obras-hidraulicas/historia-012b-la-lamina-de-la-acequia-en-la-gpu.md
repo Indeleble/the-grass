@@ -72,7 +72,7 @@ Nada: la lámina solo se lee para dibujar.
 
 ## Revisión de código
 **`godot-shaders-specialist`** (2026-12-30, solo lectura): sin defectos en push constant, enlaces, sincronización ni vida de los conjuntos. Un medio (la profundidad negativa retiraba la orilla del agua junto a una acequia), arreglado en `water_surface.gdshader`; dos menores (una línea de más de 120 columnas y la lista de archivos), arreglados. 
-**Revisión independiente** (r1204, `previa-r1203-lamina.md`, 2026-12-30): 3 menores (cuenta repetida, comentarios atrasados, lectura repetida en el arnés), arreglados en la rama. Falta el repaso del revisor.
+**Revisión independiente** (r1204, `previa-r1203-lamina.md`, 2026-12-30): 3 menores (cuenta repetida, comentarios atrasados, lectura repetida en el arnés), arreglados en la rama. Repaso (r1205): APROBADA.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
