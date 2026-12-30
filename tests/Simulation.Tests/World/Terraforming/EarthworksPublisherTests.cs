@@ -179,6 +179,9 @@ public sealed class EarthworksPublisherTests
         Assert.Equal(
             Answers((cell, site) => _orders.IsOfEarlierSegment(cell, site)),
             Answers((cell, site) => published.IsOfEarlierSegment(cell, site)));
+        Assert.Equal(
+            Answers((cell, site) => _orders.IsPlannedByRoad(site, Target(cell))),
+            Answers((cell, site) => published.IsPlannedByRoad(site, Target(cell))));
         Assert.Equal(surplus.AutomaticsFor(cuts, [Free]), published.AutomaticsFor(cuts, [Free]));
     }
 
