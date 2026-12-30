@@ -13,8 +13,8 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
-/// The mouth of a ditch on the CPU twin (obras hidráulicas 037; CA-49 and CA-51): ground at 10 m and a trench 1 m
-/// deep whose water is held, with a ditch 0.5 m wide whose beds are those of F1.
+/// The mouth of a ditch on the CPU twin (obras hidráulicas 037; CA-49 and CA-51): ground at 10 m and a trench
+/// whose water is held, 1 m deep unless a case says otherwise, with a ditch whose beds are those of F1.
 /// </summary>
 [Trait("Category", "Slow")]
 public sealed class ChannelMouthTests(ITestOutputHelper output)
@@ -45,6 +45,24 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
         rig.RunHour();
 
         Assert.True(rig.DitchWater > 0);
+        rig.AssertBalance();
+    }
+
+    // A ditch deeper than the hollow it takes from, as in a shallow river: the row of its mouth is positive.
+    [Theory]
+    [InlineData(50, 6_000)]
+    [InlineData(100, 10_000)]
+    public void ABedUnderTheHollow_TakesItsWaterWithoutSpilling(int widthCm, int depth)
+    {
+        var setting = MouthSetting.OfTheGame with { WidthCm = widthCm, HollowUnits = 5_000 };
+        using var rig = MouthRig.FromTheTrench(depth, trenchWater: 0.05, setting);
+
+        rig.Run(30);
+
+        output.WriteLine(rig.Measures);
+        Assert.True(rig.MouthRow > 0);
+        Assert.True(rig.DitchWater > 0);
+        Assert.Equal(0, rig.MostOutside);
         rig.AssertBalance();
     }
 
@@ -113,23 +131,27 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
     }
 
     // OH12, measured with a real mouth (obras hidráulicas 037): the game plans a step of 60 s with the summary of 8
-    // steps back, which knows the depth of the trench but not yet that of the new channel. The figures go to the
-    // story: a start from dry is accepted as it is (ADR-0020, risks), so only the balance is judged here.
+    // steps back. With faces of 2 m the water spills because the planner leaves out the speed at which it comes in,
+    // not because of the delay; with shorter faces, of a stair at 45 degrees (1.41 m) or of the shortest length (1 m),
+    // the delay adds to it: until the summary knows the ditch, its short faces do not count. The substeps when a mouth
+    // opens are for a later story, so only the balance is judged here; the figures are in that of 037.
     [Theory]
-    [InlineData(50, 5_000, 0.55)]
-    [InlineData(50, 5_000, 1.0)]
-    [InlineData(100, 9_500, 0.1)]
-    [InlineData(100, 9_000, 1.0)]
-    public void ADryDitchFilledFromItsMouth_IsMeasured(int widthCm, int depth, double trenchWater)
+    [InlineData(50, 5_000, 0.55, 200)]
+    [InlineData(50, 5_000, 1.0, 200)]
+    [InlineData(50, 5_000, 1.0, 141)]
+    [InlineData(50, 5_000, 1.0, 100)]
+    [InlineData(100, 9_500, 0.1, 200)]
+    [InlineData(100, 9_000, 1.0, 200)]
+    [InlineData(100, 9_000, 1.0, 141)]
+    [InlineData(100, 9_000, 1.0, 100)]
+    public void ADryDitchFilledFromItsMouth_IsMeasured(int widthCm, int depth, double trenchWater, int faceCm)
     {
-        using var rig = MouthRig.FromTheTrench(depth, trenchWater, widthCm: widthCm, stepSeconds: 60, delaySteps: 8);
+        var setting = MouthSetting.OfTheGame with { WidthCm = widthCm, FaceCm = faceCm };
+        using var rig = MouthRig.FromTheTrench(depth, trenchWater, setting);
 
         rig.Run(30);
 
-        output.WriteLine(string.Create(
-            CultureInfo.InvariantCulture,
-            $"{widthCm} cm, depth {depth}, trench {trenchWater} m: Courant {rig.WorstCourant:0.00}, out of the ditch "
-            + $"{rig.MostOutside / 10.0:0.#} L, ditch {rig.DitchWater / 10_000.0:0.##} m3, N <= {rig.MostSubsteps}"));
+        output.WriteLine(rig.Measures);
         Assert.True(rig.DitchWater > 0);
         rig.AssertBalance();
     }
@@ -166,23 +188,40 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
     }
 }
 
-/// <summary>A straight ditch of 50 faces of 2 m and a trench of one cell at one of its ends, its water held.</summary>
+/// <summary>The sizes and the clock of a <see cref="MouthRig"/>.</summary>
+internal sealed record MouthSetting
+{
+    /// <summary>Steps of 60 s planned with the summary of 8 steps back.</summary>
+    public static MouthSetting OfTheGame { get; } = new() { StepSeconds = 60, DelaySteps = 8 };
+
+    public int WidthCm { get; init; } = 50;
+
+    /// <summary>The length of every face: 141 cm is a stair at 45 degrees.</summary>
+    public int FaceCm { get; init; } = 200;
+
+    /// <summary>How far the bed of the trench is below the land, in units of elevation.</summary>
+    public int HollowUnits { get; init; } = 10_000;
+
+    public int StepSeconds { get; init; } = 2;
+
+    public int DelaySteps { get; init; } = 1;
+}
+
+/// <summary>A straight ditch of 50 faces and a trench of one cell at one of its ends, its water held.</summary>
 internal sealed class MouthRig : IDisposable
 {
     private const int Faces = 50;
     private const int Row = 8;
     private const int Land = 100_000;
-    private const int TrenchBed = 90_000;
     private static readonly GridShape Shape = new(64, 16, 16);
 
     private readonly CellIndex _trench;
     private readonly bool _takesFromTheTrench;
-    private readonly int _widthCm;
-    private readonly int _stepSeconds;
+    private readonly MouthSetting _setting;
+    private readonly int _trenchBed;
 
     // The summaries not yet used: a step plans with the oldest once there are as many as the delay.
     private readonly Queue<WaterChunkSummary> _summaries = new();
-    private readonly int _delay;
     private List<ChannelEdit> _pending;
 
     // From the head of the trace to its end, the trench among them.
@@ -194,28 +233,29 @@ internal sealed class MouthRig : IDisposable
     private long _step = 1;
 
     private MouthRig(
-        bool fromTheTrench, int depth, double trenchWater, double inflow, IPartitionRunner? runner, int widthCm = 50,
-        int stepSeconds = 2, int delaySteps = 1)
+        bool fromTheTrench, int depth, double trenchWater, double inflow, MouthSetting setting,
+        IPartitionRunner? runner)
     {
-        (_widthCm, _stepSeconds, _delay) = (widthCm, stepSeconds, delaySteps);
+        (_setting, _trenchBed) = (setting, Land - setting.HollowUnits);
         var trenchColumn = fromTheTrench ? 1 : Faces + 1;
         Solver = new ChannelTestSolver(
             Shape,
-            (x, z) => x == trenchColumn && z == Row ? TrenchBed / 10_000.0 : Land / 10_000.0,
-            parameters: WaterTestValley.Parameters with { StepSeconds = stepSeconds },
+            (x, z) => x == trenchColumn && z == Row ? _trenchBed / 10_000.0 : Land / 10_000.0,
+            parameters: WaterTestValley.Parameters with { StepSeconds = setting.StepSeconds },
             runner: runner);
         _trace = [.. Enumerable.Range(1, Faces + 1).Select(x => Shape.IndexOf(new GridCell(x, Row)))];
         _trench = fromTheTrench ? _trace[0] : _trace[^1];
         _held = (int)Math.Round(trenchWater * ChannelTestSolver.UnitsPerMetre);
-        _inflow = (int)Math.Round(inflow / 1000 * stepSeconds * WaterKernelCoefficients.UnitsPerCubicMetre);
+        _inflow = (int)Math.Round(inflow / 1000 * setting.StepSeconds * WaterKernelCoefficients.UnitsPerCubicMetre);
         _mouth = Solver.East(fromTheTrench ? 1 : Faces, Row);
         _takesFromTheTrench = fromTheTrench;
 
         // The ditch goes in with the next step, after as many steps without it as the delay, or on its own and dry at
         // once: the depth before a substep is read in the ditch.
         _pending = Edits(depth);
+        MouthRow = _pending.Single(edit => edit.Face == _mouth).Channel!.Value.BedUnits;
         Hold();
-        if (delaySteps == 1)
+        if (setting.DelaySteps == 1)
         {
             Solver.Solver.BeginStep(0, ChannelTestSolver.Edits(_pending), 1);
             Solver.Solver.Advance(1);
@@ -228,7 +268,7 @@ internal sealed class MouthRig : IDisposable
 
         var ditch = _pending;
         _pending = [];
-        Run(delaySteps);
+        Run(setting.DelaySteps);
         _pending = ditch;
     }
 
@@ -247,14 +287,13 @@ internal sealed class MouthRig : IDisposable
 
     /// <summary>A flat ditch that takes from the trench and ends free.</summary>
     public static MouthRig FromTheTrench(
-        int depth, double trenchWater, IPartitionRunner? runner = null, int widthCm = 50, int stepSeconds = 2,
-        int delaySteps = 1) =>
-        new(true, depth, trenchWater, 0, runner, widthCm, stepSeconds, delaySteps);
+        int depth, double trenchWater, MouthSetting? setting = null, IPartitionRunner? runner = null) =>
+        new(true, depth, trenchWater, 0, setting ?? new MouthSetting(), runner);
 
     /// <summary>A flat ditch 0.3 m deep fed at its closed head that ends at the trench.</summary>
     public static MouthRig IntoTheTrench(
         double trenchWater, double inflowLitresPerSecond, IPartitionRunner? runner = null) =>
-        new(false, 3_000, trenchWater, inflowLitresPerSecond, runner);
+        new(false, 3_000, trenchWater, inflowLitresPerSecond, new MouthSetting(), runner);
 
     /// <summary>The water of the cells of the ditch, the trench aside.</summary>
     public int[] DitchCells
@@ -269,6 +308,15 @@ internal sealed class MouthRig : IDisposable
 
     public long DitchWater => DitchCells.Sum(units => (long)units);
 
+    /// <summary>The bed of the mouth below the lower of its cells, in units of elevation.</summary>
+    public int MouthRow { get; }
+
+    /// <summary>What the run has measured, for the output of a test.</summary>
+    public string Measures => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{_setting.WidthCm} cm, mouth row {MouthRow}, faces of {_setting.FaceCm} cm: Courant {WorstCourant:0.00}, "
+        + $"out of the ditch {MostOutside / 10.0:0.#} L, ditch {DitchWater / 10_000.0:0.##} m3, N <= {MostSubsteps}");
+
     /// <summary>The flow of the channel of the mouth, in m²/s.</summary>
     public double MouthFlow => Solver.State.ChannelFlowAt(_mouth);
 
@@ -280,13 +328,13 @@ internal sealed class MouthRig : IDisposable
         return [.. _trace.Select(cell =>
         {
             Assert.True(Solver.Solver.Ditches.TryGet(cell, out var ditch));
-            var bed = (cell == _trench ? TrenchBed : Land) * WaterKernelCoefficients.UnitsPerElevationUnit;
+            var bed = (cell == _trench ? _trenchBed : Land) * WaterKernelCoefficients.UnitsPerElevationUnit;
 
             return DitchLevel.Surface(bed, state.WaterAt(cell), ditch) * WaterKernelCoefficients.UnitDepthMetres;
         })];
     }
 
-    public void RunHour() => Run(3_600 / _stepSeconds);
+    public void RunHour() => Run(3_600 / _setting.StepSeconds);
 
     public void Run(int steps)
     {
@@ -299,7 +347,7 @@ internal sealed class MouthRig : IDisposable
     /// <summary>The discharge at the outlet, in m³/s, once it changes under 1 % in half an hour.</summary>
     public double RunToSteady()
     {
-        var halfHour = 1_800 / _stepSeconds;
+        var halfHour = 1_800 / _setting.StepSeconds;
         var last = 0.0;
         for (var half = 0; half < 24; half++)
         {
@@ -332,13 +380,14 @@ internal sealed class MouthRig : IDisposable
     // F1 over the trace: every face on the land, and the row of the mouth below the trench.
     private List<ChannelEdit> Edits(int depth)
     {
+        var lengthMm = _setting.FaceCm * 10;
         var chain = new ChannelChain(
-            [.. Enumerable.Range(1, Faces).Select(x => new ResolvedFace(Solver.East(x, Row), 2_000))],
-            Faces * 2_000,
+            [.. Enumerable.Range(1, Faces).Select(x => new ResolvedFace(Solver.East(x, Row), (ushort)lengthMm))],
+            Faces * lengthMm,
             ChannelFault.None);
         var type = new DitchType
         {
-            WidthCm = _widthCm,
+            WidthCm = _setting.WidthCm,
             DepthUnits = depth,
             MaxDepthUnits = 15_000,
             DefaultSlope = new Ratio(0, 1),
@@ -350,7 +399,8 @@ internal sealed class MouthRig : IDisposable
 
         return [.. chain.Faces.Select((face, i) =>
             new ChannelEdit(
-                face.Face, new ChannelFace((ushort)_widthCm, beds.BedUnits[i], 200, 1_000, false)))];
+                face.Face,
+                new ChannelFace((ushort)_setting.WidthCm, beds.BedUnits[i], (ushort)_setting.FaceCm, 1_000, false)))];
     }
 
     // The trench keeps its water: what it gave or took is counted.
@@ -370,9 +420,9 @@ internal sealed class MouthRig : IDisposable
             RiverInflows = [new WaterDeposit(_trace[0], 0)],
             Outlets = _takesFromTheTrench ? [_trace[^1]] : [],
         };
-        var planned = _summaries.Count < _delay
+        var planned = _summaries.Count < _setting.DelaySteps
             ? Solver.Parameters.MinSubsteps
-            : WaterSubstepPlanner.Plan(_summaries.Dequeue(), Solver.Parameters, 200);
+            : WaterSubstepPlanner.Plan(_summaries.Dequeue(), Solver.Parameters, _setting.FaceCm);
         var substeps = FixedSubsteps > 0 ? FixedSubsteps : planned;
         MostSubsteps = Math.Max(MostSubsteps, substeps);
         _pending = [];
@@ -390,7 +440,7 @@ internal sealed class MouthRig : IDisposable
             Hold();
             var depths = FaceDepths();
             Solver.Solver.Advance(1);
-            Watch(depths, (double)_stepSeconds / substeps);
+            Watch(depths, (double)_setting.StepSeconds / substeps);
         }
 
         var summary = Solver.Solver.WaitSummary(_step);
@@ -415,7 +465,7 @@ internal sealed class MouthRig : IDisposable
                 return new double[Faces];
             }
 
-            var bed = (_trace[k] == _trench ? TrenchBed : Land) * WaterKernelCoefficients.UnitsPerElevationUnit;
+            var bed = (_trace[k] == _trench ? _trenchBed : Land) * WaterKernelCoefficients.UnitsPerElevationUnit;
             surfaces[k] = DitchLevel.Surface(bed, current.WaterAt(_trace[k]), ditch);
             if (_trace[k] != _trench)
             {
@@ -437,7 +487,7 @@ internal sealed class MouthRig : IDisposable
             if (flow != 0 && depths[k] > 0.0001)
             {
                 var speed = Math.Abs(flow) / depths[k];
-                WorstCourant = Math.Max(WorstCourant, (speed + Math.Sqrt(9.81 * depths[k])) * seconds / 2);
+                WorstCourant = Math.Max(WorstCourant, (speed + Math.Sqrt(9.81 * depths[k])) * seconds / (_setting.FaceCm / 100.0));
             }
         }
     }

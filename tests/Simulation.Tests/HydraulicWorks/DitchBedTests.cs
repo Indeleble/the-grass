@@ -218,6 +218,15 @@ public sealed class DitchBedTests
         Assert.Equal(bed, Hollow - result.BedUnits[0]);
     }
 
+    // A ditch deeper than the hollow: its bed is under both cells of the mouth, and the row is positive there too.
+    [Fact]
+    public void Resolve_MouthOfADitchDeeperThanTheHollow_HasItsBedUnderBothCells()
+    {
+        var result = ResolveMouth(Lengths(3), mouth: 0, Deep(6_000), default, hollow: 95_000);
+
+        Assert.Equal([1_000, 6_000, 6_000], result.BedUnits);
+    }
+
     // CA-51: with a slope, 19 falls of 6 mm.
     [Theory]
     [InlineData(0, 97_000)]
@@ -262,11 +271,12 @@ public sealed class DitchBedTests
 
     private static DitchType Deep(int depthUnits) => Narrow with { DepthUnits = depthUnits, MaxDepthUnits = 15_000 };
 
-    private static DitchBedResult ResolveMouth(IReadOnlyList<int> lengthsMm, int mouth, DitchType type, Ratio slope)
+    private static DitchBedResult ResolveMouth(
+        IReadOnlyList<int> lengthsMm, int mouth, DitchType type, Ratio slope, int hollow = Hollow)
     {
         var grounds = Grounds([.. Enumerable.Repeat(Land, lengthsMm.Count)]);
         var references = (Elevation[])grounds.Clone();
-        references[mouth] = new Elevation(Hollow);
+        references[mouth] = new Elevation(hollow);
 
         return DitchBed.Resolve(ChainOf(lengthsMm), grounds, references, type, slope, []);
     }

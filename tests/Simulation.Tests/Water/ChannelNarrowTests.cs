@@ -100,7 +100,7 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
         Check(Passing(section, ChannelNarrowFailures.Courant), AssertCourant);
 
     [Theory(Skip = "Courant over one at the head and in the first 10 s: the ditch is dry and the planner counts on "
-        + "the depth of the step before. Far milder with a real mouth (obras hidráulicas 037, ChannelMouthTests).")]
+        + "the depth of the step before. A real mouth may pass one too (obras hidráulicas 037, ChannelMouthTests).")]
     [MemberData(nameof(Sections))]
     public void TheCourantNumberOfTheKnownFailures_IsUnderOne(int section) =>
         Check(Of(section, ChannelNarrowFailures.Courant), AssertCourant);
@@ -112,7 +112,7 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
         Check(Passing(section, ChannelNarrowFailures.LaterCourant), AssertLaterCourant);
 
     [Theory(Skip = "Courant 1.004 for 0.2x0.2 at 0.003 45 deg 80%, at the head while it fills: the planner counts on "
-        + "the depth of the step before. Far milder with a real mouth (obras hidráulicas 037, ChannelMouthTests).")]
+        + "the depth of the step before. A real mouth may pass one too (obras hidráulicas 037, ChannelMouthTests).")]
     [MemberData(nameof(Sections))]
     public void TheCourantNumberOnceWetOfTheKnownFailures_IsUnderOne(int section) =>
         Check(Of(section, ChannelNarrowFailures.LaterCourant), AssertLaterCourant);
