@@ -136,6 +136,36 @@ public sealed class ChannelEditsInputTests
         Assert.Equal(10, row.LengthMm);
     }
 
+    // Obras hidráulicas 046: the ground that changes beside an end opens and shuts it, and its flow is saved.
+    [Fact]
+    public void DiggingBesideAnEnd_SendsItsOpenFace_AndASaveMidwayGivesTheSameHash()
+    {
+        var beyond = new CellIndex((3 * Side) + 5);
+        var openFace = EastFaceOf(4, 3);
+        using var saved = new TestWorld();
+        saved.PlaceChannels(Ditch);
+        saved.Deposit(new CellIndex((3 * Side) + 3), 20_000);
+        saved.Run(2);
+        saved.Excavate(beyond, 10_000);
+        saved.Run(3);
+        using var loaded = new TestWorld();
+        SavableStateRoundTrip.Load(
+            loaded.Terrain,
+            SavableStateRoundTrip.Exported(saved.Terrain),
+            loaded.Terrain.StateVersion,
+            new OneSubstrate());
+        loaded.Load(SavableStateRoundTrip.Exported(saved.Water.State), saved.CompletedSteps);
+
+        saved.Run(100);
+        loaded.Run(100);
+
+        var sent = Assert.Single(saved.Solver.Inputs[3].ChannelEdits);
+        Assert.Equal(openFace, sent.Face);
+        Assert.True(sent.Channel!.Value.IsOpenEnd);
+        Assert.NotEqual(0, saved.Solver.ExportState().WaterAt(beyond));
+        Assert.Equal(saved.Hash(), loaded.Hash());
+    }
+
     [Fact]
     public void WithoutChannels_NoInputCarriesAny()
     {
