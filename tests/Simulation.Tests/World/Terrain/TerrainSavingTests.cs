@@ -19,6 +19,10 @@ public class TerrainSavingTests
     private const int MapSide = 3 * ChunkSide;
     private const int Cells = MapSide * MapSide;
     private const int Surface = 100_000;
+    private const byte IntakeMark = 2;
+
+    // The last byte before the count of the versions.
+    private static readonly Index MarksOfTheLastChannel = ^(sizeof(int) + 1);
 
     private static readonly GridShape Shape = new(MapSide, MapSide, ChunkSide);
 
@@ -117,7 +121,7 @@ public class TerrainSavingTests
             ContentIdList.Write(writer, substrates ?? ["substrate.earth", "substrate.rock"]);
             SavedFills(writer, fills ?? []);
             SavedRises(writer, rises ?? []);
-            SavedChannels(writer, faces ?? [], hasIntakeMark: version >= 3);
+            SavedChannels(writer, faces ?? []);
             if (version >= 2)
             {
                 SavedVersions(writer, versions ?? []);
@@ -192,7 +196,7 @@ public class TerrainSavingTests
         }
     }
 
-    private static void SavedChannels(ICanonicalWriter writer, int[] faces, bool hasIntakeMark)
+    private static void SavedChannels(ICanonicalWriter writer, int[] faces)
     {
         writer.WriteCount(faces.Length);
         foreach (var face in faces)
@@ -203,10 +207,6 @@ public class TerrainSavingTests
             writer.Write(2000);
             writer.Write(1000);
             writer.Write(false);
-            if (hasIntakeMark)
-            {
-                writer.Write(false);
-            }
         }
     }
 
@@ -352,13 +352,13 @@ public class TerrainSavingTests
         Assert.Throws<InvalidDataException>(() => Loaded(saved));
     }
 
-    // The row of the only channel is last but for the count of the versions: face, width, bed, length, opening, the
-    // conduit flag and the intake mark.
+    // The row of the only channel is last but for the count of the versions: face, width, bed, length, opening and
+    // the byte of its marks.
     [Theory]
-    [InlineData(22, 0)]
-    [InlineData(22, 70_000)]
-    [InlineData(14, 0)]
-    [InlineData(10, 1_001)]
+    [InlineData(21, 0)]
+    [InlineData(21, 70_000)]
+    [InlineData(13, 0)]
+    [InlineData(9, 1_001)]
     public void Import_AMalformedChannel_IsRejected(int fromTheEnd, int value)
     {
         var saved = Saved(faces: [10]);
@@ -367,11 +367,13 @@ public class TerrainSavingTests
         Assert.Throws<InvalidDataException>(() => Loaded(saved));
     }
 
-    [Fact]
-    public void ExportThenImport_KeepsTheIntakeMark()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExportThenImport_KeepsTheIntakeMark(bool isConduit)
     {
         var grid = Worked();
-        var intake = Channel(Cell(10, 5)) with { IsIntake = true };
+        var intake = Channel(Cell(10, 5)) with { IsConduit = isConduit, IsIntake = true };
         Apply(grid, TerrainEdit.Excavation(On(1, Cell(10, 5))));
         Apply(grid, TerrainEdit.ChannelPlacement(new[] { intake }));
 
@@ -398,10 +400,23 @@ public class TerrainSavingTests
     public void Import_AnIntakeBetweenCellsAtTheSameElevation_IsRejected()
     {
         var saved = Saved(faces: [10]);
-        // The mark is the last byte before the count of the versions.
-        saved[^(sizeof(int) + 1)] = 1;
+        saved[MarksOfTheLastChannel] = IntakeMark;
 
         Assert.Throws<InvalidDataException>(() => Loaded(saved));
+    }
+
+    // On the step beside the outcrop, where an intake may be, so that only the marks are wrong.
+    [Theory]
+    [InlineData(3, 4)]
+    [InlineData(2, IntakeMark)]
+    public void Import_MarksThatItsVersionDoesNotHave_AreRejected(int version, byte marks)
+    {
+        var saved = Saved(faces: [Shape.EastFace(new CellIndex(3)).Value], version: version);
+        saved[MarksOfTheLastChannel] = marks;
+
+        var error = Assert.Throws<InvalidDataException>(() => Loaded(saved, version: version));
+
+        Assert.DoesNotContain("on this map", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
