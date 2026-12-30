@@ -103,11 +103,18 @@ public sealed record CapturedObjects(PublishedRoadNetwork Roads, PublishedEarthw
     public PublishedDitches? Ditches { get; init; }
 }
 
+/// <summary>The canal of one face of a published ditch.</summary>
+internal readonly record struct CapturedCanal(int WidthCm, int LengthMm, int BedElevationUnits);
+
 /// <summary>The world as one step published it, for a plan to be evaluated against (ADR-0016 D7). It holds the
 /// chunks it was given and refers to the published objects; it prices nothing itself.</summary>
 public sealed class WorldCapture
 {
     private readonly Dictionary<int, CapturedChunk> _byChunk;
+
+    // Only looked up, never walked; reserved only if there is something to hold, as a capture is built often.
+    private readonly Dictionary<FaceIndex, CapturedCanal>? _canals;
+    private readonly Dictionary<CellIndex, int>? _crowns;
 
     /// <exception cref="ArgumentException">A chunk repeated, or a map whose chunks do not have the values of a
     /// published chunk.</exception>
@@ -122,6 +129,9 @@ public sealed class WorldCapture
         }
 
         (Step, Shape, Roads, Earthworks) = (step, shape, published.Roads, published.Earthworks);
+        Ditches = published.Ditches;
+        _canals = Ditches is { Ditches.Count: > 0 } ? CanalsOf(shape, Ditches) : null;
+        _crowns = Earthworks.Walls.IsEmpty ? null : CrownsOf(Earthworks);
         Chunks = [.. chunks.OrderBy(chunk => chunk.Chunk.Value)];
         _byChunk = Chunks.ToDictionary(chunk => chunk.Chunk.Value);
     }
@@ -147,6 +157,61 @@ public sealed class WorldCapture
         _byChunk.TryGetValue(chunk.Value, out var captured)
             ? captured
             : throw new InvalidOperationException($"The capture of step {Step} does not hold chunk {chunk.Value}.");
+
+    /// <returns>False if no ditch has the face.</returns>
+    /// <exception cref="NotSupportedException">The capture was built without the ditches.</exception>
+    internal bool TryGetCanal(FaceIndex face, out CapturedCanal canal)
+    {
+        if (Ditches is null)
+        {
+            throw new NotSupportedException("The capture was built without the ditches.");
+        }
+
+        canal = default;
+
+        return _canals?.TryGetValue(face, out canal) == true;
+    }
+
+    /// <summary>The crown of the finished walls of a cell, if it has any.</summary>
+    internal bool TryGetCrown(CellIndex cell, out int crownUnits)
+    {
+        crownUnits = 0;
+
+        return _crowns?.TryGetValue(cell, out crownUnits) == true;
+    }
+
+    private static Dictionary<CellIndex, int> CrownsOf(PublishedEarthworks earthworks)
+    {
+        var crowns = new Dictionary<CellIndex, int>();
+        foreach (var wall in earthworks.Walls)
+        {
+            crowns[wall.Cell] = Math.Max(wall.Crown.Units, crowns.GetValueOrDefault(wall.Cell, int.MinValue));
+        }
+
+        return crowns;
+    }
+
+    // A face is known by the two cells the published ditch joins through it.
+    private static Dictionary<FaceIndex, CapturedCanal> CanalsOf(GridShape shape, PublishedDitches ditches)
+    {
+        const int MillimetresPerCentimetre = 10;
+        var canals = new Dictionary<FaceIndex, CapturedCanal>();
+        foreach (var ditch in ditches.Ditches)
+        {
+            for (var i = 0; i < ditch.Faces.Count; i++)
+            {
+                var (first, second) = (ditch.Cells[i].Value, ditch.Cells[i + 1].Value);
+                var owner = new CellIndex(Math.Min(first, second));
+                var isSouth = Math.Abs(first - second) == shape.WidthCells;
+                var face = isSouth ? shape.SouthFace(owner) : shape.EastFace(owner);
+                canals[face] = new CapturedCanal(
+                    ditch.WidthMm / MillimetresPerCentimetre, ditch.Faces[i].LengthMm,
+                    ditch.Faces[i].BedElevationUnits);
+            }
+        }
+
+        return canals;
+    }
 
     /// <summary>The captured chunk of a cell and the place of the cell in it.</summary>
     /// <exception cref="InvalidOperationException">The chunk of the cell is not in the capture.</exception>

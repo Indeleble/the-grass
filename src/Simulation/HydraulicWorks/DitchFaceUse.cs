@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
@@ -14,9 +15,7 @@ namespace TheGrass.Simulation.HydraulicWorks;
 public sealed class DitchFaceUse : IFaceReader
 {
     private readonly ITerrainReader _terrain;
-    private readonly IRoadFootprintReader _roads;
-    private readonly RoadNetwork _network;
-    private readonly IRoadDecks _decks;
+    private readonly Func<CellIndex, bool> _hasDirtRoad;
     private readonly IWorkOrderSites _works;
     private readonly FaceChannels _grid;
 
@@ -25,11 +24,15 @@ public sealed class DitchFaceUse : IFaceReader
     internal DitchFaceUse(
         ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks,
         IWorkOrderSites works)
+        : this(terrain, new StateDirtRoads(terrain, roads, network, decks).Has, works)
+    {
+    }
+
+    /// <param name="hasDirtRoad">Whether a dirt road, built or confirmed, takes a cell.</param>
+    internal DitchFaceUse(ITerrainReader terrain, Func<CellIndex, bool> hasDirtRoad, IWorkOrderSites works)
     {
         _terrain = terrain;
-        _roads = roads;
-        _network = network;
-        _decks = decks;
+        _hasDirtRoad = hasDirtRoad;
         _works = works;
         _grid = new(terrain.Shape);
     }
@@ -58,7 +61,7 @@ public sealed class DitchFaceUse : IFaceReader
 
     private string? WhyOccupied(CellIndex cell)
     {
-        if (HasDirtRoad(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
+        if (_hasDirtRoad(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
         {
             return DitchReasons.FaceOccupied;
         }
@@ -73,29 +76,34 @@ public sealed class DitchFaceUse : IFaceReader
         return _terrain.Effective(cell).Units > _terrain.Surface(cell).Units ? DitchReasons.FaceInWall : null;
     }
 
-    private bool HasDirtRoad(CellIndex cell) =>
-        _roads.At(cell).Any(segment => !_decks.IsFootbridge(new(segment.SegmentId))) || IsPlannedUnder(cell);
-
-    // A flat road asks for no order, so its footprint does not show it until its works begin, at the end of the
-    // step it was confirmed in: a ditch sent in that same step must find it too.
-    private bool IsPlannedUnder(CellIndex cell)
+    // The roads of the state: the footprints of the sections and, for a flat one not begun, its strip.
+    private sealed class StateDirtRoads(
+        ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks)
     {
-        foreach (var id in _network.SectionIds)
+        public bool Has(CellIndex cell) =>
+            roads.At(cell).Any(segment => !decks.IsFootbridge(new(segment.SegmentId))) || IsPlannedUnder(cell);
+
+        // A flat road asks for no order, so its footprint does not show it until its works begin, at the end of the
+        // step it was confirmed in: a ditch sent in that same step must find it too.
+        private bool IsPlannedUnder(CellIndex cell)
         {
-            if (IsPlannedWithoutAnOrder(id)
-                && RoadPlanSurface.StripCells(_terrain.Shape, _network.Axis(id), _network.Section(id).WidthMm)
-                    .Contains(cell))
+            foreach (var id in network.SectionIds)
             {
-                return true;
+                if (IsPlannedWithoutAnOrder(id)
+                    && RoadPlanSurface.StripCells(terrain.Shape, network.Axis(id), network.Section(id).WidthMm)
+                        .Contains(cell))
+                {
+                    return true;
+                }
             }
+
+            return false;
         }
 
-        return false;
+        private bool IsPlannedWithoutAnOrder(RoadSectionId id) =>
+            network.HasLiveSection(id)
+            && !network.Section(id).Condition.HasStarted
+            && network.WorkOrderOf(id) is null
+            && !decks.IsFootbridge(id);
     }
-
-    private bool IsPlannedWithoutAnOrder(RoadSectionId id) =>
-        _network.HasLiveSection(id)
-        && !_network.Section(id).Condition.HasStarted
-        && _network.WorkOrderOf(id) is null
-        && !_decks.IsFootbridge(id);
 }

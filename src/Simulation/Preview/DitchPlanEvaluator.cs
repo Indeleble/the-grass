@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terrain;
 
@@ -16,9 +19,6 @@ public sealed record DitchTrace(
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
 
-/// <summary>The ground of one face of a trace and the bed it would get: today's data, never a warning.</summary>
-public readonly record struct DitchBedLevel(FaceIndex Face, Elevation Ground, Elevation Bed);
-
 /// <summary>What the preview says of one trace.</summary>
 /// <param name="Stroke">The trace with its arcs opened to the minimum radius.</param>
 /// <param name="Command">What confirming it sends; none if it cannot be built.</param>
@@ -27,10 +27,115 @@ public sealed record DitchTracePreview(
     PlanPartClass Class, ImmutableArray<DitchFinding> Findings, Stroke Stroke, BuildDitchCommand? Command,
     ImmutableArray<DitchBedLevel> Levels);
 
-/// <summary>The preview of a ditch plan over a capture.</summary>
-#pragma warning disable CS9113 // Signature only, until the next commit.
+/// <summary>
+/// The preview of a ditch plan over a capture, with the rules of the command handler. It keeps no state.
+/// [PREGUNTA: aplicada la recomendada: one <c>ditches.build</c> per trace, as story 005 declared it; rule 27 of the
+/// trace tools asks for one command per plan.]
+/// </summary>
 public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRulesReader roadRules)
 {
-    public ImmutableArray<DitchTracePreview> Evaluate(DitchPlan plan, WorldCapture capture) =>
-        throw new NotImplementedException();
+    /// <returns>One preview per trace, in the order of the plan. The faces of a trace that can be built are taken
+    /// for the later ones, as their commands apply in that order.</returns>
+    public ImmutableArray<DitchTracePreview> Evaluate(DitchPlan plan, WorldCapture capture)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(capture);
+        var planned = new HashSet<FaceIndex>();
+        var terrain = new CaptureTerrainReader(capture, planned);
+        var faces = new DitchFaceUse(
+            terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks));
+        var survey = new DitchSurvey(types, terrain, faces);
+        var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
+        foreach (var trace in plan.Traces)
+        {
+            var preview = PreviewOf(trace, survey);
+            planned.UnionWith(preview.Command?.Faces ?? []);
+            previews.Add(preview);
+        }
+
+        return previews.MoveToImmutable();
+    }
+
+    private DitchTracePreview PreviewOf(DitchTrace trace, DitchSurvey survey)
+    {
+        var (stroke, opened) = types.Contains(trace.TypeId)
+            ? Opened(trace.Stroke, LimitsOf(trace.TypeId))
+            : (trace.Stroke, []);
+        var command = BuildDitches.CommandOf(stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, []);
+        var result = survey.Examine(command, checksFaces: false);
+        var isBuildable = result.Findings.Count == 0;
+        var partClass = !isBuildable ? PlanPartClass.NotBuildable
+            : opened.Count > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
+
+        return new(
+            partClass,
+            [.. result.Findings, .. opened],
+            stroke,
+            isBuildable ? command with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
+            [.. result.Levels]);
+    }
+
+    // As for roads (rule 32).
+    private CurveLimits LimitsOf(int typeId) =>
+        new(types.Get(typeId).MinCurveRadiusMm, roadRules.JunctionShape.ToleranceMm);
+
+    // An arc under the radius keeps its turn and grows, as in the curve modes, and what follows it moves with its
+    // end. One that no arc can replace is left as drawn, for the rules to refuse.
+    private static (Stroke Stroke, List<DitchFinding> Opened) Opened(Stroke drawn, CurveLimits limits)
+    {
+        var points = new List<StrokePoint> { drawn.Points[0] };
+        var primitives = new List<Primitive>();
+        var opened = new List<DitchFinding>();
+        var (movedX, movedZ) = (0, 0);
+        for (var i = 0; i < drawn.Primitives.Length; i++)
+        {
+            var (from, sagitta) = (points[^1].Position, drawn.Primitives[i].SagittaMm);
+            var asked = drawn.Points[i + 1];
+            var end = new Mm2(asked.Position.X + movedX, asked.Position.Z + movedZ);
+            var fit = ArcRadius.IsAtLeast(from, end, sagitta, limits.MinRadiusMm)
+                ? CurveFit.NoSolution
+                : CurveModes.FromTangent(
+                    from, Biarc.Reversed(Tangent.AtEndOf(end, from, -sagitta)), end, limits);
+            if (fit.Count == 0)
+            {
+                points.Add(asked with { Position = end });
+                primitives.Add(drawn.Primitives[i]);
+                continue;
+            }
+
+            for (var part = 0; part < fit.Count; part++)
+            {
+                points.Add(part == fit.Count - 1 ? asked with { Position = fit[part].End } : new(fit[part].End));
+                primitives.Add(fit[part].Primitive);
+            }
+
+            opened.Add(new(DitchReasons.CurveTooTight, Segment: i));
+            (movedX, movedZ) = (points[^1].Position.X - asked.Position.X, points[^1].Position.Z - asked.Position.Z);
+        }
+
+        return opened.Count == 0 ? (drawn, opened) : (new Stroke(points.ToArray(), primitives.ToArray()), opened);
+    }
+
+    // What the state asks its footprints, told with what is published: the cells of the orders of roads and the strip
+    // of every live section that is not a footbridge.
+    private HashSet<CellIndex> DirtRoadCells(WorldCapture capture)
+    {
+        var cells = capture.Earthworks.Orders.Where(order => order.RoadGroup != 0)
+            .SelectMany(order => order.Footprint)
+            .Select(cell => new CellIndex(cell))
+            .ToHashSet();
+        var network = new CaptureRoadReader(capture);
+        var far = new Mm2(
+            capture.Shape.WidthCells * GridResolve.CellSizeMm, capture.Shape.HeightCells * GridResolve.CellSizeMm);
+        foreach (var id in network.SectionsNear(new Mm2(0, 0), far))
+        {
+            var section = capture.Roads.Section(id.Value);
+            if (section.TypeId != roadRules.Footbridge?.TypeId)
+            {
+                cells.UnionWith(RoadPlanSurface.StripCells(capture.Shape, network.Axis(id), section.WidthMm));
+            }
+        }
+
+        return cells;
+    }
 }

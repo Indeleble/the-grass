@@ -53,6 +53,7 @@ public class CaptureBuilderTests
     {
         var ditches = new PublishedDitches([]);
         _registry.Register(new DitchesPublished(() => ditches));
+        _builder.Declare([Plan], ViewInterest.None);
         PublishAndApply(7, AroundThePlan);
         var before = _builder.Signature([Plan]);
 

@@ -17,6 +17,7 @@ public sealed record CaptureOutcome(WorldCapture? Capture, string? Error);
 public readonly record struct CaptureSignature(
     long Chunks, PublishedRoadNetwork? Roads, PublishedEarthworks? Earthworks)
 {
+    /// <summary>A new ditch takes faces a plan reads.</summary>
     public PublishedDitches? Ditches { get; init; }
 }
 
@@ -32,6 +33,7 @@ public sealed class CaptureBuilder
 
     private PublishedRoadNetwork? _roads;
     private PublishedEarthworks? _earthworks;
+    private PublishedDitches? _ditches;
     private long _step;
     private int[] _regionPlan = [];
     private ImmutableArray<int> _region = [];
@@ -64,6 +66,7 @@ public sealed class CaptureBuilder
         _replica.Apply(publication);
         _roads = LastOf(publication.Shared<PublishedRoadNetwork>()) ?? _roads;
         _earthworks = LastOf(publication.Shared<PublishedEarthworks>()) ?? _earthworks;
+        _ditches = LastOf(publication.Shared<PublishedDitches>()) ?? _ditches;
         _step = publication.Step;
     }
 
@@ -89,7 +92,7 @@ public sealed class CaptureBuilder
             chunks = RegionMirror.Mix(RegionMirror.Mix(chunks, chunk), _replica.StampOf(chunk));
         }
 
-        return new CaptureSignature(chunks, _roads, _earthworks);
+        return new CaptureSignature(chunks, _roads, _earthworks) { Ditches = _ditches };
     }
 
     /// <returns><paramref name="current"/> with an empty region, as with no tool open.</returns>
@@ -119,7 +122,10 @@ public sealed class CaptureBuilder
         }
 
         var capture = new WorldCapture(
-            _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks));
+            _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks)
+            {
+                Ditches = _ditches,
+            });
 
         return new(capture, null);
     }

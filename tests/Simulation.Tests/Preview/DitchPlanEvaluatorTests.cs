@@ -169,6 +169,19 @@ public sealed class DitchPlanEvaluatorTests
         AssertSameReason((world, Trace(Straight())), DitchReasons.FaceOccupied);
     }
 
+    // Hydraulic works rule 13: a footbridge leaves the face free.
+    [Fact]
+    public void Evaluate_UnderAFootbridge_IsBuildable()
+    {
+        var world = new World();
+        world.LayRoad(isBuilt: true, RoadRulesOfData.Rules.Footbridge!.TypeId);
+
+        var preview = Assert.Single(world.Evaluate(Trace(Straight())));
+
+        Assert.Equal(PlanPartClass.Buildable, preview.Class);
+        Assert.True(world.Send(preview.Command!.Value).Applied);
+    }
+
     [Fact]
     public void Evaluate_ATraceThatPassesAFaceTwice_SaysItHasACanal()
     {
@@ -258,7 +271,7 @@ public sealed class DitchPlanEvaluatorTests
             case DitchReasons.TooDeep:
                 return new World(height: cell => cell.Value % Side >= 4 ? Ground + 20_000 : Ground);
             case DitchReasons.RefusedByTheGround:
-                return new World(height: cell => cell == Cell(8, 5) ? Ground + 2_000_000 : Ground);
+                return new World(height: cell => cell == Cell(8, 5) ? Ground + 5_000_000 : Ground);
             default:
                 return null;
         }
@@ -361,11 +374,11 @@ public sealed class DitchPlanEvaluatorTests
         public void Build(Stroke stroke) => Assert.True(
             Send(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], FacesOf(stroke))).Applied);
 
-        public void LayRoad(bool isBuilt)
+        public void LayRoad(bool isBuilt, int typeId = 0)
         {
             var (start, end) = (new Mm2(9_000, 1_000), new Mm2(9_000, 21_000));
             var id = _network.AddSection(new(
-                _network.AddRoad(), _network.AddNode(start, Ground), _network.AddNode(end, Ground), 0, 2_000,
+                _network.AddRoad(), _network.AddNode(start, Ground), _network.AddNode(end, Ground), typeId, 2_000,
                 RoadPlanMode.Straight, RoadProfileMode.FollowTerrain, Line(start, end)));
             if (isBuilt)
             {
@@ -407,16 +420,17 @@ public sealed class DitchPlanEvaluatorTests
             var (relief, occupancy, locks) = (new int[count], new byte[count], new byte[count]);
             var (topSubstrate, topThickness, bottomSubstrate) = (new byte[count], new int[count], new byte[count]);
             var (bottomTop, fillCount) = (new int[count], new ushort[count]);
-            var first = ((chunk.Value / Shape.ChunksX) * ChunkSide * Side) + ((chunk.Value % Shape.ChunksX) * ChunkSide);
+            var (row, column) = (chunk.Value / Shape.ChunksX, chunk.Value % Shape.ChunksX);
+            var first = (row * ChunkSide * Side) + (column * ChunkSide);
             for (var slot = 0; slot < count; slot++)
             {
                 var cell = new CellIndex(first + ((slot / ChunkSide) * Side) + (slot % ChunkSide));
                 relief[slot] = Terrain.Surface(cell).Units;
                 occupancy[slot] = (byte)Terrain.Occupancy(cell);
                 locks[slot] = Terrain.IsColumnLocked(cell) ? (byte)1 : (byte)0;
-                var column = Terrain.Column(cell);
-                (topSubstrate[slot], topThickness[slot]) = (column.TopLayerSubstrate, column.TopLayerThickness);
-                (bottomSubstrate[slot], bottomTop[slot]) = (column.BottomSubstrate, column.BottomTop.Units);
+                var strata = Terrain.Column(cell);
+                (topSubstrate[slot], topThickness[slot]) = (strata.TopLayerSubstrate, strata.TopLayerThickness);
+                (bottomSubstrate[slot], bottomTop[slot]) = (strata.BottomSubstrate, strata.BottomTop.Units);
             }
 
             return new CapturedChunk(
