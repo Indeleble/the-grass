@@ -27,21 +27,21 @@ El planificador usa el resumen de 8 pasos atrás, que aún no trae la acequia re
 
 ## Criterios de aceptación
 - [x] Desde el paso en que se añade una cara de acequia y hasta que el resumen la trae, el planificador cuenta su largo y el hondo que puede llegar a tener. `ChannelNewFaceSubstepTests` (N por paso) y `ChannelMouthTests.ADitchOfShortFacesJustOpened_HardlySpills` (antes 11.460 L).
-- [x] Litros fuera: 300 L como mucho con 1 × 0,9 y 1 m (**169**); 400 L con 1,41 m (**307**); 60 L con 0,5 × 0,5 y 1 m (**35**). El mismo test.
+- [x] Litros fuera: 300 L como mucho con 1 × 0,9 y 1 m (**169**); 400 L con 1,41 m (**307**); 60 L con 0,5 × 0,5 y 1 m (**35**). El mismo test. Con la boca abierta la última, sobre la acequia ya cavada y seca, salen los mismos litros (`ADryDitchWhoseMouthIsOpenedLast_HardlySpills`; antes 11.460, 412 y 77).
 - [x] Pasados esos pasos, los subpasos son los de hoy (`ANewFace_CountsItsDepth_UntilTheSummaryBringsIt`). Sin acequias, N y hash no cambian (rápidas, dorados de agua y SimCli). El arnés: sus casos de subpasos dan el mismo N que antes.
 - [x] Guardar y cargar en mitad de esos pasos: `SectionSavedWhileTheFaceIsNew_HashesAsWithoutSaving` y `SavedWhileTheFaceIsNew_LoadedAndContinued_PlansAsWithoutSaving`.
-- [x] El mismo N con la gemela y con la GPU: caso `channel-substeps-new-ditch` del arnés.
+- [x] El mismo N con la gemela y con la GPU: casos `channel-substeps-new-ditch` y `channel-substeps-late-mouth` del arnés.
 - [x] Margen extra de velocidad en esos pasos, medido sin implementarlo (abajo).
 
 ## Qué cuenta el planificador
 - Las caras **nuevas** de los últimos R pasos: el hondo de su solera bajo la tierra. El largo ya contaba desde el paso de la edición: faltaba el hondo.
-- Con una boca entre ellas, además el hondo hasta la tierra de su hueco (lo que baja su solera + el hondo de la acequia), **como mucho el agua más honda del resumen**. El resumen cuenta el hueco como zanja; sin esto, 0,5 × 0,5 daba 77 L (tope 60). El límite evita que un extremo abierto sobre un barranco seco dispare N.
+- Además, el hondo de la acequia más honda de **toda la tabla** (la cara nueva puede llenar una acequia ya cavada y seca), más lo que baja la solera de la boca hasta la de su hueco si hay una entre las nuevas; **como mucho el agua más honda del resumen**. El resumen cuenta el hueco como zanja; sin esto, 0,5 × 0,5 daba 77 L (tope 60). El límite evita que un extremo abierto sobre un barranco seco cuente todo su desnivel.
 
 ## Decisiones propias
 - [PREGUNTA: aplicada la recomendada] La regla del hueco de la boca y su límite (arriba).
-- [PREGUNTA: aplicada la recomendada] La boca cuenta con el hondo de las caras de **su mismo paso**. Si una obra por tramos la pone sola, cuenta solo lo que baja su solera hasta que el resumen la traiga.
-- [PREGUNTA: aplicada la recomendada] Una cara que ya existía y se reedita (más honda, compuerta) no cuenta como nueva. Una cara nueva que se quita sigue contando hasta R pasos.
-- [PREGUNTA: aplicada la recomendada] La sección de agua sigue en la versión 4: lleva un bloque (marca −3) solo mientras hay caras nuevas, como se hizo con los canales y el hondo de zanja. Un guardado sin ellas es idéntico al de antes.
+- [PREGUNTA: aplicada la recomendada] Vale para **cualquier cara nueva**, no solo la boca: también la que une una acequia seca con otra llena, y la boca con la fila en 0 o positiva (acequia más honda que el hueco: 5.026 L antes, 74 ahora). Coste: con una acequia honda y agua honda en el mapa, una cara nueva somera da los subpasos de la honda durante R pasos.
+- [PREGUNTA: aplicada la recomendada] Una cara que ya existía y se reedita (más honda, compuerta) no cuenta como nueva. Una cara nueva que se quita sigue contando hasta R pasos (`ANewFaceRemoved_GoesOnCountingUntilItsDelayEnds`). Tras cargar, la primera entrada es la tabla entera, aunque venga vacía: la cara guardada que no está en ella se olvida, y si se construye otra vez cuenta como nueva.
+- [PREGUNTA: aplicada la recomendada] La sección de agua sigue en la versión 4: lleva un bloque (marca −3) solo mientras hay caras nuevas, como se hizo con los canales y el hondo de zanja. Un guardado sin ellas es idéntico al de antes. Al leer se rechaza lo que el juego no escribe: pasos aún no ejecutados o de hace R o más, y un hondo de zanja a 0 o menor que el de las caras nuevas.
 
 ## Margen extra por velocidad (medido, no implementado)
 Multiplicando N solo mientras hay caras nuevas (8 pasos), litros fuera:
@@ -81,17 +81,23 @@ Solo en partidas con acequias. Cambia el formato de la sección de agua del guar
 - `ADitchOfShortFacesJustOpened_HardlySpills`: `Range (0 - 300), Actual 11459,5`; `(0 - 400), 411,7`; `(0 - 60), 112,4`.
 - `ANewFace_CountsItsDepth_UntilTheSummaryBringsIt`: `Expected [2, 263, 263, 263, 2], Actual [2, 2, 2, 2, 2]`.
 - `AStepTheSolverRejects_LeavesTheFaceAsNew`: `Expected [263], Actual [2]`.
-**Verde final** (2026-12-30):
-- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Simulation 11.904 pasan, 1 omitido; Presentation 3.801 pasan; 0 fallan.
-- `dotnet test tests/Simulation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~Water"`: 133 pasan, 5 omitidos (los conocidos), 0 fallan.
-- Arnés (RTX 4070 Laptop): `channel-summary-depth`, `channel-substeps-deep-ditch`, `-deep-river`, `-loaded` y `-new-ditch` pasan. El caso nuevo se escribió después de la implementación.
+Ronda de arreglos de la revisión: 13 fallan por aserción.
+- `ADryDitchWhoseMouthIsOpenedLast_HardlySpills`: `Range (0 - 300), Actual 11459,5`; `411,7`; `77,4`; boca de fila positiva, `5025,6`.
+- `AFaceGoneBeforeSaving_BuiltAgainAfterLoading_CountsAsNew`: `Expected [2, 263, 263, 263, 2], Actual [2, 2, 2, 2, 2]`.
+- `AMouthAddedToADitchAlreadyThere_CountsTheDepthOfTheWholeDitch`: `Expected 10000, Actual 1000`.
+- `CorruptNewDitchDepth_FailsNamingIt` (3 casos) y `NewDitchDepthWithoutAnyDepth_Fails`: `No exception was thrown`.
+- Arnés, `channel-substeps-late-mouth`: la gemela da 154 tras abrir la boca; se esperan 270.
+**Verde final** (2026-12-30, tras los arreglos):
+- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Simulation 11.924 pasan, 1 omitido; Presentation 3.801 pasan; 0 fallan.
+- `dotnet test tests/Simulation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~Water"`: 138 pasan, 5 omitidos (los conocidos), 0 fallan.
+- Arnés (RTX 4070 Laptop): `channel-summary-depth` y los cinco `channel-substeps-*` pasan. `-new-ditch` se escribió después de la implementación; `-late-mouth`, antes.
 - SimCli `-c Release --seed 1 --days 1`: día 1 12:00 `53c88b320adbd892`, 24:00 `0c6d60f624eafa2c` (sin cambios). `dotnet format` limpio. `data/` sin cambios.
 
 ## Revisión de código
-**Autorrevisión** (2026-12-30, la sesión que implementó); **falta la revisión independiente** (es agua: la pide `sesiones.md` antes de integrar).
-- Sin Godot, `DateTime` ni azar en `Simulation`; los mínimos y máximos sobre diccionario y lista no dependen del orden.
-- Sin números de diseño nuevos. `ChannelLengths.After` pasa en poco de las 30 líneas.
-- Sin defectos conocidos. A mirar: la regla del hueco de la boca y la boca construida en un paso distinto (ver «Decisiones propias»).
+**Autorrevisión** (2026-12-30, la sesión que implementó): sin Godot, `DateTime` ni azar en `Simulation`; mínimos y máximos sin depender del orden; sin números de diseño nuevos.
+**Revisión independiente** (r1179, `previa-r1176-subpasos-boca.md`): CON DEFECTOS, 4 hallazgos, los cuatro arreglados en la rama con su test antes. **Falta el repaso del revisor.**
+- 1 (serio, boca sola) y 2 (medio, cara sin fila tras cargar): `ChannelLengths` en `WaterSimulation.cs`. 3 (bloque −3): `WaterSaving.cs`. 4: tests de dos ediciones, cara quitada y arnés (guardado desde la GPU y boca con agua).
+- Barrido de casos parecidos: boca de fila 0 o positiva y cara que une dos acequias, cubiertas por la misma regla. Bajar una boca ya construida o abrir su compuerta (razonado, sin medir): el agua de su hueco ya la cuenta el resumen.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
