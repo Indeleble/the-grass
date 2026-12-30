@@ -2,11 +2,11 @@
 
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1192-revisar-014 (solo lectura, Opus) · **Diff**: `main...sesion/r1189-evaluador` (`4e4862437` test → `8de1db404` feat → `ac103d951` fix → `7c017f6ee` docs → `96422341e` refactor)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-Tras el repaso (r1193, al final): cerrados los seis de la primera ronda; queda abierto el 7, que ha entrado con el arreglo. La primera ronda daba 6 abiertos y 2 de deuda.
+Tras el segundo repaso (r1195, al final): cerrados los siete. La primera ronda daba 6 abiertos y 2 de deuda; el primer repaso (r1193) cerró esos seis y abrió el 7, que había entrado con el arreglo (1 y 1).
 
 Las reglas del trazo (`DitchSurvey`) son de verdad comunes y conservan el orden de motivos del manejador anterior. Lo que no es común es **qué celdas tienen camino**: ahí el plano y el manejador discrepan (hallazgos 1 y 2). Los dos salen de leer el código; no se han reproducido con un test, porque esta sesión no escribe fuentes.
 
@@ -81,3 +81,13 @@ Commits `d26e3eb52` (test), `ec752b758` (fix), `5929038a6`, `39ffb2720` y `21fe8
 **Lectores de los encargos terminados**: `IsOverlapped`, `IsOfEarlierSegment`, `IsPlannedByRoad` y `AutomaticsFor` pasan por `Holds`, bien; `GoesWith` y `TerrainOrderCancel` no leen la huella; `RoadFootprints` lee el estado, no lo publicado. Solo falla el del 7.
 
 **Tests**: `Preview`, `HydraulicWorks`, `EarthworksPublisher`, `RoadNetworkPublisher`, `WorkOrder` y `RoadFootprints` (sin lentas): 644 superados. El 7 sale de leer el código; no se ha reproducido con un test, porque esta sesión no escribe fuentes.
+
+## Segundo repaso: el hallazgo 7 (r1195-repaso-014b, 2026-12-30)
+Commits `6f693151c` (test), `4a3594e01` (fix), `fc5886d0b` (test) y `215148df3` (ficha).
+
+**7: cerrado.** `FreeCells.cs:167` solo marca los encargos con `IsUnfinished`, que se publica como `!IsEnded` (ni `Finished` ni `Cancelled`): la misma condición que `TryGetUnfinishedAt`, así que `FreeSoilMap` y `FreeCells.IsFree` vuelven a coincidir. Un encargo en cierre sigue ocupando sus celdas en los dos.
+- **Test**: `Run_AfterTheWorkOfARoadEnds_GreensItsBattersAgain` (`Finished` y `Cancelled`) va en un commit anterior al arreglo; comprueba el talud, `IsFree` y que la franja del camino sigue sin hierba. El fallo inicial lo cita la ficha; no se ha repetido.
+- **Barrido**: repetido con `git grep` en `src`; no aparece ningún lector de la huella publicada fuera de la tabla de la ficha.
+- **Tests repetidos** en `215148df3`: `Vegetation`, `EarthworksPublisher` y `Preview` (sin lentas), 419 superados. Las rápidas enteras, las lentas y el hash los cita la ficha; no se han repetido.
+
+**Apuntado, no es de esta rama**: `ClosingSurroundings` (`IsOccupied`, `CanReceive`) no tiene test con otro encargo al lado. Es anterior a la rama y lo apunta la principal.
