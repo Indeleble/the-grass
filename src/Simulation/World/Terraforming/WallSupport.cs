@@ -12,6 +12,10 @@ public readonly record struct StandingWall(CellIndex Cell, Elevation Base, Eleva
     /// <summary>The order that built it; the default value for one still to be confirmed.</summary>
     public WorkOrderId Order { get; init; }
 
+    /// <summary>The wall it is a section of; the default value for a face of rock or one still to be confirmed.
+    /// </summary>
+    public WallId Wall { get; init; }
+
     /// <summary>A face of rock rather than a built wall: cutting its own rock lowers or removes it, so only a cut
     /// beside it, under its base, takes its support away (rule 7).</summary>
     public bool IsRock { get; init; }
