@@ -12,6 +12,11 @@ namespace TheGrass.Simulation.Roads;
 /// <param name="DeckRisePpm">Set for an end of a deck: the slope of the ramp the profile leaves it with.</param>
 internal readonly record struct ImposedHeight(long At, int? Height, int? DeckRisePpm);
 
+/// <summary>The surface of a section along its axis.</summary>
+/// <param name="HeightAt">Its height at a distance.</param>
+/// <param name="DeckRamps">The ramps it leaves the decks at its ends with.</param>
+internal readonly record struct SectionHeights(Func<long, int> HeightAt, IReadOnlyList<DeckRamp> DeckRamps);
+
 /// <summary>The heights of a resolved plan against the ground (roads rules 1, 3 and 4). Pure.</summary>
 internal sealed class RoadPlanElevation
 {
@@ -86,13 +91,22 @@ internal sealed class RoadPlanElevation
     }
 
     /// <summary>The height of the surface of a section at each distance along its axis.</summary>
-    public Func<long, int> HeightsAlong(int index, RoadPlanSection section, RoadSectionTopology topology)
+    public Func<long, int> HeightsAlong(int index, RoadPlanSection section, RoadSectionTopology topology) =>
+        ProfileAlong(index, section, topology).HeightAt;
+
+    /// <summary>The same, with the ramps the section leaves the decks at its ends with.</summary>
+    public SectionHeights ProfileAlong(int index, RoadPlanSection section, RoadSectionTopology topology)
     {
         var stops = StopDistancesOf(topology);
 
-        return section.ProfileMode == RoadProfileMode.FixedGrade
-            ? _nodes.ProfileOf(index, stops).HeightAt
-            : FollowingProfileOf(topology, stops, MaxRiseOf(section)).HeightAt;
+        if (section.ProfileMode == RoadProfileMode.FixedGrade)
+        {
+            return new(_nodes.ProfileOf(index, stops).HeightAt, []);
+        }
+
+        var profile = FollowingProfileOf(topology, stops, MaxRiseOf(section));
+
+        return new(profile.HeightAt, profile.DeckRamps());
     }
 
     private static long[] StopDistancesOf(RoadSectionTopology topology)

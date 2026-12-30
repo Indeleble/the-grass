@@ -188,6 +188,30 @@ public sealed class TerrainFollowingProfile
         _isRamp = AccessRamp.LayAll(_heights, _distances, starts, maxRisePpm);
     }
 
+    /// <summary>The ramps of the decks it leaves, in order along the axis.</summary>
+    internal IReadOnlyList<DeckRamp> DeckRamps()
+    {
+        var ramps = new List<DeckRamp>();
+        for (var i = 0; i < (_isRamp?.Length ?? 0); i++)
+        {
+            if (!_isRamp![i])
+            {
+                continue;
+            }
+
+            // The foot of a ramp is the sample beside it, which is on the profile.
+            var from = Math.Max(0, i - 1);
+            while (i < _isRamp.Length && _isRamp[i])
+            {
+                i++;
+            }
+
+            ramps.Add(new(_distances[from], _distances[Math.Min(i, _distances.Length - 1)]));
+        }
+
+        return ramps;
+    }
+
     /// <summary>The parts steeper than the limit, and those too far from the ground anywhere across the width, its
     /// ramps left out.</summary>
     internal IEnumerable<ProfileFault> Faults(GroundSurface ground, ProfileLimits limits, int spacingMm)
@@ -201,6 +225,8 @@ public sealed class TerrainFollowingProfile
         return Joined(RoadPlanReasons.SlopeTooSteep, steep).Concat(Joined(RoadPlanReasons.TerrainAdjustment, apart));
     }
 
+    // It goes no farther than the last sample not past the pin, so that the profile still goes through it. The nodes of
+    // a plan are never within a sample of each other; the bounds keep one that is refused for it on its way.
     private RampStart StartOf(ProfilePin deck, IReadOnlyList<ProfilePin> pins)
     {
         var last = _distances.Length - 1;
@@ -210,13 +236,13 @@ public sealed class TerrainFollowingProfile
             var ahead = pins.Where(pin => pin.DistanceMm > 0).Select(pin => pin.DistanceMm)
                 .DefaultIfEmpty(_distances[last]).Min();
 
-            return new(0, Array.FindIndex(_distances, distance => distance >= ahead), height);
+            return new(0, Math.Max(1, Array.FindLastIndex(_distances, distance => distance <= ahead)), height);
         }
 
         var behind = pins.Where(pin => pin.DistanceMm < deck.DistanceMm).Select(pin => pin.DistanceMm)
             .DefaultIfEmpty(0).Max();
 
-        return new(last, Array.FindLastIndex(_distances, distance => distance <= behind), height);
+        return new(last, Math.Min(last - 1, Array.FindIndex(_distances, distance => distance >= behind)), height);
     }
 
     private static int ToTenthMm(long fine) => Exact.ToGrid(Exact.Rounded(fine, GroundSurface.FinePerTenthMm));

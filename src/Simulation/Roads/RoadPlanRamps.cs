@@ -11,7 +11,11 @@ namespace TheGrass.Simulation.Roads;
 internal readonly record struct JunctionCut(long SegmentId, Mm2 Node, long CutMm);
 
 /// <summary>The platform at one end of a piece of a plan section.</summary>
-internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane);
+internal readonly record struct PlatformEnd(long CutMm, PlatformPlane Plane)
+{
+    /// <summary>The longest its ramp can be: what there is up to the ramp of a deck.</summary>
+    public long RoomMm { get; init; } = long.MaxValue;
+}
 
 /// <summary>A piece of a plan section with a platform at one of its ends or at both.</summary>
 /// <param name="Axis">A slice of the axis of its section.</param>
@@ -70,6 +74,43 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     public IReadOnlyList<RampedPiece> Of(int section) =>
         [.. _pieces.Where(piece => plan[piece.Key].Section == section).Select(piece => piece.Value)];
 
+    /// <summary>
+    /// The pieces with the ramps of their platforms kept off those of the decks, which are already at the limit: they
+    /// start at the foot. A deck ramp that does not end before the platform leaves its ramp as it was.
+    /// </summary>
+    public static IReadOnlyList<RampedPiece> ClearOf(
+        ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, IReadOnlyList<DeckRamp> decks)
+    {
+        if (decks.Count == 0)
+        {
+            return pieces;
+        }
+
+        return
+        [
+            .. pieces.Select(piece =>
+            {
+                var (from, to) = SpanOf(sectionAxis.Span, piece.Axis.Span);
+                var ahead = from + (piece.From?.CutMm ?? 0);
+                var behind = to - (piece.To?.CutMm ?? 0);
+
+                return piece with
+                {
+                    From = piece.From is { } start
+                        ? start with { RoomMm = RoomOf(decks.Select(deck => deck.FromMm - ahead)) }
+                        : null,
+                    To = piece.To is { } end
+                        ? end with { RoomMm = RoomOf(decks.Select(deck => behind - deck.ToMm)) }
+                        : null,
+                };
+            }),
+        ];
+    }
+
+    // A foot right at the platform leaves a millimetre, so that the step between them is still checked.
+    private static long RoomOf(IEnumerable<long> rooms) =>
+        rooms.Where(room => room >= 0).Select(room => Math.Max(1, room)).DefaultIfEmpty(long.MaxValue).Min();
+
     /// <summary>The level of a point of a strip, given how far along the axis of its section it is.</summary>
     public static Func<Mm2, long, int> Over(
         ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, int rampMm, Func<long, int> profile)
@@ -126,12 +167,14 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var ramps = new List<Ramp>();
         if (piece.From is { } start)
         {
-            ramps.Add(new(piece.Axis, piece.Stroke, from, from + start.CutMm, from + start.CutMm + ramp));
+            var foot = from + start.CutMm + Math.Min(ramp, start.RoomMm);
+            ramps.Add(new(piece.Axis, piece.Stroke, from, from + start.CutMm, foot));
         }
 
         if (piece.To is { } end)
         {
-            ramps.Add(new(piece.Axis, piece.Stroke, from, to - end.CutMm - ramp, to - end.CutMm));
+            var foot = to - end.CutMm - Math.Min(ramp, end.RoomMm);
+            ramps.Add(new(piece.Axis, piece.Stroke, from, foot, to - end.CutMm));
         }
 
         return ramps;
@@ -249,9 +292,15 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     }
 
     // The height at a distance from the node of a platform, coming from the given one.
-    private static int Towards(int height, PlatformEnd? end, long away, long ramp, Mm2 point)
+    private static int Towards(int height, PlatformEnd? end, long away, long sharedRamp, Mm2 point)
     {
-        if (end is not { } platform || away >= platform.CutMm + ramp)
+        if (end is not { } platform)
+        {
+            return height;
+        }
+
+        var ramp = Math.Min(sharedRamp, platform.RoomMm);
+        if (away >= platform.CutMm + ramp)
         {
             return height;
         }
