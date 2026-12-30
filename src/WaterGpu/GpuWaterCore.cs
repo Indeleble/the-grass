@@ -8,9 +8,9 @@ namespace TheGrass.WaterGpu;
 
 /// <summary>
 /// The substeps of a step on the GPU (hydrology 029b): it uploads what the step needs (its coefficients, the
-/// chunks of its inputs, channel edits and outlets) and runs water_step.glsl, all the substeps of one call in one compute list.
-/// The GPU chooses the active chunks itself, without reading back and without indirect dispatch. What each pass
-/// does is in the shader.
+/// chunks of its inputs, channel edits and outlets) and runs water_step.glsl, all the substeps of one call in one
+/// compute list. The GPU chooses the active chunks itself, without reading back and without indirect dispatch. What
+/// each pass does is in the shader.
 /// </summary>
 internal sealed class GpuWaterCore : IDisposable
 {
