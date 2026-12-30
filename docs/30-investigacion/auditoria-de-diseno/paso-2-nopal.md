@@ -165,4 +165,4 @@ Por orden de importancia.
 2. **Decidido (2026-12-30): sí,** la fruta que nadie coge extiende el nopal. Cambia la decisión del 2026-11-27; se aplica por `/propagate-design-change`.
 3. **Decidido (2026-12-30): sí,** zona de desbroce para arrancar plantas.
 4. **Decidido (2026-12-30): sí,** la plaga así, ajustando los números al probarla.
-5. `[PREGUNTA]` ¿Separación de 5 m al plantar? **Recomendada: sí.** Es lo que más corrige la ventaja del nopal.
+5. **Decidido (2026-12-30): sí,** 5 m al plantar.
