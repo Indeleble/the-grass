@@ -11,7 +11,7 @@ relacionados:
 > Revisión independiente de solo lectura, sesión `r1157-revisar-rampa`, 2026-12-30 · Diff `main...sesion/r1156-rampa`, commits `c2f28a369`..`69b86f217` (3 archivos de producción).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 0
 
 El caso del usuario funciona, también con la orden real. Los defectos salen alrededor: un talud tras la rampa, una unión cerca del extremo y dos bordes.
@@ -75,3 +75,17 @@ Extremo a 0,5 m y camino de 1,5 m, en los dos sentidos del trazo.
 - Hueco entre tablero y tierra: 042b. Motivo propio: 042c. Varios caminos en un extremo: 042d. Rótulos: 042e.
 - Al integrar, la principal: J7 en `hallazgos-abiertos.md`, la fila 042 de `pasarelas.md` (dice «Lista») y TD-481 (parte pagada).
 - Pendiente del usuario: probarlo en el juego.
+
+## Repaso de los arreglos (`r1160-repaso-rampa`, 2026-12-30)
+Solo `d85aae953`..`49859bff2`. H1, H2 y H3 **cerrados**; H4 **cerrado a medias**, sigue abierto. 84 de 84 tests de rampas, accesos, perfil y evaluador en verde; rápidas, lentas y hash, los de la ficha. El test va antes que el arreglo. Las medidas son un barrido en llano (cruce de 2 a 14 m, los dos sentidos) sobre la DLL compilada.
+- **H1:** la rampa acaba donde el perfil cambia de lado y el salto da `slope_too_steep`; taludes de 2 y 3 m, no construibles.
+- **H2:** la mezcla empieza en el pie de la rampa. **A 6 m con 1,00 m es geometría, no un fallo:** la plataforma empieza a 3,25 m (6 − 2,75) y ahí la rampa a 15° va aún a 0,13 m; toca el suelo a 3,73 m. La petición de 6 m de la revisión era errónea. El mínimo exacto es 6,48 m y el medido 6,8 m, porque el pie se redondea a la muestra de 4,0 m (hasta 0,5 m de más, aceptable). Con 0,50 m, desde 4,7 m; con 0,66 m, desde 5,3 m.
+- **`RoadPlanEvaluator.cs`:** sin pasarelas no cambia nada. `DeckRamps` sale vacío, `ClearOf` devuelve las mismas piezas y `RoomMm` queda en su máximo, así que `Min` da la longitud de antes. Coherente con el hash igual.
+- **H3:** la muestra del extremo queda libre si su cota no es la del perfil (desde 0,1 mm); a ras sigue sin rampa.
+
+### H4 (menor, abierto): la plataforma tapa el extremo del tablero y nadie mide el escalón
+El caso de 2,1 m con 0,66 m ya no es construible. Pero queda la segunda mitad del hallazgo: si el nodo está a menos de 2,75 m, la plataforma cubre todo el tramo, `RampLength` da 0 y `RampsOf` no devuelve nada que comprobar (`RoadPlanRamps.cs:161-164`).
+- **Medido:** con 0,50 m y cruce de 2,0 a 2,7 m, y con 0,66 m y cruce de 2,5 a 2,7 m, es **construible** y la superficie está a cota 0 en el propio nodo de la pasarela: escalón vertical de 0,50 y 0,66 m. De 2,8 m en adelante sí da `ramp_too_steep`. Con 0,20 y 0,30 m pasa lo mismo.
+- **Consecuencia:** se acepta un acceso sin rampa, contra la regla 9 y la decisión de H2 de la ficha («la rampa tiene que caber antes de la plataforma»).
+- **Arreglo:** si la plataforma alcanza el extremo de un tablero, comparar la cota del tablero con la del plano en ese punto; si difieren, `ramp_too_steep`. Con el extremo a ras no cambia nada.
+- **Test:** 0,50 y 0,66 m con cruce a 2,5 m, en los dos sentidos, no construibles; a ras, construible.
