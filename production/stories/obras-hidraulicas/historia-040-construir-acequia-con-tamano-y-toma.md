@@ -1,7 +1,7 @@
 # Historia 040: Construir una acequia con ancho, hondo, bocas y toma elegidos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: En curso
+> **Estado**: En curso (falta decidir la mitad de 0,3 m del criterio del valle)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -21,17 +21,23 @@
 - `ditches.build` va por la versión 1: trazo, tipo, pendiente, `Pins` y caras. El manejador rechaza cualquier `Pins` (`ditch_fixed_beds_unsupported`) y toma ancho y hondo del tipo.
 
 ## Criterios de aceptación
-- [ ] `ditches.build` versión 2 añade ancho (cm), hondo (0,1 mm), `OpensAtStart` y `OpensAtEnd`; el códec los lee y escribe. Test antes (aserción que falla: una orden de 0,2 × 0,3 m construye una de 0,5 × 0,5). La versión 1 se rechaza `[PREGUNTA: aplicada la recomendada: sin partidas ni repeticiones publicadas, no se migra]`.
-- [ ] **Rangos del tipo**: ancho 0,19 y 1,01 m → `ditch_width_out_of_range`; hondo 0,19 y 1,01 → `ditch_depth_out_of_range`; 0,20 y 1,00 se aceptan.
-- [ ] **Toma**: se admite una solera fijada, solo en la cara 0. Su hondo va de 0,05 m a 1,5 m bajo el terreno; fuera, `ditch_intake_out_of_range` (0,04 y 1,51 se rechazan; 0,05 y 1,50 se aceptan). En llano con hondo 0,5: a 0,1 m, solo cambia la primera cara (las demás a 0,5); a 0,8, todas a 0,8. Una solera fijada en otra cara sigue dando `ditch_fixed_beds_unsupported`.
-- [ ] **Boca**: en el extremo marcado, F1 usa la celda de tierra (037) y la fila lleva la marca (044). Si la celda de fuera no está más baja que la de tierra, `ditch_mouth_without_hole`. El manejador no mira el agua ni adivina bocas.
-- [ ] Con las dos bocas y una sola cara no hay celda de tierra: se rechaza con `ditch_mouth_without_hole`.
-- [ ] La acequia guardada lleva los cuatro valores y la toma; al cargar, sus caras cuadran con la rejilla.
+- [x] `ditches.build` versión 2 añade ancho (cm), hondo (0,1 mm), `OpensAtStart` y `OpensAtEnd`; el códec los lee y escribe. Test antes (aserción que falla: una orden de 0,2 × 0,3 m construye una de 0,5 × 0,5). La versión 1 se rechaza `[PREGUNTA: aplicada la recomendada: sin partidas ni repeticiones publicadas, no se migra]`. — `Build_WithAChosenWidthAndDepth_DigsThem`, `Codec_ReadsBackWhatItWrites`, `Codec_VersionOne_IsRefused`
+- [x] **Rangos del tipo**: ancho 0,19 y 1,01 m → `ditch_width_out_of_range`; hondo 0,19 y 1,01 → `ditch_depth_out_of_range`; 0,20 y 1,00 se aceptan. — `Build_WithASectionOutOfTheRangeOfItsType_IsRejected`, `…AtTheEndOfTheRange_IsAccepted`
+- [x] **Toma**: se admite una solera fijada, solo en la cara 0. Su hondo va de 0,05 m a 1,5 m bajo el terreno; fuera, `ditch_intake_out_of_range` (0,04 y 1,51 se rechazan; 0,05 y 1,50 se aceptan). En llano con hondo 0,5: a 0,1 m, solo cambia la primera cara (las demás a 0,5); a 0,8, todas a 0,8. Una solera fijada en otra cara sigue dando `ditch_fixed_beds_unsupported`. — `Build_WithAnIntake_*`, `Resolve_Intake*`, `Build_WithASecondFixedBed_IsRejected`
+- [x] **Boca**: en el extremo marcado, F1 usa la celda de tierra (037) y la fila lleva la marca (044). Si la celda de fuera no está más baja que la de tierra, `ditch_mouth_without_hole`. El manejador no mira el agua ni adivina bocas. — `Build_WithAMouth_*`, `Build_WithAnIntakeInAMouth_MeasuresItFromTheLand`
+- [x] Con las dos bocas y una sola cara no hay celda de tierra: se rechaza con `ditch_mouth_without_hole`. — `Build_OfOneFaceWithBothMouths_IsRejected`
+- [x] La acequia guardada lleva los cuatro valores y la toma; al cargar, sus caras cuadran con la rejilla. — `SavedWithMouthsAndAnIntake_*`, `SavedWithAChosenSectionAndAnIntake_*`
 - [ ] **En el valle** (`SessionDitchesValleyTests`, semilla 1): desde el río, con boca: 30 m, desde el primer paso, en la primera orilla con el terreno 0,45–0,50 m sobre el lecho. Hondo 0,3: 0 unidades tras 2 días; 0,5: ≥ 1 cm en la última celda antes de 2 días. Si no hay una orilla así, la sesión para y lo dice. Sustituye al caso actual, que toma con 0,3 y sin boca.
-- [ ] Las razones nuevas van **al final** de la lista numerada de `DitchReasons`; las que hay no cambian de número.
+  - **A medias** (r1183). Cumplido: 0,5 m recibe ≥ 1 cm (`TheWaterOfTheRiver_GetsThroughAMouthIntoADitchDeepEnough`).
+    **No se cumple** «0,3: 0 unidades»: el río de la semilla 1 lleva en las orillas de 0,45–0,50 m una mediana de 41 cm
+    (p10 36, p90 42; pico hasta el paso 960), no 2–10 cm. En la primera orilla la acequia de 0,3 m tiene 20 cm en la
+    última celda al paso 120. De 2.971 orillas, una sola se queda en 14 cm o menos (puesto 3522 del cauce, 11 cm).
+    [PREGUNTA: (a, recomendada) quitar la mitad de 0,3 m del valle y dejarla a CA-49, con zanja controlada;
+    (b) elegir la orilla por el agua del río; (c) esperar a bajar el caudal del río.]
+- [x] Las razones nuevas van **al final** de la lista numerada de `DitchReasons`; las que hay no cambian de número. — `CodeOf_AReason_KeepsItsNumber` (16 a 19)
 
 ## Archivos
-Producción: 5 (≤ 5).
+Producción: 5 (≤ 5). Tests, además: `Session/SessionDitchPublicationTests.cs`.
 - src/Simulation/HydraulicWorks/BuildDitchCommands.cs
 - src/Simulation/HydraulicWorks/BuildDitchCodecs.cs
 - src/Simulation/HydraulicWorks/BuildDitchHandler.cs
@@ -61,7 +67,18 @@ El hash con acequias. Sin ellas, nada.
 - `Build_WithAnIntake_FixesTheBedOfTheFirstFace`: `Assert.True() Failure` (rechazada, `ditch_fixed_beds_unsupported`).
 - `Codec_VersionOne_IsRefused`: `Expected: 2 Actual: 1`.
 - `Resolve_IntakeOnTheFirstFace_StartsTheBedThere`: `NotSupportedException : Fixed beds are not supported yet.`
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-30): build sin avisos; `dotnet format --verify-no-changes` limpio; rápidas de `TheGrass.sln`:
+Presentation 3.801 y Simulation 12.026 (1 omitido), 0 fallos; lentas en Release de `SessionDitches*` (2) y `HydraulicWorks`,
+0 fallos. SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
+
+**Decisiones propias** (`[PREGUNTA: aplicadas las recomendadas]`):
+- El comando lleva los cuatro valores juntos en `DitchProfile`.
+- La celda de fuera de una boca es la de arranque o llegada del trazo; la de tierra, la otra de esa cara.
+- F1 recibe el tipo con el ancho y el hondo elegidos (`with`).
+- La toma también vale en una acequia sin boca, y su hondo en una boca se mide desde la celda de tierra.
+- `SessionDitchPublicationTests`: la acequia ancha toma su ancho de la orden, no del tipo.
+
+`comprobar-deuda.ps1`: la rama no toca deuda abierta.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
