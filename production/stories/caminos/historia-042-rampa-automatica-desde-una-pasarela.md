@@ -81,7 +81,7 @@ H4 Road_WhoseRampDoesNotReachANodeBetweenTwoSamples_…       Not found: "slope_
 **Deuda pagada**: TD-481, la parte de `PointAt` (búsqueda binaria, commit aparte); la altura sobre un tramo existente sigue rehaciendo su perfil.
 
 ## Revisión de código
-Solo autorrevisión de la sesión sobre su diff (casos límite: extremo a ras, a un paso justo, rampa que no llega, los dos sentidos, pasarela del mismo plano, trazo sin longitud); sin hallazgos. Revisión independiente en `production/informes/revisiones/previa-r1156-rampa.md` (r1157): H1 a H4, corregidos en la rama con su test antes. Repaso (r1160): H1 a H3 cerrados; el resto de H4 se corrige después, con su test antes. Repaso (r1161): H4 cerrado; sale H5 (el escalón solo se medía en el eje), corregido con su test antes. **Pendiente el repaso de H5.**
+Solo autorrevisión de la sesión sobre su diff (casos límite: extremo a ras, a un paso justo, rampa que no llega, los dos sentidos, pasarela del mismo plano, trazo sin longitud); sin hallazgos. Revisión independiente en `production/informes/revisiones/previa-r1156-rampa.md` (r1157): H1 a H4, corregidos en la rama con su test antes. Repaso (r1160): H1 a H3 cerrados; el resto de H4 se corrige después, con su test antes. Repaso (r1161): H4 cerrado; sale H5 (el escalón solo se medía en el eje), corregido con su test antes. Repaso (r1163): H5 cerrado, APROBADA.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
