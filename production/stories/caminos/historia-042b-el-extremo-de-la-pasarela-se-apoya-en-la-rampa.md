@@ -61,7 +61,7 @@ Ver la rampa en 3D antes de confirmar: el plano sigue marcándola sobre el suelo
 - Pendientes: soak y captura (CA-H042b-7).
 
 ## Revisión de código
-Primera pasada, `production/informes/revisiones/previa-r1171-apoyo.md` (r1174, 2026-12-30): 3 hallazgos (1 serio, 1 medio, 1 menor), arreglados en la rama. Pendiente el repaso del revisor.
+Primera pasada, `production/informes/revisiones/previa-r1171-apoyo.md` (r1174, 2026-12-30): 3 hallazgos (1 serio, 1 medio, 1 menor), arreglados en la rama. Repaso (r1177): APROBADA; midió escalones de hasta unos 0,4 m en tableros cortos y empinados (4 m a 15° sobre un cauce), no los 0,25 m de «Decisiones propias».
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
