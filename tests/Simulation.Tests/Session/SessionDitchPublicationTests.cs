@@ -112,7 +112,8 @@ public sealed class SessionDitchPublicationTests
         var session = GameSession.Build(SessionFixture.Request() with { Content = WithAWideType() });
         var command = SessionDitchesTests.Command(session, Line(new(11_000, 25_000), new(41_000, 25_000)));
 
-        SessionDitchesTests.Send(session, command with { TypeId = Wide });
+        var profile = command.Profile with { WidthCm = WideWidthMm / 10 };
+        SessionDitchesTests.Send(session, command with { TypeId = Wide, Profile = profile });
 
         var ditch = Assert.Single(LastDitches(session).Ditches);
         Assert.Equal((Wide, WideWidthMm), (ditch.TypeId, ditch.WidthMm));
@@ -212,7 +213,7 @@ public sealed class SessionDitchPublicationTests
         Assert.Equal(Warmup, shared);
     }
 
-    // The command carries no size yet: only another type, as a data mod would add, digs another width.
+    // A second type, as a data mod would add.
     private static ContentSet WithAWideType()
     {
         var earth = SessionBase.TableOf<DitchType>(SessionFixture.Content).Get(0);
