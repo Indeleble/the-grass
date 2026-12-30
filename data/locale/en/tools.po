@@ -143,6 +143,16 @@ msgstr "Turned down: something you wanted to delete has changed or is no longer 
 msgid "tools.rejected.erase.not_editable"
 msgstr "Turned down: something you wanted to delete cannot be removed now"
 
+#. Why the demolition of a built wall was turned down; the wall stays.
+msgid "tools.rejected.demolish.no_such_wall"
+msgstr "Turned down: that wall is no longer there"
+
+msgid "tools.rejected.demolish.unfinished"
+msgstr "Turned down: that wall is not finished yet"
+
+msgid "tools.rejected.demolish.holds_another"
+msgstr "Turned down: another wall would be left without support"
+
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"
 msgstr "Withdrawn"

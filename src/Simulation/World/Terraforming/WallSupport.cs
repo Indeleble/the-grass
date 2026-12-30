@@ -85,6 +85,7 @@ public sealed class StandingWalls
                         yield return new StandingWall(section.Cell, section.Base, section.Crown, wall.Facing)
                         {
                             Order = order,
+                            Wall = id,
                             Line = wall.Line?.Share(position, wall.Cells.Length),
                         };
                     }

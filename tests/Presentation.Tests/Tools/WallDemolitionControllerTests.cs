@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -67,6 +68,19 @@ public class WallDemolitionControllerTests
         Assert.True(_walls.Mark(new(41_000, 41_000), RadiusMm));
 
         Assert.Equal([South], _walls.Marked);
+    }
+
+    // Two walls within the radius: the nearer one, whatever their ids.
+    [Theory]
+    [InlineData(17_000, 7)]
+    [InlineData(23_000, 3)]
+    public void Mark_BetweenTwoWalls_MarksTheNearer(int z, long expected)
+    {
+        _walls.Take([.. Built(North, 16_000), .. Built(South, 24_000)]);
+
+        _walls.Mark(new(12_000, z), 10_000);
+
+        Assert.Equal([new WallId(expected)], _walls.Marked);
     }
 
     // CA-157: confirming sends terraforming.demolish_wall of the whole wall, one order per wall.
@@ -156,16 +170,16 @@ public class WallDemolitionControllerTests
     public void TextOf_EachReasonOfADemolition_HasItsOwnText()
     {
         Assert.Equal(
-            "tools.rejected.demolish.no_such_wall",
-            WallDemolitionController.TextOf(DemolishWallRejections.NoSuchWall).ToString());
+            new TextKey("tools.rejected.demolish.no_such_wall"),
+            WallDemolitionController.TextOf(DemolishWallRejections.NoSuchWall));
         Assert.Equal(
-            "tools.rejected.demolish.unfinished",
-            WallDemolitionController.TextOf(DemolishWallRejections.WallOrderUnfinished).ToString());
+            new TextKey("tools.rejected.demolish.unfinished"),
+            WallDemolitionController.TextOf(DemolishWallRejections.WallOrderUnfinished));
         Assert.Equal(
-            "tools.rejected.demolish.holds_another",
-            WallDemolitionController.TextOf(WorkOrderRejections.WallWithoutSupport).ToString());
-        Assert.Equal("tools.rejected.withdrawn", WallDemolitionController.TextOf(ReasonCode.None).ToString());
-        Assert.Equal("tools.rejected.other", WallDemolitionController.TextOf(new(9_999)).ToString());
+            new TextKey("tools.rejected.demolish.holds_another"),
+            WallDemolitionController.TextOf(WorkOrderRejections.WallWithoutSupport));
+        Assert.Equal(new TextKey("tools.rejected.withdrawn"), WallDemolitionController.TextOf(ReasonCode.None));
+        Assert.Equal(new TextKey("tools.rejected.other"), WallDemolitionController.TextOf(new(9_999)));
     }
 
     private static ImmutableArray<StandingWall> Built(WallId wall, int zMm) =>

@@ -90,7 +90,7 @@ public sealed record RoadFieldSection(long Id, int WidthMm, RoadFieldKind Kind, 
     internal double SignedDistanceMm(double x, double z, Mm2 start, Mm2 end) =>
         DistanceToSegment(x, z, start, end) - HalfWidthMm;
 
-    private static double DistanceToSegment(double x, double z, Mm2 start, Mm2 end)
+    internal static double DistanceToSegment(double x, double z, Mm2 start, Mm2 end)
     {
         double dx = end.X - start.X, dz = end.Z - start.Z;
         var lengthSquared = (dx * dx) + (dz * dz);
