@@ -8,8 +8,8 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
-/// <summary>The road an order is of and the nodes its segment shares cells at, which are those it ends at and those under
-/// its platforms; the default value is no road.</summary>
+/// <summary>The road an order is of and the nodes its segment shares cells at, which are those it ends at and those
+/// under its platforms; the default value is no road.</summary>
 /// <param name="Without">The orders given up for this one, which count as gone already. Only the state knows them: an
 /// order priced over a capture replaces none.</param>
 internal readonly record struct RoadSite(
@@ -224,7 +224,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
     private RoadTie TieAt(int row) => new(_roadGroups[row], _nodeCells[row]);
 
     /// <summary>What is published of the orders, by ascending id: the unfinished ones, and the ended ones of a road,
-    /// whose walls still go with it.</summary>
+    /// whose walls still go with it and whose footprint is still the road's.</summary>
     internal ImmutableArray<PublishedWorkOrder> OrdersToPublish()
     {
         var published = ImmutableArray.CreateBuilder<PublishedWorkOrder>();
@@ -261,7 +261,7 @@ public sealed partial class WorkOrders : IWorkOrderSites
         var id = _table.IdAt(row);
         if (IsEnded(row))
         {
-            return new PublishedWorkOrder(id, false, TieAt(row), [], [], []);
+            return new PublishedWorkOrder(id, false, TieAt(row), _footprints[row], [], []);
         }
 
         var targets = ImmutableArray.CreateBuilder<TargetCell>();
@@ -278,13 +278,13 @@ public sealed partial class WorkOrders : IWorkOrderSites
     private bool IsStillTrue(PublishedWorkOrder published, int row)
     {
         var id = _table.IdAt(row);
-        if (published.Id != id.Value || published.IsUnfinished == IsEnded(row) || published.Road != TieAt(row))
+        if (published.Id != id.Value || published.IsUnfinished == IsEnded(row) || published.Road != TieAt(row)
+            || published.Footprint != _footprints[row])
         {
             return false;
         }
 
-        return IsEnded(row)
-            || (published.Footprint == _footprints[row] && published.Segments.AsSpan().SequenceEqual(Segments.Of(id)));
+        return IsEnded(row) || published.Segments.AsSpan().SequenceEqual(Segments.Of(id));
     }
 
     /// <summary>The road of an order and the cells of its nodes: all it takes to say whether it goes with a site,
@@ -300,9 +300,9 @@ public sealed partial class WorkOrders : IWorkOrderSites
                 .ThenBy(cell => cell.Cell),
         ];
 
-        /// <summary>Whether the site is of the same road, or the cell is of a node of both or of one where the site cuts
-        /// this road. The later of the two may have laid a platform there the other did not know of, so a cell of the node
-        /// for one of them is for both. An order of no road goes with nothing.</summary>
+        /// <summary>Whether the site is of the same road, or the cell is of a node of both or of one where the site
+        /// cuts this road. The later of the two may have laid a platform there the other did not know of, so a cell of
+        /// the node for one of them is for both. An order of no road goes with nothing.</summary>
         public bool GoesWith(CellIndex cell, in RoadSite site)
         {
             if (site.Group == default || Group == 0)

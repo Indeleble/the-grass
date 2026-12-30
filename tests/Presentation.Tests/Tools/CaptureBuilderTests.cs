@@ -5,7 +5,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Roads;
@@ -45,6 +44,25 @@ public class CaptureBuilderTests
         _registry.Register(new FakePublisher(PublishTheWorld));
         _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
         _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
+    }
+
+    // Story obras-hidraulicas 014: a new ditch changes what a plan reads, so it changes the capture and its signature.
+    [Fact]
+    public void Build_WithDitchesPublished_CarriesThem_AndANewSetChangesTheSignature()
+    {
+        var ditches = new PublishedDitches([]);
+        _registry.Register(new DitchesPublished(() => ditches));
+        _builder.Declare([Plan], ViewInterest.None);
+        PublishAndApply(7, AroundThePlan);
+        var before = _builder.Signature([Plan]);
+
+        var capture = _builder.Build([Plan]).Capture;
+
+        Assert.Same(ditches, capture!.Ditches);
+        Assert.Same(ditches, before.Ditches);
+        ditches = new PublishedDitches([]);
+        PublishAndApply(8, []);
+        Assert.NotEqual(before, _builder.Signature([Plan]));
     }
 
     [Fact]
@@ -212,7 +230,8 @@ public class CaptureBuilderTests
         var outcome = _builder.Build([Plan]);
 
         Assert.Null(outcome.Error);
-        Assert.Equal(FillDepths, outcome.Capture!.Chunk(new TerrainChunk(Plan)).Column(FillSlot, new CellIndex(0)).FillCount);
+        Assert.Equal(
+            FillDepths, outcome.Capture!.Chunk(new TerrainChunk(Plan)).Column(FillSlot, new CellIndex(0)).FillCount);
     }
 
     // CA-H035-1: a replica deeper than the publisher must not evaluate layers the publisher never sent.
@@ -396,8 +415,10 @@ public class CaptureBuilderTests
         _builder.Build([Plan]);
         PublishAndApply(8, AroundThePlan);
 
-        // Relief, occupancy, lock, top substrate, top thickness, bottom substrate, bottom top, fill count and one fill layer.
-        var payloadPerChunk = Cells * (4 + 1 + 1 + 1 + 4 + 1 + 4 + 2 + System.Runtime.CompilerServices.Unsafe.SizeOf<ColumnFill>());
+        // Relief, occupancy, lock, top substrate, top thickness, bottom substrate, bottom top, fill count and one
+        // fill layer.
+        var payloadPerChunk =
+            Cells * (4 + 1 + 1 + 1 + 4 + 1 + 4 + 2 + System.Runtime.CompilerServices.Unsafe.SizeOf<ColumnFill>());
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         var outcome = _builder.Build([Plan]);
@@ -423,10 +444,13 @@ public class CaptureBuilderTests
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.Null(outcome.Error);
-        // What is left is the capture itself (its list and enumerators): 1600 bytes measured, with a margin of about 100.
-        // Tight on purpose: the delegates and iterators of the old Where/ToArray in Build (about 250 bytes) must fail it.
+        // What is left is the capture itself (its list and enumerators): 1600 bytes measured, with a margin of about
+        // 100. Tight on purpose: the delegates and iterators of the old Where/ToArray in Build (about 250 bytes) must
+        // fail it.
         const int CaptureItselfBound = 1700;
-        Assert.True(allocated < CaptureItselfBound, $"Reserved {allocated} bytes, one copy of a fill count is {fillCountOfAChunk}.");
+        Assert.True(
+            allocated < CaptureItselfBound,
+            $"Reserved {allocated} bytes, one copy of a fill count is {fillCountOfAChunk}.");
     }
 
     // CA-H035-4
@@ -534,15 +558,19 @@ public class CaptureBuilderTests
     {
         foreach (var chunk in _region)
         {
-            writer.AddChunk<int>(Relief, chunk, _layerVersion.GetValueOrDefault(Relief, _step), Filled(ReliefOfChunk + chunk));
+            writer.AddChunk<int>(
+                Relief, chunk, _layerVersion.GetValueOrDefault(Relief, _step), Filled(ReliefOfChunk + chunk));
             var version = _regionVersion.GetValueOrDefault(chunk, _step);
-            writer.AddRegionChunk<byte>(Occupancy, chunk, _layerVersion.GetValueOrDefault(Occupancy, version), Filled<byte>(2));
-            writer.AddRegionChunk<byte>(ColumnLock, chunk, _layerVersion.GetValueOrDefault(ColumnLock, version), ColumnLockOf());
+            writer.AddRegionChunk<byte>(
+                Occupancy, chunk, _layerVersion.GetValueOrDefault(Occupancy, version), Filled<byte>(2));
+            writer.AddRegionChunk<byte>(
+                ColumnLock, chunk, _layerVersion.GetValueOrDefault(ColumnLock, version), ColumnLockOf());
             writer.AddRegionChunk<byte>(TopSubstrate, chunk, version, Filled<byte>(1));
             writer.AddRegionChunk<int>(TopThicknessLayer, chunk, version, Filled(TopThickness));
             writer.AddRegionChunk<byte>(BottomSubstrate, chunk, version, Filled<byte>(2));
             writer.AddRegionChunk<int>(BottomTop, chunk, version, Filled(50));
-            writer.AddRegionChunk<ushort>(FillCount, chunk, _layerVersion.GetValueOrDefault(FillCount, version), FillCountOf());
+            writer.AddRegionChunk<ushort>(
+                FillCount, chunk, _layerVersion.GetValueOrDefault(FillCount, version), FillCountOf());
 
             // As the publisher does: as many fill layers as the deepest pile, up to its cap.
             for (var depth = 0; depth < Math.Min(Math.Max(_fillsAtTheSlot, (ushort)1), _publisherCap); depth++)
@@ -562,6 +590,13 @@ public class CaptureBuilderTests
         var counts = new ushort[Cells];
         counts[FillSlot] = _fillsAtTheSlot;
         return counts;
+    }
+
+    private sealed class DitchesPublished(Func<PublishedDitches> current) : IStatePublisher
+    {
+        public string PublisherId => "test.ditches";
+
+        public void Publish(in PublishContext context, PublicationWriter writer) => writer.Share(current());
     }
 
     private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), new NoClosures(), Parameters, 0);

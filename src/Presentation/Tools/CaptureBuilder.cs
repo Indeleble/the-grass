@@ -15,7 +15,11 @@ public sealed record CaptureOutcome(WorldCapture? Capture, string? Error);
 /// <summary>What a capture holds, to know whether a new publication changed what a plan reads: the versions of the
 /// chunks of its region, which of them have arrived, and the published network and earthworks by reference.</summary>
 public readonly record struct CaptureSignature(
-    long Chunks, PublishedRoadNetwork? Roads, PublishedEarthworks? Earthworks);
+    long Chunks, PublishedRoadNetwork? Roads, PublishedEarthworks? Earthworks)
+{
+    /// <summary>A new ditch takes faces a plan reads.</summary>
+    public PublishedDitches? Ditches { get; init; }
+}
 
 /// <summary>
 /// Mounts the capture a plan is evaluated against from the replica, on the main thread, and declares the region the
@@ -29,6 +33,7 @@ public sealed class CaptureBuilder
 
     private PublishedRoadNetwork? _roads;
     private PublishedEarthworks? _earthworks;
+    private PublishedDitches? _ditches;
     private long _step;
     private int[] _regionPlan = [];
     private ImmutableArray<int> _region = [];
@@ -54,13 +59,15 @@ public sealed class CaptureBuilder
     /// <summary>The chunks last declared; empty with no tool open.</summary>
     public ImmutableArray<int> Region { get; private set; } = [];
 
-    /// <summary>Takes the chunks and the published objects of a publication; the caller gives it back afterwards.</summary>
+    /// <summary>Takes the chunks and the published objects of a publication; the caller gives it back afterwards.
+    /// </summary>
     public void Apply(StepPublication publication)
     {
         ArgumentNullException.ThrowIfNull(publication);
         _replica.Apply(publication);
         _roads = LastOf(publication.Shared<PublishedRoadNetwork>()) ?? _roads;
         _earthworks = LastOf(publication.Shared<PublishedEarthworks>()) ?? _earthworks;
+        _ditches = LastOf(publication.Shared<PublishedDitches>()) ?? _ditches;
         _step = publication.Step;
     }
 
@@ -77,7 +84,8 @@ public sealed class CaptureBuilder
             : current with { ToolRegionChunks = Region };
     }
 
-    /// <summary>What a capture of these plan chunks would hold; equal signatures give captures of equal content.</summary>
+    /// <summary>What a capture of these plan chunks would hold; equal signatures give captures of equal content.
+    /// </summary>
     public CaptureSignature Signature(ReadOnlySpan<int> planChunks)
     {
         var chunks = 0L;
@@ -86,7 +94,7 @@ public sealed class CaptureBuilder
             chunks = RegionMirror.Mix(RegionMirror.Mix(chunks, chunk), _replica.StampOf(chunk));
         }
 
-        return new CaptureSignature(chunks, _roads, _earthworks);
+        return new CaptureSignature(chunks, _roads, _earthworks) { Ditches = _ditches };
     }
 
     /// <returns><paramref name="current"/> with an empty region, as with no tool open.</returns>
@@ -112,11 +120,15 @@ public sealed class CaptureBuilder
         if (HasChunkWhere(needed, missing: false))
         {
             var tooDeep = needed.Where(_replica.IsTooDeep);
-            return new(null, $"Chunks {string.Join(", ", tooDeep)} have a column deeper than {_replica.FillDepths} fills.");
+            return new(
+                null, $"Chunks {string.Join(", ", tooDeep)} have a column deeper than {_replica.FillDepths} fills.");
         }
 
         var capture = new WorldCapture(
-            _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks));
+            _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks)
+            {
+                Ditches = _ditches,
+            });
 
         return new(capture, null);
     }
@@ -156,9 +168,12 @@ public sealed class CaptureBuilder
         foreach (var chunk in chunks)
         {
             var (x, z) = (chunk % _shape.ChunksX, chunk / _shape.ChunksX);
-            for (var row = Math.Max(0, z - _marginChunks); row <= Math.Min(_shape.ChunksZ - 1, z + _marginChunks); row++)
+            var (firstRow, lastRow) = (Math.Max(0, z - _marginChunks), Math.Min(_shape.ChunksZ - 1, z + _marginChunks));
+            var (firstColumn, lastColumn) =
+                (Math.Max(0, x - _marginChunks), Math.Min(_shape.ChunksX - 1, x + _marginChunks));
+            for (var row = firstRow; row <= lastRow; row++)
             {
-                for (var column = Math.Max(0, x - _marginChunks); column <= Math.Min(_shape.ChunksX - 1, x + _marginChunks); column++)
+                for (var column = firstColumn; column <= lastColumn; column++)
                 {
                     around.Add((row * _shape.ChunksX) + column);
                 }

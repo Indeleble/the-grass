@@ -56,6 +56,9 @@ public readonly record struct PublishedRoadSection(
 {
     /// <summary>The id of the section whose works will replace this one; null unless it is being replaced.</summary>
     public long? ReplacedBy { get; init; }
+
+    /// <summary>The id of its terraforming order, ended or not; null if it has none.</summary>
+    public long? WorkOrder { get; init; }
 }
 
 /// <summary>
