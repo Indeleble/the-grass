@@ -1,11 +1,11 @@
 # Historia 012b: La lámina de la acequia en la GPU: el nivel que ve la vista
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3 (GPU)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1203-lamina
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1137: la boca, tras la 038; r1110: partida de la 012 por la revisión previa de la 011)
 
@@ -51,7 +51,11 @@ Nada: la lámina solo se lee para dibujar.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: arnés en verde; el test antes que la implementación; revisión de `godot-shaders-specialist`.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-30, `SurfaceDitchCases.cs`, antes de implementar; `Godot_v4.7.2-stable_mono_win64_console.exe --path tests/WaterGpu.Harness --position -4000,-4000 --resolution 64x64 -- --case surface-ditch,surface-mouth,surface-grow,surface-after-load`, RTX 4070 Laptop):
+- `surface-ditch: FAIL - a ditch half full: cell 324 painted level 400000 and depth 0 units, expected 388000 and -12000`
+- `surface-mouth: FAIL - a mouth: cell 340 painted level 400000 and depth 0 units, expected 388000 and -12000`
+- `surface-grow: FAIL - before the growth: cell 324 painted level 400750 and depth 750 units, expected 393000 and -7000`
+- `surface-after-load: FAIL - with ditches: cell 324 painted level 400750 and depth 750 units, expected 393000 and -7000` (cae en la primera pintada; la de después del `Load` es guarda de regresión)
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
