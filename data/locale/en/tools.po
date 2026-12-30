@@ -391,7 +391,7 @@ msgid "tools.edit.marks_pending"
 msgstr "Confirm or discard the deletions marked in Edit before drawing"
 
 msgid "tools.edit.nothing_there"
-msgstr "There is nothing to delete here: point at a section of road"
+msgstr "There is nothing to delete here: point at a section of road or at a wall"
 
 #. Dialog for discarding the plan.
 msgid "tools.discard.title"
@@ -438,6 +438,24 @@ msgstr "The marked sections will lose their mark and stay as they are."
 
 msgid "tools.discard_marks.keep"
 msgstr "Keep marks"
+
+#. What will be demolished. 'count' is the number of walls.
+msgid "tools.demolish.walls"
+msgstr "{count, plural, one {{count, number} wall will be demolished} other {{count, number} walls will be demolished}}"
+
+#. Dialog for confirming the demolition.
+msgid "tools.demolish.title"
+msgstr "Demolish walls"
+
+msgid "tools.demolish.confirm"
+msgstr "Demolish"
+
+#. Closes the dialog without demolishing: the walls stay marked.
+msgid "tools.demolish.cancel"
+msgstr "Cancel"
+
+msgid "tools.discard_walls.question"
+msgstr "The marked walls will lose the mark and stay as they are."
 
 #. Something marked to be deleted lost its mark on its own. 'count' is the number of sections.
 msgid "tools.status.lost_marks"

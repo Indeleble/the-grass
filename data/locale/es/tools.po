@@ -391,7 +391,7 @@ msgid "tools.edit.marks_pending"
 msgstr "Confirma o descarta los borrados marcados en Editar antes de trazar"
 
 msgid "tools.edit.nothing_there"
-msgstr "Aquí no hay nada que borrar: apunta a un tramo de camino"
+msgstr "Aquí no hay nada que borrar: apunta a un tramo de camino o a un muro"
 
 #. Dialog for discarding the plan.
 msgid "tools.discard.title"
@@ -438,6 +438,24 @@ msgstr "Los tramos marcados perderán la marca y se quedarán como están."
 
 msgid "tools.discard_marks.keep"
 msgstr "Conservar marcas"
+
+#. Lo que se va a demoler. 'count' es el número de muros.
+msgid "tools.demolish.walls"
+msgstr "{count, plural, one {Se demolerá {count, number} muro} other {Se demolerán {count, number} muros}}"
+
+#. Diálogo de confirmar la demolición.
+msgid "tools.demolish.title"
+msgstr "Demoler muros"
+
+msgid "tools.demolish.confirm"
+msgstr "Demoler"
+
+#. Cierra el diálogo sin demoler: los muros siguen marcados.
+msgid "tools.demolish.cancel"
+msgstr "Cancelar"
+
+msgid "tools.discard_walls.question"
+msgstr "Los muros marcados perderán la marca y se quedarán como están."
 
 #. Algo de lo marcado para borrar perdió la marca solo. 'count' es el número de tramos.
 msgid "tools.status.lost_marks"
