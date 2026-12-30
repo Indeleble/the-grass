@@ -76,34 +76,20 @@ internal sealed class DitchCells(
     {
         onCell?.Invoke(cell);
         Span<int> faces = stackalloc int[FacesAroundACell];
-        var floor = bed[cell];
-        var area = 0L;
-        var used = 0;
-        var openArea = 0L;
-        var open = 0;
         var count = FacesAround(shape, cell, faces);
+        var (area, used) = Covered(faces[..count], open: false);
+        if (used == 0)
+        {
+            (area, used) = Covered(faces[..count], open: true);
+        }
+
+        var floor = bed[cell];
         foreach (var face in faces[..count])
         {
             if (channels.TryGetValue(face, out var channel))
             {
                 floor = Math.Min(floor, FloorOf(face, channel));
-                var covered = (long)channel.WidthCm * channel.LengthCm;
-                if (channel.IsOpenEnd)
-                {
-                    openArea += covered;
-                    open++;
-                }
-                else
-                {
-                    area += covered;
-                    used++;
-                }
             }
-        }
-
-        if (used == 0)
-        {
-            (area, used) = (openArea, open);
         }
 
         if (used == 0)
@@ -122,6 +108,23 @@ internal sealed class DitchCells(
         }
 
         _cells[cell] = new DitchCell(floor, used == 1 ? area : area / 2);
+    }
+
+    // What the canals of the grid around a cell cover in plan, or what its open faces do, and how many they are.
+    private (long AreaCm2, int Faces) Covered(ReadOnlySpan<int> faces, bool open)
+    {
+        var area = 0L;
+        var used = 0;
+        foreach (var face in faces)
+        {
+            if (channels.TryGetValue(face, out var channel) && channel.IsOpenEnd == open)
+            {
+                area += (long)channel.WidthCm * channel.LengthCm;
+                used++;
+            }
+        }
+
+        return (area, used);
     }
 
     // The elevation of a face is the lower of its two cells; on the border of the map, that of its only one.
