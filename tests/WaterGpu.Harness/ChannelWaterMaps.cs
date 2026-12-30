@@ -160,7 +160,7 @@ internal static class ChannelWaterMaps
         WaterStepInput InputOf(long step) => new()
         {
             RiverInflows = step >= HoleRiseFrom && step < HoleRiseFrom + HoleRiseSteps
-                ? [source, .. rise]
+                ? [.. rise.Append(source).OrderBy(deposit => deposit.Cell.Value)]
                 : [source],
         };
 
