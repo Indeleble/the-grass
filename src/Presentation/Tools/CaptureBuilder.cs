@@ -15,7 +15,10 @@ public sealed record CaptureOutcome(WorldCapture? Capture, string? Error);
 /// <summary>What a capture holds, to know whether a new publication changed what a plan reads: the versions of the
 /// chunks of its region, which of them have arrived, and the published network and earthworks by reference.</summary>
 public readonly record struct CaptureSignature(
-    long Chunks, PublishedRoadNetwork? Roads, PublishedEarthworks? Earthworks);
+    long Chunks, PublishedRoadNetwork? Roads, PublishedEarthworks? Earthworks)
+{
+    public PublishedDitches? Ditches { get; init; }
+}
 
 /// <summary>
 /// Mounts the capture a plan is evaluated against from the replica, on the main thread, and declares the region the

@@ -97,7 +97,11 @@ public sealed class CapturedChunk
 }
 
 /// <summary>The immutable objects of the publication a capture refers to.</summary>
-public sealed record CapturedObjects(PublishedRoadNetwork Roads, PublishedEarthworks Earthworks);
+public sealed record CapturedObjects(PublishedRoadNetwork Roads, PublishedEarthworks Earthworks)
+{
+    /// <summary>The ditches of the same step; null if the capture was built without them.</summary>
+    public PublishedDitches? Ditches { get; init; }
+}
 
 /// <summary>The world as one step published it, for a plan to be evaluated against (ADR-0016 D7). It holds the
 /// chunks it was given and refers to the published objects; it prices nothing itself.</summary>
@@ -128,6 +132,9 @@ public sealed class WorldCapture
     public GridShape Shape { get; }
 
     public PublishedRoadNetwork Roads { get; }
+
+    /// <summary>The ditches of the same step; null if the capture was built without them.</summary>
+    public PublishedDitches? Ditches { get; }
 
     /// <summary>The work orders, walls, stockpiles and storages of the same step.</summary>
     public PublishedEarthworks Earthworks { get; }

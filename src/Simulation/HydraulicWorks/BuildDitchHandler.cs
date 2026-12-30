@@ -9,6 +9,13 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.HydraulicWorks;
 
+/// <summary>One reason why a ditch cannot be dug as asked, and the part of the trace it is about.</summary>
+/// <param name="Reason">One of <see cref="DitchReasons"/>.</param>
+/// <param name="Face">The face at fault; none if the whole trace is.</param>
+/// <param name="Place">Its place in the chain, if the chain was resolved.</param>
+/// <param name="Segment">The primitive of the stroke at fault, for a curve.</param>
+public readonly record struct DitchFinding(string Reason, FaceIndex? Face = null, int? Place = null, int? Segment = null);
+
 /// <summary>
 /// Applies <see cref="BuildDitchCommand"/>: the ditch is registered and its canals are placed on the faces of the
 /// grid in the same step, without works (D129). The order is taken whole or not at all, and no cell changes its

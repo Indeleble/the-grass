@@ -263,7 +263,9 @@ public sealed class CaptureReadersTests
         Assert.IsType<CaptureRoadReader>(readers.Roads);
         Assert.IsType<CaptureTerrainReader>(readers.Terrain);
         Assert.Throws<NotSupportedException>(() => readers.Terrain.Channels(new TerrainChunk(0)));
-        Assert.Throws<NotSupportedException>(() => readers.Terrain.Effective(new CellIndex(0)));
+        Assert.Throws<NotSupportedException>(() => readers.Terrain.ObstacleRises(new TerrainChunk(0)));
+        // A capture built without ditches does not know which faces have a canal.
+        Assert.Throws<NotSupportedException>(() => readers.Terrain.TryGetChannel(new FaceIndex(0), out _));
     }
 
     private static InitialTerrain Terrain()

@@ -47,6 +47,24 @@ public class CaptureBuilderTests
         _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
     }
 
+    // Story obras-hidraulicas 014: a new ditch changes what a plan reads, so it changes the capture and its signature.
+    [Fact]
+    public void Build_WithDitchesPublished_CarriesThem_AndANewSetChangesTheSignature()
+    {
+        var ditches = new PublishedDitches([]);
+        _registry.Register(new DitchesPublished(() => ditches));
+        PublishAndApply(7, AroundThePlan);
+        var before = _builder.Signature([Plan]);
+
+        var capture = _builder.Build([Plan]).Capture;
+
+        Assert.Same(ditches, capture!.Ditches);
+        Assert.Same(ditches, before.Ditches);
+        ditches = new PublishedDitches([]);
+        PublishAndApply(8, []);
+        Assert.NotEqual(before, _builder.Signature([Plan]));
+    }
+
     [Fact]
     public void Declare_ThePlanChunks_AddsTheMarginAndKeepsTheRestOfTheInterest()
     {
@@ -562,6 +580,13 @@ public class CaptureBuilderTests
         var counts = new ushort[Cells];
         counts[FillSlot] = _fillsAtTheSlot;
         return counts;
+    }
+
+    private sealed class DitchesPublished(Func<PublishedDitches> current) : IStatePublisher
+    {
+        public string PublisherId => "test.ditches";
+
+        public void Publish(in PublishContext context, PublicationWriter writer) => writer.Share(current());
     }
 
     private static Stockpiles NewStockpiles() => new(new ResourceSites(new NoAudit()), new NoClosures(), Parameters, 0);

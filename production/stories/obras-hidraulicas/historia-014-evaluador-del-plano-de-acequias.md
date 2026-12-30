@@ -1,11 +1,11 @@
 # Historia 014: Evaluador del plano de acequias (misma resolución y solera que el manejador)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9; extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1189-evaluador
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1137: ancho, hondo y toma; r685: creada)
 
@@ -53,7 +53,11 @@ Nada (la captura y el evaluador están fuera del hash).
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (solo firmas):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Preview.DitchPlanEvaluatorTests|…CaptureReadersTests"`
+- `Capture_AFaceWithACanal_IsReadAsTheStateReadsIt`: `System.NotSupportedException : The capture does not hold it…`
+- `Evaluate_*`: `System.NotImplementedException`
+- `CaptureBuilderTests.Build_WithDitchesPublished_…` (Presentation.Tests): 1 con error, 25 superados.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
