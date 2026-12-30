@@ -173,8 +173,9 @@ public sealed class DitchPlanEvaluatorTests
     [Fact]
     public void Evaluate_UnderAFootbridge_IsBuildable()
     {
-        var world = new World();
-        world.LayRoad(isBuilt: true, RoadRulesOfData.Rules.Footbridge!.TypeId);
+        var rules = FootbridgeCrossingTests.FootbridgeRulesOfData();
+        var world = new World(rules: rules);
+        world.LayRoad(isBuilt: true, rules.Footbridge!.TypeId);
 
         var preview = Assert.Single(world.Evaluate(Trace(Straight())));
 
@@ -313,6 +314,7 @@ public sealed class DitchPlanEvaluatorTests
     private sealed class World
     {
         private readonly TypeTable _types = new();
+        private readonly RoadPlanRules _rules;
         private readonly RoadNetwork _network = new(4, 4, 64_000);
         private readonly WorkOrders _orders = new();
         private readonly PublisherRegistry _registry = new();
@@ -321,8 +323,10 @@ public sealed class DitchPlanEvaluatorTests
         private long _step;
         private long _sent;
 
-        public World(Func<CellIndex, int>? height = null, CellIndex? occupied = null)
+        public World(
+            Func<CellIndex, int>? height = null, CellIndex? occupied = null, RoadPlanRules? rules = null)
         {
+            _rules = rules ?? RoadRulesOfData.Rules;
             var surface = Enumerable.Range(0, Shape.CellCount)
                 .Select(cell => height?.Invoke(new CellIndex(cell)) ?? Ground).ToArray();
             var occupancy = new byte[Shape.CellCount];
@@ -344,8 +348,8 @@ public sealed class DitchPlanEvaluatorTests
             });
             var ditches = new Ditches(_types, Terrain);
             var faces = new DitchFaceUse(
-                Terrain, new RoadFootprints(_network, new NoOrders(), Terrain, RoadRulesOfData.Rules), _network,
-                new RoadDecksByType(_network, RoadRulesOfData.Rules), _orders);
+                Terrain, new RoadFootprints(_network, new NoOrders(), Terrain, _rules), _network,
+                new RoadDecksByType(_network, _rules), _orders);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([], []));
@@ -359,7 +363,7 @@ public sealed class DitchPlanEvaluatorTests
         public TerrainGrid Terrain { get; }
 
         public ImmutableArray<DitchTracePreview> Evaluate(params DitchTrace[] traces) =>
-            new DitchPlanEvaluator(_types, RoadRulesOfData.Rules).Evaluate(new DitchPlan([.. traces]), Capture());
+            new DitchPlanEvaluator(_types, _rules).Evaluate(new DitchPlan([.. traces]), Capture());
 
         public CommandOutcome Send(BuildDitchCommand command)
         {

@@ -75,9 +75,10 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             [.. result.Levels]);
     }
 
-    // As for roads (rule 32).
+    // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road
+    // rules, whichever road type is asked for.
     private CurveLimits LimitsOf(int typeId) =>
-        new(types.Get(typeId).MinCurveRadiusMm, roadRules.JunctionShape.ToleranceMm);
+        roadRules.StrokeLimitsOf(0).Curve with { MinRadiusMm = types.Get(typeId).MinCurveRadiusMm };
 
     // An arc under the radius keeps its turn and grows, as in the curve modes, and what follows it moves with its
     // end. One that no arc can replace is left as drawn, for the rules to refuse.
