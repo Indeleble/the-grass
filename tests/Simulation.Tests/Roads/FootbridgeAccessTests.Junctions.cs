@@ -92,6 +92,50 @@ public sealed partial class FootbridgeAccessTests
         Assert.Equal(0, HeightsOf(plan, world)(node));
     }
 
+    // H4: the platform of the junction reaches the end of the deck, 2.5 m from its node, and leaves a step there.
+    [Theory]
+    [InlineData(Metre / 2, 2_500, false)]
+    [InlineData(Metre / 2, 2_500, true)]
+    [InlineData(6_600, 2_500, false)]
+    [InlineData(6_600, 2_500, true)]
+    [InlineData(2_000, 2_500, false)]
+    [InlineData(Metre / 2, 2_000, false)]
+    [InlineData(Metre / 2, 2_700, true)]
+    [InlineData(-Metre / 2, 2_500, false)]
+    public void Road_WhoseJunctionReachesTheDeckAtAnotherHeight_IsNotBuildable(
+        int height, int crossingMm, bool isTowardsTheDeck)
+    {
+        var part = AccessThatCrosses(TestTerrain.Flat, height, crossingMm, isTowardsTheDeck);
+
+        Assert.Contains(RoadPlanReasons.RampTooSteep, part.Reasons.Select(reason => reason.Code));
+    }
+
+    // H4: flush, or within the step of a sample at the limit (0.134 m), which already touches the ground.
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    [InlineData(1_300, false)]
+    [InlineData(1_300, true)]
+    public void Road_WhoseJunctionReachesADeckOnTheGround_IsBuildable(int height, bool isTowardsTheDeck) =>
+        AssertBuildable(AccessThatCrosses(TestTerrain.Flat, height, 2_500, isTowardsTheDeck));
+
+    // H4: 10 % along the road, whose platform is as tilted as the ground.
+    [Fact]
+    public void Road_WhoseJunctionReachesADeckFlushWithAHillside_IsBuildable()
+    {
+        var hillside = TestTerrain.Of((x, _) => x - End);
+
+        AssertBuildable(AccessThatCrosses(hillside, 0, 2_500, isTowardsTheDeck: false));
+    }
+
+    private static PlanPart AccessThatCrosses(
+        ITerrainReader terrain, int height, int crossingMm, bool isTowardsTheDeck)
+    {
+        var road = isTowardsTheDeck ? Road(End + 20_000, End) : Road(End, End + 20_000);
+
+        return Assert.Single(Evaluate(Plan(road), CrossedWorld(terrain, height, crossingMm)).Parts);
+    }
+
     private static PlanPart AccessOver(ITerrainReader terrain, int height) =>
         Assert.Single(Evaluate(Plan(Road(End, End + 20_000)), World(terrain, (height, End))).Parts);
 
