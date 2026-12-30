@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using TheGrass.Simulation.Commands;
 
 namespace TheGrass.Simulation.HydraulicWorks;
@@ -62,14 +63,38 @@ public static class DitchReasons
         FaceUnderWorks, FaceInWall, WidthOutOfRange, DepthOutOfRange, IntakeOutOfRange, MouthWithoutHole,
     ];
 
+    // A code is the number of the reason plus this for each trace before the one at fault. Fixed for good, as the
+    // order log keeps the codes, and far above how many ids there can be.
+    // [PREGUNTA: the recommended option is applied: the trace travels in the number, as the result of a command has
+    // no other field for it.]
+    private const int CodesPerTrace = 1_000;
+
     /// <summary>The code a command is rejected with for that id.</summary>
+    /// <param name="reason">One of these ids.</param>
+    /// <param name="trace">The place in the order of the trace at fault, from 0.</param>
     /// <exception cref="ArgumentException">Not one of these ids.</exception>
-    public static ReasonCode CodeOf(string reason)
+    public static ReasonCode CodeOf(string reason, int trace = 0)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(trace);
+
         var index = Array.IndexOf(Numbered, reason);
 
         return index >= 0
-            ? new ReasonCode(index + 1)
+            ? new ReasonCode((trace * CodesPerTrace) + index + 1)
             : throw new ArgumentException($"'{reason}' is not a reason of the ditches.", nameof(reason));
+    }
+
+    /// <summary>The inverse of <see cref="CodeOf"/>, for whoever shows why an order was rejected.</summary>
+    /// <param name="code">What a <c>ditches.build</c> was rejected with.</param>
+    /// <param name="reason">One of these ids; null if the code is of none.</param>
+    /// <param name="trace">The place in the order of the trace at fault, from 0.</param>
+    /// <returns>Whether the code is of one of these ids: the common reasons are not.</returns>
+    public static bool TryRead(ReasonCode code, [NotNullWhen(true)] out string? reason, out int trace)
+    {
+        var (place, number) = Math.DivRem(code.Id, CodesPerTrace);
+        var isOfTheDitches = code.Id > 0 && number > 0 && number <= Numbered.Length;
+        (reason, trace) = isOfTheDitches ? (Numbered[number - 1], place) : (null, 0);
+
+        return isOfTheDitches;
     }
 }

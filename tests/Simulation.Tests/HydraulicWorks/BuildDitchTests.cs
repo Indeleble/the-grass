@@ -46,13 +46,20 @@ public sealed class BuildDitchTests
         BuildDitchCodecs.AddTo(codecs);
         var stroke = new Stroke(
             [new(new(1_000, 2_000), new Anchor(AnchorKind.Node, 3), 40), new(new(9_000, 2_000))], [new Primitive(500)]);
-        var command = BuildDitches.CommandOf(
+        var command = BuildDitches.TraceOf(
             stroke, 1, new(20, 4_000, true, false), new Ratio(-3, 1_000), [new(2, new Elevation(90_000))],
             [new(4), new(9)]);
         var writer = new CanonicalWriter();
 
-        codecs.Write(in command, writer);
-        var read = (BuildDitchCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
+        var second = BuildDitches.TraceOf(Straight(), 0, Standard, Slope, [], [new(11)]);
+        var sent = BuildDitches.CommandOf(command, second);
+
+        codecs.Write(in sent, writer);
+        var traces = ((BuildDitchCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()))).Traces;
+
+        Assert.Equal(2, traces.Length);
+        Assert.Equal(second.Faces, traces[1].Faces);
+        var read = traces[0];
 
         Assert.Equal(stroke.Points.ToArray(), read.Points);
         Assert.Equal(stroke.Primitives.ToArray(), read.Primitives);
@@ -70,7 +77,9 @@ public sealed class BuildDitchTests
         var game = new Game();
         var command = Game.Command(Straight()) with { Primitives = [] };
 
-        Assert.Throws<ArgumentException>(() => game.Queue.SinkForMod("mod.first").Emit(command));
+        var sink = game.Queue.SinkForMod("mod.first");
+
+        Assert.Throws<ArgumentException>(() => sink.Emit(BuildDitches.CommandOf(command)));
     }
 
     // CA-01 and CA-02: the faces get their canal in the same step and no cell changes its elevation.
@@ -190,7 +199,7 @@ public sealed class BuildDitchTests
         var outside = Line(new(1_000, 5_000), new(65_000, 5_000));
 
         game.AssertRejected(
-            BuildDitches.CommandOf(outside, 0, Standard, Slope, [], Game.FacesOf(Straight())), DitchReasons.OutsideMap);
+            BuildDitches.TraceOf(outside, 0, Standard, Slope, [], Game.FacesOf(Straight())), DitchReasons.OutsideMap);
     }
 
     // A malformed order must not break the queue: a vertex of this arc does not fit a position.
@@ -201,7 +210,7 @@ public sealed class BuildDitchTests
         var stroke = new Stroke(
             [new(new(int.MaxValue, 0)), new(new(int.MaxValue, 2_000_000))], [new Primitive(900_000)]);
 
-        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], []), DitchReasons.OutsideMap);
+        game.AssertRejected(BuildDitches.TraceOf(stroke, 0, Standard, Slope, [], []), DitchReasons.OutsideMap);
     }
 
     [Fact]
@@ -225,7 +234,7 @@ public sealed class BuildDitchTests
             ],
             new Primitive[5]);
 
-        game.AssertRejected(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], []), DitchReasons.FaceHasChannel);
+        game.AssertRejected(BuildDitches.TraceOf(stroke, 0, Standard, Slope, [], []), DitchReasons.FaceHasChannel);
     }
 
     // CA-07
@@ -287,7 +296,7 @@ public sealed class BuildDitchTests
         var game = new Game();
 
         game.AssertRejected(
-            BuildDitches.CommandOf(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Standard, Slope, [], []),
+            BuildDitches.TraceOf(Line(new(5_100, 5_100), new(5_900, 5_900)), 0, Standard, Slope, [], []),
             DitchReasons.WithoutFaces);
     }
 
@@ -436,8 +445,10 @@ public sealed class BuildDitchTests
         Assert.Equal(first.Count, reversed.Count);
     }
 
-    [Fact]
-    public void Codec_VersionOne_IsRefused()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Codec_AnEarlierVersion_IsRefused(int version)
     {
         var types = new CommandTypeRegistry();
         BuildDitches.Register(types);
@@ -445,7 +456,7 @@ public sealed class BuildDitchTests
         BuildDitchCodecs.AddTo(codecs);
         var writer = new CanonicalWriter();
         writer.Write(BuildDitchCommand.Declaration.TextId);
-        writer.Write(1);
+        writer.Write(version);
         StrokeState.Write(writer, Straight());
         writer.Write(0);
         writer.Write(Slope.Numerator);
@@ -453,7 +464,7 @@ public sealed class BuildDitchTests
         writer.WriteCount(0);
         writer.WriteCount(0);
 
-        Assert.Equal(2, BuildDitchCommand.Declaration.Version);
+        Assert.Equal(3, BuildDitchCommand.Declaration.Version);
         Assert.Throws<InvalidDataException>(() => codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray())));
     }
 
@@ -623,10 +634,147 @@ public sealed class BuildDitchTests
     public void CodeOf_AReason_KeepsItsNumber(string reason, int number) =>
         Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(reason));
 
+    // Story 052: the traces of a plan are one command.
+    [Fact]
+    public void Build_TwoTraces_BuildsBothAndGivesTheIdOfTheFirst()
+    {
+        var game = new Game();
+
+        var outcome = game.Send(BuildDitches.CommandOf(Game.Command(Straight()), Game.Command(Further())));
+
+        Assert.True(outcome.Applied);
+        Assert.Equal(2, game.Ditches.Count);
+        Assert.Equal(game.Ditches.Ids[0].Value, outcome.ResultValue);
+        Assert.Equal(Game.ChainOf(Straight()).Faces, game.Ditches.FacesOf(game.Ditches.Ids[0]));
+        Assert.Equal(Game.ChainOf(Further()).Faces, game.Ditches.FacesOf(game.Ditches.Ids[1]));
+    }
+
+    [Fact]
+    public void Build_TwoTracesWithTheSecondOccupied_BuildsNoneAndNamesTheSecond()
+    {
+        var game = new Game(occupancyAt: cell => cell == Cell(4, 7) ? CellOccupancy.NoBuilding : CellOccupancy.None);
+        var command = BuildDitches.CommandOf(Game.Command(Straight()), Game.Command(Further()));
+
+        game.AssertRejected(command, DitchReasons.FaceOccupied, trace: 1);
+    }
+
+    [Fact]
+    public void Build_TwoTracesThatShareAFace_IsRejected()
+    {
+        var game = new Game();
+        var overlapping = Line(new(19_000, 5_000), new(25_000, 5_000));
+        var command = BuildDitches.CommandOf(Game.Command(Straight()), Game.Command(overlapping));
+
+        game.AssertRejected(command, DitchReasons.FaceHasChannel, trace: 1);
+    }
+
+    [Fact]
+    public void Build_TwoTracesThatMeetAtAnEnd_IsAccepted()
+    {
+        var game = new Game();
+        var turning = Line(new(21_000, 5_000), new(21_000, 15_000));
+
+        Assert.True(game.Send(BuildDitches.CommandOf(Game.Command(Straight()), Game.Command(turning))).Applied);
+    }
+
+    [Fact]
+    public void Emit_ASecondTraceThatIsNoStroke_Throws()
+    {
+        var command = BuildDitches.CommandOf(
+            Game.Command(Straight()), Game.Command(Further()) with { Primitives = [] });
+
+        AssertMalformed(command, "trace 1: ");
+    }
+
+    // The registry only sees the arrays of the command itself, and the queue would stop on one of these.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Emit_ATraceWithAnUnsetArray_ThrowsNamingTheTrace(int trace)
+    {
+        var whole = Game.Command(Straight());
+        DitchTraceOrder[] unset =
+        [
+            whole with { Points = default }, whole with { Primitives = default }, whole with { Pins = default },
+            whole with { Faces = default },
+        ];
+
+        Assert.All(unset, order => AssertMalformed(
+            trace == 0 ? BuildDitches.CommandOf(order) : BuildDitches.CommandOf(Game.Command(Further()), order),
+            $"trace {trace}: an array of it is unset"));
+    }
+
+    [Fact]
+    public void Emit_ASecondTraceOfANegativeType_ThrowsNamingTheTrace() => AssertMalformed(
+        BuildDitches.CommandOf(Game.Command(Straight()), Game.Command(Further()) with { TypeId = -1 }),
+        "trace 1: its type is out of range");
+
+    [Fact]
+    public void Emit_AnOrderWithoutTraces_Throws()
+    {
+        var sink = new Game().Queue.SinkForMod("mod.first");
+
+        Assert.Throws<ArgumentException>(() => sink.Emit(BuildDitches.CommandOf()));
+        Assert.Throws<ArgumentException>(() => sink.Emit(default(BuildDitchCommand)));
+    }
+
+    // The first trace keeps the number of its reason; the others say which they are.
+    [Theory]
+    [InlineData(0, 7)]
+    [InlineData(1, 1_007)]
+    [InlineData(2, 2_007)]
+    public void CodeOf_AReasonOfATrace_SaysWhichTrace(int trace, int number) =>
+        Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(DitchReasons.FaceOccupied, trace));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TryRead_TheCodeOfEveryReason_GivesBackTheReasonAndTheTrace(int trace)
+    {
+        string[] reasons =
+        [
+            .. typeof(DitchReasons).GetFields().Where(field => field.IsLiteral)
+                .Select(field => (string)field.GetRawConstantValue()!),
+        ];
+
+        Assert.NotEmpty(reasons);
+        Assert.All(reasons, reason =>
+        {
+            Assert.True(DitchReasons.TryRead(DitchReasons.CodeOf(reason, trace), out var read, out var readTrace));
+            Assert.Equal((reason, trace), (read, readTrace));
+        });
+    }
+
+    // None, the common reasons and the numbers between the last id of a trace and the first of the next.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-2)]
+    [InlineData(-999)]
+    [InlineData(int.MinValue)]
+    [InlineData(20)]
+    [InlineData(1_000)]
+    [InlineData(1_020)]
+    [InlineData(int.MaxValue)]
+    public void TryRead_ACodeOfNoReasonOfTheDitches_GivesNothing(int number)
+    {
+        Assert.False(DitchReasons.TryRead(new ReasonCode(number), out var reason, out var trace));
+        Assert.Equal((null, 0), (reason, trace));
+    }
+
+    private static void AssertMalformed(BuildDitchCommand command, string flaw)
+    {
+        var sink = new Game().Queue.SinkForMod("mod.first");
+
+        var error = Assert.Throws<ArgumentException>(() => sink.Emit(command));
+        Assert.Contains(flaw, error.Message, StringComparison.Ordinal);
+    }
+
     private static DitchProfile Flat() => new(TypeWidthCm, Deep, false, false);
 
     // With no slope, so that the bed only moves with the intake.
-    private static BuildDitchCommand WithIntake(BuildDitchCommand command, int depthUnits) =>
+    private static DitchTraceOrder WithIntake(DitchTraceOrder command, int depthUnits) =>
         command with { Slope = default, Pins = [new(0, new Elevation(Ground - depthUnits))] };
 
     private static FaceChannelRow[] Rows(Game game, Stroke stroke) =>
@@ -643,7 +791,7 @@ public sealed class BuildDitchTests
         var game = new Game();
         foreach (var (mod, stroke) in sent)
         {
-            game.Queue.SinkForMod(mod).Emit(Game.Command(stroke));
+            game.Queue.SinkForMod(mod).Emit(BuildDitches.CommandOf(Game.Command(stroke)));
         }
 
         game.Queue.ApplyPending(1);
@@ -652,6 +800,8 @@ public sealed class BuildDitchTests
     }
 
     private static Stroke Straight() => Line(new(1_000, 5_000), new(21_000, 5_000));
+
+    private static Stroke Further() => Line(new(1_000, 15_000), new(21_000, 15_000));
 
     private static Stroke WindingTo(int endX) => Polyline(
         new(100, 100), new(1_557, 100), new(1_557, 200), new(100, 200), new(100, 300), new(endX, 300));
@@ -716,14 +866,16 @@ public sealed class BuildDitchTests
         public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) =>
             [.. ChainOf(stroke).Faces.Select(face => face.Face)];
 
-        public static BuildDitchCommand Command(Stroke stroke, DitchProfile profile) =>
+        public static DitchTraceOrder Command(Stroke stroke, DitchProfile profile) =>
             Command(stroke) with { Profile = profile };
 
         // What the tool sends for a stroke it has resolved, with the section of the type and no mouths.
-        public static BuildDitchCommand Command(Stroke stroke) =>
-            BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], FacesOf(stroke));
+        public static DitchTraceOrder Command(Stroke stroke) =>
+            BuildDitches.TraceOf(stroke, 0, Standard, Slope, [], FacesOf(stroke));
 
         public CommandOutcome Build(Stroke stroke) => Send(Command(stroke));
+
+        public CommandOutcome Send(DitchTraceOrder trace) => Send(BuildDitches.CommandOf(trace));
 
         public CommandOutcome Send(BuildDitchCommand command)
         {
@@ -735,7 +887,10 @@ public sealed class BuildDitchTests
             return outcome;
         }
 
-        public void AssertRejected(BuildDitchCommand command, string reason)
+        public void AssertRejected(DitchTraceOrder trace, string reason) =>
+            AssertRejected(BuildDitches.CommandOf(trace), reason);
+
+        public void AssertRejected(BuildDitchCommand command, string reason, int trace = 0)
         {
             var hash = SavableStateRoundTrip.Hashed(Ditches);
             var channels = Channels();
@@ -743,7 +898,7 @@ public sealed class BuildDitchTests
             var outcome = Send(command);
 
             Assert.False(outcome.Applied);
-            Assert.Equal(DitchReasons.CodeOf(reason), outcome.Reason);
+            Assert.Equal(DitchReasons.CodeOf(reason, trace), outcome.Reason);
             Assert.NotEqual(ReasonCode.None, outcome.Reason);
             Assert.Equal(hash, SavableStateRoundTrip.Hashed(Ditches));
             Assert.Equal(channels, Channels());

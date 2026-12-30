@@ -73,7 +73,7 @@ public sealed class DitchPlanEvaluatorTests
 
         Assert.Equal(PlanPartClass.Buildable, preview.Class);
         Assert.Empty(preview.Findings);
-        var command = Assert.NotNull(preview.Command);
+        var command = Assert.NotNull(preview.Order);
         Assert.Equal(FacesOf(Straight()), command.Faces);
         Assert.Equal(Standard, command.Profile);
         Assert.Equal(Slope, command.Slope);
@@ -88,7 +88,7 @@ public sealed class DitchPlanEvaluatorTests
 
         var preview = Assert.Single(world.Evaluate(Trace(Straight())));
 
-        Assert.True(world.Send(preview.Command!.Value).Applied);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
         Assert.Equal(FacesOf(Straight()), preview.Levels.Select(level => level.Face));
         Assert.All(preview.Levels, level =>
         {
@@ -108,8 +108,8 @@ public sealed class DitchPlanEvaluatorTests
         var preview = Assert.Single(world.Evaluate(Trace(Straight(), mouth)));
 
         Assert.Equal(PlanPartClass.Buildable, preview.Class);
-        Assert.True(preview.Command!.Value.Profile.OpensAtStart);
-        Assert.True(world.Send(preview.Command.Value).Applied);
+        Assert.True(preview.Order!.Value.Profile.OpensAtStart);
+        Assert.True(world.Send(preview.Order.Value).Applied);
     }
 
     // Rule 32: the arc is opened to the radius, and what follows it moves with its end.
@@ -130,7 +130,7 @@ public sealed class DitchPlanEvaluatorTests
         Assert.True(ArcRadius.IsAtLeast(points[0].Position, points[1].Position, primitives[0].SagittaMm, RadiusMm));
         Assert.Equal(
             (points[^2].Position.X, points[^2].Position.Z + 10_000), (points[^1].Position.X, points[^1].Position.Z));
-        Assert.True(world.Send(preview.Command!.Value).Applied);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
     [Theory]
@@ -192,7 +192,7 @@ public sealed class DitchPlanEvaluatorTests
         var preview = Assert.Single(world.Evaluate(Trace(Straight())));
 
         Assert.Equal(PlanPartClass.Buildable, preview.Class);
-        Assert.True(world.Send(preview.Command!.Value).Applied);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
     // Hydraulic works rule 13: a footbridge leaves the face free.
@@ -206,7 +206,7 @@ public sealed class DitchPlanEvaluatorTests
         var preview = Assert.Single(world.Evaluate(Trace(Straight())));
 
         Assert.Equal(PlanPartClass.Buildable, preview.Class);
-        Assert.True(world.Send(preview.Command!.Value).Applied);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
     [Fact]
@@ -254,9 +254,34 @@ public sealed class DitchPlanEvaluatorTests
 
         Assert.Equal(PlanPartClass.Buildable, previews[0].Class);
         Assert.Equal(DitchReasons.FaceHasChannel, previews[1].Findings[0].Reason);
-        Assert.Null(previews[1].Command);
-        Assert.True(world.Send(previews[0].Command!.Value).Applied);
+        Assert.Null(previews[1].Order);
+        Assert.True(world.Send(previews[0].Order!.Value).Applied);
     }
+
+    // Story 052, rule 27: a plan is one command.
+    [Fact]
+    public void Evaluate_APlanOfTwoTraces_GivesOneCommandThatBuildsBoth()
+    {
+        var world = new World();
+
+        var plan = world.EvaluatePlan(Trace(Straight()), Trace(Line(new(1_000, 21_000), new(17_000, 21_000))));
+
+        Assert.Equal(2, plan.Command!.Value.Traces.Length);
+        Assert.Equal(plan.Traces[1].Order, plan.Command.Value.Traces[1]);
+        Assert.True(world.Send(plan.Command.Value).Applied);
+    }
+
+    [Fact]
+    public void Evaluate_APlanWithATraceThatCannotBeBuilt_GivesNoCommand()
+    {
+        var plan = new World().EvaluatePlan(Trace(Straight()), Trace(Straight()));
+
+        Assert.NotNull(plan.Traces[0].Order);
+        Assert.Null(plan.Command);
+    }
+
+    [Fact]
+    public void Evaluate_AnEmptyPlan_GivesNoCommand() => Assert.Null(new World().EvaluatePlan().Command);
 
     /// <summary>How far the works of a road have got.</summary>
     public enum RoadWorks
@@ -276,9 +301,9 @@ public sealed class DitchPlanEvaluatorTests
 
         Assert.Equal(PlanPartClass.NotBuildable, preview.Class);
         Assert.Equal(reason, preview.Findings[0].Reason);
-        Assert.Null(preview.Command);
+        Assert.Null(preview.Order);
         var faces = trace.Stroke.Points.ToArray().All(point => point.Position.X >= 0) ? FacesOf(trace.Stroke) : [];
-        var outcome = world.Send(BuildDitches.CommandOf(
+        var outcome = world.Send(BuildDitches.TraceOf(
             trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, faces));
         Assert.False(outcome.Applied);
         Assert.Equal(DitchReasons.CodeOf(reason), outcome.Reason);
@@ -399,7 +424,12 @@ public sealed class DitchPlanEvaluatorTests
         public TerrainGrid Terrain { get; }
 
         public ImmutableArray<DitchTracePreview> Evaluate(params DitchTrace[] traces) =>
+            EvaluatePlan(traces).Traces;
+
+        public DitchPlanPreview EvaluatePlan(params DitchTrace[] traces) =>
             new DitchPlanEvaluator(_types, _rules).Evaluate(new DitchPlan([.. traces]), Capture());
+
+        public CommandOutcome Send(DitchTraceOrder trace) => Send(BuildDitches.CommandOf(trace));
 
         public CommandOutcome Send(BuildDitchCommand command)
         {
@@ -412,7 +442,7 @@ public sealed class DitchPlanEvaluatorTests
         }
 
         public void Build(Stroke stroke) => Assert.True(
-            Send(BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], FacesOf(stroke))).Applied);
+            Send(BuildDitches.TraceOf(stroke, 0, Standard, Slope, [], FacesOf(stroke))).Applied);
 
         public RoadSectionId LayRoad(bool isBuilt, int typeId = 0)
         {

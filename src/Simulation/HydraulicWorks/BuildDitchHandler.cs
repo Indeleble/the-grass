@@ -21,9 +21,9 @@ public readonly record struct DitchFinding(
 public readonly record struct DitchBedLevel(FaceIndex Face, Elevation Ground, Elevation Bed);
 
 /// <summary>
-/// Applies <see cref="BuildDitchCommand"/>: the ditch is registered and its canals are placed on the faces of the
+/// Applies <see cref="BuildDitchCommand"/>: each ditch is registered and its canals are placed on the faces of the
 /// grid in the same step, without works (D129). The order is taken whole or not at all, and no cell changes its
-/// elevation. The result value is the id of the new ditch.
+/// elevation. The result value is the id of the first new ditch.
 /// </summary>
 public sealed class BuildDitchHandler(
     Ditches ditches, IContentTable<DitchType> types, ITerrainReader terrain, ITerrainEditor editor,
@@ -34,39 +34,60 @@ public sealed class BuildDitchHandler(
 
     public CommandResult Validate(in BuildDitchCommand command, in CommandContext context)
     {
-        var reason = Work(command).Reason;
+        var (reason, trace, _) = Work(command);
 
         return reason is null
             ? new(true, ReasonCode.None)
-            : new(false, DitchReasons.CodeOf(reason));
+            : new(false, DitchReasons.CodeOf(reason, trace));
     }
 
+    // The grid takes each canal whatever the others are, so the edits that passed one by one pass one after another.
     public long Apply(in BuildDitchCommand command, in CommandContext context)
     {
-        var (_, chain, edit) = Work(command);
-        editor.Apply(edit);
-        var stroke = BuildDitches.StrokeOf(command);
-
-        return ditches.Add(stroke, command.TypeId, command.Profile, command.Slope, command.Pins, chain!).Value;
-    }
-
-    // Why the order cannot be taken, or else the faces and the edit that digs them.
-    private Dig Work(in BuildDitchCommand command)
-    {
-        var survey = _survey.Examine(command, checksFaces: true);
-        if (survey.Findings.Count > 0)
+        var digs = Work(command).Digs!;
+        long? first = null;
+        for (var i = 0; i < digs.Count; i++)
         {
-            return new(survey.Findings[0].Reason);
+            var (trace, (chain, edit)) = (command.Traces[i], digs[i]);
+            editor.Apply(edit);
+            var id = ditches.Add(
+                BuildDitches.StrokeOf(trace), trace.TypeId, trace.Profile, trace.Slope, trace.Pins, chain);
+            first ??= id.Value;
         }
 
-        // [PREGUNTA: CA-05 says that the earlier stretches are kept; a command is atomic, so the whole trace is
-        // refused until the user decides.]
-        return editor.CanApply(survey.Edit, out _)
-            ? new(null, survey.Chain, survey.Edit)
-            : new(DitchReasons.RefusedByTheGround);
+        return first!.Value;
     }
 
-    private readonly record struct Dig(string? Reason, ChannelChain? Chain = null, TerrainEdit Edit = default);
+    // Why the order cannot be taken and which trace says so, or else what digs each trace.
+    private Verdict Work(in BuildDitchCommand command)
+    {
+        var taken = new HashSet<FaceIndex>();
+        var digs = new List<Dig>(command.Traces.Length);
+        for (var i = 0; i < command.Traces.Length; i++)
+        {
+            var survey = _survey.Examine(command.Traces[i], checksFaces: true, taken);
+            if (survey.Findings.Count > 0)
+            {
+                return new(survey.Findings[0].Reason, i);
+            }
+
+            // [PREGUNTA: CA-05 says that the earlier stretches are kept; a command is atomic, so the whole plan is
+            // refused until the user decides.]
+            if (!editor.CanApply(survey.Edit, out _))
+            {
+                return new(DitchReasons.RefusedByTheGround, i);
+            }
+
+            digs.Add(new(survey.Chain!, survey.Edit));
+            taken.UnionWith(command.Traces[i].Faces);
+        }
+
+        return new(null, 0, digs);
+    }
+
+    private readonly record struct Dig(ChannelChain Chain, TerrainEdit Edit);
+
+    private readonly record struct Verdict(string? Reason, int Trace, List<Dig>? Digs = null);
 }
 
 /// <summary>What the canals of a command would be.</summary>
@@ -83,37 +104,39 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
     // Openings are thousandths (ADR-0020 D1): a new ditch has no gate, so it is fully open.
     private const ushort FullyOpen = 1_000;
 
-    /// <param name="checksFaces">Whether the faces of the command have to be those of its stroke; the preview has
+    /// <param name="checksFaces">Whether the faces of the trace have to be those of its stroke; the preview has
     /// none yet.</param>
-    public DitchSurveyResult Examine(in BuildDitchCommand command, bool checksFaces)
+    /// <param name="taken">Faces of the earlier traces of the order, which the terrain does not show yet.</param>
+    public DitchSurveyResult Examine(
+        in DitchTraceOrder trace, bool checksFaces, IReadOnlySet<FaceIndex>? taken = null)
     {
         var findings = new List<DitchFinding>();
-        if (!CanBeResolved(command, findings))
+        if (!CanBeResolved(trace, findings))
         {
             return Refused(findings);
         }
 
-        var type = types.Get(command.TypeId);
-        var isSectionAllowed = CheckSection(command.Profile, type, findings);
-        var stroke = BuildDitches.StrokeOf(command);
+        var type = types.Get(trace.TypeId);
+        var isSectionAllowed = CheckSection(trace.Profile, type, findings);
+        var stroke = BuildDitches.StrokeOf(trace);
         CheckBends(stroke, type.MinCurveRadiusMm, findings);
-        var chain = ChainOf(stroke);
-        if (!CheckChain(chain, command, checksFaces, findings))
+        var chain = ChainOf(stroke, taken);
+        if (!CheckChain(chain, trace, checksFaces, findings))
         {
             return Refused(findings);
         }
 
         var faceGrounds = GroundsOf(chain);
         Elevation[] runGrounds = [.. faceGrounds];
-        CheckMouths(stroke, chain, command.Profile, runGrounds, findings);
+        CheckMouths(stroke, chain, trace.Profile, runGrounds, findings);
         if (!isSectionAllowed)
         {
             return Refused(findings);
         }
 
         // F1 reads the section of the ditch from the type, so it is given the one the player chose.
-        var chosen = type with { WidthCm = command.Profile.WidthCm, DepthUnits = command.Profile.DepthUnits };
-        var beds = DitchBed.Resolve(chain, runGrounds, faceGrounds, chosen, command.Slope, command.Pins);
+        var chosen = type with { WidthCm = trace.Profile.WidthCm, DepthUnits = trace.Profile.DepthUnits };
+        var beds = DitchBed.Resolve(chain, runGrounds, faceGrounds, chosen, trace.Slope, trace.Pins);
         if (beds.Reason is { } reason)
         {
             findings.Add(FindingAt(chain, reason, beds.FaultFace ?? 0));
@@ -129,26 +152,26 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
 
         return new(
             findings, chain, levels,
-            findings.Count > 0 ? default : TerrainEdit.ChannelPlacement(RowsOf(chain, command.Profile, beds.BedUnits)));
+            findings.Count > 0 ? default : TerrainEdit.ChannelPlacement(RowsOf(chain, trace.Profile, beds.BedUnits)));
     }
 
     private static DitchSurveyResult Refused(List<DitchFinding> findings) => new(findings, null, [], default);
 
     // What F1 and the registry would throw for.
-    private bool CanBeResolved(in BuildDitchCommand command, List<DitchFinding> findings)
+    private bool CanBeResolved(in DitchTraceOrder trace, List<DitchFinding> findings)
     {
-        if (!types.Contains(command.TypeId))
+        if (!types.Contains(trace.TypeId))
         {
             findings.Add(new(DitchReasons.UnknownType));
             return false;
         }
 
-        if (command.Slope.Numerator < 0)
+        if (trace.Slope.Numerator < 0)
         {
             findings.Add(new(DitchReasons.NegativeSlope));
         }
 
-        if (command.Pins is not ([] or [{ Face: 0 }]) || command.Points.Any(point => point.HeightTenthMm is not null))
+        if (trace.Pins is not ([] or [{ Face: 0 }]) || trace.Points.Any(point => point.HeightTenthMm is not null))
         {
             findings.Add(new(DitchReasons.FixedBedsUnsupported));
         }
@@ -187,11 +210,13 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         }
     }
 
-    private ChannelChain ChainOf(Stroke stroke)
+    private ChannelChain ChainOf(Stroke stroke, IReadOnlySet<FaceIndex>? taken)
     {
         try
         {
-            return GridResolve.ResolveChannel(stroke, terrain.Shape.WidthCells, terrain.Shape.HeightCells, faces);
+            IFaceReader use = taken is { Count: > 0 } ? new TakenFaces(faces, taken) : faces;
+
+            return GridResolve.ResolveChannel(stroke, terrain.Shape.WidthCells, terrain.Shape.HeightCells, use);
         }
         catch (ArgumentException)
         {
@@ -202,7 +227,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
 
     // False if there is no chain to measure a bed along.
     private bool CheckChain(
-        ChannelChain chain, in BuildDitchCommand command, bool checksFaces, List<DitchFinding> findings)
+        ChannelChain chain, in DitchTraceOrder trace, bool checksFaces, List<DitchFinding> findings)
     {
         if (chain.Fault != ChannelFault.None)
         {
@@ -216,7 +241,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
             return false;
         }
 
-        if (checksFaces && !command.Faces.SequenceEqual(chain.Faces.Select(face => face.Face)))
+        if (checksFaces && !trace.Faces.SequenceEqual(chain.Faces.Select(face => face.Face)))
         {
             findings.Add(new(DitchReasons.FacesMismatch));
             return false;
@@ -327,4 +352,9 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
             face.Face, checked((ushort)profile.WidthCm), beds[i], face.LengthMm, FullyOpen, IsConduit: false,
             IsIntake: profile.IsMouth(i, chain.Faces.Count))),
     ];
+
+    private sealed class TakenFaces(IFaceReader faces, IReadOnlySet<FaceIndex> taken) : IFaceReader
+    {
+        public FaceUse UseOf(FaceIndex face) => taken.Contains(face) ? FaceUse.Channel : faces.UseOf(face);
+    }
 }
