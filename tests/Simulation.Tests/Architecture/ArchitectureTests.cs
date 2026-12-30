@@ -104,6 +104,12 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terraforming.CancelWorkOrderCommand",
         "TheGrass.Simulation.World.Terraforming.WorkOrderId",
 
+        // The order that takes down a built wall, the id it names and why it is turned down (herramientas 157).
+        // Values only.
+        "TheGrass.Simulation.World.Terraforming.DemolishWallCommand",
+        "TheGrass.Simulation.World.Terraforming.DemolishWallRejections",
+        "TheGrass.Simulation.World.Terraforming.WallId",
+
         // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
         // index of the grid.
         "TheGrass.Simulation.World.Terrain.CellIndex",

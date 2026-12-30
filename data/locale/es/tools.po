@@ -143,6 +143,16 @@ msgstr "Rechazado: algo de lo que querías borrar ha cambiado o ya no existe"
 msgid "tools.rejected.erase.not_editable"
 msgstr "Rechazado: algo de lo que querías borrar no se puede quitar ahora"
 
+#. Why the demolition of a built wall was turned down; the wall stays.
+msgid "tools.rejected.demolish.no_such_wall"
+msgstr "Rechazado: ese muro ya no existe"
+
+msgid "tools.rejected.demolish.unfinished"
+msgstr "Rechazado: ese muro aún no está terminado"
+
+msgid "tools.rejected.demolish.holds_another"
+msgstr "Rechazado: otro muro quedaría sin apoyo"
+
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"
 msgstr "Retirado"
