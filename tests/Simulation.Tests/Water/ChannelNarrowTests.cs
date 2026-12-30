@@ -31,8 +31,8 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheSheet_DoesNotTremble(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Tremor), AssertStill);
 
-    [Theory(Skip = "Trembles, both at 45 deg: 0.2x0.2 flat 5% swings 2.7 mm at 34 mm of depth (substeps of 1 s; "
-        + "none with the walls of obras hidráulicas 036); 1x1 at 0.003 80%, 32 mm (the quarter of the donor: 050).")]
+    [Theory(Skip = "Trembles: 1x1 at 0.003 80% at 45 deg swings 32 mm, held by the quarter of the donor (obras "
+        + "hidráulicas 050).")]
     [MemberData(nameof(Sections))]
     public void TheSheetOfTheKnownFailures_DoesNotTremble(int section) =>
         Check(Of(section, ChannelNarrowFailures.Tremor), AssertStill);
@@ -43,7 +43,7 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
         Check(Passing(section, ChannelNarrowFailures.Discharge), AssertDischarge);
 
     [Theory(Skip = "At 0.02 80% the quarter of the donor raises the water over the banks of 0.5 to 1 m, up to "
-        + "300 m3 out and -15% (obras hidráulicas 050); 0.2x0.2 flat 5% at 45 deg does not settle, -10% (036).")]
+        + "300 m3 out and -15% (obras hidráulicas 050).")]
     [MemberData(nameof(Sections))]
     public void TheDischargeOfTheKnownFailures_IsTheInflow(int section) =>
         Check(Of(section, ChannelNarrowFailures.Discharge), AssertDischarge);
@@ -53,8 +53,8 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheLevel_IsThatOfTheBackwaterCurve(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Level), AssertLevel);
 
-    [Theory(Skip = "Off the backwater curve: as low as -54% (0.2x1 at 0.003) without the friction of the walls (obras "
-        + "hidráulicas 036), and up to +59% at 0.02, where the quarter of the donor holds the water (050).")]
+    [Theory(Skip = "Off the backwater curve at 0.02, where the quarter of the donor holds the water (obras "
+        + "hidráulicas 050).")]
     [MemberData(nameof(Sections))]
     public void TheLevelOfTheKnownFailures_IsThatOfTheBackwaterCurve(int section) =>
         Check(Of(section, ChannelNarrowFailures.Level), AssertLevel);

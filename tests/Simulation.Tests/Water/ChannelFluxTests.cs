@@ -29,6 +29,9 @@ public sealed class ChannelFluxTests
     private const int Scarce = 4_000;
     private const int Quarter = 1_000;
 
+    // Far more than it takes the flow to stop changing.
+    private const int SubstepsToSettle = 20_000;
+
     private static readonly ChannelFace Ditch = new(50, 3_000, 200, 1_000, false);
 
     [Theory]
@@ -80,6 +83,35 @@ public sealed class ChannelFluxTests
 
         Assert.Equal(direction * Quarter, move.Sheet.Units + move.Channel.Units);
         Assert.Equal(0, move.Channel.Remainder);
+    }
+
+    // The steady flow of a ditch brim full on a slope of 0.003 is that of Manning with the radius of its section,
+    // floor and both walls (ADR-0020, note of 2026-12-29): in L/s, with n = 0.035.
+    [Theory]
+    [InlineData(20, 2_000, 10.3)]
+    [InlineData(50, 3_000, 62.2)]
+    [InlineData(100, 3_000, 154)]
+    [InlineData(100, 10_000, 752)]
+    [InlineData(20, 10_000, 63.3)]
+    public void TheSteadyFlowOfAChannel_IsSlowedByItsWallsToo(int widthCm, int depth, double litresPerSecond)
+    {
+        const int lengthCm = 200;
+
+        // A fall of 0.003 over the 2 m of the face, in water units. The water is flush with the ground on the higher
+        // side, so no sheet flows and the depth over the bed is that of the ditch.
+        const long fall = 240;
+        var channel = new ChannelFace((ushort)widthCm, depth, lengthCm, 1_000, false);
+        var from = new FaceSide(Bed, Bed, Plenty);
+        var to = new FaceSide(Bed - fall, Bed, Plenty);
+        var flux = Flux();
+        var move = default(ChannelledMove);
+        for (var substep = 0; substep < SubstepsToSettle; substep++)
+        {
+            move = ChannelFlux.Move(flux, from, to, channel, default, new FaceMemory(move.Channel.Flow, 0, 0));
+        }
+
+        var litres = move.Channel.Flow * (widthCm / 100.0) * 1_000;
+        Assert.InRange(litres, 0.98 * litresPerSecond, 1.02 * litresPerSecond);
     }
 
     private static ChannelledMove Move(in ChannelFace channel) => ChannelFlux.Move(
