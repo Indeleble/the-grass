@@ -48,6 +48,9 @@ public sealed class CaptureBuilder
         _replica = new RegionMirror(shape, fillDepths);
     }
 
+    /// <summary>The ground meant for water, which the publications do not carry; asked once.</summary>
+    public Func<InitialStaticWater>? Water { private get; init; }
+
     /// <returns>What is left to declare of a reach around a plan: the margin of the region already holds the rest.
     /// </returns>
     public int ReachBeyondMargin(int reachMm) =>

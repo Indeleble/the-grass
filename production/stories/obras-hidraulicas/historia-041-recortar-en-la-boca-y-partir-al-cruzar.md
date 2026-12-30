@@ -1,11 +1,11 @@
 # Historia 041: El trazo se recorta en la boca y se parte al cruzar un hueco
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1202-bocas
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
 
@@ -56,7 +56,13 @@ Nada: la captura y el evaluador están fuera del hash.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con las firmas y sin comportamiento):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchMouthsTests|FullyQualifiedName~DitchPlanEvaluatorTests"` → 15 fallan, 38 pasan.
+- `DitchMouthsTests.Split_GivesTheStretchesOfLandWithTheirMouths` (8 casos): `NotImplementedException`.
+- `Evaluate_EndingInTheWater_…`: `Assert.Equal() Failure: Collections differ` (sobran las caras 332 y 334).
+- `Evaluate_CrossingAHole_…`: `Expected: 2 · Actual: 1`. `Evaluate_WhollyInAHole_IsDiscarded`: `Collection was not empty`.
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~CaptureBuilderTests"`:
+`Build_AfterTenMovesOfTheCursor_AsksForTheWaterOnce` → `Expected: 1 · Actual: 0`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

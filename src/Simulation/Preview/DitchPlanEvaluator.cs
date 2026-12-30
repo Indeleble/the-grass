@@ -29,7 +29,11 @@ public sealed record DitchPlanPreview(ImmutableArray<DitchTracePreview> Traces, 
 /// <param name="Levels">From the start of the trace; empty if the beds cannot be told.</param>
 public sealed record DitchTracePreview(
     PlanPartClass Class, ImmutableArray<DitchFinding> Findings, Stroke Stroke, DitchTraceOrder? Order,
-    ImmutableArray<DitchBedLevel> Levels);
+    ImmutableArray<DitchBedLevel> Levels)
+{
+    /// <summary>The place in the plan of the trace it comes from.</summary>
+    public int Source { get; init; }
+}
 
 /// <summary>
 /// The preview of a ditch plan over a capture, with the rules of the command handler. It keeps no state.

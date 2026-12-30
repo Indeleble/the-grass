@@ -65,6 +65,38 @@ public class CaptureBuilderTests
         Assert.NotEqual(before, _builder.Signature([Plan]));
     }
 
+    // Story obras-hidraulicas 041: the ground meant for water comes from the seed, so it is worked out once.
+    [Fact]
+    public void Build_AfterTenMovesOfTheCursor_AsksForTheWaterOnce()
+    {
+        var asked = 0;
+        var builder = new CaptureBuilder(Shape, Margin, FillDepths)
+        {
+            Water = () =>
+            {
+                asked++;
+                return new InitialStaticWater
+                {
+                    Channel = [new CellIndex(1)],
+                    Wadis = [new CellIndex(2)],
+                    Meanders = [new CellIndex(3)],
+                    Pond = [new CellIndex(4)],
+                };
+            },
+        };
+        builder.Declare([Plan], ViewInterest.None);
+        _region.UnionWith(AroundThePlan);
+        _registry.View.SetInterest(new ViewInterest([], false) { ToolRegionChunks = builder.Region });
+        _registry.Publish(ContextOf(7));
+        builder.Apply(Take(_registry.View));
+
+        var captures = Enumerable.Range(0, 10).Select(_ => builder.Build([Plan]).Capture!).ToList();
+
+        Assert.Equal(1, asked);
+        Assert.All(captures, capture => Assert.Equal(
+            [1, 2, 3, 4], capture.Water.Select(cell => cell.Value).Order()));
+    }
+
     [Fact]
     public void Declare_ThePlanChunks_AddsTheMarginAndKeepsTheRestOfTheInterest()
     {

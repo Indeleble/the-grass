@@ -21,7 +21,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Preview;
 
 /// <summary>Story obras-hidraulicas 014: the preview of a ditch plan says what the handler will say.</summary>
-public sealed class DitchPlanEvaluatorTests
+public sealed partial class DitchPlanEvaluatorTests
 {
     private const int Side = 32;
     private const int ChunkSide = 16;
@@ -423,6 +423,10 @@ public sealed class DitchPlanEvaluatorTests
 
         public TerrainGrid Terrain { get; }
 
+        public HashSet<CellIndex> Water { get; } = [];
+
+        public List<PublishedExcavation> Excavations { get; } = [];
+
         public ImmutableArray<DitchTracePreview> Evaluate(params DitchTrace[] traces) =>
             EvaluatePlan(traces).Traces;
 
@@ -528,11 +532,14 @@ public sealed class DitchPlanEvaluatorTests
             var ditches = publication.Shared<PublishedDitches>()[0];
             _registry.View.Release(publication);
             var earthworks = new PublishedEarthworks(
-                works.Orders, [.. _walls], works.Stockpiles, works.Storages, works.StockpileCapacityCm3);
+                works.Orders, [.. _walls], works.Stockpiles, works.Storages, works.StockpileCapacityCm3)
+            {
+                Excavations = [.. Excavations],
+            };
 
             return new WorldCapture(
                 _step, Shape, Enumerable.Range(0, Shape.ChunkCount).Select(chunk => ChunkOf(new TerrainChunk(chunk))),
-                new CapturedObjects(roads, earthworks) { Ditches = ditches });
+                new CapturedObjects(roads, earthworks) { Ditches = ditches, Water = Water });
         }
 
         private CapturedChunk ChunkOf(TerrainChunk chunk)
