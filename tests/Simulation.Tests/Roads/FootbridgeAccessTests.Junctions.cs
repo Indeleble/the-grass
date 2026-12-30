@@ -26,12 +26,13 @@ public sealed partial class FootbridgeAccessTests
         Assert.Contains(RoadPlanReasons.SlopeTooSteep, part.Reasons.Select(reason => reason.Code));
     }
 
-    // H2: the ramp of a deck 1 m up is 3.7 m long, and that of the junction starts at its foot.
+    // H2: the ramp of a deck 1 m up is 3.7 m long, and that of the junction starts at its foot. The platform of the
+    // junction reaches 2.75 m from its node.
     [Theory]
-    [InlineData(Metre, 6_000)]
+    [InlineData(Metre, 7_000)]
     [InlineData(Metre, 8_000)]
     [InlineData(Metre, 12_000)]
-    [InlineData(Metre / 2, 4_300)]
+    [InlineData(6_600, 5_500)]
     public void Road_ThatCrossesAnotherPastItsRamp_IsBuildable(int height, int crossingMm)
     {
         var world = CrossedWorld(TestTerrain.Flat, height, crossingMm);
@@ -51,10 +52,13 @@ public sealed partial class FootbridgeAccessTests
     }
 
     // H2: the ramp does not fit before the junction.
-    [Fact]
-    public void Road_ThatCrossesAnotherBeforeItsRampEnds_IsNotBuildable()
+    [Theory]
+    [InlineData(Metre, 3_000)]
+    [InlineData(Metre, 6_000)]
+    [InlineData(Metre / 2, 4_300)]
+    public void Road_ThatCrossesAnotherBeforeItsRampEnds_IsNotBuildable(int height, int crossingMm)
     {
-        var world = CrossedWorld(TestTerrain.Flat, Metre, 3_000);
+        var world = CrossedWorld(TestTerrain.Flat, height, crossingMm);
 
         var part = Assert.Single(Evaluate(Plan(Road(End, End + 20_000)), world).Parts);
 
