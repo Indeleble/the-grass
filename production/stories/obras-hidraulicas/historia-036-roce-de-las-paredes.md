@@ -1,7 +1,7 @@
 # Historia 036: El agua de la acequia roza también con las paredes (gemela y GPU)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (034)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
