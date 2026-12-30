@@ -1,7 +1,7 @@
 # Historia 042c: Un camino demasiado corto para bajar de la pasarela lo dice
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (042; `data/locale` y `src/Presentation/Tools` los tiene reclamados `r1153-muro-editar`)
+> **Estado**: Lista
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S · **Cambia la simulación**: sí (solo el motivo)
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Especificación**: `logistica/caminos` (aprobada), reglas 5 y 9; `interfaz/herramientas-de-trazado` (aprobada), regla 3 · **ADR**: ADR-0016 D8, ADR-0026, ADR-0027 (aprobados)
