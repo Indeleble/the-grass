@@ -188,9 +188,9 @@ public sealed class DitchBedTests
         Assert.Throws<ArgumentOutOfRangeException>(
             () => DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Earth, new Ratio(-1, 1_000), []));
 
-    // Fixed beds come after the MVP: better to say so than to ignore them.
+    // Only the first face takes a fixed bed yet: better to say so than to ignore the others.
     [Fact]
-    public void Resolve_WithAPinnedBed_IsNotSupportedYet() =>
+    public void Resolve_WithAFixedBedBeyondTheFirstFace_IsNotSupportedYet() =>
         Assert.Throws<NotSupportedException>(() => DitchBed.Resolve(
             ChainOf(Lengths(2)), Grounds(0, 0), Earth, Slope, [new PinnedBed(1, new Elevation(-5_000))]));
 

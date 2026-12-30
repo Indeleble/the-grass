@@ -7,7 +7,7 @@ namespace TheGrass.Simulation.Water;
 /// <summary>
 /// The channel of a face as both solvers receive it (ADR-0020 D3): the row of the grid with its length in cm.
 /// </summary>
-/// <param name="WidthCm">Nominal width of its type; the opening does not change it.</param>
+/// <param name="WidthCm">Width of its ditch; the opening does not change it.</param>
 /// <param name="BedUnits">Bed below the elevation of the face, in units of <see cref="Elevation"/>.</param>
 /// <param name="LengthCm">Its share of the length of the stroke, or the minimum of data/ if that is longer.</param>
 /// <param name="OpeningPermille">How open it is, in thousandths; 0 is shut.</param>

@@ -56,7 +56,7 @@ public sealed partial class Ditches : IDitchReader
     /// <param name="typeId">The load integer of its type.</param>
     /// <param name="profile">Its width and depth, both positive, and its mouths.</param>
     /// <param name="slope">Fall of the bed per metre of ditch; never negative.</param>
-    /// <param name="pins">Fixed beds, in the order of the chain and one per face at most; none in the MVP.</param>
+    /// <param name="pins">Fixed beds, in the order of the chain and one per face at most.</param>
     /// <param name="chain">The faces the stroke resolves to; at least one and without a fault.</param>
     /// <exception cref="ArgumentException">
     /// No such type, a width or depth that is not positive, a negative slope, a chain with a fault or without faces,

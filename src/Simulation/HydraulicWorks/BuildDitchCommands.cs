@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.HydraulicWorks;
 
 /// <summary><c>ditches.build</c>: a traced ditch and the faces the player saw it take (ADR-0020 D2). The result
 /// value is the id of the new ditch.</summary>
-/// <param name="Points">Of the canonical stroke of what was drawn. A fixed height is refused, like a fixed bed.</param>
+/// <param name="Points">Of the canonical stroke of what was drawn. A fixed height is refused.</param>
 /// <param name="Primitives">Of the same stroke, one between each two points.</param>
 /// <param name="TypeId">The load integer of its type in the table of ditch types.</param>
 /// <param name="Profile">The width and depth the player chose, and which of its ends are mouths.</param>

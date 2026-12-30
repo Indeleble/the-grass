@@ -705,10 +705,10 @@ public sealed class BuildDitchTests
 
         public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) => [.. ChainOf(stroke).Faces.Select(face => face.Face)];
 
-        // What the tool sends for a stroke it has resolved.
         public static BuildDitchCommand Command(Stroke stroke, DitchProfile profile) =>
             Command(stroke) with { Profile = profile };
 
+        // What the tool sends for a stroke it has resolved, with the section of the type and no mouths.
         public static BuildDitchCommand Command(Stroke stroke) =>
             BuildDitches.CommandOf(stroke, 0, Standard, Slope, [], FacesOf(stroke));
 
