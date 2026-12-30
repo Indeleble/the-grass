@@ -21,7 +21,7 @@ public readonly record struct DiscardableContent(int? PlanVersion, IReadOnlyList
 /// answer and what the panel shows, of the plan or of the marks of Edit, are worked out once per frame. No engine
 /// types: the session of the valley only hands its results to the nodes. It belongs to the view thread.
 /// </summary>
-public sealed class RoadToolFeed : ISimulationView
+public sealed partial class RoadToolFeed : ISimulationView
 {
     private readonly ISimulationView _view;
     private readonly CaptureBuilder _capture;

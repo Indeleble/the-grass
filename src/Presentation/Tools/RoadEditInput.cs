@@ -30,6 +30,10 @@ public static class RoadEditReasons
     public const string NothingThere = "tools.edit.nothing_there";
 }
 
+/// <summary>What the delete key marks built walls with.</summary>
+/// <param name="Plan">The plan of the roads: with strokes in it no wall is marked.</param>
+public sealed record RoadEditWalls(WallDemolitionController Controller, ToolPlan Plan);
+
 /// <summary>
 /// What the click, the cursor, the delete key and Enter do with the roads tool in Edit (drawing tools, rules 4 and 15).
 /// Going back is of the selector, through <see cref="RoadToolSlot"/>. It belongs to the view thread.
@@ -46,6 +50,9 @@ public sealed class RoadEditInput(
     // What was last under the cursor, and the section there, looked for only when the target is asked for.
     private Query? _under;
     private (Query? Query, RoadSelection Section) _pointed;
+
+    /// <summary>What marks walls; none while the host does not offer it.</summary>
+    public RoadEditWalls? Walls { get; init; }
 
     /// <summary>Why deleting marked nothing.</summary>
     public event Action<string>? Refused;

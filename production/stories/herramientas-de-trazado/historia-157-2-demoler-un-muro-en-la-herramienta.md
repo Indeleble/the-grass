@@ -1,7 +1,7 @@
 # Historia 157-2: Demoler un muro desde Editar: la tecla y el envío
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso · **Rama**: sesion/r1153-muro-editar
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: M
 > **Origen**: partición de la historia 157 (2026-12-30); decisión del usuario, 2026-12-28.
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada); `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
@@ -26,6 +26,10 @@ Hasta la 157-3 no hay diálogo que acepte, así que **desde el juego todavía no
 
 ## Dependencias
 Historia 157.
+
+## Evidencias
+**Fallo inicial** (firmas puestas, sin comportamiento):
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadEditWallInputTests|FullyQualifiedName~RoadToolFeedTests" -m:1` → 18 fallan de 96, p. ej. `Delete_OverAWallAndNoRoad_MarksIt`: `Assert.Equal() Failure: Collections differ`; `EveryPublication_ReachesTheWalls_WithTheToolClosed` y `Confirm_WithWallsMarked_AsksWithTheirCount_AndSendsNothing`: `Assert.True() Failure`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
