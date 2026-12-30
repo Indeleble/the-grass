@@ -1,7 +1,7 @@
 # Historia 041: El trazo se recorta en la boca y se parte al cruzar un hueco
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Bloqueada (014)
+> **Estado**: Bloqueada (014 y 052)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -28,7 +28,7 @@
 - [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm).
 - [ ] Una hondonada natural, una explanada, un bancal y un camino **no** son huecos **para recortar o partir el trazo**: la acequia corre por ellos. Una rama que nace de otra acequia tampoco.
 - [ ] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: si el jugador rellena el cauce, esa celda deja de ser hueco]`. Para **desaguar** es otra regla: cuenta cualquier terreno más bajo que toque el extremo, explanadas y bancales incluidos, y la aplica el agua, no el trazo ([046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md); usuario, 2026-12-29).
-- [ ] De ida: evaluar → comandos → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores.
+- [ ] De ida: evaluar → comando → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores.
 - [ ] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce.
 
 ## Archivos
@@ -51,7 +51,7 @@ Tests: `tests/Simulation.Tests/Preview/DitchMouthsTests.cs` (nuevo) y los del ev
 Nada: la captura y el evaluador están fuera del hash.
 
 ## Dependencias
-- Depende de: 014 y 040.
+- Depende de: 014, 040 y 052 (los trozos de un trazo partido van en el mismo comando).
 - Desbloquea: 015 y 016.
 
 ## Evidencias

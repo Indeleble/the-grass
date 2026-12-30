@@ -48,7 +48,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Hecha |
 | 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005, 040 | Lista |
 | 015a | [Pasos de los botones](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Implementada |
-| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 041, 088b/088c | Bloqueada (041 y 015a) |
+| 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 041, 052, 088b/088c | Bloqueada (041 y 052) |
 | 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012a, 012b, 015, 088c, 031, 032, 041, 046 | Bloqueada (012a, 012b, 015, 031, 032, 041 y 046) |
 | 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
 | 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Implementada |
@@ -71,7 +71,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 038 | [La boca en la GPU](../stories/obras-hidraulicas/historia-038-la-boca-en-la-gpu.md) | Integración | S | 2 | 037 | Implementada |
 | 039 | [Estado con tamaño y bocas](../stories/obras-hidraulicas/historia-039-estado-y-guardado-con-tamano-y-bocas.md) | Lógica | S | 4 | 035 | Implementada |
 | 040 | [Construir con tamaño y toma](../stories/obras-hidraulicas/historia-040-construir-acequia-con-tamano-y-toma.md) | Lógica | M | 5 | 037, 038, 039, 044, 051 | En curso |
-| 041 | [Recortar en la boca y partir](../stories/obras-hidraulicas/historia-041-recortar-en-la-boca-y-partir-al-cruzar.md) | Lógica | M | 5 | 014, 040 | Bloqueada (014) |
+| 041 | [Recortar en la boca y partir](../stories/obras-hidraulicas/historia-041-recortar-en-la-boca-y-partir-al-cruzar.md) | Lógica | M | 5 | 014, 040, 052 | Bloqueada (014 y 052) |
 | 042 | [Prototipo del dibujo de 0,2 m](../stories/obras-hidraulicas/historia-042-prototipo-del-dibujo-de-02-m.md) | Prototipo | 1 día | 0 | 017e | Lista |
 | 043 | [Campo con eje y ancho](../stories/obras-hidraulicas/historia-043-campo-de-la-acequia-con-eje-y-ancho.md) | Lógica | M | 5 | 039, 042 | Bloqueada (042) |
 | 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 6 | — | Implementada |
@@ -82,6 +82,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |
 | 050 | [El tope no frena la acequia en pendiente](../stories/obras-hidraulicas/historia-050-el-tope-frena-la-acequia-en-pendiente.md) | Integración | M | por contar | 036 | Bloqueada (036) |
 | 051 | [Subpasos al abrir una boca](../stories/obras-hidraulicas/historia-051-subpasos-al-abrir-una-boca.md) | Lógica | M | 3 | 037, 038 | Implementada |
+| 052 | [Un solo comando por plano](../stories/obras-hidraulicas/historia-052-un-solo-comando-por-plano-de-acequias.md) | Lógica | M | 4 | 014 | Bloqueada (014) |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).

@@ -1,7 +1,7 @@
 # Historia 015: Controlador de la herramienta de acequias (puntos, tamaño, toma, pendiente, confirmar)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 28, 31 y 32
-> **Estado**: Bloqueada (041 y 015a)
+> **Estado**: Bloqueada (041 y 052)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] `ToolKind.Ditches` y `SubTool.Ditch` `[PREGUNTA: aplicada la recomendada: solo la subherramienta Acequia en lo jugable mínimo; Compuerta, Pozo y Shaduf fuera]`. Test antes (aserción que falla: el selector no ofrece la herramienta de acequias).
-- [ ] `DitchPlanController`: plano propio; colocar punto (recto o curva tangente), terminar trazo, confirmar (un solo comando por trazo confirmado `[PREGUNTA: aplicada la recomendada: un comando por acequia, en el mismo paso, como un plano de varias acequias que se rechaza entero si una falla (regla 27)]`), deshacer, rehacer, descartar; evalúa con la 014 en el ejecutor de vista previa de siempre.
+- [ ] `DitchPlanController`: plano propio; colocar punto (recto o curva tangente), terminar trazo, confirmar (un solo comando por plano, que se rechaza entero si un trazo falla: regla 27, historia 052), deshacer, rehacer, descartar; evalúa con la 014 en el ejecutor de vista previa de siempre.
 - [ ] **Ancho, hondo, toma y pendiente**, cada uno sube y baja un paso y se para en el límite de su rango; se recuerdan entre trazos (regla 31). Valores de partida, los del tipo `earth` (0,5 m, 0,5 m, toma igual al hondo y pendiente 0); rangos, los del tipo; pasos, los de la 015a, que aquí solo se leen. No hay botones de tipo mientras `data/` traiga uno solo.
 - [ ] **Toma**: mientras el jugador no la toca, sigue al hondo. Tocada, se queda donde está aunque cambie el hondo, hasta que se vuelva a igualar `[PREGUNTA: aplicada la recomendada]`.
 - [ ] Cambiar una opción con un trazo en curso lo reevalúa; los trazos ya terminados del plano no cambian.
