@@ -11,8 +11,10 @@ relacionados:
 > Revisión independiente de solo lectura, sesión `r1184-revisar-042c`, 2026-12-30 · Diff `main...sesion/r1181-camino-corto`, commits `894db9b0f`..`b0b5f092d` (5 archivos de producción).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 1
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 0
+
+> Tras el repaso del 2026-12-30 (al final): 1, 2 y 3 cerrados; queda abierto el 4, medio. Lo que sigue hasta el repaso es la primera revisión, sin cambios.
 
 Serios 0 · medios 2 · menores 1. En llano y en pendiente uniforme el motivo y las dos longitudes son correctos. Los dos medios son el mismo fallo: se dice «alárgalo» a un camino que no se arregla alargándolo. Ninguno cambia qué es construible, solo el motivo. La deuda pendiente es el hallazgo 3.
 
@@ -75,3 +77,31 @@ El archivo pasa de 294 a 361 líneas (no 380) y cruza el umbral de 300 por esta 
 ## Para la principal
 - La ficha debe corregir las «unas 380» líneas, añadir el sexto archivo y ampliar la decisión 2 con los tramos del mismo plano.
 - **Para el usuario, no es hallazgo:** cuando el «necesita» es 0, el texto sigue diciendo «alárgalo», aunque ninguna longitud sirva. Lo piden así CA-H042c-3 y CA-H042c-4. Recomiendo un texto propio para ese caso.
+
+## Repaso de los arreglos (sesión `r1186-repaso-042c`, 2026-12-30)
+Solo lectura, commits `17fa66303`..`08aee6ff0` (refactor, test, arreglo y ficha).
+
+| Hallazgo | Estado | Por qué |
+|---|---|---|
+| 1, talud | Cerrado | `ShortAccess.Naming` exige que el último paso vaya hacia el mismo lado que la rampa, medido en el perfil. Tests en los dos sentidos del trazo, también con rampa que sube, y la propiedad del «necesita». |
+| 2, tramos del plano | Cerrado | `IsShared` compara `RoadStop.Identity` con todas las paradas del plano. Tests con el orden de tramos cambiado, en T y en cruce. |
+| 3, tamaño del archivo | Cerrado | `ShortAccess.cs` existe; `RoadPlanElevation.cs` queda en 322 líneas. |
+
+- **El refactor (`17fa66303`) no cambia comportamiento** (por lectura): mismas condiciones y mismo cálculo. La longitud llega ahora de la última parada, que es el último vértice del eje.
+- **Orden:** refactor, test y arreglo, en commits separados. La ficha recoge los 6 archivos y la decisión 2 ampliada.
+- **Tests** en r1181 (Debug): `FootbridgeAccessTests` y perfiles, 282 de 282. No repetidos: rápidas enteras, lentas y SimCli; los de la ficha son sobre `0f8dc3da9`, el último commit de código. Las lentas de `Session` y `SimCli` no se han pasado tras los arreglos: las cubre la batería de la principal.
+
+### 4. Medio: con «necesita 0», el texto manda alargar un camino que no se arregla alargándolo
+`src/Presentation/Tools/PlanMarkBuilder.cs`, `ReasonKeys`. La primera revisión lo dejó como nota para el usuario; pasa a hallazgo.
+
+- **Causa:** el evaluador ya distingue el caso (segundo parámetro 0), pero la marca elige el texto solo por el código.
+- **Escenario:** extremo a 1,00 m y suelo que baja al 30 %. Con 3 m dice «alárgalo»; el jugador lo alarga a 20 m y dice lo mismo. Los dos casos están en `Road_OverGroundThatFallsAsFastAsTheRamp_NeedsNoLengthThatWouldDo`.
+- **Se puede dar en el juego** (por los datos, no probado jugando): la rampa baja como mucho a 15° (26,8 %) y el mapa admite laderas de hasta 20° (`max_natural_slope_deg`). Con un límite de pendiente más bajo puesto por el jugador basta una ladera más suave.
+- **Por qué es medio:** es el mismo consejo falso de los hallazgos 1 y 2. No cambia qué es construible.
+- **Arreglo:** en `MarkOfParts`, si el código es `access_too_short` y su segundo parámetro es 0, usar otra clave, `tools.reason.access_off_ground`. Textos propuestos, que valen para bajar y para subir:
+  - es: «El camino no llega al suelo por aquí, por la pendiente del terreno: llévalo por otro lado»
+  - en: «The road cannot meet the ground this way, the terrain is too steep: take it another way»
+- **No decir que es imposible:** el 0 supone que el suelo sigue en línea recta, y la ladera puede suavizarse más allá.
+- **Alcance:** `PlanMarkBuilder.cs` y los dos `tools.po`, ya en la lista de la ficha. La simulación, el código del motivo y el hash no cambian. CA-H042c-4 debe añadir el segundo texto.
+- **Test antes** (Presentation): la marca con parámetros (3000, 0) da la clave nueva y con (3000, 3733) la de siempre; la clave nueva tiene texto en los dos idiomas.
+- Cabe en la vía corta de arreglos pequeños: el repaso lo puede hacer la principal leyendo el diff.
