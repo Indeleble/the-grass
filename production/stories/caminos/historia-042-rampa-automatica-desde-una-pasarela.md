@@ -1,7 +1,7 @@
 # Historia 042: Un camino que sale de una pasarela baja en rampa hasta el suelo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (el usuario tiene que aprobar el texto «antes/después» de `production/informes/revisiones/plan-rampas-pasarela-2026-12-30.md`, sección 3)
+> **Estado**: Lista
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: el usuario, jugando (2026-12-30): desde un extremo de pasarela no le deja trazar un camino («Demasiado lejos del suelo»). Hallazgo J7 de `hallazgos-abiertos.md`. Partida en 042, 042b, 042c, 042d y 042e.
@@ -46,7 +46,7 @@ Tests: `tests/Simulation.Tests/Roads/AccessRampTests.cs` y `FootbridgeAccessTest
 Hueco entre tablero y tierra y captura (042b); motivo propio (042c); varios caminos en un extremo (042d); rótulos (042e). Que los colonos lo recorran en partida espera a la rejilla de rutas (TD-498).
 
 ## Dependencias
-Aprobación del texto y su aplicación por `/propagate-design-change`.
+Texto aprobado por el usuario y aplicado el 2026-12-30.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
