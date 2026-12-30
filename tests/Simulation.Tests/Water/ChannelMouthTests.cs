@@ -114,7 +114,7 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
 
     // OH12, measured with a real mouth (obras hidráulicas 037): the game plans a step of 60 s with the summary of 8
     // steps back, which knows the depth of the trench but not yet that of the new channel. The figures go to the
-    // story; the start of the ditch is not judged here (history 049).
+    // story: a start from dry is accepted as it is (ADR-0020, risks), so only the balance is judged here.
     [Theory]
     [InlineData(50, 5_000, 0.55)]
     [InlineData(50, 5_000, 1.0)]
