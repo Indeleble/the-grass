@@ -1,18 +1,18 @@
 # Historia 042c: Un camino demasiado corto para bajar de la pasarela lo dice
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Rama**: sesion/r1181-camino-corto
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S · **Cambia la simulación**: sí (solo el motivo)
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Especificación**: `logistica/caminos` (aprobada), reglas 5 y 9; `interfaz/herramientas-de-trazado` (aprobada), regla 3 · **ADR**: ADR-0016 D8, ADR-0026, ADR-0027 (aprobados)
 
 ## Criterios de aceptación
-- [ ] CA-H042c-1: un camino de 3 m desde un extremo a 1,00 m, en llano, no es construible con `access_too_short`, y no lleva además `slope_too_steep`.
-- [ ] CA-H042c-2: sus dos parámetros son los milímetros que tiene y los que necesita, redondeados hacia arriba (3 000 y 3 733, ± 1).
-- [ ] CA-H042c-3: si el camino no puede tocar el suelo en su recorrido porque el terreno baja tanto como la rampa, sale el mismo motivo y el segundo parámetro es 0.
-- [ ] CA-H042c-4: el motivo tiene texto propio en los dos idiomas: «El camino es corto para bajar de la pasarela al suelo: alárgalo» / «The road is too short to come down from the footbridge: make it longer».
-- [ ] CA-H042c-5: vista previa y orden dan el mismo motivo y la misma huella.
+- [x] CA-H042c-1: un camino de 3 m desde un extremo a 1,00 m, en llano, no es construible con `access_too_short`, y no lleva además `slope_too_steep`. *(Road_TooShortToComeDown_SaysSoAndHowLongItHasToBe)*
+- [x] CA-H042c-2: sus dos parámetros son los milímetros que tiene y los que necesita, redondeados hacia arriba (3 000 y 3 733, ± 1). *(el anterior y Road_TooShortOverFallingGround_NeedsTheLengthThatGroundAsksFor)*
+- [x] CA-H042c-3: si el camino no puede tocar el suelo en su recorrido porque el terreno baja tanto como la rampa, sale el mismo motivo y el segundo parámetro es 0. *(Road_OverGroundThatFallsAsFastAsTheRamp_NeedsNoLengthThatWouldDo)*
+- [x] CA-H042c-4: el motivo tiene texto propio en los dos idiomas: «El camino es corto para bajar de la pasarela al suelo: alárgalo» / «The road is too short to come down from the footbridge: make it longer». *(TheShortAccess_HasItsText)*
+- [x] CA-H042c-5: vista previa y orden dan el mismo motivo y la misma huella. *(Order_OfARoadTooShort_HasTheReasonAndTheFingerprintOfThePreview)*
 
 ## Fallo esperado
 CA-H042c-1: `Assert.Contains() Failure: Filter not matched`, con `slope_too_steep` en la colección. En Presentation, `EveryReasonCodeOfTheEvaluator_HasItsOwnKey(access_too_short)`: se obtiene `tools.reason.unknown`.
@@ -33,7 +33,28 @@ CA-H042c-1: `Assert.Contains() Failure: Filter not matched`, con `slope_too_stee
   4 fallan. `EveryReasonCodeOfTheEvaluator_HasItsOwnKey(access_too_short)`: `Expected:
   "tools.reason.access_too_short"`, `Actual: "tools.reason.unknown"`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-30):
+- Build sin warnings; `dotnet format --verify-no-changes` sin cambios.
+- Rápidas (`Category!=Slow`): Presentation 3805 pasan; Simulation 11966 pasan, 1 omitida; 0 fallan.
+- Lentas en Release: `Roads` 159 pasan; `Session` y `SimCli` 69 pasan.
+- `FootbridgeAccessTests` tras quitar el último `using`: 244 pasan.
+- SimCli `--seed 1 --days 1` (Release, 8 hilos): día 1 12:00 `53c88b320adbd892`, el de referencia; 24:00
+  `0c6d60f624eafa2c`. Sin soak: el hash de referencia no cambia.
+
+**Decisiones propias** (marcadas en el código con `[PREGUNTA: aplicada la recomendada]`):
+1. El «necesita» supone que, pasado el extremo, el suelo sigue en línea recta como del tablero al extremo dibujado.
+2. Solo da `access_too_short` el camino de un solo extremo en pasarela cuyos demás puntos no imponen altura. El que
+   acaba en un nodo, o cruza un camino, antes de llegar al suelo sigue con `slope_too_steep`; igual entre dos
+   pasarelas.
+3. Un «necesita» que no quepa en un parámetro (suelo casi tan empinado como la rampa) se recorta a `int.MaxValue`.
+
+## Revisión de código
+Repaso de la propia sesión sobre el diff (no sustituye a la revisión independiente), hasta `144d82da6`.
+- Sin defectos conocidos. Premisas sin hallazgos; deuda afectada solo de CARPETA, sin disparador cumplido.
+- `RoadPlanElevation.cs` pasa del umbral orientativo de 300 líneas (unas 380). Separar el acceso corto pide un sexto
+  archivo de producción, fuera del límite de la sesión: queda para la principal.
+- CA-H042c-5: la orden solo devuelve `NotBuildable`; que no devuelva `PlanChanged` prueba la misma huella, y el
+  motivo sale del mismo evaluador.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
