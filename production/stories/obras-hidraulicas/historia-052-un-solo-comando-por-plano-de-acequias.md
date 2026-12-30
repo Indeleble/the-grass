@@ -78,7 +78,7 @@ CheckShape_AMalformedSecondSection_NamesIt                   Expected start: "se
 **Repaso propio** de la sesión de desarrollo sobre el diff (sin subagentes): sin defectos abiertos. Comprobado que
 el editor del terreno valida cada canal por separado, así que aplicar los trazos uno tras otro no puede fallar
 después de validarlos. La revisión independiente (`previa-r1196-un-comando.md`) dio
-3 hallazgos, los tres arreglados con su test antes; falta el repaso del revisor.
+3 hallazgos, los tres arreglados con su test antes. Repaso (r1201): APROBADA.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

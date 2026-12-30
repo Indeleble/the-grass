@@ -1,7 +1,7 @@
 # Historia 041: El trazo se recorta en la boca y se parte al cruzar un hueco
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Bloqueada (014 y 052)
+> **Estado**: Lista
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
