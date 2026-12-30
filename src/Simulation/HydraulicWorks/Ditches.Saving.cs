@@ -106,7 +106,7 @@ public sealed partial class Ditches : ISavableState
             var id = _ditches.Ids[row];
             var chain = ChainOf(id, _traced[row].Stroke, shape, taken);
             Require(FitIn(_traced[row].Pins, chain), id, "has a fixed bed beyond its last face");
-            RequireCanals(id, chain, _traced[row].Profile.WidthCm);
+            RequireCanals(id, chain, _traced[row].Profile);
             taken.Take(chain);
             _chains[row] = new(chain.Faces);
         }
@@ -148,16 +148,21 @@ public sealed partial class Ditches : ISavableState
     }
 
     // The width is that of the ditch, not of the type: today's data rule what is dug from now on (ADR-0012 D12).
-    private void RequireCanals(DitchId id, ChannelChain chain, int widthCm)
+    private void RequireCanals(DitchId id, ChannelChain chain, DitchProfile profile)
     {
-        foreach (var (face, lengthMm) in chain.Faces)
+        for (var place = 0; place < chain.Faces.Count; place++)
         {
+            var (face, lengthMm) = chain.Faces[place];
             Require(_terrain.TryGetChannel(face, out var canal), id, $"has no canal on face {face.Value}");
             Require(
-                canal.WidthCm == widthCm && canal.LengthMm == lengthMm,
+                canal.WidthCm == profile.WidthCm && canal.LengthMm == lengthMm,
                 id,
                 $"has on face {face.Value} a canal of {canal.WidthCm} cm and {canal.LengthMm} mm " +
-                $"instead of {widthCm} cm and {lengthMm} mm");
+                $"instead of {profile.WidthCm} cm and {lengthMm} mm");
+            Require(
+                canal.IsIntake == profile.IsMouth(place, chain.Faces.Count),
+                id,
+                $"has on face {face.Value} a canal that is marked as a mouth and is none, or the other way round");
         }
     }
 

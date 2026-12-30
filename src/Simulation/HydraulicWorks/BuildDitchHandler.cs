@@ -227,7 +227,7 @@ public sealed class BuildDitchHandler(
     [
         .. chain.Faces.Select((face, i) => new FaceChannelRow(
             face.Face, checked((ushort)profile.WidthCm), beds[i], face.LengthMm, FullyOpen, IsConduit: false,
-            IsIntake: (i == 0 && profile.OpensAtStart) || (i == chain.Faces.Count - 1 && profile.OpensAtEnd))),
+            IsIntake: profile.IsMouth(i, chain.Faces.Count))),
     ];
 
     private readonly record struct Dig(string? Reason, ChannelChain? Chain = null, TerrainEdit Edit = default);
