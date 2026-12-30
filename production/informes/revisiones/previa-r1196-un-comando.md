@@ -2,9 +2,9 @@
 
 > Sesión `r1199-revisar-052`, solo lectura · 2026-12-30 · diff `main...sesion/r1196-un-comando` (`216d1ae43`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 0 (aparte de los tres hallazgos)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
 ## Filtro sin modelo
 - `comprobar-antes-de-revisar.ps1` (using, premisas, deuda, ficha, documentos): 0 avisos.
@@ -57,3 +57,11 @@ Número de motivo compuesto: solo lo usa `DitchReasons`.
 
 ## Límites de esta revisión
 El hallazgo 1 sale de leer el código; no se ha reproducido con un test, porque esta sesión no escribe fuentes. Para la principal, al integrar: la fila 052 de la épica sigue en «Lista» con 4 archivos (son 5).
+
+## Repaso de los arreglos (`r1201-repaso-052`, 2026-12-30)
+Solo `4c44373a2`..`bf020f632`. La primera pasada dio CON DEFECTOS, con 3 hallazgos abiertos; los tres quedan cerrados:
+1. **[SERIO] Cerrado.** `FlawOf(in DitchTraceOrder)` rechaza las cuatro listas sin inicializar antes de mirar nada más. `Emit_ATraceWithAnUnsetArray_ThrowsNamingTheTrace` lo prueba al emitir, con cada lista y en los trazos 0 y 1.
+2. **[MEDIO] Cerrado en la rama.** `DitchReasons.TryRead` es la inversa de `CodeOf`. Ida y vuelta de todos los ids en los trazos 0, 1 y 2; no da nada con 0, negativos, 20, 1000, 1020 ni los extremos de `int`. Las notas para la 015 y montaje 043 siguen siendo de la principal.
+3. **[MENOR] Cerrado.** El error empieza por `trace <n>:`, contado desde 0 como en el número de motivo. Se ha hecho lo mismo en `roads.build` (`section <n>:`), con su test; solo cambia el texto del error, no lo que se acepta, y nadie más usaba los textos antiguos.
+
+Sin hallazgos nuevos. El commit `test` va antes que el `fix` y la ficha recoge el fallo inicial con aserciones. Tests repetidos en `bf020f632` (`BuildDitchTests`, `BuildRoadTests`, `DitchPlanEvaluatorTests`, `SessionDitch*`, `CommandTypeRegistry*`): 246 superados, 0 fallos. Las rápidas enteras y el hash del día 1 los cita la ficha; no se han repetido.
