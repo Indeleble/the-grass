@@ -19,4 +19,13 @@ public sealed class ChannelNarrowDitchTests
 
         Assert.InRange(rig.Level(50), 0.0495, 0.0505);
     }
+
+    // The first step pours into a dry ditch with the fewest substeps: the worst of this case is there.
+    [Fact]
+    public void TheCourantNumber_IsMeasuredFromTheFirstStep()
+    {
+        var measure = ChannelNarrowDitch.Measure(new NarrowCase(1, 1, 0.02, 45, 80, UpToArrival: true));
+
+        Assert.InRange(measure.Courant, 2.8, 2.95);
+    }
 }
