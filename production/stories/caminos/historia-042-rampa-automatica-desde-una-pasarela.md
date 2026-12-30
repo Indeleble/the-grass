@@ -31,20 +31,22 @@ Datos de prueba: camino de tierra de 1,5 m (15°), llano exacto salvo que se dig
 ## Fallo esperado
 CA-H042-1: `Assert.Equal() Failure  Expected: Buildable  Actual: NotBuildable`, con `terrain_adjustment` entre los motivos. CA-H042-2: la cota a 2 m del nodo es 0,375 m y no 0 (hoy la diferencia se reparte en 8 m, `junction_ramp_m`).
 
-## Archivos (3 de producción)
+## Archivos (5 de producción)
 - `src/Simulation/Roads/AccessRamp.cs` (nuevo): la rampa, pura y en enteros.
 - `src/Simulation/Roads/TerrainFollowingProfile.cs`: el perfil usa la rampa en los extremos que son de un tablero, y `HeightOnSection` también.
 - `src/Simulation/Roads/RoadPlanElevation.cs` (nuevo): la clase sale de `TerrainFollowingProfile.cs` (488 líneas) en un `refactor(...)` previo. Aquí se decide qué extremos son de un tablero.
+- `src/Simulation/Roads/RoadPlanRamps.cs` y `RoadPlanEvaluator.cs` (arreglo H2): la rampa de una unión empieza en el pie de la del tablero.
 
-Tests: `tests/Simulation.Tests/Roads/AccessRampTests.cs`, `FootbridgeAccessTests.cs` y `FootbridgeAccessTests.Game.cs` (nuevos).
+Tests: `tests/Simulation.Tests/Roads/AccessRampTests.cs`, `FootbridgeAccessTests.cs`, `FootbridgeAccessTests.Game.cs` y `FootbridgeAccessTests.Junctions.cs` (nuevos).
 **Deuda que toca:** TD-481 (EXACTA, S): `PointAt` busca la cuerda en orden. Se paga aquí, en commit aparte.
 
 ## Decisiones propias
 - [PREGUNTA: aplicada la recomendada] El tramo se guarda como «seguir el terreno»; la rampa sale de que su nodo es de una pasarela.
-- [PREGUNTA: aplicada la recomendada] «Tocar el suelo» es la primera muestra del perfil a no más de un paso del límite. Con el extremo a ras no hay rampa, aunque el suelo se empine más adelante: eso es la regla 3 de siempre (`AccessRamp.Lay`).
+- [PREGUNTA: aplicada la recomendada] «Tocar el suelo» es la primera muestra del perfil a no más de un paso del límite, o la primera al otro lado de la rampa si el suelo la cruza (H1). Un extremo a un paso o menos del suelo ya lo toca: si el suelo sube desde ahí, la rampa sube como desde uno a ras. Con el extremo a ras no hay rampa, aunque el suelo se empine más adelante: eso es la regla 3 de siempre (`AccessRamp.Lay`).
 - [PREGUNTA: aplicada la recomendada] El tramo no guarda el límite del jugador: al unir un camino a una rampa **aún sin terraformar**, su cota se lee con el máximo del tipo. Terraformada, se lee del suelo (`RoadPlanElevation.HeightOnSection`).
-- [PREGUNTA: aplicada la recomendada] La rampa se para en la siguiente cota impuesta (nodo de la red en el trazo); si no la alcanza, `slope_too_steep`. La rampa única entre dos pasarelas solo se da sin cotas en medio.
+- [PREGUNTA: aplicada la recomendada] La rampa se para en la última muestra antes de la siguiente cota impuesta (nodo de la red en el trazo); si no la alcanza, `slope_too_steep` (H4). Con el nodo entre dos muestras se pierde hasta 0,5 m de recorrido. La rampa única entre dos pasarelas solo se da sin cotas en medio.
 - [PREGUNTA: aplicada la recomendada] Solo los **extremos** de un tramo del plano salen en rampa; un tramo que pasa por el nodo de una pasarela sin terminar en él queda como antes (042d).
+- [PREGUNTA: aplicada la recomendada] Con otro camino que cruza cerca, la rampa tiene que caber antes de la plataforma de la unión, que con caminos de 1,5 m llega a 2,75 m de su nodo (H2). Con el extremo a 1,00 m es construible desde 7 m; a 6 m no, aunque la revisión lo pedía: la plataforma empieza a 3,25 m y la rampa acaba a 3,73 m. Con 0,50 m, desde 5 m; con 0,66 m, desde 5,5 m.
 - El test de «suelo que sube» se cambió tras el rojo: su banco empezaba 1 m más allá de un extremo a ras, que según CA-H042-6 no lleva rampa. Ahora sube desde el propio extremo.
 
 ## Fuera de alcance
@@ -63,10 +65,18 @@ Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp Expected: ReasonCode 0  Act
 AccessRampTests (7 casos)                            System.NotImplementedException
 ```
 **Verde final**: build sin warnings; `dotnet format --verify-no-changes` limpio; rápidas `dotnet test TheGrass.sln --filter "Category!=Slow"`: 3 801 de Presentation y 11 724 de Simulation (1 omitido), 0 fallos; lentas de `Roads` en Release: 30 de 30; `SimCli --seed 1 --days 1`: 12:00 `53c88b320adbd892`, `data_hash` a901f7cf…. Después solo se quitaron cuatro `using` sin uso: build y formato otra vez limpios.
+**Arreglos de la revisión, fallo inicial**: 12 de 42 fallan, entre ellos:
+```
+H1 Road_WhoseRampMeetsABank_IsNotBuildable(3)               Not found: "slope_too_steep"
+H2 Road_ThatCrossesAnotherPastItsRamp_IsBuildable           Expected: Not NotBuildable  Actual: NotBuildable
+H3 Road_FromADeckAlmostFlush_IsAsFreeOf…(1300)              Expected: Not NotBuildable  Actual: NotBuildable
+H4 Road_WhoseRampDoesNotReachANodeBetweenTwoSamples_…       Not found: "slope_too_steep"
+```
+**Arreglos, verde final**: build sin warnings y `dotnet format` limpio; rápidas de la solución: 3 801 de Presentation y 11 744 de Simulation (1 omitido), 0 fallos; lentas de `Roads` en Release: 30 de 30; `SimCli --seed 1 --days 1`: 12:00 `53c88b320adbd892`, igual. Después solo se quitaron dos `using` sin uso: compila y pasan los 62 tests de rampas y accesos y las 3 lentas de uniones.
 **Deuda pagada**: TD-481, la parte de `PointAt` (búsqueda binaria, commit aparte); la altura sobre un tramo existente sigue rehaciendo su perfil.
 
 ## Revisión de código
-Solo autorrevisión de la sesión sobre su diff (casos límite: extremo a ras, a un paso justo, rampa que no llega, los dos sentidos, pasarela del mismo plano, trazo sin longitud); sin hallazgos. **Pendiente la revisión independiente** previa a integrar (es simulación).
+Solo autorrevisión de la sesión sobre su diff (casos límite: extremo a ras, a un paso justo, rampa que no llega, los dos sentidos, pasarela del mismo plano, trazo sin longitud); sin hallazgos. Revisión independiente en `production/informes/revisiones/previa-r1156-rampa.md` (r1157): H1 a H4, corregidos en la rama con su test antes. **Pendiente su repaso.**
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
