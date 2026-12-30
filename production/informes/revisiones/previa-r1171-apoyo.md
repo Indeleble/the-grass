@@ -2,11 +2,11 @@
 
 Sesión r1174-revisar-apoyo, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1171-apoyo`, commit `6713d771e` (último con código, `693ad672a`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-Serios 1 · medios 1 · menores 1. Con el tablero a nivel, o bajando menos de unos 13°, el apoyo funciona. Los dos primeros hallazgos salen con el tablero bajando.
+Tras el repaso de `b21a4d4ba`..`ffb5fbdde` (al final). La primera pasada dio defectos: serios 1 · medios 1 · menores 1. Con el tablero a nivel, o bajando menos de unos 13°, el apoyo funciona. Los dos primeros hallazgos salen con el tablero bajando.
 
 ## Las dos lecturas aplicadas
 - **CA-3, talud más allá de una celda: la lectura es correcta, pero el código no la cumple.** El talud natural del relleno es inevitable sin muro, y en `main` ya existía. Pero con más de unos 13° lo que hay más allá de una celda no es talud: es relleno puesto a la cota del tablero (hallazgo 1).
@@ -66,3 +66,12 @@ Serios 1 · medios 1 · menores 1. Con el tablero a nivel, o bajando menos de un
 - Tras el arreglo tocan otra vez las lentas de `Roads` y el hash con río (`53c88b320adbd892` a las 12:00).
 - La ficha debe corregir las dos decisiones citadas y el «milímetros».
 - **Para el usuario, al cerrar:** la regla 9 dice «hasta una celda» y no menciona el talud natural. Recomiendo añadir «más el talud de ese relleno».
+## Repaso de los arreglos (r1177-repaso-apoyo, 2026-12-30)
+Solo `b21a4d4ba`..`ffb5fbdde`, contra los tres hallazgos. Los tres están cerrados.
+- **1 (serio), cerrado.** Ya no hay bucle que ponga tierra más allá del apoyo: `DeckBanks.Fitted` baja la celda de la que sale el talud. Lo cubre `Ground_UnderASteepDeckIsOnlyTheBankOfItsBearing`, con y sin cauce.
+- **2 (medio), cerrado.** `DeckUnderside.GiveWayAt` baja la última celda para que el terreno no pase de la punta. Lo cubren `Ground_IsNeverOverTheFarEndOfAShortDeck` y los tres barridos `Ground_FitsUnder*`.
+- **3 (menor), cerrado.** `DeckEnd` documenta todos sus parámetros.
+**Las celdas vecinas no excavan.** `Ease` solo toca celdas de la franja que ya suben sobre el suelo, y `LowerTo` y `LimitOf` nunca bajan del suelo actual; un desmonte del camino queda igual. Una celda rebajada hasta el suelo no genera talud (`Batters.GrowFrom`).
+**Medido** con las DLL de r1171, sin escribir fuentes: 584 accesos sobre orillas en pendiente, que los tests no cubren (cauce pegado al extremo, a 1 y a 2 m; tableros de 4, 6 y 10 m a 10, 13 y 15°; extremo a ras, a 0,2 y a 0,4 m). En ninguno pasa la tierra del tablero ni se excava una celda desde el extremo hacia el tablero. Otras 388 combinaciones no se podían construir y no cuentan.
+**Tests** (r1171): `Roads` rápidos en Debug, 1.729 pasan, 0 fallos, 1 omitido; `Roads` lentos en Release, 159 pasan. Premisas sin hallazgos. No repetidos: `Session`, `SimCli` y el hash con río (la ficha da el esperado).
+**Para la principal, no es hallazgo:** la ficha da unos 0,25 m de escalón en los tableros cortos y empinados. Con uno de 4 m a 15° sobre un cauce he medido hasta unos 0,4 m. Es el coste de «manda el 2»; conviene corregir la cifra al cerrar.
