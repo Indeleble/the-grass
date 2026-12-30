@@ -101,7 +101,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 111 | [Trazar una pasarela en el valle](../stories/herramientas-de-trazado/historia-111-trazar-una-pasarela-en-el-valle.md) | Presentation | UI | Hecha | 110 |
 | 155 | [La pasarela se ve en 3D antes de confirmar](../stories/herramientas-de-trazado/historia-155-la-pasarela-en-3d-antes-de-confirmar.md) | Presentation | Visual | Lista | 111 |
 | 156 | [Elegir la altura de cada extremo de la pasarela](../stories/herramientas-de-trazado/historia-156-la-altura-de-cada-extremo-de-la-pasarela.md) | Presentation | UI | Lista | 111 |
-| 157 | [Demoler un muro al instante desde el valle](../stories/herramientas-de-trazado/historia-157-demoler-un-muro-al-instante.md) | Presentation | Integración | Lista | 088d4b |
+| 157 | [Demoler un muro al instante desde el valle](../stories/herramientas-de-trazado/historia-157-demoler-un-muro-al-instante.md) | Presentation | Integración | Implementada | 088d4b |
 | 158 | [Botones en el panel para las medidas](../stories/herramientas-de-trazado/historia-158-botones-de-medidas-en-el-panel.md) | Presentation | UI | Lista | — |
 | 159 | [Elegir el ancho de caminos y pasarelas](../stories/herramientas-de-trazado/historia-159-elegir-el-ancho-de-caminos-y-pasarelas.md) | Presentation | UI | Bloqueada (158) | 158 |
 | 160 | [Los muros enganchan (imán)](../stories/herramientas-de-trazado/historia-160-el-iman-de-los-muros.md) | Presentation | Integración | Lista | 088d4 |
