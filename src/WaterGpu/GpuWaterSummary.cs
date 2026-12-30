@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
 
@@ -15,14 +16,17 @@ internal sealed class GpuWaterSummary : IDisposable
 {
     private const string ShaderName = "TheGrass.WaterGpu.water_summary.glsl";
 
-    // The header of water_summary.glsl, then five words per chunk.
+    // The header of water_summary.glsl, then six words per chunk.
     private const int NegativeCells = 0;
     private const int FacesNotFinite = 1;
     private const int SourceOverflows = 2;
     private const int SurfacesBeyondInt32 = 3;
     private const int ChannelsNotFinite = 4;
     private const int HeaderWords = 5;
-    private const int ChunkWords = 5;
+    private const int ChunkWords = 6;
+
+    // A unit conversion, not a design value.
+    private const int CellSideCm = GridResolve.CellSizeMm / 10;
 
     // Two words per outlet (D41).
     private const int OutflowWords = 2;
@@ -151,9 +155,9 @@ internal sealed class GpuWaterSummary : IDisposable
 
         for (var copy = 0; copy < _channelSets.Length; copy++)
         {
-            // The headers and the flows of copy now in Bindings.
+            // The headers, the table and the flows of copy now in Bindings.
             var channels = _channels.Bindings(copy);
-            _channelSets[copy] = GpuCompute.UniformSet(_device, _shader, 1, channels[0], channels[2]);
+            _channelSets[copy] = GpuCompute.UniformSet(_device, _shader, 1, channels[0], channels[2], channels[1]);
         }
 
         _channelGeneration = _channels.Generation;
@@ -169,7 +173,7 @@ internal sealed class GpuWaterSummary : IDisposable
         uint[] grid =
         [
             (uint)_shape.ChunkCount, (uint)_shape.WidthCells, (uint)_shape.ChunkSideCells, (uint)_shape.ChunksX,
-            (uint)WaterKernelCoefficients.UnitsPerElevationUnit, 0u, 0u, 0u,
+            (uint)WaterKernelCoefficients.UnitsPerElevationUnit, CellSideCm, 0u, 0u,
         ];
         GpuCompute.Dispatch(_device, list, (uint)_shape.ChunkCount, grid);
         _device.ComputeListEnd();
@@ -205,7 +209,8 @@ internal sealed class GpuWaterSummary : IDisposable
         (int)words[at + 3],
         (long)(words[at] | ((ulong)words[at + 1] << 32)),
         (int)words[at + 2],
-        new Elevation((int)words[at + 4]));
+        new Elevation((int)words[at + 4]),
+        (int)words[at + 5]);
 
     private static long Outflow(uint[] words, int at, int outlets)
     {
