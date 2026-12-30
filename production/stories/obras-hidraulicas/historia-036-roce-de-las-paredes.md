@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1151-paredes
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1151: implementada)
+> **Última actualización**: 2026-12-30 (r1151: implementada y arreglada tras la revisión r1155)
 
 ## Contexto
 **Origen**: respuesta 4 del usuario (2026-12-29): se cuenta el roce de las paredes antes de seguir. Hoy una acequia llena de 0,2 × 0,2 m lleva el doble de lo real y una de 0,2 × 1, cinco veces más. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §4.
@@ -22,7 +22,7 @@
 - `inertial()` de `water_step.glsl` hace la misma cuenta; `move_channelled_face` la usa para el canal.
 
 ## Regla
-En la cara con canal, el rozamiento se multiplica por `((ancho + 2 × altura) / ancho)^(4/3)`. La lámina sobre el terreno no cambia. Sale de poner el radio `ancho × altura / (ancho + 2 × altura)` en Manning.
+En la cara con canal, el rozamiento se multiplica por `((ancho + 2 × pared) / ancho)^(4/3)`, donde `pared` es la altura del agua hasta el terreno como mucho: `min(altura, hondo)`, nunca menos de 0. La lámina sobre el terreno no cambia. Sale de poner el radio `ancho × altura / (ancho + 2 × pared)` en Manning.
 
 ## Criterios de aceptación
 - [x] Test antes de `ChannelFlux`, con altura constante, régimen y pendiente 0,003 (aserción que falla: 0,2 × 0,2 lleva unos 21 L/s y se esperan 10,3 ± 2 %). Casos, también ± 2 %: 0,5 × 0,3 → 62,2 L/s; 1 × 0,3 → 154; 1 × 1 → 752; 0,2 × 1 → 63,3. — `ChannelFluxTests.TheSteadyFlowOfAChannel_IsSlowedByItsWallsToo`.
@@ -84,12 +84,20 @@ La de 1 m, solo anotada: 10 min y 55,8 m³ antes; 12 min y 62,5 m³ ahora.
 - Las raíces del factor salen de `DepthCubeRoots` como cociente (ancho y perímetro mojado son unidades enteras de altura); la GPU saca la raíz del cociente.
 - Arnés: la de 0,2 × 0,2 lleva 4 L/s y corre 1 h; la de 1 × 1, 300 L/s y 20 min.
 
+- **Acequia inundada** (hallazgo 1 de r1155) `[PREGUNTA: aplicada la recomendada: la pared cuenta solo hasta el terreno, nunca menos de 0]`. Con la «altura» literal del ADR-0020, excavar una acequia bajo 1 m de agua quitaba hasta un 14 % del caudal. Texto propuesto para la nota del 2026-12-29 del ADR-0020 (aprobado; no se ha tocado): «radio hidráulico `ancho × altura / (ancho + 2 × pared)`, con `pared = min(altura, hondo de la cara)`, nunca menos de 0».
+- El caso inundado del arnés lleva 0,3 m de agua, no 1 m: con 1 m, el mismo campo **sin** acequia ya deja 3 unidades de diferencia por redondeo de la lámina (límite, 2). La tolerancia no se toca.
+
+### Arreglos tras la revisión r1155
+**Fallo inicial** (test en un commit anterior, Release): los 4 casos de `TheWallsOfAFloodedChannel_EndAtTheGround` con `Assert.InRange() Failure`, bajo 1 m de agua: 0,5 × 0,3 → 359 L/s (716 ± 2 %); 0,2 × 0,2 → 76,7 (204); 0,2 × 1 → 131 (201); fondo 0,1 m sobre el terreno → 237 (656). Arnés `channel-water-flooded` con el sombreador sin arreglar: `one step leaves 9 units apart in a cell and a channel flow 4,71E-003 m²/s apart`.
+
+**Verde final**: (2026-12-30, código en `25ac39934`): tests `Water.Channel*` en Release, lentos incluidos: 171 pasan y 5 omitidos (los fallos conocidos siguen siendo los mismos); otras 21 lentas de `Water`, en verde; rápidas de `TheGrass.sln`: Presentation 3.749, Simulation 11.706 y 1 omitido, 0 fallos; `dotnet format` limpio. Arnés: los 16 casos `channel-water-*` en PASS; `flooded`, 1 unidad y 1,5e-7 m²/s en un paso. SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
+
 ### Deuda
 `comprobar-deuda.ps1`: ninguna EXACTA. CARPETA TD-434, TD-452, TD-485 y TD-490: su disparador no se cumple (ni molino, ni lluvia en el resumen, ni reparto del paso de GPU).
 
 ## Revisión de código
 - `godot-shaders-specialist` (2026-12-30, solo lectura, sobre `da27ab3db`): **APROBADA**; un menor (comentario atrasado de `DepthCubeRoots`), arreglado.
-- Revisión independiente antes de integrar: pendiente (la reparte la principal).
+- Revisión independiente (r1155, `previa-r1151-paredes.md`, sobre `44199117c`): CON DEFECTOS, 2 hallazgos (medio: paredes por encima del terreno; menor: dos comentarios largos). Los dos arreglados; falta el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
