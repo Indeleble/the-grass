@@ -1,13 +1,13 @@
 # Historia 015a: Pasos de los botones de la acequia (pendiente, ancho, hondo y toma)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 31
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Datos
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1187-pasos-acequia
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: pasos de ancho, hondo y toma; r685: partida de la 015 por la revisión previa)
+> **Última actualización**: 2026-12-30 (r1187: desarrollo)
 
 ## Contexto
 **Origen**: la 015 necesita `ditch_slope_step_m_m` y tocarlo suma 3 archivos a los 5 de la 015. Se separa aquí. Desde el 2026-12-29 el jugador elige también ancho, hondo y toma con botones: sus pasos van en los mismos archivos.
@@ -39,6 +39,10 @@ Nada.
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: tests de carga en verde.
+
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DrawingToolDataTests" -m:1`, con los cuatro campos en el binding leídos como 0): 71 fallan, 1 pasa.
+- `BaseData_DrawingTool_HasTheValuesOfTheSpecification`: `Assert.Equal() Failure: Values differ` (los pasos llegan a 0).
+- `Load_DitchStepsChangedInData_AreWhatTheParametersCarry`: `ditch_slope_step_m_m] key not allowed` (el esquema aún no las admite; por eso fallan también los demás tests que escriben el archivo).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

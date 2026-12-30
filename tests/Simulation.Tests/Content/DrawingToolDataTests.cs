@@ -42,6 +42,10 @@ public sealed class DrawingToolDataTests : IDisposable
                 MinTerrainPointSpacingM: 2,
                 DefaultWallMaterial: "stone",
                 DefaultFootbridgeEndHeightM: 0.5,
+                DitchSlopeStepMPerM: 0.001,
+                DitchWidthStepM: 0.1,
+                DitchDepthStepM: 0.1,
+                DitchIntakeStepM: 0.05,
                 // The values of these blocks are those of PlanViewDataTests and CursorViewDataTests.
                 PlanView: drawing.PlanView,
                 MagnetView: drawing.MagnetView,
@@ -81,6 +85,16 @@ public sealed class DrawingToolDataTests : IDisposable
     // Story 110b: no higher than the lowest maximum a pillar may have.
     [InlineData("default_footbridge_end_height_m", "-0.1")]
     [InlineData("default_footbridge_end_height_m", "3.1")]
+    // CA-H015a-1: the steps of the buttons of the ditch; 0 would leave a button that changes nothing.
+    [InlineData("ditch_slope_step_m_m", "0")]
+    [InlineData("ditch_slope_step_m_m", "0.00009")]
+    [InlineData("ditch_slope_step_m_m", "0.0101")]
+    [InlineData("ditch_width_step_m", "0")]
+    [InlineData("ditch_width_step_m", "0.21")]
+    [InlineData("ditch_depth_step_m", "0")]
+    [InlineData("ditch_depth_step_m", "0.21")]
+    [InlineData("ditch_intake_step_m", "0")]
+    [InlineData("ditch_intake_step_m", "0.21")]
     public void Load_ValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
     {
         Write(overridden: (name, value));
@@ -110,6 +124,14 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("min_selection_radius_px", "20")]
     [InlineData("default_footbridge_end_height_m", "0")]
     [InlineData("default_footbridge_end_height_m", "3")]
+    [InlineData("ditch_slope_step_m_m", "0.0001")]
+    [InlineData("ditch_slope_step_m_m", "0.01")]
+    [InlineData("ditch_width_step_m", "0.01")]
+    [InlineData("ditch_width_step_m", "0.2")]
+    [InlineData("ditch_depth_step_m", "0.01")]
+    [InlineData("ditch_depth_step_m", "0.2")]
+    [InlineData("ditch_intake_step_m", "0.01")]
+    [InlineData("ditch_intake_step_m", "0.2")]
     public void Load_ValueAtTheEndOfItsRange_Loads(string name, string value)
     {
         Write(overridden: (name, value));
@@ -126,6 +148,10 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("guide_visible_length_m")]
     [InlineData("min_selection_radius_px")]
     [InlineData("default_footbridge_end_height_m")]
+    [InlineData("ditch_slope_step_m_m")]
+    [InlineData("ditch_width_step_m")]
+    [InlineData("ditch_depth_step_m")]
+    [InlineData("ditch_intake_step_m")]
     public void Load_ValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         Write(missing: name);
@@ -180,14 +206,52 @@ public sealed class DrawingToolDataTests : IDisposable
         Assert.Equal(15, BaseGameContent.DrawingTool(Load()).MinSelectionRadiusPx);
     }
 
-    private LoadedContent Load() => BaseGameContent.LoadWithPresentation(_folder.FullName);
+    // CA-H015a-2: the ditch is measured in whole centimetres, and so are the steps that move it.
+    [Theory]
+    [InlineData("ditch_width_step_m", "0.015")]
+    [InlineData("ditch_depth_step_m", "0.015")]
+    [InlineData("ditch_intake_step_m", "0.015")]
+    public void Load_StepThatIsNotWholeCentimetres_IsRejectedNamingIt(string name, string value)
+    {
+        Write(overridden: (name, value));
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(Load).Errors);
+
+        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H015a-3: the steps come from the data, not from the code.
+    [Fact]
+    public void Load_DitchStepsChangedInData_AreWhatTheParametersCarry()
+    {
+        Write(
+            ("ditch_slope_step_m_m", "0.002"),
+            ("ditch_width_step_m", "0.02"),
+            ("ditch_depth_step_m", "0.03"),
+            ("ditch_intake_step_m", "0.04"));
+
+        var drawing = BaseGameContent.DrawingTool(Load());
+
+        Assert.Equal(
+            (0.002, 0.02, 0.03, 0.04),
+            (drawing.DitchSlopeStepMPerM, drawing.DitchWidthStepM, drawing.DitchDepthStepM, drawing.DitchIntakeStepM));
+    }
+
+    private LoadedContent Load() =>BaseGameContent.LoadWithPresentation(_folder.FullName);
 
     // The whole base data, with the file of the drawing tool and the limits of the roads written by the test.
-    private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2")
+    private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2") =>
+        Write(overridden is { } one ? [one] : [], missing, minNodeSpacingM);
+
+    private void Write(params (string Name, string Value)[] overridden) => Write(overridden, null, "2");
+
+    private void Write((string Name, string Value)[] overridden, string? missing, string minNodeSpacingM)
     {
-        string Field(string name, string value) =>
-            name == missing ? string.Empty
-            : $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
+        string Field(string name, string value)
+        {
+            var changed = Array.Find(overridden, set => set.Name == name).Value;
+            return name == missing ? string.Empty : $"\"{name}\": {changed ?? value},";
+        }
 
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);
         var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
@@ -232,6 +296,10 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("min_terrain_point_spacing_m", "2")}}
                   {{Field("default_wall_material", "\"stone\"")}}
                   {{Field("default_footbridge_end_height_m", "0.5")}}
+                  {{Field("ditch_slope_step_m_m", "0.001")}}
+                  {{Field("ditch_width_step_m", "0.1")}}
+                  {{Field("ditch_depth_step_m", "0.1")}}
+                  {{Field("ditch_intake_step_m", "0.05")}}
                   "plan_view": {{Block("plan_view")}},
                   "magnet_view": {{Block("magnet_view")}},
                   "trench_view": {{Block("trench_view")}},
