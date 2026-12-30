@@ -2,9 +2,11 @@
 
 Sesión r1170-revisar-boca-gpu, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1168-boca-gpu`, commit `dfe1425ac` (último con código, `235f0ace8`).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso r1172 (2026-12-30), hasta `0937162bb`: los dos hallazgos están cerrados (ver «Repaso» al final). La primera pasada, r1170, dio CON DEFECTOS, con 2 hallazgos y 2 deudas; lo que sigue es su texto.
 
 Serios 0 · medios 1 · menores 1. **El formato nuevo, la caída y el remanso están bien**: el sombreador hace lo mismo que la gemela y todos los casos del arnés pasan. Los dos hallazgos tienen la misma causa: la rejilla admite canales que el registro de la GPU no puede guardar. Se arreglan juntos, en esta rama.
 
@@ -72,3 +74,14 @@ Son 4 archivos de producción con el sombreador: caben en el límite de 5. El cr
 - **Orden:** los dos commits de test van antes que la implementación, y el fallo inicial es de ejecución.
 - **Soak:** no hace falta; ninguna partida tiene bocas y el hash no cambia.
 - **Fichas 011 y 012:** describen el formato antiguo; son historia y la nota de ADR-0020 D3 ya da el nuevo.
+
+## Repaso (r1172, 2026-12-30)
+Solo `3ac76dfba` (tests), `55591405b` (arreglo) y `0937162bb` (ficha), leídos contra los dos hallazgos.
+
+- **Hallazgo 1, cerrado.** `TerrainEditor.FitsTheGpuRecord` rechaza la zanja de más de 4.194.303 unidades, contada desde la celda más alta con lo que lleve encima. `ChannelRecordFormat.Pack` lanza si el hondo no cabe, también cuando el terreno sube después. El hondo nunca es negativo, porque `DitchCells` no pone el fondo por encima de la celda: las bocas no lanzan.
+- **Hallazgo 2, cerrado.** `BuildDitchHandler` rechaza con `ditch_face_too_long` la cara de más de 5.114 mm, y el zigzag del hallazgo es ahora un test. La rejilla rechaza lo mismo, y también más de 200 cm de ancho y la solera fuera de rango.
+- **Guardados:** la carga pone primero las subidas de cota y después pasa los canales por el mismo `CanApply`.
+- **Límites:** salen de `GpuChannelRecords`, sin repetirse. Los tests cubren cada borde y uno más allá.
+- **Orden:** el test va antes que el arreglo; la ficha anota el fallo inicial con aserción, la decisión y los 4 archivos.
+- **Ejecutado en r1168:** las cuatro clases de test tocadas (Debug), 170 pasan y 0 fallan. **No repetido:** rápidas enteras, lentas, arnés y SimCli con río; valen los de la ficha.
+- **Sin hallazgos nuevos.** Sigue para el usuario, al cerrar, la decisión de rechazar la cara larga en vez de recortarla.
