@@ -1,11 +1,11 @@
 # Historia 052: Un plano de acequias se construye con un solo comando, entero o nada
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2
-> **Estado**: Lista
+> **Estado**: Bloqueada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1196-un-comando
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-30 (creada: hallazgo 4 de `previa-r1189-evaluador.md`)
 
@@ -36,6 +36,18 @@ La huella de las órdenes de construir acequia. Sin acequias, nada.
 ## Dependencias
 - Depende de: 014.
 - Desbloquea: 041 y 015.
+
+## Bloqueo (2026-12-30, sesión r1196-un-comando)
+El comando con lista de trazos obliga a cambiar `tests/Simulation.Tests/Session/SessionDitchesTests.cs` (líneas 57-61:
+`command with { Profile = … }`, `command.Faces[0]`; y quizá el ayudante `Command`, 106-113). Lo reclama r1191-desague
+(`tests/Simulation.Tests/Session/SessionDitches*`), que a esta fecha no lo ha tocado. Sin él no compila el proyecto de
+tests. **Desbloquea:** que la principal le quite ese archivo a r1191, o que r1191 se integre.
+
+Para retomar (leído el código, nada escrito):
+- El motivo de rechazo es solo un número (`CommandResult`, `ReasonCode`): no hay dónde poner el trazo. Recomendada:
+  codificarlo en `DitchReasons.CodeOf(reason, trazo)`, con el trazo 0 igual que hoy. Es un quinto archivo de
+  producción (`src/Simulation/HydraulicWorks/DitchReasons.cs`), aún sin reclamar.
+- `tools/comprobar-deuda.ps1` sobre los cinco archivos: sin deuda abierta.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
