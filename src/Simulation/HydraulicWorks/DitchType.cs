@@ -24,10 +24,10 @@ public sealed record DitchType : IContentRecord
     /// <summary>The shallowest the player may leave the bed of the first face, where the water comes in.</summary>
     public required int MinIntakeDepthUnits { get; init; }
 
-    /// <summary>Depth of the bed below the ground, in units of elevation.</summary>
+    /// <summary>Depth of the bed below the ground that a new ditch takes, in units of elevation.</summary>
     public required int DepthUnits { get; init; }
 
-    /// <summary>The deepest the ditch may be cut, in units of elevation.</summary>
+    /// <summary>The deepest the ditch may be cut where the ground rises, in units of elevation.</summary>
     public required int MaxDepthUnits { get; init; }
 
     /// <summary>Fall of the bed per metre of ditch that a new trace takes.</summary>
@@ -38,8 +38,13 @@ public sealed record DitchType : IContentRecord
     public void WriteCanonical(ContentHashWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteInteger(MinWidthCm);
+        writer.WriteInteger(MaxWidthCm);
         writer.WriteInteger(WidthCm);
+        writer.WriteInteger(MinDepthUnits);
+        writer.WriteInteger(MaxChosenDepthUnits);
         writer.WriteInteger(DepthUnits);
+        writer.WriteInteger(MinIntakeDepthUnits);
         writer.WriteInteger(MaxDepthUnits);
         writer.WriteInteger(DefaultSlope.Numerator);
         writer.WriteInteger(DefaultSlope.Denominator);

@@ -13,13 +13,19 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "ditch_width_m", "ditch_depth_m", "max_ditch_depth_m", "default_ditch_slope_m_m",
-          "min_ditch_curve_radius_m"
+          "id", "min_ditch_width_m", "max_ditch_width_m", "default_ditch_width_m", "min_ditch_depth_m",
+          "max_chosen_ditch_depth_m", "default_ditch_depth_m", "min_ditch_intake_depth_m", "max_ditch_depth_m",
+          "default_ditch_slope_m_m", "min_ditch_curve_radius_m"
         ],
         "properties": {
           "id": { "type": "string" },
-          "ditch_width_m": { "type": "number", "minimum": 0.5, "maximum": 1, "x-class": "natural" },
-          "ditch_depth_m": { "type": "number", "minimum": 0.1, "maximum": 1, "x-class": "natural" },
+          "min_ditch_width_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+          "max_ditch_width_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+          "default_ditch_width_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+          "min_ditch_depth_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+          "max_chosen_ditch_depth_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+          "default_ditch_depth_m": { "type": "number", "minimum": 0.2, "maximum": 1, "x-class": "natural" },
+          "min_ditch_intake_depth_m": { "type": "number", "minimum": 0.05, "maximum": 0.2, "x-class": "natural" },
           "max_ditch_depth_m": { "type": "number", "minimum": 0.5, "maximum": 3, "x-class": "natural" },
           "default_ditch_slope_m_m": { "type": "number", "minimum": 0, "maximum": 0.05, "x-class": "natural" },
           "min_ditch_curve_radius_m": { "type": "number", "minimum": 2, "maximum": 50, "x-class": "natural" }
