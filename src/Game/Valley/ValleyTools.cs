@@ -37,6 +37,7 @@ internal sealed class ValleyTools
     private readonly ConvertedControls _controls;
     private readonly RoadEditController _edit;
     private readonly RoadEditSight _editSight;
+    private readonly WallDemolitionController _walls;
     private readonly int? _footbridgeTypeId;
     private readonly TerrainTool _terrain;
     private readonly TerrainToolFeed _terrainFeed;
@@ -64,7 +65,9 @@ internal sealed class ValleyTools
         // The slot of the selector, the feed and what is drawn share one controller of the marks (stories 140 and 145).
         _edit = new RoadEditController(RoadsPlan, game.Session.PlayerInbox);
         _editSight = new RoadEditSight(_edit, _footbridgeTypeId);
-        Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit), terrainPlan);
+        // Demolishing walls is of Edit too (story 157-2).
+        _walls = new WallDemolitionController(game.Session.PlayerInbox, game.RoadWorld.Shape);
+        Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit, _walls), terrainPlan);
         var trench = TrenchOptionsOf(terrainPlan);
         var capture = CaptureBuilderOf();
 
@@ -135,7 +138,10 @@ internal sealed class ValleyTools
     {
         var world = _game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(_worker) };
         var controller = new RoadPlanController(RoadsPlan, capture, new OrderTracker(_game.Session.PlayerInbox), world);
-        return new RoadToolFeed(_terrainFeed, capture, controller, _edit, () => Selector.ActiveSubTool);
+        return new RoadToolFeed(_terrainFeed, capture, controller, _edit, () => Selector.ActiveSubTool)
+        {
+            Walls = _walls,
+        };
     }
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
@@ -238,7 +244,8 @@ internal sealed class ValleyTools
         return new RoadToolSetup(
             _camera, picker, camera.ViewDistanceM, Selector, RoadsPlan, ground, marks, (float)layout.CellSideMetres,
             _worker, magnet, PlanViewOf(), BaseGameContent.DrawingTool(_game.Content).MagnetView,
-            BaseGameContent.DrawingTool(_game.Content).TrenchView, () => _edit.Marked.Count > 0);
+            BaseGameContent.DrawingTool(_game.Content).TrenchView,
+            () => _edit.Marked.Count > 0 || _walls.Marked.Count > 0);
     }
 
     // Edit points with the camera, the ground and the network of the roads tool, and its keys with the same resolver.
@@ -250,7 +257,10 @@ internal sealed class ValleyTools
             BaseGameContent.DrawingTool(_game.Content).MinSelectionRadiusPx,
             _game.Session.RoadPlanning.Rules.MinNodeSpacingMm,
             _footbridgeTypeId);
-        var input = new RoadEditInput(tool.Selector, _editSight, _edit, picking);
+        var input = new RoadEditInput(tool.Selector, _editSight, _edit, picking)
+        {
+            Walls = new(_walls, RoadsPlan),
+        };
         return new RoadEditSetup(
             input, _editSight, new RoadEditReason(tool.Selector, tool.Plan, _edit, input), tool.Selector,
             tool.Magnet.Network, tool.Magnet.Resolver, tool.Ground, new RoadShapePieces(_game.RoadWorld.Shape),

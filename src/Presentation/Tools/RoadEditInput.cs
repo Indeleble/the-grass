@@ -136,9 +136,9 @@ public sealed class RoadEditInput(
         // The cursor may have moved since the last frame.
         _under = QueryAt(cursor);
         var target = Target;
-        var reason = target.Kind == RoadSelectionKind.None
-            ? RoadEditReasons.NothingThere
-            : ReasonOf(edit.Mark(target));
+        var reason = target.Kind != RoadSelectionKind.None ? ReasonOf(edit.Mark(target))
+            : Walls is { } walls ? MarkWall(walls, cursor)
+            : RoadEditReasons.NothingThere;
         if (reason is { } told)
         {
             Refused?.Invoke(told);
@@ -158,6 +158,21 @@ public sealed class RoadEditInput(
 
         ConfirmRequested?.Invoke();
         return true;
+    }
+
+    // Why no wall was marked under the cursor; null if one was. [PREGUNTA: aplicada la recomendada] As with roads, no
+    // wall is marked over strokes not yet confirmed.
+    private string? MarkWall(RoadEditWalls walls, ScreenPoint? cursor)
+    {
+        if (walls.Plan.HasContent)
+        {
+            return RoadEditReasons.PendingStrokes;
+        }
+
+        return cursor is { } point && picking.GroundUnder(point) is { } ground
+            && walls.Controller.Mark(ToMillimetres(ground), RadiusMmAt(ground))
+                ? null
+                : RoadEditReasons.NothingThere;
     }
 
     // Null with no cursor, no network or no ground under it.

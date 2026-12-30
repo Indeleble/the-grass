@@ -7,7 +7,7 @@ namespace TheGrass.Presentation.Tools;
 public sealed class RoadToolSlot(
     ToolPlan plan, RoadEditSight sight, RoadEditController edit, WallDemolitionController? walls = null) : IToolPlanSlot
 {
-    public bool HasContent => plan.HasContent || edit.Marked.Count > 0 || walls is null && edit is null;
+    public bool HasContent => plan.HasContent || edit.Marked.Count > 0 || walls is { Marked.Count: > 0 };
 
     public bool TryStepBack() => sight.TryRelease() || plan.TryStepBack();
 

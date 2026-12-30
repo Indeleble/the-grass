@@ -67,6 +67,8 @@ public class RoadEditWallInputTests
     [Fact]
     public void Delete_WithARoadSelected_AndTheCursorOnTheWall_MarksTheRoad()
     {
+        // A double click: the first selects the road, the second its section.
+        _scene.Input.Click(new ScreenPoint(40, 50));
         _scene.Input.Click(new ScreenPoint(40, 50));
 
         _scene.Input.Delete(new ScreenPoint(40, 70));
