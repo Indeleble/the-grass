@@ -2,9 +2,11 @@
 
 > **Fecha**: 2026-12-30 · **Revisor**: sesión r1190-revisar-015a (solo lectura, Opus) · **Diff**: `main...sesion/r1187-pasos-acequia` (`876bc9dea` test → `203387318` feat → `7a2db5bdd` docs)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30, commit `c49bdd8d3`): sección de revisión y cita de la regla 32, hechas. Lo que sigue es la primera revisión.
 
 El código y los datos están bien. Los dos hallazgos son menores, de texto, y caben en la vía corta (repaso de la principal).
 
