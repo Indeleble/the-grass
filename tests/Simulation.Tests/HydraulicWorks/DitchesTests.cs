@@ -19,13 +19,13 @@ namespace TheGrass.Simulation.Tests.HydraulicWorks;
 public sealed class DitchesTests
 {
     private const int Side = 32;
-    private const string Narrow = "narrow";
-    private const string Wide = "wide";
+    private const string Earth = "earth";
+    private const string ModDitch = "mod_ditch";
 
     private static readonly Ratio Slope = new(3, 1_000);
     private static readonly GridShape Shape = new(Side, Side, Side);
 
-    private readonly TypeTable _types = new(Narrow, Wide);
+    private readonly TypeTable _types = new(Earth, ModDitch);
     private readonly TerrainGrid _terrain = FlatTerrain();
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class DitchesTests
     {
         var ditches = Empty();
 
-        Dig(ditches, Straight(), Narrow);
+        Dig(ditches, Straight(), Earth);
 
         Assert.Equal(1, ditches.Count);
     }
@@ -43,8 +43,8 @@ public sealed class DitchesTests
     {
         var ditches = Empty();
 
-        var first = Dig(ditches, Straight(), Narrow);
-        var second = Dig(ditches, Curved(), Wide);
+        var first = Dig(ditches, Straight(), Earth);
+        var second = Dig(ditches, Curved(), ModDitch);
 
         Assert.True(first < second);
         Assert.Equal([first, second], ditches.Ids.ToArray());
@@ -56,12 +56,12 @@ public sealed class DitchesTests
         var ditches = Empty();
         var stroke = Curved();
 
-        var id = Dig(ditches, stroke, Wide);
+        var id = Dig(ditches, stroke, ModDitch);
         var ditch = ditches.DitchOf(id);
 
         Assert.Equal(id, ditch.Id);
         Assert.Same(stroke, ditch.Stroke);
-        Assert.Equal(_types.IdOf(Wide), ditch.TypeId);
+        Assert.Equal(_types.IdOf(ModDitch), ditch.TypeId);
         Assert.Equal(Slope, ditch.Slope);
         Assert.Empty(ditch.Pins);
         Assert.Equal(DitchState.Operational, ditch.State);
@@ -111,7 +111,7 @@ public sealed class DitchesTests
         var ditches = Empty();
         var empty = SavableStateRoundTrip.Hashed(ditches);
 
-        Dig(ditches, Straight(), Narrow);
+        Dig(ditches, Straight(), Earth);
 
         Assert.NotEqual(empty, SavableStateRoundTrip.Hashed(ditches));
     }
@@ -120,8 +120,8 @@ public sealed class DitchesTests
     [Fact]
     public void Hash_SameDitchesSentInAnotherOrderWithinAStep_IsTheSame()
     {
-        var first = HashAfterOneStep(("mod.first", Straight(), Narrow), ("mod.second", Curved(), Wide));
-        var second = HashAfterOneStep(("mod.second", Curved(), Wide), ("mod.first", Straight(), Narrow));
+        var first = HashAfterOneStep(("mod.first", Straight(), Earth), ("mod.second", Curved(), ModDitch));
+        var second = HashAfterOneStep(("mod.second", Curved(), ModDitch), ("mod.first", Straight(), Earth));
 
         Assert.Equal(first, second);
     }
@@ -131,12 +131,12 @@ public sealed class DitchesTests
     public void RoundTrip_GivesTheSameHash()
     {
         var ditches = Empty();
-        Dig(ditches, Straight(), Narrow);
-        Dig(ditches, Curved(), Wide);
+        Dig(ditches, Straight(), Earth);
+        Dig(ditches, Curved(), ModDitch);
 
         // Registered without digging: both share the grid, which has to stay that of the save.
         SavableStateRoundTrip.Check(
-            ditches, Empty(), changed => changed.Add(Other(), _types.IdOf(Narrow), Slope, [], ChainOf(Other())),
+            ditches, Empty(), changed => changed.Add(Other(), _types.IdOf(Earth), Slope, [], ChainOf(Other())),
             Context());
     }
 
@@ -145,7 +145,7 @@ public sealed class DitchesTests
     {
         var ditches = Empty();
         var pin = new PinnedBed(2, new Elevation(90_000));
-        var id = Dig(ditches, Straight(), Narrow, pin);
+        var id = Dig(ditches, Straight(), Earth, pin);
 
         var loaded = Loaded(ditches, Context());
 
@@ -156,8 +156,8 @@ public sealed class DitchesTests
     public void Load_RebuildsTheChainTheHandlerGave()
     {
         var ditches = Empty();
-        var straight = Dig(ditches, Straight(), Narrow);
-        var curved = Dig(ditches, Curved(), Wide);
+        var straight = Dig(ditches, Straight(), Earth);
+        var curved = Dig(ditches, Curved(), ModDitch);
 
         var loaded = Loaded(ditches, Context());
 
@@ -173,20 +173,20 @@ public sealed class DitchesTests
     public void Load_AnotherOrderOfTheTypes_KeepsTheTypeByItsName()
     {
         var ditches = Empty();
-        var id = Dig(ditches, Straight(), Wide);
-        var reordered = new TypeTable(Wide, Narrow);
+        var id = Dig(ditches, Straight(), ModDitch);
+        var reordered = new TypeTable(ModDitch, Earth);
         var loaded = new Ditches(reordered, _terrain);
 
         SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 1, new Catalogue(reordered));
 
-        Assert.Equal(reordered.IdOf(Wide), loaded.DitchOf(id).TypeId);
+        Assert.Equal(reordered.IdOf(ModDitch), loaded.DitchOf(id).TypeId);
     }
 
     [Fact]
     public void Load_AFaceWithoutItsChannel_FailsNamingDitchAndFace()
     {
         var ditches = Empty();
-        var id = Dig(ditches, Straight(), Narrow);
+        var id = Dig(ditches, Straight(), Earth);
         var face = ditches.FacesOf(id)[1].Face;
         Edit(TerrainEdit.ChannelRemoval(new[] { face }));
 
@@ -199,7 +199,7 @@ public sealed class DitchesTests
     public void Load_AFaceWithAnotherWidthOrLength_FailsNamingDitchAndFace(int widerCm, int longerMm)
     {
         var ditches = Empty();
-        var id = Dig(ditches, Straight(), Narrow);
+        var id = Dig(ditches, Straight(), Earth);
         var face = ditches.FacesOf(id)[1].Face;
         Assert.True(_terrain.TryGetChannel(face, out var row));
         Edit(TerrainEdit.ChannelPlacement(new[]
@@ -215,8 +215,8 @@ public sealed class DitchesTests
     public void Load_ATypeWithAnotherWidthToday_KeepsTheDitch()
     {
         var ditches = Empty();
-        var id = Dig(ditches, Straight(), Narrow);
-        var widened = new TypeTable(Narrow, Wide) { NarrowWidthCm = 60 };
+        var id = Dig(ditches, Straight(), Earth);
+        var widened = new TypeTable(Earth, ModDitch) { EarthWidthCm = 60 };
         var loaded = new Ditches(widened, _terrain);
 
         SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 1, new Catalogue(widened));
@@ -228,8 +228,8 @@ public sealed class DitchesTests
     public void Load_TwoDitchesOnTheSameFace_FailsNamingDitchAndFace()
     {
         var ditches = Empty();
-        var first = Dig(ditches, Straight(), Narrow);
-        var second = ditches.Add(Straight(), _types.IdOf(Narrow), Slope, [], ChainOf(Straight()));
+        var first = Dig(ditches, Straight(), Earth);
+        var second = ditches.Add(Straight(), _types.IdOf(Earth), Slope, [], ChainOf(Straight()));
 
         AssertCorrupt(ditches, second, ditches.FacesOf(first)[0].Face);
     }
@@ -245,7 +245,7 @@ public sealed class DitchesTests
     [InlineData(1, 1)]
     public void Load_FixedBedsOutOfTheChainOrOfOrder_FailsNamingTheDitch(params int[] places)
     {
-        Dig(Empty(), Straight(), Narrow);
+        Dig(Empty(), Straight(), Earth);
 
         AssertUnreadable(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0, 3, 1_000, 0, PinsAt(places));
     }
@@ -263,7 +263,7 @@ public sealed class DitchesTests
     public void Load_AWrongSlopeOrState_FailsNamingTheDitch(long numerator, long denominator, byte state)
     {
         // With its canals in place, only the slope or the state is wrong.
-        Dig(Empty(), Straight(), Narrow);
+        Dig(Empty(), Straight(), Earth);
 
         AssertUnreadable(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0, numerator, denominator, state);
     }
@@ -278,7 +278,7 @@ public sealed class DitchesTests
             writer.WriteCount(1);
             writer.Write(1L);
             writer.WriteCount(1);
-            writer.Write(Narrow);
+            writer.Write(Earth);
             writer.Write(0);
             StrokeState.Write(writer, Line(start, end, sagittaMm));
             writer.Write(numerator);
@@ -430,7 +430,7 @@ public sealed class DitchesTests
 
     private sealed class TypeTable(params string[] textIds) : IContentTable<DitchType>
     {
-        public int NarrowWidthCm { get; init; } = 50;
+        public int EarthWidthCm { get; init; } = 50;
 
         public int Count => textIds.Length;
 
@@ -440,7 +440,12 @@ public sealed class DitchesTests
 
         public DitchType Get(int id) => new()
         {
-            WidthCm = textIds[id] == Narrow ? NarrowWidthCm : 100,
+            MinWidthCm = 20,
+            MaxWidthCm = 100,
+            MinDepthUnits = 2_000,
+            MaxChosenDepthUnits = 10_000,
+            MinIntakeDepthUnits = 500,
+            WidthCm = textIds[id] == Earth ? EarthWidthCm : 100,
             DepthUnits = 3_000,
             MaxDepthUnits = 12_000,
             DefaultSlope = Slope,

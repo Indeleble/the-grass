@@ -601,6 +601,11 @@ public sealed class BuildDitchTests
 
         public DitchType Get(int id) => new()
         {
+            MinWidthCm = 20,
+            MaxWidthCm = 100,
+            MinDepthUnits = 2_000,
+            MaxChosenDepthUnits = 10_000,
+            MinIntakeDepthUnits = 500,
             WidthCm = TypeWidthCm,
             DepthUnits = TypeDepthUnits,
             MaxDepthUnits = 12_000,
@@ -608,7 +613,7 @@ public sealed class BuildDitchTests
             MinCurveRadiusMm = minRadiusMm,
         };
 
-        public string TextIdOf(int id) => "narrow";
+        public string TextIdOf(int id) => "earth";
 
         public string OriginOf(int id) => "base";
     }

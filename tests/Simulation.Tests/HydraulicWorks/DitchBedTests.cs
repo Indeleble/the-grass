@@ -16,8 +16,13 @@ public sealed class DitchBedTests
 
     private static readonly Ratio Slope = new(3, 1_000);
 
-    private static readonly DitchType Narrow = new()
+    private static readonly DitchType Earth = new()
     {
+        MinWidthCm = 20,
+        MaxWidthCm = 100,
+        MinDepthUnits = 2_000,
+        MaxChosenDepthUnits = 10_000,
+        MinIntakeDepthUnits = 500,
         WidthCm = 50,
         DepthUnits = 3_000,
         MaxDepthUnits = 12_000,
@@ -128,7 +133,7 @@ public sealed class DitchBedTests
     [Fact]
     public void Resolve_NoSlopeOnFlatGround_KeepsTheBedLevel()
     {
-        var result = DitchBed.Resolve(ChainOf(Lengths(3)), Grounds(0, 0, 0), Narrow, default, []);
+        var result = DitchBed.Resolve(ChainOf(Lengths(3)), Grounds(0, 0, 0), Earth, default, []);
 
         Assert.Equal([3_000, 3_000, 3_000], result.BedUnits);
     }
@@ -142,7 +147,7 @@ public sealed class DitchBedTests
     {
         var slope = new Ratio(numerator, denominator);
 
-        var result = DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Narrow, slope, []);
+        var result = DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Earth, slope, []);
 
         Assert.Equal([3_000, 3_000 + drop], result.BedUnits);
     }
@@ -152,7 +157,7 @@ public sealed class DitchBedTests
     {
         var slope = new Ratio(long.MaxValue, 1);
 
-        var result = DitchBed.Resolve(ChainOf(Lengths(3)), Grounds(0, 0, 0), Narrow, slope, []);
+        var result = DitchBed.Resolve(ChainOf(Lengths(3)), Grounds(0, 0, 0), Earth, slope, []);
 
         Assert.Equal((DitchReasons.TooDeep, 1), (result.Reason, result.FaultFace));
     }
@@ -163,7 +168,7 @@ public sealed class DitchBedTests
     {
         var chain = new ChannelChain([], 0, ChannelFault.OutsideMap);
 
-        var error = Record.Exception(() => DitchBed.Resolve(chain, [], Narrow, Slope, []));
+        var error = Record.Exception(() => DitchBed.Resolve(chain, [], Earth, Slope, []));
 
         Assert.Equal("chain", Assert.IsType<ArgumentException>(error).ParamName);
     }
@@ -181,13 +186,13 @@ public sealed class DitchBedTests
     [Fact]
     public void Resolve_SlopeThatClimbs_IsNotAccepted() =>
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Narrow, new Ratio(-1, 1_000), []));
+            () => DitchBed.Resolve(ChainOf(Lengths(2)), Grounds(0, 0), Earth, new Ratio(-1, 1_000), []));
 
     // Fixed beds come after the MVP: better to say so than to ignore them.
     [Fact]
     public void Resolve_WithAPinnedBed_IsNotSupportedYet() =>
         Assert.Throws<NotSupportedException>(() => DitchBed.Resolve(
-            ChainOf(Lengths(2)), Grounds(0, 0), Narrow, Slope, [new PinnedBed(1, new Elevation(-5_000))]));
+            ChainOf(Lengths(2)), Grounds(0, 0), Earth, Slope, [new PinnedBed(1, new Elevation(-5_000))]));
 
     // Ground at 10 m and a hollow at 9 m: in a mouth the depth is measured from the ground the ditch runs on, and the
     // row keeps the bed below the lower cell, which there makes it negative (obras hidráulicas 037).
@@ -264,12 +269,12 @@ public sealed class DitchBedTests
     public void Resolve_NotOneReferencePerFace_IsNotAccepted(int references)
     {
         var error = Record.Exception(() => DitchBed.Resolve(
-            ChainOf(Lengths(2)), Grounds(0, 0), Grounds(new int[references]), Narrow, Slope, []));
+            ChainOf(Lengths(2)), Grounds(0, 0), Grounds(new int[references]), Earth, Slope, []));
 
         Assert.Equal("rowReferences", Assert.IsType<ArgumentException>(error).ParamName);
     }
 
-    private static DitchType Deep(int depthUnits) => Narrow with { DepthUnits = depthUnits, MaxDepthUnits = 15_000 };
+    private static DitchType Deep(int depthUnits) => Earth with { DepthUnits = depthUnits, MaxDepthUnits = 15_000 };
 
     private static DitchBedResult ResolveMouth(
         IReadOnlyList<int> lengthsMm, int mouth, DitchType type, Ratio slope, int hollow = Hollow)
@@ -282,7 +287,7 @@ public sealed class DitchBedTests
     }
 
     private static DitchBedResult Resolve(IReadOnlyList<int> lengthsMm, IReadOnlyList<Elevation> grounds) =>
-        DitchBed.Resolve(ChainOf(lengthsMm), grounds, Narrow, Slope, []);
+        DitchBed.Resolve(ChainOf(lengthsMm), grounds, Earth, Slope, []);
 
     private static int[] Lengths(int faces) => [.. Enumerable.Repeat(FaceMm, faces)];
 

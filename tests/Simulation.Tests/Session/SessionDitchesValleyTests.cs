@@ -13,7 +13,7 @@ using Xunit;
 
 namespace TheGrass.Simulation.Tests.Session;
 
-/// <summary>A narrow ditch of 30 m from a cell of the river of the valley of seed 1 (CA-01, CA-02 and CA-24).
+/// <summary>A ditch of 30 m from a cell of the river of the valley of seed 1 (CA-01, CA-02 and CA-24).
 /// </summary>
 [Trait("Category", "Slow")]
 public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
@@ -158,7 +158,7 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
                     var (owner, neighbour) = faces.CellsOf(face.Face);
                     return DitchBed.GroundOf(session.Terrain.Surface(owner), session.Terrain.Surface(neighbour));
                 }).ToArray();
-                if (DitchBed.Resolve(chain, grounds, type, type.DefaultSlope, []).Reason is null)
+                if (DitchBed.Resolve(chain, grounds, type, SessionDitchesTests.Slope, []).Reason is null)
                 {
                     return stroke;
                 }

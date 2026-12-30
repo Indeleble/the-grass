@@ -5,19 +5,18 @@
   "schema_version": 1,
   "ditch_types": [
     {
-      "id": "narrow",
-      "ditch_width_m": 0.5,
-      "ditch_depth_m": 0.3,
-      "max_ditch_depth_m": 1.2,
-      "default_ditch_slope_m_m": 0.003,
-      "min_ditch_curve_radius_m": 2,
-    },
-    {
-      "id": "wide",
-      "ditch_width_m": 1,
-      "ditch_depth_m": 0.3,
-      "max_ditch_depth_m": 1.2,
-      "default_ditch_slope_m_m": 0.003,
+      "id": "earth",
+      // The player chooses the width and the depth of each ditch inside these ranges.
+      "min_ditch_width_m": 0.2,
+      "max_ditch_width_m": 1,
+      "default_ditch_width_m": 0.5,
+      "min_ditch_depth_m": 0.2,
+      "max_chosen_ditch_depth_m": 1,
+      "default_ditch_depth_m": 0.5,
+      "min_ditch_intake_depth_m": 0.05,
+      // The deepest the ditch may be cut where the ground rises.
+      "max_ditch_depth_m": 1.5,
+      "default_ditch_slope_m_m": 0,
       "min_ditch_curve_radius_m": 2,
     },
   ],

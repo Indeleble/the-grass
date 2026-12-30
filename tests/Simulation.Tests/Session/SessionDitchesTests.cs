@@ -13,10 +13,10 @@ namespace TheGrass.Simulation.Tests.Session;
 /// <summary>The ditches mounted in the root (obras-hidraulicas 006), over the small flat map of the fixture.</summary>
 public sealed class SessionDitchesTests
 {
-    private const int Narrow = 0;
+    private const int Earth = 0;
     private const int StepsAfterLoad = 3;
 
-    private static readonly Ratio Slope = new(3, 1_000);
+    internal static readonly Ratio Slope = new(3, 1_000);
 
     [Fact]
     public void Build_InAGame_RegistersTheDitchAndDigsItsFaces()
@@ -86,7 +86,7 @@ public sealed class SessionDitchesTests
     {
         var chain = ChainOf(session, stroke);
 
-        return BuildDitches.CommandOf(stroke, Narrow, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
+        return BuildDitches.CommandOf(stroke, Earth, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
     }
 
     internal static ChannelChain ChainOf(GameSession session, Stroke stroke) => GridResolve.ResolveChannel(

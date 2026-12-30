@@ -15,7 +15,13 @@ public static class DitchTypeBinding
     /// <summary>The data file, relative to the content folder.</summary>
     public const string DataPath = "water/hydraulic_works/ditch_types.jsonc";
 
-    private const string DepthKey = "ditch_depth_m";
+    private const string MinWidthKey = "min_ditch_width_m";
+    private const string MaxWidthKey = "max_ditch_width_m";
+    private const string WidthKey = "default_ditch_width_m";
+    private const string MinDepthKey = "min_ditch_depth_m";
+    private const string MaxChosenDepthKey = "max_chosen_ditch_depth_m";
+    private const string DepthKey = "default_ditch_depth_m";
+    private const string IntakeDepthKey = "min_ditch_intake_depth_m";
     private const string MaxDepthKey = "max_ditch_depth_m";
 
     // Universal constants, not balance.
@@ -37,8 +43,13 @@ public static class DitchTypeBinding
 
         return new DitchType
         {
-            WidthCm = Length(entry, "ditch_width_m", CmPerMetre, errors),
+            MinWidthCm = Length(entry, MinWidthKey, CmPerMetre, errors),
+            MaxWidthCm = Length(entry, MaxWidthKey, CmPerMetre, errors),
+            WidthCm = Length(entry, WidthKey, CmPerMetre, errors),
+            MinDepthUnits = Length(entry, MinDepthKey, Elevation.UnitsPerMetre, errors),
+            MaxChosenDepthUnits = Length(entry, MaxChosenDepthKey, Elevation.UnitsPerMetre, errors),
             DepthUnits = Length(entry, DepthKey, Elevation.UnitsPerMetre, errors),
+            MinIntakeDepthUnits = Length(entry, IntakeDepthKey, Elevation.UnitsPerMetre, errors),
             MaxDepthUnits = Length(entry, MaxDepthKey, Elevation.UnitsPerMetre, errors),
             DefaultSlope = slope,
             MinCurveRadiusMm = Length(entry, "min_ditch_curve_radius_m", MmPerMetre, errors),
@@ -57,7 +68,17 @@ public static class DitchTypeBinding
 
     private sealed class Rules : ICrossValidator
     {
-        public string Id => "ditch_types.depths";
+        // Each pair of one type whose first value must not be above the second.
+        private static readonly (string Lower, string Upper)[] Ordered =
+        [
+            (MinWidthKey, WidthKey),
+            (WidthKey, MaxWidthKey),
+            (MinDepthKey, DepthKey),
+            (DepthKey, MaxChosenDepthKey),
+            (MaxChosenDepthKey, MaxDepthKey),
+        ];
+
+        public string Id => "ditch_types.ranges";
 
         public IReadOnlyList<string> Reads => [Name];
 
@@ -72,15 +93,17 @@ public static class DitchTypeBinding
             for (var i = 0; i < list.Count; i++)
             {
                 var type = list[i]!;
-                var depth = type[DepthKey]!.GetValue<decimal>();
-                var maximum = type[MaxDepthKey]!.GetValue<decimal>();
-                if (depth > maximum)
+                foreach (var (lower, upper) in Ordered)
                 {
-                    yield return report.At(
-                        $"/{Name}/{i}/{DepthKey}",
-                        string.Create(
-                            CultureInfo.InvariantCulture,
-                            $"'{type[EntryListValidator.Id]}': {DepthKey} = {depth} must be at most {MaxDepthKey} = {maximum}"));
+                    var (low, high) = (type[lower]!.GetValue<decimal>(), type[upper]!.GetValue<decimal>());
+                    if (low > high)
+                    {
+                        yield return report.At(
+                            $"/{Name}/{i}/{lower}",
+                            string.Create(
+                                CultureInfo.InvariantCulture,
+                                $"'{type[EntryListValidator.Id]}': {lower} = {low} must be at most {upper} = {high}"));
+                    }
                 }
             }
         }

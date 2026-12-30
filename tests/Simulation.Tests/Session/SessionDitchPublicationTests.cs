@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using TheGrass.Content;
+using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Publication;
@@ -16,7 +18,7 @@ namespace TheGrass.Simulation.Tests.Session;
 /// <summary>The ditches published from the root (obras-hidraulicas 013).</summary>
 public sealed class SessionDitchPublicationTests
 {
-    private const int NarrowWidthMm = 500;
+    private const int DefaultWidthMm = 500;
     private const int Wide = 1;
     private const int WideWidthMm = 1_000;
 
@@ -29,7 +31,7 @@ public sealed class SessionDitchPublicationTests
 
         var ditch = Assert.Single(LastDitches(session).Ditches);
         var id = Assert.Single(SessionDitchesTests.DitchesOf(session).Ids.ToArray());
-        Assert.Equal((id.Value, 0, NarrowWidthMm), (ditch.Id, ditch.TypeId, ditch.WidthMm));
+        Assert.Equal((id.Value, 0, DefaultWidthMm), (ditch.Id, ditch.TypeId, ditch.WidthMm));
         Assert.Equal([new Mm2(11_000, 25_000), new Mm2(41_000, 25_000)], ditch.Trace);
     }
 
@@ -107,7 +109,7 @@ public sealed class SessionDitchPublicationTests
     [Fact]
     public void AWideDitch_IsPublishedWithItsWidth()
     {
-        var session = GameSession.Build(SessionFixture.Request());
+        var session = GameSession.Build(SessionFixture.Request() with { Content = WithAWideType() });
         var command = SessionDitchesTests.Command(session, Line(new(11_000, 25_000), new(41_000, 25_000)));
 
         SessionDitchesTests.Send(session, command with { TypeId = Wide });
@@ -208,6 +210,22 @@ public sealed class SessionDitchPublicationTests
 
         PublicationFakes.AssertAllocatesNoArrays(GC.GetAllocatedBytesForCurrentThread() - before, releases: Warmup);
         Assert.Equal(Warmup, shared);
+    }
+
+    // The command carries no size yet: only another type, as a data mod would add, digs another width.
+    private static ContentSet WithAWideType()
+    {
+        var earth = SessionBase.TableOf<DitchType>(SessionFixture.Content).Get(0);
+        var types = new ContentTable<DitchType>(
+        [
+            new ContentEntry<DitchType>("earth", earth, "base"),
+            new ContentEntry<DitchType>("mod_wide", earth with { WidthCm = WideWidthMm / 10 }, "mod_a"),
+        ]);
+
+        return ContentSet.Create(new Dictionary<string, object>(SessionFixture.Content.Tables)
+        {
+            [DitchTypeBinding.Name] = types,
+        });
     }
 
     private static int Publish(PublisherRegistry registry, long step)

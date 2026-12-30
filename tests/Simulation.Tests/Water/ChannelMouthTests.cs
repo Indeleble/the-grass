@@ -387,6 +387,11 @@ internal sealed class MouthRig : IDisposable
             ChannelFault.None);
         var type = new DitchType
         {
+            MinWidthCm = 20,
+            MaxWidthCm = 100,
+            MinDepthUnits = 2_000,
+            MaxChosenDepthUnits = 10_000,
+            MinIntakeDepthUnits = 500,
             WidthCm = _setting.WidthCm,
             DepthUnits = depth,
             MaxDepthUnits = 15_000,
