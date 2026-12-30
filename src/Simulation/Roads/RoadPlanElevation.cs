@@ -95,13 +95,15 @@ internal sealed class RoadPlanElevation
     }
 
     // A road off one deck whose other stops take any height: nothing but its length stops its ramp. [PREGUNTA:
-    // aplicada la recomendada] One that ends at a node or crosses a road before the ground keeps slope_too_steep.
+    // aplicada la recomendada] One that ends at a node, or meets a road of the network or of the plan before the ground,
+    // keeps slope_too_steep.
     private FreeEndedAccess? FreeEndedAccessOf(RoadSectionTopology topology, long lengthMm, int maxRisePpm)
     {
         var isDeckFirst = IsDeckEnd(topology.Stops[0]);
         var deck = isDeckFirst ? 0 : topology.Stops.Length - 1;
         if (!IsDeckEnd(topology.Stops[deck])
-            || topology.Stops.Where((_, i) => i != deck).Any(stop => IsDeckEnd(stop) || HeightOf(stop) is not null)
+            || topology.Stops.Where((_, i) => i != deck)
+                .Any(stop => IsDeckEnd(stop) || HeightOf(stop) is not null || IsShared(stop))
             || HeightOf(topology.Stops[deck]) is not { } height)
         {
             return null;
@@ -113,6 +115,10 @@ internal sealed class RoadPlanElevation
             ? new(true, first, last, height, lengthMm, maxRisePpm)
             : new(false, last, first, height, lengthMm, maxRisePpm);
     }
+
+    // By another section of the plan, or by the same one where it comes back to it.
+    private bool IsShared(RoadStop stop) =>
+        _topology.Sum(section => section.Stops.Count(other => other.Identity == stop.Identity)) > 1;
 
     /// <summary>The steepest rise of a section: that of its type, or the one the player set if lower.</summary>
     public int MaxRiseOf(RoadPlanSection section)

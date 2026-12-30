@@ -36,18 +36,27 @@ internal static class ShortAccess
             return faults;
         }
 
+        // One that crosses it on the last step does, and that step is a bank, which a longer road climbs too.
+        var last = faults.First(IsLastStep);
+        var (deck, foot, free) = access.IsDeckFirst ? (0L, last.FromMm, length) : (length, last.ToMm, 0L);
+        var side = Math.Sign(profile.HeightAt(deck) - profile.HeightAt(foot));
+        if (side == 0 || side != Math.Sign(profile.HeightAt(foot) - profile.HeightAt(free)))
+        {
+            return faults;
+        }
+
         return faults.Where(fault => !IsLastStep(fault))
-            .Append(new(RoadPlanReasons.AccessTooShort, length, LengthNeededBy(access, ground)));
+            .Append(new(RoadPlanReasons.AccessTooShort, length, LengthNeededBy(access, side, ground)));
     }
 
     // [PREGUNTA: aplicada la recomendada] Past the free end the ground is taken to go on as it does from the deck to
     // it, on a straight line. Zero when the ramp gets no nearer to it.
-    private static long LengthNeededBy(FreeEndedAccess access, GroundSurface ground)
+    // The side is 1 for a ramp down and -1 for one up.
+    private static long LengthNeededBy(FreeEndedAccess access, int side, GroundSurface ground)
     {
         var length = access.LengthMm;
         var deck = (long)access.DeckHeight * GroundSurface.FinePerTenthMm;
         var (under, ahead) = (ground.FineAt(access.Deck), ground.FineAt(access.Free));
-        var side = Math.Sign(deck - ahead);
         var gap = side * (deck - under);
         var fall = (long)((Int128)access.MaxRisePpm * GroundSurface.FineOfMm(length) / 1_000_000);
         var closed = fall + (side * (ahead - under));
@@ -56,9 +65,10 @@ internal static class ShortAccess
             return 0;
         }
 
-        // Rounded up; a ground falling all but as fast as the ramp asks for more than a parameter holds.
+        // Rounded up, and never the length it has, which the rounding of the ramp can leave a hair short; a ground
+        // falling all but as fast as the ramp asks for more than a parameter holds.
         var needed = (((Int128)length * gap) + closed - 1) / closed;
 
-        return (long)Int128.Min(needed, int.MaxValue);
+        return (long)Int128.Clamp(needed, length + 1, int.MaxValue);
     }
 }
