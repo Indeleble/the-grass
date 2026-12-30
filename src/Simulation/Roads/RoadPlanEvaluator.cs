@@ -247,25 +247,44 @@ internal sealed partial class RoadPlanChecks
         return new(RoadPlanSurface.Strip(_shape, source, LevelAt(section)), _junctions.PlatformsOf(section));
     }
 
-    private Func<Mm2, long, int> LevelAt(int section) => RoadPlanRamps.Over(
-        _topology[section].Axis.AsMemory(),
-        _junctions.RampsOf(section),
-        _rules.Elevation.JunctionRampMm,
-        _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
+    private Func<Mm2, long, int> LevelAt(int section)
+    {
+        var (pieces, profile) = RampedHeightsOf(section);
+
+        return RoadPlanRamps.Over(
+            _topology[section].Axis.AsMemory(), pieces, _rules.Elevation.JunctionRampMm, profile.HeightAt);
+    }
+
+    // The profile of a section, and its pieces with the ramps of their platforms clear of those of its decks.
+    private (IReadOnlyList<RampedPiece> Pieces, SectionHeights Profile) RampedHeightsOf(int section)
+    {
+        var profile = _elevation.ProfileAlong(section, _plan.Sections[section], _topology[section]);
+        var pieces = RoadPlanRamps.ClearOf(
+            _topology[section].Axis.AsMemory(), _junctions.RampsOf(section), profile.DeckRamps);
+
+        return (pieces, profile);
+    }
 
     // The profile keeps to the slope of its type (rule 3), and so must the ramps that join it to the platforms;
     // a footbridge lays no ramps.
-    private IEnumerable<ClassedReason> RampFaultsOf(int section) => IsFootbridge(section)
-        ? []
-        : RoadPlanRamps.TooSteep(
-                _topology[section].Axis.AsMemory(),
-                _junctions.RampsOf(section),
-                new(
-                    _rules.Elevation.JunctionRampMm,
-                    _elevation.MaxRiseOf(_plan.Sections[section]),
-                    _plan.Sections[section].WidthMm),
-                _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]))
+    private IEnumerable<ClassedReason> RampFaultsOf(int section)
+    {
+        if (IsFootbridge(section))
+        {
+            return [];
+        }
+
+        var (pieces, profile) = RampedHeightsOf(section);
+        var axis = _topology[section].Axis.AsMemory();
+        var limits = new RampLimits(
+            _rules.Elevation.JunctionRampMm,
+            _elevation.MaxRiseOf(_plan.Sections[section]),
+            _plan.Sections[section].WidthMm);
+
+        return RoadPlanRamps.TooSteep(axis, pieces, limits, profile.HeightAt)
+            .Concat(RoadPlanRamps.StepsOffDecks(axis, pieces, limits, profile, _elevation.SpacingMm))
             .Select(ramp => ClassedReason.NotBuildable(RoadPlanReasons.RampTooSteep, ramp.FromMm, ramp.ToMm));
+    }
 
     // A flat road asks terraforming nothing, so the columns a canal locks are looked at here (hydraulic works, rule 10).
     // The platforms of its junctions reach past its strip.
