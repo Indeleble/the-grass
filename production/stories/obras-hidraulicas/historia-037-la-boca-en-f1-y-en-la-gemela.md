@@ -1,13 +1,13 @@
 # Historia 037: La boca de la acequia: solera desde la orilla, nivel y caída (gemela)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r1159-boca
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1141: la usa también el extremo abierto; r1137: creada)
+> **Última actualización**: 2026-12-30 (r1159: implementada)
 
 ## Contexto
 **Origen**: decisión del usuario (2026-12-29): el hondo se mide desde el terreno por el que corre la acequia, y solo entra agua si la del origen supera el fondo de la acequia en la toma. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2 y §3.
@@ -24,16 +24,16 @@
 
 ## Criterios de aceptación
 Terreno a 10,00 m y hueco a 9,00, caras de 2 m, 0,5 m de ancho.
-- [ ] **F1**: `DitchBed.Resolve` recibe por cara el terreno que cuenta y la referencia de la fila. Con boca al principio, hondo 0,3 y pendiente 0, la solera de todas las caras es 9,70; la primera fila vale −7.000 unidades (bajo 9,00) y las demás 3.000. Test antes (aserción que falla: hoy la primera sale a 8,70).
-- [ ] Hondos 0,50, 0,51 y 0,60: 9,50, 9,49 y 9,40. Boca al final, tras 20 caras con hondo 0,3: 9,70; con pendiente 0,003, 9,586 (19 bajadas de 6 mm).
-- [ ] La tierra excavada y el tope de 1,5 m se miden desde el terreno que cuenta. En llano con pendiente 0,003 y hondo 1 m se aceptan 84 caras y se rechaza la de índice 84; con pendiente 0 se aceptan 1.000 caras.
-- [ ] Sin bocas, el resultado es idéntico al de hoy (los tests de `DitchBedTests` no cambian sus valores). La forma de llamada actual se conserva para `BuildDitchHandler`, que la cambia en la 040.
-- [ ] **Nivel**: el fondo de una celda nunca queda por encima de la celda. El ejemplo de arriba da 9,50 exacto (aserción que falla: 9,675).
-- [ ] **Entra o no entra** (gemela, zanja mantenida a 0,5 m): con hondo 0,30 y 0,50, 0 unidades en la acequia tras 1 h; con 0,51, alguna; con 0,60, plana, 100 m y salida libre, en régimen, el caudal de `ChannelNarrowBackwater` (034) con 10 cm en la boca, ± 10 % (unos 3,8 L/s). Medir aquí el llenado en seco con el retardo del resumen (OH12; revisión r1146: con un río de 5 cm también ocurre y desborda). Con pasos de 60 s, 18 de las 30 llanas rebosan al llenarse en seco (hasta 9 m³), y el Courant pasa de 1 (hasta 2,87) en la cabecera los 10 primeros segundos en 44 casos (obras 034). Con el roce de las paredes (036), además, 1,004 en un solo paso a los 14 s en 0,2 × 0,2 a 0,003, 45° y 80 % (r1155).
-- [ ] **Caída**: en una cara con la solera por encima de una de sus celdas, el nivel de esa celda no cuenta por debajo de la solera. Con 10 cm de agua y 0,5 m de caída, el caudal por metro queda entre 0,09 y 0,15 m²/s (hoy, unos 0,32; el crítico es 0,10). Lo de aguas arriba no cambia al bajar el agua de la zanja de 0,3 a 0,1 m.
-- [ ] **Remanso**: si la zanja sube por encima de la solera, el agua entra en la acequia por ese extremo; en régimen, la superficie nunca sube más de 5 mm de una celda a la siguiente en el sentido del agua, tampoco en la boca.
-- [ ] Fondo, caída y remanso salen **solo de las cotas** de la cara, sin preguntar si es una boca: la [046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) los usa en el extremo que da a terreno más bajo. Test: los tres casos anteriores con una cara de solera negativa sin marca dan lo mismo.
-- [ ] Balance exacto a la unidad, 0 celdas negativas, mismo hash con 1 y 16 hilos.
+- [x] **F1**: `DitchBed.Resolve` recibe por cara el terreno que cuenta y la referencia de la fila. Con boca al principio, hondo 0,3 y pendiente 0, la solera de todas las caras es 9,70; la primera fila vale −7.000 unidades (bajo 9,00) y las demás 3.000. Test antes (aserción que falla: hoy la primera sale a 8,70). — `DitchBedTests.Resolve_MouthAtTheStart_*`
+- [x] Hondos 0,50, 0,51 y 0,60: 9,50, 9,49 y 9,40. Boca al final, tras 20 caras con hondo 0,3: 9,70; con pendiente 0,003, 9,586 (19 bajadas de 6 mm). — `Resolve_MouthAtTheStart_PutsTheBedBelowTheLand`, `Resolve_MouthAtTheEnd_KeepsTheBedOfTheDitch`
+- [x] La tierra excavada y el tope de 1,5 m se miden desde el terreno que cuenta. En llano con pendiente 0,003 y hondo 1 m se aceptan 84 caras y se rechaza la de índice 84; con pendiente 0 se aceptan 1.000 caras. — `Resolve_MouthAtTheStart_MeasuresTheDepthFromTheLand`, `Resolve_MouthWithASlope_HasItsLimitFromTheLand`, `Resolve_MouthOnFlatGround_HasNoLimitOfLength`
+- [x] Sin bocas, el resultado es idéntico al de hoy (los tests de `DitchBedTests` no cambian sus valores). La forma de llamada actual se conserva para `BuildDitchHandler`, que la cambia en la 040. — los tests anteriores de `DitchBedTests`, sin cambiar valores
+- [x] **Nivel**: el fondo de una celda nunca queda por encima de la celda. El ejemplo de arriba da 9,50 exacto (aserción que falla: 9,675). — `DitchCellsTests.Floor_IsNeverAboveTheCell`
+- [x] **Entra o no entra** (gemela, zanja mantenida a 0,5 m): con hondo 0,30 y 0,50, 0 unidades en la acequia tras 1 h; con 0,51, alguna; con 0,60, plana, 100 m y salida libre, en régimen, el caudal de `ChannelNarrowBackwater` (034) con 10 cm en la boca, ± 10 % (unos 3,8 L/s). Medir aquí el llenado en seco con el retardo del resumen (OH12; revisión r1146: con un río de 5 cm también ocurre y desborda). Con pasos de 60 s, 18 de las 30 llanas rebosan al llenarse en seco (hasta 9 m³), y el Courant pasa de 1 (hasta 2,87) en la cabecera los 10 primeros segundos en 44 casos (obras 034). Con el roce de las paredes (036), además, 1,004 en un solo paso a los 14 s en 0,2 × 0,2 a 0,003, 45° y 80 % (r1155). — `ChannelMouthTests.ABedAtOrAboveTheSource_TakesNothing`, `ABedUnderTheSource_TakesWater`, `TenCentimetresAtTheMouth_…` y `ADryDitchFilledFromItsMouth_IsMeasured` (ver «Medidas»)
+- [x] **Caída**: en una cara con la solera por encima de una de sus celdas, el nivel de esa celda no cuenta por debajo de la solera. Con 10 cm de agua y 0,5 m de caída, el caudal por metro queda entre 0,09 y 0,15 m²/s (hoy, unos 0,32; el crítico es 0,10). Lo de aguas arriba no cambia al bajar el agua de la zanja de 0,3 a 0,1 m. — `ChannelFluxTests.AFall_DoesNotPullWithTheWholeDrop`, `BelowTheBed_…`, `ALevelUnderABedThatIsNotAboveItsCell_CountsWhole` (regresión) y `ChannelMouthTests.WaterThatFallsIntoTheTrench_…`
+- [x] **Remanso**: si la zanja sube por encima de la solera, el agua entra en la acequia por ese extremo; en régimen, la superficie nunca sube más de 5 mm de una celda a la siguiente en el sentido del agua, tampoco en la boca. — `ChannelMouthTests.WithBackwater_TheSurfaceNeverRisesDownstream`, `ATrenchAboveTheBed_FillsADryDitchFromItsEnd`
+- [x] Fondo, caída y remanso salen **solo de las cotas** de la cara, sin preguntar si es una boca: la [046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) los usa en el extremo que da a terreno más bajo. Test: los tres casos anteriores con una cara de solera negativa sin marca dan lo mismo. — las caras de esos tests son filas `ChannelFace` de solera negativa: no existe ninguna marca
+- [x] Balance exacto a la unidad, 0 celdas negativas, mismo hash con 1 y 16 hilos. — `MouthRig.AssertBalance` y `AMouth_IsTheSameWithOneAndSixteenThreads`
 
 ## Archivos
 Producción: 3 (≤ 5).
@@ -66,7 +66,36 @@ Nada: ninguna partida tiene bocas todavía.
 - `DitchCellsTests.Floor_IsNeverAboveTheCell`: Expected 360000, Actual 388000 (fondo a 9,70 en una celda a 9,00).
 - `ChannelFluxTests.AFall_DoesNotPullWithTheWholeDrop(±1)`: rango 0,09 a 0,15 m²/s, Actual 0,337.
 - `ChannelMouthTests.ABedAtOrAboveTheSource_TakesNothing(3000)`: Expected 0, Actual 281942 unidades.
-**Verde final** (lo rellena /dev-story):
+**Verde final** (2026-12-30, código en `44d8f6333`): `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio; rápidas de `TheGrass.sln`: Presentation 3.801, Simulation 11.726 y 1 omitido, 0 fallos. Lentas en Release: `Water` 100 y 5 omitidos (los fallos conocidos de la 034), `Session` 39, `SimCli` 30, 0 fallos; `HydraulicWorks` no tiene lentas. SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
+
+**Medidas** (gemela, boca real, acequia plana de 100 m en recta):
+- Hondo 0,60 y zanja a 0,5 m, en régimen: 4,00 L/s; la curva de remanso con 10 cm en la boca da 3,88 (+3 %). Medido con la difusión de hoy: la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) puede moverlo.
+- Acequia cerrada llenada desde el extremo (zanja a 9,80): tras 4 h queda un vaivén de 9,793 a 9,807 m en agua quieta, con la media en 9,80.
+- Llenado en seco (OH12), pasos de 60 s y retardo de 8, primeros 30 min:
+
+| Ancho | Hondo | Agua en la zanja | Courant máximo | Fuera de la acequia | Subpasos máx. |
+|---|---|---|---|---|---|
+| 0,5 | 0,5 | 0,55 m (5 cm sobre la solera) | 0,29 | 0 L | 118 |
+| 0,5 | 0,5 | 1 m (a ras de suelo) | 0,84 | 49 L | 158 |
+| 1 | 0,95 | 0,1 m (5 cm sobre la solera) | 0,69 | 0 L | 50 |
+| 1 | 0,9 | 1 m (a ras de suelo) | 1,12 | 366 L | 158 |
+
+  Con boca real el arranque es mucho más suave que con el aporte forzado de la 034 (hasta 18,8 m³ fuera en la r1146). `[PREGUNTA: aplicada la recomendada: se queda como dato de OH12, aceptado en ADR-0020 para el MVP, sin mitigación]`. No se ha medido la escalera a 45°.
+
+## Decisiones propias
+- `DitchBed.Resolve` gana una sobrecarga con `rowReferences` detrás de `faceGrounds`; la firma anterior la llama con la misma lista.
+- La caída libre mira la cota de la **celda** de cada lado, no el fondo de su zanja: un escalón dentro de una acequia inclinada sigue como antes.
+- Solo cambia el canal; la lámina sobre el terreno no.
+- En la gemela, la zanja es una celda con el agua repuesta en cada subpaso.
+- La comparación de la caída usa 40 subpasos fijos en las dos partidas: el plan cuenta la hondura de la zanja.
+- Los textos de los dos `Skip` de Courant de `ChannelNarrowTests` ya no remiten a esta historia como pendiente.
+
+## Desviaciones
+- La ficha estaba `Bloqueada (036)`: la 036 ya está integrada en `main` y se ha seguido.
+- La 049 (difusión y subpasos) sigue sin hacer; aquí no se toca.
+
+## Revisión de código
+Pendiente: es simulación de agua y necesita revisión independiente antes de integrar (`.claude/rules/sesiones.md`).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
