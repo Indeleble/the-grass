@@ -1,7 +1,7 @@
 # Historia 014: Evaluador del plano de acequias (misma resolución y solera que el manejador)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9; extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Bloqueada (040: el comando que arma cambia de forma)
+> **Estado**: Lista
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
