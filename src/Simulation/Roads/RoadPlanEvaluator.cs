@@ -168,6 +168,8 @@ internal sealed partial class RoadPlanChecks
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
     private readonly IRoadObstacleReader? _obstacles;
+    // Its earthworks are only read for a deck: not all readers have them.
+    private readonly IWorldReaders _world;
 
     // Only the plans whose sections come close to each other need them.
     private CurveNodeRows? _rows;
@@ -176,6 +178,7 @@ internal sealed partial class RoadPlanChecks
     {
         var roads = world.Roads;
         _obstacles = world.Obstacles;
+        _world = world;
         _graph = new RoadPlanGraph(plan, roads, rules);
         _asked = _graph.Asked;
         _plan = _graph.Plan;
@@ -244,8 +247,20 @@ internal sealed partial class RoadPlanChecks
             return new([], []);
         }
 
-        return new(RoadPlanSurface.Strip(_shape, source, LevelAt(section)), _junctions.PlatformsOf(section));
+        var decks = DecksOfSection(section);
+        var strip = RoadPlanSurface.Bearing(_shape, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), decks);
+
+        return new(RoadPlanSurface.Under(strip, UndersidesOf(decks)), _junctions.PlatformsOf(section));
     }
+
+    private DeckEnd[] DecksOfSection(int section) =>
+    [
+        .. _pieces.Where(piece => piece.Section == section && Piece(section, piece.Stop).Length >= 2)
+            .SelectMany(piece => DecksOf(section, piece.Stop))
+            .Distinct(),
+    ];
+
+    private DeckUnderside[] UndersidesOf(DeckEnd[] decks) => [.. decks.Select(deck => new DeckUnderside(deck, _terrain))];
 
     private Func<Mm2, long, int> LevelAt(int section)
     {
@@ -296,7 +311,8 @@ internal sealed partial class RoadPlanChecks
             return [];
         }
 
-        var cells = RoadPlanSurface.Strip(_shape, source, (_, _) => 0).Select(target => target.Cell)
+        var strip = RoadPlanSurface.Strip(_shape, source, (_, _) => 0);
+        var cells = RoadPlanSurface.Bearing(_shape, strip, DecksOfSection(section)).Select(target => target.Cell)
             .Concat(_junctions.PlatformsOf(section).SelectMany(platform => platform.Cells));
 
         return cells.Any(_terrain.IsColumnLocked)

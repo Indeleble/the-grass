@@ -232,7 +232,7 @@ internal sealed class BuildRequests(
     {
         var asked = AskedOf(id);
         var parts = PartsOf(id);
-        var surfaces = asked.Surface.ToLookup(target => ClosestTo(CentreOf(target.Cell), parts));
+        var surfaces = asked.Surface.ToLookup(target => ClosestTo(RoadPlanSurface.CentreOf(shape, target.Cell), parts));
 
         return [.. parts.Select((part, i) =>
         {
@@ -360,14 +360,6 @@ internal sealed class BuildRequests(
     private static int ClosestTo(Mm2 centre, IReadOnlyList<CutPart> parts) => Enumerable.Range(0, parts.Count)
         .MinBy(i => RoadPlanTopology.ClosestOn(parts[i].Axis, centre).SquaredDistanceMm2);
 
-    private Mm2 CentreOf(CellIndex cell)
-    {
-        const int Half = GridResolve.CellSizeMm / 2;
-        var at = shape.CellAt(cell);
-
-        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
-    }
-
     // Those known already are kept: a part has the nodes its order had, with the cells of the platform it already reached.
     private RoadNodeCells CellsOf(PlannedNode node, ImmutableArray<RoadNodeCells> known)
     {
@@ -419,10 +411,13 @@ internal sealed partial class RoadPlanChecks
             ImmutableArray<TargetCell> strip = IsFootbridge(section)
                 ? []
                 : RoadPlanSurface.Strip(_shape, source, levelAt);
+            var decks = DecksOf(section, stop);
+            var (road, undersides) = (strip, UndersidesOf(decks));
+            strip = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_shape, road, decks), undersides);
             var cells = strip.Select(cell => cell.Cell).ToHashSet();
             var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
 
-            yield return new(
+            var piece = new PlannedPiece(
                 topology.Stops[stop],
                 topology.Stops[stop + 1],
                 axis,
@@ -431,7 +426,34 @@ internal sealed partial class RoadPlanChecks
                 new(strip, [.. reached.Select(over => over.Platform)]),
                 source.BuiltLengthMm * source.WidthMm,
                 [.. reached.SelectMany(over => over.Nodes)]);
+
+            yield return decks.Length == 0 ? piece : WithBanksUnder(section, piece, road, undersides);
         }
+    }
+
+    // The decks a piece leaves in a ramp: those at its ends that are ends of a road that follows the terrain.
+    private DeckEnd[] DecksOf(int section, int stop)
+    {
+        var (planned, stops) = (_plan.Sections[section], _topology[section].Stops);
+        if (planned.IsDeck || planned.ProfileMode != RoadProfileMode.FollowTerrain)
+        {
+            return [];
+        }
+
+        return [.. new[] { stop, stop + 1 }.Where(i => i == 0 || i == stops.Length - 1)
+            .SelectMany(i => _elevation.DecksAt(stops[i]))];
+    }
+
+    // The bank of the earth that bears a deck falls less over its first cell than the steepest deck, and only
+    // terraforming knows how much: it is measured on the strip of the road, before anything is laid for the deck.
+    private PlannedPiece WithBanksUnder(
+        int section, PlannedPiece piece, ImmutableArray<TargetCell> road, DeckUnderside[] decks)
+    {
+        var earthworks = _world.Earthworks.Evaluate(
+            _asked.GroupOf(section), road.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece));
+        var banks = new DeckBanks(_terrain, road, earthworks);
+
+        return piece with { Surface = piece.Surface with { Strip = banks.Fitted(piece.Surface.Strip, decks) } };
     }
 
     /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of

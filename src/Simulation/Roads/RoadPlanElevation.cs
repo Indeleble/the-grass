@@ -30,10 +30,13 @@ internal sealed class RoadPlanElevation
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
     private readonly GroundSurface _ground;
+    private readonly RoadPlan _plan;
     private readonly PlanNodeHeights _nodes;
 
     // Only looked up, never walked.
     private readonly HashSet<(RoadStopKind, long, Mm2)> _plannedDeckEnds;
+    private readonly ImmutableArray<RoadSectionTopology> _topology;
+    private readonly int[] _plannedDecks;
 
     public RoadPlanElevation(
         RoadPlan plan, ImmutableArray<RoadSectionTopology> topology, IRoadNetworkReader roads,
@@ -43,10 +46,12 @@ internal sealed class RoadPlanElevation
         _rules = rules;
         _ground = ground;
         _nodes = new PlanNodeHeights(plan, topology, _rules.Elevation, ground, ImposedByTheNetwork);
+        _topology = topology;
+        _plan = plan;
+        _plannedDecks = [.. Enumerable.Range(0, topology.Length).Where(i => plan.Sections[i].IsDeck)];
         _plannedDeckEnds =
         [
-            .. topology.Where((section, i) => plan.Sections[i].IsDeck)
-                .SelectMany(section => new[] { section.Stops[0].Identity, section.Stops[^1].Identity }),
+            .. _plannedDecks.SelectMany(i => new[] { topology[i].Stops[0].Identity, topology[i].Stops[^1].Identity }),
         ];
     }
 
@@ -115,6 +120,55 @@ internal sealed class RoadPlanElevation
         {
             DeckEnds = [.. new[] { 0, stops.Length - 1 }.Where(i => IsDeckEnd(topology.Stops[i])).Select(i => stops[i])],
         };
+    }
+
+    /// <summary>The decks of the plan and of the network that end at a stop.</summary>
+    public IEnumerable<DeckEnd> DecksAt(RoadStop stop) => PlannedDecksAt(stop).Concat(NetworkDecksAt(stop));
+
+    private IEnumerable<DeckEnd> PlannedDecksAt(RoadStop stop)
+    {
+        foreach (var i in _plannedDecks)
+        {
+            var (first, last) = (_topology[i].Stops[0].Identity, _topology[i].Stops[^1].Identity);
+            if (first == stop.Identity || last == stop.Identity)
+            {
+                var stops = StopDistancesOf(_topology[i]);
+                var heightAt = _nodes.ProfileOf(i, stops).HeightAt;
+                yield return EndOfDeck(
+                    _topology[i].Axis.AsMemory(), heightAt(0), heightAt(stops[^1]), _plan.Sections[i].WidthMm,
+                    first == stop.Identity);
+            }
+        }
+    }
+
+    private IEnumerable<DeckEnd> NetworkDecksAt(RoadStop stop)
+    {
+        if (stop.Kind != RoadStopKind.ExistingNode || _rules.Footbridge is not { } footbridge)
+        {
+            return [];
+        }
+
+        var node = new RoadNodeId(stop.EntityId);
+
+        return RoadTerraformingRequest.SectionsEndingAt(_roads, node)
+            .Where(road => road.TypeId == footbridge.TypeId)
+            .Select(road => EndOfDeck(
+                _roads.Axis(road.Id), _roads.Node(road.Start).HeightTenthMm, _roads.Node(road.End).HeightTenthMm,
+                road.WidthMm, road.Start == node));
+    }
+
+    private static DeckEnd EndOfDeck(
+        ReadOnlyMemory<Mm2> axis, int startHeight, int endHeight, int widthMm, bool isStart)
+    {
+        if (isStart)
+        {
+            return new(axis, startHeight, endHeight, widthMm);
+        }
+
+        var backwards = axis.ToArray();
+        Array.Reverse(backwards);
+
+        return new(backwards, endHeight, startHeight, widthMm);
     }
 
     private static long[] StopDistancesOf(RoadSectionTopology topology)

@@ -52,6 +52,41 @@ internal static class RoadPlanSurface
         ];
     }
 
+    /// <summary>The strip with the cells that bear the ends of the decks it leaves, which may lie beside its width.
+    /// One that bears two takes the lower.</summary>
+    public static ImmutableArray<TargetCell> Bearing(
+        GridShape shape, ImmutableArray<TargetCell> strip, IReadOnlyList<DeckEnd> decks)
+    {
+        if (decks.Count == 0)
+        {
+            return strip;
+        }
+
+        var bearing = decks.SelectMany(deck => deck.Bearing(shape))
+            .GroupBy(cell => cell.Cell)
+            .ToDictionary(cells => cells.Key, cells => cells.MinBy(cell => cell.Target.Units));
+
+        return
+        [
+            .. strip.Where(cell => !bearing.ContainsKey(cell.Cell))
+                .Concat(bearing.Values)
+                .OrderBy(cell => cell.Cell.Value),
+        ];
+    }
+
+    /// <summary>The strip with none of its cells over the decks it leaves.</summary>
+    public static ImmutableArray<TargetCell> Under(
+        ImmutableArray<TargetCell> strip, IReadOnlyList<DeckUnderside> decks) =>
+        decks.Count == 0
+            ? strip
+            : [.. strip.Select(cell => LimitOf(cell.Cell, decks) is { } limit && limit < cell.Target.Units
+                ? cell with { Target = new Elevation(limit) }
+                : cell)];
+
+    /// <summary>The lowest height the decks leave a cell, or null if it is under none.</summary>
+    public static int? LimitOf(CellIndex cell, IReadOnlyList<DeckUnderside> decks) =>
+        decks.Select(deck => deck.LimitOf(cell)).Min();
+
     /// <summary>The cells of the strip of a section already in the network, in ascending order.</summary>
     public static IEnumerable<CellIndex> StripCells(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm) =>
         Strip(shape, new(axis, [axis], widthMm), (_, _) => 0).Select(cell => cell.Cell);
@@ -64,6 +99,15 @@ internal static class RoadPlanSurface
             [.. StrokeBand.Rectangles(axis, widthMm)], ReadOnlySpan<Mm2[]>.Empty, shape.WidthCells, shape.HeightCells);
 
         return CellsOf(runs, shape).Select(cell => cell.Index);
+    }
+
+    /// <summary>The centre of a cell of the map.</summary>
+    public static Mm2 CentreOf(GridShape shape, CellIndex cell)
+    {
+        const int Half = GridResolve.CellSizeMm / 2;
+        var at = shape.CellAt(cell);
+
+        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
     }
 
     /// <summary>The cells of the runs with their centres, in the order of the runs.</summary>
