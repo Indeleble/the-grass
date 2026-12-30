@@ -1,7 +1,7 @@
 # Historia 048: No se pone un acopio bajo una pasarela hecha
 
 > **Épica**: montaje (`production/epics/montaje.md`); la lanza [pasarelas](../../epics/pasarelas.md) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgo P1 de la pasarela (`hallazgos-abiertos.md`).
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 5 · **ADR**: ADR-0029 D3 (aprobado)
@@ -69,3 +69,6 @@ Autorrevisión de la sesión; **pendiente la revisión independiente** (es simul
 
   Solo las celdas de los trozos de una pasarela pagan su franja. Antes del arreglo de H1 (medida del revisor) eran 180 ms y unos 155 MB con 30 m, por cada pasarela. La pregunta al índice se hace también sin pasarelas.
 - H4, arreglado: `GridNearestFreeCell` recorre anillos desde la celda del punto. Las 31.305 preguntas de la tabla eran las de un recorrido desde la esquina; ahora, con la celda del punto libre, **se pregunta una sola vez**, y la búsqueda en sí cuesta unos 0,03 µs (Release, mapa de 2000 × 2000, mediana de 15 tandas de 100.000; antes, 12-17 ms solo de recorrido según el revisor). Cada celda ocupada alrededor suma su pregunta de la tabla. Sin ninguna celda libre se recorre todo el mapa, como antes.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: decisiones menores sin recopilar

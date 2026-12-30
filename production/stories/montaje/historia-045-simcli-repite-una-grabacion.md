@@ -1,6 +1,6 @@
 # Historia 045: SimCli repite una grabación
 
-> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Implementada · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
+> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Hecha (2026-12-30) · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Sesión**: **principal** (`tools/SimCli/` está reservado a la sesión principal; una sesión en paralelo no puede reclamarlo)
 > **Origen**: petición del usuario, 2026-12-28, parte 1 de 2
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
@@ -39,3 +39,6 @@ Revisado como parte de `production/informes/revisiones/previa-r1068-grabacion.md
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: decisiones menores sin recopilar

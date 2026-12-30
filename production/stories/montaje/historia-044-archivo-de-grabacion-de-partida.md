@@ -1,6 +1,6 @@
 # Historia 044: El archivo de grabación de una partida
 
-> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Implementada · **Capa**: Base · **Tipo**: Lógica · **Estimación**: M
+> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Hecha (2026-12-30) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: M
 > **Rama**: sesion/r1068-grabacion · **Origen**: petición del usuario, 2026-12-28 (ayudas de depuración del MVP), parte 1 de 2; la parte 1 se reparte en 044, 045 y 046 para no pasar de 6 archivos por historia
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
 > **ADR**: ADR-0003 D5, D8 y D11, ADR-0025 D5, ADR-0029 D2 (aprobados) · **Requisito**: TR-tiempo-003
@@ -51,3 +51,6 @@ Autorrevisión de la sesión, 2026-12-28 (falta la independiente, `previa-r1068-
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [x] Si cambia la simulación: el hash no cambia; día 1 con río y semilla 1 igual a la línea base (12:00 `d0dd847bbbbb5eac`, 24:00 `52eada2e84f6e527`).
 - [x] Si cambia lo visible: no cambia nada visible.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: decisiones menores sin recopilar

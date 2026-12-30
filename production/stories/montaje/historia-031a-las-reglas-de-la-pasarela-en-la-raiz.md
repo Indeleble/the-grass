@@ -1,7 +1,7 @@
 # Historia 031a: Las reglas y los obstáculos de la pasarela en la raíz
 
 > **Épica**: montaje (`production/epics/montaje.md`); la lanza [pasarelas](../../epics/pasarelas.md) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: `sesion/r1082-pasarela-raiz` · **Última actualización**: 2026-12-28
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Origen**: [031](historia-031-pasarelas-en-la-raiz.md), partida el 2026-12-25: lo que no es de rutas. Contada contra `4366270e`: no necesita montaje 019c.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0029 D3, D4 (aprobado)
@@ -52,3 +52,6 @@ Pendiente la revisión independiente previa a la integración (cambia `src/Simul
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Si el hash cambia, renovar la línea base con OK del usuario.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: decisiones menores sin recopilar

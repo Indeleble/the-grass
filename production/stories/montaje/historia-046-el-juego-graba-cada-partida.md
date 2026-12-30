@@ -1,6 +1,6 @@
 # Historia 046: El juego graba cada partida
 
-> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Implementada · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
+> **Épica**: montaje (`production/epics/montaje.md`) · **Estado**: Hecha (2026-12-30) · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Rama**: sesion/r1068-grabacion · **Origen**: petición del usuario, 2026-12-28, parte 1 de 2
 > **Especificación**: [partida/tiempo](../../../docs/10-sistemas/partida/tiempo/especificacion.md), regla 10 (aprobada)
 > **ADR**: ADR-0025 D1 (la ruta la resuelve `Game` una vez), ADR-0007 D11 (datos de presentación fuera del hash), ADR-0029 D1 (aprobados)
@@ -33,3 +33,6 @@ Autorrevisión de la sesión, 2026-12-28 (falta la independiente, `previa-r1068-
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [x] Si cambia la simulación: el hash no cambia; día 1 con río y semilla 1 igual a la línea base (12:00 `d0dd847bbbbb5eac`, 24:00 `52eada2e84f6e527`).
 - [x] Si cambia lo visible: no cambia nada visible.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: decisiones menores sin recopilar
