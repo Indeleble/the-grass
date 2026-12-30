@@ -29,7 +29,7 @@ Captura **pendiente** (sesión sin Godot). Con un muro libre construido junto al
 **Fallo inicial** (firmas puestas, sin comportamiento):
 - `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~BuiltWall" -m:1` → 3 fallan de 39: `TheMarkedWall_IsToldFromTheOthers`, `WithTheMarkTakenAway_TheWallIsAsTheOthersAgain` y `AMarkedWallThatJoinsAnother_IsItsOwnRun` (`Assert.Equal() Failure: Collections differ`).
 
-**Verde final** (2026-12-30): `dotnet build -m:1` 0 advertencias; `dotnet format --verify-no-changes` sin cambios; `dotnet test tests/Presentation.Tests --filter "Category!=Slow" -m:1` → 3801 de 3801. La simulación no cambia.
+**Verde final** (2026-12-30): `dotnet build -m:1` 0 advertencias; `dotnet format --verify-no-changes` sin cambios; `dotnet test tests/Presentation.Tests --filter "Category!=Slow" -m:1` → 3801 de 3801. La simulación no cambia. Al final de la cadena, `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 3801 de 3801; Simulation 11700 bien, 1 omitido.
 
 ## Desviaciones y decisiones
 - `[PREGUNTA: aplicada la recomendada]` Color: el rojo de lo no construible, el de las marcas de borrar caminos.
