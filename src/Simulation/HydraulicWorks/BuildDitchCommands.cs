@@ -19,6 +19,7 @@ public readonly record struct BuildDitchCommand(
     ImmutableArray<StrokePoint> Points,
     ImmutableArray<Primitive> Primitives,
     int TypeId,
+    DitchProfile Profile,
     Ratio Slope,
     ImmutableArray<PinnedBed> Pins,
     ImmutableArray<FaceIndex> Faces) : ICommand<Ditches>
@@ -43,11 +44,12 @@ public static class BuildDitches
     }
 
     public static BuildDitchCommand CommandOf(
-        Stroke stroke, int typeId, Ratio slope, ImmutableArray<PinnedBed> pins, ImmutableArray<FaceIndex> faces)
+        Stroke stroke, int typeId, DitchProfile profile, Ratio slope, ImmutableArray<PinnedBed> pins,
+        ImmutableArray<FaceIndex> faces)
     {
         ArgumentNullException.ThrowIfNull(stroke);
 
-        return new([.. stroke.Points], [.. stroke.Primitives], typeId, slope, pins, faces);
+        return new([.. stroke.Points], [.. stroke.Primitives], typeId, profile, slope, pins, faces);
     }
 
     /// <summary>The stroke a well-formed command carries.</summary>

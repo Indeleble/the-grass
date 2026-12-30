@@ -49,24 +49,25 @@ public sealed class SessionDitchesTests
         Assert.Equal(played.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
     }
 
-    // Until the command carries them, a new ditch takes the width and depth of its type and opens nowhere.
     [Fact]
-    public void Build_InAGame_GivesTheDitchTheDefaultProfileOfItsType()
+    public void SavedWithAChosenSectionAndAnIntake_AndLoadedByTheRoot_KeepsThem()
     {
-        var session = GameSession.Build(SessionFixture.Request());
+        var played = GameSession.Build(SessionFixture.Request());
+        var profile = new DitchProfile(30, 4_000, false, false);
+        var command = Command(played, Straight()) with { Profile = profile };
+        var (owner, neighbour) = new FaceChannels(played.Terrain.Shape).CellsOf(command.Faces[0]);
+        var ground = DitchBed.GroundOf(played.Terrain.Surface(owner), played.Terrain.Surface(neighbour));
+        var intake = new PinnedBed(0, new Elevation(ground.Units - 6_000));
+        Send(played, command with { Pins = [intake] });
 
-        Send(session, Command(session, Straight()));
+        var loaded = Load(played);
 
-        var ditches = DitchesOf(session);
-        var id = Assert.Single(ditches.Ids.ToArray());
-        var profile = ditches.DitchOf(id).Profile;
-        Assert.True(profile.WidthCm > 0 && profile.DepthUnits > 0, $"{profile}");
-        Assert.False(profile.OpensAtStart || profile.OpensAtEnd);
-        Assert.All(ditches.FacesOf(id), face =>
-        {
-            Assert.True(session.Terrain.TryGetChannel(face.Face, out var canal));
-            Assert.Equal(profile.WidthCm, canal.WidthCm);
-        });
+        Assert.True(loaded.Result.Status == LoadStatus.Loaded, $"{loaded.Result}");
+        var id = Assert.Single(DitchesOf(played).Ids.ToArray());
+        var ditch = DitchesOf(loaded.Session!).DitchOf(id);
+        Assert.Equal(profile, ditch.Profile);
+        Assert.Equal(intake, Assert.Single(ditch.Pins));
+        Assert.Equal(played.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
     }
 
     // In a game every canal is of a ditch: the grid alone admits any.
@@ -105,8 +106,10 @@ public sealed class SessionDitchesTests
     internal static BuildDitchCommand Command(GameSession session, Stroke stroke)
     {
         var chain = ChainOf(session, stroke);
+        var type = SessionBase.TableOf<DitchType>(SessionFixture.Content).Get(Earth);
+        var profile = new DitchProfile(type.WidthCm, type.DepthUnits, false, false);
 
-        return BuildDitches.CommandOf(stroke, Earth, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
+        return BuildDitches.CommandOf(stroke, Earth, profile, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
     }
 
     internal static ChannelChain ChainOf(GameSession session, Stroke stroke) => GridResolve.ResolveChannel(

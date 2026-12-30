@@ -1,13 +1,13 @@
 # Historia 040: Construir una acequia con ancho, hondo, bocas y toma elegidos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1183-construir
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2026-12-30 (r1183: implementación)
 
 ## Contexto
 **Origen**: decisiones del usuario del 2026-12-29 (tamaño libre, toma ajustable desde la primera versión). Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2 y §6.
@@ -55,7 +55,12 @@ El hash con acequias. Sin ellas, nada.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2026-12-30; `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BuildDitchTests|FullyQualifiedName~DitchBedTests|FullyQualifiedName~SessionDitchesTests"`, solo con las firmas):
+- `Build_WithAChosenWidthAndDepth_DigsThem`: `Expected: DitchProfile { WidthCm = 20, DepthUnits = 3500, … } Actual: { WidthCm = 50, DepthUnits = 3000, … }`.
+- `Build_WithASectionOutOfTheRangeOfItsType_IsRejected` y `Build_WithAMouthWithoutAHollow_IsRejected`: `Assert.False() Failure` (la orden se aplica).
+- `Build_WithAnIntake_FixesTheBedOfTheFirstFace`: `Assert.True() Failure` (rechazada, `ditch_fixed_beds_unsupported`).
+- `Codec_VersionOne_IsRefused`: `Expected: 2 Actual: 1`.
+- `Resolve_IntakeOnTheFirstFace_StartsTheBedThere`: `NotSupportedException : Fixed beds are not supported yet.`
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

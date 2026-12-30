@@ -46,7 +46,7 @@ public static class BuildDitchCodecs
             try
             {
                 return BuildDitches.CommandOf(
-                    StrokeState.Read(reader), reader.ReadInt32(), new Ratio(reader.ReadInt64(), reader.ReadInt64()),
+                    StrokeState.Read(reader), reader.ReadInt32(), default, new Ratio(reader.ReadInt64(), reader.ReadInt64()),
                     ReadPins(reader), ReadFaces(reader));
             }
             catch (Exception error) when (error is ArgumentException or OverflowException)

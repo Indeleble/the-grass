@@ -42,12 +42,24 @@ public static class DitchReasons
     /// <summary>A wall stands on a cell of the face: a ditch only passes under one as a conduit.</summary>
     public const string FaceInWall = "ditch_face_in_wall";
 
+    /// <summary>The width chosen is out of the range of its type.</summary>
+    public const string WidthOutOfRange = "ditch_width_out_of_range";
+
+    /// <summary>The depth chosen is out of the range of its type.</summary>
+    public const string DepthOutOfRange = "ditch_depth_out_of_range";
+
+    /// <summary>The bed fixed on the first face, where the water comes in, is too shallow or too deep.</summary>
+    public const string IntakeOutOfRange = "ditch_intake_out_of_range";
+
+    /// <summary>An end marked as a mouth has no hollow: its outer cell is not lower than that of the land.</summary>
+    public const string MouthWithoutHole = "ditch_mouth_without_hole";
+
     // A command is rejected with a number, which the order log keeps: new ids are added at the end.
     private static readonly string[] Numbered =
     [
         TooDeep, FacesMismatch, UnknownType, CurveTooTight, OutsideMap, FaceHasChannel, FaceOccupied, FaceTooLong,
         FaceTooShort, WithoutFaces, NegativeSlope, FixedBedsUnsupported, RefusedByTheGround,
-        FaceUnderWorks, FaceInWall,
+        FaceUnderWorks, FaceInWall, WidthOutOfRange, DepthOutOfRange, IntakeOutOfRange, MouthWithoutHole,
     ];
 
     /// <summary>The code a command is rejected with for that id.</summary>
