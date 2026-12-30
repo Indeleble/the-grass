@@ -127,19 +127,21 @@ internal sealed class SurfaceFlux
 
     /// <summary>
     /// The new flow of a channel (m²/s), before the donor cap. Its walls rub too: with the hydraulic radius of the
-    /// rectangular section, width × depth / (width + 2 × depth), the friction of the bed is multiplied by
-    /// ((width + 2 × depth) / width)^(4/3) (ADR-0020, note of 2026-12-29).
+    /// rectangular section, width × depth / (width + 2 × wall), the friction of the bed is multiplied by
+    /// ((width + 2 × wall) / width)^(4/3) (ADR-0020, note of 2026-12-29). The wall is wet up to the surface or up to
+    /// the ground, whichever is lower: over a flooded channel there is only water at the sides.
     /// </summary>
     /// <param name="oldFlow">The old flow of the channel.</param>
     /// <param name="depthUnits">The depth over the bed of the channel, not a film.</param>
     /// <param name="slope">Fall of the surface per metre, negative towards the second side.</param>
-    /// <param name="widthCm">The width of the channel.</param>
-    public double ChannelFlow(double oldFlow, long depthUnits, double slope, int widthCm)
+    /// <param name="channel">The channel of the face; with its bed above the ground it has no walls.</param>
+    public double ChannelFlow(double oldFlow, long depthUnits, double slope, in ChannelFace channel)
     {
         // The roots come from the table of depths: the width and the wetted perimeter are whole units too, and
         // the quotient of their roots is the root of the quotient.
-        var width = widthCm * DepthUnitsPerCm;
-        var perimeter = width + (2 * depthUnits);
+        var width = channel.WidthCm * DepthUnitsPerCm;
+        var ditch = Math.Max(0L, channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
+        var perimeter = width + (2 * Math.Min(depthUnits, ditch));
         var walls = (double)perimeter / width * (_cubeRoots.Of(perimeter) / _cubeRoots.Of(width));
 
         return Inertial(oldFlow, oldFlow, depthUnits, slope, walls);

@@ -66,13 +66,13 @@ internal static class ChannelWaterMaps
     private const int RiverPeakUnits = 40_000;
     private const int RiverPeakStep = 150;
 
-    // A field under a metre of water that runs east, with a ditch of 0.5 × 0.3 m along it, and what keeps it covered:
-    // about the flow of Manning, 3.1 m³/s in each row, in a step of 2 s.
+    // A field under 0.3 m of water that runs east, with a ditch of 0.5 × 0.3 m along it, and what keeps it covered:
+    // about the flow of Manning, 0.24 m³/s in each row, in a step of 2 s.
     private const int FloodedRow = 10;
     private const int FloodedDitchFaces = 24;
-    private const double FloodedFall = 0.006;
-    private const double FloodedSheet = 1;
-    private const int FloodedInflowUnits = 62_000;
+    private const double FloodedFall = 0.002;
+    private const double FloodedSheet = 0.3;
+    private const int FloodedInflowUnits = 4_900;
 
     // The cost loads: spike S-7d (4 km with a sheet of 5 cm, ditches of 100 cells anywhere) and a comb of ditches.
     private const int DitchCells = 100;

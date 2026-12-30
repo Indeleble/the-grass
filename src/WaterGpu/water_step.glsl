@@ -320,12 +320,14 @@ float sheet_flow(uint cell, uint other, uint direction, Side from, Side to, int 
 }
 
 // SurfaceFlux.ChannelFlow: what the walls of a rectangular section add to the friction of its bed,
-// ((width + 2 × depth) / width)^(4/3). The width and the wetted perimeter are taken in whole water units, as in the
+// ((width + 2 × wall) / width)^(4/3), with the wall wet up to the surface or up to the ground, whichever is lower, and
+// none if the bed is above the ground. The width and the wetted perimeter are taken in whole water units, as in the
 // twin: a centimetre is 100 units of elevation.
-float wall_factor(uint width_cm, int depth_units)
+float wall_factor(uint width_cm, int bed_units, int depth_units)
 {
+    int wall = min(depth_units, max(0, bed_units * k.units_per_elevation));
     int width = int(width_cm) * k.units_per_elevation * 100;
-    precise float ratio = float(width + 2 * depth_units) / float(width);
+    precise float ratio = float(width + 2 * wall) / float(width);
     precise float walls = ratio * cube_root(ratio);
     return walls;
 }
@@ -384,8 +386,8 @@ void move_channelled_face(uint cell, uint other, uint direction, Side from, Side
     if (channel_flows)
     {
         precise float slope = float(to.surface - from.surface) * k.unit_depth_metres / length_metres;
-        along = inertial(
-            channel_flow_now[slot], channel_flow_now[slot], over_bed, slope, wall_factor(row & 0xFFFFu, over_bed));
+        float walls = wall_factor(row & 0xFFFFu, int(row >> 16), over_bed);
+        along = inertial(channel_flow_now[slot], channel_flow_now[slot], over_bed, slope, walls);
     }
 
     // The quarter of the donor is for the two flows together.
