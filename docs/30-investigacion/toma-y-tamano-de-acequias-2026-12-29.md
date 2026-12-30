@@ -72,7 +72,7 @@ Terreno a 10,00 m, pendiente 0,003, caras de 2 m (la solera baja 6 mm por cara).
 | Tope por subpaso (¼ del agua de la celda) | con 71 subpasos limita a 0,41 m/s | normal a 0,003: 0,2–0,3 m/s. Con pendiente ≥ 0,02 puede frenar: medir |
 | Coste por metro y memoria | iguales a los de 0,5 m (mismas caras y registro) | sin cambio |
 
-**El río no paga los subpasos.** ADR-0020 da por gratis los de la acequia «con río», pero aquí el río lleva 2–10 cm (28–50 subpasos). **Una acequia de 1 m llena los sube a 157 en todo el mapa**, tres veces más; una zanja excavada con 1 m de agua ya cuesta 158 hoy. No es un problema nuevo, pero los hondos de 1 m lo harán frecuente. Va en los criterios de la 010 y la 012a.
+**El río no paga los subpasos.** ADR-0020 da por gratis los de la acequia «con río», pero aquí el río lleva 2–10 cm (28–50 subpasos). **Una acequia de 1 m llena los sube a 157 en todo el mapa**, tres veces más; una zanja excavada con 1 m de agua ya cuesta 158 hoy. No es un problema nuevo, pero los hondos de 1 m lo harán frecuente. Va en los criterios de la 010 y la 012a. **Corrección (2026-12-30, revisión de la 012a):** esas cifras olvidan la charca de inicio, que sube N a 189 en unas 3 horas de juego; una diagonal llena de 1 m pide 197.
 
 **Falta el roce de las paredes.** `SurfaceFlux.Inertial` usa la altura del agua como radio hidráulico: vale para un río, no para un surco. Exceso de caudal frente a Manning con paredes **[cálculo]**:
 
