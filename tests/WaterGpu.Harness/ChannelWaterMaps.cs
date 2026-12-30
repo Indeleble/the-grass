@@ -78,8 +78,9 @@ internal static class ChannelWaterMaps
     private static readonly StrokeSection WideSection = new(100, 1, 6_000);
     private static readonly StrokeSection SpikeSection = new(50, DitchDepthMetres, InflowUnitsPerStep);
 
-    // The open end of obras hidráulicas 046: a flat ditch of 20 faces and a gully of one cell falling beyond it. A
-    // wider slope spreads a sheet whose edges sit on the wet threshold, 1 unit apart between the solvers (IoU 0.973).
+    // The open end of obras hidráulicas 046: a flat ditch of 20 faces and, beyond it, a gully of one cell or a
+    // slope as wide as the map, falling. The sheet on the slope only runs for a while: later its edges sit on the wet
+    // threshold, 1 unit apart between the solvers (IoU 0.973).
     private const int OpenEndHead = 2;
     private const int OpenEndFaces = 20;
     private const double OpenEndGround = 9.5;
@@ -186,12 +187,14 @@ internal static class ChannelWaterMaps
     /// <param name="steps">How long it runs.</param>
     /// <param name="shutsOnTheWay">Whether the open face goes for a while, as when the hole is covered and dug
     /// again.</param>
-    public static DitchMap OpenEnd(int steps, bool shutsOnTheWay = false)
+    /// <param name="wide">Whether the lower ground is a slope as wide as the map, not a gully of one cell.</param>
+    public static DitchMap OpenEnd(int steps, bool shutsOnTheWay = false, bool wide = false)
     {
         const int end = OpenEndHead + OpenEndFaces;
         var valley = Valley(
             PitShape,
-            (x, z) => x > end && z == PitRow ? OpenEndGround - (OpenEndFall * (x - end - 1)) : Land, (_, _) => 0,
+            (x, z) => x > end && (wide || z == PitRow) ? OpenEndGround - (OpenEndFall * (x - end - 1)) : Land,
+            (_, _) => 0,
             Parameters);
         var open = Channel(valley, East(valley, end, PitRow), Land - MouthInDepth);
         open = open with { Channel = open.Channel!.Value with { IsOpenEnd = true } };

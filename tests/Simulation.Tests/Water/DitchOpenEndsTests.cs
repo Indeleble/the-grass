@@ -93,6 +93,55 @@ public sealed class DitchOpenEndsTests
         Assert.Equal(Sorted(South(6, 1), East(6, 2)), rig.OpenFaces());
     }
 
+    // The face of lowest index is the first of the cell in one case and the last in the other.
+    [Theory]
+    [InlineData(6)]
+    [InlineData(3)]
+    public void CornerOfTwoSections_OpensWithThatOfTheLowestFace_OverTheLowestBed(int firstEast)
+    {
+        using var rig = new Rig((x, z) => (x, z) == (6, 4) ? 9.5 : Land);
+        rig.BuildRows(
+        [
+            .. EastRow(firstEast, 5, 3).Select(Canal),
+            .. Enumerable.Range(5, 3).Select(z => Canal(South(6, z)) with { WidthCm = 100, BedUnits = 4_000 }),
+        ]);
+
+        var open = Assert.Single(rig.OpenChannels());
+
+        Assert.Equal(South(6, 4), open.Face);
+        Assert.Equal(new ChannelFace(50, -1_000, 200, 1_000, IsConduit: false, IsOpenEnd: true), open.Channel);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(400, false)]
+    [InlineData(1_000, true)]
+    public void OpenFace_IsWhollyOpenAndNoConduit_WhateverTheCanalOfItsCellIs(int openingPermille, bool isConduit)
+    {
+        using var rig = new Rig((x, z) => (x, z) == (6, 5) ? 9.5 : Land);
+        rig.BuildRows(
+        [
+            .. EastRow(2, 5, 2).Select(Canal),
+            Canal(East(4, 5)) with { OpeningPermille = (ushort)openingPermille, IsConduit = isConduit },
+        ]);
+
+        var open = Assert.Single(rig.OpenChannels());
+
+        Assert.Equal(East(5, 5), open.Face);
+        Assert.Equal(new ChannelFace(50, -2_000, 200, 1_000, IsConduit: false, IsOpenEnd: true), open.Channel);
+    }
+
+    // A shut gate is still a canal of its two cells: neither becomes an end.
+    [Fact]
+    public void ShutGateInAStraightStretch_OpensNothing()
+    {
+        using var rig = new Rig((x, z) => x is 3 or 4 && z is 4 or 6 ? Hole : Land);
+        rig.BuildRows(
+            [Canal(East(2, 5)), Canal(East(3, 5)) with { OpeningPermille = 0 }, Canal(East(4, 5))]);
+
+        Assert.Empty(rig.OpenFaces());
+    }
+
     // The steps the grid draws a diagonal or an open curve with are not corners.
     [Theory]
     [InlineData(1, 1)]
@@ -118,11 +167,14 @@ public sealed class DitchOpenEndsTests
         Assert.NotEmpty(rig.OpenFaces());
     }
 
-    [Fact]
-    public void HoleCellOfAMouth_OpensNothing()
+    // The hole is the cell that owns the face of the mouth in one case and its neighbour in the other.
+    [Theory]
+    [InlineData(1, 0, 1)]
+    [InlineData(5, 6, 4)]
+    public void HoleCellOfAMouth_OpensNothing(int hole, int lower, int mouth)
     {
-        using var rig = new Rig((x, z) => (x, z) == (1, 5) ? Hole : (x, z) == (0, 5) ? 8.5 : Land);
-        rig.Build(EastRow(1, 5, 4), intake: East(1, 5));
+        using var rig = new Rig((x, z) => (x, z) == (hole, 5) ? Hole : (x, z) == (lower, 5) ? 8.5 : Land);
+        rig.Build(EastRow(1, 5, 4), intake: East(mouth, 5));
 
         Assert.Empty(rig.OpenFaces());
     }
@@ -194,6 +246,42 @@ public sealed class DitchOpenEndsTests
         rig.Run(1_800);
 
         Assert.True(rig.Water.DitchDepth(11, 1) < 0.01, $"{rig.Water.DitchDepth(11, 1)} m left");
+    }
+
+    [Fact]
+    public void Corner_LetsTheWaterOutByItsTwoOuterFaces_AndNowhereElse()
+    {
+        static bool InDitch(int x, int z) => (z == 2 && x is >= 1 and <= 6) || (x == 6 && z is >= 2 and <= 7);
+        static bool InHole(int x, int z) => (x, z) is (7, 2) or (6, 1);
+        using var rig = new Rig(
+            (x, z) => InHole(x, z) ? Hole : Land, depth: (x, z) => InDitch(x, z) ? DitchWater : 0);
+        rig.Build([.. EastRow(1, 2, 5), .. Enumerable.Range(2, 5).Select(z => South(6, z))]);
+
+        rig.Run(600);
+
+        Assert.True(rig.Water.DitchDepth(6, 2) < 0.01, $"{rig.Water.DitchDepth(6, 2)} m left");
+        Assert.True(rig.Water.WaterAt(7, 2) > 0, "nothing out to the east");
+        Assert.True(rig.Water.WaterAt(6, 1) > 0, "nothing out to the north");
+        Assert.Equal(0, rig.WaterWhere((x, z) => !InDitch(x, z) && !InHole(x, z)));
+    }
+
+    // The gate shuts its face, not the cell beyond it: what is there goes out, and nothing comes from upstream.
+    [Fact]
+    public void ShuttingTheGateOfTheLastFace_EmptiesTheEndCell_AndKeepsTheWaterUpstream()
+    {
+        using var rig = Full();
+        rig.BuildRows([Canal(rig.EastOf(6, 5)) with { OpeningPermille = 0 }]);
+        rig.Excavate(8, 5, 9.0);
+        var upstream = rig.WaterWhere((x, _) => x <= 6);
+
+        for (var step = 0; step < 600; step++)
+        {
+            rig.Run(1);
+            Assert.Equal(upstream, rig.WaterWhere((x, _) => x <= 6));
+        }
+
+        Assert.True(rig.Water.DitchDepth(7, 5) < 0.01, $"{rig.Water.DitchDepth(7, 5)} m left");
+        Assert.True(rig.Water.WaterAt(8, 5) > 0, "nothing out of the end cell");
     }
 
     [Theory]
@@ -307,6 +395,9 @@ public sealed class DitchOpenEndsTests
 
     private static FaceIndex South(int x, int z) => new((Cell(x, z).Value * 2) + 1);
 
+    // A canal of 0.5 x 0.3 m, open.
+    private static FaceChannelRow Canal(FaceIndex face) => new(face, 50, 3_000, 2_000, 1_000, false);
+
     private static FaceIndex[] EastRow(int from, int z, int count) =>
         [.. Enumerable.Range(from, count).Select(x => East(x, z))];
 
@@ -356,15 +447,17 @@ public sealed class DitchOpenEndsTests
 
         public FaceIndex EastOf(int x, int z) => Shape.EastFace(Cell(x, z));
 
-        public void Build(FaceIndex[] faces, FaceIndex? intake = null)
+        public void Build(FaceIndex[] faces, FaceIndex? intake = null) => BuildRows(
+        [
+            .. faces.Select(face => face == intake
+                ? Canal(face) with { BedUnits = BedOfTheMouth(face), IsIntake = true }
+                : Canal(face)),
+        ]);
+
+        public void BuildRows(FaceChannelRow[] rows)
         {
-            var rows = faces
-                .OrderBy(face => face.Value)
-                .Select(face => new FaceChannelRow(
-                    face, 50, face == intake ? BedOfTheMouth(face) : 3_000, 2_000, 1_000, false, face == intake))
-                .ToArray();
-            Apply(TerrainEdit.ChannelPlacement(rows));
-            _faces.AddRange(faces);
+            Apply(TerrainEdit.ChannelPlacement(rows.OrderBy(row => row.Face.Value).ToArray()));
+            _faces.AddRange(rows.Select(row => row.Face));
         }
 
         public void Remove(FaceIndex face)
@@ -399,11 +492,13 @@ public sealed class DitchOpenEndsTests
         }
 
         /// <summary>The faces the first input of a map would open.</summary>
-        public FaceIndex[] OpenFaces() =>
+        public FaceIndex[] OpenFaces() => [.. OpenChannels().Select(edit => edit.Face)];
+
+        /// <summary>Those faces with what the water receives of them.</summary>
+        public ChannelEdit[] OpenChannels() =>
         [
             .. new WaterChannelEdits(100).Of(_grid, [], [], everyChannel: true)
-                .Where(edit => edit.Channel!.Value.IsOpenEnd)
-                .Select(edit => edit.Face),
+                .Where(edit => edit.Channel!.Value.IsOpenEnd),
         ];
 
         /// <returns>The input of the last of the steps.</returns>
