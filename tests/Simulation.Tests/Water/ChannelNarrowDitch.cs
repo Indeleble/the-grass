@@ -120,10 +120,20 @@ internal sealed class ChannelNarrowDitch : IDisposable
         _faces = new FaceIndex[count];
         _cells = new CellIndex[count + 1];
         _floors = new long[count];
-        Edits = Lay(shape, row);
+        var edits = Lay(shape, row);
         _beds = [.. WaterTestValley.Bed(shape, (x, z) => Base - (ditch.Slope * Along(x, z)))
             .Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit)];
         _outside = [.. Enumerable.Range(0, shape.CellCount).Select(i => new CellIndex(i)).Except(_cells)];
+        PutDry(edits);
+    }
+
+    // The ditch goes in on its own, in a step 0 without water: the depth before a substep is read in the ditch, and
+    // without it in place the whole depth of the channel would count as water.
+    private void PutDry(List<ChannelEdit> edits)
+    {
+        Solver.Solver.BeginStep(0, ChannelTestSolver.Edits(edits), 1);
+        Solver.Solver.Advance(1);
+        Solver.Solver.WaitSummary(0);
     }
 
     // Fills the cells and the faces of the trace from its head, and gives the edits that put the ditch there.
@@ -152,8 +162,6 @@ internal sealed class ChannelNarrowDitch : IDisposable
     }
 
     public ChannelTestSolver Solver { get; }
-
-    private List<ChannelEdit> Edits { get; }
 
     public static NarrowMeasure Measure(NarrowCase ditch) => Measures.GetOrAdd(ditch, key => new(() =>
     {
@@ -187,12 +195,9 @@ internal sealed class ChannelNarrowDitch : IDisposable
         Outlets = [_cells[^1]],
     };
 
-    /// <summary>The first step, with the ditch put in it.</summary>
-    public WaterChunkSummary Start() => Step(
-        1,
-        Solver.Parameters.MinSubsteps,
-        Input with { ChannelEdits = ChannelTestSolver.Edits(Edits).ChannelEdits },
-        () => Solver.Solver.Advance(1));
+    /// <summary>The first step, into the dry ditch.</summary>
+    public WaterChunkSummary Start() =>
+        Step(1, Solver.Parameters.MinSubsteps, Input, () => Solver.Solver.Advance(1));
 
     /// <summary>The step after that of the summary.</summary>
     public WaterChunkSummary Next(WaterChunkSummary summary) =>
@@ -223,7 +228,8 @@ internal sealed class ChannelNarrowDitch : IDisposable
         var arrival = double.NaN;
         var settled = _case.Slope > 0;
 
-        var summary = Start();
+        // As Start, but watched: the dry ditch takes its worst Courant number here.
+        var summary = Watch(1, Solver.Parameters.MinSubsteps, probes, tail, 0);
         var step = 1;
         outflow += summary.OutflowUnits;
         while (step < last)

@@ -42,7 +42,7 @@ Cada criterio es un test con sus casos; el informe da la medida de todos, cumpla
 - [x] Balance de masa exacto a la unidad, 0 celdas negativas y mismo hash con 1 y 16 hilos (un caso por sección).
   - **Cumple** en los 120: descuadre 0, ninguna celda negativa; mismo estado con 1 y 16 hilos en las 5 secciones. — `TheMass_IsExact_…`, `TheWater_IsTheSameWithOneAndSixteenThreads`.
 - [ ] Courant ≤ 1 en todas las caras con el N de la 010.
-  - **NO CUMPLEN 32 de 120**, hasta 1,23, y solo en la primera cara y en los 10 primeros segundos: la zanja está seca y el planificador cuenta con la altura del paso anterior. **Desde entonces, los 120 cumplen en todas las caras** (`TheCourantNumber_OnceTheHeadIsWet_IsUnderOne`). — `TheCourantNumber_IsUnderOne`; la lista, en `ChannelNarrowFailures.Courant`.
+  - **NO CUMPLEN 44 de 120**, hasta 2,87 (1 × 1 a 0,02, 80 %, 45°), en la cabecera (según la revisión r1148, en 2 casos llega a la segunda cara) y en los 10 primeros segundos: la zanja está seca y el planificador cuenta con la altura del paso anterior. **Desde entonces, los 120 cumplen en todas las caras** (`TheCourantNumber_OnceTheHeadIsWet_IsUnderOne`). — `TheCourantNumber_IsUnderOne`; la lista, en `ChannelNarrowFailures.Courant`.
 - [x] Pendiente 0,02 con 0,2 m: se anota si el tope de un cuarto del agua de la celda frena el caudal (dato; si el caudal baja más del 5 %, falla el segundo criterio).
   - **Dato: el tope de un cuarto actúa** (hasta en el 100 % de los movimientos en 0,2 × 1 y el 88 % en 0,2 × 0,2) **pero el caudal de régimen no baja** (peor, ±0,1 %) ni desborda: sube la altura (hasta +31 % sobre la curva) y retrasa la llegada. — `ADitchOf20Cm_AtTwoInAHundred_LosesNoDischarge`.
 - [ ] **GPU, en el valle** (tras la 012a; si no está, queda pendiente en esta ficha): con 200 m de acequia de 1 × 1 llena, el agua cuesta ≤ 4 ms por fotograma (`gpu_budget_ms_per_frame`).
@@ -69,7 +69,7 @@ Los casos saltados tienen destino. `TheKnownFailures_StillFail` falla en cuanto 
 | Caudal, los que desbordan a 0,02 | 6 | 050 |
 | Temblor, 1 × 1 a 0,003, 80 %, 45° | 1 | 050 (el tope frena un tercio de las caras) |
 | Temblor y caudal, 0,2 × 0,2 llana, 5 %, 45° | 1 | 036 (según la revisión, con paredes no tiembla ninguno) |
-| Courant, 10 primeros segundos | 32 | 037, con la boca real |
+| Courant, 10 primeros segundos | 44 | 037, con la boca real |
 
 ## Qué cambia en el hash, la huella y el soak
 Nada.
@@ -87,7 +87,9 @@ Nada.
 - Altura redondeada a escalones de 5 mm: cae `TheSheet_DoesNotTremble` (0,5 × 0,3 llana, 45°, 25 %: `swing mm 0/0/5`).
 - Un caso que cumple, añadido a la lista de temblor: cae `TheKnownFailures_StillFail` (`Tremor: out of the list, they pass: 0,2x0,2 S=0 0deg 80%`).
 
-**Verde final** (2026-12-30, `ChannelNarrow*` en Release): 69 casos, 64 pasan, 5 saltados (los «known failures»), 0 fallan; unos 5 min.
+**Fallo inicial del primer paso** (repaso r1148; `TheCourantNumber_IsMeasuredFromTheFirstStep`, 1 × 1 a 0,02, 45°, 80 %): `Assert.InRange() Failure`, rango 2,8–2,95 y valor 1,08.
+
+**Verde final** (2026-12-30, `ChannelNarrow*` en Release): 70 casos, 65 pasan, 5 saltados (los «known failures»), 0 fallan; unos 5 min.
 
 ### Tabla de medidas (pasos de 2 s, aporte en cada subpaso; cada fila, 0° y 45° y los tres caudales)
 | Sección | Pendiente | Altura frente a la curva | Temblor máx. (mm) | Caudal, peor | Fuera, máx. (m³) | Llegada, peor frente a ×8 | Courant máx. (10 primeros s) |
@@ -95,23 +97,23 @@ Nada.
 | 0,2 × 0,2 | 0 | −23 % a −8 % | **2,66** | **−9,8 %** | 0 | −4 % | 0,80 |
 | 0,2 × 0,2 | 0,001 | −31 % a −8 % | 1,07 | 0,0 % | 0 | 0 % | 0,90 |
 | 0,2 × 0,2 | 0,003 | −33 % a −7 % | 1,07 | 0,0 % | 0 | 0 % | 0,99 |
-| 0,2 × 0,2 | 0,02 | −8 % a +31 % | 0,75 | +0,1 % | 0 | **+107 %** | 0,97 |
-| 0,2 × 1 | 0 | −45 % a −19 % | 2,66 | 0,0 % | 0 | −1 % | 1,10 |
-| 0,2 × 1 | 0,001 | −47 % a −19 % | 2,49 | 0,0 % | 0 | −1 % | 1,05 |
-| 0,2 × 1 | 0,003 | −54 % a −21 % | 1,26 | 0,0 % | 0 | **+18 %** | 1,17 |
-| 0,2 × 1 | 0,02 | −24 % a +13 % | 0,54 | +0,1 % | 0 | **+118 %** | 1,10 |
+| 0,2 × 0,2 | 0,02 | −8 % a +31 % | 0,75 | +0,1 % | 0 | **+107 %** | 1,06 |
+| 0,2 × 1 | 0 | −45 % a −19 % | 2,66 | 0,0 % | 0 | −1 % | 1,30 |
+| 0,2 × 1 | 0,001 | −47 % a −19 % | 2,49 | 0,0 % | 0 | −1 % | 1,20 |
+| 0,2 × 1 | 0,003 | −54 % a −21 % | 1,26 | 0,0 % | 0 | **+18 %** | 1,49 |
+| 0,2 × 1 | 0,02 | −24 % a +13 % | 0,54 | +0,1 % | 0 | **+118 %** | 2,25 |
 | 0,5 × 0,3 | 0 | −17 % a −6 % | 0,86 | −0,3 % | 0 | −2 % | 0,98 |
 | 0,5 × 0,3 | 0,001 | −22 % a −5 % | 0,64 | 0,0 % | 0 | 0 % | 1,06 |
 | 0,5 × 0,3 | 0,003 | −24 % a −5 % | 0,64 | 0,0 % | 0 | +4 % | 1,23 |
-| 0,5 × 0,3 | 0,02 | −6 % a +46 % | 0,10 | **−8,6 %** | **81** | **+112 %** | 1,15 |
+| 0,5 × 0,3 | 0,02 | −6 % a +46 % | 0,10 | **−8,6 %** | **81** | **+112 %** | 1,50 |
 | 0,5 × 0,5 | 0 | −23 % a −8 % | 1,34 | 0,0 % | 0 | −1 % | 1,18 |
-| 0,5 × 0,5 | 0,001 | −27 % a −8 % | 0,64 | 0,0 % | 0 | 0 % | 0,98 |
-| 0,5 × 0,5 | 0,003 | −31 % a −8 % | 0,79 | 0,0 % | 0 | +3 % | 1,08 |
-| 0,5 × 0,5 | 0,02 | +5 % a +50 % | 0,07 | −4,2 % | **76** | **+110 %** | 1,04 |
-| 1 × 1 | 0 | −21 % a −8 % | 0,59 | 0,0 % | 0 | −1 % | 1,06 |
-| 1 × 1 | 0,001 | −22 % a −7 % | 0,67 | 0,0 % | 0 | −1 % | 1,02 |
-| 1 × 1 | 0,003 | −25 % a −8 % | **31,86** | +0,1 % | 0 | **+65 %** | 1,11 |
-| 1 × 1 | 0,02 | +24 % a +59 % | 0,10 | **−15,3 %** | **300** | **+126 %** | 1,21 |
+| 0,5 × 0,5 | 0,001 | −27 % a −8 % | 0,64 | 0,0 % | 0 | 0 % | 1,07 |
+| 0,5 × 0,5 | 0,003 | −31 % a −8 % | 0,79 | 0,0 % | 0 | +3 % | 1,33 |
+| 0,5 × 0,5 | 0,02 | +5 % a +50 % | 0,07 | −4,2 % | **76** | **+110 %** | 1,89 |
+| 1 × 1 | 0 | −21 % a −8 % | 0,59 | 0,0 % | 0 | −1 % | 1,80 |
+| 1 × 1 | 0,001 | −22 % a −7 % | 0,67 | 0,0 % | 0 | −1 % | 1,71 |
+| 1 × 1 | 0,003 | −25 % a −8 % | **31,86** | +0,1 % | 0 | **+65 %** | 2,17 |
+| 1 × 1 | 0,02 | +24 % a +59 % | 0,10 | **−15,3 %** | **300** | **+126 %** | 2,87 |
 
 Altura, temblor y caudal: a 50, 100 y 150 m. En negrita, lo que incumple (la altura y el Courant, sin marcar). El límite de temblor es el mayor de 2 mm y el 5 % de la altura: 0,2 × 1 llana cumple con 2,66.
 
@@ -120,7 +122,7 @@ Altura, temblor y caudal: a 50, 100 y 150 m. En negrita, lo que incumple (la alt
 - **0,2 × 0,2 llana, 5 %, 45°**: aquí el tope no actúa. Con los 2 subpasos mínimos (1 s cada uno), el caudal vaga entre 133 y 165 mL/s (aporte, 150) aunque se alargue a 12 h; la parada a las 3,5 h lo pilla en −10 %. Con ×4 se queda en 150,0.
 
 ### Con 4 veces más subpasos (los 120, medido una vez; `TheFailuresWithMoreSubsteps_AreNoted` repite los que fallan en temblor o caudal)
-Courant ≤ 0,43, y todos los casos por debajo de 0,02 cumplen temblor y caudal. **A 0,02, sin paredes, tiemblan de 132 a 880 mm 13 de los 30** (al 25 y 80 %) y rebosan 13: el tope frena el frente y a la vez amortigua esas ondas. La 050 va por eso después de la 036.
+Courant ≤ 0,43 sin contar el primer paso (que va con los subpasos mínimos, sin multiplicar), y todos los casos por debajo de 0,02 cumplen temblor y caudal. **A 0,02, sin paredes, tiemblan de 132 a 880 mm 13 de los 30** (al 25 y 80 %) y rebosan 13: el tope frena el frente y a la vez amortigua esas ondas. La 050 va por eso después de la 036.
 
 ### Con el paso de 60 s del mundo (llanas; `TheFlatDitchWithTheStepOfTheWorld_IsNoted`)
 Con el aporte repartido, **ninguna de las 30 tiembla** y el caudal queda a ≤ 0,1 %. Sí rebosan 18 al llenarse en seco, 15 de ellas menos de 0,6 m³ y hasta 9 m³ en 1 × 1 al 80 %: el planificador parte de 2 subpasos de 30 s. Es el llenado en seco de OH12, que se mide con la boca (037).
@@ -132,7 +134,7 @@ Si el aporte de cada paso de 2 s entra entero al empezar, tiemblan estos cinco c
 - **Pasos de 2 s** (los de `ChannelFidelityTests`) con los subpasos de `Plan` `[PREGUNTA: aplicada la recomendada]`. El aporte se reparte entre los subpasos, como entrará por una boca.
 - Terreno que solo cae a lo largo del trazo; a 45°, escalera de caras de 141 cm. Salida libre en la última celda.
 - Altura: media de las dos celdas de la cara, cada una sobre el fondo de su propia zanja (punto medio de la oscilación). Temblor: máximo menos mínimo en todos los subpasos de los 300 últimos pasos (10 min; con pasos de 60 s, los mismos 10 min). Caudal: media de todos los subpasos de esa ventana.
-- Courant: en cada subpaso de todo el recorrido, con la altura de antes del subpaso.
+- Courant: en cada subpaso de todo el recorrido, desde el primero, con la altura de antes del subpaso. Para eso la zanja se pone antes, en un paso 0 sin agua.
 - Curva de remanso sin término advectivo (el esquema no lo tiene), desde el calado crítico en la salida.
 
 ### `[PREGUNTA]` para el usuario: ¿sube el mínimo a 0,3 m?

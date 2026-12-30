@@ -105,8 +105,8 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheCourantNumber_IsUnderOne(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Courant), AssertCourant);
 
-    [Theory(Skip = "Courant up to 1.23, only on the first face and in the first 10 s: the ditch is dry and the "
-        + "planner counts on the depth of the step before. To be seen with a real intake, obras hidráulicas 037.")]
+    [Theory(Skip = "Courant up to 2.87 (1x1 at 0.02 45 deg 80%), at the head and in the first 10 s: the ditch is dry "
+        + "and the planner counts on the depth of the step before. To be seen with a real intake, hidráulicas 037.")]
     [MemberData(nameof(Sections))]
     public void TheCourantNumberOfTheKnownFailures_IsUnderOne(int section) =>
         Check(Of(section, ChannelNarrowFailures.Courant), AssertCourant);
