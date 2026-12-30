@@ -4,14 +4,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using TheGrass.Simulation.Loop;
 using Xunit;
+using Xunit.Sdk;
 
 namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
 /// Ditches of 0.2 to 1 m on the CPU twin (obras hidráulicas 034; CA-55 and CA-57). Each criterion is a test over the
-/// sections; the cases that fail it are in <see cref="ChannelNarrowFailures"/>, with a skipped test of their own. The
-/// runs have steps of 2 s, as <see cref="ChannelFidelityTests"/>: the inflow enters once a step, and with the 60 s of
-/// the world it is a gush.
+/// sections; the cases that fail it are in <see cref="ChannelNarrowFailures"/>, with a skipped test of their own and
+/// another that has them still fail. The runs have steps of 2 s, as <see cref="ChannelFidelityTests"/>, and the
+/// inflow enters every substep, as from an intake.
 /// </summary>
 [Trait("Category", "Slow")]
 public sealed class ChannelNarrowTests(ITestOutputHelper output)
@@ -30,8 +31,8 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheSheet_DoesNotTremble(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Tremor), AssertStill);
 
-    [Theory(Skip = "Trembles, all at 45 deg: 0.2x0.2 flat 5% swings 3.4 mm at 35 mm of depth; 0.2x1 and 1x1 at 80% "
-        + "up to 133 mm. Obras hidráulicas 034: the user decides.")]
+    [Theory(Skip = "Trembles, both at 45 deg: 0.2x0.2 flat 5% swings 2.7 mm at 34 mm of depth (substeps of 1 s; "
+        + "none with the walls of obras hidráulicas 036); 1x1 at 0.003 80%, 32 mm (the quarter of the donor: 050).")]
     [MemberData(nameof(Sections))]
     public void TheSheetOfTheKnownFailures_DoesNotTremble(int section) =>
         Check(Of(section, ChannelNarrowFailures.Tremor), AssertStill);
@@ -41,26 +42,30 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheDischarge_IsTheInflow(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Discharge), AssertDischarge);
 
-    [Theory(Skip = "Discharge off the inflow at 80%: +47% (0.2x1 flat), -35% (1x1 flat), -15% (1x1 at 0.02), -9% "
-        + "(0.5x0.3 at 0.02). Obras hidráulicas 034: the user decides.")]
+    [Theory(Skip = "At 0.02 80% the quarter of the donor raises the water over the banks of 0.5 to 1 m, up to "
+        + "300 m3 out and -15% (obras hidráulicas 050); 0.2x0.2 flat 5% at 45 deg does not settle, -10% (036).")]
     [MemberData(nameof(Sections))]
     public void TheDischargeOfTheKnownFailures_IsTheInflow(int section) =>
         Check(Of(section, ChannelNarrowFailures.Discharge), AssertDischarge);
 
-    [Theory(Skip = "Until obras hidráulicas 036 (friction of the walls): off the backwater curve by up to -55% "
-        + "(0.2x1 at 0.003), and above it where the quarter of the donor holds the water at 0.02.")]
+    [Theory]
     [MemberData(nameof(Sections))]
-    public void TheLevel_IsThatOfTheBackwaterCurve(int section) => Check(
-        Of(section, ChannelNarrowMatrix.All),
-        ditch => Assert.InRange(ChannelNarrowDitch.Measure(ditch).WorstLevelError, -LevelTolerance, LevelTolerance));
+    public void TheLevel_IsThatOfTheBackwaterCurve(int section) =>
+        Check(Passing(section, ChannelNarrowFailures.Level), AssertLevel);
+
+    [Theory(Skip = "Off the backwater curve: as low as -54% (0.2x1 at 0.003) without the friction of the walls (obras "
+        + "hidráulicas 036), and up to +59% at 0.02, where the quarter of the donor holds the water (050).")]
+    [MemberData(nameof(Sections))]
+    public void TheLevelOfTheKnownFailures_IsThatOfTheBackwaterCurve(int section) =>
+        Check(Of(section, ChannelNarrowFailures.Level), AssertLevel);
 
     [Theory]
     [MemberData(nameof(Sections))]
     public void TheWater_ArrivesAsWithMoreSubsteps(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Arrival), AssertArrival);
 
-    [Theory(Skip = "Late at 0.02 (and 1x1 at 0.003 80%) by up to 144% (1x1 at 0.02: 2.2 min against 0.9), for 0.2 "
-        + "to 1 m: the quarter of the donor holds the front. Obras hidráulicas 034: the user decides.")]
+    [Theory(Skip = "Late at 0.02, and at 80% at 0.003, by up to 126% (1x1 at 0.02 25%: 2.9 min against 1.3): the "
+        + "quarter of the donor holds the front. Until obras hidráulicas 050.")]
     [MemberData(nameof(Sections))]
     public void TheWaterOfTheKnownFailures_ArrivesAsWithMoreSubsteps(int section) =>
         Check(Of(section, ChannelNarrowFailures.Arrival), AssertArrival);
@@ -89,9 +94,7 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
 
         for (var step = 0; step < 300; step++)
         {
-            summaries = (
-                one.Solver.Step(one.Substeps(summaries.One), one.Input),
-                sixteen.Solver.Step(sixteen.Substeps(summaries.Sixteen), sixteen.Input));
+            summaries = (one.Next(summaries.One), sixteen.Next(summaries.Sixteen));
         }
 
         ChannelTestSolver.AssertSameState(one.Solver.State, sixteen.Solver.State);
@@ -102,11 +105,35 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheCourantNumber_IsUnderOne(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Courant), AssertCourant);
 
-    [Theory(Skip = "Courant up to 1.64 with the substeps of the planner, mostly at 80% and at 45 deg. Obras "
-        + "hidráulicas 034: the user decides.")]
+    [Theory(Skip = "Courant up to 1.23, only on the first face and in the first 10 s: the ditch is dry and the "
+        + "planner counts on the depth of the step before. To be seen with a real intake, obras hidráulicas 037.")]
     [MemberData(nameof(Sections))]
     public void TheCourantNumberOfTheKnownFailures_IsUnderOne(int section) =>
         Check(Of(section, ChannelNarrowFailures.Courant), AssertCourant);
+
+    // The failures above are of the first seconds alone: from then on, every face of every case is under one.
+    [Theory]
+    [MemberData(nameof(Sections))]
+    public void TheCourantNumber_OnceTheHeadIsWet_IsUnderOne(int section) => Check(
+        Of(section, ChannelNarrowMatrix.All),
+        ditch =>
+        {
+            var measure = ChannelNarrowDitch.Measure(ditch);
+            Assert.True(measure.LaterCourant <= 1, $"{measure}");
+        });
+
+    // A skipped test says nothing when its cases get better: this one does, and then the case leaves its list.
+    [Theory]
+    [MemberData(nameof(Sections))]
+    public void TheKnownFailures_StillFail(int section)
+    {
+        AssertStillFail(section, nameof(ChannelNarrowFailures.Tremor), ChannelNarrowFailures.Tremor, AssertStill);
+        AssertStillFail(
+            section, nameof(ChannelNarrowFailures.Discharge), ChannelNarrowFailures.Discharge, AssertDischarge);
+        AssertStillFail(section, nameof(ChannelNarrowFailures.Level), ChannelNarrowFailures.Level, AssertLevel);
+        AssertStillFail(section, nameof(ChannelNarrowFailures.Arrival), ChannelNarrowFailures.Arrival, AssertArrival);
+        AssertStillFail(section, nameof(ChannelNarrowFailures.Courant), ChannelNarrowFailures.Courant, AssertCourant);
+    }
 
     // The datum of the story: at 0.02 the quarter of the donor holds the faces, but the ditch of 0.2 m ends up
     // carrying its inflow, deeper.
@@ -119,21 +146,26 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
             Assert.True(measure.Discharge.Min() >= 0.95 * measure.Inflow, $"{measure}");
         });
 
-    // Noted only: the flat ditches with the step of the world, their inflow in one gush every 60 s. The discharge of
-    // these lines is read at the end of each step, right before a gush, and is not that of the criterion.
+    // Noted only: the flat ditches with the step of the world, and the inflow still in every substep.
     [Theory]
     [MemberData(nameof(Sections))]
     public void TheFlatDitchWithTheStepOfTheWorld_IsNoted(int section) => Note(
         Of(section, ChannelNarrowMatrix.All.Where(ditch => ditch.Slope == 0)
             .Select(ditch => ditch with { StepSeconds = 60 })));
 
+    // Noted only: the inflow of each step in one gush makes these tremble by itself. No intake pours like that.
+    [Fact]
+    public void AGushEveryStep_IsNoted() => Note(new NarrowCase[]
+    {
+        new(0.2, 0.2, 0, 45, 5), new(0.2, 1, 0, 45, 80), new(0.2, 1, 0.003, 45, 80),
+        new(1, 1, 0, 45, 80), new(1, 1, 0.001, 45, 80),
+    }.Select(ditch => ditch with { Gush = true }));
+
     // Noted only: what the failing cases do with 4 times the substeps.
     [Fact]
     public void TheFailuresWithMoreSubsteps_AreNoted() => Note(
-        ChannelNarrowFailures.Tremor.Concat(
-        [
-            new(1, 1, 0.02, 0, 80), new(0.5, 0.3, 0.02, 45, 80), new(0.2, 0.2, 0.02, 45, 25),
-        ]).Select(ditch => ditch with { SubstepFactor = 4 }));
+        ChannelNarrowFailures.Tremor.Concat(ChannelNarrowFailures.Discharge).Distinct()
+            .Select(ditch => ditch with { SubstepFactor = 4 }));
 
     private static void AssertStill(NarrowCase ditch)
     {
@@ -145,12 +177,19 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
         }
     }
 
-    // A flat case that reaches 12 h without its regime fails too.
+    // A flat case that reaches 12 h without its regime fails too, and so does one that spills over its banks.
     private static void AssertDischarge(NarrowCase ditch)
     {
         var measure = ChannelNarrowDitch.Measure(ditch);
         Assert.True(measure.Settled, $"{measure}");
+        Assert.True(measure.OutsideLitres == 0, $"{measure}");
         Assert.True(measure.WorstDischargeError <= DischargeTolerance, $"{measure}");
+    }
+
+    private static void AssertLevel(NarrowCase ditch)
+    {
+        var measure = ChannelNarrowDitch.Measure(ditch);
+        Assert.True(Math.Abs(measure.WorstLevelError) <= LevelTolerance, $"{measure}");
     }
 
     private static void AssertArrival(NarrowCase ditch)
@@ -168,6 +207,16 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     {
         var measure = ChannelNarrowDitch.Measure(ditch);
         Assert.True(measure.Courant <= 1, $"{measure}");
+    }
+
+    private static void AssertStillFail(
+        int section, string criterion, NarrowCase[] failures, Action<NarrowCase> assert)
+    {
+        var cases = Of(section, failures).ToList();
+        Parallel.ForEach(cases, ditch => ChannelNarrowDitch.Measure(ditch));
+        var passing = cases.Where(ditch => Record.Exception(() => assert(ditch)) is not XunitException).ToList();
+
+        Assert.True(passing.Count == 0, $"{criterion}: out of the list, they pass: {string.Join(", ", passing)}");
     }
 
     private static IEnumerable<NarrowCase> Of(int section, IEnumerable<NarrowCase> cases) => cases.Where(ditch =>

@@ -14,12 +14,13 @@ namespace TheGrass.Simulation.Tests.Water;
 /// <param name="Slope">Fall per metre along the trace.</param>
 /// <param name="Degrees">0, along the grid, or 45, a staircase of faces.</param>
 /// <param name="FlowPercent">Of the full section.</param>
+/// <param name="Gush">The inflow of a step enters whole at its start, not shared among its substeps.</param>
 internal sealed record NarrowCase(
     double Width, double Depth, double Slope, int Degrees, int FlowPercent, int StepSeconds = 2,
-    int SubstepFactor = 1, bool UpToArrival = false)
+    int SubstepFactor = 1, bool UpToArrival = false, bool Gush = false)
 {
     public override string ToString() =>
-        $"{Width}x{Depth} S={Slope} {Degrees}deg {FlowPercent}% dt={StepSeconds}s";
+        $"{Width}x{Depth} S={Slope} {Degrees}deg {FlowPercent}% dt={StepSeconds}s{(Gush ? " gush" : "")}";
 }
 
 /// <summary>What a run gives; the arrays are those of the faces at 50, 100 and 150 m.</summary>
@@ -35,10 +36,17 @@ internal sealed class NarrowMeasure
     public required double Hours { get; init; }
     public required bool Settled { get; init; }
     public required double Courant { get; init; }
+
+    /// <summary>Without the first seconds, when the water enters a dry ditch.</summary>
+    public required double LaterCourant { get; init; }
+
     public required double CappedShare { get; init; }
     public required long Imbalance { get; init; }
     public required int LowestCell { get; init; }
+
+    /// <summary>The most out of the cells of the ditch at the end of any step.</summary>
     public required double OutsideLitres { get; init; }
+
     public required int MostSubsteps { get; init; }
 
     public bool Trembles => Enumerable.Range(0, 3).Any(i => Swing[i] > Math.Max(0.002, 0.05 * Level[i]));
@@ -52,7 +60,8 @@ internal sealed class NarrowMeasure
         $"{Case} | Q {Inflow * 1000:0.###} L/s -> {Join(Discharge, 1000, "0.###")} | h mm {Join(Level, 1000, "0.#")}"
         + $" (curve {Join(Curve, 1000, "0.#")}, worst {WorstLevelError:+0%;-0%}) | swing mm {Join(Swing, 1000, "0.##")}"
         + $" | arrival {ArrivalMinute:0.#} min | {Hours:0.#} h{(Settled ? "" : " NOT SETTLED")}"
-        + $" | Courant {Courant:0.00} N<={MostSubsteps} | capped {CappedShare:0.0%} | outside {OutsideLitres:0.#} L"
+        + $" | Courant {Courant:0.00} (later {LaterCourant:0.00}) N<={MostSubsteps}"
+        + $" | capped {CappedShare:0.0%} | outside {OutsideLitres:0.#} L"
         + $" | imbalance {Imbalance} min cell {LowestCell}";
 
     private static string Join(double[] values, double scale, string format) =>
@@ -60,8 +69,8 @@ internal sealed class NarrowMeasure
 }
 
 /// <summary>
-/// A ditch of 200 m, dry at first, fed at its head every step and with a free outlet at its end, on ground that
-/// only falls along the trace, with the substeps of the planner (obras hidráulicas 034).
+/// A ditch of 200 m, dry at first, fed at its head every substep, as an intake would, and with a free outlet at its
+/// end, on ground that only falls along the trace, with the substeps of the planner (obras hidráulicas 034).
 /// </summary>
 internal sealed class ChannelNarrowDitch : IDisposable
 {
@@ -71,8 +80,11 @@ internal sealed class ChannelNarrowDitch : IDisposable
     private const double UnitCubicMetres = 1 / WaterKernelCoefficients.UnitsPerCubicMetre;
     private const int ChunkSide = 16;
 
-    // The window of the story: the last 300 steps.
-    private const int Window = 300;
+    // The window of the story: the last 300 steps of 2 s, or the same time with longer ones.
+    private const int WindowSeconds = 600;
+
+    // While the head fills from dry, the planner still counts on the depth of the step before.
+    private const int FirstSeconds = 10;
 
     private static readonly double[] Probes = [50, 100, 150];
 
@@ -84,6 +96,7 @@ internal sealed class ChannelNarrowDitch : IDisposable
     private readonly CellIndex[] _cells;
     private readonly long[] _floors;
     private readonly long[] _beds;
+    private readonly CellIndex[] _outside;
 
     public ChannelNarrowDitch(NarrowCase ditch, IPartitionRunner? runner = null)
     {
@@ -110,6 +123,7 @@ internal sealed class ChannelNarrowDitch : IDisposable
         Edits = Lay(shape, row);
         _beds = [.. WaterTestValley.Bed(shape, (x, z) => Base - (ditch.Slope * Along(x, z)))
             .Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit)];
+        _outside = [.. Enumerable.Range(0, shape.CellCount).Select(i => new CellIndex(i)).Except(_cells)];
     }
 
     // Fills the cells and the faces of the trace from its head, and gives the edits that put the ditch there.
@@ -166,17 +180,25 @@ internal sealed class ChannelNarrowDitch : IDisposable
         FullDischarge(_case.Width, _case.Depth, _case.Slope) * _case.FlowPercent / 100 * _case.StepSeconds
         * WaterKernelCoefficients.UnitsPerCubicMetre);
 
-    public WaterStepInput Input => new()
+    // Without a gush the head is still named, so that its chunk is computed from the first substep.
+    private WaterStepInput Input => new()
     {
-        RiverInflows = [new WaterDeposit(_cells[0], UnitsPerStep)],
+        RiverInflows = [new WaterDeposit(_cells[0], _case.Gush ? UnitsPerStep : 0)],
         Outlets = [_cells[^1]],
     };
 
     /// <summary>The first step, with the ditch put in it.</summary>
-    public WaterChunkSummary Start() =>
-        Solver.Step(Solver.Parameters.MinSubsteps, Input with { ChannelEdits = ChannelTestSolver.Edits(Edits).ChannelEdits });
+    public WaterChunkSummary Start() => Step(
+        1,
+        Solver.Parameters.MinSubsteps,
+        Input with { ChannelEdits = ChannelTestSolver.Edits(Edits).ChannelEdits },
+        () => Solver.Solver.Advance(1));
 
-    public int Substeps(WaterChunkSummary summary) =>
+    /// <summary>The step after that of the summary.</summary>
+    public WaterChunkSummary Next(WaterChunkSummary summary) =>
+        Step(summary.Step + 1, Substeps(summary), Input, () => Solver.Solver.Advance(1));
+
+    private int Substeps(WaterChunkSummary summary) =>
         WaterSubstepPlanner.Plan(summary, Solver.Parameters, _faceCm) * _case.SubstepFactor;
 
     public void Dispose() => Solver.Dispose();
@@ -194,9 +216,10 @@ internal sealed class ChannelNarrowDitch : IDisposable
         var last = _case.Slope > 0 ? 2 * stepsPerHour : 12 * stepsPerHour;
         var inflow = UnitsPerStep * UnitCubicMetres / _case.StepSeconds;
         var probes = Probes.Select(at => (int)Math.Ceiling(at * 100 / _faceCm) - 1).ToArray();
-        var tail = new Tail(probes.Length);
+        var window = WindowSeconds / _case.StepSeconds;
+        var tail = new Tail(probes.Length, window);
         var at150 = new List<double>();
-        var (outflow, lowestCell) = (0L, 0);
+        var (outflow, lowestCell, outside) = (0L, 0, 0L);
         var arrival = double.NaN;
         var settled = _case.Slope > 0;
 
@@ -205,10 +228,11 @@ internal sealed class ChannelNarrowDitch : IDisposable
         outflow += summary.OutflowUnits;
         while (step < last)
         {
-            var slot = step % Window;
+            var slot = step % window;
             step++;
-            summary = Step(step, Substeps(summary), probes, tail, slot);
+            summary = Watch(step, Substeps(summary), probes, tail, slot);
             outflow += summary.OutflowUnits;
+            outside = Math.Max(outside, _outside.Sum(cell => (long)Solver.Solver.Current.WaterAt(cell)));
             lowestCell = Math.Min(lowestCell, _cells.Min(cell => Solver.Solver.Current.WaterAt(cell)));
             if (double.IsNaN(arrival) && tail.Discharge[2][slot] >= inflow / 2)
             {
@@ -232,7 +256,6 @@ internal sealed class ChannelNarrowDitch : IDisposable
 
         var state = Solver.State;
         var all = Enumerable.Range(0, Solver.Shape.CellCount).Select(i => new CellIndex(i)).ToArray();
-        var inDitch = _cells.ToHashSet();
         var levels = probes.Select((_, p) => (tail.Lowest[p].Min() + tail.Highest[p].Max()) / 2).ToArray();
 
         return new NarrowMeasure
@@ -248,10 +271,11 @@ internal sealed class ChannelNarrowDitch : IDisposable
             Hours = (double)step / stepsPerHour,
             Settled = settled,
             Courant = tail.Courant,
+            LaterCourant = tail.LaterCourant,
             CappedShare = tail.Capped.Sum() / (double)Math.Max(1, tail.Moving.Sum()),
             Imbalance = ((long)UnitsPerStep * step) - outflow - all.Sum(cell => (long)state.WaterAt(cell)),
             LowestCell = Math.Min(lowestCell, all.Min(state.WaterAt)),
-            OutsideLitres = all.Where(cell => !inDitch.Contains(cell)).Sum(cell => (long)state.WaterAt(cell)) / 10.0,
+            OutsideLitres = outside / 10.0,
             MostSubsteps = tail.MostSubsteps,
         };
     }
@@ -259,15 +283,39 @@ internal sealed class ChannelNarrowDitch : IDisposable
     private static bool HasSettled(List<double> at150) =>
         at150.Count > 1 && at150[^1] > 0 && Math.Abs(at150[^1] - at150[^2]) < 0.01 * at150[^1];
 
-    // One step, taken substep by substep to see the Courant number and the swing of each.
-    private WaterChunkSummary Step(long step, int substeps, int[] probes, Tail tail, int slot)
+    // One step, taken substep by substep: its inflow, whole at the start or shared among them, and what each does.
+    private WaterChunkSummary Step(long step, int substeps, WaterStepInput input, Action advance)
     {
-        Solver.Solver.BeginStep(step, Input, substeps);
-        tail.Open(slot, substeps);
+        Solver.Solver.BeginStep(step, input, substeps);
         for (var i = 0; i < substeps; i++)
+        {
+            if (!_case.Gush)
+            {
+                var share = ((long)UnitsPerStep * (i + 1) / substeps) - ((long)UnitsPerStep * i / substeps);
+                var current = Solver.Solver.Current;
+                current.SetWater(_cells[0], current.WaterAt(_cells[0]) + (int)share);
+            }
+
+            advance();
+        }
+
+        return Solver.Solver.WaitSummary(step);
+    }
+
+    // A step with the Courant number, the discharge and the swing of each substep.
+    private WaterChunkSummary Watch(long step, int substeps, int[] probes, Tail tail, int slot)
+    {
+        tail.Open(slot, substeps);
+
+        return Step(step, substeps, Input, () =>
         {
             var (worst, held, moving) = Advance((double)_case.StepSeconds / substeps);
             tail.Courant = Math.Max(tail.Courant, worst);
+            if (step * _case.StepSeconds > FirstSeconds)
+            {
+                tail.LaterCourant = Math.Max(tail.LaterCourant, worst);
+            }
+
             tail.Capped[slot] += held;
             tail.Moving[slot] += moving;
             for (var p = 0; p < probes.Length; p++)
@@ -275,16 +323,9 @@ internal sealed class ChannelNarrowDitch : IDisposable
                 var level = Level(probes[p]);
                 tail.Lowest[p][slot] = Math.Min(tail.Lowest[p][slot], level);
                 tail.Highest[p][slot] = Math.Max(tail.Highest[p][slot], level);
+                tail.Discharge[p][slot] += Flow(probes[p]) / substeps;
             }
-        }
-
-        var summary = Solver.Solver.WaitSummary(step);
-        for (var p = 0; p < probes.Length; p++)
-        {
-            tail.Discharge[p][slot] = Flow(probes[p]);
-        }
-
-        return summary;
+        });
     }
 
     // One substep: the worst Courant number of its faces, those held by the quarter of the donor and those moving.
@@ -334,22 +375,25 @@ internal sealed class ChannelNarrowDitch : IDisposable
     /// <summary>Puts the same depth of water, in metres, in every cell of the ditch.</summary>
     public void Fill(double depth)
     {
-        const double cellAreaCm2 = WaterKernelCoefficients.CellSideMetres * WaterKernelCoefficients.CellSideMetres * 10_000;
+        const double cellSideCm = WaterKernelCoefficients.CellSideMetres * 100;
         foreach (var cell in _cells)
         {
             Assert.True(Solver.Solver.Ditches.TryGet(cell, out var ditch));
-            Solver.Solver.Current.SetWater(
-                cell, (int)Math.Round(depth / WaterKernelCoefficients.UnitDepthMetres * ditch.AreaCm2 / cellAreaCm2));
+            var units = depth / WaterKernelCoefficients.UnitDepthMetres * ditch.AreaCm2 / (cellSideCm * cellSideCm);
+            Solver.Solver.Current.SetWater(cell, (int)Math.Round(units));
         }
     }
 
-    // Over the bed of a face, the mean of the surfaces of its two cells, in metres.
-    public double Level(int face)
-    {
-        var current = Solver.Solver.Current;
-        var sum = Surface(face, current.WaterAt(_cells[face])) + Surface(face + 1, current.WaterAt(_cells[face + 1]));
+    /// <summary>The depth at a face: the mean of its two cells, each over the floor of its own ditch, in metres.
+    /// </summary>
+    public double Level(int face) => (Depth(face) + Depth(face + 1)) / 2;
 
-        return ((sum / 2.0) - _floors[face]) * WaterKernelCoefficients.UnitDepthMetres;
+    private double Depth(int k)
+    {
+        Assert.True(Solver.Solver.Ditches.TryGet(_cells[k], out var ditch));
+
+        return (Surface(k, Solver.Solver.Current.WaterAt(_cells[k])) - ditch.Floor)
+            * WaterKernelCoefficients.UnitDepthMetres;
     }
 
     // Along the channel and over the rest of the side of the cell, in m³/s.
@@ -362,19 +406,21 @@ internal sealed class ChannelNarrowDitch : IDisposable
     }
 
     /// <summary>What is kept of the last steps of a run, and the worst of all of them.</summary>
-    private sealed class Tail(int probes)
+    private sealed class Tail(int probes, int window)
     {
-        public double[][] Discharge { get; } = Ring(probes);
+        public double[][] Discharge { get; } = Ring(probes, window);
 
-        public double[][] Lowest { get; } = Ring(probes);
+        public double[][] Lowest { get; } = Ring(probes, window);
 
-        public double[][] Highest { get; } = Ring(probes);
+        public double[][] Highest { get; } = Ring(probes, window);
 
-        public int[] Capped { get; } = new int[Window];
+        public int[] Capped { get; } = new int[window];
 
-        public int[] Moving { get; } = new int[Window];
+        public int[] Moving { get; } = new int[window];
 
         public double Courant { get; set; }
+
+        public double LaterCourant { get; set; }
 
         public int MostSubsteps { get; private set; }
 
@@ -384,10 +430,11 @@ internal sealed class ChannelNarrowDitch : IDisposable
             (Capped[slot], Moving[slot]) = (0, 0);
             for (var p = 0; p < Lowest.Length; p++)
             {
-                (Lowest[p][slot], Highest[p][slot]) = (double.MaxValue, double.MinValue);
+                (Lowest[p][slot], Highest[p][slot], Discharge[p][slot]) = (double.MaxValue, double.MinValue, 0);
             }
         }
 
-        private static double[][] Ring(int probes) => [.. Enumerable.Range(0, probes).Select(_ => new double[Window])];
+        private static double[][] Ring(int probes, int window) =>
+            [.. Enumerable.Range(0, probes).Select(_ => new double[window])];
     }
 }
