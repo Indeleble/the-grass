@@ -163,7 +163,8 @@ internal sealed class FreeSoilMap
             Mark(stockpile.Cells);
         }
 
-        foreach (var order in _sources.Works?.OrdersToPublish() ?? [])
+        // The ended order of a road is published with its footprint, but it holds no cell any more.
+        foreach (var order in (_sources.Works?.OrdersToPublish() ?? []).Where(order => order.IsUnfinished))
         {
             Mark(order.Footprint.Select(cell => new CellIndex(cell)));
         }
