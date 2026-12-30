@@ -48,7 +48,7 @@ internal static class ReadbackCases
     private static string? SummaryEqualsTwin()
     {
         var valley = CoreValley.DamBreak();
-        var bed = BedUnits(valley.Bed);
+        var bed = CoreValley.BedUnits(valley.Bed);
         using var gpu = valley.NewGpu();
         gpu.Load(valley.Start);
         for (var step = 1; step <= Steps; step++)
@@ -113,7 +113,7 @@ internal static class ReadbackCases
     private static string? SummaryFilms()
     {
         var valley = CoreValley.DrainingSlope();
-        var bed = BedUnits(valley.Bed);
+        var bed = CoreValley.BedUnits(valley.Bed);
         using var gpu = valley.NewGpu();
         gpu.Load(valley.Start);
         var input = new WaterStepInput { Outlets = CoreValley.EastColumn(valley.Shape) };
@@ -448,9 +448,6 @@ internal static class ReadbackCases
             RenderingServer.ForceDraw();
         }
     }
-
-    private static long[] BedUnits(Elevation[] bed) =>
-        bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit).ToArray();
 
     private static string? SummaryDifference(WaterChunkSummary summary, IReadOnlyList<ChunkWater> expected, long step)
     {

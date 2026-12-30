@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Content\Content.csproj" />
     <ProjectReference Include="..\..\src\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\..\src\WaterGpu\WaterGpu.csproj" />
   </ItemGroup>
