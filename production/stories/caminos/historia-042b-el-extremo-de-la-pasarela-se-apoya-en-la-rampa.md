@@ -1,7 +1,8 @@
 # Historia 042b: El extremo de la pasarela se apoya en la tierra de la rampa
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1171-apoyo
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: plan de las rampas (`production/informes/revisiones/plan-rampas-pasarela-2026-12-30.md`, sección 2)
@@ -36,7 +37,14 @@ Ver la rampa en 3D antes de confirmar: el plano sigue marcándola sobre el suelo
 042.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial:** con los tests definitivos sobre el código de `dca553800`, `dotnet test tests/Simulation.Tests/Simulation.Tests.csproj --filter "FullyQualifiedName~FootbridgeAccess" -m:1`: 19 fallan, 77 pasan.
+- `Access_BringsTheGroundUpToTheEndOfTheDeck` (lado y esquina): `Assert.InRange() Failure` · `Range: (104500000 - 105000000)` · `Actual: 103660500` (0,13 m bajo el tablero).
+- `Ground_StaysOnceTheFootbridgeIsGone` (lado y esquina): `Assert.InRange() Failure`, por lo mismo.
+- `Ground_IsNeverOverTheDeck` (tablero bajando): `34787 over the deck at Mm2 { X = 25100, Z = 33000 }`.
+- `Order_TakesTheLevelsOfThePreview` (lado y esquina): `Assert.All() Failure` · `Assert.Contains() Failure: Filter not matched in collection`.
+- `Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp` (042, ajustado): `Assert.Equal() Failure` · `Expected: 115000` · `Actual: 112321`.
+- CA-H042b-3 y 4 son guardas: ya pasan sin la implementación.
+- `Plan_WithEarthOverTheDeckThatCannotBeLowered_IsStillPriced` guarda el fin del bucle de recorte: se colgaba (detector a 40 s) con la primera versión del bucle.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
