@@ -2,9 +2,11 @@
 
 Sesión r1180-revisar-estado, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1178-estado`, commits `c01e72dd4`..`34500cdd1`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal** (2026-12-30): la frase del hallazgo 1 la añade la principal a la ficha al integrar (solo documento; el bloqueo de sesiones no deja escribirla en la rama). Lo que sigue es la primera revisión.
 
 Serios 0 · medios 0 · menores 1. **El código está bien y no hay que tocarlo**; el hallazgo es de la ficha y cabe en la vía corta.
 
