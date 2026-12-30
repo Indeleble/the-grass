@@ -1,0 +1,133 @@
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
+using TheGrass.Simulation.Session;
+using TheGrass.Simulation.Tests.Session;
+using TheGrass.Simulation.World.Terrain;
+using Xunit;
+
+namespace TheGrass.Simulation.Tests.Roads;
+
+// Story caminos 042, CA-H042-10, over a mounted game with the real orders. A footbridge 1.5 m up from x = 24 m to
+// x = 40 m, along the centres of a row of cells, and its access from x = 12 m.
+public sealed partial class FootbridgeAccessTests
+{
+    private const int Ground = 100_000;
+    private const int Row = 16;
+    private const int RowZ = 33_000;
+    private const int Rise = 3 * Metre / 2;
+    private const int EndColumn = 12;
+    private const int StepsToBuild = 10;
+
+    // max_walkable_slope_deg of data/: tan 30 degrees.
+    private static readonly Ratio MaxWalkable = new(577_350, 1_000_000);
+
+    [Fact]
+    public void Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp()
+    {
+        var game = new Game();
+        var deck = game.Build(game.Footbridge());
+        var node = game.Network.Section(deck).Start;
+
+        var access = game.Build(Game.Access(node));
+        game.Run(StepsToBuild);
+
+        Assert.Equal(node, game.Network.Section(access).End);
+        // 1 m from the end, 1.5 m less 1 m of ramp at 15 degrees; 7 m from it, the ground.
+        Assert.InRange(game.HeightOf(EndColumn - 1), Ground + Rise - 2_800, Ground + Rise - 2_600);
+        Assert.Equal(Ground, game.HeightOf(EndColumn - 4));
+        var steps = new StepPassability(new TerrainSurface(game), MaxWalkable);
+        Assert.All(
+            Enumerable.Range(EndColumn - 6, 5),
+            column => Assert.True(steps.CanStep(column, Row, StepDirection.East)));
+        var onTheDeck = new StepPassability(
+            new TerrainSurface(game), MaxWalkable, new(new NoDecks(), MinClearanceTenthMm: 20_000));
+        Assert.True(onTheDeck.CanStepBetweenGroundAndDeck(
+            EndColumn - 1, Row, new DeckSite(EndColumn, Row, Ground + Rise, IsEnd: true)));
+    }
+
+    private sealed class Game
+    {
+        private readonly GameSession _session = GameSession.Build(SessionFixture.RequestOverRelief((_, _) => 0));
+        private readonly CommandQueue _queue;
+        private readonly RoadPlanRules _rules;
+        private readonly int _deckType;
+        private long _sent;
+
+        public Game()
+        {
+            var roads = _session.Roads.Rules;
+            _deckType = Enumerable.Range(0, roads.Types.Length).Single(type => roads.Types[type].IsFootbridge);
+            _rules = FootbridgeRules(roads, _deckType);
+            var types = new CommandTypeRegistry();
+            BuildRoads.Register(types);
+            _queue = new CommandQueue(types, new EmitterTable([], []));
+            _queue.RegisterHandler(new BuildRoadHandler(
+                Network, _session.Terraforming.RoadWorkOrders, _session.Terrain, _rules));
+        }
+
+        public RoadNetwork Network => _session.Roads.Network;
+
+        public RoadPlan Footbridge() => Plan(new RoadPlanSection(
+            new Stroke(
+                [new StrokePoint(new(24_000, RowZ), HeightTenthMm: Ground + Rise),
+                    new StrokePoint(new(40_000, RowZ), HeightTenthMm: Ground + Rise)],
+                [default(Primitive)]),
+            _rules.Types[_deckType].MinWidthMm,
+            _deckType,
+            RoadProfileMode.FixedGrade));
+
+        public static RoadPlan Access(RoadNodeId node) => Plan(new RoadPlanSection(
+            new Stroke(
+                [new StrokePoint(new(12_000, RowZ)),
+                    new StrokePoint(new(24_000, RowZ), new Anchor(AnchorKind.Node, node.Value), Ground + Rise)],
+                [default(Primitive)]),
+            Width,
+            Dirt));
+
+        public RoadSectionId Build(RoadPlan plan)
+        {
+            var evaluation = new PlanEvaluation();
+            new RoadPlanEvaluator(_rules).Evaluate(
+                plan, new RoadStateReaders(Network, _session.Terrain, _session.Terraforming.RoadWorkOrders), evaluation);
+            var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent);
+            _queue.Enqueue(ticket, BuildRoads.CommandOf(plan, [RoadPlanMode.Straight], evaluation.Fingerprint()));
+            _queue.ApplyPending(_sent);
+            Assert.True(_queue.Outcomes.TryGet(ticket, out var outcome));
+            Assert.Equal(ReasonCode.None, outcome.Reason);
+
+            return Network.SectionIds.ToArray().Max();
+        }
+
+        public void Run(int steps) => SessionFixture.Run(_session, steps);
+
+        public int HeightOf(int column) => HeightOf(column, Row);
+
+        public int HeightOf(int column, int row) =>
+            _session.Terrain.Surface(_session.Terrain.Shape.IndexOf(new(column, row))).Units;
+    }
+
+    private sealed class NoDecks : IDeckSurface
+    {
+        public int? LowestDeckTenthMm(int x, int z) => null;
+    }
+
+    // The bare ground of the game: no walls, no water and no road surface to lift the slope limit.
+    private sealed class TerrainSurface(Game game) : IRouteSurface
+    {
+        public int WalkedHeightTenthMm(int x, int z) => game.HeightOf(x, z);
+
+        public bool HasEastWall(int x, int z) => false;
+
+        public bool HasSouthWall(int x, int z) => false;
+
+        public CellOccupancy Occupancy(int x, int z) => CellOccupancy.None;
+
+        public bool IsWaterImpassable(int x, int z) => false;
+
+        public bool IsSameBuiltRoad(int x, int z, int otherX, int otherZ) => false;
+    }
+}

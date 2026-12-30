@@ -1,7 +1,7 @@
 # Historia 042: Un camino que sale de una pasarela baja en rampa hasta el suelo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: el usuario, jugando (2026-12-30): desde un extremo de pasarela no le deja trazar un camino («Demasiado lejos del suelo»). Hallazgo J7 de `hallazgos-abiertos.md`. Partida en 042, 042b, 042c, 042d y 042e.
@@ -49,7 +49,14 @@ Hueco entre tablero y tierra y captura (042b); motivo propio (042c); varios cami
 Texto aprobado por el usuario y aplicado el 2026-12-30.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~AccessRampTests|FullyQualifiedName~FootbridgeAccessTests"`: 21 fallan, 3 pasan (lo que ya se cumplía: extremo a ras, pendiente uniforme por encima del máximo, mitad exacta).
+```
+Road_FromADeckOneMetreUp_RampsDownToTheGround        Expected: Not NotBuildable  Actual: NotBuildable (terrain_adjustment)
+Road_FromADeckHalfAMetreUp_IsOnTheGroundTwoMetresOn  Expected: 0      Actual: 3750
+HeightOnABuiltAccess_IsThatOfItsRamp                 Expected: 4641   Actual: 7500
+Build_OfAnAccess_SharesTheNodeAndShapesAWalkableRamp Expected: ReasonCode 0  Actual: ReasonCode 1
+AccessRampTests (7 casos)                            System.NotImplementedException
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
