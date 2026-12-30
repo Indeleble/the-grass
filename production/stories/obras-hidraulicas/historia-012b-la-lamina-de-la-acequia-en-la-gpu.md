@@ -1,7 +1,7 @@
 # Historia 012b: La lámina de la acequia en la GPU: el nivel que ve la vista
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3 (GPU)
-> **Estado**: Bloqueada (038: cambia la palabra de cara que lee)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
