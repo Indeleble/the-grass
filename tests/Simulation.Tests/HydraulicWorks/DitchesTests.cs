@@ -23,6 +23,7 @@ public sealed class DitchesTests
     private const string ModDitch = "mod_ditch";
 
     private static readonly Ratio Slope = new(3, 1_000);
+    private static readonly DitchProfile Profile = new(50, 3_000, false, false);
     private static readonly GridShape Shape = new(Side, Side, Side);
 
     private readonly TypeTable _types = new(Earth, ModDitch);
@@ -77,7 +78,7 @@ public sealed class DitchesTests
         var ditches = Empty();
         var faulty = new ChannelChain([], 0, ChannelFault.OutsideMap);
 
-        Assert.Throws<ArgumentException>(() => ditches.Add(Straight(), 0, Slope, [], faulty));
+        Assert.Throws<ArgumentException>(() => ditches.Add(Straight(), 0, Profile, Slope, [], faulty));
         Assert.Equal(0, ditches.Count);
     }
 
@@ -87,7 +88,7 @@ public sealed class DitchesTests
         var ditches = Empty();
         var stroke = InsideOneCell();
 
-        Assert.Throws<ArgumentException>(() => ditches.Add(stroke, 0, Slope, [], ChainOf(stroke)));
+        Assert.Throws<ArgumentException>(() => ditches.Add(stroke, 0, Profile, Slope, [], ChainOf(stroke)));
         Assert.Equal(0, ditches.Count);
     }
 
@@ -101,7 +102,7 @@ public sealed class DitchesTests
         var ditches = Empty();
         var chain = ChainOf(Straight());
 
-        Assert.Throws<ArgumentException>(() => ditches.Add(Straight(), 0, Slope, PinsAt(places), chain));
+        Assert.Throws<ArgumentException>(() => ditches.Add(Straight(), 0, Profile, Slope, PinsAt(places), chain));
         Assert.Equal(0, ditches.Count);
     }
 
@@ -136,7 +137,7 @@ public sealed class DitchesTests
 
         // Registered without digging: both share the grid, which has to stay that of the save.
         SavableStateRoundTrip.Check(
-            ditches, Empty(), changed => changed.Add(Other(), _types.IdOf(Earth), Slope, [], ChainOf(Other())),
+            ditches, Empty(), changed => changed.Add(Other(), _types.IdOf(Earth), Profile, Slope, [], ChainOf(Other())),
             Context());
     }
 
@@ -177,7 +178,7 @@ public sealed class DitchesTests
         var reordered = new TypeTable(ModDitch, Earth);
         var loaded = new Ditches(reordered, _terrain);
 
-        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 1, new Catalogue(reordered));
+        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 2, new Catalogue(reordered));
 
         Assert.Equal(reordered.IdOf(ModDitch), loaded.DitchOf(id).TypeId);
     }
@@ -210,6 +211,18 @@ public sealed class DitchesTests
         AssertCorrupt(ditches, id, face);
     }
 
+    // Every canal of the grid has the same width, but not the one the ditch says.
+    [Fact]
+    public void Load_AWidthThatIsNotThatOfItsCanals_FailsNamingDitchAndFace()
+    {
+        var ditches = Empty();
+        var chain = ChainOf(Straight());
+        PlaceCanals(chain, Profile.WidthCm + 1);
+        var id = ditches.Add(Straight(), _types.IdOf(Earth), Profile, Slope, [], chain);
+
+        AssertCorrupt(ditches, id, chain.Faces[0].Face);
+    }
+
     // The data of today may differ from those of the save (ADR-0012 D12): what is dug keeps its width.
     [Fact]
     public void Load_ATypeWithAnotherWidthToday_KeepsTheDitch()
@@ -219,7 +232,7 @@ public sealed class DitchesTests
         var widened = new TypeTable(Earth, ModDitch) { EarthWidthCm = 60 };
         var loaded = new Ditches(widened, _terrain);
 
-        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 1, new Catalogue(widened));
+        SavableStateRoundTrip.Load(loaded, SavableStateRoundTrip.Exported(ditches), 2, new Catalogue(widened));
 
         Assert.Equal(ditches.FacesOf(id), loaded.FacesOf(id));
     }
@@ -229,7 +242,7 @@ public sealed class DitchesTests
     {
         var ditches = Empty();
         var first = Dig(ditches, Straight(), Earth);
-        var second = ditches.Add(Straight(), _types.IdOf(Earth), Slope, [], ChainOf(Straight()));
+        var second = ditches.Add(Straight(), _types.IdOf(Earth), Profile, Slope, [], ChainOf(Straight()));
 
         AssertCorrupt(ditches, second, ditches.FacesOf(first)[0].Face);
     }
@@ -268,10 +281,137 @@ public sealed class DitchesTests
         AssertUnreadable(new Mm2(1_000, 5_000), new Mm2(21_000, 5_000), 0, numerator, denominator, state);
     }
 
+    [Theory]
+    [InlineData(60, 3_000, false, false)]
+    [InlineData(50, 3_001, false, false)]
+    [InlineData(50, 3_000, true, false)]
+    [InlineData(50, 3_000, false, true)]
+    public void Hash_ADitchThatDiffersOnlyInItsProfile_Differs(
+        int widthCm, int depthUnits, bool opensAtStart, bool opensAtEnd)
+    {
+        var other = new DitchProfile(widthCm, depthUnits, opensAtStart, opensAtEnd);
+
+        Assert.NotEqual(HashWith(Profile), HashWith(other));
+    }
+
+    [Theory]
+    [InlineData(20, 2_000, true, false)]
+    [InlineData(100, 10_000, false, true)]
+    public void Load_ADitch_KeepsItsProfilePinsAndHash(
+        int widthCm, int depthUnits, bool opensAtStart, bool opensAtEnd)
+    {
+        var ditches = Empty();
+        var profile = new DitchProfile(widthCm, depthUnits, opensAtStart, opensAtEnd);
+        var pin = new PinnedBed(0, new Elevation(90_000));
+        var chain = ChainOf(Straight());
+        PlaceCanals(chain, widthCm);
+        var id = ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [pin], chain);
+
+        var loaded = Loaded(ditches, Context());
+
+        Assert.Equal(profile, loaded.DitchOf(id).Profile);
+        Assert.Equal([pin], loaded.DitchOf(id).Pins);
+        Assert.Equal(SavableStateRoundTrip.Hashed(ditches), SavableStateRoundTrip.Hashed(loaded));
+    }
+
+    [Theory]
+    [InlineData(0, 3_000)]
+    [InlineData(-1, 3_000)]
+    [InlineData(50, 0)]
+    [InlineData(50, -1)]
+    public void Add_AWidthOrDepthThatIsNotPositive_ThrowsAndAddsNothing(int widthCm, int depthUnits)
+    {
+        var ditches = Empty();
+        var profile = Profile with { WidthCm = widthCm, DepthUnits = depthUnits };
+
+        Assert.Throws<ArgumentException>(
+            () => ditches.Add(Straight(), 0, profile, Slope, [], ChainOf(Straight())));
+        Assert.Equal(0, ditches.Count);
+    }
+
+    [Theory]
+    [InlineData(0, 3_000)]
+    [InlineData(-1, 3_000)]
+    [InlineData(50, 0)]
+    [InlineData(50, -1)]
+    public void Load_AWidthOrDepthThatIsNotPositive_FailsNamingTheDitch(int widthCm, int depthUnits)
+    {
+        Dig(Empty(), Straight(), Earth);
+        var profile = Profile with { WidthCm = widthCm, DepthUnits = depthUnits };
+        var saved = Saved(profile, new(1_000, 5_000), new(21_000, 5_000), 0, 3, 1_000, 0, []);
+
+        var error = Assert.Throws<InvalidDataException>(
+            () => SavableStateRoundTrip.Load(Empty(), saved, 2, Context()));
+
+        Assert.Contains("ditch 1 has a width or a depth", error.Message, StringComparison.Ordinal);
+    }
+
+    // What the data allow today does not rule what was dug (a mod may have changed them).
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(150, 50_000)]
+    public void Load_AProfileOutOfTheRangesOfTheData_KeepsIt(int widthCm, int depthUnits)
+    {
+        var ditches = Empty();
+        var profile = Profile with { WidthCm = widthCm, DepthUnits = depthUnits };
+        var chain = ChainOf(Straight());
+        PlaceCanals(chain, widthCm);
+        var id = ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [], chain);
+
+        Assert.Equal(profile, Loaded(ditches, Context()).DitchOf(id).Profile);
+    }
+
+    [Fact]
+    public void Load_AnEmptySectionOfVersion1_IsRead()
+    {
+        var saved = SavableStateRoundTrip.Written(writer =>
+        {
+            writer.Write(1L);
+            writer.WriteCount(0);
+            writer.WriteCount(0);
+        });
+        var loaded = Empty();
+
+        SavableStateRoundTrip.Load(loaded, saved, 1, Context());
+
+        Assert.Equal(0, loaded.Count);
+    }
+
+    [Fact]
+    public void Load_ADitchOfVersion1_IsRefusedAsUnreadable()
+    {
+        Dig(Empty(), Straight(), Earth);
+        var saved = Saved(null, new(1_000, 5_000), new(21_000, 5_000), 0, 3, 1_000, 0, []);
+
+        var error = Assert.Throws<InvalidDataException>(
+            () => SavableStateRoundTrip.Load(Empty(), saved, 1, Context()));
+
+        Assert.Contains("cannot read ditches of state version 1", error.Message, StringComparison.Ordinal);
+    }
+
+    private byte[] HashWith(DitchProfile profile)
+    {
+        var ditches = Empty();
+        ditches.Add(Straight(), _types.IdOf(Earth), profile, Slope, [], ChainOf(Straight()));
+
+        return SavableStateRoundTrip.Hashed(ditches);
+    }
+
     private void AssertUnreadable(
         Mm2 start, Mm2 end, int sagittaMm, long numerator, long denominator, byte state, params PinnedBed[] pins)
     {
-        var saved = SavableStateRoundTrip.Written(writer =>
+        var saved = Saved(Profile, start, end, sagittaMm, numerator, denominator, state, pins);
+
+        var error = Assert.Throws<InvalidDataException>(
+            () => SavableStateRoundTrip.Load(Empty(), saved, 2, Context()));
+        Assert.Contains("ditch 1 ", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>One ditch of earth as the section holds it; without a profile, as version 1 held it.</summary>
+    private static byte[] Saved(
+        DitchProfile? profile, Mm2 start, Mm2 end, int sagittaMm, long numerator, long denominator, byte state,
+        PinnedBed[] pins) =>
+        SavableStateRoundTrip.Written(writer =>
         {
             // The next id, one row with id 1, and its type as the first of a list of one.
             writer.Write(2L);
@@ -291,12 +431,14 @@ public sealed class DitchesTests
             }
 
             writer.Write(state);
+            if (profile is { } own)
+            {
+                writer.Write(own.WidthCm);
+                writer.Write(own.DepthUnits);
+                writer.Write(own.OpensAtStart);
+                writer.Write(own.OpensAtEnd);
+            }
         });
-
-        var error = Assert.Throws<InvalidDataException>(
-            () => SavableStateRoundTrip.Load(Empty(), saved, 1, Context()));
-        Assert.Contains("ditch 1 ", error.Message, StringComparison.Ordinal);
-    }
 
     private void AssertCorrupt(Ditches saved, DitchId id, FaceIndex face)
     {
@@ -324,13 +466,16 @@ public sealed class DitchesTests
         var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Faces(_terrain));
         Assert.Equal(ChannelFault.None, chain.Fault);
         var typeId = _types.IdOf(type);
-        var width = (ushort)_types.Get(typeId).WidthCm;
-        Edit(TerrainEdit.ChannelPlacement(chain.Faces
-            .Select(face => new FaceChannelRow(face.Face, width, 3_000, face.LengthMm, 1_000, false))
-            .ToArray()));
+        var width = _types.Get(typeId).WidthCm;
+        PlaceCanals(chain, width);
 
-        return ditches.Add(stroke, typeId, Slope, pins, chain);
+        return ditches.Add(stroke, typeId, Profile with { WidthCm = width }, Slope, pins, chain);
     }
+
+    private void PlaceCanals(ChannelChain chain, int widthCm) =>
+        Edit(TerrainEdit.ChannelPlacement(chain.Faces
+            .Select(face => new FaceChannelRow(face.Face, (ushort)widthCm, 3_000, face.LengthMm, 1_000, false))
+            .ToArray()));
 
     // On a bare grid, whatever the terrain of the test already holds.
     private static ChannelChain ChainOf(Stroke stroke) =>
@@ -360,6 +505,7 @@ public sealed class DitchesTests
             ditches.Add(
                 command.Stroke,
                 _types.IdOf(command.Type),
+                Profile,
                 Slope,
                 [],
                 GridResolve.ResolveChannel(command.Stroke, Side, Side, new Faces(terrain)))));

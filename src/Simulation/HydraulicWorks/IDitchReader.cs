@@ -31,13 +31,22 @@ public enum DitchState : byte
     Operational,
 }
 
+/// <summary>The section of a ditch and the ends at which it opens into a hole.</summary>
+/// <param name="WidthCm">Width between its walls.</param>
+/// <param name="DepthUnits">Chosen depth below the ground, in units of elevation.</param>
+/// <param name="OpensAtStart">Whether its first face is a mouth.</param>
+/// <param name="OpensAtEnd">Whether its last face is a mouth.</param>
+public readonly record struct DitchProfile(int WidthCm, int DepthUnits, bool OpensAtStart, bool OpensAtEnd);
+
 /// <summary>One traced ditch.</summary>
 /// <param name="Stroke">The canonical form of what was drawn (ADR-0020 D2).</param>
 /// <param name="TypeId">The load integer of its type in the table of ditch types.</param>
 /// <param name="Slope">Fall of the bed per metre of ditch.</param>
 /// <param name="Pins">Fixed beds; empty until they come after the MVP.</param>
+/// <param name="Profile">Its own width, depth and mouths: the type only says between which values.</param>
 public sealed record Ditch(
-    DitchId Id, Stroke Stroke, int TypeId, Ratio Slope, IReadOnlyList<PinnedBed> Pins, DitchState State);
+    DitchId Id, Stroke Stroke, int TypeId, Ratio Slope, IReadOnlyList<PinnedBed> Pins, DitchState State,
+    DitchProfile Profile);
 
 /// <summary>What anyone else may know of the ditches.</summary>
 public interface IDitchReader

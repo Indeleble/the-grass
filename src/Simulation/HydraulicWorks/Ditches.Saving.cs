@@ -17,9 +17,12 @@ public sealed partial class Ditches : ISavableState
 
     public string SystemId => "ditches";
 
-    public int StateVersion => 1;
+    // Version 2 adds the width, the depth and the mouths of each ditch.
+    public int StateVersion => 2;
 
-    /// <summary>The table by id: stroke, type, slope, fixed beds and state. The faces are not written.</summary>
+    /// <summary>
+    /// The table by id: stroke, type, slope, fixed beds, state and profile. The faces are not written.
+    /// </summary>
     public void WriteState(ICanonicalWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -44,6 +47,10 @@ public sealed partial class Ditches : ISavableState
         }
 
         writer.Write((byte)ditch.State);
+        writer.Write(ditch.Profile.WidthCm);
+        writer.Write(ditch.Profile.DepthUnits);
+        writer.Write(ditch.Profile.OpensAtStart);
+        writer.Write(ditch.Profile.OpensAtEnd);
     }
 
     public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
@@ -52,6 +59,7 @@ public sealed partial class Ditches : ISavableState
     {
         this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
         var ditches = TableImport.ReadOwnedRows<DitchId>(reader);
+        ThrowIfWithoutProfiles(savedStateVersion, ditches.Ids.Length);
         var typeIds = ContentRefColumn.Read(reader, ditches.Ids.Length, TypeTable, context);
         var rows = new Traced[ditches.Ids.Length];
         for (var row = 0; row < rows.Length; row++)
@@ -66,6 +74,18 @@ public sealed partial class Ditches : ISavableState
         {
             _typeIds[row] = typeIds[row];
             _traced[row] = rows[row];
+        }
+    }
+
+    // [PREGUNTA: the recommended option is applied: no game holds ditches of version 1, so none is migrated.]
+    // An empty section of that version is laid out as one of today.
+    private static void ThrowIfWithoutProfiles(int savedStateVersion, int ditchCount)
+    {
+        if (savedStateVersion == 1 && ditchCount > 0)
+        {
+            throw new InvalidDataException(
+                "The ditches cannot be loaded: this game cannot read ditches of state version 1, " +
+                "which do not say their width, depth or mouths.");
         }
     }
 
@@ -86,7 +106,7 @@ public sealed partial class Ditches : ISavableState
             var id = _ditches.Ids[row];
             var chain = ChainOf(id, _traced[row].Stroke, shape, taken);
             Require(FitIn(_traced[row].Pins, chain), id, "has a fixed bed beyond its last face");
-            RequireCanals(id, chain);
+            RequireCanals(id, chain, _traced[row].Profile.WidthCm);
             taken.Take(chain);
             _chains[row] = new(chain.Faces);
         }
@@ -127,14 +147,12 @@ public sealed partial class Ditches : ISavableState
         }
     }
 
-    // The width is not that of the type: the data of today rule what is dug from now on (ADR-0012 D12).
-    private void RequireCanals(DitchId id, ChannelChain chain)
+    // The width is that of the ditch, not of the type: today's data rule what is dug from now on (ADR-0012 D12).
+    private void RequireCanals(DitchId id, ChannelChain chain, int widthCm)
     {
-        int? widthCm = null;
         foreach (var (face, lengthMm) in chain.Faces)
         {
             Require(_terrain.TryGetChannel(face, out var canal), id, $"has no canal on face {face.Value}");
-            widthCm ??= canal.WidthCm;
             Require(
                 canal.WidthCm == widthCm && canal.LengthMm == lengthMm,
                 id,
@@ -156,10 +174,13 @@ public sealed partial class Ditches : ISavableState
             }
 
             var state = (DitchState)reader.ReadByte();
+            var profile = new DitchProfile(
+                reader.ReadInt32(), reader.ReadInt32(), reader.ReadBoolean(), reader.ReadBoolean());
             Require(AreInOrder(pins), id, "has fixed beds out of order");
             Require(slope.Numerator >= 0 && Enum.IsDefined(state), id, "has a wrong slope or state");
+            Require(IsDiggable(profile), id, "has a width or a depth that is not positive");
 
-            return new(stroke, slope, pins, state);
+            return new(stroke, slope, pins, state, profile);
         }
         catch (Exception error) when (error is ArgumentException or OverflowException)
         {

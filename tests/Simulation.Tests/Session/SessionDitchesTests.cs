@@ -49,6 +49,26 @@ public sealed class SessionDitchesTests
         Assert.Equal(played.World.ComputeHash().Total, loaded.Session!.World.ComputeHash().Total);
     }
 
+    // Until the command carries them, a new ditch takes the width and depth of its type and opens nowhere.
+    [Fact]
+    public void Build_InAGame_GivesTheDitchTheDefaultProfileOfItsType()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+
+        Send(session, Command(session, Straight()));
+
+        var ditches = DitchesOf(session);
+        var id = Assert.Single(ditches.Ids.ToArray());
+        var profile = ditches.DitchOf(id).Profile;
+        Assert.True(profile.WidthCm > 0 && profile.DepthUnits > 0, $"{profile}");
+        Assert.False(profile.OpensAtStart || profile.OpensAtEnd);
+        Assert.All(ditches.FacesOf(id), face =>
+        {
+            Assert.True(session.Terrain.TryGetChannel(face.Face, out var canal));
+            Assert.Equal(profile.WidthCm, canal.WidthCm);
+        });
+    }
+
     // In a game every canal is of a ditch: the grid alone admits any.
     [Fact]
     public void Load_WithACanalOfNoDitch_IsRefusedAsDamaged()
