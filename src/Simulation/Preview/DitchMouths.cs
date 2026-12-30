@@ -17,14 +17,16 @@ public sealed record DitchPiece(Stroke Stroke, int FirstPrimitive, int LastPrimi
 /// <summary>Where a trace stops at the shore of a hole (rule 32 of the trace tools).</summary>
 public static class DitchMouths
 {
-    // Technical values: how far into the cell of the hole a cut may go, and aside of the line, so that its stroke
-    // starts or ends in the cell of the hole of its mouth. The first that does is taken: nearly always 1 mm on it.
+    // Technical values: how far past the shore a cut may go, and how far aside of the line, for the stroke to start
+    // or end in the cell of the hole. The first that does is taken: 1 mm along the line but at a corner.
     private static readonly int[] IntoTheHoleMm = [1, 2, 4, 8];
     private static readonly int[] AsideMm = [0, -1, 1, -2, 2];
 
     /// <param name="chain">The cells of a trace from its start: one more than its faces.</param>
     /// <param name="candidates">Cells of water or of a trench. One is a hole only if it is lower than the land the
     /// chain passes to beside it, so one filled back is land.</param>
+    /// <remarks>[PREGUNTA: applied the recommended: a chain with no land at all is in the hole, also along a bed
+    /// that was filled back, as it has no land to be told against.]</remarks>
     public static IReadOnlyList<DitchStretch> Split(
         IReadOnlyList<CellIndex> chain, IReadOnlySet<CellIndex> candidates, Func<CellIndex, int> surface)
     {

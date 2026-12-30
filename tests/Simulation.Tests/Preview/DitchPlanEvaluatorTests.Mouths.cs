@@ -18,6 +18,9 @@ public sealed partial class DitchPlanEvaluatorTests
     private const int HoleDepth = 10_000;
     private const int LengthToleranceMm = 1;
 
+    // The length of an arc is that of its chords (ADR-0020 D2), and a shorter arc is halved into others.
+    private const int ArcLengthToleranceMm = 2;
+
     [Fact]
     public void Evaluate_EndingInTheWater_StopsAtTheShoreWithAMouth()
     {
@@ -98,6 +101,19 @@ public sealed partial class DitchPlanEvaluatorTests
 
         Assert.Equal(FacesOf(Straight()), preview.Order!.Value.Faces);
         Assert.Equal((false, false), MouthsOf(preview));
+        Assert.True(world.Send(preview.Order.Value).Applied);
+    }
+
+    [Fact]
+    public void Evaluate_ABranchFromAnotherDitch_IsNotCut()
+    {
+        var world = new World();
+        world.Build(Straight());
+
+        var preview = Assert.Single(world.Evaluate(Trace(Line(new(9_000, 11_000), new(9_000, 21_000)))));
+
+        Assert.Equal((false, false), MouthsOf(preview));
+        Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
     // A trench is dug with a shape; what a road or a level area dug has none.
@@ -137,6 +153,8 @@ public sealed partial class DitchPlanEvaluatorTests
             // A sagitta in whole millimetres tells the radius of a short arc only roughly.
             Assert.InRange(pieceRadius, radius * 0.995, radius * 1.005);
             Assert.InRange(Distance(x - centreX, z - centreZ), 0, radius * 0.01);
+            var length = GridResolve.ResolveChannel(piece.Stroke, Side, Side, new Bare()).LengthMm;
+            Assert.InRange(length - LengthBetween(drawn, start.X, end.X), -ArcLengthToleranceMm, ArcLengthToleranceMm);
         }
 
         Assert.True(world.Send(plan.Command!.Value).Applied);
@@ -164,6 +182,19 @@ public sealed partial class DitchPlanEvaluatorTests
 
     private static (bool Start, bool End) MouthsOf(DitchTracePreview preview) =>
         (preview.Order!.Value.Profile.OpensAtStart, preview.Order.Value.Profile.OpensAtEnd);
+
+    // Of the chords of a stroke that always goes east, between two distances east.
+    private static double LengthBetween(Stroke stroke, int fromX, int toX)
+    {
+        var line = GridResolve.PolylineOf(stroke);
+
+        return line.Zip(line.Skip(1), (a, b) =>
+        {
+            double inside = Math.Min(b.X, toX) - Math.Max(a.X, fromX);
+
+            return inside <= 0 ? 0 : Distance(b.X - a.X, b.Z - a.Z) * inside / (b.X - a.X);
+        }).Sum();
+    }
 
     private static double Distance(double x, double z) => Math.Sqrt((x * x) + (z * z));
 
