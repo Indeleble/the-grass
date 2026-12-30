@@ -1,9 +1,7 @@
-using System.Linq;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
-using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
