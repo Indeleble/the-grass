@@ -44,25 +44,38 @@ internal static class ChannelSubstepCases
         static bool InPit(int x, int z) => (z == 1 && x is 5 or 6 or 13 or 14) || (z == 4 && x is 5 or 6 or 9 or 10);
         var water = new Dictionary<(int X, int Z), int>
         {
-            [(1, 1)] = 2_000, [(2, 1)] = 2_000,
-            [(5, 1)] = 12_000, [(6, 1)] = 12_000,
+            [(1, 1)] = 2_000,
+            [(2, 1)] = 2_000,
+            [(5, 1)] = 12_000,
+            [(6, 1)] = 12_000,
 
             // 1,001 units in 0.6 m² of ditch: a depth that is not whole, which rounds up.
-            [(9, 1)] = 1_001, [(10, 1)] = 1_001,
+            [(9, 1)] = 1_001,
+            [(10, 1)] = 1_001,
 
             // As much as the ditch holds, and one unit more.
-            [(13, 1)] = 5_000, [(14, 1)] = 5_000,
-            [(5, 4)] = 5_001, [(6, 4)] = 5_001,
+            [(13, 1)] = 5_000,
+            [(14, 1)] = 5_000,
+            [(5, 4)] = 5_001,
+            [(6, 4)] = 5_001,
 
             // A ditch no lower than its cell, as the hollow cell of a mouth: all the water is over its floor.
-            [(9, 4)] = 800, [(10, 4)] = 800,
+            [(9, 4)] = 800,
+            [(10, 4)] = 800,
 
             // A crossing: its middle cell has half of four faces.
             // Its middle cell holds twice as much, to be level with its neighbours.
-            [(1, 6)] = 4_000, [(0, 6)] = 2_000, [(2, 6)] = 2_000, [(1, 5)] = 2_000, [(1, 7)] = 2_000,
+            [(1, 6)] = 4_000,
+            [(0, 6)] = 2_000,
+            [(2, 6)] = 2_000,
+            [(1, 5)] = 2_000,
+            [(1, 7)] = 2_000,
 
             // Two ditches in one chunk, the deeper one counts.
-            [(8, 8)] = 1_000, [(9, 8)] = 1_000, [(8, 10)] = 3_000, [(9, 10)] = 3_000,
+            [(8, 8)] = 1_000,
+            [(9, 8)] = 1_000,
+            [(8, 10)] = 3_000,
+            [(9, 10)] = 3_000,
 
             // Water without a ditch.
             [(13, 13)] = 2_000,
