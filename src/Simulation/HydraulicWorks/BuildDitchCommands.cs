@@ -72,11 +72,11 @@ public static class BuildDitches
             return "it has no trace";
         }
 
-        foreach (var trace in command.Traces)
+        for (var i = 0; i < command.Traces.Length; i++)
         {
-            if (FlawOf(trace) is { } flaw)
+            if (FlawOf(command.Traces[i]) is { } flaw)
             {
-                return flaw;
+                return $"trace {i}: {flaw}";
             }
         }
 
@@ -85,6 +85,12 @@ public static class BuildDitches
 
     private static string? FlawOf(in DitchTraceOrder trace)
     {
+        // The registry only sees the arrays of the command itself, not those within a trace.
+        if (trace.Points.IsDefault || trace.Primitives.IsDefault || trace.Pins.IsDefault || trace.Faces.IsDefault)
+        {
+            return "an array of it is unset";
+        }
+
         if (trace.TypeId < 0)
         {
             return "its type is out of range";

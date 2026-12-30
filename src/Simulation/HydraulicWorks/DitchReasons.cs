@@ -91,8 +91,10 @@ public static class DitchReasons
     /// <returns>Whether the code is of one of these ids: the common reasons are not.</returns>
     public static bool TryRead(ReasonCode code, [NotNullWhen(true)] out string? reason, out int trace)
     {
-        (reason, trace) = (null, 0);
+        var (place, number) = Math.DivRem(code.Id, CodesPerTrace);
+        var isOfTheDitches = code.Id > 0 && number > 0 && number <= Numbered.Length;
+        (reason, trace) = isOfTheDitches ? (Numbered[number - 1], place) : (null, 0);
 
-        return false;
+        return isOfTheDitches;
     }
 }
