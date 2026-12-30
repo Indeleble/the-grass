@@ -2,9 +2,11 @@
 
 Sesión r1185-revisar-040, independiente y de solo lectura, 2026-12-30. Diff `main...sesion/r1183-construir`, hasta `e6d6dbb94`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repasada el 2026-12-30 hasta `6edd59032`: los tres hallazgos están cerrados (ver «Repaso», al final). Lo que sigue es la primera pasada, que acabó con defectos y 3 abiertos.
 
 Serios 0 · medios 0 · menores 3. La deuda solucionable son esos mismos tres. El comportamiento del comando es correcto; lo abierto es una comprobación al cargar, comentarios y un literal.
 
@@ -49,3 +51,17 @@ La orden ya admite una solera fijada, y el ancho ya no es el del tipo. Buscado e
 - La mitad de 0,3 m del criterio del valle: espera la decisión del usuario, escrita en la ficha con tres opciones.
 - Las cuatro razones nuevas en el glosario de identificadores: las añade la principal al integrar (documento reservado; está en la ficha).
 - Recortar el trazo dentro del hueco y partirlo al cruzar: historia 041.
+
+## Repaso (r1188-repaso-040, 2026-12-30): `9bec07b20`..`6edd59032`
+1. **Cerrado.** `RequireCanals` recibe el perfil y exige en cada cara la marca que dice `DitchProfile.IsMouth`, que ahora usa también `RowsOf`: la cuenta está escrita una vez. El test va antes (`9bec07b20`, luego `1e090524c`), con 7 casos: primera, última e intermedia, marca que falta, que sobra o en el otro extremo.
+2. **Cerrado.** Corregidos todos los comentarios de la lista y el nombre del test; buscado otra vez en `src/`, no queda ninguno falso.
+3. **Cerrado.** Una sola constante, `DepthUnits`, en `SessionDitchesValleyTests`.
+
+**Ningún guardado válido se rechaza** (leído en el código):
+- Partida de esta rama: `Apply` cava las filas y registra la acequia con el mismo perfil y el mismo trazo; al cargar, la cadena sale de ese trazo en el mismo orden. Ningún otro código de `src/` coloca canales.
+- Partida de `main`: el manejador guardaba las dos bocas en falso y las filas sin marca; cuadran.
+- Terreno de versión 1 o 2: sus caras se leen sin marca. Las acequias de versión 1 con filas ya se rechazaban antes; las de versión 2 de `main` no tienen bocas.
+
+**Pruebas:** Release, `HydraulicWorks`, `SessionDitch*` y `ChannelMouth*`, rápidas y lentas: 216 superadas, 0 fallos. Las rápidas de la solución y el hash con río constan en la ficha; no los he repetido.
+
+La ficha ya cuenta los 10 archivos de producción (3 solo por comentarios); no es hallazgo. La mitad de 0,3 m del valle sigue pendiente del usuario.
