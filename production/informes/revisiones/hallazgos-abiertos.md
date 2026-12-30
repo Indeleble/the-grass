@@ -339,6 +339,8 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | J4 | serio | Zanjas sin conexión con el río se llenan de agua (usuario, 2026-12-25 y 2026-12-28). Causa hallada: la difusión θ del solver frena el río en los recodos y lo sube a sus orillas; la película (< 5 cm, no se dibuja) acaba en las zanjas | hidrología 059 (rama `sesion/r1065-zanja-con-agua`; Bloqueada: el arreglo cambia ADR-0001 y espera al usuario) | Abierto |
 | J5 | menor | El juego arranca en pausa y al confirmar el plano desaparece: solo queda «En cola: 1» | herramientas 018b-2b-3 y 117 | Caminos cerrado (2026-12-25, 018b-2b-3); falta zanja (117) |
 
+| J6 | medio | El agua que entra en una acequia depende del número de subpasos, por la difusión θ (con 10 caras iguales: 155.727 con 206 subpasos, 79.753 con 7.470). Causa probable sin probar: `FaceMoves` no cuenta lo que sale por el canal de la celda (r1147, `previa-r1143-caras-cortas.md`) | obras 049 (antes de la 037; el arreglo toca ADR-0001 y el hash) | Abierto |
+
 ## Borrado de caminos (r864, 2026-12-26)
 
 | Id | Gravedad | Hallazgo | Destino | Estado |
