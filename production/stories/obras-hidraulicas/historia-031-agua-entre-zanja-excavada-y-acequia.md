@@ -21,7 +21,7 @@
 ### Qué hay (tras las 037, 038, 040 y 046)
 - La 037 prueba la boca en caras sueltas y en un caso; la 038, su paridad. Aquí se prueban las obras **enteras**, construidas con `ditches.build` versión 2, con la zanja excavada y el agua de las dos.
 - Sin boca entre las dos (zanja excavada después, junto al extremo), la 046 abre el extremo si el fondo de la zanja queda por debajo de la solera. Si no, el agua solo pasa por encima del terreno (`SurfaceFlux.DepthUnits`).
-- Base de los tests: `ChannelTestSolver`, `ChannelFidelityTests` y `BackwaterCurve` (034); en la GPU, `ChannelWaterMaps` y `Parity`.
+- Base de los tests: `ChannelTestSolver`, `ChannelFidelityTests` y `ChannelNarrowBackwater` (034); en la GPU, `ChannelWaterMaps` y `Parity`.
 
 ## Escenario común
 Terreno a 10,00 m. Zanja de 1 × 10 celdas (20 m) y 1 m de hondo (fondo a 9,00). Acequia recta de 100 m y 0,5 m de ancho, alineada con ella, con boca. Dos variantes: **llana** (terreno llano, pendiente 0, la de por defecto) e **inclinada** (terreno y acequia con pendiente 0,01; la zanja y su terreno siguen llanos, fondo horizontal a 9,00). Subpasos, los del planificador de la 010.
