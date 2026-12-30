@@ -1,6 +1,6 @@
 ---
-titulo: Paso 2, el arco de la partida (N1)
-sistema: investigacion
+titulo: El arco de la partida
+sistema: general
 estado: borrador
 fecha: 2026-12-30
 relacionados:
@@ -85,7 +85,14 @@ El usuario ha propuesto expediciones para restaurar otras tierras, hasta cambiar
 ## Comprobación
 La hoja de ruta pide que cada tramo tenga una pregunta nueva y al menos una decisión sin respuesta única: los cinco las tienen en la tabla. **Está comprobado sobre el papel, no jugando.** La prueba de enganche va después de la prueba técnica de la ecología (respuesta 14b).
 
+## Decidido por el usuario (2026-12-30)
+1. Este es el arco, con la belleza como cuarta escalera desde el primer día.
+2. Vive aquí, como documento propio que citan los demás sistemas, con una frase en la visión.
+
+## Frase propuesta para la visión
+Sin aplicar; la visión solo se cambia si el usuario lo pide.
+
+> El valle abre las puertas: cada ambiente que se recupera trae materiales, plantas y oficios nuevos, y construir un sitio bonito acompaña a sobrevivir y restaurar desde el primer día.
+
 ## Preguntas abiertas
-Por orden de importancia.
-1. **Decidido (2026-12-30): sí**, este es el arco, con la belleza como cuarta escalera desde el primer día.
-2. `[PREGUNTA]` Si lo apruebas, ¿dónde vive? **Recomendada:** un documento propio en `docs/10-sistemas/`, que citen los demás sistemas, y una frase en la visión que escribes o apruebas tú. La alternativa es llevarlo entero a la visión.
+Ninguna.

@@ -115,7 +115,7 @@ Construir incluye extraer y acarrear piedra y tierra, con 12 h por m³ de piedra
 - **En los picos falta gente.** En el plan Campo, sembrar ocupa unas 93 de las 96 horas diarias durante cinco días, y cosechar, unas 80. Quien elige ese plan no puede hacer nada más esas semanas.
 - **El resto del año sobran manos:** entre 4.500 y 5.100 horas.
 
-**Qué hacer con ellas.** La recomendación es no inventar tareas ni alargar las que hay. Esas horas son lo que permite trabajar en el valle: acequias, terrazas, caminos y construir bonito, que es donde está el interés (`paso-2-arco-de-la-partida.md`). Cocinar, moler, llevar agua y cuidar herramientas ocuparán una parte cuando existan.
+**Qué hacer con ellas.** La recomendación es no inventar tareas ni alargar las que hay. Esas horas son lo que permite trabajar en el valle: acequias, terrazas, caminos y construir bonito, que es donde está el interés (`docs/10-sistemas/arco-de-la-partida.md`). Cocinar, moler, llevar agua y cuidar herramientas ocuparán una parte cuando existan.
 
 **Con una alarma:** una zanja de 207 m³ cuesta unas 68 horas (`mundo/terraformacion`, F3). Con 4.500 horas libres se harían unas 66 al año. Puede ser demasiado para una obra que la visión quiere lenta y costosa. Habría que mirarlo al probar la terraformación con colonos.
 
