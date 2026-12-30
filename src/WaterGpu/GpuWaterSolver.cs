@@ -70,7 +70,9 @@ public sealed class GpuWaterSolver : IWaterSolver
             _sources = new GpuWaterSources(device, shape.CellCount);
             _core = new GpuWaterCore(device, _buffers, _channels, shape, parameters);
             _summary = new GpuWaterSummary(device, _buffers, _channels, shape);
-            _surface = GpuWaterSurface.IsSupported(device) ? new GpuWaterSurface(device, _buffers, _channels, shape) : null;
+            _surface = GpuWaterSurface.IsSupported(device)
+                ? new GpuWaterSurface(device, _buffers, _channels, shape)
+                : null;
         }
         catch
         {
