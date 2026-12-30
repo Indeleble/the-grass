@@ -154,8 +154,9 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
     }
 
     /// <summary>
-    /// The ends of decks a platform reaches at another height, which leaves no room for a ramp: from and to along the
-    /// axis, in mm. Within the rise of one sample at the limit the deck already touches the ground, as for its ramp.
+    /// The ends of decks a platform reaches at another height, on the axis or on an edge, which leaves no room for a
+    /// ramp: from and to along the axis, in mm. Within the rise of one sample at the limit the deck already touches
+    /// the ground, as for its ramp.
     /// </summary>
     public static IEnumerable<(long FromMm, long ToMm)> StepsOffDecks(
         ReadOnlyMemory<Mm2> sectionAxis, IReadOnlyList<RampedPiece> pieces, RampLimits limits, SectionHeights profile,
@@ -164,11 +165,30 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
         var level = Over(sectionAxis, pieces, limits.RampMm, profile.HeightAt);
         var reach = (long)limits.MaxRisePpm * sampleMm * GroundSurface.TenthMmPerMm / PartsPerMillion;
 
-        return profile.DeckEnds
-            .Where(at => Math.Abs(
-                (long)level(sectionAxis.Span[at == 0 ? 0 : ^1], at) - profile.HeightAt(at)) > reach + RoundingUnits)
-            .Select(at => (at, at))
+        return pieces.SelectMany(piece => EndsWithin(sectionAxis.Span, piece, profile.DeckEnds))
+            .Where(end => StepAt(end, level, limits.WidthMm, profile.HeightAt(end.FromMm)) > reach + RoundingUnits)
+            .Select(end => (end.FromMm, end.ToMm))
             .ToList();
+    }
+
+    // The ends of decks on a piece, as ramps of no length.
+    private static List<Ramp> EndsWithin(ReadOnlySpan<Mm2> sectionAxis, RampedPiece piece, IReadOnlyList<long> deckEnds)
+    {
+        var (from, to) = SpanOf(sectionAxis, piece.Axis.Span);
+
+        return [.. deckEnds.Where(at => at >= from && at <= to)
+            .Select(at => new Ramp(piece.Axis, piece.Stroke, from, at, at))];
+    }
+
+    // The highest step off a deck. It is level across and a platform may be tilted, so the axis and both edges are
+    // read, as in a ramp.
+    private static long StepAt(Ramp end, Func<Mm2, long, int> level, int widthMm, int deck)
+    {
+        var edges = new RampEdges(end.PieceAxis.Span, end.Stroke);
+        var station = StationAt(end, TerrainFollowingProfile.LengthsOf(end.PieceAxis.Span), end.FromMm);
+
+        return LinesOf(widthMm).Max(offsetMm =>
+            Math.Abs((long)level(PointBeside(edges, station, offsetMm), end.FromMm) - deck));
     }
 
     // The ramps of a piece, one beside each of its platforms, along the axis of its section.
@@ -214,12 +234,7 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
             var samples = stations
                 .Select(station => (
                     RunUm: (station.At * UmPerMm) - ShortenedUm(ramp, lengths, shortenings, station.At),
-                    Height: level(
-                        offsetMm == 0 || station.Station.Run == 0
-                            ? station.Station.Point
-                            : edges.Beside(
-                                station.Station.Point, station.Station.Chord, station.Station.Fraction, offsetMm),
-                        station.At)))
+                    Height: level(PointBeside(edges, station.Station, offsetMm), station.At)))
                 .ToList();
 
             return samples.Zip(samples.Skip(1)).Any(pair =>
@@ -228,6 +243,11 @@ internal sealed class RoadPlanRamps(IReadOnlyList<PlanEdge> plan)
                 > (Int128)limits.MaxRisePpm * (pair.Second.RunUm - pair.First.RunUm) * GroundSurface.TenthMmPerMm);
         });
     }
+
+    private static Mm2 PointBeside(RampEdges edges, AxisStation station, int offsetMm) =>
+        offsetMm == 0 || station.Run == 0
+            ? station.Point
+            : edges.Beside(station.Point, station.Chord, station.Fraction, offsetMm);
 
     // How much shorter than each chord the line beside it is, on the inside of a curve. The outside is read with
     // the run of the axis, which is never longer than its own. A line cannot shorten by more than its chord, which
