@@ -30,7 +30,7 @@
 
 ## Archivos
 Producción: 3 (≤ 5).
-- src/Presentation/View/ValleyDitches.cs (nuevo)
+- src/Presentation/View/ValleyDitches.cs (lo crea la 017g)
 - src/Presentation/View/ValleyTerrainFeed.cs
 - src/Game/Valley/ValleyView.cs
 
