@@ -1,11 +1,11 @@
 # Historia 017g: La malla de la cinta de agua a lo largo del trazo
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1200-cinta
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
 
@@ -49,7 +49,10 @@ Nada: es presentación.
 
 ## Evidencias
 **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**: (lo rellena /dev-story, con la aserción que falla)
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchWaterRibbonTests" -m:1`,
+con `ValleyDitches` solo como firmas: 14 fallan, 0 pasan.
+- `Update_OfAStraightDitch_GivesVerticesAlongIt` (recta de 10 m): `Assert.NotEmpty() Failure: Collection was empty`.
+- `Update_OfADitchOverTwoChunks_…`: `Assert.Equal() Failure: Collections differ — Expected: [0, 1], Actual: []`.
 **Verde final** (lo rellena /dev-story):
 **Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
 
