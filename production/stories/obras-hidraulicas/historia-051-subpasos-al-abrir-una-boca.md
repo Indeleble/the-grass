@@ -1,11 +1,11 @@
 # Historia 051: Subpasos al abrir una boca: la acequia nueva cuenta desde el paso en que se construye
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1176-subpasos-boca
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-30 (creada; decisión del usuario)
 
@@ -56,7 +56,10 @@ Solo en partidas con acequias. Cambia el formato de la sección de agua del guar
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -c Release --filter "FullyQualifiedName~ChannelMouthTests|FullyQualifiedName~ChannelNewFace"`: 5 fallan.
+- `ADitchOfShortFacesJustOpened_HardlySpills`: `Range (0 - 300), Actual 11459,5`; `(0 - 400), 411,7`; `(0 - 60), 112,4`.
+- `ANewFace_CountsItsDepth_UntilTheSummaryBringsIt`: `Expected [2, 263, 263, 263, 2], Actual [2, 2, 2, 2, 2]`.
+- `AStepTheSolverRejects_LeavesTheFaceAsNew`: `Expected [263], Actual [2]`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

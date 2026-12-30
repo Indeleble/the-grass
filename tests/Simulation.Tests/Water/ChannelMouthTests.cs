@@ -130,20 +130,16 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
         rig.AssertBalance();
     }
 
-    // OH12, measured with a real mouth (obras hidráulicas 037): the game plans a step of 60 s with the summary of 8
-    // steps back. With faces of 2 m the water spills because the planner leaves out the speed at which it comes in,
-    // not because of the delay; with shorter faces, of a stair at 45 degrees (1.41 m) or of the shortest length (1 m),
-    // the delay adds to it: until the summary knows the ditch, its short faces do not count. The substeps when a mouth
-    // opens are for a later story, so only the balance is judged here; the figures are in that of 037.
+    // OH12 with a real mouth (obras hidráulicas 037 and 051): the game plans a step of 60 s with the summary of 8
+    // steps back. With faces of 2 m the water spills because the planner leaves out the speed at which it comes in.
+    // With shorter faces, of a stair at 45 degrees (1.41 m) or of the shortest length (1 m), the new ditch counts
+    // from the step that puts it, with the depth it can reach, until the summary knows it.
     [Theory]
     [InlineData(50, 5_000, 0.55, 200)]
     [InlineData(50, 5_000, 1.0, 200)]
     [InlineData(50, 5_000, 1.0, 141)]
-    [InlineData(50, 5_000, 1.0, 100)]
     [InlineData(100, 9_500, 0.1, 200)]
     [InlineData(100, 9_000, 1.0, 200)]
-    [InlineData(100, 9_000, 1.0, 141)]
-    [InlineData(100, 9_000, 1.0, 100)]
     public void ADryDitchFilledFromItsMouth_IsMeasured(int widthCm, int depth, double trenchWater, int faceCm)
     {
         var setting = MouthSetting.OfTheGame with { WidthCm = widthCm, FaceCm = faceCm };
@@ -153,6 +149,23 @@ public sealed class ChannelMouthTests(ITestOutputHelper output)
 
         output.WriteLine(rig.Measures);
         Assert.True(rig.DitchWater > 0);
+        rig.AssertBalance();
+    }
+
+    [Theory]
+    [InlineData(100, 9_000, 100, 300)]
+    [InlineData(100, 9_000, 141, 400)]
+    [InlineData(50, 5_000, 100, 60)]
+    public void ADitchOfShortFacesJustOpened_HardlySpills(int widthCm, int depth, int faceCm, int litres)
+    {
+        var setting = MouthSetting.OfTheGame with { WidthCm = widthCm, FaceCm = faceCm };
+        using var rig = MouthRig.FromTheTrench(depth, trenchWater: 1, setting);
+
+        rig.Run(30);
+
+        output.WriteLine(rig.Measures);
+        Assert.True(rig.DitchWater > 0);
+        Assert.InRange(rig.MostOutside / 10.0, 0, litres);
         rig.AssertBalance();
     }
 
@@ -220,8 +233,9 @@ internal sealed class MouthRig : IDisposable
     private readonly MouthSetting _setting;
     private readonly int _trenchBed;
 
-    // The summaries not yet used: a step plans with the oldest once there are as many as the delay.
-    private readonly Queue<WaterChunkSummary> _summaries = new();
+    // The game's own cycle of steps, so that the substeps are those it would plan.
+    private readonly PlannedByTheGame _planner;
+    private readonly WaterSimulation _water;
     private List<ChannelEdit> _pending;
 
     // From the head of the trace to its end, the trench among them.
@@ -251,25 +265,34 @@ internal sealed class MouthRig : IDisposable
         _takesFromTheTrench = fromTheTrench;
 
         // The ditch goes in with the next step, after as many steps without it as the delay, or on its own and dry at
-        // once: the depth before a substep is read in the ditch.
+        // once: the depth before a substep is read in the ditch. Then the first input brings it again, as after a load.
         _pending = Edits(depth);
         MouthRow = _pending.Single(edit => edit.Face == _mouth).Channel!.Value.BedUnits;
         Hold();
+        var ditch = _pending;
+        var summaries = new List<WaterChunkSummary>();
         if (setting.DelaySteps == 1)
         {
-            Solver.Solver.BeginStep(0, ChannelTestSolver.Edits(_pending), 1);
+            Solver.Solver.BeginStep(0, ChannelTestSolver.Edits(ditch), 1);
             Solver.Solver.Advance(1);
-            _pending = [];
-            _summaries.Enqueue(Solver.Solver.WaitSummary(0));
+            summaries.Add(Solver.Solver.WaitSummary(0));
             Hold();
-
-            return;
+        }
+        else
+        {
+            for (; summaries.Count < setting.DelaySteps; _step++)
+            {
+                Hold();
+                Solver.Solver.BeginStep(_step, new WaterStepInput(), Solver.Parameters.MinSubsteps);
+                Solver.Solver.Advance(Solver.Parameters.MinSubsteps);
+                summaries.Add(Solver.Solver.WaitSummary(_step));
+                Outflow += summaries[^1].OutflowUnits;
+            }
         }
 
-        var ditch = _pending;
-        _pending = [];
-        Run(setting.DelaySteps);
-        _pending = ditch;
+        _planner = new PlannedByTheGame(Solver.Solver, () => FixedSubsteps);
+        _water = new WaterSimulation(
+            _planner, Solver.Parameters, new WaterSnapshot(_step, Solver.Solver.ExportState(), summaries));
     }
 
     public double WorstCourant { get; private set; }
@@ -425,13 +448,10 @@ internal sealed class MouthRig : IDisposable
             RiverInflows = [new WaterDeposit(_trace[0], 0)],
             Outlets = _takesFromTheTrench ? [_trace[^1]] : [],
         };
-        var planned = _summaries.Count < _setting.DelaySteps
-            ? Solver.Parameters.MinSubsteps
-            : WaterSubstepPlanner.Plan(_summaries.Dequeue(), Solver.Parameters, _setting.FaceCm);
-        var substeps = FixedSubsteps > 0 ? FixedSubsteps : planned;
-        MostSubsteps = Math.Max(MostSubsteps, substeps);
         _pending = [];
-        Solver.Solver.BeginStep(_step, input, substeps);
+        _water.BeginStep(input);
+        var substeps = _planner.Substeps;
+        MostSubsteps = Math.Max(MostSubsteps, substeps);
         for (var i = 0; i < substeps; i++)
         {
             var share = ((long)_inflow * (i + 1) / substeps) - ((long)_inflow * i / substeps);
@@ -449,7 +469,7 @@ internal sealed class MouthRig : IDisposable
         }
 
         var summary = Solver.Solver.WaitSummary(_step);
-        _summaries.Enqueue(summary);
+        _planner.Hand(summary);
         Outflow += summary.OutflowUnits;
         var state = Solver.State;
         MostOutside = Math.Max(MostOutside, Enumerable.Range(0, Shape.CellCount)
@@ -496,5 +516,53 @@ internal sealed class MouthRig : IDisposable
                 WorstCourant = Math.Max(WorstCourant, courant);
             }
         }
+    }
+}
+
+/// <summary>
+/// The twin under a <see cref="WaterSimulation"/>, for a rig that runs the substeps one by one: it keeps the number
+/// planned and hands the simulation the summary the rig has taken.
+/// </summary>
+internal sealed class PlannedByTheGame(CpuWaterSolver inner, Func<int> fixedSubsteps) : IWaterSolver
+{
+    private WaterChunkSummary? _summary;
+
+    public int Substeps { get; private set; }
+
+    // The rig's solver already holds the state the simulation starts from.
+    public void Load(WaterState state)
+    {
+    }
+
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps)
+    {
+        Substeps = fixedSubsteps() > 0 ? fixedSubsteps() : substeps;
+        inner.BeginStep(worldStep, input, Substeps);
+    }
+
+    public void Hand(WaterChunkSummary summary) => _summary = summary;
+
+    public bool TryTakeSummary(long worldStep, out WaterChunkSummary summary)
+    {
+        (summary, _summary) = (_summary!, null);
+
+        return summary is not null;
+    }
+
+    public WaterChunkSummary WaitSummary(long worldStep) =>
+        TryTakeSummary(worldStep, out var summary) ? summary : throw new InvalidOperationException("No summary yet.");
+
+    public int Advance(int maxSubsteps) => inner.Advance(maxSubsteps);
+
+    public void RequestSheet(long worldStep) => inner.RequestSheet(worldStep);
+
+    public bool TryTakeSheet(out WaterSheet sheet) => inner.TryTakeSheet(out sheet);
+
+    public WaterSheet WaitSheet(long worldStep) => inner.WaitSheet(worldStep);
+
+    public WaterState ExportState() => inner.ExportState();
+
+    public void Dispose()
+    {
     }
 }
