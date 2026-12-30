@@ -2,7 +2,8 @@ namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
 /// The cases that do not meet a criterion of obras hidráulicas 034, as measured on 2026-12-30 with the inflow shared
-/// among the substeps, and again with the friction of the walls (036), which left none that trembles. Their tests are skipped, not loosened, and another one fails as soon as a case here passes.
+/// among the substeps, and again with the friction of the walls (036), which left none that trembles. Their tests are
+/// skipped, not loosened, and another one fails as soon as a case here passes.
 /// </summary>
 internal static class ChannelNarrowFailures
 {
