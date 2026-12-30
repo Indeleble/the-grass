@@ -1,4 +1,4 @@
-// What the core and the summary of the water read of the channel table (GpuChannelRecords and ChannelRecordFormat of
+// What the core, the summary and the surface of the water read of the channel table (GpuChannelRecords and ChannelRecordFormat of
 // the twin): the record of a cell and the level of the water in its ditch (DitchLevel). Not a shader on its own:
 // GpuCompute puts it where a shader includes it, after it declares channel_headers and channel_table.
 
@@ -65,4 +65,11 @@ uint depth_in_ditch(uint record, uint water_units, uint drop, uint cell_side_cm)
     return water_units > capacity
         ? drop + (water_units - capacity)
         : min(drop, mul_div(water_units, cell_area, max(area, 1u), 0u));
+}
+
+// DitchLevel.Surface: the floor of the ditch plus the water over it.
+int ditched_surface(int cell_bed, int water_units, uint record, uint units_per_elevation, uint cell_side_cm)
+{
+    uint drop = ditch_drop(record, units_per_elevation);
+    return cell_bed - int(drop) + int(depth_in_ditch(record, uint(water_units), drop, cell_side_cm));
 }
