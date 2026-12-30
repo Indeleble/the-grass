@@ -4,7 +4,6 @@ using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
