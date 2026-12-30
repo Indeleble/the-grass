@@ -93,16 +93,30 @@ public sealed class ChannelFluxTests
     [InlineData(100, 3_000, 154)]
     [InlineData(100, 10_000, 752)]
     [InlineData(20, 10_000, 63.3)]
-    public void TheSteadyFlowOfAChannel_IsSlowedByItsWallsToo(int widthCm, int depth, double litresPerSecond)
+    public void TheSteadyFlowOfAChannel_IsSlowedByItsWallsToo(int widthCm, int depth, double litresPerSecond) =>
+        AssertSteadyFlow(widthCm, depth, sheetUnits: 0, litresPerSecond);
+
+    // The walls end at the ground: above it there is only more water at the sides (036, review r1155). The sums are
+    // those of Manning with the depth over the bed and the perimeter width + 2 × depth of the ditch; a bed above the
+    // ground has no walls.
+    [Theory]
+    [InlineData(50, 3_000, 716)]
+    [InlineData(20, 2_000, 204)]
+    [InlineData(20, 10_000, 201)]
+    [InlineData(50, -1_000, 656)]
+    public void TheWallsOfAFloodedChannel_EndAtTheGround(int widthCm, int depth, double litresPerSecond) =>
+        AssertSteadyFlow(widthCm, depth, sheetUnits: ChannelTestSolver.UnitsPerMetre, litresPerSecond);
+
+    private static void AssertSteadyFlow(int widthCm, int depth, int sheetUnits, double litresPerSecond)
     {
         const int lengthCm = 200;
 
-        // A fall of 0.003 over the 2 m of the face, in water units. The water is flush with the ground on the higher
-        // side, so no sheet flows and the depth over the bed is that of the ditch.
+        // A fall of 0.003 over the 2 m of the face, in water units. Without sheet the water is flush with the ground
+        // on the higher side, and the depth over the bed is that of the ditch.
         const long fall = 240;
         var channel = new ChannelFace((ushort)widthCm, depth, lengthCm, 1_000, false);
-        var from = new FaceSide(Bed, Bed, Plenty);
-        var to = new FaceSide(Bed - fall, Bed, Plenty);
+        var from = new FaceSide(Bed + sheetUnits, Bed, Plenty);
+        var to = new FaceSide(Bed + sheetUnits - fall, Bed, Plenty);
         var flux = Flux();
         var move = default(ChannelledMove);
         for (var substep = 0; substep < SubstepsToSettle; substep++)

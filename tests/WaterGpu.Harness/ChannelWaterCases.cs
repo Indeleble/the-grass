@@ -25,6 +25,7 @@ internal static class ChannelWaterCases
         ["channel-water-straight45"] = () => Parity(ChannelWaterMaps.Stroke("straight45", 600), "straight 45°"),
         ["channel-water-narrow"] = () => Parity(ChannelWaterMaps.Narrow(1_800), "0.2 × 0.2"),
         ["channel-water-wide"] = () => Parity(ChannelWaterMaps.Wide(600), "1 × 1"),
+        ["channel-water-flooded"] = () => Parity(ChannelWaterMaps.Flooded(200), "flooded"),
         ["channel-water-arcs5"] = () => Parity(ChannelWaterMaps.Stroke("arcs5", 600), "arcs of 5 m"),
         ["channel-water-river"] = () => Parity(ChannelWaterMaps.River(400), "river"),
         ["channel-water-shut"] = ShutHalfWay,

@@ -66,6 +66,14 @@ internal static class ChannelWaterMaps
     private const int RiverPeakUnits = 40_000;
     private const int RiverPeakStep = 150;
 
+    // A field under a metre of water that runs east, with a ditch of 0.5 × 0.3 m along it, and what keeps it covered:
+    // about the flow of Manning, 3.1 m³/s in each row, in a step of 2 s.
+    private const int FloodedRow = 10;
+    private const int FloodedDitchFaces = 24;
+    private const double FloodedFall = 0.006;
+    private const double FloodedSheet = 1;
+    private const int FloodedInflowUnits = 62_000;
+
     // The cost loads: spike S-7d (4 km with a sheet of 5 cm, ditches of 100 cells anywhere) and a comb of ditches.
     private const int DitchCells = 100;
     private const double DitchDepth = 0.3;
@@ -179,6 +187,24 @@ internal static class ChannelWaterMaps
         {
             Far = valley.Cell(RiverDitchAt + RiverDitchFaces, row),
         };
+    }
+
+    /// <summary>A ditch well under the water, whose walls end at the ground (obras hidráulicas 036).</summary>
+    public static DitchMap Flooded(int steps)
+    {
+        static double GroundAt(int x) => Ground - (FloodedFall * x);
+        var valley = Valley(PitShape, (x, _) => GroundAt(x), (_, _) => FloodedSheet, Parameters);
+        var chain = Enumerable.Range(2, FloodedDitchFaces)
+            .Select(x => Channel(valley, East(valley, x, FloodedRow), GroundAt(x + 1) - DitchDepthMetres))
+            .ToArray();
+        var input = new WaterStepInput
+        {
+            RiverInflows = [.. Enumerable.Range(0, PitShape.HeightCells)
+                .Select(z => new WaterDeposit(valley.Cell(0, z), FloodedInflowUnits))],
+            Outlets = CoreValley.EastColumn(PitShape),
+        };
+
+        return new DitchMap(valley, chain, _ => input, steps, 8) { Far = valley.Cell(2 + FloodedDitchFaces, FloodedRow) };
     }
 
     /// <summary>The cost loads of spike S-7d: ditches to the east, to the south or in stairs, full to the brim.</summary>
