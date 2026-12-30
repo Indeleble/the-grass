@@ -1,7 +1,7 @@
 # Historia 017c: El campo de la acequia: distancia y fondo por teselas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Implementada (pendiente de revisión independiente o de la principal)
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -87,3 +87,6 @@ Autorrevisión de la sesión sobre `main...HEAD` (con `tools/comprobar-antes-de-
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041; 034 cierra con fallos conocidos, que pasan a 036, 037 y 050

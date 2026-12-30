@@ -30,31 +30,31 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
 | — | [Prototipo del aspecto](../../prototypes/aspecto-acequia/README.md) | Prototipo | 1 día | — | — | PROCEED, opción E (usuario, 2026-12-29) |
-| 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Implementada |
+| 001 | [Datos de los tipos de acequia](../stories/obras-hidraulicas/historia-001-datos-de-los-tipos-de-acequia.md) | Datos | S | 5 | carpetas (usuario) | Hecha |
 | 002 | [Puerto: los canales llegan al agua](../stories/obras-hidraulicas/historia-002-puerto-los-canales-llegan-al-agua.md) | Lógica | M | 5 | — | Hecha |
-| 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Implementada |
-| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 5 | 001 | Implementada |
-| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 5 | 003, 004 | Implementada |
-| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 6 | 002, 005 | Implementada |
-| 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Implementada |
-| 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 5 | 002 | Implementada |
-| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Implementada |
-| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Implementada |
-| 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 6 | 002, 007, 008 | Implementada |
-| 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 4 | 009, 011 | Implementada |
+| 003 | [Solera F1](../stories/obras-hidraulicas/historia-003-solera-de-la-acequia-f1.md) | Lógica | S | 2 | 001 | Hecha |
+| 004 | [La acequia como entidad](../stories/obras-hidraulicas/historia-004-la-acequia-como-entidad.md) | Lógica | M | 5 | 001 | Hecha |
+| 005 | [Construir acequia al instante](../stories/obras-hidraulicas/historia-005-trazar-una-acequia-al-instante.md) | Lógica | M | 5 | 003, 004 | Hecha |
+| 006 | [Cableado en la partida](../stories/obras-hidraulicas/historia-006-cableado-de-la-acequia-en-la-partida.md) | Integración | S | 6 | 002, 005 | Hecha |
+| 007 | [Zanja de una celda y su nivel](../stories/obras-hidraulicas/historia-007-zanja-de-una-celda-y-su-nivel.md) | Lógica | S | 3 | 002 | Hecha |
+| 008 | [Caudal de canal como estado](../stories/obras-hidraulicas/historia-008-caudal-de-canal-como-estado.md) | Lógica | S | 5 | 002 | Hecha |
+| 009 | [El agua corre (gemela)](../stories/obras-hidraulicas/historia-009-el-agua-entra-y-corre-por-la-acequia-gemela.md) | Lógica | L | 3 | 006, 007, 008 | Hecha |
+| 010 | [Subpasos SCp](../stories/obras-hidraulicas/historia-010-subpasos-con-acequias-scp.md) | Lógica | S | 4 | 007, 009 | Hecha |
+| 011 | [Canales en la GPU (TFx)](../stories/obras-hidraulicas/historia-011-canales-en-la-gpu-formato-tfx.md) | Integración | M | 6 | 002, 007, 008 | Hecha |
+| 012 | [El agua corre en la GPU](../stories/obras-hidraulicas/historia-012-el-agua-corre-por-la-acequia-en-la-gpu.md) | Integración | L | 4 | 009, 011 | Hecha |
 | 012a | [Subpasos con acequias en la GPU](../stories/obras-hidraulicas/historia-012a-subpasos-con-acequias-en-la-gpu.md) | Integración | S | 3 | 010, 011, 012, 048 | Bloqueada (048) |
 | 012b | [La lámina de la acequia en la GPU](../stories/obras-hidraulicas/historia-012b-la-lamina-de-la-acequia-en-la-gpu.md) | Integración | S | 3 | 012, 038 | Bloqueada (038) |
-| 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Implementada |
+| 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Hecha |
 | 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005, 040 | Bloqueada (040) |
 | 015a | [Pasos de los botones](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Lista |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 5 | 014, 015a, 041, 088b/088c | Bloqueada (041 y 015a) |
 | 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | 5 | 012a, 012b, 015, 088c, 031, 032, 041, 046 | Bloqueada (012a, 012b, 015, 031, 032, 041 y 046) |
 | 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
 | 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Implementada |
-| 017b | [Datos de aspecto](../stories/obras-hidraulicas/historia-017b-datos-de-aspecto-de-la-acequia.md) | Datos | S | 4 | — | Implementada |
-| 017c | [Campo de la acequia](../stories/obras-hidraulicas/historia-017c-campo-de-la-acequia.md) | Lógica | M | 5 | 013, 017b | Implementada |
-| 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Implementada |
-| 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Implementada |
+| 017b | [Datos de aspecto](../stories/obras-hidraulicas/historia-017b-datos-de-aspecto-de-la-acequia.md) | Datos | S | 4 | — | Hecha |
+| 017c | [Campo de la acequia](../stories/obras-hidraulicas/historia-017c-campo-de-la-acequia.md) | Lógica | M | 5 | 013, 017b | Hecha |
+| 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Hecha |
+| 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Hecha |
 | 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016, 017e | Bloqueada (016) |
 | 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Lista |
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Bloqueada (012b, 017e y 017g) |
@@ -63,7 +63,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040, 046 | Bloqueada (040 y 046) |
 | 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Bloqueada (036, 037 y 040; revisión de criterios por `qa-tester`) |
 | 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009, 037, 046 | Bloqueada (037 y 046) |
-| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Implementada |
+| 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Hecha |
 | 035 | [Un tipo con rangos](../stories/obras-hidraulicas/historia-035-un-tipo-de-acequia-con-rangos.md) | Datos | S | 4 | — | Lista |
 | 036 | [Roce de las paredes](../stories/obras-hidraulicas/historia-036-roce-de-las-paredes.md) | Lógica | M | 3 | 034 | Bloqueada (034) |
 | 037 | [La boca en la gemela](../stories/obras-hidraulicas/historia-037-la-boca-en-f1-y-en-la-gemela.md) | Lógica | M | 3 | 036 | Bloqueada (036) |
@@ -76,8 +76,8 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 3 | — | Lista |
 | 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
 | 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Bloqueada (037, 038 y 044) |
-| 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Implementada |
-| 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Implementada |
+| 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Hecha |
+| 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Hecha |
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |
 | 050 | [El tope no frena la acequia en pendiente](../stories/obras-hidraulicas/historia-050-el-tope-frena-la-acequia-en-pendiente.md) | Integración | M | por contar | 036 | Bloqueada (036) |
 

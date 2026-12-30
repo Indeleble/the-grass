@@ -1,7 +1,7 @@
 # Historia 012: El agua corre por la acequia en la GPU: el núcleo, con paridad y coste
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH3 (GPU)
-> **Estado**: Implementada (falta el repaso del revisor de los arreglos)
+> **Estado**: Hecha (2026-12-30)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: L
@@ -149,3 +149,6 @@ RTX 4070 Laptop, Vulkan. `channel-core-cost` con la carga de S-7d: 2.000² celda
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (La gemela no cambia; el soak es de la gemela.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: la vista no cambia hasta la 012b.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041; 034 cierra con fallos conocidos, que pasan a 036, 037 y 050
