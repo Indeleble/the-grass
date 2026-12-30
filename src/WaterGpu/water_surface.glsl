@@ -46,13 +46,9 @@ int surface_units(uvec2 texel, uint cell)
     uvec2 local = texel % grid.chunk_side;
     uint record = record_at(chunk.y * grid.chunks_x + chunk.x, local.y * grid.chunk_side + local.x);
 
-    if (record == NO_RECORD)
-    {
-        return bed[cell] + water[cell];
-    }
-
-    uint drop = ditch_drop(record, grid.units_per_elevation);
-    return bed[cell] - int(drop) + int(depth_in_ditch(record, uint(water[cell]), drop, grid.cell_side_cm));
+    return record == NO_RECORD
+        ? bed[cell] + water[cell]
+        : ditched_surface(bed[cell], water[cell], record, grid.units_per_elevation, grid.cell_side_cm);
 }
 
 void main()

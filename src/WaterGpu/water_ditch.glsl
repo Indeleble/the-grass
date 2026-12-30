@@ -67,3 +67,10 @@ uint depth_in_ditch(uint record, uint water_units, uint drop, uint cell_side_cm)
         ? drop + (water_units - capacity)
         : min(drop, mul_div(water_units, cell_area, max(area, 1u), 0u));
 }
+
+// DitchLevel.Surface: the floor of the ditch plus the water over it.
+int ditched_surface(int cell_bed, int water_units, uint record, uint units_per_elevation, uint cell_side_cm)
+{
+    uint drop = ditch_drop(record, units_per_elevation);
+    return cell_bed - int(drop) + int(depth_in_ditch(record, uint(water_units), drop, cell_side_cm));
+}
