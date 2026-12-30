@@ -77,7 +77,9 @@ public sealed class BuildDitchTests
         var game = new Game();
         var command = Game.Command(Straight()) with { Primitives = [] };
 
-        Assert.Throws<ArgumentException>(() => game.Queue.SinkForMod("mod.first").Emit(BuildDitches.CommandOf(command)));
+        var sink = game.Queue.SinkForMod("mod.first");
+
+        Assert.Throws<ArgumentException>(() => sink.Emit(BuildDitches.CommandOf(command)));
     }
 
     // CA-01 and CA-02: the faces get their canal in the same step and no cell changes its elevation.

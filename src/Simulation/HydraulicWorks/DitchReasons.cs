@@ -62,7 +62,15 @@ public static class DitchReasons
         FaceUnderWorks, FaceInWall, WidthOutOfRange, DepthOutOfRange, IntakeOutOfRange, MouthWithoutHole,
     ];
 
+    // A code is the number of the reason plus this for each trace before the one at fault. Fixed for good, as the
+    // order log keeps the codes, and far above how many ids there can be.
+    // [PREGUNTA: the recommended option is applied: the trace travels in the number, as the result of a command has
+    // no other field for it.]
+    private const int CodesPerTrace = 1_000;
+
     /// <summary>The code a command is rejected with for that id.</summary>
+    /// <param name="reason">One of these ids.</param>
+    /// <param name="trace">The place in the order of the trace at fault, from 0.</param>
     /// <exception cref="ArgumentException">Not one of these ids.</exception>
     public static ReasonCode CodeOf(string reason, int trace = 0)
     {
@@ -71,7 +79,7 @@ public static class DitchReasons
         var index = Array.IndexOf(Numbered, reason);
 
         return index >= 0
-            ? new ReasonCode(index + 1)
+            ? new ReasonCode((trace * CodesPerTrace) + index + 1)
             : throw new ArgumentException($"'{reason}' is not a reason of the ditches.", nameof(reason));
     }
 }

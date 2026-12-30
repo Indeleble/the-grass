@@ -18,34 +18,39 @@ public static class BuildDitchCodecs
         codecs.Add(new Codec());
     }
 
-    // The stroke, the type, the profile, the slope, the fixed beds and the faces. Version 1 had no profile and is not
-    // read. [PREGUNTA: the recommended option is applied: no game or replay holds it, so it is not migrated.]
+    // The count of traces and, for each one, its stroke, type, profile, slope, fixed beds and faces. Version 1 had no
+    // profile and version 2 one trace without a count: neither is read. [PREGUNTA: the recommended option is applied:
+    // no game or replay holds them, so they are not migrated.]
     private sealed class Codec : ICommandCodec<BuildDitchCommand>
     {
         public void Write(in BuildDitchCommand command, ICanonicalWriter writer)
         {
-            Write(command.Traces[0], writer);
+            writer.WriteCount(command.Traces.Length);
+            foreach (var trace in command.Traces)
+            {
+                Write(trace, writer);
+            }
         }
 
-        private static void Write(in DitchTraceOrder command, ICanonicalWriter writer)
+        private static void Write(in DitchTraceOrder trace, ICanonicalWriter writer)
         {
-            StrokeState.Write(writer, BuildDitches.StrokeOf(command));
-            writer.Write(command.TypeId);
-            writer.Write(command.Profile.WidthCm);
-            writer.Write(command.Profile.DepthUnits);
-            writer.Write(command.Profile.OpensAtStart);
-            writer.Write(command.Profile.OpensAtEnd);
-            writer.Write(command.Slope.Numerator);
-            writer.Write(command.Slope.Denominator);
-            writer.WriteCount(command.Pins.Length);
-            foreach (var pin in command.Pins)
+            StrokeState.Write(writer, BuildDitches.StrokeOf(trace));
+            writer.Write(trace.TypeId);
+            writer.Write(trace.Profile.WidthCm);
+            writer.Write(trace.Profile.DepthUnits);
+            writer.Write(trace.Profile.OpensAtStart);
+            writer.Write(trace.Profile.OpensAtEnd);
+            writer.Write(trace.Slope.Numerator);
+            writer.Write(trace.Slope.Denominator);
+            writer.WriteCount(trace.Pins.Length);
+            foreach (var pin in trace.Pins)
             {
                 writer.Write(pin.Face);
                 writer.Write(pin.Bed.Units);
             }
 
-            writer.WriteCount(command.Faces.Length);
-            foreach (var face in command.Faces)
+            writer.WriteCount(trace.Faces.Length);
+            foreach (var face in trace.Faces)
             {
                 writer.Write(face.Value);
             }
@@ -55,19 +60,31 @@ public static class BuildDitchCodecs
         {
             if (version != BuildDitchCommand.Declaration.Version)
             {
-                throw new InvalidDataException($"Version {version} does not say the width and depth of the ditch.");
+                throw new InvalidDataException($"Version {version} of the order of a ditch is not read.");
             }
 
             try
             {
-                return BuildDitches.CommandOf(BuildDitches.TraceOf(
-                    StrokeState.Read(reader), reader.ReadInt32(), ReadProfile(reader),
-                    new Ratio(reader.ReadInt64(), reader.ReadInt64()), ReadPins(reader), ReadFaces(reader)));
+                return new BuildDitchCommand(ReadTraces(reader));
             }
             catch (Exception error) when (error is ArgumentException or OverflowException)
             {
                 throw new InvalidDataException($"It is not a ditch: {error.Message}", error);
             }
+        }
+
+        private static ImmutableArray<DitchTraceOrder> ReadTraces(ICanonicalReader reader)
+        {
+            var count = reader.ReadCount();
+            var traces = ImmutableArray.CreateBuilder<DitchTraceOrder>();
+            for (var at = 0; at < count; at++)
+            {
+                traces.Add(BuildDitches.TraceOf(
+                    StrokeState.Read(reader), reader.ReadInt32(), ReadProfile(reader),
+                    new Ratio(reader.ReadInt64(), reader.ReadInt64()), ReadPins(reader), ReadFaces(reader)));
+            }
+
+            return traces.ToImmutable();
         }
 
         private static DitchProfile ReadProfile(ICanonicalReader reader) =>

@@ -16,7 +16,7 @@ public readonly record struct BuildDitchCommand(ImmutableArray<DitchTraceOrder> 
 {
     public static CommandDeclaration Declaration { get; } = new(
         "ditches.build",
-        Version: 2,
+        Version: 3,
         ApplyStage.General,
         [CommandOrigin.Player, CommandOrigin.System, CommandOrigin.Mod]);
 
@@ -69,10 +69,18 @@ public static class BuildDitches
     {
         if (command.Traces.IsDefaultOrEmpty)
         {
-            return null;
+            return "it has no trace";
         }
 
-        return FlawOf(command.Traces[0]);
+        foreach (var trace in command.Traces)
+        {
+            if (FlawOf(trace) is { } flaw)
+            {
+                return flaw;
+            }
+        }
+
+        return null;
     }
 
     private static string? FlawOf(in DitchTraceOrder trace)

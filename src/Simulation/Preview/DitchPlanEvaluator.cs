@@ -55,10 +55,16 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             previews.Add(preview);
         }
 
-        var command = previews.Count > 0 && previews[0].Order is { } first ? BuildDitches.CommandOf(first) : default(BuildDitchCommand?);
+        var traces = previews.MoveToImmutable();
 
-        return new(previews.MoveToImmutable(), command);
+        return new(traces, CommandOf(traces));
     }
+
+    // Whole or nothing (rule 27): a plan with a trace that cannot be built sends none.
+    private static BuildDitchCommand? CommandOf(ImmutableArray<DitchTracePreview> traces) =>
+        traces.Length > 0 && traces.All(trace => trace.Order is not null)
+            ? BuildDitches.CommandOf([.. traces.Select(trace => trace.Order!.Value)])
+            : null;
 
     private DitchTracePreview PreviewOf(DitchTrace trace, DitchSurvey survey)
     {
