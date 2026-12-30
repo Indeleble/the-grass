@@ -3,6 +3,7 @@
 Fuente única y corta del estado actual. La actualiza la sesión principal al integrar (`/integrar`). Los detalles están en los documentos enlazados: aquí solo hay punteros y cifras. Última actualización: **2026-12-26**.
 
 ## Dónde estamos
+- **2026-12-30:** 816 hechas, **5 sin cerrar** (obras 017a sin revisión anotada, vegetación 032b por la hierba en grava y otras 3), 108 listas, 132 bloqueadas. Cerradas en lote 75 con el sí del usuario, con `baterias/2026-12-30-bateria-b.md`; las visibles, sin verlas. Lista para revisar jugando: pasarelas, caminos en curva, muro y presa, acequias, zanjas, sombras y hierba. Siguiente: demoler muro (herramientas 157) y rehacer el degradado de la hierba.
 - **2026-12-27:** 741 hechas, **0 sin cerrar**, 109 listas, 139 bloqueadas. Cerradas en lote 20 de `herramientas-de-trazado` (085 a 152 y 068b/d), con `baterias/2026-12-27-bateria-e.md`.
 - **Fase:** producción de la Base, bajo la puerta parcial del 2026-12-02 (`docs/20-arquitectura/revision-arquitectura-2026-12-02.md`).
 - **Foco (2026-12-11):** completar la base del juego: terreno, hidrología y caminos.
