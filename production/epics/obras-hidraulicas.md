@@ -57,7 +57,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Hecha |
 | 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Hecha |
 | 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016, 017e | Bloqueada (016) |
-| 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Lista |
+| 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Implementada |
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Bloqueada (012b, 017e y 017g) |
 | 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016, 017f, 017h, 045 | Bloqueada (017f, 017h y 045) |
 | 017j | [De lejos, sin rayas](../stories/obras-hidraulicas/historia-017j-la-acequia-de-lejos.md) | Visual | S | 3 | 017i | Bloqueada (017i) |
