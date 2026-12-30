@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/r1166-marca-boca
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1166: implementada)
+> **Última actualización**: 2026-12-30 (r1166: implementada; arreglos de la previa)
 
 ## Contexto
 **Origen**: detectada al contar los archivos de la 037 (r1137). Una cara de acequia ocupa la más baja de sus dos celdas; en una boca sería la del río y debe ser la de tierra. La [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md) (§6) decía que las filas de cara no cambian de forma, pero el signo de la solera no basta para saber si es boca: con un cauce de 0,5 m y una acequia de 0,6, la solera sale positiva como en cualquier otra cara.
@@ -26,16 +26,17 @@
 - [x] En una boca queda ocupada la celda más alta de las dos, que es la de tierra; sin marca, la más baja, como hoy. Las dos siguen con la columna bloqueada en ambos casos. — el mismo test (dos sentidos, cara este y sur, sin marca)
 - [x] Una boca con las dos celdas a la misma cota se rechaza al editar: no hay hueco. El comando ya lo impide (040); aquí es la última red. — `CanApply_AnIntakeBetweenCellsAtTheSameElevation_IsRefused`, `Import_AnIntakeBetweenCellsAtTheSameElevation_IsRejected`
 - [x] La marca entra en el hash: dos rejillas que solo se diferencian en ella dan hash distinto. **Sin acequias, el hash no cambia** (punto del día 1 a las 12:00). — `Hash_TwoGridsThatOnlyDifferInTheIntakeMark_Differs`; sin acequias, SimCli (abajo)
-- [x] El guardado de la rejilla sube a versión 3 y conserva la marca. Uno de versión 1 o 2 se lee con la marca en falso. — `ExportThenImport_KeepsTheIntakeMark`, `Import_ASaveFromBeforeTheIntakeMark_ReadsItAsUnset`
+- [x] El guardado de la rejilla sube a versión 3 y conserva la marca. Uno de versión 1 o 2 se lee con la marca en falso. — `ExportThenImport_KeepsTheIntakeMark`, `Import_ASaveFromBeforeTheIntakeMark_ReadsItAsUnset`, `TerrainOldSaveTests`. Lo lee la rejilla; `WorldLoader` rechaza hoy toda partida con una sección de otra versión, tenga o no acequias (ADR-0012 D10)
 - [x] Quitar la fila libera la celda que ocupaba, también en una boca. — `Apply_RemovingAnIntake_FreesTheCellItTookUp`
 
 ## Archivos
-Producción: 5 (≤ 5).
+Producción: 6, uno de ellos solo un comentario.
 - src/Simulation/World/Terrain/FaceChannels.cs
 - src/Simulation/World/Terrain/TerrainGridSnapshot.cs
 - src/Simulation/World/Terrain/TerrainGridSaving.cs
 - src/Simulation/World/Terrain/TerrainEditor.cs (el rechazo de la boca sin desnivel)
 - src/Simulation/World/Terrain/TerrainGridEditing.cs (`CellsOf` para el editor)
+- src/Simulation/Vegetation/FreeCells.cs (solo un comentario, hallazgo 2 de la previa)
 Tests: `tests/Simulation.Tests/World/Terrain/FaceChannelTests.cs` y los de guardado de la rejilla.
 
 ## Fuera de alcance
@@ -60,11 +61,15 @@ El hash con acequias. Sin ellas, nada.
 - `Hash_TwoGridsThatOnlyDifferInTheIntakeMark_Differs`: `Expected: Not 8230212740299361095, Actual: 8230212740299361095`.
 - Guardado: `System 'world.terrain' cannot read state version 3 (it reads 1 to 2)`.
 **Verde final** (2026-12-30, código en `e255f807d`): `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio; rápidas de `TheGrass.sln`: Presentation 3.801, Simulation 11.814 y 1 omitido, 0 fallos. Lentas en Release de `World`: 9, 0 fallos. SimCli con río, semilla 1, día 1: `53c88b320adbd892` (12:00) y `0c6d60f624eafa2c` (24:00), sin cambios.
+**Verde tras los arreglos** (2026-12-30, código en `92478adb8`): `dotnet format --verify-no-changes` limpio; rápidas: Presentation 3.801, Simulation 11.819 y 1 omitido, 0 fallos; lentas de `World` en Release: 9, 0 fallos; SimCli con río, los mismos dos hashes.
 
 **Decisiones propias** (`[PREGUNTA: aplicadas las recomendadas]`): la boca sin desnivel se rechaza con `TerrainEditReasons.InvalidChannel`, sin código de motivo nuevo; también al cargar una partida.
 
 ## Revisión de código
-Pendiente de la revisión independiente (simulación): la reparte la principal.
+Revisión independiente `previa-r1166-marca-boca.md` (r1167): 3 hallazgos, arreglados en la rama; falta el repaso del revisor.
+1. **Medio**, bytes de la fila: las dos marcas van en el byte que era solo del conducto (bit 0, conducto; bit 1, boca), así que una fila sin boca conserva bytes y hash. Fallo inicial (`TerrainOldSaveTests`): `Expected: 11462828745287222895, Actual: 11737289690195010306`. **Corrección a la previa:** el rechazo de una partida de versión 1 o 2 no llega al hash. Lo hace antes `FormatVersionCheck.ThrowIfStateVersionsDiffer`, también sin acequias («has state version 2; this game reads 3»), por ADR-0012 D10. Por eso el test compara el hash tras importar en la rejilla y no pasa por `WorldLoader`.
+2. **Menor**, comentarios de `FreeCells`, `TerrainGridEditing` y `TerrainEditorArchitectureTests` al día; el test exime también a `CellsOf`.
+3. **Menor**, las dos líneas de más de 120 caracteres, partidas.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
