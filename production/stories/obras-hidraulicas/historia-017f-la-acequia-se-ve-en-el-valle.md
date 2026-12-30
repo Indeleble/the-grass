@@ -24,6 +24,7 @@
 - [ ] Al construir una acequia, su tesela sube dentro del tope por fotograma. Test antes, con un destino doble (aserción que falla: el destino no recibe ninguna tesela).
 - [ ] Al cargar una partida con acequias, se ven todas. Al quitar una, su tesela desaparece.
 - [ ] Sin cambios, un fotograma no reserva memoria.
+- [ ] **Terreno que cambia al lado** (017g): tras terraformar junto a una acequia, su cinta se rehace con el ancho y las bocas del terreno nuevo; `ValleyDitches` hoy solo la rehace cuando cambian las acequias. Test antes.
 - [ ] La altura, el color y la hierba que se suben al terreno son los mismos con acequia que sin ella.
 - [ ] **GPU en el valle**: terreno ≤ 2,5 ms en las cuatro vistas de la 017a, con acequias trazadas.
 - [ ] **Captura** (la revisa el usuario): la acequia seca trazada con la herramienta (016), en curva, junto a un camino y a una zanja de 2 m.
