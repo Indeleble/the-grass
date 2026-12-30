@@ -89,7 +89,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 039 | [Partir un arco conserva el arco](../stories/caminos/historia-039-partir-un-arco-conserva-el-arco.md) | Lógica | Lista | 0029 | — |
 | 040 | [Una pasarela puesta se borra al instante](../stories/caminos/historia-040-pasarela-se-borra-al-instante.md) | Integración | Hecha | 0016, 0029 | 038 |
 | 041 | [Un camino no se traza sobre una acequia](../stories/caminos/historia-041-un-camino-no-se-traza-sobre-una-acequia.md) | Lógica | Hecha | normal | obras-hidraulicas 006 |
-| 042 | [Rampa desde una pasarela](../stories/caminos/historia-042-rampa-automatica-desde-una-pasarela.md) | Lógica | Lista | 0016 | 010d-1 |
+| 042 | [Rampa desde una pasarela](../stories/caminos/historia-042-rampa-automatica-desde-una-pasarela.md) | Lógica | Implementada | 0016 | 010d-1 |
 | 042b | [El extremo se apoya en la rampa](../stories/caminos/historia-042b-el-extremo-de-la-pasarela-se-apoya-en-la-rampa.md) | Integración | Bloqueada (042) | 0016 | 042 |
 | 042c | [Motivo del camino corto](../stories/caminos/historia-042c-motivo-del-camino-corto-para-bajar.md) | Lógica | Bloqueada (042) | 0016 | 042 |
 | 042d | [Varios caminos en un extremo](../stories/caminos/historia-042d-varios-caminos-en-un-extremo-de-pasarela.md) | Lógica | Bloqueada (042b) | 0016 | 042b |
