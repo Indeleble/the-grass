@@ -103,21 +103,21 @@ public sealed class SessionDitchesTests
             new ContentAliasTable([]));
 
     // What the tool sends for a stroke it has resolved.
-    internal static BuildDitchCommand Command(GameSession session, Stroke stroke)
+    internal static DitchTraceOrder Command(GameSession session, Stroke stroke)
     {
         var chain = ChainOf(session, stroke);
         var type = SessionBase.TableOf<DitchType>(SessionFixture.Content).Get(Earth);
         var profile = new DitchProfile(type.WidthCm, type.DepthUnits, false, false);
 
-        return BuildDitches.CommandOf(stroke, Earth, profile, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
+        return BuildDitches.TraceOf(stroke, Earth, profile, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
     }
 
     internal static ChannelChain ChainOf(GameSession session, Stroke stroke) => GridResolve.ResolveChannel(
         stroke, session.Terrain.Shape.WidthCells, session.Terrain.Shape.HeightCells, new BareFaces());
 
-    internal static void Send(GameSession session, BuildDitchCommand command)
+    internal static void Send(GameSession session, DitchTraceOrder trace)
     {
-        session.PlayerInbox.Submit(command);
+        session.PlayerInbox.Submit(BuildDitches.CommandOf(trace));
         SessionFixture.Run(session, 1);
     }
 

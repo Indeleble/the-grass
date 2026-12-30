@@ -34,7 +34,7 @@ public sealed class BuildDitchHandler(
 
     public CommandResult Validate(in BuildDitchCommand command, in CommandContext context)
     {
-        var reason = Work(command).Reason;
+        var reason = Work(command.Traces[0]).Reason;
 
         return reason is null
             ? new(true, ReasonCode.None)
@@ -43,15 +43,16 @@ public sealed class BuildDitchHandler(
 
     public long Apply(in BuildDitchCommand command, in CommandContext context)
     {
-        var (_, chain, edit) = Work(command);
+        var (_, chain, edit) = Work(command.Traces[0]);
         editor.Apply(edit);
-        var stroke = BuildDitches.StrokeOf(command);
+        var stroke = BuildDitches.StrokeOf(command.Traces[0]);
+        var trace = command.Traces[0];
 
-        return ditches.Add(stroke, command.TypeId, command.Profile, command.Slope, command.Pins, chain!).Value;
+        return ditches.Add(stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, chain!).Value;
     }
 
     // Why the order cannot be taken, or else the faces and the edit that digs them.
-    private Dig Work(in BuildDitchCommand command)
+    private Dig Work(in DitchTraceOrder command)
     {
         var survey = _survey.Examine(command, checksFaces: true);
         if (survey.Findings.Count > 0)
@@ -85,7 +86,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
 
     /// <param name="checksFaces">Whether the faces of the command have to be those of its stroke; the preview has
     /// none yet.</param>
-    public DitchSurveyResult Examine(in BuildDitchCommand command, bool checksFaces)
+    public DitchSurveyResult Examine(in DitchTraceOrder command, bool checksFaces)
     {
         var findings = new List<DitchFinding>();
         if (!CanBeResolved(command, findings))
@@ -135,7 +136,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
     private static DitchSurveyResult Refused(List<DitchFinding> findings) => new(findings, null, [], default);
 
     // What F1 and the registry would throw for.
-    private bool CanBeResolved(in BuildDitchCommand command, List<DitchFinding> findings)
+    private bool CanBeResolved(in DitchTraceOrder command, List<DitchFinding> findings)
     {
         if (!types.Contains(command.TypeId))
         {
@@ -202,7 +203,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
 
     // False if there is no chain to measure a bed along.
     private bool CheckChain(
-        ChannelChain chain, in BuildDitchCommand command, bool checksFaces, List<DitchFinding> findings)
+        ChannelChain chain, in DitchTraceOrder command, bool checksFaces, List<DitchFinding> findings)
     {
         if (chain.Fault != ChannelFault.None)
         {

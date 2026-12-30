@@ -18,23 +18,27 @@ public sealed record DitchTrace(
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
 
+/// <summary>What the preview says of a plan.</summary>
+/// <param name="Traces">One per trace, in the order of the plan.</param>
+/// <param name="Command">What confirming the plan sends; none if a trace of it cannot be built.</param>
+public sealed record DitchPlanPreview(ImmutableArray<DitchTracePreview> Traces, BuildDitchCommand? Command);
+
 /// <summary>What the preview says of one trace.</summary>
 /// <param name="Stroke">The trace with its arcs opened to the minimum radius.</param>
-/// <param name="Command">What confirming it sends; none if it cannot be built.</param>
+/// <param name="Order">What it adds to the command of the plan; none if it cannot be built.</param>
 /// <param name="Levels">From the start of the trace; empty if the beds cannot be told.</param>
 public sealed record DitchTracePreview(
-    PlanPartClass Class, ImmutableArray<DitchFinding> Findings, Stroke Stroke, BuildDitchCommand? Command,
+    PlanPartClass Class, ImmutableArray<DitchFinding> Findings, Stroke Stroke, DitchTraceOrder? Order,
     ImmutableArray<DitchBedLevel> Levels);
 
 /// <summary>
 /// The preview of a ditch plan over a capture, with the rules of the command handler. It keeps no state.
-/// It gives one <c>ditches.build</c> per trace; the single command per plan of rule 27 of the trace tools is story 052.
+/// A plan is one <c>ditches.build</c> (rule 27 of the trace tools).
 /// </summary>
 public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRulesReader roadRules)
 {
-    /// <returns>One preview per trace, in the order of the plan. The faces of a trace that can be built are taken
-    /// for the later ones, as their commands apply in that order.</returns>
-    public ImmutableArray<DitchTracePreview> Evaluate(DitchPlan plan, WorldCapture capture)
+    /// <returns>The faces of a trace that can be built are taken for the later ones, as the command does.</returns>
+    public DitchPlanPreview Evaluate(DitchPlan plan, WorldCapture capture)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(capture);
@@ -47,11 +51,13 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         foreach (var trace in plan.Traces)
         {
             var preview = PreviewOf(trace, survey);
-            planned.UnionWith(preview.Command?.Faces ?? []);
+            planned.UnionWith(preview.Order?.Faces ?? []);
             previews.Add(preview);
         }
 
-        return previews.MoveToImmutable();
+        var command = previews.Count > 0 && previews[0].Order is { } first ? BuildDitches.CommandOf(first) : default(BuildDitchCommand?);
+
+        return new(previews.MoveToImmutable(), command);
     }
 
     private DitchTracePreview PreviewOf(DitchTrace trace, DitchSurvey survey)
@@ -59,8 +65,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var (stroke, opened) = types.Contains(trace.TypeId)
             ? Opened(trace.Stroke, LimitsOf(trace.TypeId))
             : (trace.Stroke, []);
-        var command = BuildDitches.CommandOf(stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, []);
-        var result = survey.Examine(command, checksFaces: false);
+        var order = BuildDitches.TraceOf(stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, []);
+        var result = survey.Examine(order, checksFaces: false);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Count > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -69,7 +75,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             partClass,
             [.. result.Findings, .. opened],
             stroke,
-            isBuildable ? command with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
+            isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
             [.. result.Levels]);
     }
 

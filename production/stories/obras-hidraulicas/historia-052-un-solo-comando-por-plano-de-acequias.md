@@ -1,13 +1,13 @@
 # Historia 052: Un plano de acequias se construye con un solo comando, entero o nada
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2
-> **Estado**: Bloqueada
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: sesion/r1196-un-comando
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (creada: hallazgo 4 de `previa-r1189-evaluador.md`)
+> **Última actualización**: 2026-12-30 (en curso: retomada tras el bloqueo, con `main` integrado)
 
 ## Contexto
 **Origen**: la especificación aprobada exige «un solo comando atómico por plano», que «se rechaza entero» (`interfaz/herramientas-de-trazado/extension.md`, regla 27; decisión del usuario, 2026-11-30). Hoy `ditches.build` lleva un trazo y el evaluador arma uno por trazo: si entre la vista previa y el paso algo ocupa el segundo, se construye solo el primero.
@@ -37,20 +37,19 @@ La huella de las órdenes de construir acequia. Sin acequias, nada.
 - Depende de: 014.
 - Desbloquea: 041 y 015.
 
-## Bloqueo (2026-12-30, sesión r1196-un-comando)
-El comando con lista de trazos obliga a cambiar `tests/Simulation.Tests/Session/SessionDitchesTests.cs` (líneas 57-61:
-`command with { Profile = … }`, `command.Faces[0]`; y quizá el ayudante `Command`, 106-113). Lo reclama r1191-desague
-(`tests/Simulation.Tests/Session/SessionDitches*`), que a esta fecha no lo ha tocado. Sin él no compila el proyecto de
-tests. **Desbloquea:** que la principal le quite ese archivo a r1191, o que r1191 se integre.
-
-Para retomar (leído el código, nada escrito):
-- El motivo de rechazo es solo un número (`CommandResult`, `ReasonCode`): no hay dónde poner el trazo. Recomendada:
-  codificarlo en `DitchReasons.CodeOf(reason, trazo)`, con el trazo 0 igual que hoy. Es un quinto archivo de
-  producción (`src/Simulation/HydraulicWorks/DitchReasons.cs`), aún sin reclamar.
-- `tools/comprobar-deuda.ps1` sobre los cinco archivos: sin deuda abierta.
-
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con las firmas nuevas que solo atienden el primer trazo):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BuildDitchTests|FullyQualifiedName~DitchPlanEvaluatorTests|FullyQualifiedName~SessionDitch" -m:1` → 12 fallan, 126 pasan.
+```
+Build_TwoTracesWithTheSecondOccupied_BuildsNoneAndNamesTheSecond  Assert.False() Failure  Expected: False  Actual: True
+Build_TwoTraces_BuildsBothAndGivesTheIdOfTheFirst                 Expected: 2  Actual: 1
+Build_TwoTracesThatShareAFace_IsRejected                          Expected: False  Actual: True
+CodeOf_AReasonOfATrace_SaysWhichTrace(1)                          Expected: 1007  Actual: 7
+Emit_AnOrderWithoutTraces_Throws                                  No exception was thrown
+Codec_AnEarlierVersion_IsRefused(2)                               Expected: 3  Actual: 2
+Evaluate_APlanOfTwoTraces_GivesOneCommandThatBuildsBoth           Expected: 2  Actual: 1
+```
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -64,8 +64,10 @@ public static class DitchReasons
 
     /// <summary>The code a command is rejected with for that id.</summary>
     /// <exception cref="ArgumentException">Not one of these ids.</exception>
-    public static ReasonCode CodeOf(string reason)
+    public static ReasonCode CodeOf(string reason, int trace = 0)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(trace);
+
         var index = Array.IndexOf(Numbered, reason);
 
         return index >= 0

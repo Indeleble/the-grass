@@ -24,6 +24,11 @@ public static class BuildDitchCodecs
     {
         public void Write(in BuildDitchCommand command, ICanonicalWriter writer)
         {
+            Write(command.Traces[0], writer);
+        }
+
+        private static void Write(in DitchTraceOrder command, ICanonicalWriter writer)
+        {
             StrokeState.Write(writer, BuildDitches.StrokeOf(command));
             writer.Write(command.TypeId);
             writer.Write(command.Profile.WidthCm);
@@ -55,9 +60,9 @@ public static class BuildDitchCodecs
 
             try
             {
-                return BuildDitches.CommandOf(
+                return BuildDitches.CommandOf(BuildDitches.TraceOf(
                     StrokeState.Read(reader), reader.ReadInt32(), ReadProfile(reader),
-                    new Ratio(reader.ReadInt64(), reader.ReadInt64()), ReadPins(reader), ReadFaces(reader));
+                    new Ratio(reader.ReadInt64(), reader.ReadInt64()), ReadPins(reader), ReadFaces(reader)));
             }
             catch (Exception error) when (error is ArgumentException or OverflowException)
             {
