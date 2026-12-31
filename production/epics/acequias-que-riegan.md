@@ -33,7 +33,7 @@ Informe: `production/informes/cambios-de-diseno/impacto-2026-12-31-quitar-compue
 ## Historias
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| 001 | [Prueba con agua de la acequia con pared](../stories/acequias-que-riegan/historia-001-prueba-con-agua-de-la-pared.md) | Prototipo | M | 0 | — | Lista |
+| 001 | [Prueba con agua de la acequia con pared](../stories/acequias-que-riegan/historia-001-prueba-con-agua-de-la-pared.md) | Prototipo | M | 0 | — | Bloqueada (el usuario aprueba los criterios del spike) |
 | 002 | [Registro de compuertas](../stories/acequias-que-riegan/historia-002-registro-de-compuertas.md) | Lógica | M | 4 | — | Lista |
 | 003 | [La compuerta de borde deja salir el agua](../stories/acequias-que-riegan/historia-003-compuerta-de-borde-en-el-agua.md) | Lógica | M | 3 | — | Lista |
 | 004 | [Dónde se puede poner una compuerta](../stories/acequias-que-riegan/historia-004-donde-se-puede-poner-una-compuerta.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
