@@ -34,6 +34,8 @@ internal static class ChannelWaterCases
         ["channel-water-mouth-in"] = MouthIn,
         ["channel-water-trench-out"] = () => Parity(ChannelWaterMaps.TrenchOut(600), "out of a fed trench"),
         ["channel-water-trench-in"] = () => Parity(ChannelWaterMaps.TrenchIn(600), "falling into a trench"),
+        ["channel-water-union3"] = () => Parity(ChannelWaterMaps.Union3(600), "a ditch that splits"),
+        ["channel-water-union4"] = () => Parity(ChannelWaterMaps.Union4(600), "a crossing"),
         ["channel-water-shut"] = ShutHalfWay,
         ["channel-water-open-end"] = () => Parity(ChannelWaterMaps.OpenEnd(600), "open end"),
         // Its 100 steps end before a cell of the sheet sits on the wet threshold.

@@ -250,6 +250,100 @@ internal static class ChannelWaterMaps
         };
     }
 
+    // The junctions of obras hidráulicas 032: arms of 100 m whose beds fall 3 mm a metre.
+    private const int ArmFaces = 50;
+    private const int JunctionColumn = 55;
+    private const int JunctionRow = 56;
+    private const int CrossColumn = 30;
+    private const double ArmFall = 0.006;
+    private const double ArmDepth = 0.5;
+
+    /// <summary>A ditch that splits in two alike, the ground in mirror (obras hidráulicas 032).</summary>
+    public static DitchMap Union3(int steps)
+    {
+        var valley = Valley(
+            new GridShape(64, 112, ChunkSide),
+            (x, z) => Land + (ArmFall * (JunctionColumn - x)) - (ArmFall * Math.Abs(z - JunctionRow)),
+            (_, _) => 0, Parameters);
+        const int head = JunctionColumn - ArmFaces;
+        ChannelEdit[] chain =
+        [
+            .. Falling(valley, Enumerable.Range(head, ArmFaces).Select(x => East(valley, x, JunctionRow)), ArmFall / 2),
+            .. Falling(
+                valley,
+                Enumerable.Range(1, ArmFaces).Select(i => South(valley, JunctionColumn, JunctionRow - i)),
+                ArmFall / 2),
+            .. Falling(
+                valley,
+                Enumerable.Range(0, ArmFaces).Select(i => South(valley, JunctionColumn, JunctionRow + i)),
+                ArmFall / 2),
+        ];
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(head, JunctionRow), TrenchInflowUnits)],
+            Outlets =
+            [
+                valley.Cell(JunctionColumn, JunctionRow - ArmFaces),
+                valley.Cell(JunctionColumn, JunctionRow + ArmFaces),
+            ],
+        };
+
+        return new DitchMap(valley, Sorted(chain), _ => input, steps, 8)
+        {
+            Far = valley.Cell(JunctionColumn, JunctionRow + ArmFaces - 1),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    /// <summary>A ditch that crosses a level dry one, free at both ends (obras hidráulicas 032).</summary>
+    public static DitchMap Union4(int steps)
+    {
+        const int head = JunctionColumn - ArmFaces;
+        const int halfCross = ArmFaces / 2;
+        var valley = Valley(
+            new GridShape(64, 96, ChunkSide), (x, _) => Land - (ArmFall * (x - head)), (_, _) => 0, Parameters);
+        ChannelEdit[] chain =
+        [
+            .. Falling(valley, Enumerable.Range(head, ArmFaces).Select(x => East(valley, x, JunctionRow)), ArmFall / 2),
+            .. Falling(
+                valley,
+                Enumerable.Range(JunctionRow - halfCross, ArmFaces).Select(z => South(valley, CrossColumn, z)),
+                fall: 0),
+        ];
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(head, JunctionRow), TrenchInflowUnits)],
+            Outlets =
+            [
+                valley.Cell(CrossColumn, JunctionRow - halfCross),
+                valley.Cell(JunctionColumn, JunctionRow),
+                valley.Cell(CrossColumn, JunctionRow + halfCross),
+            ],
+        };
+
+        return new DitchMap(valley, Sorted(chain), _ => input, steps, 8)
+        {
+            Far = valley.Cell(CrossColumn, JunctionRow + halfCross - 1),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    // F1 along the faces of one trace, in its order: ArmDepth under the land of each and never rising.
+    private static ChannelEdit[] Falling(CoreValley valley, IEnumerable<FaceIndex> faces, double fall)
+    {
+        var bed = double.MaxValue;
+
+        return [.. faces.Select(face =>
+        {
+            var owner = face.Value / 2;
+            var other = owner + (face.Value % 2 == 0 ? 1 : valley.Shape.WidthCells);
+            var ground = Math.Min(valley.Bed[owner].Units, valley.Bed[other].Units) / (double)ElevationPerMetre;
+            bed = Math.Min(bed - fall, ground - ArmDepth);
+
+            return Channel(valley, face, bed);
+        })];
+    }
+
     /// <summary>A ditch fed at its head, whose end opens to ground below its bed (obras hidráulicas 046).</summary>
     /// <param name="steps">How long it runs.</param>
     /// <param name="shutsOnTheWay">Whether the open face goes for a while, as when the hole is covered and dug

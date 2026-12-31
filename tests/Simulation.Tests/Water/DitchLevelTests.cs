@@ -64,6 +64,28 @@ public sealed class DitchLevelTests
         }
     }
 
+    // A junction of long faces covers more than its cell of 40,000 cm² (obras hidráulicas 032).
+    [Theory]
+    [InlineData(40_001)]
+    [InlineData(60_000)]
+    [InlineData(102_280)]
+    public void Surface_OfADitchLargerThanItsCell_RisesByAtMostOneUnitPerUnitOfWater(long areaCm2)
+    {
+        var ditch = new DitchCell(Floor, areaCm2);
+        var surface = DitchLevel.Surface(Bed, 0, ditch);
+        var passedTheCell = false;
+
+        for (var water = 1; water <= 40_000; water++)
+        {
+            var next = DitchLevel.Surface(Bed, water, ditch);
+            Assert.InRange(next - surface, 0, 1);
+            passedTheCell |= next > Bed;
+            surface = next;
+        }
+
+        Assert.True(passedTheCell);
+    }
+
     [Fact]
     public void Surface_OfTheWholeCellAtTheHighestElevation_DoesNotOverflow()
     {
