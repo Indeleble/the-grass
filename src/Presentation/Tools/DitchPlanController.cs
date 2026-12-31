@@ -104,6 +104,13 @@ public sealed class DitchPlanController
             type.DefaultSlope);
     }
 
+    /// <summary>Whether the stroke in progress is at one height, as its button shows it; null while there is none or it
+    /// is not told yet.</summary>
+    public bool? IsLevel => _tool is null ? false : null;
+
+    /// <summary>The button of "at one height"; it does nothing while <see cref="IsLevel"/> is null.</summary>
+    public void ToggleLevel() => _ = _tool;
+
     /// <summary>Called every frame, after <see cref="DeclareRegion"/>. While the declared region has not arrived it
     /// asks nothing.</summary>
     public void Frame()

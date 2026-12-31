@@ -14,8 +14,10 @@ namespace TheGrass.Simulation.Preview;
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
 /// <param name="IntakeDepthUnits">The depth of the bed under the shore at the high side of the trace; null to dig it at
 /// the depth of the ditch.</param>
+/// <param name="AtLevel">Whether the player wants its whole bed at one height, its depth under the lowest ground it
+/// runs on, with neither intake nor slope; null to leave it to its ends.</param>
 public sealed record DitchTrace(
-    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null);
+    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null, bool? AtLevel = null);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
@@ -37,6 +39,9 @@ public sealed record DitchTracePreview(
 {
     /// <summary>The place in the plan of the trace it comes from.</summary>
     public int Source { get; init; }
+
+    /// <summary>Whether its bed was taken at one height, chosen or not (rule 32).</summary>
+    public bool IsLevel { get; init; }
 }
 
 /// <summary>

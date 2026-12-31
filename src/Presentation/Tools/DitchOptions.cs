@@ -94,6 +94,9 @@ public sealed class DitchOptions
 
     public void Flatten() => SetSlope(Down(SlopeUnits, _slopeRange));
 
+    /// <summary>Puts or takes off "at one height" on the whole stroke in progress, without cutting it.</summary>
+    public void SetLevel(bool isLevel) => _ = _plan;
+
     // The plan has one since the constructor registered it.
     private StrokeBed Bed => _plan.Bed!.Value;
 

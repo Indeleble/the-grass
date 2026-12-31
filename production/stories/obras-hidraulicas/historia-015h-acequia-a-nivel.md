@@ -1,11 +1,11 @@
 # Historia 015h: Acequia a nivel
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28 y 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1271-015h
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1240: creada)
 
@@ -64,7 +64,9 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**:
+**Fallo inicial**: con solo las firmas.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchPlanEvaluatorTests" -m:1`: 10 fallan, 118 pasan. `Evaluate_FromTheRiverToAHigherField_ComesOutLevelAtTheDepthUnderTheShore`: `Expected: True / Actual: False`; `Evaluate_AcrossAHole_EachDitchComesOutByItsOwnEnds`: `Expected: [True, False] / Actual: [False, False]`.
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~LevelTests" -m:1`: `SetLevel_GoesForTheStrokeInProgress_InOneStepWithoutCuttingIt`: `Expected: True / Actual: null`; fallan también las de `DitchPlanControllerLevelTests` del botón.
 **Verde final**:
 
 ## Definición de hecho (copiada de CLAUDE.md)

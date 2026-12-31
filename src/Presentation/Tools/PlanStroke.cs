@@ -92,6 +92,10 @@ public readonly record struct StrokeSize(int WidthMm, int Depth);
 /// the stroke.</param>
 public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope)
 {
+    /// <summary>Whether the player put or took off "at one height"; null while it is left to the ends of the ditch.
+    /// </summary>
+    public bool? LevelChoice { get; init; }
+
     /// <summary>The same slope, with the intake at the depth of the stroke.</summary>
     internal StrokeBed AtItsDepth => this with { IntakeDepth = null };
 }
