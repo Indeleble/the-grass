@@ -3,8 +3,10 @@
 Fecha: 2026-12-31 · Sesión: r1222-revision-caudal (solo lectura) · Rango: `030c22687`..`8031908b3`
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3 (0 serios, 1 medio, 2 menores)
+Hallazgos abiertos: 1 (0 serios, 1 medio, 0 menores)
 Deuda solucionable pendiente: 0
+
+> **Estas líneas son las de la segunda revisión (r1246, al final).** La primera (r1222) dio CON DEFECTOS con 3 hallazgos, ya cerrados.
 
 **Los datos y los tests están bien.** Los tres hallazgos son del informe `caudal-r1219.md`: faltan consecuencias que el usuario necesita para contestar a sus dos preguntas. Se arreglan por la vía corta, sin tocar `data/` ni tests.
 
@@ -53,3 +55,46 @@ Deuda solucionable pendiente: 0
 ## Pendiente del usuario (no son hallazgos)
 - El verano por debajo de `visible_min_depth_m` y la crecida que ya no desborda.
 - Renovar las líneas base del soak (10 y 30 días), que caducan.
+
+---
+
+# Segunda revisión: rama entera, con los mínimos de agua (historia 052)
+
+Fecha: 2026-12-31 · Sesión: r1246-revision-caudal (solo lectura) · Rango: `main...d6ec1f4b8`
+
+## Hallazgos de la primera revisión: los 3 cerrados
+- **M1:** las tres consecuencias están en `caudal-r1219.md` §2.3, §2.4 y §2.5. **m1:** §2.1 dice que 0,015 se queda justo y propone 0,02. **m2:** F5 (`:299`), `vegetacion.md:195` y la acequia de 0,4 m, incluidos.
+
+## Hallazgo abierto
+
+### M2 · medio · en verano, la tierra excavada puede amontonarse dentro del río
+- **Dónde:** `src/Simulation/World/Terraforming/StockpileSurplus.cs:224-227` (`IsFree`), con el valor de `src/Simulation/Session/SessionTerraforming.cs:157`.
+- **Criterio incumplido:** terraformación, regla 5 («Celda libre y agua visible», decisión del usuario, 2026-11-26) y CA-24i: una celda es libre si su lámina no llega a `profundidad_visible_min_m`, que ahora es 0,02. El código usa el mínimo de las obras, 0,05.
+- **Escenario** (por lectura; no reproducido en partida): en verano el río lleva unos 3,5 cm y se ve. Se cava junto a él o en su cauce, sin acopio con sitio. Una celda del río con 35 mm cuenta como libre y, si es la más cercana, el acopio automático nace en el agua. En primavera, con 14 cm, queda con agua y su tierra no se puede usar. Antes de la rama no pasaba: el mínimo era el mismo 0,05, pero el río de verano llevaba unos 9 cm (estimado).
+- **Por qué no lo ven los tests:** el de CA-24i (`StockpileSurplusTests`) usa un solo mínimo de 50 mm para las dos cosas.
+- **Arreglo:** que `IsFree` compare con el mínimo visible de hidrología; parar y reanudar las obras sigue con 0,05. Test antes: con 20 y 35 mm la celda no es libre, con 19 sí. Es un archivo de producción más (7 en la rama): lo autoriza la principal o va en una historia de arreglo en la misma rama.
+- **Textos que lo dan por bueno y cambian con el arreglo:** historia 052 («también dónde nace uno automático»), `caudal-r1219.md` §4 (quitar `terraformacion/especificacion.md:118` de la tabla) e historia 053 (CA-H053-2 no debe quitar el nombre «visible» a este uso).
+- Si el usuario prefiere 0,05 también aquí, es un cambio de su decisión de 2026-11-26: hay que preguntárselo.
+
+## Comprobado
+| Qué | Resultado |
+|---|---|
+| Decisiones: primavera 0,06 (0,009855 × 6,0875), visible 0,02, obras 0,05 | Correctas en `data/` |
+| Quién lee el mínimo de las obras | Cortes, vaciados, montones y taludes de cierre; entran con 70 mm y salen por debajo de 50. Solo sobra M2 |
+| Quién lee el visible | Estados del agua, asentamiento y suelo. Sin cambios de código |
+| Build en Release | 0 avisos, 0 errores |
+| Rápidas en Release | 12.258 de simulación y 3.823 de presentación pasan, 0 fallan |
+| Lentas de `Terraforming`, `Content`, `Session`, `Water`, `Vegetation` y `SimCli` | 587 pasan, 0 fallan, 5 omitidas (también las dos de coste que fallaron a la sesión por carga) |
+| SimCli con río, `--seed 1`, 1 día | `5a0b7be9894687bc` y `be5d36707f9f0b0f`, iguales a los declarados; sin violaciones de conservación |
+| `comprobar-premisas`, `validar-docs`, `comprobar-historia` (052) | Limpios |
+| `comprobar-deuda` | Ninguna EXACTA |
+| Test antes que implementación | Sí: `91c2e150d` y luego `dbbf88a9c` |
+| Fusión con `main` | Sin conflictos de texto. No compilada; `main` no añade usos de los tipos cambiados |
+
+No pasado: rápidas en Debug (batería de la principal), soak y `comprobar-antes-de-revisar` (usings sin uso).
+
+## Para la principal (no son hallazgos)
+- **`caudal-r1219.md` §3 está atrasado en un punto:** dice que la orilla «ahora pierde los 10» en `vegetacion.md:195`. Con 0,02 no pierde nada (§4). No copiarlo tal cual.
+- **A la tabla de textos de §4 le faltan** los que también usan el criterio «bajo agua»: `terraformacion/pruebas.md:151`, `:152`, `:169` y `:172`; `obras/pruebas.md:32` y `:33`; `edificios/pruebas.md:52`; `caminos/pruebas.md:207`, `:209` y `:212`; `recoleccion/pruebas.md:135`; `recursos-y-materiales/especificacion.md:428` y `pruebas.md:63`.
+- Faltan la 052 y la 053 en la tabla de `production/epics/terraformacion.md`.
+- El hash de `.claude/rules/sesiones.md` y las líneas base del soak caducan; renovarlas necesita el OK del usuario.
