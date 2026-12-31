@@ -1,7 +1,7 @@
 # Historia 015h: Acequia a nivel
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28 y 32
-> **Estado**: Bloqueada (015g)
+> **Estado**: Lista
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M
