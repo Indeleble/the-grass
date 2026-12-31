@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-31 · Sesión: r1267-revision-015g (independiente, solo lectura, Opus) · Rango: `main...e9a74a3df` (6 commits)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+(Repaso de r1270-repaso-015g sobre `1b0c49103`, al final. La primera ronda, sobre `e9a74a3df`, dio «con defectos» con 3 hallazgos menores; lo que sigue es su texto.)
 
 **La regla está bien hecha y en el juego funciona.** Los tres hallazgos son menores y caben en una ronda corta: una línea de código con su test, otro test y un comentario. No vale la vía corta, porque el primero toca lógica de `src/Simulation`.
 
@@ -50,3 +52,12 @@ Deuda solucionable pendiente: 0
 
 ## Decisiones propias de la sesión
 Las cinco son razonables. La 2 es lo que dice la regla 3. **La 1 (toma en un trazo que cruza un hueco con las puntas iguales) sigue siendo pregunta para el usuario**; recomiendo aceptarla. No bloquea.
+
+## Repaso (r1270-repaso-015g, 2026-12-31, Opus) · `e9a74a3df..1b0c49103` (3 commits)
+- **m1, cerrado** (`16e3fdf20`): `HighEndOf` mira las bocas ya resueltas de cada acequia, también las pedidas. Donde el corte abre pero el terreno no baja al hueco, la celda baja y la orilla dan lo mismo: no cambia nada más.
+- **m2, cerrado** (`a54a513df`): `Evaluate_EndsAtTheSameHeight_StartsAtTheOneThatCanBeBuilt`, en los dos sentidos.
+- **m3, cerrado** (`16e3fdf20`): el comentario habla ya del lado alto.
+- **Hallazgos nuevos:** ninguno. El test va antes que el arreglo.
+- **Pasado aquí:** 904 de simulación (`Preview`, `HydraulicWorks` y arquitectura, sin lentas) en verde. Al deshacer a la vez los arreglos de m1 y la condición de m2 fallan solo sus 6 casos (4 y 2) de 109. `comprobar-historia` y `comprobar-deuda`: limpios. Fusión con `main` sin conflictos.
+- **No repetido:** la batería rápida completa y SimCli con río; sus cifras son las de la ficha.
+- **Sigue para el usuario, no bloquea:** la decisión propia 1 (toma en un trazo que cruza un hueco con las puntas iguales).
