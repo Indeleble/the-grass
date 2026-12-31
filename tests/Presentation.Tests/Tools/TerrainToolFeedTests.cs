@@ -168,6 +168,28 @@ public class TerrainToolFeedTests
     }
 
     [Fact]
+    public void Closed_ShowsNothingAndItsButtonsDoNothing()
+    {
+        Answered();
+        _game.Plan.PlacePoint(60, 41);
+        _game.Plan.Undo();
+        Frame(roads: false, terrain: false);
+        var version = _game.Plan.Version;
+
+        _terrain.Undo();
+        _terrain.Redo();
+        _terrain.Discard();
+        _terrain.Confirm();
+        Frame(roads: false, terrain: false);
+
+        Assert.Equal((version, true), (_game.Plan.Version, _game.Plan.HasContent));
+        Assert.Equal((false, false), (_terrain.HasPlan, _terrain.IsCalculating));
+        Assert.Null(_terrain.Summary);
+        Assert.Null(_terrain.Outcome);
+        Assert.Empty(_game.Inbox.Submitted);
+    }
+
+    [Fact]
     public void Confirm_ThenClosingBeforeTheRevalidationIsTaken_StillSendsTheOrder()
     {
         Answered();
