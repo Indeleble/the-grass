@@ -26,6 +26,10 @@ public sealed class SessionTerraformingTests
     // Far from both closings of the day, and a whole number of nothing in particular.
     private const int MidDay = 101;
 
+    // Enough to dig and to look at the water, and fewer than the R a sheet asked for takes.
+    private const int StepsBeforeAnySheet = R - 1;
+    private const int RiverRow = 4;
+
     // CA-MON020b-1
     [Fact]
     public void Build_GivesEveryCommandOfTerraformingAHandler()
@@ -401,6 +405,65 @@ public sealed class SessionTerraformingTests
         Assert.Equal([Cell(x, z)], Pile(session.Terraforming, made).Cells);
     }
 
+    // CA-H055-2: before the first sheet of the day arrives, the river the game starts with counts already. The nearest
+    // cell to the cut, by the lower cell, is in the channel.
+    [Fact]
+    public void OnTheFirstDay_AnAutomaticStockpileIsNotBornInTheSettledRiver()
+    {
+        var session = WithASettledRiver();
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(10, RiverRow + 1), new Elevation(TargetLevel))]));
+
+        SessionFixture.Run(session, StepsBeforeAnySheet);
+
+        Assert.Equal([Cell(9, RiverRow + 1)], PileCells(session));
+    }
+
+    // CA-H055-3
+    [Fact]
+    public void OnTheFirstDay_ACutUnderTheSettledRiverWaitsUnderWater()
+    {
+        var session = WithASettledRiver();
+        var bed = session.Terrain.Surface(Cell(16, RiverRow));
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(16, RiverRow), new Elevation(bed.Units - 3_000))]));
+
+        SessionFixture.Run(session, StepsBeforeAnySheet);
+
+        Assert.True(session.Terraforming.Orders.Segments.TryGet(new SegmentId(1), out var segment));
+        Assert.Equal(SegmentState.Underwater, segment.State);
+        Assert.Equal(bed, session.Terrain.Surface(Cell(16, RiverRow)));
+    }
+
+    // CA-H055-3
+    [Fact]
+    public void OnTheFirstDay_AStockpilePlacedInTheSettledRiverIsWet()
+    {
+        var session = WithASettledRiver();
+        Place(session, Cell(16, RiverRow));
+
+        SessionFixture.Run(session, StepsBeforeAnySheet);
+
+        Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
+    // CA-H055-4: saved before the first sheet asked for arrives, so what the works see is the one of the start.
+    [Fact]
+    public void ASettledGame_SavedLoadedAndContinued_KeepsItsFirstSheetAndTheHash()
+    {
+        var played = WithASettledRiver();
+
+        var loaded = Loaded(played, WithARiver());
+
+        var sheet = Assert.IsType<WaterSheet>(loaded.Water.Publication.Sheet);
+        Assert.Equal(0, sheet.Step);
+        Assert.Equal(played.Water.Publication.Sheet!.Water.ToArray(), sheet.Water.ToArray());
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+        SessionFixture.Run(played, StepsBeforeAnySheet);
+        SessionFixture.Run(loaded, StepsBeforeAnySheet);
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
     // CA-MON020b-8: the photo of the day close must not be held back by a sheet asked for a stockpile, whatever
     // the step the water came at.
     [Theory]
@@ -470,6 +533,41 @@ public sealed class SessionTerraformingTests
                 TopLayerSubstrate = rock,
                 BottomSubstrate = rock,
                 Outcrops = [Outcrop("outcrop-0", cell, baseUnits, cubicCentimetres)],
+            },
+        };
+    }
+
+    private static GameSession WithASettledRiver()
+    {
+        var session = GameSession.Build(WithARiver());
+        session.SettleWater();
+        return session;
+    }
+
+    // A channel across the map, half a metre deep but for its two ends: settled, it is full and still.
+    private static SessionRequest WithARiver()
+    {
+        const int Depth = 5_000;
+        var request = SessionFixture.Request();
+        var channel = Enumerable.Range(0, Side).Select(x => Cell(x, RiverRow)).ToArray();
+        var surface = request.Terrain.Surface.ToArray();
+        foreach (var cell in channel[1..^1])
+        {
+            surface[cell.Value] -= Depth;
+        }
+
+        return request with
+        {
+            Terrain = request.Terrain with
+            {
+                Surface = surface,
+                BottomTop = surface,
+                StaticWater = new InitialStaticWater
+                {
+                    Channel = channel,
+                    Entries = [channel[0]],
+                    Exits = [channel[^1]],
+                },
             },
         };
     }

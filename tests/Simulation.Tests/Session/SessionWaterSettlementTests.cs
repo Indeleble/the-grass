@@ -138,6 +138,18 @@ public sealed class SessionWaterSettlementTests(SettledValley valley, ITestOutpu
                 != CellWaterStates.NeverWet));
     }
 
+    // CA-H055-1
+    [Fact]
+    public void Settling_PublishesTheSettledWaterAsTheSheetOfStepZero()
+    {
+        Assert.Equal(0, valley.Session.World.StepCount);
+
+        var sheet = Assert.IsType<WaterSheet>(valley.Session.Water.Publication.Sheet);
+
+        Assert.Equal(0, sheet.Step);
+        Assert.Equal(SettledValley.WaterOf(valley.Session), sheet.Water.ToArray());
+    }
+
     [Fact]
     public void Settling_LeavesThePendingSummariesCountingTheWetChannel()
     {
