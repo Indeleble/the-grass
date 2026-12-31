@@ -27,17 +27,26 @@ El reparto del agua entre las caras con canal, sin subpasos nuevos ni coste medi
 | Caudal y nada fuera | 6 | 2 | 1 × 1 al 80 %: el caudal es exacto, pero salpican 10 y 98 L en los primeros segundos (1,5 m³/s de golpe en una celda seca); con 4 veces más subpasos también |
 | Llegada | 18 | 4 | 1 × 1 al 25 y 80 %: 1,2 a 1,8 min frente a 1,0 a 1,5 |
 
-`[PREGUNTA: recomendada: cerrarla así. Lo que queda es la acequia más grande a la mayor pendiente, llega menos de medio minuto tarde y arreglarlo pide subpasos en todo el mapa, que el usuario ha descartado en la 054]`
+**También queda aquí la pendiente 0,05**, que viene del segundo criterio de la [054](historia-054-los-subpasos-y-la-velocidad-del-agua.md) (revisión previa, m1):
+- Si la acequia es la única agua honda del mapa, el planificador da de 27 a 60 subpasos por paso y va entre un 28 y un 41 % más llena de lo correcto.
+- Con los 170 subpasos que pide la charca del valle al empezar la partida, cumple ± 5 %.
+- En el peor caso, una de 1 × 0,5 con 60 L/s pasaría de unos 6 cm de agua a 9, en 50 de hondo: no rebosa `[cálculo de la revisión]`.
+- Medido solo a 0°. **A 45° no se ha medido**: sus caras son más cortas y piden más subpasos, así que puede ir peor.
+
+`[PREGUNTA: recomendada: cerrarla así y aceptar las dos cosas como límite conocido. A 0,02 queda la acequia más grande, que llega menos de medio minuto tarde; a 0,05, la que está sola en el mapa, unos centímetros más llena. Arreglarlo pide subpasos en todo el mapa, que el usuario ha descartado en la 054]`
 
 ## Archivos
-Contar antes de empezar (práctica 1 de épica).
+Ninguno propio: los de la 054.
 
 ## Dependencias
 - Depende de: 036 (hecha) y 054.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (`5eec28d88`, en la 054, que es quien la implementa): alturas a 0,01, 0,02 y 0,05, `Assert.All() 6 out of 6 items … did not pass`; reparto, `Assert.Equal() Expected: 2000 Actual: 1000`.
+**Verde final**: el de la 054. Los 6 casos que quedan van en `ChannelNarrowFailures`, y `TheKnownFailures_StillFail` avisa si dejan de fallar.
+
+## Revisión de código
+Sin código propio: es el de la 054. Revisión independiente: `previa-r1238-031-032.md` (r1257), que recomienda cerrar así lo de 0,02 y sumar lo de 0,05 a la pregunta.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
