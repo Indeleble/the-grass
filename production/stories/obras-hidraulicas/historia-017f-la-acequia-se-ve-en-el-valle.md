@@ -26,6 +26,7 @@
 - [ ] Sin cambios, un fotograma no reserva memoria.
 - [ ] **Terreno que cambia al lado** (017g): tras terraformar junto a una acequia, su cinta se rehace con el ancho y las bocas del terreno nuevo; `ValleyDitches` hoy solo la rehace cuando cambian las acequias. Test antes.
 - [ ] La altura, el color y la hierba que se suben al terreno son los mismos con acequia que sin ella.
+- [ ] **Lámina junto a una acequia** (017h): `Terrain3DView.ShareDitches` se llama también con el material de la lámina; si no, el río se ve dentro de una acequia seca que corra a su lado.
 - [ ] **GPU en el valle**: terreno ≤ 2,5 ms en las cuatro vistas de la 017a, con acequias trazadas.
 - [ ] **Captura** (la revisa el usuario): la acequia seca trazada con la herramienta (016), en curva, junto a un camino y a una zanja de 2 m.
 
