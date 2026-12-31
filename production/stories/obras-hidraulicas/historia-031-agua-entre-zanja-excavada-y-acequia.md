@@ -103,7 +103,7 @@ Cruce: la zanja pasa de 9,70 a los 2078 s y la segunda lleva 15 L/s. Desborde: p
 | 60 s, N = 60 | 0,120 | 0,120 |
 | 60 s, N = 120 | 0,115 | 0,106 |
 
-En el paso del juego la acequia va un 21 % (0,5 m) o un 31 % (1 m) más llena de lo que da su caudal. Es distinto de la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) (difusión θ). Propuesta: historia propia (planificador o tope), con su medida de coste; toca el hash. Las referencias inclinadas de esta historia (0,120) están afectadas; las de 0,5 m entran en el ± 10 %.
+En el paso del juego la acequia va un 21 % (0,5 m) o un 31 % (1 m) más llena de lo que da su caudal. Es distinto de la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) (difusión θ). Va en la [054](historia-054-los-subpasos-y-la-velocidad-del-agua.md), con su coste medido: espera al usuario. Las referencias inclinadas de esta historia (0,120) están afectadas; las de 0,5 m entran en el ± 10 %.
 
 **Ojo al montar pruebas**: el planificador solo cuenta las caras que le traen las entradas. Un montaje que meta los canales directamente en el solver debe repetirlos en la primera entrada (lo hace `BuiltDitchRig`); sin eso, elige pocos subpasos y la acequia oscila y rebosa.
 
