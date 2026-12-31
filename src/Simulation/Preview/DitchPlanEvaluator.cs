@@ -12,8 +12,8 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.Preview;
 
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
-/// <param name="IntakeDepthUnits">The depth of the bed of the first face under the shore; null to dig it at the depth
-/// of the ditch.</param>
+/// <param name="IntakeDepthUnits">The depth of the bed under the shore at the high side of the trace; null to dig it at
+/// the depth of the ditch.</param>
 public sealed record DitchTrace(
     Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null);
 
@@ -109,16 +109,22 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             stroke, faces, stretches, terrain.Shape, limits?.MinRadiusMm ?? 0, holes.Contains);
         int[] surfaces = [.. cells.Select(cell => terrain.Surface(cell).Units)];
 
-        var high = HighEndOf(cuts, surfaces);
+        var ditches = DitchesOf(trace, cuts, surfaces);
 
-        return
-        [
-            .. cuts.Select((cut, i) => PartOf(StretchOf(trace, cut.Stretch, surfaces, i == high), cut, faces, opened)),
-        ];
+        return [.. cuts.Select((cut, i) => PartOf(ditches[i], cut, faces, opened))];
+    }
+
+    // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth.
+    private static DitchTrace[] DitchesOf(DitchTrace drawn, IReadOnlyList<DitchCut> cuts, int[] surfaces)
+    {
+        DitchTrace[] ditches = [.. cuts.Select(cut => StretchOf(drawn, cut.Stretch, surfaces))];
+        var high = HighEndOf(cuts, ditches, surfaces);
+
+        return [.. ditches.Select((ditch, i) => i == high ? ditch : ditch with { IntakeDepthUnits = null })];
     }
 
     // The ditch with the higher end of the whole trace, told by the ground its end face runs on: the shore in a mouth.
-    private static int HighEndOf(IReadOnlyList<DitchCut> cuts, int[] surfaces)
+    private static int HighEndOf(IReadOnlyList<DitchCut> cuts, DitchTrace[] ditches, int[] surfaces)
     {
         if (cuts.Count < 2)
         {
@@ -127,8 +133,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
 
         var (first, last) = (cuts[0].Stretch, cuts[^1].Stretch);
         var (from, to) = (first.FirstFace, last.FirstFace + last.FaceCount);
-        var start = first.OpensAtStart ? surfaces[from + 1] : Math.Min(surfaces[from], surfaces[from + 1]);
-        var end = last.OpensAtEnd ? surfaces[to - 1] : Math.Min(surfaces[to], surfaces[to - 1]);
+        var start = ditches[0].Profile.OpensAtStart ? surfaces[from + 1] : Math.Min(surfaces[from], surfaces[from + 1]);
+        var end = ditches[^1].Profile.OpensAtEnd ? surfaces[to - 1] : Math.Min(surfaces[to], surfaces[to - 1]);
 
         // [PREGUNTA: aplicada la recomendada] With both ends as high, the end of lower index: what each way would dig
         // cannot be told of a trace that is not one ditch.
@@ -152,8 +158,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
     }
 
     // A cut end is a mouth if the ground goes down into the hole, as the rules of the ditch ask of one; an end of the
-    // trace stays as asked. The chosen intake is that of one ditch, the others take theirs at their depth.
-    private static DitchTrace StretchOf(DitchTrace drawn, DitchStretch stretch, int[] surfaces, bool takesIntake)
+    // trace stays as asked.
+    private static DitchTrace StretchOf(DitchTrace drawn, DitchStretch stretch, int[] surfaces)
     {
         var (first, last) = (stretch.FirstFace, stretch.FirstFace + stretch.FaceCount);
         var keepsStart = first == 0 && drawn.Profile.OpensAtStart;
@@ -164,7 +170,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             OpensAtEnd = keepsEnd || (stretch.OpensAtEnd && surfaces[last] < surfaces[last - 1]),
         };
 
-        return drawn with { Profile = profile, IntakeDepthUnits = takesIntake ? drawn.IntakeDepthUnits : null };
+        return drawn with { Profile = profile };
     }
 
     private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey)
