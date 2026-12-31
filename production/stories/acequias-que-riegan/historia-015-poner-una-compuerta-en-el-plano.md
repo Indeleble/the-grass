@@ -27,7 +27,7 @@ Cada uno con su test antes, que falla por su aserción.
 - [ ] CE-33: confirmar envía un comando. Descartar la acequia del plano descarta sus compuertas.
 - [ ] Deshacer quita la última compuerta y rehacer la devuelve.
 - [ ] CE-34: ningún clic de la herramienta cambia la apertura de una compuerta construida.
-- [ ] La subherramienta deja de estar apagada.
+- [ ] La subherramienta deja de estar apagada, y cambiar entre Acequia y Compuerta no borra el plano (viene de la 014).
 
 ## Archivos
 Producción: 5 (≤ 5).

@@ -21,7 +21,7 @@
 - `ditches.build` va por la versión 1: trazo, tipo, pendiente, `Pins` y caras. El manejador rechaza cualquier `Pins` (`ditch_fixed_beds_unsupported`) y toma ancho y hondo del tipo.
 
 ## Criterios de aceptación
-- [x] `ditches.build` versión 2 añade ancho (cm), hondo (0,1 mm), `OpensAtStart` y `OpensAtEnd`; el códec los lee y escribe. Test antes (aserción que falla: una orden de 0,2 × 0,3 m construye una de 0,5 × 0,5). La versión 1 se rechaza `[PREGUNTA: aplicada la recomendada: sin partidas ni repeticiones publicadas, no se migra]`. — `Build_WithAChosenWidthAndDepth_DigsThem`, `Codec_ReadsBackWhatItWrites`, `Codec_VersionOne_IsRefused`
+- [x] `ditches.build` versión 2 añade ancho (cm), hondo (0,1 mm), `OpensAtStart` y `OpensAtEnd`; el códec los lee y escribe. Test antes (aserción que falla: una orden de 0,2 × 0,3 m construye una de 0,5 × 0,5). La versión 1 se rechaza `[PREGUNTA: aplicada la recomendada: sin partidas ni repeticiones publicadas, no se migra]`. — `Build_WithAChosenWidthAndDepth_DigsThem`, `Codec_ReadsBackWhatItWrites`, `Codec_AnEarlierVersion_IsRefused` (antes `Codec_VersionOne_IsRefused`; la 041 subió la orden a la versión 3)
 - [x] **Rangos del tipo**: ancho 0,19 y 1,01 m → `ditch_width_out_of_range`; hondo 0,19 y 1,01 → `ditch_depth_out_of_range`; 0,20 y 1,00 se aceptan. — `Build_WithASectionOutOfTheRangeOfItsType_IsRejected`, `…AtTheEndOfTheRange_IsAccepted`
 - [x] **Toma**: se admite una solera fijada, solo en la cara 0. Su hondo va de 0,05 m a 1,5 m bajo el terreno; fuera, `ditch_intake_out_of_range` (0,04 y 1,51 se rechazan; 0,05 y 1,50 se aceptan). En llano con hondo 0,5: a 0,1 m, solo cambia la primera cara (las demás a 0,5); a 0,8, todas a 0,8. Una solera fijada en otra cara sigue dando `ditch_fixed_beds_unsupported`. — `Build_WithAnIntake_*`, `Resolve_Intake*`, `Build_WithASecondFixedBed_IsRejected`
 - [x] **Boca**: en el extremo marcado, F1 usa la celda de tierra (037) y la fila lleva la marca (044). Si la celda de fuera no está más baja que la de tierra, `ditch_mouth_without_hole`. El manejador no mira el agua ni adivina bocas. — `Build_WithAMouth_*`, `Build_WithAnIntakeInAMouth_MeasuresItFromTheLand`
@@ -84,6 +84,15 @@ Presentation 3.801 y Simulation 12.026 (1 omitido), 0 fallos; lentas en Release 
 - `SessionDitchPublicationTests`: la acequia ancha toma su ancho de la orden, no del tipo.
 
 `comprobar-deuda.ps1`: la rama no toca deuda abierta.
+
+## Revisión de código
+**Sesión r1249-fichas-listas (2026-12-31), solo lectura, sobre `main` en `6811c21cb`: sin defectos de comportamiento; 1 menor.** Tests leídos, no ejecutados. Antes: revisión independiente con repaso (`previa-r1183-construir.md`, aprobada, 0 abiertos).
+
+- **Correcto:** rangos y topes salen del tipo (`data/`); `Validate` y `Apply` usan el mismo cálculo; la toma solo vale en la cara 0; una boca mide el hondo desde la orilla y guarda el fondo desde la cota de la cara; las restas no desbordan; las razones 16 a 19 van al final; al cargar se comparan ancho, largo y bocas con la rejilla. Sin Godot, azar ni reloj. El test va antes (`08fe4d708`, `b36579014`; arreglos `9bec07b20`, `1e090524c`).
+
+| Hallazgo (sin arreglar) | Dónde | Gravedad |
+|---|---|---|
+| `BuildDitchHandler.cs` tiene 368 líneas y lleva dentro `DitchSurvey`, que usan el manejador y la vista previa. Conviene darle archivo propio, en un refactor aparte, antes de que lo toquen la 015g y las 005, 018 y 020 de acequias-que-riegan | `src/Simulation/HydraulicWorks/BuildDitchHandler.cs:107` | Menor |
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

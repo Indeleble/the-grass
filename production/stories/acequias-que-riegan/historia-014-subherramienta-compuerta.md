@@ -7,41 +7,43 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1243: creada)
 
 ## Contexto
 **Origen**: el jugador necesita elegir «Compuerta» dentro de Acequias.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), extensión, regla 33.
-**Pruebas**: CE-32 (elegir la subherramienta).
+**Pruebas**: ninguna propia; CE-32 es colocar y va en la 015.
 **Requisitos**: TR-ohid-003.
 **ADR**: ADR-0016; aprobados.
-**Ensamblados**: Presentation · **APIs de Godot**: ninguna
+**Ensamblados**: Presentation y Game · **APIs de Godot**: ninguna
 
 ### Qué hay hoy (leído en el código, `cbe7fc801`)
-- `ToolSelector` solo ofrece `SubTool.Ditch`; cada subherramienta exige un perfil en `controls.jsonc`, y falta si no está.
+- `ToolSelector` solo ofrece `SubTool.Ditch` y pide un perfil de teclas por subherramienta; si no está, no arranca.
+- `ToolPanel` (Game) tiene su propia lista de nombres y **lanza una excepción al abrir la partida** si a una subherramienta le falta el suyo: hay que tocarlo en la misma historia.
 - `NotMadeYet` ya sirve para enseñar un botón apagado con su motivo.
 
 ## Criterios de aceptación
 Cada uno con su test antes, que falla por su aserción.
-- [ ] Acequias ofrece dos subherramientas: Acequia y Compuerta, cada una con su perfil de teclas.
+- [ ] Acequias ofrece dos subherramientas, en este orden: Acequia y Compuerta. Las dos usan el perfil `ditches_ditch`.
 - [ ] Compuerta sale apagada con «todavía no disponible» hasta la 015, y no se puede elegir con su número.
-- [ ] Cambiar de subherramienta no borra el plano.
+- [ ] Al abrir Acequias sigue elegida Acequia.
 - [ ] El nombre está en inglés y en español.
+- [ ] El juego arranca y el panel muestra el botón apagado (con el MCP; captura para el usuario cuando la 016a de obras abra la herramienta).
 
 ## Archivos
 Producción: 5 (≤ 5).
 - `src/Presentation/Tools/ToolKind.cs`
 - `src/Presentation/Tools/ToolSelector.cs`
-- `data/game/controls/controls.jsonc`
+- `src/Game/Tools/ToolPanel.cs` (el nombre)
 - `data/locale/en/tools.po`
 - `data/locale/es/tools.po`
-Tests: `tests/Presentation.Tests/Tools/ToolSelectorTests.cs`.
+Tests: `tests/Presentation.Tests/Tools/ToolSelectorTests.cs` (el que hoy exige una sola subherramienta cambia).
 
 ## Fuera de alcance
-- Colocar: [015](historia-015-poner-una-compuerta-en-el-plano.md).
+- Colocar, y que cambiar de subherramienta no borre el plano: [015](historia-015-poner-una-compuerta-en-el-plano.md). Aquí no se puede probar, porque Compuerta no se deja elegir.
 
 ## Preguntas abiertas
-Ninguna.
+- `[PREGUNTA: aplicada la recomendada: Compuerta comparte el perfil de teclas de Acequia]`: hoy tendría los mismos contextos. Con perfil propio serían 6 archivos. Se separa cuando tenga una tecla suya.
 
 ## Deuda
 Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-31 no había ninguna deuda EXACTA en los archivos principales de la épica.
@@ -52,7 +54,7 @@ Nada: no cambia el estado ni la composición de la partida.
 ## Dependencias
 - **Depende de**: ninguna.
 - **Desbloquea**: 015.
-- **En serie con**: 004 (mismos archivos de idioma).
+- **En serie con**: 004, 020 y 025 (mismos archivos de idioma).
 
 ## Evidencias
 - **Tipo**: UI · **Exigido**: tests en verde, con el test antes que la implementación.

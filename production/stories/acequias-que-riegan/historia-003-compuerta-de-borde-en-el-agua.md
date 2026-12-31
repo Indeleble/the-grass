@@ -1,13 +1,13 @@
 # Historia 003: La compuerta de borde deja salir el agua
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR2
-> **Estado**: Lista
+> **Estado**: Lista (tras integrar r1238-031-032)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1243: creada)
 
 ## Contexto
 **Origen**: es lo que permite regar a manta: abrir el lado de una acequia y que el agua salga al campo.
@@ -20,6 +20,7 @@
 ### Qué hay hoy (leído en el código, `cbe7fc801`)
 - `DitchOpenEnds` ya abre caras sin canal en los extremos, pero solo si el terreno de fuera está **por debajo** del fondo. En CA-64 el campo está más alto (9,80 frente a 9,50).
 - `WaterChannelEdits` (en `WaterProcesses.cs`) es el único sitio por el que los canales llegan al agua, igual para la gemela y para la GPU. Una cara cerrada ya se entiende en los dos.
+- `WaterChannelEdits` solo busca caras abiertas si ha cambiado un canal o una celda: el puerto tiene que decir también qué compuertas han cambiado, y todas al cargar.
 - La cara abierta corta la orilla. Si su umbral fuera el fondo de la acequia con el campo más alto, el cálculo contaría como paso una altura de agua que está bajo tierra.
 
 ## Criterios de aceptación
@@ -28,7 +29,7 @@ Cada uno con su test antes, que falla por su aserción.
 - [ ] El umbral de la cara es el mayor entre el fondo de la acequia y el terreno del campo: con el agua a 9,90 pasan 0,10 m de altura, no 0,40.
 - [ ] Con el campo por debajo del fondo, abierta da el mismo caudal que un extremo abierto.
 - [ ] En una cara que ya estaría abierta por ser extremo o esquina manda la compuerta: cerrada, no sale.
-- [ ] Abrir, cerrar y quitar valen desde el paso siguiente. Cambiar una compuerta solo envía al agua su cara.
+- [ ] Abrir, cerrar y quitar valen desde el paso siguiente. Cambiar una compuerta solo envía al agua su cara. Tras una carga se envían todas las abiertas.
 - [ ] La misma escena da en `GpuChannelRecords` una cara abierta normal, sin registro extendido, y ninguna excepción.
 
 ## Archivos

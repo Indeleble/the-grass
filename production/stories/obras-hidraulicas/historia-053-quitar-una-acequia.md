@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1242: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1242: creada)
 
 ## Contexto
 **Origen**: `production/informes/cambios-pendientes-2026-12-31.md` («Tareas»): aprobado y sin historia. Sin ella, un trazo equivocado no tiene remedio y bloquea sus celdas para siempre. La ficha en pantalla es la [053-2](historia-053-2-la-ficha-de-la-acequia.md): va aparte porque las dos juntas son 10 archivos.
@@ -19,14 +19,14 @@
 
 ### Qué hay hoy (leído en el código, `cbe7fc801`)
 - El terreno ya sabe quitar canales (`TerrainEdit.ChannelRemoval`), y con ello suelta las celdas. El agua también: la gemela olvida el caudal de la cara, deja el agua en su celda y recalcula los extremos abiertos.
-- `Ditches` solo añade. `EntityTable` quita filas marcándolas (`MarkRemoved`), y un identificador no se reutiliza nunca.
+- `Ditches` solo añade. `EntityTable` quita filas marcándolas (`MarkRemoved`), y un identificador no se reutiliza nunca. La fila marcada sigue en `Ids` hasta `Compact()`: hay que llamarlo en la misma orden, como `RoadNetwork.RemoveSection`, o el hash y lo publicado aún la traerían.
 - `DitchPublisher` rehace lo publicado cuando cambian los identificadores: no hay que tocarlo.
 - Dos acequias pueden compartir celda, pero no cara: quitar una no toca los canales de la otra.
 
 ## Criterios de aceptación
 - [ ] Test antes (aserción que falla, con las firmas puestas: tras aplicar la orden, la acequia sigue en el registro): `ditches.remove` con su identificador la quita entera; en el paso siguiente ninguna de sus caras tiene canal. Al instante, sin obra (D129).
 - [ ] Las celdas quedan libres: excavar o rellenar en ellas, rechazado antes, se acepta (CA-06), y se puede trazar otra acequia por las mismas caras.
-- [ ] **El agua que llevaba no desaparece**: el total del mapa es el mismo, a la unidad; queda en sus celdas y sale por el terreno. Test con la acequia llena, y otro con el río alimentándola.
+- [ ] **El agua que llevaba no desaparece**: queda en sus celdas y sale por el terreno. Test con la acequia llena en un mapa cerrado: el total es el mismo, a la unidad. Otro con el río alimentándola: el balance (entradas, salidas y agua del mapa) es 0; ahí el total sí cambia.
 - [ ] **Unión**: al quitar una de dos acequias que comparten celda, la otra conserva sus canales, sus soleras y su registro; el extremo que queda desagua o no según la regla de la 046.
 - [ ] La publicación siguiente ya no la trae y conserva los identificadores de las demás.
 - [ ] Un identificador que no existe, o ya quitado, se rechaza con su motivo propio y sin cambiar nada; dos órdenes iguales en el mismo paso: la segunda se rechaza.

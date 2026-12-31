@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1242: creada al partir la 016)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1242: creada al partir la 016)
 
 ## Contexto
 **Origen**: partición de la [016](historia-016-trazar-una-acequia-en-el-valle.md). Es lo mínimo para trazar una acequia jugando: el botón, los puntos y confirmar, con el tamaño por defecto (0,5 × 0,5 m, pendiente 0).
@@ -21,6 +21,7 @@
 - `DitchPlanController` (015) evalúa y confirma, pero nadie lo crea. `ToolSelector` ya acepta el plano de acequias (cuarto parámetro) y `ToolPanel` ya tiene el nombre de la subherramienta.
 - Las publicaciones bajan en cadena: `RoadToolFeed` → `TerrainToolFeed` → `RoadMagnetNetworkTap`. La de acequias entra entre la de terreno y el grifo de la red, y pasa hacia abajo el interés que recibe más su región, como hace `TerrainToolFeed`.
 - `RoadToolInput` sirve tal cual con `new DrawingTarget(ToolKind.Ditches, [SubTool.Ditch])`. Sin límites de curva solo traza rectas y no toca los modos de caminos.
+- `ActivePanelSource.Of` da un estado vacío con la herramienta de acequias: el nodo nuevo escribe el suyo en el panel, sin pasar por ahí. El nodo de terreno vacía el panel al perder el turno en el fotograma de `ValleyView`, que va antes que el `_Process` del nuevo.
 - `Game` no puede nombrar `DitchType` ni `IContentTable`: `BaseGameContent` da la tabla y el tipo por defecto, y `ValleyTools` los usa con `var`. Las reglas de caminos que pide `DitchPlanEvaluator` salen de `Session.RoadPlanning.Rules`.
 
 ## Criterios de aceptación
@@ -74,7 +75,7 @@ Si algo de esto no funciona, la sesión para y lo dice; no añade un sexto archi
 Nada: ni datos ni simulación.
 
 ## Dependencias
-- Depende de: 031 y 032. Ya integradas: 012a, 012b, 015 (con 015b, 015c, 015d y 015f), 041, 046, 052 y herramientas-de-trazado 088c.
+- Depende de: 031 y 032 (hechas en `sesion/r1238-031-032`, sin integrar; al integrarla, esta pasa a `Lista`). Esa rama encontró que una acequia ancha en pendiente se llena de más (054, espera decisión del usuario): no estorba aquí, porque se traza con pendiente 0. Ya integradas: 012a, 012b, 015 (con 015b, 015c, 015d y 015f), 041, 046, 052 y herramientas-de-trazado 088c.
 - Desbloquea: 016b, 016d y 017f.
 - En serie con: las que toquen `ValleyTools.cs` o `ToolSelectorBar.cs`.
 
