@@ -433,13 +433,17 @@ public sealed partial class DitchPlanEvaluatorTests
         return plan;
     }
 
-    // From the cell of each mouth, or from the end of the trace where it has none.
-    private static bool Gives(DitchTracePreview trace, Stroke drawn, DitchStretch stretch, List<CellIndex> run)
-    {
-        var cells = CellsOf(trace.Stroke, FacesOf(trace.Stroke));
+    // From the cell of each mouth, or from the end of the trace where it has none; the ditch may run either way.
+    private static bool Gives(DitchTracePreview trace, Stroke drawn, DitchStretch stretch, List<CellIndex> run) =>
+        GivesAlong(trace.Stroke, drawn, stretch, run)
+        || GivesAlong(Drawn(trace.Stroke, isBackwards: true), drawn, stretch, run);
 
-        return (stretch.OpensAtStart ? cells[0] == run[0] : trace.Stroke.Points[0] == drawn.Points[0])
-            && (stretch.OpensAtEnd ? cells[^1] == run[^1] : trace.Stroke.Points[^1] == drawn.Points[^1]);
+    private static bool GivesAlong(Stroke given, Stroke drawn, DitchStretch stretch, List<CellIndex> run)
+    {
+        var cells = CellsOf(given, FacesOf(given));
+
+        return (stretch.OpensAtStart ? cells[0] == run[0] : given.Points[0] == drawn.Points[0])
+            && (stretch.OpensAtEnd ? cells[^1] == run[^1] : given.Points[^1] == drawn.Points[^1]);
     }
 
     private static List<CellIndex> CellsOf(Stroke stroke, ImmutableArray<FaceIndex> faces) =>

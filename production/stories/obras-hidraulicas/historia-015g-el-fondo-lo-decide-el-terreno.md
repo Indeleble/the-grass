@@ -1,11 +1,11 @@
 # Historia 015g: El fondo de la acequia lo decide el terreno
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1263-015g
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1240: creada)
 
@@ -68,7 +68,20 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**:
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchPlanEvaluatorTests"` (12 fallan, 91 pasan) y `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchPlanControllerTests"` (3 fallan, 47 pasan), con las aserciones de la historia:
+
+```
+Evaluate_DrawnEitherWayOnASlope_TheBedFallsFromTheHighSide(isBackwards: False)
+  Expected: Tuple (100000, 95000)   Actual: Tuple (95000, 95000)
+Evaluate_OnTheFlat_StartsAtTheCellOfTheLowerIndex(isBackwards: True)
+  Expected: 1000   Actual: 17000
+Evaluate_DrawnFromAToBOrFromBToA_IsTheSameDitch (ALine, AnArc, AnArcUnderTheRadius, IntoTheWater, AcrossAHole)
+  Assert.Equal() Failure: Collections differ
+Evaluate_CrossingAHole_GivesTheIntakeToTheHighEndAndEachDitchItsHighSide(isBackwards: False)
+  Expected: [0, 1]   Actual: [1, 0]
+AReopenedStroke_IsSentAsItIsSeen(end: Start)
+  Expected: Tuple (30000, 50000)   Actual: Tuple (50000, 30000)
+```
 **Verde final**:
 
 ## Definición de hecho (copiada de CLAUDE.md)

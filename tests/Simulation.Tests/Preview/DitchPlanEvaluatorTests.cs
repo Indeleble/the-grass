@@ -80,11 +80,11 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.True(world.Send(command).Applied);
     }
 
-    // Today's data: ground and bed of each face, from the start of the trace (rule 29).
+    // Today's data: ground and bed of each face, from the high side of the ditch (rule 29).
     [Fact]
-    public void Evaluate_GivesTheGroundAndTheBedOfEachFaceInTraceOrder()
+    public void Evaluate_GivesTheGroundAndTheBedOfEachFaceFromTheHighSide()
     {
-        var world = new World(height: cell => cell == Cell(0, 5) ? Ground - 1_000 : Ground);
+        var world = new World(height: cell => cell.Value % Side < 2 ? Ground + 1_000 : Ground);
 
         var preview = Assert.Single(world.Evaluate(Trace(Straight())));
 
@@ -95,7 +95,7 @@ public sealed partial class DitchPlanEvaluatorTests
             Assert.True(world.Terrain.TryGetChannel(level.Face, out var row));
             Assert.Equal(level.Ground.Units - row.BedUnits, level.Bed.Units);
         });
-        Assert.Equal(Ground - 1_000, preview.Levels[0].Ground.Units);
+        Assert.Equal(Ground + 1_000, preview.Levels[0].Ground.Units);
         Assert.Equal(Ground, preview.Levels[1].Ground.Units);
     }
 
@@ -331,7 +331,8 @@ public sealed partial class DitchPlanEvaluatorTests
                 world.RaiseWall(Cell(2, 5));
                 return world;
             case DitchReasons.TooDeep:
-                return new World(height: cell => cell.Value % Side >= 4 ? Ground + 20_000 : Ground);
+                // A ridge: too deep from either end.
+                return new World(height: cell => cell.Value % Side is 4 or 5 ? Ground + 20_000 : Ground);
             case DitchReasons.RefusedByTheGround:
                 return new World(height: cell => cell == Cell(8, 5) ? Ground + 5_000_000 : Ground);
             default:

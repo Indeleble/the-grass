@@ -96,9 +96,11 @@ public class DitchPlanControllerTests
     }
 
     [Fact]
-    public void Confirm_SendsOneCommandForThePlan_InTheDirectionDrawn()
+    public void Confirm_SendsOneCommandForThePlan_FromTheHighSideOfEachDitch()
     {
-        _ditch.DrawStroke((60, Z), (50, Z));
+        // The west end of the first stroke is in lower ground.
+        _ditch.Ground.Hollow.Add((25, 20));
+        _ditch.DrawStroke((50, Z), (60, Z));
         _ditch.Draw((40, Z + 4), (48, Z + 4));
         _ditch.See();
 
@@ -463,10 +465,10 @@ public class DitchPlanControllerTests
         Assert.Equal((50, 50_000), (trace.Profile.WidthCm, trace.Points[^1].Position.X));
     }
 
-    // [PREGUNTA] Reopening from the start reverses the stroke (tools rule 11), and with it where the water comes in.
+    // Reopening from the start reverses the stroke (tools rule 11), which says nothing to the ditch.
     [Theory]
     [InlineData(StrokeEnd.End, 40_000, 60_000)]
-    [InlineData(StrokeEnd.Start, 50_000, 30_000)]
+    [InlineData(StrokeEnd.Start, 30_000, 50_000)]
     public void AReopenedStroke_IsSentAsItIsSeen(StrokeEnd end, int first, int last)
     {
         _ditch.Options.ShallowIntake();
@@ -480,6 +482,22 @@ public class DitchPlanControllerTests
         var trace = Assert.Single(Assert.Single(_ditch.Sent).Traces);
         Assert.Equal((first, last), (trace.Points[0].Position.X, trace.Points[^1].Position.X));
         Assert.Single(trace.Pins);
+    }
+
+    [Theory]
+    [InlineData(StrokeEnd.Start)]
+    [InlineData(StrokeEnd.End)]
+    public void AStrokeReopenedAndFinishedAsItWas_IsTheSameDitch(StrokeEnd end)
+    {
+        _ditch.DrawStroke((40, Z), (50, Z));
+        _ditch.Plan.Reopen(_ditch.Plan.Strokes[0], end);
+        _ditch.Plan.FinishStroke();
+        _ditch.See();
+
+        _ditch.ConfirmAndWait();
+
+        var trace = Assert.Single(Assert.Single(_ditch.Sent).Traces);
+        Assert.Equal((40_000, 50_000), (trace.Points[0].Position.X, trace.Points[^1].Position.X));
     }
 
     [Fact]
