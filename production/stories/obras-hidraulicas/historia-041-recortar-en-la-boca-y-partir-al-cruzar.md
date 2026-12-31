@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1202-bocas
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1202: arreglos de la revisión r1207 y del repaso r1208); 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
+> **Última actualización**: 2026-12-31 (r1202: arreglos de la revisión r1207 y de los repasos r1208 y r1210); 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
 
 ## Contexto
 **Origen**: respuesta 6 del usuario (2026-12-29): si el trazo cruza una zanja, quedan dos acequias. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2.
@@ -42,17 +42,20 @@ Producción: 8 (la ficha preveía 5; `GameSession.cs` para dar el cauce y, para 
 - src/Game/Valley/ValleyTools.cs
 - src/Simulation/Session/GameSession.cs
 
-Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs`, `Preview/DitchPlanEvaluatorTests.Cuts.cs` (nuevos), `DitchPlanEvaluatorTests.cs` y
+Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs`, `Preview/DitchPlanEvaluatorTests.Cuts.cs`, `Preview/DitchPlanEvaluatorTests.Holes.cs` (nuevos), `DitchPlanEvaluatorTests.cs` y
 `tests/Presentation.Tests/Tools/CaptureBuilderTests.cs`.
 
 ## Decisiones propias
 - `[PREGUNTA: aplicada la recomendada]` El corte queda 1 mm dentro de la celda del hueco: en la orilla exacta el trazo
   no llegaría a cruzar la cara de la boca. En una esquina, o si el trazo roza la orilla, se busca hasta 256 mm más
   allá o 12 mm de lado, y vale el más cercano que da el trozo.
-- Un cauce o una zanja rellenados hasta la tierra dejan de ser hueco aunque el trazo no toque tierra: se comparan con
-  la tierra de fuera del trazo, pasando solo por celdas con relleno. No se restan sin más las celdas `Filled`: una
-  rellenada a medias sigue más baja que la tierra y, por el criterio 7, sigue siendo hueco, aunque la zanja o el cauce
-  salga a terreno más bajo: se miran sus dos orillas.
+- Una celda es hueco si queda por debajo de sus dos orillas. En una zanja las orillas se buscan perpendiculares a su
+  eje, sin contar el terreno de más allá de sus extremos; en un cauce, que no tiene eje, son las más cercanas.
+- Deja de serlo aunque el trazo no toque tierra si llega a tierra sin subir y sin pasar por celdas con las dos orillas
+  más altas: a cualquier tierra si se rellenó, y solo a la que se excavó sin forma (explanada, bancal, camino) si no.
+  Una rellenada a medias sigue siendo hueco, aunque salga a terreno más bajo.
+- `[PREGUNTA: aplicada la recomendada]` Con una sola orilla rebajada hasta el fondo, la zanja deja de ser hueco, como en
+  la regla de la ladera de abajo; un cauce sin rellenar no, porque sigue dando agua junto a un hoyo.
 - Una zanja solo cuenta como rellenada si algo la rellenó después de excavarla por última vez; el relleno sobre el que
   se excavó no cuenta.
 - Una esquirla de tierra se descarta como si fuera hueco (usuario, 2026-12-31): el trozo con boca cuyas
@@ -110,14 +113,22 @@ Nada: la captura y el evaluador están fuera del hash.
   excavar; zanja y cauce a medio rellenar con salida): una acequia sin bocas y se esperan dos. Aparte,
   `Evaluate_AnyCutArc_…`: 92 de 1.104 arcos fuera de ± 2 mm. Verde: `Preview` de acequias y `BuildDitchTests`, 180 pasan.
   Rápidas: Presentation 3811 pasan; Simulation 12240 pasan y 1 omitido.
+- **Arreglos del repaso r1210** (2026-12-31). Rojo, mismo filtro: 10 fallan, 78 pasan. Hallazgo 9,
+  `Evaluate_AcrossAHollowFilledHalfwayAndWiderThanLong_…`: `Assert.Equal() Failure: Collections differ` (una acequia sin
+  bocas). Hallazgo 10, `Evaluate_AlongAHollowWithTheGroundDugAround_…`: `Assert.Null() Failure`, «0 ditches». Barrido de
+  la clase: `Evaluate_AnyHollow_…`, 129 fallos en zanjas y 129 en cauces (504 huecos: ancho, largo, relleno, salida y
+  terreno excavado; a través, hacia dentro y a lo largo); `Evaluate_AcrossATrenchAtAnyAngle_…`, 180 de 345. Verde:
+  `Preview` de acequias y `BuildDitchTests`, sin fallos; el barrido a cualquier ángulo se pasó una vez con 36.000
+  zanjas, sin fallos. Rápidas: Presentation 3811 pasan; Simulation 12259 pasan y 1 omitido.
 - Hash con río y SimCli: no se pasan; el evaluador y la captura están fuera del hash y `GameSession` solo gana una lectura.
 
 ## Revisión de código
 **Revisión independiente** (r1207, 2026-12-31): CON DEFECTOS, 5 hallazgos y 1 deuda; los cinco arreglados en la rama.
 **Repaso** (r1208, 2026-12-31): CON DEFECTOS, hallazgos 6, 7 y 8; arreglados en la rama.
-**Pendiente**: el segundo repaso del revisor. Deudas EXACTAS en `GameSession.cs`: TD-437 y TD-445, las dos con historia y
+**Segundo repaso** (r1210, 2026-12-31): 6, 7 y 8 cerrados; hallazgos 9 y 10, arreglados en la rama.
+**Pendiente**: el tercer repaso del revisor. Deudas EXACTAS en `GameSession.cs`: TD-437 y TD-445, las dos con historia y
 bloqueadas por una decisión del usuario; ninguna de carpeta cumple su disparador.
-Qué mirar: `DitchHoles.IsFilledBack` (no se siguió la letra del hallazgo 4), las esquirlas de una sola boca y el
+Qué mirar: `DitchHoles.IsLevelWithTheLand` (no se siguió la letra de los hallazgos 4, 9 y 10), las esquirlas de una sola boca y el
 trozo que se rechaza con `ditch_faces_mismatch`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
