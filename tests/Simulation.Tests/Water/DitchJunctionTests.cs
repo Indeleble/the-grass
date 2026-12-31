@@ -293,14 +293,15 @@ public sealed class DitchJunctionTests(ITestOutputHelper output)
         rig.AssertBalance();
     }
 
-    // ----- A junction larger than its cell -----
+    // ----- A junction as large as its cell -----
 
-    // The strokes weave from side to side of their cells, so that each face takes a long share of their length.
+    // The strokes weave from side to side of their cells, so that each face takes a long share of their length: half
+    // of what they cover is 47,600 to 98,800 cm², more than the cell has (obras hidráulicas 055).
     [Theory]
-    [InlineData(900, 1_000, 45_000)]
-    [InlineData(1_800, 1_000, 70_000)]
-    [InlineData(1_800, 750, 90_000)]
-    public void AWeavingCross_IsBuiltWithAJunctionLargerThanItsCell(int swingMm, int stepMm, long atLeastCm2)
+    [InlineData(900, 1_000)]
+    [InlineData(1_800, 1_000)]
+    [InlineData(1_800, 750)]
+    public void AWeavingCross_IsBuiltWithAJunctionNoLargerThanItsCell(int swingMm, int stepMm)
     {
         const int centre = 8;
         using var rig = new BuiltDitchRig(new BuiltMap
@@ -317,7 +318,7 @@ public sealed class DitchJunctionTests(ITestOutputHelper output)
         var area = rig.AreaOf(new(centre, centre));
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"swing {swingMm} mm every {stepMm} mm: {area} cm2"));
-        Assert.True(area > atLeastCm2, $"{area} cm2.");
+        Assert.Equal(40_000, area);
     }
 
     // ----- Determinism -----

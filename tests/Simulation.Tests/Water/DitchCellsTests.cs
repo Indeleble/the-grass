@@ -89,6 +89,36 @@ public sealed class DitchCellsTests
         Assert.Equal(15_000, ditch.AreaCm2);
     }
 
+    // Obras hidráulicas 055: long faces of a weaving stroke cover more than there is in plan. 3 of 1 × 3 m are 4.5 m²,
+    // half of what they cover; the cell has 4.
+    [Theory]
+    [InlineData(200, 30_000)]
+    [InlineData(266, 39_900)]
+    [InlineData(267, 40_000)]
+    [InlineData(300, 40_000)]
+    [InlineData(511, 40_000)]
+    public void Junction_IsNeverLargerThanItsCell(int lengthCm, long areaCm2)
+    {
+        var face = Ditch with { WidthCm = 100, LengthCm = (ushort)lengthCm };
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(3, 5), face), Put(East(4, 5), face), Put(South(4, 5), face));
+
+        Assert.True(solver.Ditches.TryGet(Cell(4, 5), out var ditch));
+        Assert.Equal(areaCm2, ditch.AreaCm2);
+    }
+
+    [Fact]
+    public void EndCell_IsNeverLargerThanItsCell()
+    {
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(3, 5), Ditch with { WidthCm = 100, LengthCm = 500 }));
+
+        Assert.True(solver.Ditches.TryGet(Cell(3, 5), out var end));
+        Assert.Equal(40_000, end.AreaCm2);
+    }
+
     [Fact]
     public void FaceOnTheBorder_CountsForItsOnlyCell()
     {
