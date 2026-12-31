@@ -1,7 +1,7 @@
 # Historia 016b: El plano de acequias dice qué se puede excavar y por qué no
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Bloqueada (016a)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Visual (con lógica en Presentation)
 > **Estimación**: M
