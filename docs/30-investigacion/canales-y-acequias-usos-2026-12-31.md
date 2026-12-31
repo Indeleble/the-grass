@@ -120,6 +120,8 @@ Todas son lo mismo para el agua: **quitar de un sitio y poner en otro más alto.
 7. **Entrada de agua en cualquier celda,** no solo desde el río: la lluvia y las bombas la necesitan.
 
 ## Preguntas para el usuario
+**Sentido del agua (2026-12-31):** lo decide la propia agua, que va donde hay hueco; una acequia puede unir dos depósitos y correr hacia uno u otro según cuál esté más lleno. El lado alto del fondo lo decide el terreno, no el sentido del trazo, y se puede retomar por cualquier punta.
+
 Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre solo donde pasa); **2: A**, como un elemento que se coloca: una compuerta en el borde que permite regar a manta. El objetivo principal de las acequias es transportar e infiltrar agua.
 
 1. **[PREGUNTA] ¿La acequia puede atravesar un muro?**
