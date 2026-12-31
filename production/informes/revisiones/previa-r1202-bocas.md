@@ -2,11 +2,11 @@
 
 > Sesión `r1207-revisar-041`, solo lectura · 2026-12-31 · diff `main...sesion/r1202-bocas` (`9547a4c90`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-> Recuento tras el tercer repaso, `r1211-repaso-041` (2026-12-31), al final: hallazgos 11 y 12. El segundo (`r1210`) dejó 2 abiertos, el 9 y el 10; el primero (`r1208`), 3. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
+> Recuento tras el cuarto repaso, `r1214-repaso-041` (2026-12-31), al final: ninguno abierto; el usuario ha cambiado la regla del hueco y los hallazgos 4, 7, 9, 10, 11 y 12 (alturas) quedan superados. Antes: Recuento tras el tercer repaso, `r1211-repaso-041` (2026-12-31), al final: hallazgos 11 y 12. El segundo (`r1210`) dejó 2 abiertos, el 9 y el 10; el primero (`r1208`), 3. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
 
 Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchMouths.Cut`: en arcos pierde trozos y en esquinas mete la acequia en el hueco.
 
@@ -142,3 +142,35 @@ Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchM
 - **Una orilla rebajada en un solo punto**: por lectura, un trazo a lo largo de la zanja que pase por ahí la toma entera por tierra. Es la decisión ya tomada para la zanja en ladera: se mira jugando, en la 016.
 - **Coste**: en una zanja en ladera de 32 × 8 celdas, evaluar un trazo de 31 celdas tarda 24 ms en Debug; los demás ejemplos, de 0,6 a 4 ms. El recorrido se repite por cada celda y crece con la zanja. No se ha medido en Release ni con zanjas mayores: medirlo en la 016, moviendo el cursor. Si se nota, guardar el resultado por celda.
 - **Largo de los arcos y profundidad mínima de una hondonada**: decididos por el usuario. La ficha aún dice ± 2 mm y deja el criterio 5 sin marcar: actualizarla a 1 cm con los arreglos.
+
+## Cuarto repaso, `ccfbb320c`..`6d103b5d3` (r1214, 2026-12-31): regla nueva
+**Regla del usuario (2026-12-31)**: hueco es el agua generada del mapa o una zanja excavada por orden, sin rellenar; no se miran alturas. La familia de alturas (4, 7, 9, 10, 11 y 12) queda superada. **Sin hallazgos nuevos.** El test va antes que el arreglo.
+
+**Pruebas**: `Preview` y `BuildDitchTests`, 218 superados. `comprobar-premisas`, `comprobar-historia` y `git diff --check`, limpios. Rápidas enteras (las cita la ficha), lentas y `comprobar-antes-de-revisar.ps1`: no repetidas.
+
+**1. La regla está bien implementada** (`DitchHoles.Contains` y `OpenTrenchesOf`).
+- El agua deja de ser hueco con cualquier relleno. La zanja, solo con uno de su orden o de otra posterior: excavada sobre relleno, o vuelta a excavar, sigue siendo hueco. Una obra sin forma (camino, explanada) no lo es.
+- La roca de los afloramientos también cuenta como relleno en la columna, y habría tapado un hueco. No coincide con el agua en ninguna celda de los cinco valles medidos.
+- **Los 9 tests borrados no dejan nada vigente sin cubrir.** Siete distinguían orillas, ejes, ángulos o terreno de alrededor, que el código ya no mira. El del cauce a medio rellenar afirmaba lo contrario de la regla y lo sustituye `Evaluate_AcrossWhatWasFilledHalfway_…`. El de no leer fuera de la captura cubría una búsqueda de orillas que ya no existe.
+
+**2. Un trazo normal sigue cortando con sus bocas.** Medido con el evaluador de la rama en cinco valles generados (semillas `1` y `valle-1` a `valle-4`), con rectas de 60 m al azar que cruzan agua de lado a lado:
+
+| Agua | Pasos | Con las dos bocas | Con una | Con ninguna |
+|---|---|---|---|---|
+| Cauce | 13 135 | 13 052 (99,4 %) | 57 | 26 |
+| Ramblas | 7 153 | 6 218 (86,9 %) | 696 | 239 |
+| Meandros | 8 885 | 8 818 (99,2 %) | 27 | 40 |
+| Charca | 6 740 | 6 691 (99,3 %) | 49 | 0 |
+
+- «Con boca» es que la celda del hueco queda más baja que la orilla, la condición que aplica `StretchOf`. Donde falta, la acequia se parte igual, sin la marca: es la decisión propia de la ficha.
+- El número de acequias es el de tramos de tierra, salvo en 29 trazos de unos 24 000, donde no coincide. En los 12 mirados hay un tramo de 1 o 2 caras: encaja con las esquirlas que se descartan a propósito.
+- Los planes sin comando lo son solo por `ditch_too_deep`, el tope de hondo de siempre; ninguno por la boca ni por el corte.
+- La zanja no está en esa medida: la cubren `Evaluate_AnyHollow_…` (756 huecos por clase, enviados al manejador) y los cruces de `Cuts.cs`.
+
+**3. Criterios de la ficha.** Los dos textos son coherentes con la regla nueva, pero les falta concreción. Redacción recomendada, que aprueba el usuario y escribe la principal; después se pueden marcar, porque sus tests ya pasan:
+- **Criterio 2**: «Empieza dentro de un hueco: se corta en la celda del hueco pegada a la orilla. Acaba dentro: igual. Ese extremo es boca (`OpensAtStart`, `OpensAtEnd`) si la celda del hueco está más baja que la de la orilla; si no, la acequia acaba en esa misma celda sin marca de boca». La altura decide solo la marca, nunca qué es hueco.
+- **Criterio 7**: «Un hueco es una celda del agua generada del mapa (cauce, ramblas, meandros, charca) o de una zanja excavada por orden, mientras no se rellene. No se mira su altura ni la del terreno de alrededor. Con cualquier relleno, aunque sea parcial, la celda es terreno; si se vuelve a excavar como zanja, vuelve a ser hueco». Se quitan «si está más baja que su vecina de tierra» y su `[PREGUNTA]`, ya contestada; la frase sobre desaguar (046) se queda.
+- **Meandros**: la regla dictada nombra cauce, ramblas y charca; el código incluye también los meandros abandonados, que son agua generada. Conviene que el usuario lo vea al aprobar el texto.
+- El criterio 6 (hondonada natural, explanada, bancal y camino no son hueco) sigue valiendo sin cambios.
+
+**Octavo archivo**: sigue pendiente del sí del usuario; no es hallazgo.
