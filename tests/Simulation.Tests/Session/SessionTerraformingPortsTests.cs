@@ -274,7 +274,8 @@ public sealed class SessionTerraformingPortsTests
             new SurplusGround(
                 new GridNearestFreeCell(session.Terrain.Shape),
                 new AutomaticStockpileGround(ports.RoadFootprints, stockpiles),
-                new PublishedStockpileWater(session.Water.Publication)));
+                new PublishedStockpileWater(session.Water.Publication),
+                VisibleDepthMm: 20));
         var excavated = new Excavated(
             new CellThickness[] { new(new CellIndex(100), 10_000) },
             [new MaterialVolume(0, true, new Volume(CutCubicCentimetres))]);

@@ -170,7 +170,10 @@ internal sealed class SessionTerraforming
             _placement,
             _materials,
             new SurplusGround(
-                new GridNearestFreeCell(_terrain.Shape), new AutomaticStockpileGround(roads, Stockpiles), _depths));
+                new GridNearestFreeCell(_terrain.Shape),
+                new AutomaticStockpileGround(roads, Stockpiles),
+                _depths,
+                Stockpiles.Millimetres(_game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM)));
 
     private ClosingBatters BattersBeside(Substrate[] substrates, IRoadFootprintReader roads) =>
         new(
