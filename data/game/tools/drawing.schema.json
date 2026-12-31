@@ -23,7 +23,7 @@
           "default_trench_width_m", "default_trench_depth_m", "max_trench_depth_m", "min_area_m2",
           "default_wall_material", "plan_view", "magnet_view", "trench_view", "min_terrain_point_spacing_m",
           "default_footbridge_end_height_m", "ditch_slope_step_m_m", "ditch_width_step_m", "ditch_depth_step_m",
-          "ditch_intake_step_m"
+          "ditch_intake_step_m", "max_ditch_slope_m_m"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
@@ -51,6 +51,7 @@
           "ditch_width_step_m": { "type": "number", "minimum": 0.01, "maximum": 0.2, "x-class": "natural" },
           "ditch_depth_step_m": { "type": "number", "minimum": 0.01, "maximum": 0.2, "x-class": "natural" },
           "ditch_intake_step_m": { "type": "number", "minimum": 0.01, "maximum": 0.2, "x-class": "natural" },
+          "max_ditch_slope_m_m": { "type": "number", "minimum": 0, "maximum": 0.05, "x-class": "natural" },
           "plan_view": {
             "type": "object",
             "additionalProperties": false,

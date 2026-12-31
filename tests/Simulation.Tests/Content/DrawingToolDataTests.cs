@@ -46,6 +46,7 @@ public sealed class DrawingToolDataTests : IDisposable
                 DitchWidthStepM: 0.1,
                 DitchDepthStepM: 0.1,
                 DitchIntakeStepM: 0.05,
+                MaxDitchSlopeMPerM: 0.05,
                 // The values of these blocks are those of PlanViewDataTests and CursorViewDataTests.
                 PlanView: drawing.PlanView,
                 MagnetView: drawing.MagnetView,
@@ -95,6 +96,9 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("ditch_depth_step_m", "0.21")]
     [InlineData("ditch_intake_step_m", "0")]
     [InlineData("ditch_intake_step_m", "0.21")]
+    // CA-H015b-2: the highest slope the ditch tool lets the player choose.
+    [InlineData("max_ditch_slope_m_m", "-0.001")]
+    [InlineData("max_ditch_slope_m_m", "0.0501")]
     public void Load_ValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
     {
         Write(overridden: (name, value));
@@ -132,6 +136,8 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("ditch_depth_step_m", "0.2")]
     [InlineData("ditch_intake_step_m", "0.01")]
     [InlineData("ditch_intake_step_m", "0.2")]
+    [InlineData("max_ditch_slope_m_m", "0")]
+    [InlineData("max_ditch_slope_m_m", "0.05")]
     public void Load_ValueAtTheEndOfItsRange_Loads(string name, string value)
     {
         Write(overridden: (name, value));
@@ -152,6 +158,7 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("ditch_width_step_m")]
     [InlineData("ditch_depth_step_m")]
     [InlineData("ditch_intake_step_m")]
+    [InlineData("max_ditch_slope_m_m")]
     public void Load_ValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         Write(missing: name);
@@ -237,6 +244,15 @@ public sealed class DrawingToolDataTests : IDisposable
             (drawing.DitchSlopeStepMPerM, drawing.DitchWidthStepM, drawing.DitchDepthStepM, drawing.DitchIntakeStepM));
     }
 
+    // CA-H015b-3: the ceiling of the slope comes from the data, not from the code.
+    [Fact]
+    public void Load_MaxDitchSlopeChangedInData_IsWhatTheParametersCarry()
+    {
+        Write(overridden: ("max_ditch_slope_m_m", "0.03"));
+
+        Assert.Equal(0.03, BaseGameContent.DrawingTool(Load()).MaxDitchSlopeMPerM);
+    }
+
     private LoadedContent Load() => BaseGameContent.LoadWithPresentation(_folder.FullName);
 
     // The whole base data, with the file of the drawing tool and the limits of the roads written by the test.
@@ -300,6 +316,7 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("ditch_width_step_m", "0.1")}}
                   {{Field("ditch_depth_step_m", "0.1")}}
                   {{Field("ditch_intake_step_m", "0.05")}}
+                  {{Field("max_ditch_slope_m_m", "0.05")}}
                   "plan_view": {{Block("plan_view")}},
                   "magnet_view": {{Block("magnet_view")}},
                   "trench_view": {{Block("trench_view")}},

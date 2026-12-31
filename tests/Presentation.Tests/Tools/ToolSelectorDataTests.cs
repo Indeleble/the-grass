@@ -29,7 +29,7 @@ public sealed class ToolSelectorDataTests
     {
         var profiles = BaseProfiles().Where(profile => profile.Id != "no_tool").ToList();
 
-        Assert.Equal(10, profiles.Count);
+        Assert.Equal(11, profiles.Count);
         Assert.All(profiles, profile =>
         {
             Assert.Contains("global", profile.Contexts);

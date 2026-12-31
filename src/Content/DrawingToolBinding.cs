@@ -32,6 +32,7 @@ public sealed record DrawingToolParameters(
     double DitchWidthStepM,
     double DitchDepthStepM,
     double DitchIntakeStepM,
+    double MaxDitchSlopeMPerM,
     PlanViewParameters PlanView,
     MagnetViewParameters MagnetView,
     TrenchViewParameters TrenchView)
@@ -105,6 +106,7 @@ public static class DrawingToolBinding
             Number(values, DitchWidthStepKey),
             Number(values, DitchDepthStepKey),
             Number(values, DitchIntakeStepKey),
+            Number(values, "max_ditch_slope_m_m"),
             PlanViewParameters.Typed(values["plan_view"]!.AsObject()),
             MagnetViewParameters.Typed(values["magnet_view"]!.AsObject()),
             TrenchViewParameters.Typed(values["trench_view"]!.AsObject()));

@@ -62,6 +62,8 @@
         { "id": "terrain_sloped_plane", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_terrace", "contexts": ["global", "camera", "tools"] },
         { "id": "terrain_wall", "contexts": ["global", "camera", "tools"] },
+        // Tracing a ditch (herramientas-de-trazado, rule 28): the keys of draw, the magnet among them.
+        { "id": "ditches_ditch", "contexts": ["global", "camera", "draw"] },
       ],
 
       "actions": [
