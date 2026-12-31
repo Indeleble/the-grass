@@ -12,6 +12,8 @@ Encargo del usuario: [encargo.md](encargo.md). Plan aprobado el 2026-12-22. Lo q
 
 Paso 2 de la hoja de ruta (2026-12-30, borradores): [arco de la partida](../../10-sistemas/arco-de-la-partida.md), [comida que se estropea](paso-2-comida-que-se-estropea.md), [nopal](paso-2-nopal.md) y [números de los dos primeros años](paso-2-numeros-del-primer-ano.md).
 
+Paso 3 (2026-12-31, borradores): [lavado de ladera](paso-3-lavado-de-ladera.md), [suelo que retiene agua](paso-3-suelo-que-retiene-agua.md), [agua guardada](paso-3-agua-guardada.md), [semillas y reforestación](paso-3-semillas-y-reforestacion.md) y [permacultura del valle](paso-3-permacultura-del-valle.md).
+
 ## Reglas
 - Todo en español, cabecera YAML y `estado: borrador`. Nombres sin tildes ni eñes, sin prefijos numéricos.
 - Solo se escribe en esta carpeta. No se tocan la visión, documentos aprobados, ADR, historias, código ni datos. Nada se convierte en ADR, épica ni historia sin aprobación del usuario.
