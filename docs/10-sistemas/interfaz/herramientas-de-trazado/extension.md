@@ -163,7 +163,7 @@ Las teclas, contextos, niveles, perfiles y asignación por defecto son de `inter
 | Acequia que corre por encima de un muro, con la solera a la altura de la coronación o más alta, sin límite de celdas ni de giros | Construible | Obras hidráulicas, reglas 3 y 13; decisión del usuario, 2026-12-31 |
 | Solera fijada por el jugador que sube respecto al punto vecino del lado alto | Ajustada | Esta extensión, regla 32 |
 | Curva más cerrada que el radio mínimo del tipo de acequia (`radio_curva_min`) | Ajustada | Esta extensión, regla 32; obras, regla 3 |
-| Tramo de excavación (acequia, pozo) en celdas con agua visible hoy (`profundidad_visible_min_m`): «la obra esperará bajo agua» (`tramo_bajo_agua`) | Construible con aviso (nota: no cuenta en la revalidación) | Obras hidráulicas, regla 5; obras, regla 7 |
+| Tramo de excavación (acequia, pozo) en celdas que hoy tienen al menos `profundidad_bajo_agua_min_m` de agua (0,05 m; no el umbral del agua visible): «la obra esperará bajo agua» (`tramo_bajo_agua`) | Construible con aviso (nota: no cuenta en la revalidación) | Obras hidráulicas, regla 5; obras, regla 7 |
 | Pozo o shaduf sobre celda con edificio, camino, acopio, otra obra o encargo sin terminar | Clic rechazado (no entra en el plano) | Esta extensión, reglas 34 y 35 |
 | Compuerta lejos de una acequia o donde ya hay compuerta | Clic rechazado | Esta extensión, regla 33; decisión del usuario, 2026-12-31 |
 | Material insuficiente (pozo, compuerta, pared, revestimiento) | Construible con aviso (nota) | Esta extensión, regla 27; base, regla 3 |
