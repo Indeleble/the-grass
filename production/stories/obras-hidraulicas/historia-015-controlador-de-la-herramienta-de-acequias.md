@@ -1,7 +1,7 @@
 # Historia 015: Controlador de la herramienta de acequias (puntos, tamaño, toma, pendiente, confirmar)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 28, 31 y 32
-> **Estado**: Bloqueada (015b, 015c y 015d)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M

@@ -131,7 +131,7 @@ Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre sol
 3. **[PREGUNTA] ¿Hasta qué altura puede levantar pared una acequia?** **Respuesta: A** (hasta 1 m). En el MVP la pared es genérica. **Pendiente a medio plazo:** diseño completo y realista de formas y materiales (con tierra sola, solo unos centímetros; un canal elevado pide piedra, ladrillo, arcilla, madera...).
    - **A (recomendada):** hasta 1 m sobre el suelo. Para ir más alta, encima de un muro. Los pilares, más adelante.
    - B: solo lo justo para salvar baches, unos 30 cm; el canal elevado de la foto no se podría hacer.
-4. **[PREGUNTA] ¿Qué gana una acequia de piedra?**
+4. **[PREGUNTA] ¿Qué gana una acequia de piedra?** **Respuesta: A** (pierde menos agua a cambio de piedra y trabajo; la de tierra infiltra más).
    - **A (recomendada):** pierde menos agua por el camino, a cambio de piedra y trabajo. La de tierra pierde más, pero esa agua cría árboles en su orilla: las dos valen para algo.
    - B: solo cambia el aspecto.
 5. **[PREGUNTA] ¿El muro de piedra seca deja pasar agua?**
