@@ -134,7 +134,7 @@ Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre sol
 4. **[PREGUNTA] ¿Qué gana una acequia de piedra?** **Respuesta: A** (pierde menos agua a cambio de piedra y trabajo; la de tierra infiltra más).
    - **A (recomendada):** pierde menos agua por el camino, a cambio de piedra y trabajo. La de tierra pierde más, pero esa agua cría árboles en su orilla: las dos valen para algo.
    - B: solo cambia el aspecto.
-5. **[PREGUNTA] ¿El muro de piedra seca deja pasar agua?**
+5. **[PREGUNTA] ¿El muro de piedra seca deja pasar agua?** **Respuesta: A** (se deja preparado, sin efecto hasta que haya lluvia y suelo).
    - **A (recomendada):** se deja preparado, sin efecto, hasta que haya lluvia y suelo; entonces se prueba.
    - B: siempre estanco: más simple, pero los bancales se encharcan.
 6. **[PREGUNTA] ¿Y si levantas un muro sobre una acequia ya hecha?**
