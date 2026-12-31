@@ -140,7 +140,7 @@ Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre sol
 6. **[PREGUNTA] ¿Y si levantas un muro sobre una acequia ya hecha?** **Respuesta: A** (la acequia sigue pasando).
    - **A (recomendada):** igual que en la pregunta 1: la acequia sigue pasando.
    - B: no deja; primero hay que quitar la acequia.
-7. **[PREGUNTA] ¿Surcos entre las hileras de cultivo?**
+7. **[PREGUNTA] ¿Surcos entre las hileras de cultivo?** **Respuesta: A, con un cambio:** no salen solos; los preparan los colonos y el jugador los ve hacerlo.
    - **A (recomendada):** cuando haya cultivos: se pinta el campo y salen solos en paralelo.
    - B: nunca como surcos; basta una acequia por franja.
 
