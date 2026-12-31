@@ -31,6 +31,7 @@
 
 ## Con el río nuevo (`sesion/r1219-caudal`)
 El río ya no desborda y el cauce es más somero: la grava de la orilla queda a la vista todo el año. La captura se toma con ese río integrado.
+**Decisión del usuario (2026-12-31):** la orilla del río se queda gris, con alguna mata; el verde aparece donde el jugador lleve agua.
 
 ## Criterios de aceptación
 - [ ] `grass_strength_curve` de `data/` tiene el punto de la grava con la fuerza nueva; test antes del dato.
