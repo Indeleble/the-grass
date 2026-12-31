@@ -29,7 +29,7 @@
 - [ ] **Toma**: mientras el jugador no la toca, sigue al hondo. Tocada, se queda donde está aunque cambie el hondo, hasta que se vuelva a igualar `[PREGUNTA: aplicada la recomendada]`.
 - [ ] **La toma se mide desde la orilla**: `DitchTrace` la lleva como hondo y el evaluador la pasa a cota con el terreno de la primera cara ya cortada (en una boca, la celda de tierra). Test: orilla a 10,00, zanja a 9,00, hondo 0,5 y toma 0,3 dan la primera solera a 9,70 y las demás a 9,50; comando aceptado por el manejador.
 - [ ] En un trazo que cruza un hueco y sale como dos acequias, la toma ajustada vale solo para la primera.
-- [ ] **Cambiar ancho o hondo con el trazo empezado** (regla 32; `StrokeCut`): con un solo punto, cambia el trazo entero; con dos o más, lo dibujado se queda y el clic siguiente empieza otra acequia desde el último punto, a su propio hondo y con la toma igual a él `[PREGUNTA: aplicada la recomendada: con pendiente, la parte nueva puede quedar más alta que el final de la anterior]`. Un paso de deshacer.
+- [ ] **Cambiar ancho o hondo con el trazo empezado** (regla 32; `StrokeCut`): con un solo punto, cambia el trazo entero; con dos o más, lo dibujado se queda y el clic siguiente empieza otra acequia desde el último punto, con su propio hondo y la toma igual a él, pero **sin empezar más alta** que el final de la anterior: si hace falta, queda más honda de lo elegido (usuario, 2026-12-31). Test: en pendiente, tras elegir menos hondo, la solera de arranque no supera la solera final de la anterior. Un paso de deshacer.
 - [ ] **Cambiar toma o pendiente** con un trazo en curso vale para todo ese trazo, sin partirlo. Los trazos terminados no cambian, tampoco al deshacer y rehacer.
 
 ## Archivos
@@ -46,8 +46,9 @@ Tests: `tests/Presentation.Tests/Tools/` y `tests/Simulation.Tests/Preview/Ditch
 - Los botones en pantalla (016).
 
 ## Preguntas abiertas
-1. `[PREGUNTA: aplicada la recomendada]` Con pendiente, el tramo nuevo tras cambiar ancho o hondo arranca a su propio hondo y puede empezar **más alto** que el final del anterior. La alternativa es que arranque en la solera donde acabó.
-2. `[PREGUNTA: aplicada la recomendada]` La **toma ajustada a mano** se queda donde está aunque cambie el hondo, hasta que se vuelva a igualar. La alternativa es que mantenga su diferencia con el hondo.
+Ninguna. Contestadas por el usuario (2026-12-31):
+1. El tramo nuevo tras cambiar ancho o hondo no empieza más alto que el final del anterior, aunque quede más hondo de lo elegido. Antes de implementar: contrastar con la regla 32 de la especificación y, si la contradice, pasar por `/propagate-design-change`; volver a contar los archivos.
+2. La toma ajustada a mano se queda donde está aunque cambie el hondo, hasta que se vuelva a igualar.
 
 ## Deuda
 - A 2026-12-31, ninguna EXACTA abierta en los archivos de la historia.
