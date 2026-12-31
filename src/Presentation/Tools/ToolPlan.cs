@@ -283,11 +283,18 @@ public sealed class ToolPlan : IToolPlanSlot
     private static void CheckHalfTurn(Mm2 start, FittedPart part) =>
         _ = ArcSampling.ChordCount(start, part.End, part.Primitive.SagittaMm);
 
-    // The stroke in progress as it is: an area has the level in force until it is finished.
+    // The stroke in progress as it is: until it is finished, an area has the level in force and a ditch the intake and
+    // the slope.
     private PlanStroke Current()
     {
         var stroke = _content.CurrentStroke();
-        return _rules.Of(stroke.SubTool)?.Area is null ? stroke : stroke.WithLevel(Level);
+        var rule = _rules.Of(stroke.SubTool);
+        if (rule?.Bed is { } bed)
+        {
+            stroke = stroke.WithBed(bed());
+        }
+
+        return rule?.Area is null ? stroke : stroke.WithLevel(Level);
     }
 
     // The second point of a stroke fixes its size; a later one under another size cuts it (rule 6). The cut waits for
@@ -307,7 +314,9 @@ public sealed class ToolPlan : IToolPlanSlot
         }
 
         var sized = new PointPlaced(point, anchor, span, size) { SubTool = subTool };
-        return _content.Current.Count == 1 ? sized : new StrokeCut(Current(), sized);
+        return _content.Current.Count == 1
+            ? sized
+            : new StrokeCut(Current(), sized, _rules.Of(subTool)?.AtCut?.Invoke());
     }
 
     // The first point of an empty plan also puts the level of an area.

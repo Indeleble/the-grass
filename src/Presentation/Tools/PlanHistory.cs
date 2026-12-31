@@ -74,7 +74,8 @@ internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, Strok
 /// there, which the click goes on. One step (rule 6).</summary>
 /// <param name="ended">The stroke in progress as it was, with its size.</param>
 /// <param name="next">The click, with the size of the new stroke.</param>
-internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
+/// <param name="alongside">What the tool changes of its options with the cut; null when nothing.</param>
+internal sealed class StrokeCut(PlanStroke ended, PointPlaced next, IPlanStep? alongside) : IPlanStep
 {
     public void Apply(PlanContent content)
     {
@@ -82,6 +83,7 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
         content.Strokes.Add(ended);
         content.Add(ended.Points[^1], ended.Anchors[^1], default);
         next.Apply(content);
+        alongside?.Apply(content);
     }
 
     public void Revert(PlanContent content)
@@ -89,6 +91,7 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
         content.ClearCurrent();
         content.Strokes.Remove(ended);
         content.Load(ended);
+        alongside?.Revert(content);
     }
 }
 

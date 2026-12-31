@@ -151,8 +151,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
-        var result = survey.Examine(order, checksFaces: false);
+        var (order, result) = Surveyed(trace, survey);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -163,6 +162,21 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             trace.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
             [.. result.Levels]);
+    }
+
+    // The command takes a bed, not a depth: a first survey tells the shore the intake is measured from.
+    private static (DitchTraceOrder Order, DitchSurveyResult Result) Surveyed(DitchTrace trace, DitchSurvey survey)
+    {
+        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
+        var result = survey.Examine(order, checksFaces: false);
+        if (trace.IntakeDepthUnits is not { } intake || result.FirstGround is not { } shore)
+        {
+            return (order, result);
+        }
+
+        order = order with { Pins = [new PinnedBed(0, new Elevation(shore.Units - intake))] };
+
+        return (order, survey.Examine(order, checksFaces: false));
     }
 
     // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road

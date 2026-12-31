@@ -107,6 +107,10 @@ public sealed record StrokeRule(SubTool SubTool)
     /// when it has none.</summary>
     public Func<StrokeBed>? Bed { get; init; }
 
+    /// <summary>The change of option that goes with a cut of a stroke, in its same step; null when there is none.
+    /// </summary>
+    internal Func<IPlanStep>? AtCut { get; init; }
+
     /// <summary>Null when the sub-tool draws lines.</summary>
     public AreaRule? Area { get; init; }
 }
@@ -190,14 +194,27 @@ public sealed class PlanStroke
     public bool HasArcs => Spans.Any(span => span.IsArc);
 
     /// <summary>The same stroke with that level.</summary>
-    internal PlanStroke WithLevel(int? level) =>
-        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level, Footbridge = Footbridge };
+    internal PlanStroke WithLevel(int? level) => With(level, Bed);
+
+    /// <summary>The same stroke with that intake and slope.</summary>
+    internal PlanStroke WithBed(StrokeBed bed) => With(Level, bed);
+
+    private PlanStroke With(int? level, StrokeBed? bed) =>
+        new(Points, Anchors, Spans)
+        {
+            Size = Size,
+            Bed = bed,
+            SubTool = SubTool,
+            Level = level,
+            Footbridge = Footbridge,
+        };
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
         new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed()))
         {
             Size = Size,
+            Bed = Bed,
             SubTool = SubTool,
             Level = Level,
             Footbridge = Footbridge?.Reversed(),

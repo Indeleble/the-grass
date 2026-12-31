@@ -95,7 +95,12 @@ public sealed class BuildDitchHandler(
 /// <param name="Levels">The ground and bed of each face; empty if they cannot be told.</param>
 /// <param name="Edit">What digs them; only with no findings.</param>
 internal sealed record DitchSurveyResult(
-    IReadOnlyList<DitchFinding> Findings, ChannelChain? Chain, IReadOnlyList<DitchBedLevel> Levels, TerrainEdit Edit);
+    IReadOnlyList<DitchFinding> Findings, ChannelChain? Chain, IReadOnlyList<DitchBedLevel> Levels, TerrainEdit Edit)
+{
+    /// <summary>The ground the first face runs on, the land in a mouth, which an intake is measured from; told even
+    /// when the beds are refused, and null if there is no chain.</summary>
+    public Elevation? FirstGround { get; init; }
+}
 
 /// <summary>The rules of a traced ditch, implemented once for the command handler, on the terrain of the state, and
 /// for the preview, on that of a capture (ADR-0020 D2).</summary>
@@ -131,7 +136,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         CheckMouths(stroke, chain, trace.Profile, runGrounds, findings);
         if (!isSectionAllowed)
         {
-            return Refused(findings);
+            return Refused(findings, runGrounds[0]);
         }
 
         // F1 reads the section of the ditch from the type, so it is given the one the player chose.
@@ -140,7 +145,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         if (beds.Reason is { } reason)
         {
             findings.Add(FindingAt(chain, reason, beds.FaultFace ?? 0));
-            return Refused(findings);
+            return Refused(findings, runGrounds[0]);
         }
 
         CheckRecords(chain, beds.BedUnits, findings);
@@ -150,12 +155,15 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
                 face.Face, faceGrounds[i], new Elevation(faceGrounds[i].Units - beds.BedUnits[i]))),
         ];
 
-        return new(
-            findings, chain, levels,
-            findings.Count > 0 ? default : TerrainEdit.ChannelPlacement(RowsOf(chain, trace.Profile, beds.BedUnits)));
+        var edit = findings.Count > 0
+            ? default
+            : TerrainEdit.ChannelPlacement(RowsOf(chain, trace.Profile, beds.BedUnits));
+
+        return new(findings, chain, levels, edit) { FirstGround = runGrounds[0] };
     }
 
-    private static DitchSurveyResult Refused(List<DitchFinding> findings) => new(findings, null, [], default);
+    private static DitchSurveyResult Refused(List<DitchFinding> findings, Elevation? firstGround = null) =>
+        new(findings, null, [], default) { FirstGround = firstGround };
 
     // What F1 and the registry would throw for.
     private bool CanBeResolved(in DitchTraceOrder trace, List<DitchFinding> findings)
