@@ -232,14 +232,14 @@ public sealed partial class DitchWaterTrial : Node3D
 
     private static IEnumerable<(int Column, int Row)> Differences(Image first, Image second)
     {
-        for (var row = 0; row < first.GetHeight(); row++)
+        var (width, pixels) = (first.GetWidth(), first.GetWidth() * first.GetHeight());
+        var (one, other) = (first.GetData(), second.GetData());
+        var bytes = one.Length / pixels;
+        for (var pixel = 0; pixel < pixels; pixel++)
         {
-            for (var column = 0; column < first.GetWidth(); column++)
+            if (!one.AsSpan(pixel * bytes, bytes).SequenceEqual(other.AsSpan(pixel * bytes, bytes)))
             {
-                if (first.GetPixel(column, row) != second.GetPixel(column, row))
-                {
-                    yield return (column, row);
-                }
+                yield return (pixel % width, pixel / width);
             }
         }
     }
@@ -440,8 +440,9 @@ public sealed partial class DitchWaterTrial : Node3D
         for (var k = 0; k < ditch.Cells.Count; k++)
         {
             var cell = ditch.Cells[k].Value;
+            // As the simulation has it, the floor of the ditch in a cell is the lowest bed of its faces.
             var (before, after) = (faces[Math.Max(0, k - 1)], faces[Math.Min(k, faces.Count - 1)]);
-            var bed = (before.BedElevationUnits + after.BedElevationUnits) / 2 / UnitsPerMetre;
+            var bed = Math.Min(before.BedElevationUnits, after.BedElevationUnits) / UnitsPerMetre;
             var ground = HeightOf(cell % MapCells, cell / MapCells) / UnitsPerMetre;
             // The hole of a mouth holds no water of the ditch.
             if (ground < bed - DitchDepthM)
