@@ -193,9 +193,13 @@ public sealed partial class DitchWaterTrial : Node3D
         AddChild(_ribbons);
         _sheet.Visible = false;
         _camera.Projection = Camera3D.ProjectionType.Orthogonal;
-        foreach (var (plan, fill) in Plans.SelectMany(plan => Fills.Select(fill => (plan, fill))))
+        // Last, a full ditch beside a dry one: water in the dry one counts as outside.
+        var fills = Fills.Select(fill => (fill.Name, fill.Fill, WithDryOnes: false))
+            .Append((Name: "mixed", Fill: FullFill, WithDryOnes: true));
+        foreach (var (plan, fill) in Plans.SelectMany(plan => fills.Select(fill => (plan, fill))))
         {
-            SetWater(fill.Fill);
+            SetWater(fill.Fill, fill.WithDryOnes);
+            var wet = _ditches.Where(ditch => !fill.WithDryOnes || !StaysDry(ditch)).ToArray();
             _camera.Position = new Vector3(plan.X, 200, plan.Z);
             _camera.Rotation = new Vector3(-MathF.PI / 2, 0, 0);
             _camera.Size = plan.HeightM;
@@ -210,7 +214,7 @@ public sealed partial class DitchWaterTrial : Node3D
                 var x = plan.X + ((column + 0.5f - (with.GetWidth() / 2f)) * pixelM);
                 var z = plan.Z + ((row + 0.5f - (with.GetHeight() / 2f)) * pixelM);
                 water++;
-                outside += IsInsideAMouth(x * 1_000, z * 1_000, pixelM * 1_000) ? 0 : 1;
+                outside += IsInsideAMouth(wet, x * 1_000, z * 1_000, pixelM * 1_000) ? 0 : 1;
             }
 
             GD.Print(string.Create(
@@ -220,8 +224,11 @@ public sealed partial class DitchWaterTrial : Node3D
         }
     }
 
+    // Every other one, so that each of a pair side by side is of a kind.
+    private static bool StaysDry(PublishedDitch ditch) => ditch.Id % 2 == 0;
+
     // Within half the width of some trace, and a pixel more.
-    private bool IsInsideAMouth(float x, float z, float slackMm) => _ditches.Any(ditch =>
+    private static bool IsInsideAMouth(PublishedDitch[] wet, float x, float z, float slackMm) => wet.Any(ditch =>
         ditch.Trace.Zip(ditch.Trace.Skip(1)).Any(chord =>
         {
             var from = new Vector2(chord.First.X, chord.First.Z);
@@ -404,7 +411,7 @@ public sealed partial class DitchWaterTrial : Node3D
     }
 
     // Level and level less ground of every cell, as the solver paints them (obras-hidraulicas 012b).
-    private void SetWater(float fill)
+    private void SetWater(float fill, bool withDryOnes = false)
     {
         var values = new float[MapCells * MapCells * 2];
         for (var cell = 0; cell < MapCells * MapCells; cell++)
@@ -421,7 +428,7 @@ public sealed partial class DitchWaterTrial : Node3D
 
         foreach (var ditch in _ditches)
         {
-            FillDitch(ditch, fill, values);
+            FillDitch(ditch, withDryOnes && StaysDry(ditch) ? 0 : fill, values);
         }
 
         var bytes = new byte[values.Length * sizeof(float)];
