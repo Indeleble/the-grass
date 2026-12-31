@@ -2,6 +2,9 @@
 // level of the cells of its chain and cut, pixel by pixel, against the shape the terrain carves (ADR-0017 D5).
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
+// Where two ditches meet their ribbons overlap by the margin of the mesh: only the first one paints a pixel, or there
+// would be a patch of double water. Not the value of plan_fill.gdshader, whose plans are drawn over the water.
+stencil_mode read, write, compare_not_equal, 2;
 
 #include "res://Water/water_look.gdshaderinc"
 #include "res://Terrain/ditch_field.gdshaderinc"
@@ -48,9 +51,9 @@ float ground_at(vec2 xz) {
 // Whether the ground drawn here lies under the ditch: the bank of a trench or of a river it opens into, where the
 // ribbon would hang in the air. A trench is read from its field, since its cells lie lower than the ground drawn beside
 // them.
-bool is_over_a_hole(vec2 xz, float ditch_ground, float bed) {
+bool is_over_a_hole(vec2 xz, float ditch_ground, float cell_ground, float bed) {
 	vec4 dug = dug_field(xz);
-	return dug_reaches(dug) ? dug_height(dug) < ditch_ground : ground_at(xz) < bed - BED_SLACK_M;
+	return dug_reaches(dug) ? dug_height(dug) < ditch_ground : cell_ground < bed - BED_SLACK_M;
 }
 
 void vertex() {
@@ -62,6 +65,8 @@ void vertex() {
 	level_m = chain_level(from_cell, to_cell, CUSTOM1.z, ditch_field(CUSTOM1.xy).y);
 	is_drawn = CUSTOM1.w;
 	VERTEX.y = level_m;
+	// The mesh has none: up, as that of the sheet.
+	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
@@ -72,12 +77,14 @@ void fragment() {
 	}
 	float ground = ditch_height(field);
 	float depth = level_m - ground;
-	if (depth < drawn_min_depth_m || is_over_a_hole(world_xz, ground, field.y)) {
+	float cell_ground = ground_at(world_xz);
+	if (depth < drawn_min_depth_m || is_over_a_hole(world_xz, ground, cell_ground, field.y)) {
 		discard;
 	}
-	// Where the sheet already draws over this bank, at a mouth, the ribbon leaves it the water.
+	// Where the sheet already draws over the ground there is, at a mouth, the ribbon leaves it the water. On the bank of a
+	// river that ground may lie under the shape of the ditch.
 	vec2 sheet = wet_level(world_xz);
-	if (sheet.y > 0.0 && sheet.x > ground && depth_at(world_xz) >= drawn_min_depth_m) {
+	if (sheet.y > 0.0 && sheet.x > min(ground, cell_ground) && depth_at(world_xz) >= drawn_min_depth_m) {
 		discard;
 	}
 	vec4 colour = water_colour(depth);
