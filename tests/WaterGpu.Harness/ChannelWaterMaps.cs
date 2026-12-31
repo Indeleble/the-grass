@@ -598,7 +598,7 @@ internal static class ChannelWaterMaps
 
     /// <summary>Junctions, ends and shut gates anywhere, with water under and over the ground and fast flows
     /// everywhere: every face takes all it may.</summary>
-    public static (CoreValley Valley, ChannelEdit[] Channels) AnyNet(int seed)
+    public static (CoreValley Valley, ChannelEdit[] Channels) AnyNet(int seed, bool isShut = false)
     {
         const double fast = 6;
         const double deep = 0.15;
@@ -624,7 +624,7 @@ internal static class ChannelWaterMaps
             valley.Start.AddChannel(face);
             valley.Start.SetChannelFlow(face, (random.NextDouble() - 0.5) * fast);
             var edit = Channel(valley, face, Land - DitchDepthMetres, widthCm: random.Next(20, 101));
-            channels.Add(random.Next(8) == 0
+            channels.Add(isShut || random.Next(8) == 0
                 ? edit with { Channel = edit.Channel!.Value with { OpeningPermille = 0 } }
                 : edit);
         }

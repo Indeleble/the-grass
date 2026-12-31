@@ -48,6 +48,32 @@ public sealed class DitchShareTests
         Assert.Equal((inTheDitch / 2, inTheDitch / 2), (WaterOf(2, 3), WaterOf(4, 3)));
     }
 
+    // The same cell between two shut gates: no face carries its water, so not a unit of it leaves.
+    [Fact]
+    public void WaterUnderTheGround_StaysBetweenShutGates()
+    {
+        const int inTheDitch = 2_000;
+        const int overTheLand = 2_000;
+        using var map = new ChannelTestSolver(Shape, (_, _) => Land);
+        var state = new WaterState(Shape);
+        state.SetWater(Shape.IndexOf(new(3, 3)), inTheDitch);
+        state.SetWater(Shape.IndexOf(new(3, 2)), overTheLand);
+        state.SetWater(Shape.IndexOf(new(3, 4)), overTheLand);
+        state.SetFlow(map.South(3, 2), -Fast);
+        state.SetFlow(map.South(3, 3), Fast);
+        map.Solver.Load(state);
+
+        // Only the first substep, of 0.2 s.
+        map.Solver.BeginStep(
+            1,
+            ChannelTestSolver.Edits(
+                [Shut(map.Channel(map.East(2, 3), Floor)), Shut(map.Channel(map.East(3, 3), Floor))]),
+            300);
+        map.Solver.Advance(1);
+
+        Assert.Equal(inTheDitch, map.Solver.Current.WaterAt(Shape.IndexOf(new(3, 3))));
+    }
+
     // Any net of ditches, with junctions, ends, shut gates and water over and under the ground.
     [Fact]
     public void NoCellGivesMoreThanItHas()
@@ -104,13 +130,14 @@ public sealed class DitchShareTests
             SetChannelFlow(state, face, (random.NextDouble() - 0.5) * 2 * Fast);
             var bed = (map.FaceGround(face) / (double)ChannelTestSolver.ElevationPerMetre) - 0.3;
             var edit = map.Channel(face, bed, widthCm: random.Next(20, 101));
-            edits.Add(random.Next(8) == 0
-                ? edit with { Channel = edit.Channel!.Value with { OpeningPermille = 0 } }
-                : edit);
+            edits.Add(random.Next(8) == 0 ? Shut(edit) : edit);
         }
 
         return (state, edits);
     }
+
+    private static ChannelEdit Shut(ChannelEdit edit) =>
+        edit with { Channel = edit.Channel!.Value with { OpeningPermille = 0 } };
 
     private static void SetChannelFlow(WaterState state, FaceIndex face, double flow)
     {

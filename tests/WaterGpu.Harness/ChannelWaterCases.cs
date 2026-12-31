@@ -36,7 +36,8 @@ internal static class ChannelWaterCases
         ["channel-water-trench-in"] = () => Parity(ChannelWaterMaps.TrenchIn(600), "falling into a trench"),
         ["channel-water-union3"] = () => Parity(ChannelWaterMaps.Union3(600), "a ditch that splits"),
         ["channel-water-union4"] = () => Parity(ChannelWaterMaps.Union4(600), "a crossing"),
-        ["channel-water-shares"] = SharesOfTheDonor,
+        ["channel-water-shares"] = () => SharesOfTheDonor(isShut: false),
+        ["channel-water-shares-shut"] = () => SharesOfTheDonor(isShut: true),
         ["channel-water-shut"] = ShutHalfWay,
         ["channel-water-open-end"] = () => Parity(ChannelWaterMaps.OpenEnd(600), "open end"),
         // Its 100 steps end before a cell of the sheet sits on the wet threshold.
@@ -115,12 +116,12 @@ internal static class ChannelWaterCases
     }
 
     // Any net of ditches from old flows far above what its cells hold (obras hidráulicas 054): each channel takes its
-    // share of the water under the ground, and no cell goes below zero.
-    private static string? SharesOfTheDonor()
+    // share of the water under the ground, and no cell goes below zero. With all the gates shut, that water stays.
+    private static string? SharesOfTheDonor(bool isShut)
     {
         for (var seed = 1; seed <= 20; seed++)
         {
-            var (valley, channels) = ChannelWaterMaps.AnyNet(seed);
+            var (valley, channels) = ChannelWaterMaps.AnyNet(seed, isShut);
             using var pair = new ChannelPair(valley) { IsShort = true };
             pair.Step(new WaterStepInput { ChannelEdits = channels }, substeps: 1);
             if (pair.Compare($"shares of the donor, seed {seed}") is { } failure)
