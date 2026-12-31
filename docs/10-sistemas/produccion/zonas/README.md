@@ -7,7 +7,7 @@ El jugador delimita zonas; su función emerge de las subzonas y edificios que co
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [Especificación](especificacion.md) | aprobado | 2026-11-27 | 0 |
+| [Especificación](especificacion.md) | aprobado | 2026-12-30 | 0 |
 | [Pruebas](pruebas.md) | aprobado | 2026-11-27 | — |
 | [Revisiones](revisiones.md) | borrador | 2026-11-27 | — |
 | [Propuesta del modelo de trabajo](propuesta-modelo-de-trabajo.md) | borrador | 2026-11-27 | 0 (decididas; 82 líneas con la marca, históricas) |

@@ -7,8 +7,8 @@ Lo que el jugador ve y hace con los idiomas y los textos: cómo elige idioma, qu
 <!-- indice:inicio -->
 | Documento o carpeta | Estado | Fecha | Preguntas abiertas |
 |---|---|---|---|
-| [especificacion.md](especificacion.md) | aprobado | 2026-12-06 | 0 |
-| [pantallas.md](pantallas.md) | borrador | 2026-12-06 | 0 (8 con la recomendada aplicada) |
-| [pruebas.md](pruebas.md) | borrador | 2026-12-06 | 0 |
+| [especificacion.md](especificacion.md) | aprobado | 2026-12-08 | 0 |
+| [pantallas.md](pantallas.md) | borrador | 2026-12-08 | 0 (8 con la recomendada aplicada) |
+| [pruebas.md](pruebas.md) | borrador | 2026-12-08 | 0 |
 | [revisiones.md](revisiones.md) | sin cabecera | — | 0 |
 <!-- indice:fin -->

@@ -345,6 +345,9 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | rechazos al construir una acequia (obras hidráulicas 005) | `ditch_face_under_works`, `ditch_face_in_wall`, `ditch_face_occupied`, `ditch_without_faces`, `ditch_negative_slope`, `ditch_fixed_beds_unsupported` | C |
 | rechazos del tamaño y la toma de una acequia (obras hidráulicas 040) | `ditch_width_out_of_range`, `ditch_depth_out_of_range`, `ditch_intake_out_of_range`, `ditch_mouth_without_hole` | C |
 | extremo abierto: la cara por la que una acequia desagua (obras hidráulicas 046) | `open_end` | C |
+| orden para cambiar la apertura de una compuerta (propuesto, acequias que riegan 006) | `gates.set_opening` | C |
+| rechazos al poner una compuerta: ya hay una / no hay acequia (propuesto, acequias que riegan 004) | `gate_already_there`, `no_ditch_here` | C |
+| tipo de acequia de piedra, en `ditch_types` (propuesto, acequias que riegan 033) | `stone` | C |
 | `profundidad_pozo_m` (de obras hidráulicas) | `well_depth_m` | E |
 | `desnivel_max_huella_m` (de edificios) | `max_footprint_height_difference_m` | E |
 | `histeresis_agua_m` | `water_hysteresis_m` | C, T |
@@ -596,6 +599,20 @@ Claves que escribirá la historia 015a de render-del-terreno-y-camara; todavía 
 | puerto ausente: agua para beber de necesidades (propuesto; hoy `water`) | `needs_water_source` (montaje 018) |
 | sección del registro de órdenes en el guardado | `command-log` |
 | autoload de `Game` que monta la partida (propuesto) | `SessionHost` (montaje 013) |
+
+## Comida que se estropea y nopal (propuesto, 2026-12-30)
+De las especificaciones aprobadas; todavía sin código ni datos. Épica: `production/epics/comida-y-nopal.md`.
+
+| Qué es | Identificador | Origen |
+|---|---|---|
+| vida media de un recurso (días) / factor de la condición de guarda | `half_life_days` / `storage_life_factor` | recursos, regla 11; almacenamiento |
+| tuna / tuna seca (la planta es `prickly_pear`) | `prickly_pear_fruit` / `dried_prickly_pear` | recursos, regla 12 |
+| proceso de secar la tuna | `dry_prickly_pear` | procesos, regla 14 |
+| despensa / secadero (subzona) | `pantry` / `drying_yard` | edificios, regla 2; zonas |
+| zona de desbroce / tipo de trabajo de retirar plantas | `clearing` / `clear_plants` | zonas, regla 14; recolección |
+| dispersión lejana por fruta no cosechada | `fruit_kg_per_far_seed`, `far_dispersal_radius_m`, `far_establishment_probability` | vegetación, regla 28 |
+| plaga del nopal | `pest_radius_m`, `pest_min_hosts`, `pest_host_share`, `pest_annual_probability`, `pest_years_to_kill`, `pest_spread_m` | vegetación, regla 30 |
+| propósitos de azar | `vegetation.far_dispersal`, `vegetation.prickly_pear_pest` | vegetación, reglas 28 y 30 |
 
 ## Preguntas abiertas
 
