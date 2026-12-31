@@ -3,8 +3,10 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -19,7 +21,8 @@ internal sealed class DitchHarness
 
     public DitchHarness(bool holdTheView = false)
     {
-        _ground = new TerrainHarness();
+        _ground = new TerrainHarness { Occupancy = (byte)CellOccupancy.None };
+        _ground.Register(new NoDitches());
         Plan = new ToolPlan(1_000);
         Options = new DitchOptions(
             Plan,
@@ -104,9 +107,14 @@ internal sealed class DitchHarness
 
         var works = _ground.Works;
         var floor = new Elevation(TerrainHarness.Ground - (2 * TerrainHarness.Metre));
+        // An order is published as dug only with the shape it was drawn with.
+        var x = (column * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2);
+        var shape = new ExcavationShape(
+            [new(x, fromRow * GridResolve.CellSizeMm), new(x, (toRow + 1) * GridResolve.CellSizeMm)],
+            GridResolve.CellSizeMm, floor);
         var order = works.Create(
             [new(SegmentTask.Cut, new Duration(1_000), [.. cells.Select(cell => new TargetCell(cell, floor))])],
-            cells);
+            cells, shapes: [shape]);
         var segment = works.Segments.Of(order)[0];
         Assert.True(works.TryMove(order, WorkOrderState.Started));
         Assert.True(works.TryMove(segment, SegmentState.InProgress));
@@ -122,6 +130,16 @@ internal sealed class DitchHarness
             new CommandTicket(CommandOrigin.Player, default, order), Applied: false, reason, ResultValue: 0));
         Publish();
         Controller.PollConfirmation();
+    }
+
+    // The game publishes the ditches even with none, and the evaluator asks for them.
+    private sealed class NoDitches : IStatePublisher
+    {
+        private readonly PublishedDitches _none = new([]);
+
+        public string PublisherId => "ditches.traces";
+
+        public void Publish(in PublishContext context, PublicationWriter writer) => writer.Share(_none);
     }
 
     private sealed class EarthDitches : IContentTable<DitchType>

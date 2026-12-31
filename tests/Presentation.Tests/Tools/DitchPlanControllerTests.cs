@@ -25,7 +25,9 @@ public class DitchPlanControllerTests
 
         _ditch.See();
 
+        Assert.Null(_ditch.Controller.View?.Error);
         Assert.NotNull(_ditch.Controller.View);
+        Assert.Empty(Assert.Single(_ditch.Controller.Detail!.Traces).Findings);
         Assert.Equal(PlanPartClass.Buildable, Assert.Single(_ditch.Controller.Detail!.Traces).Class);
         Assert.Equal(PlanPartClass.Buildable, Assert.Single(_ditch.Controller.View.Evaluation!.Parts).Class);
     }
@@ -438,7 +440,7 @@ public class DitchPlanControllerTests
         Assert.Equal(19, codes.Length);
         Assert.All(codes, code =>
         {
-            Assert.Equal($"tools.ditch_reason.{code}", DitchRejectionTexts.Of(code).ToString());
+            Assert.Equal($"tools.ditch_reason.{code}", DitchRejectionTexts.Of(code).Value);
             Assert.Equal(DitchRejectionTexts.Of(code), DitchRejectionTexts.Of(DitchReasons.CodeOf(code, trace: 3)));
         });
     }
@@ -446,8 +448,8 @@ public class DitchPlanControllerTests
     [Fact]
     public void AReasonNobodyKnows_HasTheGeneralText()
     {
-        Assert.Equal("tools.reason.unknown", DitchRejectionTexts.Of("mod_reason").ToString());
-        Assert.Equal("tools.reason.unknown", DitchRejectionTexts.Of(new ReasonCode(900)).ToString());
+        Assert.Equal("tools.reason.unknown", DitchRejectionTexts.Of("mod_reason").Value);
+        Assert.Equal("tools.reason.unknown", DitchRejectionTexts.Of(new ReasonCode(900)).Value);
     }
 
     [Fact]

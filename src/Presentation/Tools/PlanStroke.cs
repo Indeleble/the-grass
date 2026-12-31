@@ -113,6 +113,10 @@ public sealed record StrokeRule(SubTool SubTool)
 
     /// <summary>Null when the sub-tool draws lines.</summary>
     public AreaRule? Area { get; init; }
+
+    /// <summary>A straight line with every point in the same cell is not kept: what the sub-tool builds runs between
+    /// cells.</summary>
+    public bool NeedsTwoCells { get; init; }
 }
 
 /// <summary>The rules of the sub-tools that draw on a plan, and which of them is active.</summary>
@@ -137,9 +141,24 @@ internal sealed class StrokeRules
     public StrokeRule? Of(SubTool? subTool) => subTool is { } known ? _rules.GetValueOrDefault(known) : null;
 
     /// <summary>Whether finishing the stroke keeps it: a line needs a part, an area enough ground.</summary>
-    public bool Keeps(PlanStroke stroke) => Of(stroke.SubTool)?.Area is { } area
-        ? SimplePieces.AreaSquareMm([.. stroke.Points]) >= area.MinAreaSquareMm
-        : stroke.Points.Count >= FewestPointsOfALine;
+    public bool Keeps(PlanStroke stroke)
+    {
+        var rule = Of(stroke.SubTool);
+        if (rule?.Area is { } area)
+        {
+            return SimplePieces.AreaSquareMm([.. stroke.Points]) >= area.MinAreaSquareMm;
+        }
+
+        return stroke.Points.Count >= FewestPointsOfALine
+            && !(rule is { NeedsTwoCells: true } && IsInOneCell(stroke));
+    }
+
+    // An arc between two points of a cell may leave it. The points of a plan are inside the map, never negative.
+    private static bool IsInOneCell(PlanStroke stroke) =>
+        !stroke.HasArcs && stroke.Points.All(point => CellOf(point) == CellOf(stroke.Points[0]));
+
+    private static (int X, int Z) CellOf(Mm2 point) =>
+        (point.X / GridResolve.CellSizeMm, point.Z / GridResolve.CellSizeMm);
 }
 
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>
