@@ -8,9 +8,11 @@ relacionados:
 ---
 # Revisión independiente (r1223), `main...sesion/r1221-015d` hasta `3509db2bb`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1 (el hallazgo 5)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+Repaso corto de la principal (2026-12-31), hallazgo 5: leído `48f86a7a0` (presentación, 10 líneas): `CutsStroke` cubre `StrokeCut` y `TwoArcsPlaced`; la sesión probó todas las secuencias de hasta 7 acciones. Cerrado.
 
 Primera ronda, hasta `3509db2bb`: con defectos, 4 hallazgos. Segunda, hasta `65d09ce58`: los 4 cerrados y uno nuevo (ver «Repaso»).
 
