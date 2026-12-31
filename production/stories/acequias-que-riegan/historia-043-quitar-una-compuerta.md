@@ -1,17 +1,17 @@
 # Historia 043: Quitar una compuerta sin tocar la acequia
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR1 y AR2
-> **Estado**: Bloqueada (007 y la decisión sobre puntas y esquinas)
+> **Estado**: Bloqueada (007)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1245: creada)
+> **Última actualización**: 2026-12-31 (r1247: decidido qué pasa en puntas y esquinas)
 
 ## Contexto
 **Origen**: decisión del usuario, 2026-12-31: una compuerta se puede quitar sola y el borde queda cerrado. No cabe en la 006 ni en la 037 (pasarían de 5 archivos).
-**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 6 («Quitar una compuerta»), Estados y caso 8.
+**Especificación**: `agua/obras-hidraulicas` (aprobada), regla 6 («Quitar una compuerta»), regla 3 (desagüe de los extremos), Estados y caso 8.
 **Pruebas**: CA-73.
 **Requisitos**: TR-ohid-003.
 **ADR**: ADR-0020 (D1, D6 y nota del 2026-12-31), ADR-0003, ADR-0008; aprobados.
@@ -25,6 +25,7 @@
 Cada uno con su test antes, que falla por su aserción.
 - [ ] `gates.remove`, con el id de la compuerta, la quita del registro al instante, sin obra (D129). La acequia, sus soleras y las demás compuertas no cambian.
 - [ ] De borde y abierta, en un tramo recto: desde el paso siguiente no sale agua por ese lado.
+- [ ] De borde y cerrada, en una punta y en una esquina (un caso cada una), con el terreno de fuera más bajo que la solera: desde el paso siguiente el agua sale por ese lado, igual que en una acequia que nunca tuvo compuerta (decisión del usuario, 2026-12-31).
 - [ ] A través y cerrada: la cara vuelve a 1000 y el agua pasa desde el paso siguiente.
 - [ ] El balance es exacto en los dos casos.
 - [ ] Se puede volver a poner una compuerta en la misma cara, y nace como cualquiera nueva.
@@ -45,7 +46,6 @@ Tests: `tests/Simulation.Tests/HydraulicWorks/RemoveGateTests.cs` y `tests/Simul
 - El botón «Quitar»: [017](historia-017-la-ficha-de-la-compuerta.md). Quitar la acequia entera: [037](historia-037-las-compuertas-se-van-con-su-acequia.md). En un conducto: [027](historia-027-cruces-de-compuertas-muros-y-acequias.md).
 
 ## Preguntas abiertas
-- **Decide el usuario:** al quitar una compuerta de borde puesta en una punta o en una esquina, ¿el lado queda tapado? La decisión dice «el borde queda cerrado», pero en esos lados el agua sale sola si el terreno de fuera está más bajo (regla 3). Recomendada: que vuelva a valer la regla 3, como si nunca hubiera habido compuerta. Sin respuesta, la historia no pasa a `Lista`.
 - `[PREGUNTA: aplicada la recomendada: orden gates.remove]`.
 
 ## Deuda
@@ -55,7 +55,7 @@ Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba.
 Sin usar la orden, nada.
 
 ## Dependencias
-- **Depende de**: 007 y la respuesta sobre las puntas y las esquinas.
+- **Depende de**: 007.
 - **Desbloquea**: 017 y 027.
 - **En serie con**: 012 y 037 (`SessionDitches.cs`).
 

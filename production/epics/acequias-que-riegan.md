@@ -10,13 +10,13 @@ Las fichas de AR1 a AR8 están escritas (r1243, 2026-12-31), con los archivos co
 
 ## Decisiones del usuario
 - 2026-12-31: **una compuerta se puede quitar sola** y el borde queda cerrado, sin tocar la acequia. En obras, regla 6 y CA-73; fichas 043 (la orden) y 017 (el botón).
+- 2026-12-31: **al quitar una compuerta de borde de una punta o una esquina** vuelve a valer el desagüe de los extremos (regla 3), como si nunca hubiera estado. En obras, regla 6 y CA-73; ficha 043.
 - 2026-12-31: **«a nivel» con pared**: el fondo va a la altura de la punta más baja y la pared salva la hondonada de en medio, hasta su máximo. En obras, regla 3, F1, CA-72 y CE-105; fichas 028 y 041.
 
 Informe: `production/informes/cambios-de-diseno/impacto-2026-12-31-quitar-compuerta-y-nivel-con-pared.md`.
 
 ## Pendiente
-«C1» a «C9» son las contradicciones del informe de impacto. C1 a C6 y C8 están resueltas en los documentos (decisión del usuario, 2026-12-31). Quedan abiertas C7 y C9: su fila no pasa a `Lista` hasta que el usuario las resuelva. También queda abierto qué pasa al quitar una compuerta de borde en una punta o una esquina (043).
-
+«C1» a «C9» son las contradicciones del informe de impacto. C1 a C6 y C8 están resueltas en los documentos (decisión del usuario, 2026-12-31). Quedan abiertas C7 y C9: su fila no pasa a `Lista` hasta que el usuario las resuelva.
 | Id | Pendiente | Decisión o fuente | Antes hace falta | Historias |
 |---|---|---|---|---|
 | AR1 | Compuerta a través de la acequia (recoge OH7 de obras-hidraulicas) | obras, regla 6 y F2; ADR-0020 D6 y nota S-7e | 016 de obras | 002, 004 a 017, 023, 037, 040, 043 |
@@ -75,7 +75,7 @@ Informe: `production/informes/cambios-de-diseno/impacto-2026-12-31-quitar-compue
 | 040 | [Poner compuertas en el valle con el ratón](../stories/acequias-que-riegan/historia-040-la-compuerta-con-el-raton.md) | Visual | S | 3 | 015 y la 016b de obras | Bloqueada (015 y la 016b de obras) |
 | 041 | [El botón de pared en el panel](../stories/acequias-que-riegan/historia-041-boton-de-pared-en-el-panel.md) | UI | M | 5 | 031 y las 015h y 016d de obras | Bloqueada (031 y las 015h y 016d de obras) |
 | 042 | [El tipo de acequia en el panel](../stories/acequias-que-riegan/historia-042-elegir-el-tipo-en-el-panel.md) | UI | S | 4 | 035 y la 016d de obras | Bloqueada (035 y la 016d de obras) |
-| 043 | [Quitar una compuerta sin tocar la acequia](../stories/acequias-que-riegan/historia-043-quitar-una-compuerta.md) | Lógica | S | 5 | 007; decisión sobre puntas y esquinas | Bloqueada (007 y la decisión sobre puntas y esquinas) |
+| 043 | [Quitar una compuerta sin tocar la acequia](../stories/acequias-que-riegan/historia-043-quitar-una-compuerta.md) | Lógica | S | 5 | 007 | Bloqueada (007) |
 
 ### Orden de trabajo
 1. **Primero:** 001 (prueba de la pared) y 002 y 003 (la compuerta de borde). La 001 no toca `src/` y puede ir a la vez que cualquiera. La 002 y la 003 esperan a que se integre `r1238-031-032`, que reclama sus carpetas.

@@ -28,11 +28,11 @@ Sesión `r1245-dos-decisiones` (admin, sin subagentes: la revisión de `technica
 
 **Deducido, no dicho por el usuario:** al quitar una compuerta que va a través, la cara queda como canal abierto (o conducto abierto bajo un muro). Una cara sin compuerta ya es eso (ADR-0020, D1). Se quita desde su ficha, como la acequia. Las cifras de CA-72, CA-73 y CE-105 las ha redactado esta sesión.
 
-## Decisión que hace falta
+## Puntas y esquinas (decidido)
 
-| Qué choca | Recomendada |
-|---|---|
-| «El borde queda cerrado» y la regla 3: en una punta o en una esquina, el agua sale sola si el terreno de fuera está más bajo. Si ahí había una compuerta de borde y se quita, los dos textos dicen lo contrario | Que vuelva a valer la regla 3, como si nunca hubiera habido compuerta. La 043 no pasa a `Lista` sin la respuesta |
+«El borde queda cerrado» chocaba con la regla 3 en una punta o una esquina, donde el agua sale sola si el terreno de fuera está más bajo. **Decisión del usuario, 2026-12-31:** al quitar la compuerta vuelve a valer la regla 3, como si nunca hubiera estado.
+
+Aplicado por `r1247-compuerta`: regla 6 de obras, CA-73, ficha 043 (criterio nuevo; queda `Bloqueada (007)`) y la épica. La 017 y la 027 esperan a la 043 y no cambian.
 
 ## Sin decidir, sin efecto en el MVP
 - Qué pasa con el material de una compuerta quitada: `construccion/obras`, regla 10, solo lo dice de la pasarela. Hoy la compuerta no gasta material (D129).
@@ -41,4 +41,4 @@ Sesión `r1245-dos-decisiones` (admin, sin subagentes: la revisión de `technica
 - ADR-0020: la apertura de 1000 sin compuerta (D1) y «a nivel» como toma en la primera cara (nota de D2) siguen valiendo.
 - Riego, cámara y controles, requisitos técnicos, `data/`, código y hash.
 
-Verdict: **COMPLETE**, con una decisión abierta.
+Verdict: **COMPLETE**.
