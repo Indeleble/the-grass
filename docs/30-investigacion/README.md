@@ -46,5 +46,6 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Análisis de los huecos TR-guardado-006 y TR-partida-002](analisis-huecos-guardado-partida.md) | borrador | 2026-12-03 | 0 |
 | [Optimización de la GPU](optimizacion-gpu-2026-12-29.md) | borrador | 2026-12-29 | — |
 | [Toma de agua y tamaño de las acequias](toma-y-tamano-de-acequias-2026-12-29.md) | borrador | 2026-12-29 | — |
+| [Un muro que corta el río](muro-en-el-rio-2026-12-31.md) | borrador | 2026-12-31 | — |
 | [Auditoría de diseño: resumen ejecutivo](auditoria-de-diseno/resumen-ejecutivo.md) | borrador | 2026-12-29 | — |
 <!-- indice:fin -->
