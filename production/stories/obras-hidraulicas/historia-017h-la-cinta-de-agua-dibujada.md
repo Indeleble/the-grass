@@ -84,7 +84,7 @@ Nada: es presentación.
 **Revisión del usuario** (2026-12-31): capturas aceptadas por ahora. Las marcas repetidas de la diagonal fina y la ladera, que parece vacía, se revisan jugando en el valle (017i).
 
 ## Revisión de código
-**`godot-shaders-specialist`** (2026-12-31, una pasada, solo lectura): 5 hallazgos. Los arreglos posteriores están medidos, pero no los ha vuelto a ver. **Falta la revisión de antes de integrar.**
+**`godot-shaders-specialist`** (2026-12-31, una pasada, solo lectura): 5 hallazgos. Los arreglos posteriores están medidos, pero no los ha vuelto a ver. Revisión previa de la principal (`previa-r1206-agua.md`): APROBADA.
 
 | Hallazgo | Comprobado | Resultado |
 |---|---|---|
