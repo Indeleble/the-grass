@@ -183,6 +183,73 @@ internal static class ChannelWaterMaps
         };
     }
 
+    // The trench and the ditch of obras hidráulicas 031: 10 cells 1 m deep at one end of a ditch of 100 m.
+    private const int TrenchCells = 10;
+    private const int DitchHead = 10;
+    private const int DitchEnd = 60;
+    private const int TrenchRow = 8;
+    private const double TrenchBed = 9;
+    private const double TrenchFall = 0.02;
+    private const int TrenchInflowUnits = 600;
+
+    private static readonly GridShape TrenchShape = new(80, 16, ChunkSide);
+
+    /// <summary>A fed trench with 0.5 m of water that a flat ditch 0.6 m deep takes from (obras hidráulicas 031).
+    /// </summary>
+    public static DitchMap TrenchOut(int steps)
+    {
+        static bool InTrench(int x, int z) => z == TrenchRow && x is >= 1 and <= TrenchCells;
+        var valley = Valley(
+            TrenchShape, (x, z) => InTrench(x, z) ? TrenchBed : Land, (x, z) => InTrench(x, z) ? 0.5 : 0,
+            Parameters);
+        var chain = Enumerable.Range(DitchHead, DitchEnd - DitchHead)
+            .Select(x => Channel(valley, East(valley, x, TrenchRow), Land - 0.6))
+            .ToArray();
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(1, TrenchRow), TrenchInflowUnits)],
+            Outlets = [valley.Cell(DitchEnd, TrenchRow)],
+        };
+
+        return new DitchMap(valley, chain, _ => input, steps, 8)
+        {
+            Far = valley.Cell(DitchEnd - 1, TrenchRow),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    /// <summary>A falling ditch that pours into a dry trench, which fills until it backs up into it (obras
+    /// hidráulicas 031).</summary>
+    public static DitchMap TrenchIn(int steps)
+    {
+        static double GroundAt(int x) => Land + (TrenchFall * Math.Max(0, DitchEnd - 1 - x));
+        var valley = Valley(
+            TrenchShape,
+            (x, z) => z == TrenchRow && x >= DitchEnd && x < DitchEnd + TrenchCells ? TrenchBed : GroundAt(x),
+            (_, _) => 0, Parameters);
+
+        // F1: 0.3 m under the land of each face and never rising; the last face runs on the land of its mouth.
+        var bed = double.MaxValue;
+        var chain = Enumerable.Range(DitchHead, DitchEnd - DitchHead)
+            .Select(x =>
+            {
+                bed = Math.Min(bed - (TrenchFall / 2), GroundAt(Math.Min(x + 1, DitchEnd - 1)) - 0.3);
+
+                return Channel(valley, East(valley, x, TrenchRow), bed);
+            })
+            .ToArray();
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(DitchHead, TrenchRow), TrenchInflowUnits)],
+        };
+
+        return new DitchMap(valley, chain, _ => input, steps, 8)
+        {
+            Far = valley.Cell(DitchEnd - 1, TrenchRow),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
     /// <summary>A ditch fed at its head, whose end opens to ground below its bed (obras hidráulicas 046).</summary>
     /// <param name="steps">How long it runs.</param>
     /// <param name="shutsOnTheWay">Whether the open face goes for a while, as when the hole is covered and dug
