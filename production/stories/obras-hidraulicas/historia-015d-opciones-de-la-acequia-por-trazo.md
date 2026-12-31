@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1221-015d
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (cerrados los 4 hallazgos de `previa-r1221-015d.md`; falta el repaso del revisor)
+> **Última actualización**: 2026-12-31 (cerrados los 5 hallazgos de `previa-r1221-015d.md`; falta el repaso del revisor)
 
 ## Contexto
 **Origen**: partición de la 015 (r1215). El plano no guarda toma ni pendiente, y la toma que elige el jugador (un hondo bajo la orilla) no se puede pedir al evaluador.
@@ -30,7 +30,7 @@
 - [x] **La toma se mide desde la orilla**: `DitchTrace` la lleva como hondo y el evaluador la pasa a cota con el terreno de la primera cara ya cortada (en una boca, la celda de tierra). Test: orilla a 10,00, zanja a 9,00, hondo 0,5 y toma 0,3 dan la primera solera a 9,70 y las demás a 9,50; comando aceptado por el manejador. — `DitchPlanEvaluatorTests.Intake.cs`.
 - [x] En un trazo que cruza un hueco y sale como dos acequias, la toma ajustada vale solo para la primera. — `Evaluate_CrossingTwoHoles_GivesThreeAndOnlyTheFirstKeepsTheIntake`.
 - [ ] **Cambiar ancho o hondo con el trazo empezado** (regla 32; `StrokeCut`): con un solo punto, cambia el trazo entero; con dos o más, lo dibujado se queda y el clic siguiente empieza otra acequia desde el último punto, con su propio hondo y la toma igual a él, pero **sin empezar más alta** que el final de la anterior: si hace falta, queda más honda de lo elegido (usuario, 2026-12-31). Test: en pendiente, tras elegir menos hondo, la solera de arranque no supera la solera final de la anterior. Un paso de deshacer.
-  - **Hecho**: el corte, el punto único, el hondo propio, la toma igual a él y el paso de deshacer (`ANewDepthWithOnePoint_…`, `ANewSizeWithAPart_CutsThere_…`). **Sin hacer aquí**: «sin empezar más alta que el final de la anterior», porque contradice la regla 32. Lo recoge la [015e](historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md), bloqueada.
+  - **Hecho**: el corte, el punto único, el hondo propio, la toma igual a él y el paso de deshacer (`ANewDepthWithOnePoint_…`, `ANewSizeWithAPart_CutsThere_…`; con cada forma de clic —recta, con imán, un arco, dos arcos— y también tras reabrir, `AnyClickThatCuts_…`). **Sin hacer aquí**: «sin empezar más alta que el final de la anterior», porque contradice la regla 32. Lo recoge la [015e](historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md), bloqueada.
 - [x] **Cambiar toma o pendiente** con un trazo en curso vale para todo ese trazo, sin partirlo. Los trazos terminados no cambian, tampoco al deshacer y rehacer. — `ANewIntakeOrSlope_…`, `AFinishedStroke_NeverChanges_…`, `AStrokeUndoneToNothingAndRedone_…`, `SteppingBackOverACut_…`, `AReopenedStroke_…` y `DitchOptionsCombinationsTests`.
 
 ## Archivos
@@ -89,9 +89,14 @@ dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~DitchOpti
   WithANewDepthWaitingForItsClick_...: Expected: (4500, 4500)  Actual: (3500, 3500)
   AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope: Assert.True() Failure (130 secuencias)
 ```
+Hallazgo 5, corte con una curva de dos arcos (`a6277bf3b` antes del arreglo; 4 fallan, 41 pasan: recta, imán y un arco ya cumplían):
+```
+  AnyClickThatCuts_StartsADitchWithItsDepthAsIntake (TwoArcs, 3 casos): Assert.Null() Failure  Actual: 4500
+  AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope (TwoArcs): Assert.True() Failure (275 secuencias)
+```
 **Verde final**:
 - `dotnet build`: 0 avisos; `dotnet format --verify-no-changes`: limpio.
-- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 3907 en verde; Simulation 12254 en verde y 1 omitido.
+- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 3922 en verde; Simulation 12254 en verde y 1 omitido.
 - Release, `Category=Slow` de `Tools` (Presentation): 5 en verde. `Preview` y `HydraulicWorks` no tienen pruebas lentas.
 - SimCli Release, semilla 1: día 1 12:00 `53c88b320adbd892` (igual que la referencia). No se repite tras los arreglos: no tocan `src/Simulation`.
 
