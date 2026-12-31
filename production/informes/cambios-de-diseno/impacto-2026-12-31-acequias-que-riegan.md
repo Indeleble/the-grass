@@ -33,7 +33,7 @@ Las columnas «qué se rompe» de los parámetros nuevos y las cifras de CA-62 a
 La respuesta a la pregunta 2 (acolchar) es del bloque E: queda anotada en el informe de cambios y no se ha llevado a atributos.
 
 ## Contradicciones que el informe de cambios no vio
-**No se han corregido:** cada una necesita tu sí. Las filas de la épica `acequias-que-riegan` que dependen de ellas las citan.
+**C1 a C6 y C8, aplicadas** el 2026-12-31 (sesión `r1233-contradicciones`, admin) con estas propuestas, aprobadas por el usuario. **C7 y C9 siguen abiertas**, citadas en AR6 y AR10 de la épica `acequias-que-riegan`.
 
 | Id | Qué choca | Propuesta |
 |---|---|---|
@@ -47,15 +47,36 @@ La respuesta a la pregunta 2 (acolchar) es del bloque E: queda anotada en el inf
 | C8 | La tabla de acciones de la regla 28 de la extensión no tiene la opción «Pared» | Añadir la fila; `camara-y-controles` necesitará su tecla o botón |
 | C9 | Cultivos ya tiene tres tareas, pero la prioridad (regla 5), la capacidad (regla 3) y F7 solo cuentan sembrar y cosechar | Resolverlo al diseñar los surcos, después del MVP |
 
+### Dónde se han aplicado
+La última columna son sitios que la tabla de arriba no nombraba y decían lo contrario de la misma regla.
+
+| Id | Sitios previstos | Encontrados al buscar |
+|---|---|---|
+| C1 | Extensión, tabla de causas; CE-32 | Obras, regla 3 («Quién ocupa celda libre») |
+| C2 | Obras, regla 4 y Parámetros; nuevo CA-68 | Obras, Dependencias; extensión, causa «Material insuficiente» |
+| C3 | Obras, regla 3, caso 5, CA-06 y CA-33; terraformación, CA-29e y CA-97 | Obras, Interacción; terraformación, requisitos de interfaz; extensión, regla 36 e Interacción; base de trazado, causa `columna_bloqueada_acequia`, Dependencias y CA-39k; ADR-0008 (nota posterior) |
+| C4 | Obras, reglas 3 y 13; extensión, tabla de causas; ADR-0020 (nota posterior) | CA-43; CE-27 |
+| C5 | Extensión, tabla de causas; CE-27 | CA-26 |
+| C6 | ADR-0020 (nota posterior) | Extensión, regla 32 (radio mínimo); cámara y controles, regla 19 («estrecha, ancha») |
+| C8 | Extensión, regla 28; cámara y controles, regla 19 | CE-92; CA-60 de cámara |
+
+Lo que ha concretado esta sesión:
+- **C2:** el dato se llama `bed_stone_m3_per_m2`, por m² de fondo y paredes: 0 en la de tierra y por fijar en la de piedra.
+- **C4:** «correr por encima» es tener el fondo a la altura de la coronación o más alto. Ahí tampoco hay límite de giros.
+- **C8:** la pared tiene botón y todavía no tecla.
+
+No se han tocado los registros históricos (`revisiones*.md`, investigación, texto original de los ADR).
+
 ## Revisar
+- **Cámara y controles, regla 19:** no nombra las acciones de ancho, hondo y toma, que la regla 28 de la extensión tiene desde el 2026-12-29. No es de estas contradicciones; no tocada.
 - **Historia 033 (obras):** le falta el criterio del factor por tipo; con 1, igual que hoy. No tocada.
 - **Historia 053 (quitar una acequia):** propuesta en el informe y sin ficha. No viene del bloque A.
 - **`requisitos-tecnicos.md`:** TR-ohid-001 (apertura de borde como estado) y TR-agua-019 (hueco abierto) necesitan una anotación.
-- **`agua-nucleo.md` y manifiesto de control:** recogerán la nota de ADR-0020 después de la prueba con agua (AR5).
+- **`agua-nucleo.md` y manifiesto de control:** recogerán las notas del 2026-12-31 de ADR-0020 y ADR-0008 después de la prueba con agua (AR5).
 - **Pregunta 8** (las otras dos épicas): sin responder; no se han creado.
 
 ## Sin efecto
 - `data/`, código y tests: ninguno cambia hoy. Los valores nuevos entran con sus historias.
 - Riego, regla 10: el riego automático por compuertas sigue fuera.
 
-Verdict: **COMPLETE**, con nueve contradicciones abiertas.
+Verdict: **COMPLETE**, con dos contradicciones abiertas (C7 y C9).
