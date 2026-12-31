@@ -2,11 +2,11 @@
 
 Fecha: 2026-12-31 · Sesión: r1222-revision-caudal (solo lectura) · Rango: `030c22687`..`8031908b3`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1 (0 serios, 1 medio, 0 menores)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
 
-> **Estas líneas son las del repaso (r1255, al final).** La primera revisión (r1222) dio CON DEFECTOS con 3 hallazgos y la segunda (r1246) con 1, el M2; los cuatro están cerrados. Queda abierto el M3.
+> **Estas líneas son las del último repaso (r1260, al final).** La primera revisión (r1222) dio CON DEFECTOS con 3 hallazgos, la segunda (r1246) con 1, el M2, y el repaso r1255 con 1, el M3. Los cinco están cerrados.
 
 **Los datos y los tests están bien.** Los tres hallazgos son del informe `caudal-r1219.md`: faltan consecuencias que el usuario necesita para contestar a sus dos preguntas. Se arreglan por la vía corta, sin tocar `data/` ni tests.
 
@@ -133,3 +133,33 @@ Fecha: 2026-12-31 · Sesión: r1255-repaso-caudal (solo lectura) · Rango: `d6ec
 No pasado: rápidas de la solución entera (la sesión las declara en verde sobre `1a060e3a9`; después solo hay documentos), Debug, soak y `comprobar-antes-de-revisar`.
 
 Para la principal: falta también la 054, con la 052 y la 053, en la tabla de `production/epics/terraformacion.md`.
+
+---
+
+# Repaso del arreglo de M3 (historia 055)
+
+Fecha: 2026-12-31 · Sesión: r1260-repaso-caudal (solo lectura) · Rango: `b9766cda5..8fe80603d` (6 commits)
+
+## M3: cerrado
+- El asentamiento publica su foto como primera lámina, con paso 0 (`SessionWaterSettlement.cs:21-22`, `WaterPublication.PublishFirst`). Es la misma foto que ya usaban los estados de celda.
+- `PublishedStockpileWater.DepthMm` la lee desde el primer paso. Con ella, el día 1 el montón automático no nace en el río, un corte bajo el río espera y un acopio puesto en el cauce consta como mojado.
+- Quien más lee la lámina la admite: el cierre del día exige la de su propio paso y la pide como antes, y el registro de diagnóstico ya preveía una del paso 0. Entra en el guardado y en el hash sin cambiar el formato.
+- Una partida sin río sigue sin lámina hasta el primer cierre: no tiene agua inicial que mostrar.
+- Los tests van antes (`e4e6fd89e` y `8b922a4c1`, luego `f2de0101e`); la ficha anota la aserción que falla. No he repetido el rojo.
+
+Sin hallazgos nuevos.
+
+## Comprobado sobre `8fe80603d`
+| Qué | Resultado |
+|---|---|
+| Tests en Release, rápidos y lentos: `Session`, `Terraforming`, `WaterPublication`, `WaterDiagnostics` y `ValleyRiverDepth` | 1.473 pasan, 0 fallan |
+| SimCli con río, `--seed 1`, 1 día | 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0` y `data_hash` `680997d75771…`, los declarados; sin rechazos ni violaciones de conservación |
+| `comprobar-premisas`, `validar-docs`, `comprobar-historia` (055) | Limpios |
+| `comprobar-deuda` (los 2 archivos de producción) | Ninguna EXACTA |
+| Fusión con `main` y con `sesion/r1238-031-032` (`461879cff`) | Sin conflictos de texto; no compiladas |
+
+No pasado: rápidas de la solución entera (la sesión las declara en verde sobre `f2de0101e`; después solo hay documentos y un `using` de tests), resto de lentas de `Water`, Debug, soak y `comprobar-antes-de-revisar`.
+
+Para la principal:
+- Faltan la 052, la 053, la 054 y la 055 en la tabla de `production/epics/terraformacion.md`.
+- El hash de las 12:00 vuelve a cambiar: el de `.claude/rules/sesiones.md` y las líneas base del soak siguen caducados, y renovarlas necesita el OK del usuario.
