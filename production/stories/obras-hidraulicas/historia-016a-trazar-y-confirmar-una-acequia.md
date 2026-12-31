@@ -41,7 +41,7 @@
 La acequia construida **no se ve todavía** (017f), ni su agua (017i): no es un fallo de esta historia.
 
 ## Archivos
-Producción: 5 (≤ 5).
+Producción: 5 (≤ 5), más `src/Presentation/Tools/ToolSelector.cs` tras la revisión (solo un comentario).
 - src/Presentation/Tools/DitchToolFeed.cs (nuevo: la cadena, el estado y la franja de cada trazo, con `StrokeBand.Outline` y color neutro)
 - src/Content/BaseGameContent.cs (los tipos de acequia y el de la herramienta)
 - src/Game/Tools/DitchToolNode.cs (nuevo, con su registro de montaje; copia el patrón de `TerrainToolNode`)
@@ -62,7 +62,7 @@ Si algo de esto no funciona, la sesión para y lo dice; no añade un sexto archi
 - `Game` no puede nombrar `TheGrass.Simulation.Preview` ni `Presentation` `IContentTable` (tests de arquitectura): el evaluador se construye en `ToolDitchData.EvaluatorWith` (`BaseGameContent.cs`).
 - El id `earth` es una constante de `BaseGameContent`: hay un solo tipo y el jugador no lo elige.
 - `[PREGUNTA: aplicada la recomendada]` Con otra herramienta abierta, el plano de acequias se dibuja tenue, como el de terreno.
-- Para quien revise: el comentario de `ToolSelector.cs` sobre `ditches` («the game does not mount it yet») ya no es cierto; es un sexto archivo y no se ha tocado.
+- El comentario de `ToolSelector.cs` sobre `ditches` se corrigió tras la revisión: es el sexto archivo de producción.
 - `ValleyTools.cs` pasa de 274 a unas 320 líneas (umbral orientativo, 300).
 - Deuda: TD-535 (EXACTA, M) no se dispara; las CARPETA de `src/Content` tampoco (no cambia ningún validador ni dato).
 
@@ -74,7 +74,7 @@ Si algo de esto no funciona, la sesión para y lo dice; no añade un sexto archi
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` **No espera a la 015g, 015h, 015i ni 015e**, que la 016 sí esperaba. Hasta que entren, el fondo depende del sentido en que se dibuja, como ya hace la 015 integrada. Se corrige solo al integrarlas, sin tocar esta historia. Alternativa: esperar a las cuatro.
 - `[PREGUNTA: aplicada la recomendada]` **Sí espera a la 031 y la 032:** comprueban con agua lo primero que hará el jugador, unir una acequia a una zanja o a otra acequia, y ADR-0020 («Riesgos») pide medir las uniones antes de ofrecerlas.
-- `[PREGUNTA: aplicada la recomendada]` La distancia mínima entre puntos es la de la herramienta de terreno (`MinTerrainPointSpacingMm`); no hay dato propio.
+- `[PREGUNTA: aplicada la recomendada: 2 m]` La distancia mínima entre puntos es la de la herramienta de terreno (`min_terrain_point_spacing_m`, 2 m); no hay dato propio. Consecuencia: un clic a menos de 2 m del punto anterior no pone punto, sin decir por qué, y no hay acequias rectas de menos de 2 m. Alternativa: un valor propio y menor en `data/game/tools/drawing.jsonc`.
 
 ## Deuda
 - `comprobar-deuda.ps1 -Archivos` con los cinco. A 2026-12-31, una EXACTA: TD-535 (`BaseGameContent.cs`, esfuerzo M, asignaciones de teclas de mods), que esta historia no dispara.
@@ -92,7 +92,9 @@ Nada: ni datos ni simulación.
 **Fallo inicial**: con las firmas puestas (la franja, el estado y los botones no hacen nada).
 - `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchToolFeedTests"`: fallan los 14. Ejemplos: `TwoPointsAndSomeFrames_GiveTheSummaryAndTheStateOfThePanel`, `Assert.Equal() Failure: Expected: Tuple (0, False) Actual: Tuple (null, null)`; `Open_DeclaresTheRegionOfThePlanWithTheInterestFromAbove`, `Expected: [0, 1, 2, 4, 5, ···] Actual: []`.
 - `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BaseGameContentTests.ToolDitch"`: `System.NotImplementedException`.
+- Arreglos de la revisión (`35639ded3`), tres casos fallan: `WithNoToolOpen_ThePlanIsNotDrawn_…`, `Assert.Empty() Failure: Collection was not empty`; `OnNewGround_TheBandIsGivenAgainOnceAsAnotherSet` (dos casos), `Assert.NotNull() Failure: Value is null`.
 **Verde final**:
+- Tras los arreglos (`9763c7625`): build con 0 avisos y 0 errores, formato sin cambios y rápidas en verde: Presentation 3993, Simulation 12294 (1 omitido), 0 fallos.
 - `dotnet build TheGrass.sln -m:1`: 0 avisos, 0 errores. `dotnet format --verify-no-changes`: sin cambios.
 - `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3989, Simulation 12294 (1 omitido), 0 fallos. Después solo se quitaron dos `using` (build, formato y los 14 de `DitchToolFeedTests` en verde).
 - Las lentas no se pasan: no cambian ni datos ni simulación, y en `src/Content` solo hay un método de lectura nuevo (hash igual).
@@ -103,6 +105,11 @@ Nada: ni datos ni simulación.
 3. Intro y «Confirmar» vacían el plano; repetir el trazo encima da «1 problema» en el panel.
 4. Deshacer, rehacer, descartar, Esc y clic derecho actúan sobre el plano de acequias; con el diálogo de descartar abierto, Intro lo acepta y no confirma.
 5. Al pasar entre caminos, terreno y acequias, el panel muestra el de la herramienta abierta y los otros planos siguen (dibujados tenues).
+6. Con una acequia sin confirmar, abrir caminos (franja tenue) y salir con Esc: la franja desaparece; al abrir cualquier herramienta, vuelve.
+7. Con una acequia sin confirmar, excavar o rellenar debajo con la herramienta de terreno: la franja sigue pegada al suelo.
+
+## Revisión de código
+Revisión independiente en `production/informes/revisiones/previa-r1264-016a.md`: 4 hallazgos. Arreglados el 1 y el 2 en `6b78b07ea` (test antes en `35639ded3`), y el 3 y el 4 en `9763c7625` y en «Preguntas abiertas»; falta el repaso del revisor. Las líneas que `DitchToolFeed` repite de `TerrainToolFeed` siguen igual: esperan el permiso del usuario.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
