@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TheGrass.Simulation.World.Terrain;
 
@@ -145,7 +146,9 @@ internal sealed class FaceMoves(
         return new FaceSide(bed[cell] + water, bed[cell], water);
     }
 
-    // The surface of a cell with a ditch is that of its ditch, for its four faces (ADR-0020 D1).
+    // The surface of a cell with a ditch is that of its ditch, for its four faces (ADR-0020 D1). The water in the ditch
+    // leaves only along its channels, which share it; that over the ground, through the four faces, as without a ditch.
+    // Together they never take more than the cell holds, and nothing jumps when the water comes over the ground.
     private FaceSide DitchedSide(int cell, WaterState current)
     {
         if (!ditches.TryGet(new CellIndex(cell), out var ditch))
@@ -155,7 +158,17 @@ internal sealed class FaceMoves(
 
         var water = current.WaterAt(new CellIndex(cell));
 
-        return new FaceSide(DitchLevel.Surface(bed[cell], water, ditch), bed[cell], water);
+        var surface = DitchLevel.Surface(bed[cell], water, ditch);
+        if (ditch.Carriers == 0)
+        {
+            return new FaceSide(surface, bed[cell], water);
+        }
+
+        var inTheDitch = (int)Math.Min(water, DitchLevel.Capacity(bed[cell], ditch));
+        var over = water - inTheDitch;
+
+        return new FaceSide(
+            surface, bed[cell], over, (inTheDitch / ditch.Carriers) + (over / WaterKernelCoefficients.DonorShare));
     }
 
     // The flow the θ diffusion mixes with the old one of the face. It evens out what the two cells of the face gain or

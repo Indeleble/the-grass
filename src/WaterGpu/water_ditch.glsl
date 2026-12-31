@@ -54,18 +54,29 @@ uint ditch_drop(uint record, uint units_per_elevation)
     return (channel_table[record * RECORD_WORDS] >> DEPTH_SHIFT) * units_per_elevation;
 }
 
+// The surface in plan of the ditch, in cm².
+uint ditch_area(uint record)
+{
+    uint at = record * RECORD_WORDS;
+    return ((channel_table[at] & AREA_HIGH_MASK) << LENGTH_BITS)
+        | ((channel_table[at + 3u] >> (2u * LENGTH_BITS)) & LENGTH_MASK);
+}
+
+// DitchLevel.Capacity: the water that fits in the ditch, rounded up.
+uint ditch_capacity(uint record, uint drop, uint cell_side_cm)
+{
+    uint cell_area = cell_side_cm * cell_side_cm;
+    return mul_div(ditch_area(record), drop, cell_area, cell_area - 1u);
+}
+
 // DitchLevel.Surface less the floor of the ditch, in water units: the water fills the ditch first and then the whole
 // cell; all in whole numbers. In uint, as the drop plus the water may not fit int32.
 uint depth_in_ditch(uint record, uint water_units, uint drop, uint cell_side_cm)
 {
-    uint at = record * RECORD_WORDS;
-    uint area = ((channel_table[at] & AREA_HIGH_MASK) << LENGTH_BITS)
-        | ((channel_table[at + 3u] >> (2u * LENGTH_BITS)) & LENGTH_MASK);
-    uint cell_area = cell_side_cm * cell_side_cm;
-    uint capacity = mul_div(area, drop, cell_area, cell_area - 1u);
+    uint capacity = ditch_capacity(record, drop, cell_side_cm);
     return water_units > capacity
         ? drop + (water_units - capacity)
-        : min(drop, mul_div(water_units, cell_area, max(area, 1u), 0u));
+        : min(drop, mul_div(water_units, cell_side_cm * cell_side_cm, max(ditch_area(record), 1u), 0u));
 }
 
 // DitchLevel.Surface: the floor of the ditch plus the water over it.

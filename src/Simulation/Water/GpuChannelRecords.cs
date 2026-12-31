@@ -30,7 +30,8 @@ public sealed record ChannelUpload(
 /// <item>the east and the south face: width in cm (bits 0–7) and bed below the face, signed (8–31), negative where it
 /// lies above the lower of its cells, as in a mouth; 0 without a row;</item>
 /// <item>the length in cm of each face (bits 0–8 and 9–17), the low 9 bits of the area (18–26) and whether each
-/// gate is shut (27 and 28).</item>
+/// gate is shut (27 and 28); in the last three, among how many faces the water of the ditch is shared
+/// (<see cref="DitchCell.Carriers"/>).</item>
 /// </list>
 /// The third length of ADR-0020 D3 holds the low bits of the area, so that the surface of the ditch is exact.
 /// </summary>
@@ -311,7 +312,7 @@ public sealed class GpuChannelRecords
     {
         var depth = (_bed[cell] - ditch.Floor) / WaterKernelCoefficients.UnitsPerElevationUnit;
 
-        return ChannelRecordFormat.Pack(depth, ditch.AreaCm2, FaceRow(cell * 2), FaceRow((cell * 2) + 1));
+        return ChannelRecordFormat.Pack(depth, ditch, FaceRow(cell * 2), FaceRow((cell * 2) + 1));
     }
 
     private ChannelFace? FaceRow(int face) => _channels.TryGetValue(face, out var channel) ? channel : null;
@@ -402,6 +403,7 @@ internal static class ChannelRecordFormat
     private const uint AreaHighMask = (1 << DepthShift) - 1;
     private const int AreaLowShift = 2 * LengthBits;
     private const int ShutShift = 27;
+    private const int CarriersShift = 29;
 
     // The face word: the width in its low bits, the signed bed in the rest.
     private const int BedShift = 8;
@@ -413,7 +415,7 @@ internal static class ChannelRecordFormat
     public const ushort FullyOpenPermille = 1_000;
 
     /// <param name="depth">Of the ditch below the bed of the cell, in units of elevation.</param>
-    public static ChannelRecord Pack(long depth, long areaCm2, ChannelFace? east, ChannelFace? south)
+    public static ChannelRecord Pack(long depth, in DitchCell ditch, ChannelFace? east, ChannelFace? south)
     {
         if (depth is < 0 or > MaxDepthUnits)
         {
@@ -421,12 +423,12 @@ internal static class ChannelRecordFormat
                 nameof(depth), depth, $"The ditch record holds a depth of up to {MaxDepthUnits} elevation units.");
         }
 
-        var area = (uint)areaCm2;
+        var area = (uint)ditch.AreaCm2;
         var areaLow = (area & MaxLengthCm) << AreaLowShift;
 
         return new ChannelRecord(
             ((uint)depth << DepthShift) | ((area >> LengthBits) & AreaHighMask), FaceWord(east), FaceWord(south),
-            LengthWord(east, 0) | LengthWord(south, 1) | areaLow);
+            LengthWord(east, 0) | LengthWord(south, 1) | areaLow | ((uint)ditch.Carriers << CarriersShift));
     }
 
     private static uint FaceWord(ChannelFace? face) =>

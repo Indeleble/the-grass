@@ -26,6 +26,6 @@ public sealed class ChannelNarrowDitchTests
     {
         var measure = ChannelNarrowDitch.Measure(new NarrowCase(1, 1, 0.02, 45, 80, UpToArrival: true));
 
-        Assert.InRange(measure.Courant, 2.8, 2.95);
+        Assert.InRange(measure.Courant, 3.2, 3.3);
     }
 }
