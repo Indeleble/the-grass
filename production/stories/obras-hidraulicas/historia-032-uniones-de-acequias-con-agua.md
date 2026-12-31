@@ -1,13 +1,13 @@
 # Historia 032: Uniones de tres y cuatro acequias, con agua (tests de cruce)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH11 y «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Bloqueada (036, 037 y 040; revisión de criterios por `qa-tester`)
+> **Estado**: Lista (en cadena, detrás de la 031)
 > **Capa**: Núcleo
 > **Tipo**: Integración (tests de cruce; sin código de producción)
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: tamaño libre, uniones de tamaños distintos y roce de paredes; r1133: creada)
+> **Última actualización**: 2026-12-31 (r1215: revisión de criterios como `qa-tester`; corregidos los de tamaños distintos, desborde y zanja mayor que su celda); 2026-12-29 (r1137: tamaño libre, uniones de tamaños distintos y roce de paredes; r1133: creada)
 
 ## Contexto
 **Origen**: ADR-0020 aplica a una celda con 3 o más caras la fórmula de la cadena, «sin medir con agua», y el spike S-7c lo dejó pendiente (C7). Con la herramienta (016), lo primero que hará el jugador es sacar una acequia de otra. Si la medida falla, ADR-0020 («Riesgos») manda revisar la fórmula antes de ofrecer uniones.
@@ -17,8 +17,8 @@
 **ADR**: ADR-0020 (aprobado), D1 (zanja de una celda), D2 («Uniones»), «Riesgos» y «Criterios de validación» 3.
 **Ensamblados**: ninguno de producción; tests de Simulation y WaterGpu · **APIs de Godot**: las del arnés
 
-### Qué hay hoy (leído en el código, `0e4c5245a`)
-- `DitchCells.Update`: fondo = la solera más baja de las caras; superficie en planta = ½ · Σ ancho × largo.
+### Qué hay hoy (leído en el código, `dfb1ca3f1`)
+- `DitchCells.Update`: fondo = la solera más baja de las caras, nunca por encima de la celda (037); superficie en planta = ½ · Σ ancho × largo, sin contar las caras abiertas (046).
 - Esa suma cuenta varias veces el centro de la celda. Con caras de 2 m:
 
 | Celda | Fórmula | Geometría real | Exceso |
@@ -30,22 +30,25 @@
 | T, 1 m | 3 m² | 2,5 m² | +20 % |
 | Cruz, 1 m | 4 m² | 3 m² | +33 % |
 
-- La cruz de 1 m llega justo a los 4 m² de la celda, y con caras de más de 2 m (`T/n` en un trazo con excursiones) la zanja sería **mayor que su celda**. `DitchLevelTests` solo prueba hasta 40.000 cm².
-- El fondo de la celda de unión es uno solo, el más bajo, para toda su superficie. Una rama de 0,2 × 1 m que sale de una de 0,5 × 0,5 guarda ahí 1,2 m³ en vez de unos 0,7: solo retrasa la llegada.
+- La cruz de 1 m llega justo a los 4 m² de la celda, y con caras de más de 2 m (`T/n` en un trazo con excursiones; el tope es 5,114 m, 038) la zanja sería **mayor que su celda**: hasta 102.280 cm². `DitchLevelTests` solo prueba hasta 40.000 cm².
+- El fondo de la celda de unión es uno solo, el más bajo, para toda su superficie. Una rama de 0,2 × 1 m que sale de una de 0,5 × 0,5 guarda ahí 1,2 m³ en vez de unos 0,7.
 - Una rama empieza a su propio hondo bajo el terreno (F1), aunque la acequia de la que nace vaya más honda en ese punto. No es una boca (caso límite 21).
 - Una celda de unión no es un extremo: la 046 no abre sus lados. Las ramas ciegas de estos casos acaban en terreno que no baja de su solera, así que siguen cerradas.
-- Base de los tests: `ChannelTestSolver`, `ChannelFidelityTests` (con las referencias que deja la 036; las de S-7c se midieron sin roce de paredes) y, en la GPU, `ChannelWaterMaps` y `Parity`.
+- Una rama más honda que la principal **se lleva el agua**: con 0,03 m³/s y pendiente 0,003, la de 0,2 × 1 necesita unos 0,50 m de altura, justo lo que su solera queda por debajo de la otra. La principal no recibe casi nada aguas abajo. Es física, no un defecto (caso límite 21).
+- Base de los tests: el montaje `BuiltDitchRig` de la 031 (orden `ditches.build` versión 3, terreno y gemela), `ChannelTestSolver`, `ChannelFidelityTests` (con las referencias que deja la 036; las de S-7c se midieron sin roce de paredes) y, en la GPU, `ChannelWaterMaps` y `Parity`.
 
 ## Criterios de aceptación
-Soleras de `DitchBed.Resolve`; 0,5 × 0,5 m salvo que se diga otra cosa; subpasos, los del planificador de la 010. El caudal de régimen es la media de los 10 últimos minutos.
-- [ ] **CA-45, una unión no estorba**: la acequia recta de 300 m de S-7c (0,5 m, 0,03 m³/s, 2 h) con una rama ciega de 2 caras a los 150 m, hacia el lado alto. Caudal a 75, 150 y 225 m ± 5 %, llegada a 225 m ± 10 % y almacenado ± 10 % frente a la **misma acequia sin la rama**, medida en el mismo test (la rama añade menos del 2 %).
-- [ ] **Una acequia que nace de otra, reparto simétrico**: 100 m que acaban en una celda de la que salen dos ramas de 100 m, una a cada lado, con el terreno en espejo (pendiente 0,003). Cada rama lleva 0,015 m³/s ± 5 %, las dos se diferencian ≤ 2 % `[PREGUNTA: aplicada la recomendada: la geometría es simétrica; el 2 % deja sitio al orden de las caras y a los enteros]`, y suman 0,03 ± 5 %. Un segundo caso con todo llano (terreno y pendiente 0, el valor por defecto) y 0,015 m³/s de aporte, con las mismas tolerancias.
-- [ ] **Tamaños distintos**: de una de 0,5 × 0,5 con 0,03 m³/s y pendiente 0,003 sale una rama de 0,2 × 1 m, y de otra igual, una de 1 × 0,5. El agua pasa a la rama; las salidas suman el aporte ± 5 %, y la llegada al final de la principal cambia ≤ 10 % frente a una rama de 0,5 × 0,5. Se anota lo que guarda la celda de unión.
+Soleras de `DitchBed.Resolve`; 0,5 × 0,5 m salvo que se diga otra cosa; pasos de 2 s con los subpasos del planificador; salida libre en las últimas celdas. El caudal de régimen es la media de los 10 últimos minutos.
+- [ ] **CA-45, una unión no estorba**: la acequia recta de 300 m de S-7c (0,5 × 0,3 m, pendiente 0,001, 0,03 m³/s, 2 h) con una rama ciega de 2 caras a los 150 m, hacia el lado alto. Caudal a 75, 150 y 225 m ± 5 %, llegada a 225 m ± 10 % y almacenado ± 10 % frente a la **misma acequia sin la rama**, medida en el mismo test (la rama añade menos del 2 %).
+- [ ] **Una acequia que nace de otra, reparto simétrico**: 100 m que acaban en una celda de la que salen dos ramas de 100 m, una a cada lado, con el terreno en espejo (pendiente 0,003). Cada rama lleva 0,015 m³/s ± 5 %, las dos se diferencian ≤ 2 % (la geometría es simétrica; el 2 % deja sitio al orden de las caras y a los enteros), y suman 0,03 ± 5 %. Un segundo caso con todo llano (terreno y pendiente 0, el valor por defecto) y 0,015 m³/s de aporte, con las mismas tolerancias.
+- [ ] **Tamaños distintos**: de una de 0,5 × 0,5 con 0,03 m³/s y pendiente 0,003 a los 100 m, sale una rama de 100 m y sigue la principal otros 100. Las salidas suman el aporte ± 5 % en los dos casos, y se anota lo que guarda la celda de unión y la llegada a cada final (dato, no falla).
+  - Rama de **1 × 0,5**, a la misma solera: el reparto es el de Manning con la misma altura en las dos (unos 0,009 m³/s la principal y 0,021 la rama), ± 10 % del aporte.
+  - Rama de **0,2 × 1**, 0,5 m más honda: se lleva al menos el 90 % del aporte. Con la rama ciega, se llena primero y después la principal lleva el aporte ± 5 %.
 - [ ] **Confluencia**: dos acequias de 100 m con 0,015 m³/s cada una acaban en la cabecera de una tercera. Aguas abajo, 0,03 m³/s ± 5 %, y a 50 m de la unión la misma lámina ± 10 % que en una acequia sola con 0,03.
-- [ ] **Cruce de cuatro caras**: dos acequias rectas que comparten celda, una con 0,03 m³/s y la otra seca. El agua sale por los tres brazos con solera por debajo del nivel, y las salidas suman 0,03 ± 5 %. Se anota el reparto (dato, no falla).
+- [ ] **Cruce de cuatro caras**: dos acequias rectas de 100 m que se cruzan por la mitad. La principal lleva 0,03 m³/s con pendiente 0,003; la otra está seca, es plana sobre terreno llano a lo ancho y tiene salida libre en los dos extremos. El agua sale por los tres brazos, los dos de la plana se diferencian ≤ 2 %, y las salidas suman 0,03 ± 5 %. Se anota el reparto con la principal (dato, no falla).
 - [ ] **Soleras distintas**: terreno llano, principal de 0,5 × 0,5 y pendiente 0,003, y una rama de 0,3 de hondo que nace a 66 m, donde la principal va a 0,698 m. Con 0,03 m³/s (altura de unos 0,175 m, con el roce de las paredes), la rama recibe **0 unidades**. Al cerrar la salida de la principal, el nivel sube y la rama recibe agua sin que nadie lo ordene.
-- [ ] **Desborde en la unión**: con el reparto simétrico y las dos ramas ciegas, no hay agua en ninguna celda sin acequia mientras la unión no rebosa; después sí.
-- [ ] **Zanja mayor que su celda**: con la superficie en planta entre 40.001 y 60.000 cm² (cruz de 1 m con caras de hasta 3 m), al añadir agua de una en una la superficie libre nunca baja y pasa por la cota de la celda sin saltos de más de 1 unidad. Además se mide si el trazado puede llegar a ese caso `[PREGUNTA: aplicada la recomendada: si puede, limitar la superficie a la de la celda en DitchCells, que ya comparten la gemela y la GPU, con una nota a ADR-0020 D1 que aprueba el usuario]`.
+- [ ] **Desborde**: con el reparto simétrico **llano** (en pendiente rebosan antes los finales de las ramas, 0,3 m más bajos que la unión) y las dos ramas ciegas, no hay agua en ninguna celda sin acequia mientras ninguna celda de acequia pasa de 3 cm bajo el terreno; después sí.
+- [ ] **Zanja mayor que su celda**: con la superficie en planta entre 40.001 y 102.280 cm² (cruz de 1 m con caras de hasta 5,114 m), al añadir agua de una en una la superficie libre nunca baja y pasa por la cota de la celda sin saltos de más de 1 unidad. Además se busca un trazo que `ditches.build` acepte y pase de 40.000 cm² en una celda, y se anota el mayor hallado. Si lo hay, se propone limitar la superficie a la de la celda en `DitchCells`, que comparten la gemela y la GPU, y se sigue «Si un criterio no se cumple».
 - [ ] Un reparto y una confluencia con 1 m de ancho y 0,06 m³/s, y un reparto con 0,2 × 0,3 m y 0,005 m³/s, con las mismas tolerancias.
 - [ ] En todos los casos: balance de masa **exacto, a la unidad**, 0 celdas negativas y mismo hash con 1 y 16 hilos (en el reparto y en el cruce).
 - [ ] **GPU**: `channel-water-union3` (reparto) y `channel-water-union4` (cruce) en el arnés, con las mismas condiciones de paridad que `channel-water-straight0`.
@@ -69,9 +72,9 @@ Tests: `tests/Simulation.Tests/Water/DitchJunctionTests.cs` (nuevo; `Slow` si pa
 Nada, salvo que haga falta un arreglo; entonces, solo con uniones.
 
 ## Dependencias
-- Depende de: 036 (roce de paredes), 037 (F1 y fondo de la zanja) y 040 (tamaño por orden).
+- Depende de: 036 (roce de paredes), 037 (F1 y fondo de la zanja), 040 (tamaño por orden) y 052 (varios trazos en una orden): integradas. Y del montaje de la 031.
 - Desbloquea: 016.
-- En serie con: 031 (comparten los dos archivos del arnés). Las dos caben en una cadena: la 031 primero.
+- En serie con: 031 (comparten el montaje y los dos archivos del arnés). Las dos caben en una cadena: la 031 primero.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: tests y arnés en verde. Como no hay implementación, se rompe el código a propósito y se anota qué test cae y con qué aserción: (a) la superficie en planta sin el ½; (b) el fondo, la solera más alta; (c) una celda que ignora su tercera cara. Las roturas no se dejan en ningún commit.
