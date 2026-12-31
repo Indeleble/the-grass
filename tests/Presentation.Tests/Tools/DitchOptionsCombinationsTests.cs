@@ -27,23 +27,27 @@ public class DitchOptionsCombinationsTests
         Redo,
     }
 
-    [Fact]
-    public void AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope()
+    [Theory]
+    [InlineData(ClickShape.Line)]
+    [InlineData(ClickShape.SnappedLine)]
+    [InlineData(ClickShape.Arc)]
+    [InlineData(ClickShape.TwoArcs)]
+    public void AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope(ClickShape shape)
     {
         var failures = new List<string>();
 
-        var visited = Explore([], failures);
+        var visited = Explore(shape, [], failures);
 
         Assert.True(visited > 1_000, $"Only {visited} sequences were explored.");
         Assert.True(failures.Count == 0, $"{failures.Count}: {string.Join('\n', failures.Take(20))}");
     }
 
-    private static int Explore(Act[] sequence, List<string> failures)
+    private static int Explore(ClickShape shape, Act[] sequence, List<string> failures)
     {
         var visited = 1;
         foreach (var act in Enum.GetValues<Act>())
         {
-            var table = Table.After(sequence);
+            var table = Table.After(shape, sequence);
             var before = table.Look();
             if (!table.Do(act))
             {
@@ -57,7 +61,7 @@ public class DitchOptionsCombinationsTests
             }
             else if (longer.Length < LongestSequence)
             {
-                visited += Explore(longer, failures);
+                visited += Explore(shape, longer, failures);
             }
         }
 
@@ -66,7 +70,18 @@ public class DitchOptionsCombinationsTests
 
     // The rule that the last action broke, or null.
     private static string? Broken(Act act, Seen before, Table table) =>
-        (act == Act.Redo ? null : ChangedByOpening(before, table.Look())) ?? NotTakenBack(act, before, table);
+        (act == Act.Redo ? null : ChangedByOpening(before, table.Look()))
+        ?? (act == Act.Place ? WrongAfterCut(before, table.Look()) : null)
+        ?? NotTakenBack(act, before, table);
+
+    // A click that ends a stroke leaves it as it was, and starts one whose intake is its depth.
+    private static string? WrongAfterCut(Seen before, Seen after)
+    {
+        var isCut = after.Finished.Length > before.Finished.Length;
+        return !isCut || (after.Finished[^1] == before.InProgress && after.InProgress is { IntakeDepth: null })
+            ? null
+            : $"the cut gave {after} from {before}";
+    }
 
     // A finished stroke that is the one in progress again is as it was. Doing an opening again also gives back what
     // was changed after it, which the other rule checks.
@@ -106,17 +121,22 @@ public class DitchOptionsCombinationsTests
     {
         private readonly ToolPlan _plan = new(minPointSpacingMm: 1_000);
         private readonly DitchOptions _ditch;
+        private readonly ClickShape _shape;
 
         private int _nextX;
 
-        private Table() => _ditch = new DitchOptions(
-            _plan,
-            new DitchLimits(0.2, 1, 0.5, 0.2, 1, 0.5, 0.05, 1.5, new Ratio(0, 1)),
-            new DitchSteps(0.1, 0.1, 0.05, 0.001, 0.05));
-
-        public static Table After(IEnumerable<Act> sequence)
+        private Table(ClickShape shape)
         {
-            var table = new Table();
+            _shape = shape;
+            _ditch = new DitchOptions(
+                _plan,
+                new DitchLimits(0.2, 1, 0.5, 0.2, 1, 0.5, 0.05, 1.5, new Ratio(0, 1)),
+                new DitchSteps(0.1, 0.1, 0.05, 0.001, 0.05));
+        }
+
+        public static Table After(ClickShape shape, IEnumerable<Act> sequence)
+        {
+            var table = new Table(shape);
             foreach (var act in sequence)
             {
                 table.Do(act);
@@ -140,7 +160,7 @@ public class DitchOptionsCombinationsTests
             {
                 case Act.Place:
                     _nextX += 10;
-                    _plan.PlacePoint(_nextX, 0);
+                    _plan.Click(_shape, _nextX);
                     break;
                 case Act.Finish:
                     _plan.FinishStroke();

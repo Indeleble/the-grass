@@ -180,6 +180,53 @@ public class DitchOptionsTests
         Assert.Equal(4_500, Assert.Single(_plan.Strokes).Bed!.Value.IntakeDepth);
     }
 
+    // Every way a click can cut: whatever it draws, and whether the stroke was being drawn or was opened again.
+    [Theory]
+    [MemberData(nameof(ClicksThatCut))]
+    public void AnyClickThatCuts_StartsADitchWithItsDepthAsIntake(ClickShape shape, StrokeEnd? reopened)
+    {
+        _ditch.ShallowIntake();
+        Draw(0, 10);
+        if (reopened is { } end)
+        {
+            _plan.FinishStroke();
+            _plan.Reopen(_plan.Strokes[0], end);
+        }
+
+        _ditch.Deepen();
+        Assert.Null(_plan.Click(shape, 30));
+
+        AssertCut();
+        _plan.Undo();
+        Assert.Empty(_plan.Strokes);
+        Assert.Equal((4_500, 2), (_plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth, _plan.CurrentStroke.Count));
+        _plan.Redo();
+        AssertCut();
+        Assert.True(_plan.TryStepBack());
+        Assert.Equal(4_500, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth);
+
+        void AssertCut()
+        {
+            Assert.Equal(4_500, Assert.Single(_plan.Strokes).Bed!.Value.IntakeDepth);
+            Assert.Equal(new StrokeSize(500, 6_000), _plan.CurrentPlanStroke!.Size);
+            Assert.Null(_plan.CurrentPlanStroke.Bed!.Value.IntakeDepth);
+            Assert.Equal(6_000, _ditch.IntakeDepth);
+        }
+    }
+
+    public static TheoryData<ClickShape, StrokeEnd?> ClicksThatCut()
+    {
+        var clicks = new TheoryData<ClickShape, StrokeEnd?>();
+        foreach (var shape in Enum.GetValues<ClickShape>())
+        {
+            clicks.Add(shape, null);
+            clicks.Add(shape, StrokeEnd.Start);
+            clicks.Add(shape, StrokeEnd.End);
+        }
+
+        return clicks;
+    }
+
     [Fact]
     public void ANewIntakeOrSlope_GoesForTheWholeStrokeInProgress_WithoutCuttingIt()
     {
