@@ -43,10 +43,6 @@ public sealed class DitchOptions
     private readonly (int Min, int Max, int Step) _intakeRange;
     private readonly (int Min, int Max, int Step) _slopeRange;
 
-    // Null while the player leaves the intake at the depth, which it then follows.
-    private int? _intake;
-    private int _slope;
-
     public DitchOptions(ToolPlan plan, DitchLimits limits, DitchSteps steps)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -62,8 +58,12 @@ public sealed class DitchOptions
             Rounded(steps.MaxSlopeMPerM, SlopeUnitsPerMetrePerMetre),
             Rounded(steps.SlopeStepMPerM, SlopeUnitsPerMetrePerMetre));
         (WidthMm, Depth) = (Millimetres(limits.DefaultWidthM), Units(limits.DefaultDepthM));
-        _slope = (int)Math.Min(_slopeRange.Max, limits.DefaultSlope.FloorOf(SlopeUnitsPerMetrePerMetre));
-        Register();
+        var slope = (int)Math.Min(_slopeRange.Max, limits.DefaultSlope.FloorOf(SlopeUnitsPerMetrePerMetre));
+        _plan.Register(new StrokeRule(SubTool.Ditch)
+        {
+            Size = () => new StrokeSize(WidthMm, Depth),
+            FirstBed = new StrokeBed(null, SlopeOf(slope)),
+        });
     }
 
     public int WidthMm { get; private set; }
@@ -72,10 +72,10 @@ public sealed class DitchOptions
     public int Depth { get; private set; }
 
     /// <summary>Under the shore at the first face, in units of elevation.</summary>
-    public int IntakeDepth => _intake ?? Depth;
+    public int IntakeDepth => Bed.IntakeDepth ?? DepthOfTheIntake;
 
     /// <summary>Fall of the bed per metre of ditch.</summary>
-    public Ratio Slope => new(_slope, SlopeUnitsPerMetrePerMetre);
+    public Ratio Slope => Bed.Slope;
 
     public void Widen() => SetWidth(Up(WidthMm, _width));
 
@@ -89,34 +89,18 @@ public sealed class DitchOptions
 
     public void ShallowIntake() => SetIntake(Down(IntakeDepth, _intakeRange));
 
-    public void Steepen() => SetSlope(Up(_slope, _slopeRange));
+    public void Steepen() => SetSlope(Up(SlopeUnits, _slopeRange));
 
-    public void Flatten() => SetSlope(Down(_slope, _slopeRange));
+    public void Flatten() => SetSlope(Down(SlopeUnits, _slopeRange));
 
-    private void Register()
-    {
-        _plan.Register(new StrokeRule(SubTool.Ditch)
-        {
-            Size = () => new StrokeSize(WidthMm, Depth),
-            Bed = () => new StrokeBed(_intake, Slope),
-            AtCut = FollowingTheDepth,
-        });
+    // The plan has one since the constructor registered it.
+    private StrokeBed Bed => _plan.Bed!.Value;
 
-        // The intake and the slope are not of any point, so they go with the plan as a whole.
-        _plan.Keep(SubTool.Ditch, () =>
-        {
-            var (intake, slope) = (_intake, _slope);
-            return () => (_intake, _slope) = (intake, slope);
-        });
-    }
+    private int SlopeUnits => (int)Slope.FloorOf(SlopeUnitsPerMetrePerMetre);
 
-    // [PREGUNTA: aplicada la recomendada] The ditch a cut starts takes its depth as intake, so a touched intake is let
-    // go with the cut and comes back when it is undone.
-    private OptionAdjusted FollowingTheDepth()
-    {
-        var previous = _intake;
-        return new(() => _intake = null, () => _intake = previous);
-    }
+    // The intake goes for the whole stroke in progress, whose depth a new one does not change until the next click.
+    private int DepthOfTheIntake =>
+        _plan.CurrentPlanStroke is { SubTool: SubTool.Ditch, Size: { } size } ? size.Depth : Depth;
 
     // With a plan of another sub-tool the keys of the ditch do nothing to it (rule 6).
     private bool HasAnotherPlan => _plan.SubTool is { } drawn && drawn != SubTool.Ditch;
@@ -137,14 +121,18 @@ public sealed class DitchOptions
     // that passes over a touched intake leaves it touched.
     private void SetIntake(int next)
     {
-        var (previous, chosen) = (_intake, next == Depth ? (int?)null : next);
-        Change(next != IntakeDepth, () => _intake = chosen, () => _intake = previous);
+        int? chosen = next == DepthOfTheIntake ? null : next;
+        ChangeBed(next != IntakeDepth, Bed with { IntakeDepth = chosen });
     }
 
-    private void SetSlope(int next)
+    private void SetSlope(int next) => ChangeBed(next != SlopeUnits, Bed with { Slope = SlopeOf(next) });
+
+    private void ChangeBed(bool isChange, StrokeBed next)
     {
-        var previous = _slope;
-        Change(next != previous, () => _slope = next, () => _slope = previous);
+        if (isChange && !HasAnotherPlan)
+        {
+            _plan.ChangeBed(next);
+        }
     }
 
     // At a limit there is nothing to change, and no step to undo.
@@ -155,6 +143,8 @@ public sealed class DitchOptions
             _plan.Adjust(apply, revert);
         }
     }
+
+    private static Ratio SlopeOf(int units) => new(units, SlopeUnitsPerMetrePerMetre);
 
     private static int Up(int value, (int Min, int Max, int Step) range) => Math.Min(range.Max, value + range.Step);
 

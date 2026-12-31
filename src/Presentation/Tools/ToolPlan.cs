@@ -41,6 +41,10 @@ public sealed class ToolPlan : IToolPlanSlot
     {
         ArgumentNullException.ThrowIfNull(rule);
         _rules.Register(rule);
+        if (rule.FirstBed is { } bed)
+        {
+            _history.ChooseBed(bed);
+        }
     }
 
     /// <summary>Makes the strokes started while it says so footbridges; without it every stroke is a road.</summary>
@@ -162,7 +166,7 @@ public sealed class ToolPlan : IToolPlanSlot
         }
 
         var reopened = end == StrokeEnd.Start ? stroke.Reversed() : stroke;
-        Do(new StrokeReopened(stroke, reopened, index) { OwnLevel = stroke.Level });
+        Do(new StrokeReopened(stroke, reopened, index) { OwnLevel = stroke.Level }, stroke.Bed);
     }
 
     public void FinishStroke()
@@ -198,6 +202,24 @@ public sealed class ToolPlan : IToolPlanSlot
         {
             Do(new LevelChanged(present.Source, level));
         }
+    }
+
+    /// <summary>The intake and slope of the ditch in progress and of the next; null while no sub-tool gives any.
+    /// </summary>
+    internal StrokeBed? Bed => _history.Bed;
+
+    /// <summary>Changes the intake and slope in force: a step, or with an empty plan only what the next stroke takes.
+    /// </summary>
+    internal void ChangeBed(StrokeBed bed)
+    {
+        if (HasContent)
+        {
+            Do(_history.BedChange(bed));
+            return;
+        }
+
+        _history.ChooseBed(bed);
+        Version++;
     }
 
     /// <summary>
@@ -289,9 +311,9 @@ public sealed class ToolPlan : IToolPlanSlot
     {
         var stroke = _content.CurrentStroke();
         var rule = _rules.Of(stroke.SubTool);
-        if (rule?.Bed is { } bed)
+        if (rule?.FirstBed is not null && Bed is { } bed)
         {
-            stroke = stroke.WithBed(bed());
+            stroke = stroke.WithBed(bed);
         }
 
         return rule?.Area is null ? stroke : stroke.WithLevel(Level);
@@ -316,7 +338,7 @@ public sealed class ToolPlan : IToolPlanSlot
         var sized = new PointPlaced(point, anchor, span, size) { SubTool = subTool };
         return _content.Current.Count == 1
             ? sized
-            : new StrokeCut(Current(), sized, _rules.Of(subTool)?.AtCut?.Invoke());
+            : new StrokeCut(Current(), sized);
     }
 
     // The first point of an empty plan also puts the level of an area.
@@ -332,9 +354,10 @@ public sealed class ToolPlan : IToolPlanSlot
         ? new(drawing.EndHeightMm, drawing.EndHeightMm, drawing.GroundTenthMm)
         : null;
 
-    private void Do(IPlanStep step)
+    /// <param name="bed">The intake and slope the step puts of its own; null when none.</param>
+    private void Do(IPlanStep step, StrokeBed? bed = null)
     {
-        _history.Do(step);
+        _history.Do(step, bed);
 
         // A plan that comes back leaves the stroke in progress, and so its gesture, as they were (rule 8).
         ArmedControl = step is PlanReturned ? ArmedControl : null;

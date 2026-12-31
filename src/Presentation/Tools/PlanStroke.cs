@@ -90,7 +90,11 @@ public readonly record struct StrokeSize(int WidthMm, int Depth);
 /// <summary>The intake and slope of a stroke of a ditch.</summary>
 /// <param name="IntakeDepth">Under the shore at its first face, in units of elevation; null while it is the depth of
 /// the stroke.</param>
-public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope);
+public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope)
+{
+    /// <summary>The same slope, with the intake at the depth of the stroke.</summary>
+    internal StrokeBed AtItsDepth => this with { IntakeDepth = null };
+}
 
 /// <summary>What the strokes of a sub-tool that draws areas have.</summary>
 /// <param name="MinAreaSquareMm">An area that covers less than this is not kept.</param>
@@ -103,13 +107,9 @@ public sealed record StrokeRule(SubTool SubTool)
     /// <summary>The size of what is drawn next, which cuts the stroke when it changes; null when it has none.</summary>
     public Func<StrokeSize>? Size { get; init; }
 
-    /// <summary>The intake and slope in force, which the stroke in progress takes whole and a finished one keeps; null
-    /// when it has none.</summary>
-    public Func<StrokeBed>? Bed { get; init; }
-
-    /// <summary>The change of option that goes with a cut of a stroke, in its same step; null when there is none.
-    /// </summary>
-    internal Func<IPlanStep>? AtCut { get; init; }
+    /// <summary>The intake and slope before the player changes them. From then on the plan says those in force, which
+    /// the stroke in progress takes whole and a finished one keeps; null when it has none.</summary>
+    public StrokeBed? FirstBed { get; init; }
 
     /// <summary>Null when the sub-tool draws lines.</summary>
     public AreaRule? Area { get; init; }

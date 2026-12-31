@@ -74,8 +74,7 @@ internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, Strok
 /// there, which the click goes on. One step (rule 6).</summary>
 /// <param name="ended">The stroke in progress as it was, with its size.</param>
 /// <param name="next">The click, with the size of the new stroke.</param>
-/// <param name="alongside">What the tool changes of its options with the cut; null when nothing.</param>
-internal sealed class StrokeCut(PlanStroke ended, PointPlaced next, IPlanStep? alongside) : IPlanStep
+internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
 {
     public void Apply(PlanContent content)
     {
@@ -83,7 +82,6 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next, IPlanStep? a
         content.Strokes.Add(ended);
         content.Add(ended.Points[^1], ended.Anchors[^1], default);
         next.Apply(content);
-        alongside?.Apply(content);
     }
 
     public void Revert(PlanContent content)
@@ -91,7 +89,6 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next, IPlanStep? a
         content.ClearCurrent();
         content.Strokes.Remove(ended);
         content.Load(ended);
-        alongside?.Revert(content);
     }
 }
 
@@ -133,7 +130,8 @@ internal sealed class StrokeReopened(PlanStroke stroke, PlanStroke reopened, int
 /// <summary>A stroke too small to keep is dropped, but ending it is a step all the same.</summary>
 internal sealed class StrokeFinished(PlanStroke stroke, bool isKept) : IPlanStep
 {
-    private bool _emptiesPlan;
+    /// <summary>Whether it dropped the only stroke, the last time it was done.</summary>
+    public bool EmptiesPlan { get; private set; }
 
     public void Apply(PlanContent content)
     {
@@ -143,13 +141,13 @@ internal sealed class StrokeFinished(PlanStroke stroke, bool isKept) : IPlanStep
             content.Strokes.Add(stroke);
         }
 
-        _emptiesPlan = content.Strokes.Count == 0;
+        EmptiesPlan = content.Strokes.Count == 0;
     }
 
     // A dropped area leaves the same as if it had never been drawn.
     public PlanLevels Level(PlanLevels levels)
     {
-        if (_emptiesPlan)
+        if (EmptiesPlan)
         {
             return default;
         }
@@ -225,6 +223,93 @@ internal sealed class LevelChanged(IPlanStep source, int level) : IPlanStep
         present is { } own && own.Source == source ? own with { Value = level } : present;
 }
 
+/// <summary>A change of the intake and slope that a step put: without that step under it, it does nothing.</summary>
+/// <param name="source">Null for those that no step put.</param>
+internal sealed class BedChanged(IPlanStep? source, StrokeBed bed) : IPlanStep
+{
+    public IPlanStep? Source => source;
+
+    public StrokeBed Bed => bed;
+
+    public void Apply(PlanContent content)
+    {
+    }
+
+    public void Revert(PlanContent content)
+    {
+    }
+}
+
+/// <summary>The intake and slope in force of a plan, worked out like the level from the steps that are done. They are
+/// put by the step that starts the plan and by those that change which stroke is in progress: a cut and a stroke
+/// opened again.</summary>
+internal sealed class PlanBeds
+{
+    private readonly Dictionary<IPlanStep, Own> _put = [];
+
+    // What the player has with an empty plan, and what the step that starts the next one puts.
+    private StrokeBed? _chosen;
+    private IPlanStep? _source;
+
+    /// <summary>Null while no sub-tool gives any.</summary>
+    public StrokeBed? InForce { get; private set; }
+
+    public void Choose(StrokeBed bed) => InForce = _chosen = bed;
+
+    public BedChanged Change(StrokeBed bed) => new(_source, bed);
+
+    /// <param name="own">What the step says of its own; null when nothing.</param>
+    public void Put(IPlanStep step, StrokeBed? own, bool startsPlan)
+    {
+        if ((own ?? (startsPlan ? InForce : null)) is { } bed)
+        {
+            _put[step] = new(bed, startsPlan);
+        }
+    }
+
+    // Its later changes may stay under it, where they do nothing: doing it again has to give them back. With the step
+    // that started the plan, what the player had stays chosen.
+    public void Leave(IPlanStep step)
+    {
+        if (InForce is { } bed && _put.TryGetValue(step, out var own))
+        {
+            _put[step] = own with { Bed = bed };
+            _chosen = own.StartsPlan ? bed : _chosen;
+        }
+    }
+
+    /// <summary>The plan is empty again, with the options as they were.</summary>
+    public void Empty() => _chosen = InForce;
+
+    public void Forget()
+    {
+        Empty();
+        _put.Clear();
+    }
+
+    public void WorkOut(IEnumerable<IPlanStep> done)
+    {
+        (InForce, _source) = (_chosen, null);
+        foreach (var step in done)
+        {
+            if (_put.TryGetValue(step, out var own))
+            {
+                (InForce, _source) = (own.Bed, step);
+            }
+            else if (step is StrokeFinished { EmptiesPlan: true })
+            {
+                (InForce, _source) = (_chosen, null);
+            }
+            else if (step is BedChanged change && change.Source == _source)
+            {
+                InForce = change.Bed;
+            }
+        }
+    }
+
+    private readonly record struct Own(StrokeBed Bed, bool StartsPlan);
+}
+
 /// <summary>The steps done and undone on the content of a plan.</summary>
 internal sealed class PlanHistory(PlanContent content)
 {
@@ -232,6 +317,7 @@ internal sealed class PlanHistory(PlanContent content)
     private readonly Stack<IPlanStep> _undone = new();
     private readonly Dictionary<SubTool, Func<Action>> _options = [];
     private readonly Dictionary<IPlanStep, Action> _held = [];
+    private readonly PlanBeds _beds = new();
 
     public bool CanUndo => _done.Count > 0;
 
@@ -239,6 +325,11 @@ internal sealed class PlanHistory(PlanContent content)
 
     /// <summary>Always worked out from the steps that are done, whatever the order in which others left.</summary>
     public PlanLevels Levels { get; private set; }
+
+    /// <summary>The intake and slope in force, worked out in the same way; null while no sub-tool gives any.</summary>
+    public StrokeBed? Bed => _beds.InForce;
+
+    private bool IsEmpty => content.Current.Count == 0 && content.Strokes.Count == 0;
 
     /// <summary>The sub-tool of what the plan holds; null while it is empty.</summary>
     public SubTool? Drawn => content.Current.Count > 0 ? content.CurrentSubTool
@@ -249,12 +340,20 @@ internal sealed class PlanHistory(PlanContent content)
     /// <param name="hold">Holds the value as it is, and returns what puts it back.</param>
     public void Keep(SubTool subTool, Func<Action> hold) => _options[subTool] = hold;
 
-    public void Do(IPlanStep step)
+    /// <summary>Changes the intake and slope of an empty plan, which is not a step (rule 9).</summary>
+    public void ChooseBed(StrokeBed bed) => _beds.Choose(bed);
+
+    /// <summary>The step that changes the intake and slope in force.</summary>
+    public BedChanged BedChange(StrokeBed bed) => _beds.Change(bed);
+
+    /// <param name="bed">The intake and slope the step puts of its own; null when none.</param>
+    public void Do(IPlanStep step, StrokeBed? bed = null)
     {
-        Move(step, step.Apply);
-        _done.Add(step);
+        // [PREGUNTA: aplicada la recomendada] The ditch a cut starts takes its depth as intake.
+        var own = step is StrokeCut ? Bed?.AtItsDepth : bed;
+        _beds.Put(step, own, startsPlan: IsEmpty);
         _undone.Clear();
-        WorkOutLevels();
+        Add(step);
     }
 
     public bool Undo() => CanUndo && TakeBack(_done.Count - 1);
@@ -272,18 +371,29 @@ internal sealed class PlanHistory(PlanContent content)
             return false;
         }
 
-        Move(step, step.Apply);
-        _done.Add(step);
-        WorkOutLevels();
+        Add(step);
         return true;
     }
 
     public void Clear()
     {
+        _beds.Forget();
         _done.Clear();
         _undone.Clear();
         _held.Clear();
-        WorkOutLevels();
+        WorkOut();
+    }
+
+    private void Add(IPlanStep step)
+    {
+        Move(step, step.Apply);
+        _done.Add(step);
+        if (IsEmpty)
+        {
+            _beds.Empty();
+        }
+
+        WorkOut();
     }
 
     // The step that empties the plan holds the option of its sub-tool, and gives it back when it fills the plan again:
@@ -315,13 +425,17 @@ internal sealed class PlanHistory(PlanContent content)
             own.OwnLevel = Levels.InForce?.Value;
         }
 
+        _beds.Leave(step);
         _done.RemoveAt(index);
         Move(step, step.Revert);
         _undone.Push(step);
-        WorkOutLevels();
+        WorkOut();
         return true;
     }
 
-    private void WorkOutLevels() =>
+    private void WorkOut()
+    {
         Levels = _done.Aggregate(default(PlanLevels), (levels, step) => step.Level(levels));
+        _beds.WorkOut(_done);
+    }
 }
