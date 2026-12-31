@@ -1,7 +1,7 @@
 # Historia 050: El tope de un cuarto no frena la acequia en pendiente
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Bloqueada (decisión del usuario: ver «Tras la 054»)
+> **Estado**: Implementada (límites aceptados por el usuario: «Tras la 054»)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -33,7 +33,7 @@ El reparto del agua entre las caras con canal, sin subpasos nuevos ni coste medi
 - En el peor caso, una de 1 × 0,5 con 60 L/s pasaría de unos 6 cm de agua a 9, en 50 de hondo: no rebosa `[cálculo de la revisión]`.
 - Medido solo a 0°. **A 45° no se ha medido**: sus caras son más cortas y piden más subpasos, así que puede ir peor.
 
-`[PREGUNTA: recomendada: cerrarla así y aceptar las dos cosas como límite conocido. A 0,02 queda la acequia más grande, que llega menos de medio minuto tarde; a 0,05, la que está sola en el mapa, unos centímetros más llena. Arreglarlo pide subpasos en todo el mapa, que el usuario ha descartado en la 054]`
+**Decisión (usuario, 2026-12-31): A.** Se cierra así y las dos cosas quedan como límite conocido: a 0,02, la acequia más grande llega menos de medio minuto tarde; a 0,05, la que está sola en el mapa va unos centímetros más llena. Arreglarlo pedía subpasos en todo el mapa, descartado en la 054.
 
 ## Archivos
 Ninguno propio: los de la 054.

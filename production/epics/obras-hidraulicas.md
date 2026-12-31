@@ -102,7 +102,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Hecha |
 | 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Hecha |
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |
-| 050 | [El tope no frena la acequia en pendiente](../stories/obras-hidraulicas/historia-050-el-tope-frena-la-acequia-en-pendiente.md) | Integración | M | por contar | 036 | Bloqueada (036) |
+| 050 | [El tope no frena la acequia en pendiente](../stories/obras-hidraulicas/historia-050-el-tope-frena-la-acequia-en-pendiente.md) | Integración | M | por contar | 036 | Implementada |
 | 051 | [Subpasos al abrir una boca](../stories/obras-hidraulicas/historia-051-subpasos-al-abrir-una-boca.md) | Lógica | M | 3 | 037, 038 | Implementada |
 | 052 | [Un solo comando por plano](../stories/obras-hidraulicas/historia-052-un-solo-comando-por-plano-de-acequias.md) | Lógica | M | 4 | 014 | Implementada |
 | 053 | [Quitar una acequia (la orden)](../stories/obras-hidraulicas/historia-053-quitar-una-acequia.md) | Lógica | M | 5 | 005, 006, 013, 046, 052 | Lista (tras integrar r1238-031-032) |
