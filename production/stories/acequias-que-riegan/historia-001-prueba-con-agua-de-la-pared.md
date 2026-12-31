@@ -1,7 +1,7 @@
 # Historia 001: Prueba con agua de la acequia con pared
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR5
-> **Estado**: Bloqueada (visto bueno del usuario a los criterios)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Prototipo
 > **Estimación**: M
@@ -36,7 +36,7 @@ Gemela de CPU copiada, celdas de 2 m (`GridResolve.CellSizeMm`, las del juego), 
 6. **Referencia**: la misma acequia excavada en terreno llano, sin hondonada.
 
 ## Criterios de aceptación
-Fijados antes de medir. `[PREGUNTA: aplicada la recomendada: tolerancias de 5 % en caudal y 10 % en altura, las mismas de la historia 034 de obras]`
+Fijados antes de medir. Tolerancias de 5 % en caudal y 10 % en altura, las mismas de la historia 034 de obras (aprobadas por el usuario el 2026-12-31).
 - [ ] Caudal de régimen tras la hondonada: el de la referencia ± 5 %.
 - [ ] Altura del agua antes, dentro y después de la hondonada: la de la referencia ± 10 %.
 - [ ] Sin rebose, 0 unidades de agua en las celdas de fuera de la acequia, también en la esquina (CA-61).
