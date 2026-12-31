@@ -240,6 +240,14 @@ void fragment() {
 	if (depth < drawn_min_depth_m) {
 		discard;
 	}
+	// Water beside a ditch does not show inside it through its bank: the mouth is the ribbon's (obras-hidraulicas 017h).
+	vec4 ditch = ditch_field(world_xz);
+	if (ditch_reaches(ditch)) {
+		float ground = ground_without_ditches(world_xz);
+		if (is_in_a_mouth(ditch, ground) && !is_flooded_by_the_sheet(world_xz, ground)) {
+			discard;
+		}
+	}
 
 	// Transparent just at the least drawn depth. At the centre of a cell the depth is the cell's own, so there it shows
 	// water if and only if it meets the threshold; between centres the shore follows the bilinear depth, without the

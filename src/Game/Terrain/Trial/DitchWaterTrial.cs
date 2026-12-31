@@ -11,7 +11,6 @@ using TheGrass.Game.Text;
 using TheGrass.Game.Water;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Game.Terrain.Trial;
 
@@ -47,6 +46,10 @@ public sealed partial class DitchWaterTrial : Node3D
     private const int SlopeUnitsPerRow = 4_000;
     // The depth the faces of the ditches are dug to.
     private const float DitchDepthM = 0.3f;
+    // That of the type by default, whose mouth is wider than the ditch.
+    private const float DeepDitchM = 0.5f;
+    private const float BankSlope = 2f;
+    private const long FirstDeepId = 110;
     // How much of the depth a full ditch holds, and the steps of 1 to 3 cm between one cell and the next.
     private const float FullFill = 0.9f;
     private const float LeastInsideM = 0.001f;
@@ -71,6 +74,8 @@ public sealed partial class DitchWaterTrial : Node3D
         ("river-mouth-10", new Vector3(440, 9, 46), new Vector3(447, 0, 30)),
         ("outfall-10", new Vector3(394, 8, 58), new Vector3(400, 0, 44)),
         ("narrow-10", new Vector3(432, 6, 68), new Vector3(432, 1, 60)),
+        ("deep-10", new Vector3(428, 6, 82), new Vector3(430, 1, 74)),
+        ("beside-river-10", new Vector3(442, 6, 60), new Vector3(449, 0, 52)),
     ];
 
     // Seen from straight above: the centre on the map and the metres from top to bottom of the screen.
@@ -81,6 +86,7 @@ public sealed partial class DitchWaterTrial : Node3D
         ("plan-junctions", 373, 80, 46),
         ("plan-slope", 323, 141, 52),
         ("plan-mouths", 444, 40, 36),
+        ("plan-deep", 432, 73, 16),
     ];
 
     private readonly Terrain3DView _view = new();
@@ -208,21 +214,30 @@ public sealed partial class DitchWaterTrial : Node3D
             _ribbons.Visible = true;
             using var with = await Shot();
             var pixelM = plan.HeightM / with.GetHeight();
-            var (water, outside) = (0, 0);
+            var (water, outside, north, south) = (0, 0, float.PositiveInfinity, float.NegativeInfinity);
             foreach (var (column, row) in Differences(without, with))
             {
                 var x = plan.X + ((column + 0.5f - (with.GetWidth() / 2f)) * pixelM);
                 var z = plan.Z + ((row + 0.5f - (with.GetHeight() / 2f)) * pixelM);
                 water++;
-                outside += IsInsideAMouth(wet, x * 1_000, z * 1_000, pixelM * 1_000) ? 0 : 1;
+                if (!IsInsideAMouth(wet, x * 1_000, z * 1_000, pixelM * 1_000))
+                {
+                    (outside, north, south) = (outside + 1, Math.Min(north, z), Math.Max(south, z));
+                }
             }
 
             GD.Print(string.Create(
                 CultureInfo.InvariantCulture,
                 $"ditch water trial: {plan.Name}-{fill.Name}: {water} water pixels, {outside} outside the mouths "
-                + $"({pixelM * 100:F1} cm a pixel)"));
+                + $"({pixelM * 100:F1} cm a pixel), between z {north:F2} and {south:F2}"));
         }
     }
+
+    private static float DepthOf(PublishedDitch ditch) => ditch.Id >= FirstDeepId ? DeepDitchM : DitchDepthM;
+
+    // The bank goes on up past the width of the ditch where it is deeper than 0.3 m.
+    private static float HalfMouthMm(PublishedDitch ditch) =>
+        (ditch.WidthMm / 2f) + ((DepthOf(ditch) - DitchDepthM) / BankSlope * 1_000);
 
     // Every other one, so that each of a pair side by side is of a kind.
     private static bool StaysDry(PublishedDitch ditch) => ditch.Id % 2 == 0;
@@ -234,7 +249,7 @@ public sealed partial class DitchWaterTrial : Node3D
             var from = new Vector2(chord.First.X, chord.First.Z);
             var to = new Vector2(chord.Second.X, chord.Second.Z);
             var near = Geometry2D.GetClosestPointToSegment(new Vector2(x, z), from, to);
-            return near.DistanceTo(new Vector2(x, z)) <= (ditch.WidthMm / 2f) + slackMm;
+            return near.DistanceTo(new Vector2(x, z)) <= HalfMouthMm(ditch) + slackMm;
         }));
 
     private static IEnumerable<(int Column, int Row)> Differences(Image first, Image second)
@@ -291,6 +306,12 @@ public sealed partial class DitchWaterTrial : Node3D
         _sheetMaterial = _sheet.Attach(Layout, ground, BaseGameContent.WaterView(content));
         _sheet.Visible = true;
         _view.ShareDug(_sheetMaterial);
+        if (Argument(SheetArgument) is null)
+        {
+            // The sheet alone is that of a game without ditches.
+            _view.ShareDitches(_sheetMaterial);
+        }
+
         _ribbonMaterial = _ribbons.Attach(_sheet, Layout, ground);
         _view.ShareDitches(_ribbonMaterial);
         _view.ShareDug(_ribbonMaterial);
@@ -363,7 +384,8 @@ public sealed partial class DitchWaterTrial : Node3D
         _view.RefreshColourMipmaps(chunkCount);
     }
 
-    // Those of the carved trench trial, and one out of the river, one of 0.2 m and one that ends beside the pit.
+    // Those of the carved trench trial, and one out of the river, one of 0.2 m, one that ends beside the pit, one along
+    // the bank of the river, two whose mouths lie 0.2 m apart and two as deep as the type.
     private static IReadOnlyList<PublishedDitch> TrialDitches()
     {
         var shapes = DugTrialShapes.Ditches(HeightOf);
@@ -372,28 +394,35 @@ public sealed partial class DitchWaterTrial : Node3D
             Straight(101, 500, 451_000, 30_000, 431_000, 30_000),
             Straight(102, 200, 422_000, 60_000, 444_000, 60_000),
             Straight(103, 500, 381_000, 45_000, 399_000, 45_000),
+            Straight(104, 500, 449_200, 47_000, 449_200, 57_000),
+            Straight(105, 500, 424_000, 77_600, 440_000, 77_600),
+            Straight(106, 500, 424_000, 78_300, 440_000, 78_300),
+            Straight(110, 500, 424_000, 70_000, 440_000, 70_000),
+            Straight(111, 1_000, 424_000, 74_000, 440_000, 74_000),
         ];
 
-        return [.. shapes.Concat(own).Select(ditch => ditch with { Cells = CellsOf(ditch) })];
+        return [.. shapes.Concat(own).Select(WithCells)];
     }
 
     private static PublishedDitch Straight(long id, int widthMm, int fromX, int fromZ, int toX, int toZ)
     {
-        var faces = Math.Max(1, Math.Abs(toX - fromX) / CellMm);
-        var bed = (int)(GroundUnits - (DitchDepthM * UnitsPerMetre));
-        return new PublishedDitch(
-            id, 0, widthMm, [new(fromX, fromZ), new(toX, toZ)],
-            [.. Enumerable.Repeat(new PublishedDitchFace(Math.Abs(toX - fromX) / faces, bed), faces)], []);
+        // Along one of the axes of the map.
+        var length = Math.Abs(toX - fromX) + Math.Abs(toZ - fromZ);
+        var faces = Math.Max(1, length / CellMm);
+        var ditch = new PublishedDitch(id, 0, widthMm, [new(fromX, fromZ), new(toX, toZ)], [], []);
+        var bed = (int)(GroundUnits - (DepthOf(ditch) * UnitsPerMetre));
+        return ditch with { Faces = [.. Enumerable.Repeat(new PublishedDitchFace(length / faces, bed), faces)] };
     }
 
     // The chain: cell k lies k · T/n along the trace.
-    private static CellIndex[] CellsOf(PublishedDitch ditch)
+    private static PublishedDitch WithCells(PublishedDitch ditch)
     {
         var lengths = ditch.Trace
             .Zip(ditch.Trace.Skip(1), (a, b) => new Vector2(a.X, a.Z).DistanceTo(new Vector2(b.X, b.Z)))
             .ToArray();
-        var cells = new CellIndex[ditch.Faces.Count + 1];
-        for (var k = 0; k < cells.Length; k++)
+        // The type of a cell belongs to the working state of the simulation, which Game does not name.
+        var cells = ditch.Cells.ToList();
+        for (var k = 0; k <= ditch.Faces.Count; k++)
         {
             var along = lengths.Sum() * k / ditch.Faces.Count;
             var chord = 0;
@@ -404,10 +433,10 @@ public sealed partial class DitchWaterTrial : Node3D
 
             var (from, to) = (ditch.Trace[chord], ditch.Trace[chord + 1]);
             var point = new Vector2(from.X, from.Z).Lerp(new Vector2(to.X, to.Z), along / lengths[chord]);
-            cells[k] = new CellIndex(((int)point.Y / CellMm * MapCells) + ((int)point.X / CellMm));
+            cells.Add(new(((int)point.Y / CellMm * MapCells) + ((int)point.X / CellMm)));
         }
 
-        return cells;
+        return ditch with { Cells = cells };
     }
 
     // Level and level less ground of every cell, as the solver paints them (obras-hidraulicas 012b).
@@ -452,12 +481,12 @@ public sealed partial class DitchWaterTrial : Node3D
             var bed = Math.Min(before.BedElevationUnits, after.BedElevationUnits) / UnitsPerMetre;
             var ground = HeightOf(cell % MapCells, cell / MapCells) / UnitsPerMetre;
             // The hole of a mouth holds no water of the ditch.
-            if (ground < bed - DitchDepthM)
+            if (ground < bed - DepthOf(ditch))
             {
                 continue;
             }
 
-            var level = bed + (fill > 0 ? (fill * DitchDepthM) + StepsM[k % StepsM.Length] : 0);
+            var level = bed + (fill > 0 ? (fill * DepthOf(ditch)) + StepsM[k % StepsM.Length] : 0);
             (values[cell * 2], values[(cell * 2) + 1]) = (level, Math.Min(level - ground, -LeastInsideM));
         }
     }

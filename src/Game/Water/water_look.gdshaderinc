@@ -6,6 +6,8 @@
 // cell, in metres (render 024): the depth of the water, but negative while the water is inside the ditch of the cell.
 // Read texel by texel, never filtered: the view does not interpolate the solver (ADR-0010 D9), and a 32-bit float
 // texture need not be filterable on every GPU.
+#include "res://Terrain/ditch_field.gdshaderinc"
+
 uniform highp sampler2D surface : filter_nearest, repeat_disable;
 uniform ivec2 map_cells;
 uniform float cell_side_m;
@@ -54,6 +56,44 @@ vec2 wet_level(vec2 xz) {
 		}
 	}
 	return sum.y > 0.0 ? vec2(sum.x / sum.y, 1.0) : vec2(0.0);
+}
+
+// How far from the edge of a trench, in cells, one of the four around a point may be of those dug: a diagonal.
+const float DUG_CELLS_REACH = 1.5;
+
+// The ground that would be drawn here without the ditches: that of the cells, between their centres, and the shape of
+// what has been dug. The cells of a trench lie at its bottom, lower than the ground drawn beside them: there, the
+// highest.
+float ground_without_ditches(vec2 xz) {
+	vec2 position = xz / cell_side_m - 0.5;
+	ivec2 base = ivec2(floor(position));
+	vec2 fraction = position - vec2(base);
+	vec4 heights;
+	for (int corner = 0; corner < 4; corner++) {
+		ivec2 cell = clamp(base + ivec2(corner & 1, corner >> 1), ivec2(0), map_cells - ivec2(1));
+		vec2 texel = texelFetch(surface, cell, 0).rg;
+		heights[corner] = texel.r - texel.g;
+	}
+	float land = mix(mix(heights.x, heights.y, fraction.x), mix(heights.z, heights.w, fraction.x), fraction.y);
+	vec4 dug = dug_field(xz);
+	if (!dug_reaches(dug)) {
+		return land;
+	}
+	float highest = max(max(heights.x, heights.y), max(heights.z, heights.w));
+	return min(dug.x < cell_side_m * DUG_CELLS_REACH ? highest : land, dug_height(dug));
+}
+
+// Whether a point is in the mouth of a ditch: where its shape lies under that ground. A ditch deeper than its bank is
+// drawn opens wider than its own width.
+bool is_in_a_mouth(vec4 ditch, float ground) {
+	return ditch_reaches(ditch) && ditch_height(ditch) < ground;
+}
+
+// Whether the water in the mouth of a ditch is that of the sheet, which floods the ground there would be: at the
+// opening into a river or a trench. Elsewhere in a mouth it is the ribbon's.
+bool is_flooded_by_the_sheet(vec2 xz, float ground) {
+	vec2 sheet = wet_level(xz);
+	return sheet.y > 0.0 && sheet.x > ground && depth_at(xz) >= drawn_min_depth_m;
 }
 
 // Colour and opacity of water this deep. Transparent just at the least drawn depth.

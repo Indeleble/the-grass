@@ -7,21 +7,26 @@ render_mode blend_mix, depth_draw_never, cull_back;
 stencil_mode read, write, compare_not_equal, 2;
 
 #include "res://Water/water_look.gdshaderinc"
-#include "res://Terrain/ditch_field.gdshaderinc"
 
 varying vec2 world_xz;
 varying float level_m;
 varying flat float is_drawn;
+// How far from the axis, to one side or the other, and how far its own mouth goes.
+varying float across_m;
+varying float half_mouth_m;
 
-// The level at a corner: that of the two cells of the chain it lies between. A cell whose ground lies a whole ditch
-// below the bed here is not one of the ditch but the hole of a mouth, a river or a trench: the other cell's level goes
-// on.
+// Whether a cell of the chain is not of the ditch but the hole of a mouth, a river or a trench: its ground lies a whole
+// ditch below the bed here. The water inside a ditch is painted with a negative depth, so that cell is never a hole.
+bool is_hole(vec2 texel, float bed) {
+	return texel.g >= 0.0 && texel.r - texel.g < bed - ditch_depth_m();
+}
+
+// The level at a corner: that of the two cells of the chain it lies between, or that of the other where one is a hole.
 float chain_level(ivec2 from_cell, ivec2 to_cell, float weight, float bed) {
 	vec2 from_texel = texelFetch(surface, from_cell, 0).rg;
 	vec2 to_texel = texelFetch(surface, to_cell, 0).rg;
-	float lowest_ground = bed - ditch_depth_m();
-	bool is_from_hole = from_texel.r - from_texel.g < lowest_ground;
-	bool is_to_hole = to_texel.r - to_texel.g < lowest_ground;
+	bool is_from_hole = is_hole(from_texel, bed);
+	bool is_to_hole = is_hole(to_texel, bed);
 	if (is_from_hole && !is_to_hole) {
 		return to_texel.r;
 	}
@@ -31,30 +36,8 @@ float chain_level(ivec2 from_cell, ivec2 to_cell, float weight, float bed) {
 	return mix(from_texel.r, to_texel.r, weight);
 }
 
-// Technical tolerance: ground this little under the bed of the ditch is still the bed.
-const float BED_SLACK_M = 0.05;
-
-// The ground of the cells as it is drawn, between their centres.
-float ground_at(vec2 xz) {
-	vec2 position = xz / cell_side_m - 0.5;
-	ivec2 base = ivec2(floor(position));
-	vec2 fraction = position - vec2(base);
-	float heights[4];
-	for (int corner = 0; corner < 4; corner++) {
-		ivec2 cell = clamp(base + ivec2(corner & 1, corner >> 1), ivec2(0), map_cells - ivec2(1));
-		vec2 texel = texelFetch(surface, cell, 0).rg;
-		heights[corner] = texel.r - texel.g;
-	}
-	return mix(mix(heights[0], heights[1], fraction.x), mix(heights[2], heights[3], fraction.x), fraction.y);
-}
-
-// Whether the ground drawn here lies under the ditch: the bank of a trench or of a river it opens into, where the
-// ribbon would hang in the air. A trench is read from its field, since its cells lie lower than the ground drawn beside
-// them.
-bool is_over_a_hole(vec2 xz, float ditch_ground, float cell_ground, float bed) {
-	vec4 dug = dug_field(xz);
-	return dug_reaches(dug) ? dug_height(dug) < ditch_ground : cell_ground < bed - BED_SLACK_M;
-}
+// Technical tolerance: a ribbon paints this little past its own mouth, for the bends of its mesh.
+const float MOUTH_SLACK_M = 0.05;
 
 void vertex() {
 	world_xz = VERTEX.xz;
@@ -64,27 +47,26 @@ void vertex() {
 	ivec2 to_cell = ivec2(CUSTOM0.zw);
 	level_m = chain_level(from_cell, to_cell, CUSTOM1.z, ditch_field(CUSTOM1.xy).y);
 	is_drawn = CUSTOM1.w;
+	// The left corner of a section comes before the right one, both one sample of the field past the mouth.
+	float half_width = distance(VERTEX.xz, CUSTOM1.xy);
+	across_m = (VERTEX_ID & 1) == 0 ? -half_width : half_width;
+	half_mouth_m = half_width - ditch_sample_m;
 	VERTEX.y = level_m;
 	// The mesh has none: up, as that of the sheet.
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
+	// Past its own mouth there may be that of another ditch, dry or with its own water.
+	if (is_drawn < 0.5 || abs(across_m) > half_mouth_m + MOUTH_SLACK_M) {
+		discard;
+	}
 	vec4 field = ditch_field(world_xz);
-	// Never past the drawn edge: what overflows is the sheet's.
-	if (is_drawn < 0.5 || !ditch_reaches(field) || field.x > 0.0) {
-		discard;
-	}
-	float ground = ditch_height(field);
-	float depth = level_m - ground;
-	float cell_ground = ground_at(world_xz);
-	if (depth < drawn_min_depth_m || is_over_a_hole(world_xz, ground, cell_ground, field.y)) {
-		discard;
-	}
-	// Where the sheet already draws over the ground there is, at a mouth, the ribbon leaves it the water. On the bank of a
-	// river that ground may lie under the shape of the ditch.
-	vec2 sheet = wet_level(world_xz);
-	if (sheet.y > 0.0 && sheet.x > min(ground, cell_ground) && depth_at(world_xz) >= drawn_min_depth_m) {
+	float depth = level_m - ditch_height(field);
+	float ground = ground_without_ditches(world_xz);
+	// Out of the mouth is what overflows, which is the sheet's, and the hole the ditch opens into, over which the ribbon
+	// would hang in the air.
+	if (depth < drawn_min_depth_m || !is_in_a_mouth(field, ground) || is_flooded_by_the_sheet(world_xz, ground)) {
 		discard;
 	}
 	vec4 colour = water_colour(depth);
