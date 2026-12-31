@@ -419,7 +419,7 @@ public sealed class SessionTerraformingTests
         Assert.Equal([Cell(9, RiverRow + 1)], PileCells(session));
     }
 
-    // CA-H055-3
+    // CA-H055-3: the batters of the dry banks are other segments, and go on.
     [Fact]
     public void OnTheFirstDay_ACutUnderTheSettledRiverWaitsUnderWater()
     {
@@ -430,8 +430,7 @@ public sealed class SessionTerraformingTests
 
         SessionFixture.Run(session, StepsBeforeAnySheet);
 
-        Assert.True(session.Terraforming.Orders.Segments.TryGet(new SegmentId(1), out var segment));
-        Assert.Equal(SegmentState.Underwater, segment.State);
+        Assert.Equal(SegmentState.Underwater, SegmentAt(session, Cell(16, RiverRow)).State);
         Assert.Equal(bed, session.Terrain.Surface(Cell(16, RiverRow)));
     }
 
@@ -535,6 +534,14 @@ public sealed class SessionTerraformingTests
                 Outcrops = [Outcrop("outcrop-0", cell, baseUnits, cubicCentimetres)],
             },
         };
+    }
+
+    private static Segment SegmentAt(GameSession session, CellIndex cell)
+    {
+        var segments = session.Terraforming.Orders.Segments;
+        var id = Assert.Single(segments.All(), id => segments.CellsOf(id).ToArray().Any(target => target.Cell == cell));
+        Assert.True(segments.TryGet(id, out var segment));
+        return segment;
     }
 
     private static GameSession WithASettledRiver()
