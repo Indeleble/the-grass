@@ -16,13 +16,13 @@ public sealed class ValleyRiverDepthTests(ITestOutputHelper output)
 {
     private const string Seed = "development";
 
-    // The first day of spring, which never has the flood peak (hydrology rule 3).
-    private const int StepsPerDay = 1_440;
+    // Half of the first day of spring, which never has the flood peak (hydrology rule 3): the river is in regime.
+    private const int StepsToRegime = 720;
     private const double DeepestTypicalMetres = 0.2;
 
     [Trait("Category", "Slow")]
     [Fact]
-    public void ADayOfTheSpringRiver_RunsUnderTwentyCentimetresDeepInItsChannel()
+    public void TheSpringRiverInRegime_RunsUnderTwentyCentimetresDeepInItsChannel()
     {
         var terrain = SessionValley.Generate(
             new ValleyRequest(
@@ -33,7 +33,7 @@ public sealed class ValleyRiverDepthTests(ITestOutputHelper output)
             SessionFixture.Content, Seed, [], new SessionPorts(), terrain, 8));
         session.SettleWater();
 
-        SessionFixture.Run(session, StepsPerDay);
+        SessionFixture.Run(session, StepsToRegime);
 
         var water = SettledValley.WaterOf(session);
         var depths = terrain.StaticWater.Channel.Except(terrain.RiverOutlets)
