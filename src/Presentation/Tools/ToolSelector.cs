@@ -58,7 +58,9 @@ public sealed class ToolSelector
     private readonly Dictionary<string, InputProfile> _profiles;
 
     /// <param name="profiles">The profiles of the input catalogue; every one a tool can need must be there.</param>
-    public ToolSelector(IToolPlanSlot roads, IToolPlanSlot terrain, IReadOnlyList<InputProfile> profiles)
+    public ToolSelector(
+        IToolPlanSlot roads, IToolPlanSlot terrain, IReadOnlyList<InputProfile> profiles,
+        IToolPlanSlot? ditches = null)
     {
         ArgumentNullException.ThrowIfNull(roads);
         ArgumentNullException.ThrowIfNull(terrain);

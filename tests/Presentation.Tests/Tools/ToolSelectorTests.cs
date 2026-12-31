@@ -25,6 +25,7 @@ public class ToolSelectorTests
     [Theory]
     [InlineData(ToolKind.Roads, SubTool.Draw, "roads_draw")]
     [InlineData(ToolKind.Terrain, SubTool.Excavate, "terrain_excavate")]
+    [InlineData(ToolKind.Ditches, SubTool.Ditch, "ditches_ditch")]
     public void ChoosingATool_ActivatesItsDefaultSubToolAndProfile(ToolKind tool, SubTool expected, string profile)
     {
         _selector.Select(tool);
@@ -57,6 +58,7 @@ public class ToolSelectorTests
     [InlineData(SubTool.SlopedPlane, false)]
     [InlineData(SubTool.Terrace, false)]
     [InlineData(SubTool.Wall, true)]
+    [InlineData(SubTool.Ditch, true)]
     public void ASubToolNotMadeYet_HasAReasonAndCannotBeChosen(SubTool subTool, bool available)
     {
         var tool = Enum.GetValues<ToolKind>().Single(kind => ToolSelector.SubToolsOf(kind).Contains(subTool));
@@ -274,20 +276,93 @@ public class ToolSelectorTests
         Assert.Equal("below", action);
     }
 
-    [Fact]
-    public void AMissingProfile_IsRejected()
+    [Theory]
+    [InlineData("roads_edit")]
+    [InlineData("ditches_ditch")]
+    public void AMissingProfile_IsRejected(string absent)
     {
-        var incomplete = Profiles().Where(profile => profile.Id != "roads_edit").ToList();
+        var incomplete = Profiles().Where(profile => profile.Id != absent).ToList();
 
         var error = Assert.Throws<ArgumentException>(() => new ToolSelector(_roads, _terrain, incomplete));
 
-        Assert.Contains("roads_edit", error.Message, StringComparison.Ordinal);
+        Assert.Contains(absent, error.Message, StringComparison.Ordinal);
+    }
+
+    // Story obras-hidraulicas 015c.
+    [Fact]
+    public void Ditches_HaveOneSubTool() =>
+        Assert.Equal([SubTool.Ditch], ToolSelector.SubToolsOf(ToolKind.Ditches));
+
+    [Fact]
+    public void ChoosingAndLeavingDitches_TouchesNeitherThePlansNorTheOptionsOfTheOthers()
+    {
+        var ditches = new FakePlan();
+        var selector = new ToolSelector(_roads, _terrain, Profiles(), ditches);
+        selector.Select(ToolKind.Roads);
+        selector.SelectSubTool(2);
+        selector.Select(ToolKind.Terrain);
+        selector.SelectSubTool(3);
+        selector.Select(ToolKind.Ditches);
+        _roads.Calls.Clear();
+        _terrain.Calls.Clear();
+
+        selector.Back(BackTrigger.RightClick);
+        selector.Back(BackTrigger.Escape);
+
+        Assert.Null(selector.Active);
+        Assert.Empty(_roads.Calls);
+        Assert.Empty(_terrain.Calls);
+        Assert.Equal(["back", "back", "release"], ditches.Calls);
+        Assert.Equal(SubTool.Edit, selector.Options(ToolKind.Roads).SubTool);
+        Assert.Equal(SubTool.Fill, selector.Options(ToolKind.Terrain).SubTool);
+    }
+
+    [Fact]
+    public void TheDitchPlan_IsItsOwnAndStaysAfterLeaving()
+    {
+        var ditches = new FakePlan { HasContent = true };
+        var selector = new ToolSelector(_roads, _terrain, Profiles(), ditches);
+
+        selector.Select(ToolKind.Ditches);
+        selector.Select(ToolKind.Roads);
+        selector.Exit();
+
+        Assert.True(selector.HasPendingPlan(ToolKind.Ditches));
+        Assert.False(selector.HasPendingPlan(ToolKind.Roads));
+        Assert.False(selector.HasPendingPlan(ToolKind.Terrain));
+        Assert.Equal(["release"], ditches.Calls);
+    }
+
+    [Fact]
+    public void DitchOptions_AreTheirOwnAndItsSafeguardsComeBackOnLeaving()
+    {
+        _selector.Select(ToolKind.Ditches);
+        _selector.Options(ToolKind.Ditches).Magnet = false;
+
+        Assert.True(_selector.Options(ToolKind.Roads).Magnet);
+        Assert.True(_selector.Options(ToolKind.Terrain).Magnet);
+        _selector.Exit();
+        Assert.True(_selector.Options(ToolKind.Ditches).Magnet);
+    }
+
+    [Fact]
+    public void WithoutADitchPlan_ThereIsNothingPendingNorToStepBackFrom()
+    {
+        _terrain.HasContent = true;
+        _selector.Select(ToolKind.Ditches);
+
+        Assert.False(_selector.HasPendingPlan(ToolKind.Ditches));
+        _selector.Back(BackTrigger.Escape);
+
+        Assert.Null(_selector.Active);
+        Assert.Empty(_terrain.Calls);
     }
 
     private static readonly string[] ProfileIds =
     [
         "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
         "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
+        "ditches_ditch",
     ];
 
     private static List<InputProfile> Profiles() => [.. ProfileIds.Select(id => new InputProfile(id, [id]))];

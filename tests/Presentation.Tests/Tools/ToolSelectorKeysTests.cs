@@ -96,6 +96,21 @@ public sealed class ToolSelectorKeysTests
         Assert.Null(_selector.Active);
     }
 
+    // Story obras-hidraulicas 015c: the tool is not mounted in the game yet, so no key of the data opens it.
+    [Fact]
+    public void NoKeyOfTheData_OpensTheDitches()
+    {
+        foreach (var binding in Data.Bindings)
+        {
+            var modifiers = binding.Modifiers.Aggregate(
+                KeyModifiers.None, (all, name) => all | Enum.Parse<KeyModifiers>(name, true));
+
+            _selector.OpenByKey(_keys, new KeyPress(binding.Input, string.Empty, modifiers), keyboardTaken: false);
+
+            Assert.NotEqual(ToolKind.Ditches, _selector.Active);
+        }
+    }
+
     private bool Press(string key) => _selector.OpenByKey(_keys, new KeyPress(key, string.Empty), keyboardTaken: false);
 
     private static ActionResolver ResolverOf(IReadOnlyList<ControlBinding> bindings) => new(

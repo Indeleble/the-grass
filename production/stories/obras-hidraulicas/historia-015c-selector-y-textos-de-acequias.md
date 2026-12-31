@@ -1,11 +1,11 @@
 # Historia 015c: La herramienta de acequias en el selector, y sus textos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 28 y 31
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1218-015c
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1216: creada al partir la 015)
 
@@ -56,7 +56,11 @@ Nada.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (con `ToolKind.Ditches`, `SubTool.Ditch` y el parámetro `ditches` declarados sin comportamiento): `dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~Tools.ToolSelector|FullyQualifiedName~DitchReasonTexts"` → 57 con error, 49 superados.
+- `ToolSelectorTests.Ditches_HaveOneSubTool`: `Expected: [Ditch] · Actual: [Level, Excavate, Fill, SlopedPlane, Terrace, ···]`.
+- `ToolSelectorTests.ChoosingATool_…(Ditches)`: `Expected: Ditch · Actual: Excavate`.
+- `DitchReasonTextsTests.EveryDitchReason_HasItsText`: `Assert.False() Failure` (el texto falta).
+- `DitchReasonTextsTests.TheSubToolOfDitches_HasItsName`: `Expected: "Ditch" · Actual: null`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
