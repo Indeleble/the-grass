@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
