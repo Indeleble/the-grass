@@ -500,3 +500,11 @@ Fuente: `production/informes/revisiones/previa-r1159-boca.md`; obras-hidraulicas
 - Desde el paso de la edición y hasta que el resumen la trae, N₂ cuenta el largo de las caras nuevas y el hondo que pueden llegar a tener. Después, como antes. Sin acequias no cambia nada.
 - Motivo: con el retardo del resumen, abrir una boca echa agua fuera (hasta 11,5 m³ con 50 caras de 1 m; unos 200 L contando la acequia desde el principio).
 - El margen extra por velocidad se mide en la 051 y no se decide aquí.
+
+### 2026-12-31: pared, compuerta de borde y hueco en el muro (D1, D5 y D6). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: `production/informes/cambios-pendientes-2026-12-31.md`, bloque A; obras hidráulicas, reglas 3, 6 y 13. Sin medir.
+- **Pared (D1).** Matiza la nota del 2026-12-29 («nunca por encima de la celda»): con pared, el fondo puede quedar por encima de la celda. La celda cuenta para el agua como un muro bajo con la zanja en lo alto. **Por comprobar con agua antes de programarlo.**
+- **Desagüe de los extremos.** Excepción a la nota del 2026-12-29: una esquina con pared no es una cara abierta. Los extremos no cambian.
+- **Compuerta de borde (D6).** Una cara lateral con compuerta es una cara abierta con apertura. A diferencia de la del extremo, su apertura es estado: entra en el guardado y en el hash.
+- **Hueco abierto (D5).** Si el borde de la acequia llega a la coronación, el muro se abre en esa celda y el agua pasa a cielo abierto; si queda por debajo, es el conducto cubierto de D5. El límite de una celda de grueso y cruce recto se mantiene, porque es lo medido.

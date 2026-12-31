@@ -255,7 +255,7 @@ Para cada uno de los `n_oficios` del colono, la integral cerrada de F4 desde `ed
 |---|---|---|
 | `atributos` | `id`, `practicable`, `declina_con_edad` | Cuerpo (sí, sí), Manos (sí, no), Cabeza (sí, no), Salud (no, sí) |
 | `categorias_habilidad` | `id`, `atributo_referencia`, `oficio_previo` | Madera, Construcción, Logística, Minería → Cuerpo; Piedra, Artesanía → Manos; Agricultura, Recolección, Organización → Cabeza. Todas con `oficio_previo` = sí salvo Minería, Artesanía y Organización |
-| `tecnicas` | `id`, `categoria`, `nivel` (oficial o maestro), `descubierta_al_inicio` Las cuatro del MVP (decisión del usuario, 2026-12-17): **trasmocho** (Madera, oficial: talar dejando que el árbol rebrote; dormida, se tala a ras), **acolchado con paja** (Agricultura, oficial: menos evaporación en el campo), **acequia revestida de piedra** (Construcción, oficial: menos pérdida por el lecho) y **terraza de piedra seca alta** (Piedra, maestro, con puestos de principal Manos: permite cultivar laderas). Sus efectos los especifica cada dueño de contenido |
+| `tecnicas` | `id`, `categoria`, `nivel` (oficial o maestro), `descubierta_al_inicio` Las cuatro del MVP (decisión del usuario, 2026-12-17): **trasmocho** (Madera, oficial: talar dejando que el árbol rebrote; dormida, se tala a ras), **acolchado con paja** (Agricultura, oficial: menos evaporación en el campo), **acequia revestida de piedra** (Construcción, oficial: menos pérdida por el lecho; en el MVP sin colonos se puede construir sin la técnica: decisión del usuario, 2026-12-31) y **terraza de piedra seca alta** (Piedra, maestro, con puestos de principal Manos: permite cultivar laderas). Sus efectos los especifica cada dueño de contenido |
 
 **Valores**
 
