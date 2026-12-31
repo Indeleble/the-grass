@@ -1,13 +1,13 @@
 # Historia 036: Dato de filtración de los muros, a 0
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR8
-> **Estado**: Lista
+> **Estado**: Lista (tras integrar r1219-caudal)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1243: creada)
 
 ## Contexto
 **Origen**: el dato existe para cuando haya lluvia y suelo; hoy los muros no dejan pasar agua.
@@ -23,7 +23,7 @@
 ## Criterios de aceptación
 - [ ] `seepage_mm_per_day` = 0 en madera y en piedra se carga y cuenta en el hash del contenido.
 - [ ] Un valor negativo o ausente detiene la carga con un mensaje que nombra material y parámetro.
-- [ ] Ningún cálculo lo lee: el agua es la misma.
+- [ ] Ningún cálculo lo lee. No lleva test: se comprueba en la revisión, buscando el nombre en `src/` (solo la carga y el hash del contenido).
 
 ## Archivos
 Producción: 4 (≤ 5).
@@ -31,7 +31,7 @@ Producción: 4 (≤ 5).
 - `data/world/terraforming/terraforming.schema.json`
 - `src/Content/TerraformingBinding.cs`
 - `src/Simulation/World/Terraforming/TerraformingDefinition.cs`
-Tests: los de contenido de `terraforming` (casos nuevos).
+Tests: `TerraformingDataTests` (casos nuevos). `WallMaterialParameters` se crea por posición: hay que añadir el valor en `CancelWorkOrderTests`, `TerraformingSamples` y `WallMaterialReservationTests`.
 
 ## Fuera de alcance
 - Que un muro filtre: cuando haya lluvia y suelo (hidrología).
@@ -48,6 +48,7 @@ Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-
 ## Dependencias
 - **Depende de**: ninguna.
 - **Desbloquea**: —.
+- **Espera a que se integre `sesion/r1219-caudal`**: toca los mismos cuatro archivos.
 - **En serie con**: —.
 
 ## Evidencias

@@ -28,7 +28,7 @@
 - [x] Solo se optimiza lo que la medida señale. Candidatos: no pintar hierba ni camino donde el tallado los tapa del todo; dos variantes del sombreador, con y sin tallado, que cambian al aparecer la primera tesela (prevista en suavizado 006; no mejora las vistas con zanja); menos lecturas de hierba.
 - [x] Antes y después, las capturas de `DugTrial` tienen 0 píxeles distintos. Si una mejora cambia la imagen, no se aplica: se propone al usuario con las dos capturas.
 - [x] Si no se llega a 1,45 ms, la sesión para e informa con la tabla: la 017e no empieza y el usuario decide (reserva: opción A, pintada).
-- [ ] Revisión de `godot-shaders-specialist` antes de `Implementada`.
+- [x] Revisión de `godot-shaders-specialist` antes de `Implementada`. — sin defectos (`previa-r1118-hueco-gpu.md`, 2026-12-29)
 
 ## Archivos
 Producción: 4 (≤ 5). Reales: los de abajo; `dug_field.gdshaderinc` no se ha tocado.
@@ -99,6 +99,19 @@ Capturas: `evidencias/obras-hidraulicas-017a/suelo-sin-proyectar-sombra.png` (iz
 ## Decisiones propias
 - Vistas del valle: centro del mapa; a 150 m, ojo a (0, 106, 106) m; junto al cruce, (0, 12, 17); rasante, (−70, 6, 2). [PREGUNTA: aplicada la recomendada]
 - Las zanjas del valle se escriben directamente como teselas del campo, sin excavar en la simulación. [PREGUNTA: aplicada la recomendada]
+
+## Revisión de código
+**Sesión r1249-fichas-listas (2026-12-31), solo lectura, sobre `main` en `6811c21cb`: sin defectos serios ni medios; 2 menores.** Sin compilar ni medir de nuevo. Antes: revisión de la principal y del especialista (`previa-r1118-hueco-gpu.md`, aprobada).
+
+- **Sombreadores: no falta ninguna revisión.** `godot-shaders-specialist` revisó este cambio antes de integrar. La 017e amplió después la misma condición a las acequias, con dos pasadas suyas (`previa-r1132-tallar.md`).
+- **Correcto:** `terrain_surface.gdshader:967` usa la misma condición que `dug_paint`, así que lo que se salta en sombras no está tallado; `DEPTH` se escribe en todos los caminos; el pase de cámara no cambia. El medidor y `SurfaceMaterial` (`Terrain3DView.cs:126`) están bajo `#if TOOLS`.
+
+| Hallazgo (sin arreglar) | Dónde | Gravedad |
+|---|---|---|
+| El medidor quita la escritura de `DEPTH` buscando dos líneas literales del sombreador. Si cambia su texto, `Replace` no hace nada y «sin escribir `DEPTH`» sale igual que «todo», sin aviso. Hoy coinciden. Debería fallar si no las encuentra | `src/Game/Terrain/Trial/DugTrial.Gpu.cs:156` | Menor |
+| Los comentarios dicen que las derivadas se toman «before any branch, for every pixel», pero desde esta historia `paint_grass` y `paint_road` están dentro de `if (is_needed)`. No se ve: solo ocurre en sombras, donde el color no cuenta | `src/Game/Terrain/terrain_surface.gdshader:567` y `:680` | Menor (comentario) |
+
+**Pendiente:** el usuario no ha visto las capturas.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -7,12 +7,12 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1243: creada)
 
 ## Contexto
 **Origen**: la posición media y la pérdida de la hoja son datos y hoy no están en ningún sitio.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), F2 y Parámetros.
-**Pruebas**: las reglas de validación de la especificación (no hay CA propio).
+**Pruebas**: las reglas de validación de la especificación (no hay CA propio); los casos van en `Ranges` y `JustOutsideRanges` de `WaterCoreDataTests`.
 **Requisitos**: TR-ohid-003.
 **ADR**: ADR-0020 (nota de S-7e), ADR-0013; aprobados.
 **Ensamblados**: Simulation, Content · **APIs de Godot**: ninguna
@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] `half_opening_fraction` = 0,5 y `gate_loss` = 2,7 se cargan con esos valores.
-- [ ] `gate_loss` fuera de 2,0–4,0, `half_opening_fraction` fuera de su rango de la especificación, o cualquiera de los dos ausente: la carga se detiene y el mensaje nombra el parámetro. No se recorta.
+- [ ] `gate_loss` fuera de 2,0–4,0, `half_opening_fraction` fuera de 0,1–0,9, o cualquiera de los dos ausente: la carga se detiene y el mensaje nombra el parámetro. No se recorta.
 - [ ] Los dos cuentan en el hash del contenido.
 
 ## Archivos

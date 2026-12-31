@@ -1,13 +1,13 @@
 # Historia 001: Prueba con agua de la acequia con pared
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR5
-> **Estado**: Lista
+> **Estado**: Bloqueada (visto bueno del usuario a los criterios)
 > **Capa**: Núcleo
 > **Tipo**: Prototipo
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: la acequia con pared cruza una hondonada con el fondo más alto que el terreno. Nada de eso está medido, y la épica no deja escribir la pared (AR6) sin esta prueba.
@@ -27,7 +27,7 @@
 - **B. Fondo por encima de la celda.** Cambia `DitchCells`, `DitchLevel`, `ChannelFlux` y el sombreador. **Solo se mide si A no cumple.**
 
 ## Montaje
-Gemela de CPU copiada, celdas de 1 m, acequia de 0,5 × 0,5 m, aportes del 25 % y del 80 % de la sección llena, 2 h de juego.
+Gemela de CPU copiada, celdas de 2 m (`GridResolve.CellSizeMm`, las del juego), acequia de 0,5 × 0,5 m, aportes del 25 % y del 80 % de la sección llena, 2 h de juego.
 1. Hondonada de tres caras de 0,60 m (CA-62) y de 1,00 m (el tope, CA-63).
 2. Hondonada con una esquina de 90° dentro, y otra a 45°.
 3. Extremo de la acequia sobre la pared, abierto y cerrado.
@@ -60,7 +60,7 @@ Prototipo: `prototypes/spike-acequia-con-pared/` (código copiado, sin referenci
 - El conducto bajo un muro ([021](historia-021-conducto-en-la-gemela.md)).
 
 ## Preguntas abiertas
-- El usuario da el visto bueno a la tabla de criterios antes de medir (lo pide `/spike`).
+- El usuario da el visto bueno a los criterios y a sus tolerancias antes de medir (lo pide `/spike`). Una sesión sin ventana no puede pedírselo: se le pregunta antes de repartirla.
 
 ## Deuda
 Ninguna conocida; no toca `src/`.
@@ -69,7 +69,7 @@ Ninguna conocida; no toca `src/`.
 Nada.
 
 ## Dependencias
-- **Depende de**: ninguna.
+- **Depende de**: el visto bueno del usuario; ninguna historia.
 - **Desbloquea**: 028 a 032, junto con la decisión C7.
 
 ## Evidencias

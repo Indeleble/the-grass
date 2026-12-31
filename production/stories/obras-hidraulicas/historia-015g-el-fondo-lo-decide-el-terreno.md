@@ -1,13 +1,13 @@
 # Historia 015g: El fondo de la acequia lo decide el terreno
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Lista
+> **Estado**: Lista (tras integrar r1238-031-032)
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1240: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1240: creada)
 
 ## Contexto
 **Origen**: decisión del usuario del 2026-12-31 (`production/informes/sentido-del-agua-2026-12-31.md`): «la dirección del agua la da el propio agua, irá donde haya hueco».
@@ -51,6 +51,8 @@ Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs` y `tests/Pre
 
 ## Riesgos
 - Los largos de cara se reparten con `⌊T·k/n⌋` desde el principio del trazo, y abrir un arco cerrado o recortar en la orilla también miran desde el principio. Para que A→B y B→A den lo mismo al milímetro, el trazo se orienta antes de esos pasos, no después.
+- El lado alto de cada acequia solo se sabe **después** de recortar, y en un trazo que cruza un hueco puede no ser el mismo en todas. Son dos pasos: primero, un sentido fijo para el trazo entero que no dependa del dibujo (por ejemplo, desde la punta de menor índice), y con él se abren los arcos y se recorta; después, cada acequia se da la vuelta si su lado alto es el otro.
+- `Levels`, `Segment` y `Place` pasan a contarse desde el lado alto, no desde donde se empezó a dibujar. Hoy no los lee nadie de Presentation; la 016b sí lo hará. Se dice en el comentario de `DitchTracePreview`.
 
 ## Deuda
 - `comprobar-deuda.ps1 -Archivos` con los cuatro.
@@ -61,7 +63,7 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 ## Dependencias
 - Depende de: 015 (integrada).
 - **Espera a que se integre `sesion/r1238-031-032`**: tiene reclamado `src/Simulation/HydraulicWorks/*`.
-- Desbloquea: 015h, 015i y 016.
+- Desbloquea: 015h, 015i, 015e y 016g.
 - En serie con: las que toquen `DitchPlanEvaluator.cs`.
 
 ## Evidencias

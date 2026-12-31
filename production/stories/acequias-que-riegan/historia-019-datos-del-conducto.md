@@ -1,18 +1,18 @@
 # Historia 019: Datos del conducto: altura y pérdida
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR3
-> **Estado**: Lista
+> **Estado**: Lista (tras integrar r1238-031-032)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1243: creada)
 
 ## Contexto
 **Origen**: el conducto bajo un muro necesita su altura y su pérdida, por tipo de acequia.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), regla 13 y Parámetros.
-**Pruebas**: la validación de la especificación (no hay CA propio).
+**Pruebas**: CA-44.
 **Requisitos**: TR-agua-019.
 **ADR**: ADR-0020 (D5), ADR-0013; aprobados.
 **Ensamblados**: Simulation, Content · **APIs de Godot**: ninguna
@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] `earth` carga `conduit_local_loss` = 1,5 y `conduit_height_m` = 0,5.
-- [ ] `conduit_local_loss` fuera de 1,0–2,8, `conduit_height_m` fuera de 0,2–1 o cualquiera de los dos ausente: la carga se detiene y el mensaje nombra tipo y parámetro.
+- [ ] `conduit_local_loss` fuera de 1,0–2,8, `conduit_height_m` fuera de 0,2–1 o cualquiera de los dos ausente: la carga se detiene y el mensaje nombra el parámetro (CA-44).
 - [ ] Cuentan en el hash del contenido.
 
 ## Archivos
@@ -31,7 +31,7 @@ Producción: 4 (≤ 5).
 - `data/water/hydraulic_works/ditch_types.schema.json`
 - `src/Content/DitchTypeBinding.cs`
 - `src/Simulation/HydraulicWorks/DitchType.cs`
-Tests: los de contenido de `ditch_types` (casos nuevos).
+Tests: `DitchTypeBindingTests` (casos nuevos). Los campos de `DitchType` son obligatorios: hay que añadirlos también a los tipos de prueba de `BuildDitchTests`, `DitchBedTests`, `DitchesTests`, `ChannelMouthTests`, `DitchPlanEvaluatorTests` y `DitchPlanControllerHarness`.
 
 ## Fuera de alcance
 - Usarlos: [021](historia-021-conducto-en-la-gemela.md).
@@ -48,7 +48,7 @@ Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-
 ## Dependencias
 - **Depende de**: ninguna.
 - **Desbloquea**: 020 y 021.
-- **En serie con**: 028 y 033 (mismos cuatro archivos): conviene una sola sesión para las que estén libres.
+- **En serie con**: `r1238-031-032` (reclama `src/Simulation/HydraulicWorks/*`, donde está `DitchType.cs`): se reparte cuando esté integrada; 028 y 033 (mismos cuatro archivos): conviene una sola sesión para las que estén libres.
 
 ## Evidencias
 - **Tipo**: Datos · **Exigido**: tests de carga en verde.
