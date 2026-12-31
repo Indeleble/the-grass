@@ -26,7 +26,7 @@
 - **No hay dato de la pendiente máxima** (0,05 en la especificación): solo está en el esquema, como tope del valor por defecto.
 
 ## Partición (r1215, 2026-12-31)
-La ficha preveía 5 archivos; con lo de arriba salen 16. Se parte en cuatro, en este orden; las tres primeras las escribe la principal:
+La ficha preveía 5 archivos; con lo de arriba salen 17. Se parte en cuatro, en este orden; las tres primeras las escribe la principal:
 
 | Historia | Archivos | Criterios |
 |---|---|---|
