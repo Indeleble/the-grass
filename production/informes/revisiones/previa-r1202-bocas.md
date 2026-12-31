@@ -6,7 +6,7 @@ Veredicto: CON DEFECTOS
 Hallazgos abiertos: 2
 Deuda solucionable pendiente: 0
 
-> Recuento tras el segundo repaso, `r1210-repaso-041` (2026-12-31), al final; el de `r1208-repaso-041` dejó 3 abiertos. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
+> Recuento tras el tercer repaso, `r1211-repaso-041` (2026-12-31), al final: hallazgos 11 y 12. El segundo (`r1210`) dejó 2 abiertos, el 9 y el 10; el primero (`r1208`), 3. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
 
 Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchMouths.Cut`: en arcos pierde trozos y en esquinas mete la acequia en el hueco.
 
@@ -117,3 +117,28 @@ Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchM
 **Para el usuario, no cuenta como hallazgo**: una zanja rellenada hasta su cota original en una hondonada natural sigue siendo hueco aunque quede solo 1 cm por debajo de sus orillas, y parte la acequia en dos (ejecutado). Cumple el criterio 7 a la letra, pero roza el 6 («una hondonada natural no es hueco»). Si molesta al jugar (016), haría falta una profundidad mínima en `data/`.
 
 **Octavo archivo**: solo separa código de la historia; no es hallazgo.
+
+## Tercer repaso, `6236d81c6`..`cdfc51574` (r1211, 2026-12-31)
+**Hallazgos 9 y 10: sus ejemplos, cerrados.** Quedan abiertos el 11 (el resto del 10) y el 12 (lo trae el arreglo), los dos en `DitchHoles.cs`. Los tests van antes que el arreglo.
+
+**Pruebas**: `Preview` y `BuildDitchTests`, 232 superados. `comprobar-premisas` y `comprobar-historia`, limpios. Los ejemplos de abajo, ejecutados en memoria con el `World` de los tests. Rápidas enteras, lentas y `comprobar-antes-de-revisar.ps1`: no repetidas.
+
+11. **[MEDIO] El terreno excavado alrededor solo cuenta si esa obra se confirmó después de una zanja; si no, el trazo sigue desapareciendo sin aviso.**
+   - **Dónde**: `DitchHoles.cs:86` y `127` (`_levelled`) lee las obras sin forma de `Excavations`, pero `WorkOrders.Excavations.cs:25` no publica las anteriores a la primera obra con forma. Leído en el código; los ejemplos ponen a mano lo que se publicaría.
+   - **Ejemplo A**: cauce en la fila 5, todo lo de alrededor excavado a su cota y ninguna zanja en la partida; trazo por la fila 5: 0 acequias y ningún motivo. Con esa obra en la lista sale 1, construible. `Evaluate_AlongAHollowWithTheGroundDugAround_…(false, …)` la pone en la lista sin ninguna zanja, lo que el juego no publica: por eso pasa.
+   - **Ejemplo B**: explanada de 1 m y, después, una zanja a la misma cota que la ensancha por un borde; trazo a lo largo de esa franja: 0 acequias y ningún motivo. Con la explanada en la lista sale 1.
+   - **Consecuencia**: incumple el criterio 7 (la celda no está más baja que su vecina de tierra), y el jugador no ve por qué no sale nada.
+   - **Arreglo propuesto**: no depender de quién excavó la tierra de al lado: que baste cualquier tierra que no quede más alta, y quitar `_levelled`. Las celdas entre dos orillas más altas ya quedan fuera por `IsBetweenHigherBanks`. Sin probar: tiene que pasar los barridos de `Holes.cs`. Tests con A y B y la lista tal como se publica.
+
+12. **[MEDIO] En una curva del cauce rellenada por encima de una de sus orillas, un trazo a lo largo del relleno desaparece sin aviso.**
+   - **Dónde**: `DitchHoles.cs:161-173` (`IsBetweenBanksOfBed`), segunda condición. Con una orilla más baja y otra más alta toma el paso por una salida y mira la otra dirección, que en una curva da dos veces con la misma orilla, la alta.
+   - **Ejemplo**: cauce curvo de 3 celdas de ancho, orilla oeste 20 cm por encima del relleno y orilla este 20 cm por debajo; trazo de 12 m por el relleno: 0 acequias y ningún motivo. Con la orilla este a la cota del relleno sale 1, construible. A través, bien en los dos casos.
+   - **Consecuencia**: el relleno está por encima de su orilla este y no es hueco (criterio 7). Vuelve el hallazgo 4 en ese caso; por lectura, antes de `444195133` salía bien.
+   - **Arreglo propuesto**: que la otra dirección solo decida si da con las dos orillas del cauce y no dos veces con la misma, o mirar si se llega sin subir a la orilla baja por un lado y no por el extremo. Test con ese ejemplo, sin perder el del hallazgo 9 en un cauce.
+
+**`IsLevelWithTheLand`, lo demás**: no seguir la letra de los hallazgos 9 y 10 está justificado. Buscar las orillas a través del eje de la zanja es correcto, y el recorrido no se escapa por el extremo abierto.
+
+**No cuentan como hallazgo, con su destino**
+- **Una orilla rebajada en un solo punto**: por lectura, un trazo a lo largo de la zanja que pase por ahí la toma entera por tierra. Es la decisión ya tomada para la zanja en ladera: se mira jugando, en la 016.
+- **Coste**: en una zanja en ladera de 32 × 8 celdas, evaluar un trazo de 31 celdas tarda 24 ms en Debug; los demás ejemplos, de 0,6 a 4 ms. El recorrido se repite por cada celda y crece con la zanja. No se ha medido en Release ni con zanjas mayores: medirlo en la 016, moviendo el cursor. Si se nota, guardar el resultado por celda.
+- **Largo de los arcos y profundidad mínima de una hondonada**: decididos por el usuario. La ficha aún dice ± 2 mm y deja el criterio 5 sin marcar: actualizarla a 1 cm con los arreglos.
