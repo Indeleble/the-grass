@@ -140,7 +140,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         CheckMouths(stroke, chain, trace.Profile, runGrounds, findings);
         if (!isSectionAllowed)
         {
-            return Refused(findings, runGrounds);
+            return Refused(findings, runGrounds, chain);
         }
 
         // F1 reads the section of the ditch from the type, so it is given the one the player chose.
@@ -149,7 +149,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         if (beds.Reason is { } reason)
         {
             findings.Add(FindingAt(chain, reason, beds.FaultFace ?? 0));
-            return Refused(findings, runGrounds);
+            return Refused(findings, runGrounds, chain);
         }
 
         CheckRecords(chain, beds.BedUnits, findings);
@@ -166,8 +166,10 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         return new(findings, chain, levels, edit) { RunGrounds = runGrounds, Excavated = beds.Excavated };
     }
 
-    private static DitchSurveyResult Refused(List<DitchFinding> findings, Elevation[]? runGrounds = null) =>
-        new(findings, null, [], default) { RunGrounds = runGrounds ?? [] };
+    // With the chain once there are grounds along it, to name a face of it.
+    private static DitchSurveyResult Refused(
+        List<DitchFinding> findings, Elevation[]? runGrounds = null, ChannelChain? chain = null) =>
+        new(findings, chain, [], default) { RunGrounds = runGrounds ?? [] };
 
     // What F1 and the registry would throw for.
     private bool CanBeResolved(in DitchTraceOrder trace, List<DitchFinding> findings)

@@ -96,8 +96,11 @@ public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope)
     /// </summary>
     public bool? LevelChoice { get; init; }
 
-    /// <summary>The same slope, with the intake at the depth of the stroke.</summary>
-    internal StrokeBed AtItsDepth => this with { IntakeDepth = null };
+    /// <summary>The same slope, with the intake at the depth of the stroke, as a ditch that starts.</summary>
+    internal StrokeBed AtItsDepth => AsNew with { IntakeDepth = null };
+
+    /// <summary>The same intake and slope, left to the ends of a new stroke.</summary>
+    internal StrokeBed AsNew => this with { LevelChoice = null };
 }
 
 /// <summary>What the strokes of a sub-tool that draws areas have.</summary>

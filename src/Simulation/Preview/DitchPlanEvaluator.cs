@@ -186,7 +186,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var (built, order, result) = DitchDirection.Downhill(trace, survey);
+        var (built, order, result, isLevel) = DitchDirection.Downhill(trace, survey);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -196,7 +196,10 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             [.. result.Findings, .. opened],
             built.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
-            [.. result.Levels]);
+            [.. result.Levels])
+        {
+            IsLevel = isLevel,
+        };
     }
 
     // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road

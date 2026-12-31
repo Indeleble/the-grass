@@ -28,7 +28,8 @@ public sealed record DitchSteps(
 /// <summary>
 /// The width, depth, intake and slope of the next ditch (rules 31 and 32 of the extension of the trace tools). Each
 /// change is a step of the plan, and the values outlast it. A new width or depth cuts the stroke in progress; a new
-/// intake or slope goes for the whole of it. It belongs to the view thread.
+/// intake or slope goes for the whole of it, and so does "at one height", which is of that stroke alone. It belongs to
+/// the view thread.
 /// </summary>
 public sealed class DitchOptions
 {
@@ -95,7 +96,13 @@ public sealed class DitchOptions
     public void Flatten() => SetSlope(Down(SlopeUnits, _slopeRange));
 
     /// <summary>Puts or takes off "at one height" on the whole stroke in progress, without cutting it.</summary>
-    public void SetLevel(bool isLevel) => _ = _plan;
+    public void SetLevel(bool isLevel)
+    {
+        if (_plan.CurrentPlanStroke is { SubTool: SubTool.Ditch })
+        {
+            ChangeBed(Bed.LevelChoice != isLevel, Bed with { LevelChoice = isLevel });
+        }
+    }
 
     // The plan has one since the constructor registered it.
     private StrokeBed Bed => _plan.Bed!.Value;
@@ -126,10 +133,13 @@ public sealed class DitchOptions
     private void SetIntake(int next)
     {
         int? chosen = next == DepthOfTheIntake ? null : next;
-        ChangeBed(next != IntakeDepth, Bed with { IntakeDepth = chosen });
+        ChangeBed(next != IntakeDepth, TakenOffLevel with { IntakeDepth = chosen });
     }
 
-    private void SetSlope(int next) => ChangeBed(next != SlopeUnits, Bed with { Slope = SlopeOf(next) });
+    private void SetSlope(int next) => ChangeBed(next != SlopeUnits, TakenOffLevel with { Slope = SlopeOf(next) });
+
+    // Touching the intake or the slope takes off a ditch put at one height; left to its ends, they do it by themselves.
+    private StrokeBed TakenOffLevel => Bed.LevelChoice is true ? Bed with { LevelChoice = false } : Bed;
 
     private void ChangeBed(bool isChange, StrokeBed next)
     {

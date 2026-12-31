@@ -258,6 +258,9 @@ internal sealed class PlanBeds
 {
     private readonly Dictionary<IPlanStep, Own> _put = [];
 
+    // The first points of a stroke, which starts with "at one height" left to its ends.
+    private readonly HashSet<IPlanStep> _starts = [];
+
     // What the player has with an empty plan, and what the step that starts the next one puts.
     private StrokeBed? _chosen;
     private IPlanStep? _source;
@@ -270,9 +273,14 @@ internal sealed class PlanBeds
     public BedChanged Change(StrokeBed bed) => new(_source, bed);
 
     /// <param name="own">What the step says of its own; null when nothing.</param>
-    public void Put(IPlanStep step, StrokeBed? own, bool startsPlan)
+    public void Put(IPlanStep step, StrokeBed? own, bool startsPlan, bool startsStroke)
     {
-        if ((own ?? (startsPlan ? InForce : null)) is { } bed)
+        if (startsStroke)
+        {
+            _starts.Add(step);
+        }
+
+        if ((own ?? (startsPlan ? InForce?.AsNew : null)) is { } bed)
         {
             _put[step] = new(bed, startsPlan);
         }
@@ -282,10 +290,19 @@ internal sealed class PlanBeds
     // that started the plan, what the player had stays chosen.
     public void Leave(IPlanStep step)
     {
-        if (InForce is { } bed && _put.TryGetValue(step, out var own))
+        if (InForce is not { } bed)
+        {
+            return;
+        }
+
+        if (_put.TryGetValue(step, out var own))
         {
             _put[step] = own with { Bed = bed };
             _chosen = own.StartsPlan ? bed : _chosen;
+        }
+        else if (_starts.Contains(step) && bed.LevelChoice is not null)
+        {
+            _put[step] = new(bed, StartsPlan: false);
         }
     }
 
@@ -296,6 +313,7 @@ internal sealed class PlanBeds
     {
         Empty();
         _put.Clear();
+        _starts.Clear();
     }
 
     public void WorkOut(IEnumerable<IPlanStep> done)
@@ -306,6 +324,10 @@ internal sealed class PlanBeds
             if (_put.TryGetValue(step, out var own))
             {
                 (InForce, _source) = (own.Bed, step);
+            }
+            else if (_starts.Contains(step))
+            {
+                InForce = InForce?.AsNew;
             }
             else if (step is StrokeFinished { EmptiesPlan: true })
             {
@@ -362,7 +384,7 @@ internal sealed class PlanHistory(PlanContent content)
     {
         // [PREGUNTA: aplicada la recomendada] The ditch a cut starts takes its depth as intake.
         var own = step.CutsStroke ? Bed?.AtItsDepth : bed;
-        _beds.Put(step, own, startsPlan: IsEmpty);
+        _beds.Put(step, own, startsPlan: IsEmpty, startsStroke: content.Current.Count == 0 && step is PointPlaced);
         _undone.Clear();
         Add(step);
     }
