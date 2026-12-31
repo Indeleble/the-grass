@@ -33,6 +33,7 @@ public sealed class DitchToolFeed : ISimulationView
     private ImmutableArray<int> _region = [];
     private int _regionStamp = -1;
     private bool _open;
+    private bool _seen;
     private bool _pending;
     private (bool Open, int Version, PreviewResult? Result, ConfirmationOutcome? Outcome, long Queued)
         _shown = (false, -1, null, null, 0);
@@ -42,6 +43,7 @@ public sealed class DitchToolFeed : ISimulationView
 
     private PlanPieceSet _bands = PlanPieceSet.Empty;
     private (int Version, bool IsPending) _drawn = (-1, false);
+    private bool _groundChanged;
 
     public DitchToolFeed(ISimulationView view, DitchPlanController controller, GridShape shape)
     {
@@ -100,6 +102,8 @@ public sealed class DitchToolFeed : ISimulationView
 
         _controller.ReadOrders(publication);
         _controller.PublicationApplied(publication.ToolRegionChunks);
+        // With no band drawn there is nothing to lay again.
+        _groundChanged |= !_bands.Pieces.IsEmpty && HasRelief(publication.Chunks);
         return true;
     }
 
@@ -118,7 +122,9 @@ public sealed class DitchToolFeed : ISimulationView
     public bool Frame(ToolKind? active)
     {
         _open = active == ToolKind.Ditches;
-        _pending = active is not null && !_open;
+        // With no tool open no unconfirmed plan is seen (layout tools, rule 7); the plan itself stays.
+        _seen = active is not null;
+        _pending = _seen && !_open;
         // A rejected plan comes back here, so it is taken before its region is worked out.
         _controller.PollConfirmation();
         // The region of the plan as it is now is declared before asking, so that the query waits for its chunks.
@@ -132,21 +138,22 @@ public sealed class DitchToolFeed : ISimulationView
         return TakeWhatIsShown();
     }
 
-    /// <summary>The band of each stroke, as wide as its ditch and of no class; null while nothing changed.</summary>
+    /// <summary>The band of each stroke, as wide as its ditch and of no class, empty with no tool open; null while
+    /// nothing changed. On new ground the same bands come as another set: the view lays only a new one on it.</summary>
     public DitchDrawing? TakeDrawing()
     {
-        var now = (Plan.Version, _pending);
-        if (_drawn == now)
+        var wanted = (Version: _seen ? Plan.Version : -1, _pending);
+        if (!_groundChanged && _drawn == wanted)
         {
             return null;
         }
 
-        if (_drawn.Version != Plan.Version)
+        if (_groundChanged || _drawn.Version != wanted.Version)
         {
-            _bands = Bands();
+            _bands = _seen ? Bands() : PlanPieceSet.Empty;
         }
 
-        _drawn = now;
+        (_drawn, _groundChanged) = (wanted, false);
         return new(_bands, _pending);
     }
 
@@ -229,6 +236,19 @@ public sealed class DitchToolFeed : ISimulationView
         }
 
         return true;
+    }
+
+    private static bool HasRelief(ChunkDeltaSet chunks)
+    {
+        foreach (var header in chunks.Headers)
+        {
+            if (header.Layer == TerrainViewLayers.Relief)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private PlanPieceSet Bands()
