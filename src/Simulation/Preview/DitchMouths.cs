@@ -25,7 +25,7 @@ public static class DitchMouths
 
     /// <param name="chain">The cells of a trace from its start: one more than its faces.</param>
     /// <param name="candidates">Cells of water or of a trench. One is a hole only if it is lower than the land the
-    /// chain passes to beside it. Those of <see cref="IsFilledBack"/> are not to be given: a chain with no land at all
+    /// chain passes to beside it. Those that were filled back are not to be given: a chain with no land at all
     /// is in the hole.</param>
     public static IReadOnlyList<DitchStretch> Split(
         IReadOnlyList<CellIndex> chain, IReadOnlySet<CellIndex> candidates, Func<CellIndex, int> surface)
@@ -74,55 +74,6 @@ public static class DitchMouths
         }
 
         return cells;
-    }
-
-    /// <summary>Whether a cell of water or of a trench was filled up to the land beside it, or beside the other filled
-    /// cells it joins without going up.</summary>
-    /// <remarks>Only what was filled is walked: a bed as generated is told by the chain alone.</remarks>
-    /// <param name="isKnown">Whether the terrain can be asked for a cell.</param>
-    internal static bool IsFilledBack(
-        CellIndex cell, IReadOnlySet<CellIndex> candidates, ITerrainReader terrain, Func<CellIndex, bool> isKnown)
-    {
-        bool IsFilled(CellIndex each) => candidates.Contains(each) && terrain.Column(each).FillCount > 0;
-        if (!isKnown(cell) || !IsFilled(cell))
-        {
-            return false;
-        }
-
-        var seen = new HashSet<CellIndex> { cell };
-        var pending = new Queue<CellIndex>(seen);
-        while (pending.TryDequeue(out var at))
-        {
-            foreach (var beside in Beside(at, terrain.Shape).Where(isKnown))
-            {
-                if (terrain.Surface(beside).Units > terrain.Surface(at).Units)
-                {
-                    continue;
-                }
-
-                if (!candidates.Contains(beside))
-                {
-                    return true;
-                }
-
-                if (IsFilled(beside) && seen.Add(beside))
-                {
-                    pending.Enqueue(beside);
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private static IEnumerable<CellIndex> Beside(CellIndex cell, GridShape shape)
-    {
-        var at = shape.CellAt(cell);
-        GridCell[] around = [new(at.X, at.Z - 1), new(at.X - 1, at.Z), new(at.X + 1, at.Z), new(at.X, at.Z + 1)];
-
-        return around
-            .Where(each => each.X >= 0 && each.X < shape.WidthCells && each.Z >= 0 && each.Z < shape.HeightCells)
-            .Select(shape.IndexOf);
     }
 
     /// <summary>The parts of a trace that go through the mouths of each stretch of its faces: lines stay lines and

@@ -53,7 +53,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var faces = new DitchFaceUse(
             terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks));
         var survey = new DitchSurvey(types, terrain, faces);
-        var holes = new Holes(HoleCandidates(capture), terrain, capture.Holds);
+        var holes = new DitchHoles(capture, terrain);
         var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
         for (var source = 0; source < plan.Traces.Length; source++)
         {
@@ -76,20 +76,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             ? BuildDitches.CommandOf([.. traces.Select(trace => trace.Order!.Value)])
             : null;
 
-    // The bed, the wadis, the pond and the dug trenches: what a road or a level area dug has no shape.
-    private static HashSet<CellIndex> HoleCandidates(WorldCapture capture)
-    {
-        var candidates = new HashSet<CellIndex>(capture.Water);
-        foreach (var excavation in capture.Earthworks.Excavations.Where(each => !each.Shapes.IsEmpty))
-        {
-            candidates.UnionWith(excavation.Cells);
-        }
-
-        return candidates;
-    }
-
     // What is left of a drawn trace out of the holes, each part with the arcs of it that were opened.
-    private List<Part> PartsOf(DitchTrace drawn, Holes holes)
+    private List<Part> PartsOf(DitchTrace drawn, DitchHoles holes)
     {
         var limits = types.Contains(drawn.TypeId) ? LimitsOf(drawn.TypeId) : (CurveLimits?)null;
         var (stroke, opened) = limits is { } curve ? Opened(drawn.Stroke, curve) : (drawn.Stroke, []);
@@ -255,40 +243,5 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
     {
         // Why it cannot even be cut from the drawn trace.
         public DitchFinding? Refusal { get; init; }
-    }
-
-    // Where the holes are and how a trace runs over them.
-    private sealed record Holes(
-        HashSet<CellIndex> Candidates, CaptureTerrainReader Terrain, Func<CellIndex, bool> IsCaptured)
-    {
-        /// <returns>Whether a cell is of water or of a trench and has not been filled back.</returns>
-        public bool MayBeHole(CellIndex cell) =>
-            Candidates.Contains(cell) && !DitchMouths.IsFilledBack(cell, Candidates, Terrain, IsCaptured);
-
-        /// <returns>The faces of a stroke and the cells they join, from its start; null if the rules of the ditch
-        /// have to refuse it whole.</returns>
-        public (IReadOnlyList<FaceIndex> Faces, List<CellIndex> Cells)? ChainOf(Stroke stroke)
-        {
-            var (width, height) = (Terrain.Shape.WidthCells, Terrain.Shape.HeightCells);
-            ChannelChain chain;
-            try
-            {
-                chain = GridResolve.ResolveChannel(stroke, width, height, DitchMouths.FreeFaces.Instance);
-            }
-            catch (ArgumentException)
-            {
-                // An arc may bend past what a position can hold.
-                return null;
-            }
-
-            if (chain.Fault != ChannelFault.None)
-            {
-                return null;
-            }
-
-            var faces = chain.Faces.Select(face => face.Face).ToArray();
-
-            return (faces, DitchMouths.CellsOf(stroke, faces, Terrain.Shape));
-        }
     }
 }
