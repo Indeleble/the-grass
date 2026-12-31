@@ -79,9 +79,8 @@ public static class DitchMouths
     /// <summary>The parts of a trace that go through the mouths of each stretch of its faces: lines stay lines and
     /// arcs stay on their circle. An end that is no mouth is that of the trace.</summary>
     /// <remarks>Between its ends a part may take a corner by the other cell, as the chords of a shorter arc are
-    /// others, but never by one of a hole.
-    /// [PREGUNTA: applied the recommended: a stretch with a mouth and too short for the water to see its faces, as
-    /// where the trace grazes the corner of a cell of land, is left out as if it were hole.]</remarks>
+    /// others, but never by one of a hole. A stretch with a mouth and too short for the water to see its faces, as
+    /// where the trace grazes the corner of a cell of land, is left out as if it were hole.</remarks>
     /// <param name="faces">Those of the whole trace, which the stroke is inside the map for.</param>
     /// <param name="isHole">Told of any cell of the map.</param>
     public static IReadOnlyList<DitchCut> Cut(
@@ -157,7 +156,7 @@ public static class DitchMouths
                 .FirstOrDefault(piece => piece is not null);
 
         // Too short for its faces to have a length, or, if no cut gives it, so near the shore that an arc along it
-        // is a line. One with no mouth is what the player drew.
+        // is a line. One with no mouth, or along the shore for a cell or more, is what the player drew.
         public bool IsSliver(DitchStretch stretch, DitchPiece? piece)
         {
             if (!stretch.OpensAtStart && !stretch.OpensAtEnd)
@@ -172,9 +171,9 @@ public static class DitchMouths
 
             var mouth = CellSide.Of(stretch.OpensAtStart ? FirstFaceOf(stretch) : LastFaceOf(stretch), Shape);
 
-            return ShoresOf(stretch).All(shores =>
-                shores.To - shores.From < stretch.FaceCount * ChannelQuantisation.MinLengthMm
-                || Path.IsAlong(mouth, shores.From, shores.To));
+            return ShoresOf(stretch).All(shores => shores.To - shores.From is var length
+                && (length < stretch.FaceCount * ChannelQuantisation.MinLengthMm
+                    || (length < GridResolve.CellSizeMm && Path.IsAlong(mouth, shores.From, shores.To))));
         }
 
         // Both ends are looked for together, as each changes the chords of the arc they share: the cuts nearest to

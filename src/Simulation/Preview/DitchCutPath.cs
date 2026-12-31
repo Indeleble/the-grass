@@ -57,10 +57,15 @@ internal sealed class DitchCutPath
     // To go aside bends the trace and to go on does not, so this many millimetres on are preferred to one aside.
     private const int IntoPerAside = 64;
 
-    private static readonly (int Aside, int Into)[] Offsets =
+    // A point on the chord of an arc is off its circle, which at the end of a long arc adds more than it is off to
+    // the length: it comes after those on the circle, as if it were a millimetre aside.
+    private static readonly (int Aside, int Past, bool IsOnTheChord)[] Offsets =
     [
-        .. AsideMm.SelectMany(_ => IntoTheHoleMm, (aside, into) => (aside, into))
-            .OrderBy(each => each.into + (each.aside * IntoPerAside)),
+        .. from aside in AsideMm
+           from past in IntoTheHoleMm
+           from isOnTheChord in (bool[])[false, true]
+           orderby past + ((aside + (isOnTheChord ? 1 : 0)) * IntoPerAside)
+           select (aside, past, isOnTheChord),
     ];
 
     private readonly Stroke _stroke;
@@ -134,18 +139,14 @@ internal sealed class DitchCutPath
     public List<DitchPlace> CutsNear(double shore, int way, GridCell hole)
     {
         var cuts = new List<DitchPlace>();
-        foreach (var (aside, past) in Offsets)
+        foreach (var (aside, past, isOnTheChord) in Offsets)
         {
-            var along = shore + (way * past);
-            DitchPlace[] onTheLine = [At(along, isOnTheChord: false), At(along, isOnTheChord: true)];
-            var around =
-                from place in onTheLine
-                from offset in Around(aside)
-                select place with
-                {
-                    Position = new Mm2(place.Position.X + offset.X, place.Position.Z + offset.Z),
-                    IsStart = way < 0,
-                };
+            var place = At(shore + (way * past), isOnTheChord);
+            var around = Around(aside).Select(offset => place with
+            {
+                Position = new Mm2(place.Position.X + offset.X, place.Position.Z + offset.Z),
+                IsStart = way < 0,
+            });
             cuts.AddRange(around.Where(cut => IsIn(hole, cut.Position)));
         }
 
