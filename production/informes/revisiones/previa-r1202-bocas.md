@@ -3,10 +3,10 @@
 > Sesión `r1207-revisar-041`, solo lectura · 2026-12-31 · diff `main...sesion/r1202-bocas` (`9547a4c90`)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 2
 Deuda solucionable pendiente: 0
 
-> Recuento tras el repaso `r1208-repaso-041` (2026-12-31), al final. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
+> Recuento tras el segundo repaso, `r1210-repaso-041` (2026-12-31), al final; el de `r1208-repaso-041` dejó 3 abiertos. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
 
 Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchMouths.Cut`: en arcos pierde trozos y en esquinas mete la acequia en el hueco.
 
@@ -91,3 +91,29 @@ Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchM
 - **2 de 250 000 con `ditch_faces_mismatch`: aceptable.** Aquí, 1 de 43 824 con corte. No se calla, para el plano entero (regla 27) y basta mover el trazo unos centímetros. Para la 016: el texto de ese motivo tiene que decirle al jugador que mueva el trazo.
 - **No restar sin más las celdas `Filled`: correcto, cumple el criterio 7.** Una celda a medio rellenar sigue más baja que la tierra y sigue siendo hueco (`Evaluate_AlongABedFilledHalfway_IsDiscarded`). Rectifica el arreglo propuesto en el hallazgo 4. Lo que falla es lo contrario (hallazgo 7).
 - **Descarte de esquirlas**: por el largo mínimo (5 mm de media por cara) está bien, también con una sola boca. Por cercanía a la orilla, no: hallazgo 6.
+
+## Segundo repaso, `501d5bd3c`..`b5283b225` (r1210, 2026-12-31)
+**Hallazgos 6, 7 y 8: cerrados.** Quedan abiertos el 9 y el 10, los dos en `DitchHoles.cs`. Los tests van antes que el arreglo y el refactor, aparte.
+- **6**: el ejemplo se rechaza con `ditch_faces_mismatch`. En 6 000 trazos nuevos a ± 10 mm de una orilla (rectas y arcos, filas y columnas), ninguno pierde más de 2 m en silencio; 16 pierden entre 1 y 2 m, dentro del límite de una celda.
+- **7**: el ejemplo da 2 acequias, y también la zanja vuelta a excavar. Las rellenadas a medias con salida, también, salvo el caso del hallazgo 9.
+- **8**: comentarios unidos y recortados.
+
+**Pruebas**: `Preview` y `BuildDitchTests`, 213 superados. `comprobar-premisas` y `comprobar-historia`, limpios. Rápidas enteras, lentas y `comprobar-antes-de-revisar.ps1`: no repetidas.
+
+**Barrido repetido**, con las comprobaciones de la rama y semillas nuevas: 50 000 trazos (10 000 por clase), 0 fallos. El nuevo orden de los cortes en `DitchCutPath` (primero sobre el círculo, luego sobre la cuerda) no pierde trozos ni cambia las rectas.
+
+9. **[MENOR] Un hueco a medio rellenar, más ancho que largo y con salida a terreno más bajo, no parte la acequia.**
+   - **Dónde**: `DitchHoles.cs`, `IsBetweenHigherBanks`: solo mira la dirección en la que las orillas están más cerca, y aquí esa es la de la salida.
+   - **Ejemplo ejecutado**: zanja de 5 celdas de ancho y 4 de largo, de 1 m, rellenada 50 cm, con salida por un extremo; un trazo que la cruza a lo ancho da 1 acequia construible sin bocas. Con 7 de largo salen 2. La celda está 50 cm por debajo de las dos orillas del trazo: incumple los criterios 3 y 7.
+   - **Arreglo propuesto**: si en el trazo la celda queda por debajo de la tierra de los dos lados del hueco, es hueco sin mirar `IsFilledBack`, que solo hace falta cuando el trazo no toca tierra a los dos lados. Test con ese ejemplo.
+
+10. **[MEDIO] Un trazo a lo largo de una zanja desaparece sin aviso si se excavó el terreno de alrededor hasta su fondo.** Es anterior a estos commits; no lo vieron los repasos previos.
+   - **Dónde**: `DitchHoles.cs`, `IsFilledBack`: solo descarta celdas con relleno. Una zanja que dejó de ser hueco porque se rebajó lo de alrededor sigue contando como hueco si el trazo no sale de ella.
+   - **Ejemplo ejecutado**: zanja en la fila 5, el resto excavado después sin forma (una explanada) a la misma cota, trazo por la fila 5: 0 acequias y ningún motivo. Es el caso del hallazgo 4, por corte en vez de por relleno, e incumple el criterio 7.
+   - **Arreglo propuesto**: comparar también con la tierra de fuera las celdas de zanja sin relleno, manteniendo la regla de las dos orillas para la zanja abierta con salida. Test con ese ejemplo.
+
+**Largo de los arcos: la medida de la sesión es correcta, pero su muestra se queda corta.** Con su semilla sale lo mismo: 1 104 trozos, la curva siempre dentro de ± 2 mm (máximo 1,96) y 134 (12 %) fuera por cuerdas, hasta 6,6 mm. Con ocho semillas, 8 984 trozos: por cuerdas, 1 148 (13 %), hasta 10,9 mm; por la curva, 11 (0,1 %), hasta 10 mm, así que «en todos» solo vale para esa muestra. En esos 11 el corte queda fuera del círculo, de 2,6 a 9,5 mm. Decide el usuario; no cuenta como hallazgo.
+
+**Para el usuario, no cuenta como hallazgo**: una zanja rellenada hasta su cota original en una hondonada natural sigue siendo hueco aunque quede solo 1 cm por debajo de sus orillas, y parte la acequia en dos (ejecutado). Cumple el criterio 7 a la letra, pero roza el 6 («una hondonada natural no es hueco»). Si molesta al jugar (016), haría falta una profundidad mínima en `data/`.
+
+**Octavo archivo**: solo separa código de la historia; no es hallazgo.
