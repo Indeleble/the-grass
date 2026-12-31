@@ -1,7 +1,7 @@
 # Historia 015d: Ancho, hondo, toma y pendiente de cada trazo de acequia
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 31 y 32
-> **Estado**: Bloqueada (015b y 015c)
+> **Estado**: Lista
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M
