@@ -209,7 +209,7 @@ msgid "tools.reason.ramp_too_steep"
 msgstr "La rampa hasta el cruce tiene demasiada pendiente para este camino"
 
 msgid "tools.reason.access_too_short"
-msgstr "El camino es corto para bajar de la pasarela al suelo: alárgalo"
+msgstr "El camino es demasiado corto para unir la pasarela con el suelo: alárgalo"
 
 msgid "tools.reason.access_off_ground"
 msgstr "El terreno baja demasiado deprisa: por aquí el camino no llega al suelo"
