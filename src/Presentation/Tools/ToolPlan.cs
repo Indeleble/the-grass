@@ -319,8 +319,9 @@ public sealed class ToolPlan : IToolPlanSlot
         return rule?.Area is null ? stroke : stroke.WithLevel(Level);
     }
 
-    // The second point of a stroke fixes its size; a later one under another size cuts it (rule 6). The cut waits for
-    // the click, so that changing an option alone never leaves a stroke of one point.
+    // The second point of a stroke fixes its size; a later one under another size cuts it (rule 6), or sizes it whole
+    // while finishing it would drop it: a cut never leaves in the plan what finishing does not. The cut waits for the
+    // click, so that changing an option alone never leaves a stroke of one point.
     private IPlanStep StepTo(Mm2 point, Anchor anchor, PlanSpan span)
     {
         if (_content.Current.Count == 0)
@@ -335,10 +336,13 @@ public sealed class ToolPlan : IToolPlanSlot
             return new PointPlaced(point, anchor, span) { SubTool = subTool };
         }
 
-        var sized = new PointPlaced(point, anchor, span, size) { SubTool = subTool };
-        return _content.Current.Count == 1
-            ? sized
-            : new StrokeCut(Current(), sized);
+        var sized = new PointPlaced(point, anchor, span, size)
+        {
+            SubTool = subTool,
+            SizeBefore = _content.CurrentSize,
+        };
+        var drawn = Current();
+        return _rules.Keeps(drawn) ? new StrokeCut(drawn, sized) : sized;
     }
 
     // The first point of an empty plan also puts the level of an area.
