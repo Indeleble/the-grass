@@ -43,6 +43,8 @@ public sealed class ToolSelector
     private static readonly IReadOnlyList<SubTool> TerrainSubTools =
         [SubTool.Level, SubTool.Excavate, SubTool.Fill, SubTool.SlopedPlane, SubTool.Terrace, SubTool.Wall];
 
+    private static readonly IReadOnlyList<SubTool> DitchSubTools = [SubTool.Ditch];
+
     // The one place that says which sub-tools do nothing yet (story 152): whoever makes one takes it out of here.
     private static readonly HashSet<SubTool> NotMadeYet = new HashSet<SubTool>
     {
@@ -53,12 +55,17 @@ public sealed class ToolSelector
 
     private readonly IToolPlanSlot _roads;
     private readonly IToolPlanSlot _terrain;
+    private readonly IToolPlanSlot _ditches;
     private readonly ToolOptions _roadOptions = new(FirstAvailableOf(RoadSubTools));
     private readonly ToolOptions _terrainOptions = new(FirstAvailableOf(TerrainSubTools));
+    private readonly ToolOptions _ditchOptions = new(FirstAvailableOf(DitchSubTools));
     private readonly Dictionary<string, InputProfile> _profiles;
 
     /// <param name="profiles">The profiles of the input catalogue; every one a tool can need must be there.</param>
-    public ToolSelector(IToolPlanSlot roads, IToolPlanSlot terrain, IReadOnlyList<InputProfile> profiles)
+    /// <param name="ditches">Without it the plan of ditches is empty: the game does not mount it yet.</param>
+    public ToolSelector(
+        IToolPlanSlot roads, IToolPlanSlot terrain, IReadOnlyList<InputProfile> profiles,
+        IToolPlanSlot? ditches = null)
     {
         ArgumentNullException.ThrowIfNull(roads);
         ArgumentNullException.ThrowIfNull(terrain);
@@ -66,8 +73,9 @@ public sealed class ToolSelector
 
         _roads = roads;
         _terrain = terrain;
+        _ditches = ditches ?? new NoPlan();
         _profiles = profiles.ToDictionary(profile => profile.Id, StringComparer.Ordinal);
-        var missing = RoadSubTools.Concat(TerrainSubTools).Select(ProfileIdOf).Prepend(NoToolProfileId)
+        var missing = RoadSubTools.Concat(TerrainSubTools).Concat(DitchSubTools).Select(ProfileIdOf).Prepend(NoToolProfileId)
             .Where(id => !_profiles.ContainsKey(id)).ToList();
         if (missing.Count > 0)
         {
@@ -85,13 +93,24 @@ public sealed class ToolSelector
         _profiles[ActiveSubTool is { } subTool ? ProfileIdOf(subTool) : NoToolProfileId];
 
     /// <summary>The sub-tools of a tool; the n-th of the list is number n.</summary>
-    public static IReadOnlyList<SubTool> SubToolsOf(ToolKind tool) =>
-        tool == ToolKind.Roads ? RoadSubTools : TerrainSubTools;
+    public static IReadOnlyList<SubTool> SubToolsOf(ToolKind tool) => tool switch
+    {
+        ToolKind.Roads => RoadSubTools,
+        ToolKind.Terrain => TerrainSubTools,
+        ToolKind.Ditches => DitchSubTools,
+        _ => throw Unknown(tool),
+    };
 
     /// <summary>Why the sub-tool cannot be chosen; null if it can.</summary>
     public static TextKey? DisabledReasonOf(SubTool subTool) => NotMadeYet.Contains(subTool) ? NotMadeYetKey : null;
 
-    public ToolOptions Options(ToolKind tool) => tool == ToolKind.Roads ? _roadOptions : _terrainOptions;
+    public ToolOptions Options(ToolKind tool) => tool switch
+    {
+        ToolKind.Roads => _roadOptions,
+        ToolKind.Terrain => _terrainOptions,
+        ToolKind.Ditches => _ditchOptions,
+        _ => throw Unknown(tool),
+    };
 
     /// <summary>The modes in plan of the tool that draws curves; null until it offers them.</summary>
     public IPlanModes? PlanModes { get; internal set; }
@@ -192,10 +211,19 @@ public sealed class ToolSelector
         PlanOf(tool).ReleaseSelectionAndGesture();
         _roadOptions.RestoreSafeguards();
         _terrainOptions.RestoreSafeguards();
+        _ditchOptions.RestoreSafeguards();
         Active = null;
     }
 
-    private IToolPlanSlot PlanOf(ToolKind tool) => tool == ToolKind.Roads ? _roads : _terrain;
+    private IToolPlanSlot PlanOf(ToolKind tool) => tool switch
+    {
+        ToolKind.Roads => _roads,
+        ToolKind.Terrain => _terrain,
+        ToolKind.Ditches => _ditches,
+        _ => throw Unknown(tool),
+    };
+
+    private static ArgumentOutOfRangeException Unknown(ToolKind tool) => new(nameof(tool), tool, "Unknown tool.");
 
     private static SubTool FirstAvailableOf(IReadOnlyList<SubTool> subTools) =>
         subTools.First(subTool => DisabledReasonOf(subTool) is null);
@@ -213,6 +241,22 @@ public sealed class ToolSelector
         SubTool.SlopedPlane => "terrain_sloped_plane",
         SubTool.Terrace => "terrain_terrace",
         SubTool.Wall => "terrain_wall",
+        SubTool.Ditch => "ditches_ditch",
         _ => throw new ArgumentOutOfRangeException(nameof(subTool), subTool, "Unknown sub-tool."),
     };
+
+    private sealed class NoPlan : IToolPlanSlot
+    {
+        public bool HasContent => false;
+
+        public bool TryStepBack() => false;
+
+        public void ReleaseSelectionAndGesture()
+        {
+        }
+
+        public void FinishStroke()
+        {
+        }
+    }
 }

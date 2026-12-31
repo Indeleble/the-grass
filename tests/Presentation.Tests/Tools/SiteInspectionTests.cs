@@ -20,6 +20,7 @@ public class SiteInspectionTests
     [
         "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
         "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
+        "ditches_ditch",
     ];
 
     private readonly ToolSelector _tools = new(new EmptyPlan(), new EmptyPlan(), [.. ProfileIds.Select(id => new InputProfile(id, [id]))]);

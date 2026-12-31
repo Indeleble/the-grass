@@ -5,6 +5,7 @@ public enum ToolKind
 {
     Roads,
     Terrain,
+    Ditches,
 }
 
 /// <summary>
@@ -23,4 +24,5 @@ public enum SubTool
     SlopedPlane,
     Terrace,
     Wall,
+    Ditch,
 }

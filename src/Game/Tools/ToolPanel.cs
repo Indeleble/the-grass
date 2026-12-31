@@ -76,6 +76,7 @@ public partial class ToolPanel : Control, IModalDialog
         [SubTool.SlopedPlane] = new("tools.sub.sloped_plane"),
         [SubTool.Terrace] = new("tools.sub.terrace"),
         [SubTool.Wall] = new("tools.sub.wall"),
+        [SubTool.Ditch] = new("tools.sub.ditch"),
     };
 
     private readonly List<(Button Button, ToolKind Tool, SubTool Sub, TextKey Name)> _subTools = [];

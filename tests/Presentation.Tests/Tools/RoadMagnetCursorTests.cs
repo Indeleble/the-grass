@@ -405,6 +405,7 @@ public partial class RoadMagnetCursorTests
     [
         "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
         "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
+        "ditches_ditch",
     ];
 
     private static List<InputProfile> Profiles() =>
