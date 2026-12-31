@@ -57,7 +57,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 015c | [Selector y textos](../stories/obras-hidraulicas/historia-015c-selector-y-textos-de-acequias.md) | Lógica | S | 5 | 015b | Implementada |
 | 015d | [Opciones por trazo](../stories/obras-hidraulicas/historia-015d-opciones-de-la-acequia-por-trazo.md) | Lógica | M | 5 | 015b, 015c | Implementada |
 | 015f | [El ancho nuevo antes de la primera cara](../stories/obras-hidraulicas/historia-015f-el-ancho-nuevo-antes-de-la-primera-cara.md) | Lógica | S | — | 015 | Implementada |
-| 015g | [El fondo lo decide el terreno](../stories/obras-hidraulicas/historia-015g-el-fondo-lo-decide-el-terreno.md) | Lógica | S | 4 | 015 | Lista |
+| 015g | [El fondo lo decide el terreno](../stories/obras-hidraulicas/historia-015g-el-fondo-lo-decide-el-terreno.md) | Lógica | S | 4 | 015 | Implementada |
 | 015h | [Acequia a nivel](../stories/obras-hidraulicas/historia-015h-acequia-a-nivel.md) | Lógica | M | 5 | 015g | Bloqueada (015g) |
 | 015i | [Continuar una acequia construida](../stories/obras-hidraulicas/historia-015i-continuar-una-acequia-construida.md) | Lógica | S | 3 | 015g, 015h | Bloqueada (015g y 015h) |
 | 015e | [El tramo nuevo no queda más alto](../stories/obras-hidraulicas/historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) | Lógica | S | 5 | 015g, 015h, 015i | Bloqueada (015g, 015h y 015i) |
