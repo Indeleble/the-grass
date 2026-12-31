@@ -25,6 +25,8 @@ Fuera del encargo: `r1219-caudal` y `r1238-031-032` tampoco están integradas y 
 
 **Río (usuario, 2026-12-31):** se acepta que, con el caudal nuevo, la crecida de primavera no salga del cauce (**A**); las inundaciones volverán con la lluvia y las tormentas. Falta llevarlo a la especificación de hidrología al integrar r1219. **Soak:** con OK para renovar las líneas base de 10 y 30 días tras integrar r1219, con el equipo en reposo.
 
+**Obras 054 (usuario, 2026-12-31):** aprobados los 9 archivos de producción (límite 6), por ir a la vez en gemela y GPU (**A**). Falta anotarlo en la ficha al integrar.
+
 ## 2. Historias `Implementada`: qué hacer antes de cerrar
 Recuento (`contar-historias.ps1`): 1146 historias, 816 hechas, 35 implementadas, 106 listas, 123 bloqueadas, 50 partidas (16 con otro estado).
 
