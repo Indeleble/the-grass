@@ -1,7 +1,7 @@
 # Historia 015c: La herramienta de acequias en el selector, y sus textos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 28 y 31
-> **Estado**: Bloqueada (015b)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
