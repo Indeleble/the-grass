@@ -515,3 +515,10 @@ Fuente: `production/informes/cambios-de-diseno/impacto-2026-12-31-acequias-que-r
 - **Tipos (D1).** El juego trae dos, `earth` y uno de piedra (id por fijar en su historia de datos). Sustituye al «un solo tipo» de la nota del 2026-12-29; el ancho y el hondo los sigue eligiendo el jugador.
 - **Acequia sobre un muro (D5).** El límite de una celda y cruce recto vale al **atravesar** el muro, con la solera bajo la coronación. Con pared y la solera a la altura de la coronación o más alta, la acequia corre por encima, sin límite de celdas ni de giros, y no es un conducto. Entra en la prueba con agua de la pared.
 - **Muro sobre una acequia.** El bloqueo de columna de N1 no impide levantar un muro sobre una cara con canal; vale lo que admite D5.
+
+### 2026-12-31: el lado alto lo decide el terreno (D2). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: `production/informes/sentido-del-agua-2026-12-31.md`; obras hidráulicas, regla 3 y F1.
+- La **primera cara** del comando `ditches.build` es la del **lado alto** del trazo, no la del primer punto dibujado. Quien arma la orden da la vuelta al trazo si hace falta; el manejador, el estado, el guardado y el hash no cambian.
+- «A nivel» viaja como una toma en esa primera cara y pendiente 0: el formato de la orden no cambia.
+- El cálculo del agua no usa este orden: el caudal va del nivel alto al bajo y puede cambiar de sentido.
