@@ -71,7 +71,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 038 | [La boca en la GPU](../stories/obras-hidraulicas/historia-038-la-boca-en-la-gpu.md) | Integración | S | 2 | 037 | Implementada |
 | 039 | [Estado con tamaño y bocas](../stories/obras-hidraulicas/historia-039-estado-y-guardado-con-tamano-y-bocas.md) | Lógica | S | 4 | 035 | Implementada |
 | 040 | [Construir con tamaño y toma](../stories/obras-hidraulicas/historia-040-construir-acequia-con-tamano-y-toma.md) | Lógica | M | 5 | 037, 038, 039, 044, 051 | Implementada |
-| 041 | [Recortar en la boca y partir](../stories/obras-hidraulicas/historia-041-recortar-en-la-boca-y-partir-al-cruzar.md) | Lógica | M | 5 | 014, 040, 052 | Lista |
+| 041 | [Recortar en la boca y partir](../stories/obras-hidraulicas/historia-041-recortar-en-la-boca-y-partir-al-cruzar.md) | Lógica | M | 5 | 014, 040, 052 | Implementada |
 | 042 | [Prototipo del dibujo de 0,2 m](../stories/obras-hidraulicas/historia-042-prototipo-del-dibujo-de-02-m.md) | Prototipo | 1 día | 0 | 017e | Lista |
 | 043 | [Campo con eje y ancho](../stories/obras-hidraulicas/historia-043-campo-de-la-acequia-con-eje-y-ancho.md) | Lógica | M | 5 | 039, 042 | Bloqueada (042) |
 | 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 6 | — | Implementada |
