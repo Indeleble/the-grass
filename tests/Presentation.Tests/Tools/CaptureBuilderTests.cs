@@ -640,6 +640,7 @@ public class CaptureBuilderTests
         MaxBatterWidthM = 50,
         StockpileCapacity = new Volume(2_000_000_000),
         StockpilePreparation = new Duration(28_800_000),
+        UnderwaterMinDepthM = 0.05,
         UnderwaterHysteresisM = 0.02,
         PlantRemoval = new Duration(3_600_000),
         // The values of the base game (data/world/terraforming/terraforming.jsonc).

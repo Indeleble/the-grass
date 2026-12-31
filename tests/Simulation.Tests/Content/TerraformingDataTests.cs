@@ -39,6 +39,7 @@ public sealed class TerraformingDataTests : IDisposable
         Assert.Equal(50, parameters.MaxBatterWidthM);
         Assert.Equal(new Volume(2_000_000_000), parameters.StockpileCapacity);
         Assert.Equal(new Duration(8 * 3_600_000), parameters.StockpilePreparation);
+        Assert.Equal(0.05, parameters.UnderwaterMinDepthM);
         Assert.Equal(0.02, parameters.UnderwaterHysteresisM);
     }
 

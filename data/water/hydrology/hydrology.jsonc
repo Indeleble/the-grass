@@ -19,7 +19,7 @@
   "flood_hysteresis_m": 0.05,
   "bank_tolerance_m": 60,
   "mud_strip_days": 10,
-  "visible_min_depth_m": 0.05,
+  "visible_min_depth_m": 0.02,
   "dry_max_moisture_pct": 15,
   "min_cut_length_m": 20,
   "bank_radius_m": 4,

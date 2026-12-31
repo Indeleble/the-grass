@@ -717,6 +717,7 @@ public partial class RoadToolFeedTests
         MaxBatterWidthM = 50,
         StockpileCapacity = new Volume(2_000_000_000),
         StockpilePreparation = new Duration(28_800_000),
+        UnderwaterMinDepthM = 0.05,
         UnderwaterHysteresisM = 0.02,
         PlantRemoval = new Duration(3_600_000),
         ColumnFillsDepthMax = 8,

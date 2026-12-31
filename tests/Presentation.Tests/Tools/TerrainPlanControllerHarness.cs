@@ -283,6 +283,7 @@ internal sealed class TerrainHarness
         MaxBatterWidthM = 50,
         StockpileCapacity = new(2_000_000_000),
         StockpilePreparation = new(28_800_000),
+        UnderwaterMinDepthM = 0.05,
         UnderwaterHysteresisM = 0.02,
         PlantRemoval = new(3_600_000),
         ColumnFillsDepthMax = 8,

@@ -154,11 +154,7 @@ internal sealed class SessionTerraforming
             [.. _parameters.WallMaterials.Select(wall => wall.ResourceId)]));
 
     private Stockpiles EmptyStockpiles() =>
-        new(
-            _resources.Sites,
-            _terrain,
-            _parameters,
-            _game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM);
+        new(_resources.Sites, _terrain, _parameters, _parameters.UnderwaterMinDepthM);
 
     private ExcavatedMaterials MaterialsOf(Substrate[] substrates)
     {
