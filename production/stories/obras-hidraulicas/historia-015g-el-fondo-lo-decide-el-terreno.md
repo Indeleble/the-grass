@@ -85,6 +85,12 @@ AReopenedStroke_IsSentAsItIsSeen(end: Start)
 ```
 **Verde final** (`263a4ef1a`): `dotnet build` sin avisos y `dotnet format --verify-no-changes` limpio. Rápidas de la solución: 3.977 de presentación y 12.314 de simulación pasan, 0 fallan, 1 omitido (antes de quitar un `using` de un test; después, los 103 de `DitchPlanEvaluatorTests`). Lentas: no hay ninguna en `Preview` ni `HydraulicWorks`; `data/` no cambia. SimCli con río, `--seed 1 --days 1` (Release): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, `data_hash` `680997d75771…`, sin rechazos ni violaciones de conservación. `comprobar-deuda.ps1 -Rama`: nada.
 
+**Arreglos de la revisión** (`previa-r1263-015g.md`):
+- m1: `Evaluate_CrossingAHoleFromAnAskedMouth_MeasuresThatEndAtItsShore` fallaba en sus 4 casos (`Expected: [1, 0]  Actual: [0, 1]`, y al revés en el espejo) antes de `16e3fdf20`; la punta alta se mide ya con las bocas de cada acequia, también las pedidas.
+- m2: `Evaluate_EndsAtTheSameHeight_StartsAtTheOneThatCanBeBuilt`; el código ya lo cumplía, y al quitar la condición de `CostOf` fallan sus 2 casos.
+- m3: comentario de `IntakeDepthUnits` de `DitchTrace`.
+- Verde (`16e3fdf20`): build sin avisos; rápidas, 3.977 de presentación y 12.320 de simulación pasan, 0 fallan, 1 omitido. SimCli con río: 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, los mismos de antes.
+
 **Cambios en tests anteriores**, porque la regla nueva los deja mal: el escenario `TooDeep` es ahora una loma en medio; el de toma que salva un trazo, una subida entre dos puntas iguales; los barridos de cortes y hondonadas admiten que la acequia vaya en el otro sentido; y `AReopenedStroke_IsSentAsItIsSeen` ya no invierte la acequia al reabrir por el arranque.
 
 **Decisiones propias** (sesión sin ventana):
@@ -95,7 +101,7 @@ AReopenedStroke_IsSentAsItIsSeen(end: Start)
 5. El `Segment` de un arco abierto cuenta las primitivas del trazo desde la punta de menor índice, no desde el lado alto (nadie lo lee hoy). Está en el comentario de `DitchTracePreview`.
 
 ## Revisión de código
-**Pendiente de la revisión independiente** (toca `src/Simulation`). Esta sesión no la ha hecho ni la da por aprobada; solo ha pasado `comprobar-antes-de-revisar.ps1` sobre `263a4ef1a` (premisas y deuda sin hallazgos).
+Revisión independiente en `production/informes/revisiones/previa-r1263-015g.md` (r1267): tres hallazgos menores (m1, m2 y m3), corregidos en `a54a513df` y `16e3fdf20`. **Pendiente del repaso del revisor.**
 
 Para el revisor:
 - Coste de la vista previa: con las puntas a la misma altura, `DitchDirection.Downhill` examina los dos sentidos (hasta cuatro exámenes con toma).
