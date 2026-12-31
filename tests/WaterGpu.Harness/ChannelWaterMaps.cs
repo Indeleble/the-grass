@@ -90,7 +90,7 @@ internal static class ChannelWaterMaps
     private const int OpenEndReopenStep = 300;
 
     // Half a centimetre: its water never gets to the 5 cm of the other maps.
-    private const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
+    public const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
 
     // A river down the middle of a valley and a ditch that leaves it along the contour.
     private const int RiverSide = 64;

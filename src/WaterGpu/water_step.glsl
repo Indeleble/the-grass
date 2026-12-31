@@ -202,8 +202,8 @@ uint record_of(uint cell)
     return record_at(chunk_of(cell), local);
 }
 
-// FaceMoves.DitchedSide: the channels of a cell share the water in its ditch; that over the ground leaves through the
-// four faces, as without a ditch.
+// FaceMoves.DitchedSide: the channels of a cell share the water in its ditch, which stays if all are shut; that over
+// the ground leaves through the four faces, as without a ditch.
 Side ditched_side(uint cell, uint record)
 {
     Side side = plain_side(cell);
@@ -212,13 +212,11 @@ Side ditched_side(uint cell, uint record)
         side.surface = ditched_surface(
             side.bed, side.water, record, uint(k.units_per_elevation), uint(k.cell_side_cm));
         int carriers = int(channel_table[record * RECORD_WORDS + 3u] >> CARRIERS_SHIFT);
-        if (carriers > 0)
-        {
-            uint drop = ditch_drop(record, uint(k.units_per_elevation));
-            int in_the_ditch = int(min(uint(side.water), ditch_capacity(record, drop, uint(k.cell_side_cm))));
-            side.water -= in_the_ditch;
-            side.channel_share = in_the_ditch / carriers + side.water / k.donor_share;
-        }
+        uint drop = ditch_drop(record, uint(k.units_per_elevation));
+        int in_the_ditch = int(min(uint(side.water), ditch_capacity(record, drop, uint(k.cell_side_cm))));
+        int along_each = carriers > 0 ? in_the_ditch / carriers : 0;
+        side.water -= in_the_ditch;
+        side.channel_share = along_each + side.water / k.donor_share;
     }
 
     return side;

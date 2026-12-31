@@ -122,7 +122,7 @@ internal static class ChannelWaterCases
         for (var seed = 1; seed <= 20; seed++)
         {
             var (valley, channels) = ChannelWaterMaps.AnyNet(seed, isShut);
-            using var pair = new ChannelPair(valley) { IsShort = true };
+            using var pair = new ChannelPair(valley) { IsShort = true, WetUnits = ChannelWaterMaps.StrokeWetUnits };
             pair.Step(new WaterStepInput { ChannelEdits = channels }, substeps: 1);
             if (pair.Compare($"shares of the donor, seed {seed}") is { } failure)
             {
