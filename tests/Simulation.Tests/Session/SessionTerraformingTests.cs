@@ -376,6 +376,31 @@ public sealed class SessionTerraformingTests
         Assert.Equal(isWaiting, Pile(session.Terraforming, new StockpileId(1)).IsWet);
     }
 
+    // CA-H054-1: an automatic stockpile keeps off what is seen as water, the 35 mm of the river in summer too, though
+    // the works would not stop there. The wet cell is the nearest one to the cut, by the lower cell.
+    [Theory]
+    [InlineData(19, 10, 10)]
+    [InlineData(20, 9, 11)]
+    [InlineData(35, 9, 11)]
+    public void AnAutomaticStockpile_IsNotBornWhereWaterIsSeen(int depthMm, int x, int z)
+    {
+        var water = new FloodedSolver { DepthMmAt = _ => depthMm };
+        var session = GameSession.Build(water.Request());
+
+        // Not prepared, so it receives nothing: it is there for the sheet to be asked for.
+        Place(session, Cell(4, 4));
+        SessionFixture.Run(session, MidDay);
+        Assert.NotEmpty(water.SheetsAskedAt);
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(10, 11), new Elevation(TargetLevel))]));
+
+        SessionFixture.Run(session, 10);
+
+        var stockpiles = session.Terraforming.Stockpiles;
+        var made = Assert.Single(stockpiles.Ids, id => Pile(session.Terraforming, id).IsAutomatic);
+        Assert.Equal([Cell(x, z)], Pile(session.Terraforming, made).Cells);
+    }
+
     // CA-MON020b-8: the photo of the day close must not be held back by a sheet asked for a stockpile, whatever
     // the step the water came at.
     [Theory]
