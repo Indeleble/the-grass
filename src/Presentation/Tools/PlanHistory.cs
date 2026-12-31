@@ -12,6 +12,9 @@ internal interface IPlanStep
 
     void Revert(PlanContent content);
 
+    /// <summary>Whether it ends the stroke in progress and starts another where that one ends.</summary>
+    bool CutsStroke => false;
+
     /// <summary>What the step does to the level of the areas; most do nothing.</summary>
     PlanLevels Level(PlanLevels levels) => levels;
 }
@@ -76,6 +79,8 @@ internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, Strok
 /// <param name="next">The click, with the size of the new stroke.</param>
 internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
 {
+    public bool CutsStroke => true;
+
     public void Apply(PlanContent content)
     {
         content.ClearCurrent();
@@ -95,6 +100,8 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
 /// <summary>A curve of two arcs, which one click placed: a single step (rule 6).</summary>
 internal sealed class TwoArcsPlaced(IPlanStep first, PointPlaced second) : IPlanStep
 {
+    public bool CutsStroke => first.CutsStroke;
+
     public void Apply(PlanContent content)
     {
         first.Apply(content);
@@ -350,7 +357,7 @@ internal sealed class PlanHistory(PlanContent content)
     public void Do(IPlanStep step, StrokeBed? bed = null)
     {
         // [PREGUNTA: aplicada la recomendada] The ditch a cut starts takes its depth as intake.
-        var own = step is StrokeCut ? Bed?.AtItsDepth : bed;
+        var own = step.CutsStroke ? Bed?.AtItsDepth : bed;
         _beds.Put(step, own, startsPlan: IsEmpty);
         _undone.Clear();
         Add(step);
