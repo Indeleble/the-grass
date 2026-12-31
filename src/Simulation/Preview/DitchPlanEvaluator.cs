@@ -175,7 +175,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var (built, order, result) = Downhill(trace, survey);
+        var (built, order, result) = DitchDirection.Downhill(trace, survey);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -186,48 +186,6 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             built.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
             [.. result.Levels]);
-    }
-
-    // The bed only falls from the first face, so a ditch starts at its higher end; with both as high, at the one that
-    // digs less, and then at the one in the cell of lower index.
-    private static Run Downhill(DitchTrace trace, DitchSurvey survey)
-    {
-        var ahead = RunOf(trace, survey);
-        var grounds = ahead.Result.RunGrounds;
-        if (grounds.Count == 0 || grounds[0].Units > grounds[^1].Units)
-        {
-            return ahead;
-        }
-
-        var back = RunOf(DitchDirection.Reversed(trace), survey);
-
-        return grounds[0].Units < grounds[^1].Units || CostOf(back).CompareTo(CostOf(ahead)) < 0 ? back : ahead;
-    }
-
-    // A way that cannot be built costs more than any that can.
-    private static (bool IsRefused, long ExcavatedCm3, bool IsBackwards) CostOf(Run run) =>
-        (run.Result.Findings.Count > 0, run.Result.Excavated.CubicCentimetres, DitchDirection.IsBackwards(run.Trace.Stroke));
-
-    private static Run RunOf(DitchTrace trace, DitchSurvey survey)
-    {
-        var (order, result) = Surveyed(trace, survey);
-
-        return new(trace, order, result);
-    }
-
-    // The command takes a bed, not a depth: a first survey tells the shore the intake is measured from.
-    private static (DitchTraceOrder Order, DitchSurveyResult Result) Surveyed(DitchTrace trace, DitchSurvey survey)
-    {
-        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
-        var result = survey.Examine(order, checksFaces: false);
-        if (trace.IntakeDepthUnits is not { } intake || result.RunGrounds is not [var shore, ..])
-        {
-            return (order, result);
-        }
-
-        order = order with { Pins = [new PinnedBed(0, new Elevation(shore.Units - intake))] };
-
-        return (order, survey.Examine(order, checksFaces: false));
     }
 
     // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road
@@ -299,8 +257,6 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
     }
 
     private readonly record struct OpenedArc(DitchFinding Finding, int First, int Last);
-
-    private readonly record struct Run(DitchTrace Trace, DitchTraceOrder Order, DitchSurveyResult Result);
 
     private sealed record Part(DitchTrace Trace, DitchFinding[] Opened)
     {

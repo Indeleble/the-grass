@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.HydraulicWorks;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Preview;
 
@@ -8,6 +10,9 @@ namespace TheGrass.Simulation.Preview;
 /// is done to a whole trace takes a way of its own, and each ditch the one the ground gives it.</summary>
 internal static class DitchDirection
 {
+    /// <summary>A trace as it is built, with its order and what the rules say of it.</summary>
+    internal readonly record struct Run(DitchTrace Trace, DitchTraceOrder Order, DitchSurveyResult Result);
+
     /// <summary>The same trace walked the other way, each mouth with its end.</summary>
     public static DitchTrace Reversed(DitchTrace trace) => trace with
     {
@@ -29,6 +34,49 @@ internal static class DitchDirection
         return byPoints != 0
             ? byPoints < 0
             : Compare(other.Primitives, stroke.Primitives, (a, b) => a.SagittaMm.CompareTo(b.SagittaMm)) < 0;
+    }
+
+    /// <summary>The ditch of a trace, the way the ground gives it (rule 3).</summary>
+    // The bed only falls from the first face, so a ditch starts at its higher end; with both as high, at the one that
+    // digs less, and then at the one in the cell of lower index.
+    public static Run Downhill(DitchTrace trace, DitchSurvey survey)
+    {
+        var ahead = RunOf(trace, survey);
+        var grounds = ahead.Result.RunGrounds;
+        if (grounds.Count == 0 || grounds[0].Units > grounds[^1].Units)
+        {
+            return ahead;
+        }
+
+        var back = RunOf(Reversed(trace), survey);
+
+        return grounds[0].Units < grounds[^1].Units || CostOf(back).CompareTo(CostOf(ahead)) < 0 ? back : ahead;
+    }
+
+    // A way that cannot be built costs more than any that can.
+    private static (bool IsRefused, long ExcavatedCm3, bool IsBackwards) CostOf(Run run) =>
+        (run.Result.Findings.Count > 0, run.Result.Excavated.CubicCentimetres, IsBackwards(run.Trace.Stroke));
+
+    private static Run RunOf(DitchTrace trace, DitchSurvey survey)
+    {
+        var (order, result) = Surveyed(trace, survey);
+
+        return new(trace, order, result);
+    }
+
+    // The command takes a bed, not a depth: a first survey tells the shore the intake is measured from.
+    private static (DitchTraceOrder Order, DitchSurveyResult Result) Surveyed(DitchTrace trace, DitchSurvey survey)
+    {
+        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
+        var result = survey.Examine(order, checksFaces: false);
+        if (trace.IntakeDepthUnits is not { } intake || result.RunGrounds is not [var shore, ..])
+        {
+            return (order, result);
+        }
+
+        order = order with { Pins = [new PinnedBed(0, new Elevation(shore.Units - intake))] };
+
+        return (order, survey.Examine(order, checksFaces: false));
     }
 
     private static Stroke Reversed(Stroke stroke) => new(
