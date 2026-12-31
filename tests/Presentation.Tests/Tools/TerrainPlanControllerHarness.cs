@@ -124,6 +124,12 @@ internal sealed class TerrainHarness
     /// <summary>The readers of the latest capture handed to a query.</summary>
     public IWorldReaders? LastReaders { get; private set; }
 
+    /// <summary>The occupancy of every cell; a terrain plan is answered by its fake reader and never reads it.</summary>
+    public byte Occupancy { get; set; } = (byte)CellOccupancy.NoBuilding;
+
+    /// <summary>Publishes one thing more with every step.</summary>
+    public void Register(IStatePublisher publisher) => _registry.Register(publisher);
+
     public static WorkOrderEvaluation Answer(ReasonCode reason) => new(reason, [], [], []);
 
     // With holdTheView: the query of the view answers now.
@@ -251,7 +257,7 @@ internal sealed class TerrainHarness
 
         foreach (var chunk in context.ToolRegionChunks.IsDefault ? [] : context.ToolRegionChunks)
         {
-            writer.AddRegionChunk<byte>(TerrainViewLayers.Occupancy, chunk, _step, Filled<byte>(2));
+            writer.AddRegionChunk<byte>(TerrainViewLayers.Occupancy, chunk, _step, Filled(Occupancy));
             writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnLock, chunk, _step, Filled<byte>(0));
             writer.AddRegionChunk<byte>(TerrainViewLayers.ColumnTopSubstrate, chunk, _step, Filled<byte>(1));
             writer.AddRegionChunk<int>(TerrainViewLayers.ColumnTopThickness, chunk, _step, Filled(7));

@@ -41,12 +41,16 @@ internal readonly record struct PlanLevels(PlanLevel? InForce, PlanLevel? Settle
 }
 
 /// <summary>One click: a point, with the line or the whole arc that reaches it (rule 6).</summary>
-/// <param name="size">The size this point gives the stroke: only the point that makes its first part has one. The
-/// step keeps it, so that doing it again does not take the size chosen by then.</param>
+/// <param name="size">The size this point gives the stroke: only the point that makes its first part has one, or
+/// one after the size changed while finishing the stroke would still drop it. The step keeps it, so that doing it again
+/// does not take the size chosen by then.</param>
 internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, StrokeSize? size = null) : ILevelStep
 {
     /// <summary>The sub-tool it was clicked with.</summary>
     public SubTool? SubTool { get; init; }
+
+    /// <summary>The size the stroke had before this point gave it another; null when it had none.</summary>
+    public StrokeSize? SizeBefore { get; init; }
 
     /// <summary>The level it puts, if it is the first of an area in an empty plan.</summary>
     public int? OwnLevel { get; set; }
@@ -63,7 +67,7 @@ internal sealed class PointPlaced(Mm2 point, Anchor anchor, PlanSpan span, Strok
         content.RemoveLast();
         if (size is not null)
         {
-            content.CurrentSize = null;
+            content.CurrentSize = SizeBefore;
         }
 
         if (content.Current.Count == 0)

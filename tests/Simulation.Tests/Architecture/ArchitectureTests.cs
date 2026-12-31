@@ -115,6 +115,23 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terrain.CellIndex",
     ];
 
+    // What the view needs to confirm a plan of ditches (obras-hidraulicas 015, ADR-0020 D2): the command the
+    // evaluator arms and its traces, what it says of each one, the reasons an order is turned down with and the type
+    // whose limits the options take. Values and ids only, named one by one: no other type of the hydraulic works.
+    private static readonly string[] ConfirmsADitchPlan =
+    [
+        "TheGrass.Simulation.HydraulicWorks.BuildDitchCommand",
+        "TheGrass.Simulation.HydraulicWorks.DitchTraceOrder",
+        "TheGrass.Simulation.HydraulicWorks.DitchProfile",
+        "TheGrass.Simulation.HydraulicWorks.DitchFinding",
+        "TheGrass.Simulation.HydraulicWorks.DitchReasons",
+        "TheGrass.Simulation.HydraulicWorks.DitchType",
+        "TheGrass.Simulation.World.Terrain.FaceIndex",
+    ];
+
+    private static readonly string[] ConfirmsAPlan =
+        [.. ConfirmsARoadsPlan, .. ConfirmsATerraformingPlan, .. ConfirmsADitchPlan];
+
     // What the view reads of the built walls it draws (herramientas 088d4). Published values only.
     private static readonly string[] DrawsTheBuiltWalls =
     [
@@ -392,7 +409,7 @@ public partial class ArchitectureTests
     // What the view may name by its name: the views, the lists of types named one by one and the shared namespaces.
     private static bool IsNamedByName(string name) =>
         IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
-        || ConfirmsARoadsPlan.Contains(name) || ConfirmsATerraformingPlan.Contains(name)
+        || ConfirmsAPlan.Contains(name)
         || DrawsThePieces.Contains(name) || DrawsTheBuiltWalls.Contains(name) || DrawsTheFootbridges.Contains(name)
         || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
         || name.StartsWith(PlanPreview, StringComparison.Ordinal);

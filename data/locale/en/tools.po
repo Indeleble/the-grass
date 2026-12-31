@@ -528,6 +528,9 @@ msgstr "The intake would be too shallow or too deep"
 msgid "tools.ditch_reason.ditch_mouth_without_hole"
 msgstr "This end of the ditch has no lower hollow to open into"
 
+msgid "tools.ditch_reason.plan_changes_nothing"
+msgstr "The plan digs no new ditch"
+
 #. Names of the earths and of the wall materials, as the cost gives them.
 msgid "substrates.gravel.name"
 msgstr "Gravel"
