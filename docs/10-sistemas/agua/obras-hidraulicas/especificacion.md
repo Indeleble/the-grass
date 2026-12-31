@@ -220,7 +220,7 @@ Pozo seco (regla 7): `X_pozo = 0` mientras el pozo esté en estado Seco (V/V_max
 
 ## Casos límite
 
-1. **Acequia con la solera por encima del agua de sus puntas:** el agua no entra; la obra existe y no hace nada. Sin aviso: se ve que el surco está seco (pilar 2). Es el caso normal de una acequia poco honda junto al río del valle, cuyo cauce tiene 0,5 m de hondo y lleva pocos centímetros de agua: para tomar de él hacen falta unos 0,5 m de hondo o una presa que suba el agua (decisión del usuario, 2026-12-29). Hoy el río del valle lleva unos 41 cm y una de 0,3 m también toma; bajar su caudal queda pendiente (decisión del usuario, 2026-12-31).
+1. **Acequia con la solera por encima del agua de sus puntas:** el agua no entra; la obra existe y no hace nada. Sin aviso: se ve que el surco está seco (pilar 2). Es el caso normal de una acequia poco honda junto al río del valle, cuyo cauce tiene 0,5 m de hondo y lleva pocos centímetros de agua: para tomar de él hacen falta unos 0,5 m de hondo o una presa que suba el agua (decisión del usuario, 2026-12-29). El río lleva 14 cm en primavera y 3,5 en verano (medido, 2026-12-31): toma desde 0,4 m de hondo en primavera y 0,5 en verano; la de 0,3 no.
 2. **Acequia sin salida (la solera final es un mínimo local y ninguna celda que toque el extremo está más baja que ella; si la hay, caso 23):** el agua se acumula en las celdas del final, infiltra y forma una charca, o rebosa por donde la geometría lo deje. Sin regla especial (hidrología, regla 6).
 3. **Acequia que llega al río aguas abajo:** el agua vuelve al cauce. Nada se pierde.
 4. **Acequia que toma del río en verano con el cauce cortado:** no entra agua porque no hay lámina (hidrología, estados). No hay protección ni aviso predictivo.

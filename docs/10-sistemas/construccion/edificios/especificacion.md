@@ -350,7 +350,7 @@ Solo cuenta **agua**: en una celda del anillo cuyo terreno está por encima de `
 
 ## Parámetros (van a data/)
 
-Casi todo el balance de la construcción de un edificio es de su tipo (`data/tipos_de_edificio`). Valores iniciales propuestos; se calibran con `colonos/trabajo` y con el soak de producción. `tamano_tramo_m`, `horas_retirar_planta`, `profundidad_visible_min_m`, `histeresis_bajo_agua_m` y `m2_por_colono_en_obra` son de terraformación, hidrología y obras: se leen, no se duplican.
+Casi todo el balance de la construcción de un edificio es de su tipo (`data/tipos_de_edificio`). Valores iniciales propuestos; se calibran con `colonos/trabajo` y con el soak de producción. `tamano_tramo_m`, `horas_retirar_planta`, `profundidad_bajo_agua_min_m`, `histeresis_bajo_agua_m` y `m2_por_colono_en_obra` son de terraformación, hidrología y obras: se leen, no se duplican.
 
 **Parámetros generales**
 

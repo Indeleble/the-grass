@@ -106,7 +106,7 @@ Lo que nunca debe sentir: que un recurso aparece en una pila sin que nadie lo tr
     - Bajar un límite o reducir el almacenamiento **no** cancela el sitio ya apartado: la carga llega y, si sobra, es exceso (regla 9). Así nadie camina para nada. Retirarlo, en cambio, sí lo cancela (regla 12), y que pase a con agua lo deja en espera (regla 11).
     - Lo que nace (a) o se absorbe (c) toma el hueco en el acto; lo que no cabe sigue la regla 9 de recursos (montón en su celda, o en la celda libre más cercana si la celda es del almacenamiento).
 11. **Disponibilidad, agua y condiciones de guarda.**
-    - **Con agua.** Un almacenamiento está con agua con el criterio de lámina de un acopio (terraformación, reglas 5 y 14) sobre sus celdas: entra cuando alguna tiene al menos `profundidad_visible_min_m` + `histeresis_bajo_agua_m` y sale cuando todas bajan de `profundidad_visible_min_m`, estrictamente. Mientras está con agua:
+    - **Con agua.** Un almacenamiento está con agua con el criterio de lámina de un acopio (terraformación, reglas 5 y 14) sobre sus celdas: entra cuando alguna tiene al menos `profundidad_bajo_agua_min_m` + `histeresis_bajo_agua_m` y sale cuando todas bajan de `profundidad_bajo_agua_min_m`, estrictamente. Mientras está con agua:
       - no se deja ni se saca nada de él; su hueco es 0 (F3);
       - es **no disponible** en el sentido de `produccion/recursos-y-materiales` (regla 7): lo que guarda sigue contando, pero no se hacen reservas nuevas sobre él; las hechas se mantienen y su transporte espera (sus Casos límite);
       - el sitio apartado se mantiene; si la carga espera o se va a otro sitio lo decide `logistica/transporte`.
@@ -382,7 +382,7 @@ La validación al arrancar rechaza: un tipo con `altura_pila_m` fuera de su rang
 
 **Contenido en `data/` (sin rango de balance):** el tipo `pila_exterior` (ID, nombre, recursos admisibles, incluidos `serrin` y `compost`, condición de guarda «al aire libre»); la lista de condiciones de guarda con su factor («al aire libre» 1 y «cubierto» 3; en el MVP solo se usa la primera); la lista ordenada de prioridades (baja, normal, alta); los límites por defecto por tipo y recurso (madera y leña sin límite, residuo vegetal 0, decisión del usuario 2026-11-27); la prioridad por defecto por ámbito (local baja, general normal, decisión del usuario 2026-11-27).
 
-**Parámetros de otras especificaciones que se enlazan y no se duplican:** `profundidad_visible_min_m` (hidrología) e `histeresis_bajo_agua_m` (terraformación), que forman el criterio de lámina; `horas_preparar_acopio` y `capacidad_acopio_m3` (terraformación), como referencia de escala. Las masas por unidad (recursos) no se usan aquí: la capacidad es de volumen; la carga, de transporte.
+**Parámetros de otras especificaciones que se enlazan y no se duplican:** `profundidad_bajo_agua_min_m` e `histeresis_bajo_agua_m` (terraformación), que forman el criterio de lámina; `horas_preparar_acopio` y `capacidad_acopio_m3` (terraformación), como referencia de escala. Las masas por unidad (recursos) no se usan aquí: la capacidad es de volumen; la carga, de transporte.
 
 **Para el modder:** puede añadir tipos de almacenamiento, condiciones de guarda y factores de apilado para sus recursos, y ajustar los valores. La lista de prioridades es cerrada (P).
 

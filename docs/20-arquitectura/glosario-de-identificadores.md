@@ -331,7 +331,8 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
 | `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |
 | `profundidad_vadeable_max_m` | `max_wading_depth_m` | C, T |
-| `profundidad_visible_min_m` (de hidrología) | `min_visible_depth_m` | C, T, E |
+| `profundidad_visible_min_m` (de hidrología) | `visible_min_depth_m` | C, T, E |
+| `profundidad_bajo_agua_min_m` (de terraformación) | `underwater_min_depth_m` | C, T, E |
 | `profundidad_cauce_m` (de hidrología) | `channel_depth_m` | C |
 | `profundidad_rambla_m` (de hidrología) | `wadi_depth_m` | C |
 | `profundidad_min_acequia_m` / `profundidad_elegible_max_acequia_m` / `profundidad_defecto_acequia_m` (de obras hidráulicas; 2026-12-29, sustituyen a `profundidad_acequia_m`, `ditch_depth_m`) | `min_ditch_depth_m` / `max_chosen_ditch_depth_m` / `default_ditch_depth_m` | E |
