@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1202-bocas
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
+> **Última actualización**: 2026-12-31 (r1202: arreglos de la revisión r1207); 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
 
 ## Contexto
 **Origen**: respuesta 6 del usuario (2026-12-29): si el trazo cruza una zanja, quedan dos acequias. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2.
@@ -32,33 +32,38 @@
 - [x] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce. *Test:* `CaptureBuilderTests.Build_AfterTenMovesOfTheCursor_AsksForTheWaterOnce`.
 
 ## Archivos
-Producción: 6 (la ficha preveía 5; `GameSession.cs` para dar el cauce, reclamado por la sesión).
+Producción: 7 (la ficha preveía 5; `GameSession.cs` para dar el cauce y, por el hallazgo 5 de la revisión, `DitchCutPath.cs`).
 - src/Simulation/Preview/DitchMouths.cs (nuevo)
+- src/Simulation/Preview/DitchCutPath.cs (nuevo; la geometría del corte)
 - src/Simulation/Preview/DitchPlanEvaluator.cs
 - src/Simulation/Preview/WorldCapture.cs
 - src/Presentation/Tools/CaptureBuilder.cs
 - src/Game/Valley/ValleyTools.cs
 - src/Simulation/Session/GameSession.cs
 
-Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs` (nuevos), `DitchPlanEvaluatorTests.cs` y
+Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs`, `Preview/DitchPlanEvaluatorTests.Cuts.cs` (nuevos), `DitchPlanEvaluatorTests.cs` y
 `tests/Presentation.Tests/Tools/CaptureBuilderTests.cs`.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` El corte queda 1 mm (hasta 8, y hasta 2 de lado en una esquina) dentro de
-  la celda del hueco: en la orilla exacta el trazo no llegaría a cruzar la cara de la boca.
-- `[PREGUNTA: aplicada la recomendada]` Una cadena sin ninguna celda de tierra se descarta, también a lo largo de un
-  cauce rellenado: no tiene vecina de tierra con la que compararse.
-- `[PREGUNTA: aplicada la recomendada]` Un trozo que ningún corte reproduce se deja fuera (no se ha visto: el test de
-  ángulos y arcos corta todos).
+- `[PREGUNTA: aplicada la recomendada]` El corte queda 1 mm dentro de la celda del hueco: en la orilla exacta el trazo
+  no llegaría a cruzar la cara de la boca. En una esquina, o si el trazo roza la orilla, se busca hasta 256 mm más
+  allá o 12 mm de lado, y vale el más cercano que da el trozo.
+- Un cauce o una zanja rellenados hasta la tierra dejan de ser hueco aunque el trazo no toque tierra: se comparan con
+  la tierra de fuera del trazo, pasando solo por celdas con relleno. No se restan sin más las celdas `Filled`: una
+  rellenada a medias sigue más baja que la tierra y, por el criterio 7, sigue siendo hueco.
+- `[PREGUNTA: aplicada la recomendada]` Una esquirla de tierra se descarta como si fuera hueco: el trozo con boca cuyas
+  caras no llegan al mínimo (5 mm), o que corre pegado a la orilla a menos de 10 mm (la tolerancia de las cuerdas) y
+  ningún corte lo da. Vale también con una sola boca, si el trazo empieza o acaba a milímetros de la orilla.
+- Un trozo que ningún corte reproduce se rechaza con `ditch_faces_mismatch`, y con él el plan: 2 de 250.000 trazos al
+  azar, arcos que rodean una celda del hueco por milímetros.
 - Un trozo recortado puede tomar una esquina por la otra celda (las cuerdas de un arco más corto no son las mismas);
-  empieza y acaba en las mismas celdas.
+  empieza y acaba en las mismas celdas y nunca pasa por una de hueco.
 - Un arco abierto al radio mínimo marca «ajustada» solo las acequias que lo contienen.
 - `[PREGUNTA: aplicada la recomendada: aceptar ± 2 mm en arcos]` El largo de un arco es el de sus cuerdas (ADR-0020
   D2) y uno más corto se parte en otras, así que ± 1 mm solo se cumple siempre en rectas.
 - `[PREGUNTA: aplicada la recomendada]` Si una orilla del hueco no queda por encima de él (una zanja en ladera, por el
   lado de abajo), sus celdas dejan de ser hueco una tras otra mientras no bajen, y la acequia corre por ellas.
 - `DitchTracePreview.Source` dice de qué trazo dibujado sale cada acequia (lo necesitará la 016).
-- `DitchMouths.cs` pasa de 300 líneas: partirlo era un séptimo archivo.
 
 ## Fuera de alcance
 - Alargar el trazo hasta el terreno más bajo, o avisar de que el extremo va a desaguar: ni una cosa ni la otra (decisión del usuario).
@@ -87,14 +92,19 @@ Nada: la captura y el evaluador están fuera del hash.
 - Rápidas, `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3811 pasan; Simulation 12211 pasan y 1
   omitido. Después solo cambiaron comentarios y tests de `Preview`, que se repitieron: 57 pasan.
 - Lentas en Release: `Session` 39 pasan; `Tools` (Presentation) 5 pasan.
+- **Arreglos de la revisión** (2026-12-31). Rojo: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchPlanEvaluatorTests"`
+  → 13 fallan, 50 pasan. `Evaluate_AnyTraceAcrossAnyRiver_…`: 18 de 1.500 arcos con «no ditch for DitchStretch»;
+  `Evaluate_ALineAcrossADiagonalRiver_…`: `Assert.DoesNotContain() Failure` (celda de hueco dentro);
+  `Evaluate_AlongABedFilledBack_…`: `Assert.Single() Failure: The collection was empty`. Verde: 172 pasan (`Preview` de
+  acequias y `BuildDitchTests`); el barrido fijo es de 15.000 trazos y se pasó una vez con 250.000.
 - Hash con río y SimCli: no se pasan; el evaluador y la captura están fuera del hash y `GameSession` solo gana una lectura.
 
 ## Revisión de código
-**Pendiente**: la hace una sesión independiente antes de integrar (toca `src/Simulation`). Filtro sin modelo, pasado:
-premisas sin hallazgos, sin `using` sobrantes y documentos sin errores. Deudas EXACTAS en `GameSession.cs`: TD-437 y
-TD-445, las dos con historia y bloqueadas por una decisión del usuario; ninguna de carpeta cumple su disparador.
-Qué mirar: el recorte de arcos en esquinas (`DitchMouths.Cut`), que un trozo sin corte posible se omite sin aviso, y el
-tamaño de `DitchMouths.cs`.
+**Revisión independiente** (r1207, 2026-12-31): CON DEFECTOS, 5 hallazgos y 1 deuda; los cinco arreglados en la rama.
+**Pendiente**: el repaso del revisor. Deudas EXACTAS en `GameSession.cs`: TD-437 y TD-445, las dos con historia y
+bloqueadas por una decisión del usuario; ninguna de carpeta cumple su disparador.
+Qué mirar: `DitchMouths.IsFilledBack` (no se siguió la letra del hallazgo 4), las esquirlas de una sola boca y el
+trozo que se rechaza con `ditch_faces_mismatch`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
