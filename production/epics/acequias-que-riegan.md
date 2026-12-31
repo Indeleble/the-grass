@@ -10,6 +10,7 @@ Las fichas de AR1 a AR8 están escritas (r1243, 2026-12-31), con los archivos co
 
 ## Decisiones del usuario
 - 2026-12-31: **una compuerta se puede quitar sola** y el borde queda cerrado, sin tocar la acequia. Falta llevarlo a la especificación (documento aprobado) y darle ficha.
+- 2026-12-31: **«a nivel» con pared**: el fondo va a la altura de la punta más baja y la pared salva la hondonada de en medio, hasta su máximo.
 
 ## Pendiente
 «C1» a «C9» son las contradicciones del informe de impacto. C1 a C6 y C8 están resueltas en los documentos (decisión del usuario, 2026-12-31). Quedan abiertas C7 y C9: su fila no pasa a `Lista` hasta que el usuario las resuelva.
