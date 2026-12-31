@@ -4,6 +4,8 @@ using System.Linq;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
 using TheGrass.Simulation.World.Terraforming;
@@ -23,11 +25,19 @@ public sealed record ToolWallData(int Material, double MaxHeightM);
 /// <summary>The ditches the player may trace.</summary>
 /// <param name="Types">Every ditch type.</param>
 /// <param name="TypeId">The one the ditch tool traces.</param>
-public sealed record ToolDitchData(IContentTable<DitchType> Types, int TypeId);
+public sealed record ToolDitchData(IContentTable<DitchType> Types, int TypeId)
+{
+    /// <summary>The evaluator of the owner over these types: built here, as the game does not name it.</summary>
+    public DitchPlanEvaluator EvaluatorWith(IRoadRulesReader roadRules) => new(Types, roadRules);
+}
 
 /// <summary>The data of the base game and every check on it, listed only here (ADR-0029 D1).</summary>
 public static class BaseGameContent
 {
+    // The id of an entry of data/, not a balance value: the one ditch of the base game, which the tool traces while
+    // the player has no way to choose another.
+    private const string ToolDitchTypeId = "earth";
+
     /// <returns>The content of the base game, ready for the simulation.</returns>
     /// <exception cref="ContentLoadException">
     /// The folder has errors, among them a data file that no binding of this list reads.
@@ -130,7 +140,12 @@ public static class BaseGameContent
     }
 
     /// <returns>The ditch types and the one the tool traces.</returns>
-    public static ToolDitchData ToolDitch(LoadedContent loaded) => throw new NotImplementedException();
+    public static ToolDitchData ToolDitch(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var types = (IContentTable<DitchType>)loaded.Content.Tables[DitchTypeBinding.Name];
+        return new ToolDitchData(types, types.IdOf(ToolDitchTypeId));
+    }
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];

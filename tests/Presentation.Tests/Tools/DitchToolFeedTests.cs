@@ -234,13 +234,14 @@ public class DitchToolFeedTests
     {
         Answered();
         var interests = _view.Interests.Count;
+        _feed.TakeDrawing();
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         var changed = false;
         for (var frame = 0; frame < 100; frame++)
         {
             changed |= _feed.Frame(ToolKind.Ditches);
-            changed |= _feed.TakeDrawing() is not null && frame > 0;
+            changed |= _feed.TakeDrawing() is not null;
         }
 
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
