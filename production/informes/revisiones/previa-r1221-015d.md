@@ -9,8 +9,10 @@ relacionados:
 # Revisión independiente (r1223), `main...sesion/r1221-015d` hasta `3509db2bb`
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 4 (los mismos cuatro)
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1 (el hallazgo 5)
+
+Primera ronda, hasta `3509db2bb`: con defectos, 4 hallazgos. Segunda, hasta `65d09ce58`: los 4 cerrados y uno nuevo (ver «Repaso»).
 
 ## Filtro sin modelo
 - `comprobar-antes-de-revisar.ps1 -SinCompilar`: premisas, deuda, ficha y documentos sin hallazgos. Un aviso, código posterior a la ficha: es `3509db2bb`, que solo quita un `using` de un test; sin efecto. Los `using` sin uso no se han comprobado aquí (esa parte escribe `.editorconfig` en el worktree ajeno).
@@ -46,3 +48,18 @@ Los tres primeros se han reproducido sobre los ensamblados compilados de la rama
 - **Datos:** ningún valor de balance en el código; los límites y los pasos entran por el constructor. El paso más fino (0,0001) cabe exacto en millonésimas.
 - **TDD:** `86da7d1f1` y `d08f49b13` (test) van antes de `91845fa2e` (feat); el fallo inicial es de aserción.
 - **Alcance:** 6 archivos de producción, dentro del tope de `CLAUDE.md`; el sexto está justificado en la ficha.
+
+## Repaso (r1226), `3509db2bb..65d09ce58`
+Pruebas en su worktree: Presentation `Tools` rápidas, 1644 en verde. Los arreglos no tocan `src/Simulation`: no se repiten sus pruebas ni el hash.
+
+1. **Cerrado.** La toma y la pendiente en vigor se deducen de los pasos hechos (`PlanBeds`, `PlanHistory.cs`). El escenario es `SteppingBackOverACut_…`, y `DitchOptionsCombinationsTests` recorre las secuencias de hasta 7 acciones.
+2. **Cerrado.** `Reopen` pone en vigor la toma y la pendiente del trazo, y deshacer repone las elegidas (`AReopenedStroke_…`, por los dos extremos).
+3. **Cerrado.** Los botones parten del hondo del trazo en curso (`DitchOptions.DepthOfTheIntake`; `WithANewDepthWaitingForItsClick_…`).
+4. **Cerrado.** La 015e recoge el criterio, `Bloqueada` por `/propagate-design-change`, y la 015d la enlaza. Falta su fila en la épica, que es de la principal. Sus dos preguntas son del usuario y no cuentan como hallazgo.
+
+### Hallazgo nuevo, introducido por el arreglo del 1
+5. **Medio. Si el clic que corta es una curva de dos arcos, la acequia nueva hereda la toma ajustada.** `src/Presentation/Tools/PlanHistory.cs`, `PlanHistory.Do` (`step is StrokeCut`).
+   - `ToolPlan.PlaceCurve` envuelve el corte en un `TwoArcsPlaced`, así que `Do` no lo reconoce. Antes la toma se soltaba dentro del propio `StrokeCut` (leído en `3509db2bb`, no ejecutado).
+   - Reproducido sobre los ensamblados de la rama: hondo 0,5 y toma a 0,45; puntos 0 y 10; hondo a 0,6; curva. Con un arco, la nueva sale con la toma igual a su hondo (0,60); con dos, con 0,45. Incumple «otra acequia […] con su propio hondo y la toma igual a él».
+   - Se verá con la 015: las acequias admiten curvas (regla 32) y `RoadToolInput.Add` llama a `PlaceCurve` con dos arcos.
+   - Arreglo: que `Do` reconozca también el corte que va dentro de `TwoArcsPlaced` (por ejemplo, que cada paso diga si corta). Test antes, con `PlaceCurve` de dos partes, y deshacer y rehacer: las combinaciones solo ponen puntos rectos.
