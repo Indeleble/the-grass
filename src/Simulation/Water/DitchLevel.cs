@@ -13,7 +13,9 @@ internal static class DitchLevel
     private const int MmPerCm = 10;
 
     private const long CellSideCm = GridResolve.CellSizeMm / MmPerCm;
-    private const long CellAreaCm2 = CellSideCm * CellSideCm;
+
+    /// <summary>The surface in plan of a cell.</summary>
+    internal const long CellAreaCm2 = CellSideCm * CellSideCm;
 
     /// <summary>Without a ditch.</summary>
     public static long Surface(long bed, int water) => bed + water;

@@ -9,7 +9,7 @@ namespace TheGrass.Simulation.Water;
 /// depth. Above the cell there is no ditch to fill: the hollow that a mouth opens into holds its water as before.
 /// </param>
 /// <param name="AreaCm2">Its surface in plan: half of what its faces cover, or all of its only face. The open faces
-/// (obras hidráulicas 046) only count in a cell that has no other.</param>
+/// (obras hidráulicas 046) only count in a cell that has no other. Never more than the cell.</param>
 internal readonly record struct DitchCell(long Floor, long AreaCm2);
 
 /// <summary>
@@ -108,7 +108,9 @@ internal sealed class DitchCells(
             Mark(cell, 1);
         }
 
-        _cells[cell] = new DitchCell(floor, used == 1 ? area : area / 2);
+        // A weaving stroke gives its faces more length than there is room for in the cell.
+        var plan = Math.Min(used == 1 ? area : area / 2, DitchLevel.CellAreaCm2);
+        _cells[cell] = new DitchCell(floor, plan);
     }
 
     // What the canals of the grid around a cell cover in plan, or what its open faces do, and how many they are.

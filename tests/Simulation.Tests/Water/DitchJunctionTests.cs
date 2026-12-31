@@ -296,7 +296,7 @@ public sealed class DitchJunctionTests(ITestOutputHelper output)
     // ----- A junction as large as its cell -----
 
     // The strokes weave from side to side of their cells, so that each face takes a long share of their length: half
-    // of what they cover is 47,600 to 98,800 cm², more than the cell has (obras hidráulicas 055).
+    // of what they cover is 52,200 to 98,800 cm², more than the cell has (obras hidráulicas 055).
     [Theory]
     [InlineData(900, 1_000)]
     [InlineData(1_800, 1_000)]
