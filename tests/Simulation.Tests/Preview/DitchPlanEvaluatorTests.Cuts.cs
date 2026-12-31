@@ -413,16 +413,21 @@ public sealed partial class DitchPlanEvaluatorTests
         var cells = CellsOf(stroke, [.. chain.Faces.Select(face => face.Face)]);
         var plan = world.EvaluatePlan(Trace(stroke));
 
-        var next = 0;
+        // The plan may run the other way than the trace was drawn.
+        var left = plan.Traces.ToList();
         foreach (var stretch in DitchMouths.Split(cells, holes.Contains))
         {
             var run = cells.GetRange(stretch.FirstFace, stretch.FaceCount + 1);
-            var isGiven = next < plan.Traces.Length && Gives(plan.Traces[next], stroke, stretch, run);
-            Assert.True(isGiven || IsSliver(stroke, stretch, run), $"no ditch for {stretch}, of {plan.Traces.Length}");
-            next += isGiven ? 1 : 0;
+            var given = left.FindIndex(trace => Gives(trace, stroke, stretch, run));
+            Assert.True(
+                given >= 0 || IsSliver(stroke, stretch, run), $"no ditch for {stretch}, of {plan.Traces.Length}");
+            if (given >= 0)
+            {
+                left.RemoveAt(given);
+            }
         }
 
-        Assert.Equal(next, plan.Traces.Length);
+        Assert.Empty(left);
         Assert.All(plan.Traces, trace =>
         {
             Assert.True(trace.Findings.IsEmpty, string.Join(",", trace.Findings));
@@ -433,13 +438,17 @@ public sealed partial class DitchPlanEvaluatorTests
         return plan;
     }
 
-    // From the cell of each mouth, or from the end of the trace where it has none.
-    private static bool Gives(DitchTracePreview trace, Stroke drawn, DitchStretch stretch, List<CellIndex> run)
-    {
-        var cells = CellsOf(trace.Stroke, FacesOf(trace.Stroke));
+    // From the cell of each mouth, or from the end of the trace where it has none; the ditch may run either way.
+    private static bool Gives(DitchTracePreview trace, Stroke drawn, DitchStretch stretch, List<CellIndex> run) =>
+        GivesAlong(trace.Stroke, drawn, stretch, run)
+        || GivesAlong(Drawn(trace.Stroke, isBackwards: true), drawn, stretch, run);
 
-        return (stretch.OpensAtStart ? cells[0] == run[0] : trace.Stroke.Points[0] == drawn.Points[0])
-            && (stretch.OpensAtEnd ? cells[^1] == run[^1] : trace.Stroke.Points[^1] == drawn.Points[^1]);
+    private static bool GivesAlong(Stroke given, Stroke drawn, DitchStretch stretch, List<CellIndex> run)
+    {
+        var cells = CellsOf(given, FacesOf(given));
+
+        return (stretch.OpensAtStart ? cells[0] == run[0] : given.Points[0] == drawn.Points[0])
+            && (stretch.OpensAtEnd ? cells[^1] == run[^1] : given.Points[^1] == drawn.Points[^1]);
     }
 
     private static List<CellIndex> CellsOf(Stroke stroke, ImmutableArray<FaceIndex> faces) =>

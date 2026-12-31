@@ -147,7 +147,8 @@ public sealed partial class DitchPlanEvaluatorTests
             Assert.InRange(pieceRadius, radius * 0.995, radius * 1.005);
             Assert.InRange(Distance(x - centreX, z - centreZ), 0, radius * 0.01);
             var length = GridResolve.ResolveChannel(piece.Stroke, Side, Side, new Bare()).LengthMm;
-            Assert.InRange(length - LengthBetween(drawn, start.X, end.X), -ArcLengthToleranceMm, ArcLengthToleranceMm);
+            var between = LengthBetween(drawn, Math.Min(start.X, end.X), Math.Max(start.X, end.X));
+            Assert.InRange(length - between, -ArcLengthToleranceMm, ArcLengthToleranceMm);
         }
 
         Assert.True(world.Send(plan.Command!.Value).Applied);
@@ -165,7 +166,7 @@ public sealed partial class DitchPlanEvaluatorTests
         {
             var (river, stroke) = RandomCase(random, i % 2 == 0 ? StrokeKind.Arc : StrokeKind.ArcInMetres);
             strays.AddRange(InAValleyWith(river.Holds).Evaluate(Trace(stroke))
-                .Where(piece => piece.Stroke != stroke && piece.Order is not null)
+                .Where(piece => !IsWhole(piece.Stroke, stroke) && piece.Order is not null)
                 .SelectMany(piece => new[] { ArcLength(piece.Stroke), ChordsLength(piece.Stroke) }.Select(length => (
                     Math.Abs(length - PartOfTheCircle(stroke, piece.Stroke)), $"{river}, {Told(stroke)}"))));
         }
@@ -174,6 +175,10 @@ public sealed partial class DitchPlanEvaluatorTests
         var beyond = strays.Where(each => each.Stray > ArcLengthToleranceMm).OrderDescending().ToList();
         Assert.True(beyond.Count == 0, $"{beyond.Count} of {strays.Count}: {string.Join('\n', beyond.Take(5))}");
     }
+
+    // Not cut, though it may run the other way.
+    private static bool IsWhole(Stroke piece, Stroke drawn) =>
+        piece == drawn || (piece.Points[0] == drawn.Points[^1] && piece.Points[^1] == drawn.Points[0]);
 
     private static double ChordsLength(Stroke stroke) =>
         GridResolve.ResolveChannel(stroke, Side, Side, new Bare()).LengthMm;

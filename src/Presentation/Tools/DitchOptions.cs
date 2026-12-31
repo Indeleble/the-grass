@@ -72,7 +72,7 @@ public sealed class DitchOptions
     /// <summary>Under the ground the ditch runs on, in units of elevation.</summary>
     public int Depth { get; private set; }
 
-    /// <summary>Under the shore at the first face, in units of elevation.</summary>
+    /// <summary>Under the shore at the face of the high side, in units of elevation.</summary>
     public int IntakeDepth => Bed.IntakeDepth ?? DepthOfTheIntake;
 
     /// <summary>Fall of the bed per metre of ditch.</summary>

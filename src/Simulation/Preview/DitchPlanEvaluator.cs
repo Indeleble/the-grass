@@ -12,8 +12,8 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.Preview;
 
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
-/// <param name="IntakeDepthUnits">The depth of the bed of the first face under the shore; null to dig it at the depth
-/// of the ditch.</param>
+/// <param name="IntakeDepthUnits">The depth of the bed under the shore at the high side of the trace; null to dig it at
+/// the depth of the ditch.</param>
 public sealed record DitchTrace(
     Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null);
 
@@ -25,10 +25,12 @@ public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
 /// <param name="Command">What confirming the plan sends; none if a trace of it cannot be built.</param>
 public sealed record DitchPlanPreview(ImmutableArray<DitchTracePreview> Traces, BuildDitchCommand? Command);
 
-/// <summary>What the preview says of one trace.</summary>
-/// <param name="Stroke">The trace with its arcs opened to the minimum radius.</param>
+/// <summary>What the preview says of one trace. A ditch is told from its high side, not from where it was drawn:
+/// its stroke, its levels and the places of its findings count from there. Only the segment of an opened arc counts
+/// the primitives of the drawn trace from its end in the cell of lower index.</summary>
+/// <param name="Stroke">The trace with its arcs opened to the minimum radius, from its high side.</param>
 /// <param name="Order">What it adds to the command of the plan; none if it cannot be built.</param>
-/// <param name="Levels">From the start of the trace; empty if the beds cannot be told.</param>
+/// <param name="Levels">From the high side; empty if the beds cannot be told.</param>
 public sealed record DitchTracePreview(
     PlanPartClass Class, ImmutableArray<DitchFinding> Findings, Stroke Stroke, DitchTraceOrder? Order,
     ImmutableArray<DitchBedLevel> Levels)
@@ -78,9 +80,11 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             ? BuildDitches.CommandOf([.. traces.Select(trace => trace.Order!.Value)])
             : null;
 
-    // What is left of a drawn trace out of the holes, each part with the arcs of it that were opened.
-    private List<Part> PartsOf(DitchTrace drawn, DitchHoles holes, CaptureTerrainReader terrain)
+    // What is left of a drawn trace out of the holes, each part with the arcs of it that were opened. Arcs are opened
+    // and ends cut from the start of the trace, so it is first turned a way that does not depend on the drawing.
+    private List<Part> PartsOf(DitchTrace asked, DitchHoles holes, CaptureTerrainReader terrain)
     {
+        var drawn = DitchDirection.IsBackwards(asked.Stroke) ? DitchDirection.Reversed(asked) : asked;
         var limits = types.Contains(drawn.TypeId) ? LimitsOf(drawn.TypeId) : (CurveLimits?)null;
         var (stroke, opened) = limits is { } curve ? Opened(drawn.Stroke, curve) : (drawn.Stroke, []);
         var trace = drawn with { Stroke = stroke };
@@ -105,10 +109,36 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             stroke, faces, stretches, terrain.Shape, limits?.MinRadiusMm ?? 0, holes.Contains);
         int[] surfaces = [.. cells.Select(cell => terrain.Surface(cell).Units)];
 
-        return
-        [
-            .. cuts.Select((cut, i) => PartOf(StretchOf(trace, cut.Stretch, surfaces, isFirst: i == 0), cut, faces, opened)),
-        ];
+        var ditches = DitchesOf(trace, cuts, surfaces);
+
+        return [.. cuts.Select((cut, i) => PartOf(ditches[i], cut, faces, opened))];
+    }
+
+    // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth.
+    private static DitchTrace[] DitchesOf(DitchTrace drawn, IReadOnlyList<DitchCut> cuts, int[] surfaces)
+    {
+        DitchTrace[] ditches = [.. cuts.Select(cut => StretchOf(drawn, cut.Stretch, surfaces))];
+        var high = HighEndOf(cuts, ditches, surfaces);
+
+        return [.. ditches.Select((ditch, i) => i == high ? ditch : ditch with { IntakeDepthUnits = null })];
+    }
+
+    // The ditch with the higher end of the whole trace, told by the ground its end face runs on: the shore in a mouth.
+    private static int HighEndOf(IReadOnlyList<DitchCut> cuts, DitchTrace[] ditches, int[] surfaces)
+    {
+        if (cuts.Count < 2)
+        {
+            return 0;
+        }
+
+        var (first, last) = (cuts[0].Stretch, cuts[^1].Stretch);
+        var (from, to) = (first.FirstFace, last.FirstFace + last.FaceCount);
+        var start = ditches[0].Profile.OpensAtStart ? surfaces[from + 1] : Math.Min(surfaces[from], surfaces[from + 1]);
+        var end = ditches[^1].Profile.OpensAtEnd ? surfaces[to - 1] : Math.Min(surfaces[to], surfaces[to - 1]);
+
+        // [PREGUNTA: aplicada la recomendada] With both ends as high, the end of lower index: what each way would dig
+        // cannot be told of a trace that is not one ditch.
+        return end > start ? cuts.Count - 1 : 0;
     }
 
     // A stretch that no cut gives is refused, and with it the plan: it is never left out in silence.
@@ -128,8 +158,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
     }
 
     // A cut end is a mouth if the ground goes down into the hole, as the rules of the ditch ask of one; an end of the
-    // trace stays as asked. The chosen intake is that of the first ditch, the others take theirs at their depth.
-    private static DitchTrace StretchOf(DitchTrace drawn, DitchStretch stretch, int[] surfaces, bool isFirst)
+    // trace stays as asked.
+    private static DitchTrace StretchOf(DitchTrace drawn, DitchStretch stretch, int[] surfaces)
     {
         var (first, last) = (stretch.FirstFace, stretch.FirstFace + stretch.FaceCount);
         var keepsStart = first == 0 && drawn.Profile.OpensAtStart;
@@ -140,7 +170,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             OpensAtEnd = keepsEnd || (stretch.OpensAtEnd && surfaces[last] < surfaces[last - 1]),
         };
 
-        return drawn with { Profile = profile, IntakeDepthUnits = isFirst ? drawn.IntakeDepthUnits : null };
+        return drawn with { Profile = profile };
     }
 
     private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey)
@@ -151,7 +181,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var (order, result) = Surveyed(trace, survey);
+        var (built, order, result) = DitchDirection.Downhill(trace, survey);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -159,24 +189,9 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return new(
             partClass,
             [.. result.Findings, .. opened],
-            trace.Stroke,
+            built.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
             [.. result.Levels]);
-    }
-
-    // The command takes a bed, not a depth: a first survey tells the shore the intake is measured from.
-    private static (DitchTraceOrder Order, DitchSurveyResult Result) Surveyed(DitchTrace trace, DitchSurvey survey)
-    {
-        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
-        var result = survey.Examine(order, checksFaces: false);
-        if (trace.IntakeDepthUnits is not { } intake || result.FirstGround is not { } shore)
-        {
-            return (order, result);
-        }
-
-        order = order with { Pins = [new PinnedBed(0, new Elevation(shore.Units - intake))] };
-
-        return (order, survey.Examine(order, checksFaces: false));
     }
 
     // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road

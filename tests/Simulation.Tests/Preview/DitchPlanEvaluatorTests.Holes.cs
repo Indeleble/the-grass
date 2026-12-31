@@ -110,7 +110,9 @@ public sealed partial class DitchPlanEvaluatorTests
     {
         var plan = world.EvaluatePlan(Trace(stroke));
 
-        return plan.Traces is [{ Order: { } order }] && order.Faces.SequenceEqual(FacesOf(stroke))
+        // Either way along the stroke: the ground says where the ditch starts.
+        return plan.Traces is [{ Order: { } order }]
+            && (order.Faces.SequenceEqual(FacesOf(stroke)) || order.Faces.Reverse().SequenceEqual(FacesOf(stroke)))
             && !order.Profile.OpensAtStart && !order.Profile.OpensAtEnd && world.Send(plan.Command!.Value).Applied
             ? null
             : $"{plan.Traces.Length} ditches and not the whole trace";
