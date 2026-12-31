@@ -167,7 +167,7 @@ public sealed partial class DitchPlanEvaluatorTests
     {
         var world = WithHoles(4);
         world.RaiseWall(Cell(2, 5));
-        var pinned = Trace(Straight()) with { Pins = [new PinnedBed(0, new Elevation(Ground - 2_000))] };
+        var pinned = Trace(Straight()) with { IntakeDepthUnits = 2_000 };
 
         var plan = world.EvaluatePlan(pinned);
 

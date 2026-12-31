@@ -1,11 +1,11 @@
 # Historia 015d: Ancho, hondo, toma y pendiente de cada trazo de acequia
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 31 y 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1221-015d
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1216: creada al partir la 015)
 
@@ -63,7 +63,17 @@ El estado y los comandos no cambian. Toca `src/Simulation`: lentas de `Preview` 
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (firmas puestas y sin comportamiento; las dos tandas compilan):
+```
+dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~DitchOptionsTests"   (los 20 casos fallan)
+  Deepen_WithTheIntakeUntouched_TakesItAlong: Assert.Equal() Failure  Expected: (6000, 6000)  Actual: (0, 0)
+  Steepen_FromTheSlopeOfTheType_AddsTheStepOfData: Expected: 1/250  Actual: 0/1
+  ANewSizeWithAPart_CutsThere_AndTheNewDitchTakesItsDepthAsIntake: Assert.Single() Failure: The collection was empty
+dotnet test tests/Simulation.Tests -c Release -m:1 --filter "FullyQualifiedName~DitchPlanEvaluatorTests"   (5 fallan, 77 pasan)
+  Evaluate_AnIntakeInAMouth_IsMeasuredFromTheShore: Assert.Equal() Failure  Expected: 97000  Actual: 95000
+  Evaluate_ARaisedIntake_SavesATraceThatIsTooDeepWithoutIt: Expected: Buildable  Actual: NotBuildable
+  Evaluate_CrossingTwoHoles_...OnlyTheFirstKeepsTheIntake: Expected: [1, 0, 0]  Actual: [0, 0, 0]
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

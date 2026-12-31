@@ -66,7 +66,7 @@ public sealed partial class DitchPlanEvaluatorTests
     public void Evaluate_CrossingTwoHoles_GivesThreeAndOnlyTheFirstKeepsTheIntake()
     {
         var world = WithHoles(2, 6);
-        var pinned = Trace(Straight()) with { Pins = [new PinnedBed(0, new Elevation(Ground - 2_000))] };
+        var pinned = Trace(Straight()) with { IntakeDepthUnits = 2_000 };
 
         var plan = world.EvaluatePlan(pinned);
 

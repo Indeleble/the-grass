@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
 
@@ -86,6 +87,11 @@ public enum StrokeEnd
 /// <param name="Depth">In units of elevation.</param>
 public readonly record struct StrokeSize(int WidthMm, int Depth);
 
+/// <summary>The intake and slope of a stroke of a ditch.</summary>
+/// <param name="IntakeDepth">Under the shore at its first face, in units of elevation; null while it is the depth of
+/// the stroke.</param>
+public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope);
+
 /// <summary>What the strokes of a sub-tool that draws areas have.</summary>
 /// <param name="MinAreaSquareMm">An area that covers less than this is not kept.</param>
 /// <param name="GroundLevel">The level the first vertex of an empty plan puts, in units of elevation.</param>
@@ -96,6 +102,10 @@ public sealed record StrokeRule(SubTool SubTool)
 {
     /// <summary>The size of what is drawn next, which cuts the stroke when it changes; null when it has none.</summary>
     public Func<StrokeSize>? Size { get; init; }
+
+    /// <summary>The intake and slope in force, which the stroke in progress takes whole and a finished one keeps; null
+    /// when it has none.</summary>
+    public Func<StrokeBed>? Bed { get; init; }
 
     /// <summary>Null when the sub-tool draws lines.</summary>
     public AreaRule? Area { get; init; }
@@ -164,6 +174,9 @@ public sealed class PlanStroke
 
     /// <summary>Null when the tool of the plan gives no size, and in a stroke of a single point.</summary>
     public StrokeSize? Size { get; init; }
+
+    /// <summary>Null when the sub-tool gives no intake nor slope.</summary>
+    public StrokeBed? Bed { get; init; }
 
     /// <summary>The sub-tool the stroke was drawn with; null in a plan whose tool has a single way to draw.</summary>
     public SubTool? SubTool { get; init; }
