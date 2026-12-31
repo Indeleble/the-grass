@@ -88,7 +88,7 @@ public enum StrokeEnd
 public readonly record struct StrokeSize(int WidthMm, int Depth);
 
 /// <summary>The intake and slope of a stroke of a ditch.</summary>
-/// <param name="IntakeDepth">Under the shore at its first face, in units of elevation; null while it is the depth of
+/// <param name="IntakeDepth">Under the shore at the face of its high side, in units of elevation; null while it is the depth of
 /// the stroke.</param>
 public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope)
 {
