@@ -4,7 +4,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Preview;
-using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Preview;
