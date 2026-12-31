@@ -151,6 +151,55 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.True(world.Send(plan.Command.Value).Applied);
     }
 
+    // The trace has a mouth of its own at one end, in a low cell with its shore at 10.00, crosses a hole, and its
+    // other end is at 9.80: the high end is the mouth. Mirrored, the mouth is at the east end.
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void Evaluate_CrossingAHoleFromAnAskedMouth_MeasuresThatEndAtItsShore(bool isBackwards, bool isMirrored)
+    {
+        const int LastColumn = 8;
+        var world = new World(height: cell => (isMirrored ? LastColumn - (cell.Value % Side) : cell.Value % Side) switch
+        {
+            0 => Ground - 9_000,
+            4 => Ground - HoleDepth,
+            LastColumn => Ground - 2_000,
+            _ => Ground,
+        });
+        world.Water.Add(Cell(4, 5));
+        var isMouthFirst = isBackwards == isMirrored;
+        var profile = Standard with { OpensAtStart = isMouthFirst, OpensAtEnd = !isMouthFirst };
+        var pinned = Trace(Drawn(Straight(), isBackwards), profile) with { Slope = Flat, IntakeDepthUnits = 2_000 };
+
+        var plan = world.EvaluatePlan(pinned);
+
+        var orders = plan.Command!.Value.Traces.OrderBy(order => order.Points[0].Position.X);
+        Assert.Equal(isMirrored ? [0, 1] : [1, 0], orders.Select(order => order.Pins.Length));
+        Assert.True(world.Send(plan.Command.Value).Applied);
+    }
+
+    // Both ends as high. From the hollow by the west end the bed is too deep under the ridge; from the east it is not.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Evaluate_EndsAtTheSameHeight_StartsAtTheOneThatCanBeBuilt(bool isBackwards)
+    {
+        var world = new World(height: cell => (cell.Value % Side) switch
+        {
+            2 => Ground - 4_000,
+            5 or 6 => Ground + 10_000,
+            _ => Ground,
+        });
+
+        var preview = Assert.Single(world.Evaluate(Trace(Drawn(Straight(), isBackwards)) with { Slope = Flat }));
+
+        Assert.Equal(PlanPartClass.Buildable, preview.Class);
+        Assert.Equal(17_000, preview.Stroke.Points[0].Position.X);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
+    }
+
     // From a mod or already queued: the handler takes the order as it comes.
     [Fact]
     public void Handler_AnOrderTheOtherWay_IsAppliedFromItsFirstFace()
