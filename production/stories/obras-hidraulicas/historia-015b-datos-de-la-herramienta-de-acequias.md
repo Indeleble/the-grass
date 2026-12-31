@@ -1,11 +1,11 @@
 # Historia 015b: Datos de la herramienta de acequias (pendiente máxima y perfil de entrada)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28 y 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Datos
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1217-015b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1216: creada al partir la 015)
 
@@ -52,7 +52,10 @@ Nada (datos de presentación).
 
 ## Evidencias
 **Tipo**: Datos · **Exigido**: tests de carga en verde.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: con solo la firma (`MaxDitchSlopeMPerM` a 0) y sin datos ni esquema.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DrawingToolDataTests" -m:1`: 75 fallan, 3 pasan (78); las escrituras de prueba se rechazan con `max_ditch_slope_m_m … key not allowed`.
+- `BaseData_DrawingTool_HasTheValuesOfTheSpecification`: `Assert.Equal() Failure: Values differ` (el parámetro llega a 0 y se esperaba 0,05).
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchToolControlsDataTests" -m:1`: `Assert.Single() Failure: The collection did not contain any matching items` (no hay perfil `ditches_ditch`).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
