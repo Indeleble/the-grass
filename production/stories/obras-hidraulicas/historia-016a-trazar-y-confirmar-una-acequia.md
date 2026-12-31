@@ -1,7 +1,7 @@
 # Historia 016a: Trazar una acequia recta en el valle y confirmarla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27 y 31
-> **Estado**: Bloqueada (031 y 032)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Integración (con captura)
 > **Estimación**: M

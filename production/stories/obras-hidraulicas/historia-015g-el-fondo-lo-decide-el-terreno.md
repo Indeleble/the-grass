@@ -1,7 +1,7 @@
 # Historia 015g: El fondo de la acequia lo decide el terreno
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Lista (tras integrar r1238-031-032)
+> **Estado**: Lista
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
