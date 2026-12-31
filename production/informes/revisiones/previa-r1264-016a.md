@@ -10,9 +10,11 @@ relacionados:
 
 > Sesión independiente `r1266-revision-016a`, solo lectura · diff `main...sesion/r1264-016a` (`27a6b2e16`..`6c4895894`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+> Tras el repaso del 2027-01-01 (al final). La primera pasada, que sigue tal cual, dio «con defectos»: 4 hallazgos y 1 deuda.
 
 La cadena de publicaciones, la región, la confirmación, el turno del panel y el montaje están bien. Falla cuándo se dibuja la franja.
 
@@ -51,3 +53,17 @@ La cadena de publicaciones, la región, la confirmación, el turno del panel y e
 ## Pendiente, no son hallazgos
 - Los tres criterios de juego y las tres capturas. Añadir a lo que hay que mirar: salir con Esc desde otra herramienta con un plano de acequias pendiente (hallazgo 1) y excavar bajo él (hallazgo 2).
 - La ficha no tiene `## Revisión de código`: `comprobar-historia.ps1` falla y `integrar.ps1` no la dejará pasar. Se escribe tras el repaso.
+
+## Repaso (2027-01-01)
+Sesión `r1276-repaso-016a`, solo lectura · commits `35639ded3`..`f9ef426c6`. Sin hallazgos nuevos.
+
+- **1, cerrado** (`6b78b07ea`): sin herramienta, `DitchToolFeed.TakeDrawing` da un dibujo vacío; al abrir cualquiera, vuelve la franja. Test antes (`35639ded3`).
+- **2, cerrado** (`6b78b07ea`): si la publicación trae relieve y hay franja dibujada, se da otro `PlanPieceSet` y `PlanDrawing` vuelve a leer la altura. La réplica del relieve se actualiza antes, en el fotograma del valle. Test antes, con acequias o terreno abiertas.
+- **3 y 4, cerrados** (`9763c7625`): comentarios corregidos. La `[PREGUNTA]` de los 2 m está en la ficha, a la espera del usuario.
+- **Deuda, pagada** (`d1003e1a1`): lo común está en `ToolPlanFeed`. Son 8 archivos de producción, con la aprobación del usuario.
+- **La herramienta de terreno no cambia**: comparada método a método con la de `main`, conserva el orden del fotograma (confirmación, región, interés, consulta), los avisos de cambio, el resumen y las acciones con la herramienta cerrada. Única diferencia: si solo cambia la cancelación, el resumen no se rehace; es el mismo. `TerrainToolFeedTests` (17), con el test nuevo, pasa también con el código anterior al refactor (`68a18d670`).
+- **Mirado y descartado**: con relieve nuevo en todos los fotogramas seguidos, la malla de la franja no se renueva hasta el primero que llegue sin él. Se pone al día sola. Visto en el código, no ejecutado.
+
+**Pruebas** sobre `f9ef426c6`: build con 0 avisos; rápidas de Presentation, 3994 en verde; `BaseGameContentTests` y arquitectura, 515 en verde; `comprobar-antes-de-revisar.ps1`, 0 avisos; `comprobar-historia.ps1`, sin problemas; TD-535 sigue sin dispararse. No se han repetido el resto de rápidas de Simulation (las cita la ficha) ni las lentas (no cambian ni datos ni simulación). Nada probado en el juego.
+
+**Pendiente, no son hallazgos**: los criterios de juego y las capturas, incluidos los puntos 6 y 7 de la ficha; la decisión de los 2 m; y quitar de la ficha «falta el repaso del revisor» al integrar.
