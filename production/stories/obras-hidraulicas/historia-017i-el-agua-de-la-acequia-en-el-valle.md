@@ -34,7 +34,7 @@ Producción: 2 (≤ 5).
 - Montón de tierra, compuerta, pozo, shaduf y sonido.
 
 ## Dependencias
-- Depende de: 012, 012a, 016, 017f, 017h y 045 (sin ella, el jugador puede trazar acequias que no se ven bien).
+- Depende de: 012, 012a, 016a, 017f, 017h y 045 (sin ella, el jugador puede trazar acequias que no se ven bien).
 - Desbloquea: el cierre de lo jugable mínimo de la acequia, y la 017j.
 
 ## Deuda

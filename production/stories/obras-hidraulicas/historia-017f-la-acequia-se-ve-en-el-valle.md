@@ -1,7 +1,7 @@
 # Historia 017f: La acequia construida se ve en el valle
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (016)
+> **Estado**: Bloqueada (016a y 016f)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
@@ -28,7 +28,7 @@
 - [ ] La altura, el color y la hierba que se suben al terreno son los mismos con acequia que sin ella.
 - [ ] **Lámina junto a una acequia** (017h): `Terrain3DView.ShareDitches` se llama también con el material de la lámina; si no, el río se ve dentro de una acequia seca que corra a su lado.
 - [ ] **GPU en el valle**: terreno ≤ 2,5 ms en las cuatro vistas de la 017a, con acequias trazadas.
-- [ ] **Captura** (la revisa el usuario): la acequia seca trazada con la herramienta (016), en curva, junto a un camino y a una zanja de 2 m.
+- [ ] **Captura** (la revisa el usuario): la acequia seca trazada con la herramienta (016a, curva con la 016f), en curva, junto a un camino y a una zanja de 2 m.
 
 ## Archivos
 Producción: 3 (≤ 5).
@@ -40,7 +40,7 @@ Producción: 3 (≤ 5).
 - El agua (017g a 017i). Quitar una acequia desde el juego: aquí solo responde a la publicación.
 
 ## Dependencias
-- Depende de: 013, 016 y 017e.
+- Depende de: 013, 016a, 016f y 017e.
 - Desbloquea: 017i. En serie con lo que toque `ValleyView.cs`.
 
 ## Deuda
