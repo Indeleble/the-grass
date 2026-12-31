@@ -119,16 +119,46 @@ public sealed partial class DitchPlanEvaluatorTests
     [Fact]
     public void Evaluate_AStretchThatNoCutGives_IsRefusedAndNotLeftOut()
     {
-        bool IsHole(CellIndex cell) => Shape.CellAt(cell) is var at && at.X + at.Z is >= 25 and < 28;
-        var world = new World(height: cell => IsHole(cell) ? Ground - HoleDepth : Ground);
-        world.Water.UnionWith(Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell)).Where(IsHole));
-
-        var plan = world.EvaluatePlan(Trace(new Stroke(
+        var plan = InAValleyWith(cell => cell.X + cell.Z is >= 25 and < 28).EvaluatePlan(Trace(new Stroke(
             [new(new(40_181, 21_002)), new(new(32_666, 21_445))], [new Primitive(762)])));
 
         var refused = plan.Traces[0];
         Assert.Equal((PlanPartClass.NotBuildable, DitchReasons.FacesMismatch), (refused.Class, refused.Findings[0].Reason));
         Assert.Null(plan.Command);
+    }
+
+    // Finding 6: 41.8 m of land no further than 8 mm from the shore, which no cut gives. The player drew them.
+    [Fact]
+    public void Evaluate_ALongTraceAlongAShore_IsRefusedAndNotLeftOut()
+    {
+        var plan = InAValleyWith(cell => cell.X == 16).EvaluatePlan(Trace(Line(new(31_992, 54_401), new(32_001, 7_403))));
+
+        var refused = Assert.Single(plan.Traces);
+        Assert.Equal((PlanPartClass.NotBuildable, DitchReasons.FacesMismatch), (refused.Class, refused.Findings[0].Reason));
+        Assert.Null(plan.Command);
+    }
+
+    // Finding 6: both ends within a centimetre of the line of a shore.
+    [Fact]
+    public void Evaluate_AnyTraceAlongAShore_LosesNoLongStretch()
+    {
+        const int Seed = 6;
+        const int Strokes = 1_000;
+        const int Shore = 32_000;
+        var random = new Random(Seed);
+        var world = InAValleyWith(cell => cell.X == Shore / 2_000);
+        int Beside() => Shore + random.Next(-10, 11);
+        for (var i = 0; i < Strokes; i++)
+        {
+            var stroke = Line(new(Beside(), random.Next(4_000, 30_000)), new(Beside(), random.Next(34_000, 60_000)));
+            var cells = CellsOf(stroke, FacesOf(stroke));
+            var longOnes = DitchMouths.Split(cells, world.Water, cell => world.Water.Contains(cell) ? 0 : 1)
+                .Count(stretch => !IsSliver(stroke, stretch, cells.GetRange(stretch.FirstFace, stretch.FaceCount + 1)));
+
+            var plan = world.EvaluatePlan(Trace(stroke));
+
+            Assert.True(plan.Traces.Length >= longOnes, $"{plan.Traces.Length} of {longOnes}: {Told(stroke)}");
+        }
     }
 
     // Finding 1: an intake chosen for a ditch is never that of another one.
@@ -180,6 +210,57 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Equal(FacesOf(Straight()), Assert.Single(world.Evaluate(Trace(Straight()))).Order!.Value.Faces);
     }
 
+    // Finding 7: a trench dug a metre into a filled level area, out by its edge to lower ground.
+    [Fact]
+    public void Evaluate_AcrossATrenchDugInFilledGround_GivesTwoDitches()
+    {
+        var world = FilledGroundWithATrench(dug: HoleDepth);
+
+        AssertCrossedAsAHole(world);
+    }
+
+    // As finding 7: the last thing dug counts, though the trench had been filled back before.
+    [Fact]
+    public void Evaluate_AcrossATrenchFilledBackAndDugAgain_GivesTwoDitches()
+    {
+        var world = FilledGroundWithATrench(dug: HoleDepth);
+        world.Excavations.Add(new(2, [], []) { Filled = world.Excavations[0].Cells });
+        world.Excavations.Add(world.Excavations[0] with { Order = 3 });
+
+        AssertCrossedAsAHole(world);
+    }
+
+    // As finding 7: filled halfway it is still lower than both its banks, whatever there is at its way out.
+    [Fact]
+    public void Evaluate_AcrossATrenchFilledHalfwayWithAWayOut_GivesTwoDitches()
+    {
+        var world = FilledGroundWithATrench(dug: HoleDepth / 2);
+        world.Excavations.Add(new(2, [], []) { Filled = world.Excavations[0].Cells });
+
+        AssertCrossedAsAHole(world);
+    }
+
+    // The same for a bed, which no order has dug.
+    [Fact]
+    public void Evaluate_AcrossABedFilledHalfwayWithAWayOut_GivesTwoDitches()
+    {
+        var world = FilledGroundWithATrench(dug: HoleDepth / 2);
+        world.Water.UnionWith(world.Excavations[0].Cells);
+        world.Excavations.Clear();
+
+        AssertCrossedAsAHole(world);
+    }
+
+    // The closing fills of a cancelled order are published with what it had dug.
+    [Fact]
+    public void Evaluate_AcrossATrenchThatItsOwnOrderFilledBack_IsBuiltWhole()
+    {
+        var world = FilledGroundWithATrench(dug: 0);
+        world.Excavations[0] = world.Excavations[0] with { Filled = world.Excavations[0].Cells };
+
+        Assert.Equal(FacesOf(Straight()), Assert.Single(world.Evaluate(Trace(Straight()))).Order!.Value.Faces);
+    }
+
     // What is lower than the land is still a hole, and the bank of a bed nobody has filled tells nothing.
     [Fact]
     public void Evaluate_AlongABedFilledHalfway_IsDiscarded()
@@ -214,6 +295,41 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Empty(world.EvaluateIn([new TerrainChunk(0)], Trace(Straight())).Traces);
     }
 
+    // Rows 0 to 7 were filled two metres and column 4 of them was dug; from row 8 on the ground is lower than all.
+    private static World FilledGroundWithATrench(int dug)
+    {
+        const int FilledRows = 8;
+        const int Fill = 2 * HoleDepth;
+        bool IsFilled(CellIndex cell) => cell.Value / Side < FilledRows;
+        bool IsTrench(CellIndex cell) => IsFilled(cell) && cell.Value % Side == 4;
+        var cells = Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell)).ToArray();
+        var world = new World(height: cell => IsFilled(cell) ? Ground - Fill : Ground - (2 * Fill));
+        world.Fill(Fill, [.. cells.Where(cell => IsFilled(cell) && !IsTrench(cell))]);
+        world.Fill(Fill - dug, [.. cells.Where(IsTrench)]);
+        ExcavationShape shape = new([new(9_000, 1_000), new(9_000, 15_000)], 2_000, new Elevation(Ground - HoleDepth));
+        world.Excavations.Add(new(1, [shape], [.. cells.Where(IsTrench)]));
+
+        return world;
+    }
+
+    private static void AssertCrossedAsAHole(World world)
+    {
+        var plan = world.EvaluatePlan(Trace(Straight()));
+
+        Assert.Equal([(false, true), (true, false)], plan.Traces.Select(MouthsOf));
+        Assert.True(world.Send(plan.Command!.Value).Applied);
+    }
+
+    private static World InAValleyWith(Func<GridCell, bool> isRiver)
+    {
+        var holes = Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell))
+            .Where(cell => isRiver(Shape.CellAt(cell))).ToHashSet();
+        var world = new World(height: cell => holes.Contains(cell) ? Ground - HoleDepth : Ground);
+        world.Water.UnionWith(holes);
+
+        return world;
+    }
+
     /// <summary>What the sweep draws.</summary>
     public enum StrokeKind
     {
@@ -225,14 +341,8 @@ public sealed partial class DitchPlanEvaluatorTests
     }
 
     // A bed along the whole map, a metre under the land.
-    private static World AlongABed(int firstRow, int lastRow)
-    {
-        bool IsBed(CellIndex cell) => cell.Value / Side >= firstRow && cell.Value / Side <= lastRow;
-        var world = new World(height: cell => IsBed(cell) ? Ground - HoleDepth : Ground);
-        world.Water.UnionWith(Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell)).Where(IsBed));
-
-        return world;
-    }
+    private static World AlongABed(int firstRow, int lastRow) =>
+        InAValleyWith(cell => cell.Z >= firstRow && cell.Z <= lastRow);
 
     // Up to five cells wide, straight or in diagonal.
     private readonly record struct River(int First, int Width, int Way)
@@ -269,7 +379,8 @@ public sealed partial class DitchPlanEvaluatorTests
         }
     }
 
-    // Turning less than half back, as what doubles back has faces too long. Within the map and no arc tighter than the radius, so that the trace is cut as drawn.
+    // Turning less than half back, as what doubles back has faces too long. Within the map and no arc tighter than the
+    // radius, so that the trace is cut as drawn.
     private static Stroke RandomStroke(Random random, StrokeKind kind)
     {
         var step = kind is StrokeKind.LineInMetres or StrokeKind.ArcInMetres ? 1_000 : 1;
@@ -307,20 +418,18 @@ public sealed partial class DitchPlanEvaluatorTests
     private static bool GoesOn(Mm2 from, Mm2 through, Mm2 to) =>
         ((long)(through.X - from.X) * (to.X - through.X)) + ((long)(through.Z - from.Z) * (to.Z - through.Z)) > 0;
 
-    // Nothing is asked of a trace refused as drawn, such as one that doubles back.
-    // Every stretch of land of the trace is a ditch that the handler takes, but for the slivers at a shore.
+    // Every stretch of land of the trace is a ditch that the handler takes, but for the slivers at a shore. Nothing is
+    // asked of a trace refused as drawn, such as one that doubles back.
     private static DitchPlanPreview AssertParted(Func<GridCell, bool> isRiver, Stroke stroke)
     {
-        var holes = Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell))
-            .Where(cell => isRiver(Shape.CellAt(cell))).ToHashSet();
         var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
         if (chain.Faces.Count == 0 || chain.LengthMm > chain.Faces.Count * LongestMeanFaceMm)
         {
             return new([], null);
         }
 
-        var world = new World(height: cell => holes.Contains(cell) ? Ground - HoleDepth : Ground);
-        world.Water.UnionWith(holes);
+        var world = InAValleyWith(isRiver);
+        var holes = world.Water;
         var cells = CellsOf(stroke, [.. chain.Faces.Select(face => face.Face)]);
         var plan = world.EvaluatePlan(Trace(stroke));
 
@@ -365,7 +474,8 @@ public sealed partial class DitchPlanEvaluatorTests
             line.Zip(line.Skip(1), (from, to) => LengthInside(Shape.CellAt(cell), from, to)).Sum());
 
         return skipped + left > 0
-            && (land < (stretch.FaceCount * MinFaceMm) + SliverToleranceMm || IsAlongTheShore(line, stretch, run));
+            && (land < (stretch.FaceCount * MinFaceMm) + SliverToleranceMm
+                || (land < GridResolve.CellSizeMm && IsAlongTheShore(line, stretch, run)));
     }
 
     // No further from the line of its mouth than a chord may stray from its arc.
