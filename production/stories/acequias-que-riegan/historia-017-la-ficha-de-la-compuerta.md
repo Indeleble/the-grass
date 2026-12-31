@@ -1,13 +1,13 @@
 # Historia 017: La ficha de la compuerta: cerrada, media y abierta
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR1 y AR2
-> **Estado**: Bloqueada (006, 011, 016 y la 053-2 de obras)
+> **Estado**: Bloqueada (006, 011, 016, 043 y la 053-2 de obras)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: abrir y cerrar no es de la herramienta: se hace desde la ficha.
@@ -25,6 +25,7 @@ Cada uno con su test antes, que falla por su aserción.
 - [ ] Sin herramienta activa, un clic en una compuerta abre su ficha con las tres posiciones y la actual marcada.
 - [ ] Elegir otra envía **un** comando `gates.set_opening`; la marcada cambia cuando se publica, no antes.
 - [ ] En una cara de conducto la media sale apagada (regla 13).
+- [ ] «Quitar» / «Remove» envía **un** comando `gates.remove` y la acequia sigue igual. Si vuelve rechazado, la ficha dice el motivo.
 - [ ] Se cierra con Esc y con un clic fuera. Si la compuerta desaparece, la ficha se cierra sola.
 - [ ] Captura y revisión del usuario.
 
@@ -41,7 +42,7 @@ Tests: `tests/Presentation.Tests/Tools/GateCardControllerTests.cs`.
 - Demoler la acequia desde su ficha: la 053-2 de obras.
 
 ## Preguntas abiertas
-Ninguna.
+- `[PREGUNTA: aplicada la recomendada: «Quitar» actúa sin confirmar, porque volver a ponerla es un clic]`.
 
 ## Deuda
 Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-31 no había ninguna deuda EXACTA en los archivos principales de la épica.
@@ -50,7 +51,7 @@ Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-
 Nada: no cambia el estado ni la composición de la partida.
 
 ## Dependencias
-- **Depende de**: 006, 011, 016 y la 053-2 de obras.
+- **Depende de**: 006, 011, 016, 043 y la 053-2 de obras.
 - **Desbloquea**: —.
 - **En serie con**: 004 y 014 (archivos de idioma).
 

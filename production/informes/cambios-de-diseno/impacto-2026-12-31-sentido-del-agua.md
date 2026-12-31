@@ -45,7 +45,7 @@ Las cifras de CA-56, CA-69 a CA-71 y CE-103 y CE-104 las ha redactado esta sesi�
 
 | Id | Qué choca | Recomendada |
 |---|---|---|
-| S1 | «A nivel» baja el fondo hasta debajo de la hondonada más honda. Con pared, la acequia debería cruzarla en alto: con el texto aprobado, la pared no serviría de nada | Con pared, «a nivel» toma la más baja de las **dos puntas** y la pared salva lo de en medio. Se decide antes de AR6; hoy no bloquea nada |
+| S1 | «A nivel» baja el fondo hasta debajo de la hondonada más honda. Con pared, la acequia debería cruzarla en alto: con el texto aprobado, la pared no serviría de nada | Con pared, «a nivel» toma la más baja de las **dos puntas** y la pared salva lo de en medio. Se decide antes de AR6; hoy no bloquea nada. **Resuelta** el 2026-12-31 con la recomendada: `impacto-2026-12-31-quitar-compuerta-y-nivel-con-pared.md` |
 | S2 | Continuar una acequia **del mismo plano** no está decidido: el resultado cambia según se confirme antes o después | Que valga igual que con una construida (015i) |
 | S3 | Si la nueva es más honda que la vieja y se unen por el lado bajo de la nueva, no se pueden igualar: el fondo tendría que subir | Dejar el escalón (aplicado en la 015i) |
 

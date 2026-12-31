@@ -47,7 +47,7 @@ El dato llega a `ToolPanelDitchOptions` por el mismo enganche que las opciones d
 Tests: `tests/Presentation.Tests/Tools/DitchToolFeedTests.cs`.
 
 ## Fuera de alcance
-- «A nivel» con pared (AR6 de [acequias-que-riegan](../../epics/acequias-que-riegan.md)).
+- «A nivel» con pared ([041 de acequias-que-riegan](../acequias-que-riegan/historia-041-boton-de-pared-en-el-panel.md)).
 
 ## Deuda
 - `comprobar-deuda.ps1 -Archivos` con los cinco.

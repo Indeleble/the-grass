@@ -1,18 +1,18 @@
 # Historia 027: Tests de cruce: compuertas, muros y acequias
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR1 a AR4
-> **Estado**: Bloqueada (023 y 026)
+> **Estado**: Bloqueada (023, 026 y 043)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: cada pieza se prueba sola; los fallos salen al juntarlas.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 6 y 13; casos 5, 8, 19 y 25.
-**Pruebas**: CA-12, CA-35, CA-48 y CA-66, combinados.
+**Pruebas**: CA-12, CA-35, CA-48, CA-66 y CA-73, combinados.
 **Requisitos**: TR-ohid-001, TR-ohid-003, TR-agua-019.
 **ADR**: ADR-0020, ADR-0008; aprobados.
 **Ensamblados**: Simulation · **APIs de Godot**: ninguna
@@ -25,6 +25,7 @@ Cada uno con su test antes, que falla por su aserción.
 - [ ] Levantar un muro sobre una acequia con compuerta: abierta o cerrada, conserva su posición. A media, `[PREGUNTA: aplicada la recomendada: se rechaza el muro hasta que el jugador la abra o la cierre]`.
 - [ ] Demoler el muro de un embalse con su conducto cerrado: el agua sale por donde estaba el muro y el balance es exacto.
 - [ ] Compuerta de borde hacia una celda donde después se levanta un muro: no sale agua; al demolerlo, vuelve a salir.
+- [ ] Quitar la compuerta cerrada de un conducto: el embalse se vacía por él, el muro y la acequia siguen, y el balance es exacto.
 - [ ] Guardar y cargar en mitad de cada caso da el mismo hash que no parar.
 - [ ] Soak corto con una partida que lleve los tres elementos.
 
@@ -45,7 +46,7 @@ Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-
 No cambia nada; añade casos.
 
 ## Dependencias
-- **Depende de**: 023 y 026.
+- **Depende de**: 023, 026 y 043.
 - **Desbloquea**: —.
 - **En serie con**: —.
 

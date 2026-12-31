@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: una acequia y sus compuertas del mismo plano se construyen con **una** sola orden: o entra todo o nada.
@@ -39,7 +39,7 @@ Tests: `tests/Simulation.Tests/HydraulicWorks/BuildGatesTests.cs` y los de códe
 
 ## Fuera de alcance
 - Cobrar material y trabajo de la compuerta: detrás del MVP, con `construccion/obras`.
-- Quitar una compuerta suelta: la especificación no lo dice; está en el informe para el usuario.
+- Quitar una compuerta suelta: [043](historia-043-quitar-una-compuerta.md).
 
 ## Preguntas abiertas
 Ninguna.

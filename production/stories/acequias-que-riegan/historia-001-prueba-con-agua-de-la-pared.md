@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: la acequia con pared cruza una hondonada con el fondo más alto que el terreno. Nada de eso está medido, y la épica no deja escribir la pared (AR6) sin esta prueba.
@@ -70,7 +70,7 @@ Nada.
 
 ## Dependencias
 - **Depende de**: ninguna.
-- **Desbloquea**: 028 a 032, junto con las decisiones C7 y S1.
+- **Desbloquea**: 028 a 032, junto con la decisión C7.
 
 ## Evidencias
 - **Tipo**: Prototipo · **Exigido**: ficha del spike con la medida de todos los criterios, cumplan o no.

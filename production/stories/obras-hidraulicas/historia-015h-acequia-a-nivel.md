@@ -44,7 +44,7 @@ Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`, `tests/Pres
 
 ## Fuera de alcance
 - El botón en pantalla y su texto en los dos idiomas (016).
-- «A nivel» con pared: lo decide la épica `acequias-que-riegan` (AR6).
+- «A nivel» con pared (decidido el 2026-12-31: el fondo sale de la punta más baja): [041 de acequias-que-riegan](../acequias-que-riegan/historia-041-boton-de-pared-en-el-panel.md).
 
 ## Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` Lo que el jugador elige con el botón vale para ese trazo; el siguiente vuelve a salir según sus puntas. La regla 31 no lo nombra entre lo que se recuerda.

@@ -1,18 +1,18 @@
 # Historia 028: Pared: datos y perfil del fondo
 
 > **Épica**: acequias-que-riegan (`production/epics/acequias-que-riegan.md`), fila AR6
-> **Estado**: Bloqueada (001 y las decisiones C7 y S1)
+> **Estado**: Bloqueada (001 y la decisión C7)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: con pared, el fondo no se hunde en la hondonada: sigue a su altura y se levanta pared.
 **Especificación**: `agua/obras-hidraulicas` (aprobada), reglas 3 y 4, F1 y Parámetros.
-**Pruebas**: CA-62 y CA-63 (las cotas).
+**Pruebas**: CA-62, CA-63 y CA-72 (las cotas).
 **Requisitos**: TR-ohid-001.
 **ADR**: ADR-0020 (D2 y notas del 2026-12-31), ADR-0013; aprobados.
 **Ensamblados**: Simulation, Content · **APIs de Godot**: ninguna
@@ -27,7 +27,7 @@ Cada uno con su test antes, que falla por su aserción.
 - [ ] CA-63: hondonada a 9,00, pared de 1,00 m, vale; a 8,99, no vale.
 - [ ] Sin pared, F1 da lo mismo que hoy.
 - [ ] `max_ditch_wall_height_m` = 1 se carga; fuera de 0,2–1, la carga se detiene.
-- [ ] «A nivel» con pared hace lo que diga la decisión S1.
+- [ ] CA-72, a nivel con pared: puntas a 10,50 y 10,00, hondonada a 9,40, toma en 9,50 y pendiente 0: todas las soleras a 9,50 y pared de 0,60 m solo en la hondonada; a 9,00 vale y a 8,99, no.
 
 ## Archivos
 Producción: 5 (≤ 5).
@@ -40,9 +40,10 @@ Tests: `tests/Simulation.Tests/HydraulicWorks/DitchWallBedTests.cs`.
 
 ## Fuera de alcance
 - `ditch_wall_stone_m3_per_m2` y `ditch_wall_earth_m3_per_m2`: van con la [031](historia-031-la-opcion-de-pared-en-la-herramienta.md), que es quien los enseña.
+- Que «a nivel» elija esa toma cuando hay pared: lo hace la vista previa, en la [041](historia-041-boton-de-pared-en-el-panel.md).
 
 ## Preguntas abiertas
-- S1: la recomendada es que «a nivel» tome la más baja de las dos puntas y la pared salve lo de en medio.
+- S1, cerrada (decisión del usuario, 2026-12-31): a nivel con pared, el fondo va a la altura de la punta más baja.
 
 ## Deuda
 Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-31 no había ninguna deuda EXACTA en los archivos principales de la épica.
@@ -51,7 +52,7 @@ Al empezar: `tools/comprobar-deuda.ps1 -Archivos` con los de arriba. El 2026-12-
 Cambia el hash del contenido.
 
 ## Dependencias
-- **Depende de**: 001; C7 (qué celdas ocupa la pared) y S1 («a nivel» con pared).
+- **Depende de**: 001; C7 (qué celdas ocupa la pared).
 - **Desbloquea**: 029.
 - **En serie con**: 019 y 033 (tipos de acequia); 015g y 015h de obras (`DitchBed.cs`).
 

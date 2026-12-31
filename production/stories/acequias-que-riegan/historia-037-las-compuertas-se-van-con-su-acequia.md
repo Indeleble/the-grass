@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: por asignar
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1243: creada)
+> **Última actualización**: 2026-12-31 (r1245: decisiones del usuario; r1243: creada)
 
 ## Contexto
 **Origen**: al quitar una acequia no puede quedar una compuerta suelta.
@@ -34,7 +34,7 @@ Producción: 2 (≤ 5).
 Tests: `tests/Simulation.Tests/HydraulicWorks/GatesGoWithTheirDitchTests.cs`.
 
 ## Fuera de alcance
-- Quitar solo la compuerta: pendiente de lo que diga el usuario.
+- Quitar solo la compuerta, sin tocar la acequia: [043](historia-043-quitar-una-compuerta.md).
 
 ## Preguntas abiertas
 Ninguna.
@@ -48,7 +48,7 @@ Nada sin compuertas.
 ## Dependencias
 - **Depende de**: 007 y la 053 de obras.
 - **Desbloquea**: —.
-- **En serie con**: `r1238-031-032` (reclama `src/Simulation/Water/*` y `src/Simulation/HydraulicWorks/*`): se reparte cuando esté integrada.
+- **En serie con**: 043 (`SessionDitches.cs`); `r1238-031-032` (reclama `src/Simulation/Water/*` y `src/Simulation/HydraulicWorks/*`): se reparte cuando esté integrada.
 
 ## Evidencias
 - **Tipo**: Lógica · **Exigido**: tests en verde, con el test antes que la implementación.
