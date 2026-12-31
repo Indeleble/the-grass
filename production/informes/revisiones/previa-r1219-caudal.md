@@ -1,0 +1,55 @@
+# Revisión previa de `sesion/r1219-caudal` (caudal del río a 0,06 m³/s reales)
+
+Fecha: 2026-12-31 · Sesión: r1222-revision-caudal (solo lectura) · Rango: `030c22687`..`8031908b3`
+
+Veredicto: CON DEFECTOS
+Hallazgos abiertos: 3 (0 serios, 1 medio, 2 menores)
+Deuda solucionable pendiente: 0
+
+**Los datos y los tests están bien.** Los tres hallazgos son del informe `caudal-r1219.md`: faltan consecuencias que el usuario necesita para contestar a sus dos preguntas. Se arreglan por la vía corta, sin tocar `data/` ni tests.
+
+## Filtro sin modelo
+- `comprobar-premisas` y `validar-docs`: limpios. `comprobar-deuda`: solo TD-120, por carpeta; su disparador no tiene que ver. Sin conflictos con `main`. El commit de test va antes que el de datos.
+- Rápidas de `Simulation.Tests`, en **Release**: 12.249 superadas, 0 con error. No se han pasado en Debug ni `Presentation.Tests`: quedan para la batería completa.
+- Lentas y afines (río, acequia, zanja, presa, asentamiento, orilla verde, vegetación de partida): todas en verde. `WaterProximityMoistureTests.Evaluate_WholeMap_FitsItsTime` falló una vez por tiempo, con otra sesión en la máquina (mediana 13,9 ms, límite 5); repetido solo, 1,7 ms. La rama no toca ese código.
+
+## Cifras comprobadas
+
+| Afirmación | Resultado |
+|---|---|
+| Datos × 6,0875 = 0,0600 / 0,0060 / 0,0200 / 0,0300 | Correcta |
+| Primavera, 14 cm | **Medida:** mediana 13,9 cm (de 4,9 a 16,5), en régimen tras 720 pasos |
+| Verano, 3,5 cm | Cauce de prueba **medido**: 3,8 cm con 1 celda de ancho y 2,5 con 2. Manning: 3,4. No repetida en el valle entero |
+| Otoño 7, invierno 9, crecida 19, año húmedo 25; factor 48 para llenar el cauce | Correctas por Manning (7,0 / 9,0 / 18,4 / 24,4; 47,7). Crecida no medida aquí |
+| Orilla verde de 10 m a 0 en verano | **Medida**, con 1 y con 2 celdas |
+| Acequia de 0,5 m: 19 cm a los 230 pasos | **Medida:** 0,191 m |
+| Hash de las 12:00 y las 24:00, y `data_hash` | **Repetidos** con SimCli y río: iguales |
+| Ejemplos nuevos de F1 (§3) | Correctos (85,1; 518; 10.218; 16.348; 5.109 m³) |
+
+## Hallazgos
+
+### M1 · medio · faltan tres consecuencias en `caudal-r1219.md` §1 y §2
+1. **Llenar una presa cuesta seis veces más.** El río trae 5.184 m³ por día de juego en primavera (antes 31.500). El embalse de lado a lado de `muro-en-el-rio-2026-12-31.md` (75.000 m³) pasa de 2,4 días a unos 14,5: casi toda la primavera de 15 días. En verano entran 518 m³ al día. La presa es parte de la meta del MVP, y el informe la propone como salida en §2.1. [cálculo]
+2. **Al montar el suelo (hidrología 033a), el río puede no cruzar el mapa en verano ni en otoño.** El cauce (3.798 celdas de grava, 1,5 ha) percola hasta 0,021 m³/s, más que los 0,006 del verano y los 0,020 del otoño; en primavera se llevaría un tercio. La evaporación se suma. El acuífero devuelve parte: no está medido. Con el caudal anterior el verano (0,037) aún lo superaba. Bajar `visible_min_depth_m` no lo arregla. Hoy no ocurre, porque el suelo no está montado. [cálculo]
+3. **En verano el río tampoco sirve de fuente.** El informe solo nombra la orilla, el corte y el barro. Con menos de 5 cm, según las especificaciones aprobadas, los colonos no pueden beber de él (necesidades, regla 13), ni regar a mano (riego, regla 5), ni funciona un shaduf (obras hidráulicas, caso 11). Nada de esto está montado todavía. Además, ya hoy el cauce deja de contar como «bajo agua» para excavar y para los montones, y cruzarlo no frena.
+
+**Arreglo:** añadir los tres puntos a §1 o §2, marcados como cálculo o lectura, y citar el 2 como condición de la 033a.
+
+### m1 · menor · la alternativa de verano de §2.1 se queda justa
+`caudal-r1219.md` propone 0,015 m³/s como alternativa a bajar el umbral. Da 5,9 cm de mediana, pero el 5 % menos hondo quedaría en unos 4,9 (misma proporción que 2,9 frente a 3,5): parte del cauce seguiría por debajo de 5 cm. Decirlo, o proponer unos 0,02. [cálculo]
+
+### m2 · menor · faltan dos textos desfasados en §3 y un dato de las acequias
+- `hidrologia/especificacion.md:299` (ejemplo de F5): «el 38 % del caudal de verano de un año normal (2.592 m³ por día natural)». Con 85,1 m³, un tramo lleno aporta casi 12 veces ese caudal. Ya estaba atrasado desde el 2026-12-23.
+- `production/epics/vegetacion.md:195`: el informe cita la línea por los 35 y 9 cm, pero no que también dice que la orilla «pierde 0 m en verano». Ahora pierde los 10.
+- §1, acequias: con orilla de 0,5 m, la de 0,4 solo toma en primavera (en otoño e invierno hacen falta más de 43 y 41 cm). Conviene decirlo.
+
+## Sin más consecuencias en lo pedido
+- **Asentamiento inicial:** todas las celdas del cauce y de la charca empiezan visibles, ninguna subida a la fuerza al mínimo. Los 11 cm salen de la fórmula (11,2).
+- **Vegetación de partida:** la ribera sale igual; el agua inicial supera los 5 cm y el mapa de especies usa el cauce, no el calado.
+- **Pozos:** sin programar. Según su especificación dependen del acuífero, que empieza en un nivel fijo; solo les afectaría lo del punto M1.2.
+- **Caminos:** vadeable antes y ahora (límite 0,5 m).
+- **Tests nuevos:** el de calado mide lo que dice; los datos exactos los fija `HydrologyParametersTests`.
+
+## Pendiente del usuario (no son hallazgos)
+- El verano por debajo de `visible_min_depth_m` y la crecida que ya no desborda.
+- Renovar las líneas base del soak (10 y 30 días), que caducan.
