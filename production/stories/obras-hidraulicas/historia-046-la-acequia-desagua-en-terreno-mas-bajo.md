@@ -126,7 +126,7 @@ pasos sin cambios (corregido).
 Revisión independiente `previa-r1191-desague.md` (r1194): 3 hallazgos menores, cerrados en la rama; falta su repaso.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` La cara abierta va siempre abierta del todo y no es conducto, aunque la cara
+- (Confirmado por el usuario, 2026-12-31) La cara abierta va siempre abierta del todo y no es conducto, aunque la cara
   con canal de la celda tenga la compuerta cerrada (`DitchOpenEnds.From`).
   Tests: `OpenFace_IsWhollyOpenAndNoConduit…, ShuttingTheGateOfTheLastFace…, ShutGateInAStraightStretch…`.
 - En el arnés, los 600 pasos van en una vaguada de una celda de ancho y la ladera ancha, en 100: después la lámina deja
