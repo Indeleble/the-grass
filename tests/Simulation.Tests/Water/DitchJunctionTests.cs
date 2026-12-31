@@ -93,6 +93,9 @@ public sealed class DitchJunctionTests(ITestOutputHelper output)
         Assert.InRange(Math.Abs(north - south), 0, 0.02 * Math.Max(north, south));
         Assert.InRange(north + south, 0.95 * inflow, 1.05 * inflow);
         Assert.Equal(0, rig.WaterOutside(SplitCells()));
+
+        // Half of what its three faces of 2 m cover.
+        Assert.Equal(300 * widthCm, rig.AreaOf(new(Junction, Row)));
         rig.AssertBalance();
     }
 
@@ -221,6 +224,7 @@ public sealed class DitchJunctionTests(ITestOutputHelper output)
         var (east, north, south) = (measured[0], measured[1], measured[2]);
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"ahead {east * 1000:0.##} L/s, north {north * 1000:0.###}, south {south * 1000:0.###}"));
+        Assert.Equal(20_000, rig.AreaOf(new(CrossAt, Row)));
         Assert.All(measured, discharge => Assert.True(discharge > 0, $"{discharge} m3/s by an arm."));
         Assert.InRange(Math.Abs(north - south), 0, 0.02 * Math.Max(north, south));
         Assert.InRange(east + north + south, 0.95 * 0.03, 1.05 * 0.03);
