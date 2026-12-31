@@ -1,7 +1,7 @@
 # Historia 040b: La hierba ralea al alejarse del agua
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Lista (r1250, 2026-12-31, contra `main` en `6811c21cb`; sustituye a la versión de r1032). Antes de empezar, la principal aplica el cambio de F1 en la especificación aprobada
+> **Estado**: Lista (r1250, 2026-12-31, contra `main` en `6811c21cb`; sustituye a la versión de r1032). El cambio de F1 está aplicado en la especificación (2026-12-31, aprobado por el usuario)
 > **Capa**: Núcleo
 > **Tipo**: Datos
 > **Estimación**: S
@@ -11,7 +11,7 @@
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (aprobada), F1, «Provisional para el MVP»; F2 y F8 no cambian
-**Pruebas**: `pruebas.md` del mismo subsistema (borrador), CA-71 (propuesto); CA-17, 18, 47 y 59 no cambian
+**Pruebas**: `pruebas.md` del mismo subsistema (borrador), CA-71; CA-17, 18, 47 y 59 no cambian
 **Requisitos**: TR-agua-017 (parte provisional)
 **ADR**: [ADR-0007](../../../docs/40-decisiones/adr-0007-datos-y-convenciones.md) (aprobado), [ADR-0013](../../../docs/40-decisiones/adr-0013-humedad-y-acuifero.md) (aprobado)
 **APIs de Godot**: ninguna
@@ -80,7 +80,7 @@ Las líneas base `tests/Simulation.Tests/soak/baseline-s1-d10.json` y `-d30.json
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 029, 040 y 021b (Hechas); el cambio de F1 en la especificación (lo aplica la principal).
+- Depende de: 029, 040 y 021b (Hechas); el cambio de F1 en la especificación (aplicado el 2026-12-31).
 - La captura, después de integrar `r1219-caudal`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
