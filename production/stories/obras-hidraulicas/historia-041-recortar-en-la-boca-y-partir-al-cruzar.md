@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1202-bocas
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1202: arreglos de la revisión r1207); 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
+> **Última actualización**: 2026-12-31 (r1202: arreglos de la revisión r1207 y del repaso r1208); 2026-12-30 (r1202: implementada); antes, 2026-12-29 (r1141: el recorte no cambia con el desagüe de los extremos; r1137: creada)
 
 ## Contexto
 **Origen**: respuesta 6 del usuario (2026-12-29): si el trazo cruza una zanja, quedan dos acequias. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §2.
@@ -25,16 +25,17 @@
 - [x] Empieza dentro: se corta en la celda del hueco pegada a la orilla y `OpensAtStart` es verdadero. Acaba dentro: igual, con `OpensAtEnd`. *Test:* `Evaluate_StartingInTheWater_…`, `Evaluate_EndingInTheWater_…`.
 - [x] Cruza un hueco: dos acequias en el mismo plano, sin ninguna cara dentro. Cruza dos huecos: tres. La toma ajustada solo vale para la primera. *Test:* `Evaluate_CrossingAHole_…`, `Evaluate_CrossingTwoHoles_…`.
 - [x] Un trazo entero dentro de un hueco no deja caras y se descarta sin preguntar (caso límite de la extensión). *Test:* `Evaluate_WhollyInAHole_IsDiscarded`.
-- [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm). *Test:* `AssertStretch` (extremos ± 1 mm), `Evaluate_AnArcCrossingAHole_KeepsItsCircle`. **Parcial:** ± 1 mm en rectas; en el arco probado, 1,06 mm (ver Decisiones propias).
+- [ ] La parte recortada conserva el trazo original: una recta sigue recta y un arco sigue siendo el mismo arco, más corto. El largo de cada acequia es el de su parte (± 1 mm). *Test:* `AssertStretch` (extremos ± 1 mm), `Evaluate_AnArcCrossingAHole_KeepsItsCircle`. **Parcial:** ± 1 mm en rectas; en arcos el usuario admite ± 2 mm (2026-12-31), que cumple la curva (`Evaluate_AnyCutArc_IsAsLongAsItsPartOfTheCircle`) pero no siempre el largo que usa el agua, la suma de las cuerdas (ver Decisiones propias).
 - [x] Una hondonada natural, una explanada, un bancal y un camino **no** son huecos **para recortar o partir el trazo**: la acequia corre por ellos. Una rama que nace de otra acequia tampoco. *Test:* `Evaluate_WhatIsNoHole_…`, `Evaluate_OverWhatWasDug_…`, `Evaluate_ABranchFromAnotherDitch_IsNotCut`.
 - [x] Un hueco es una celda del cauce, de una rambla o de la charca, o de una zanja excavada con forma, **si está más baja que su vecina de tierra** `[PREGUNTA: aplicada la recomendada: si el jugador rellena el cauce, esa celda deja de ser hueco]`. Para **desaguar** es otra regla: cuenta cualquier terreno más bajo que toque el extremo, explanadas y bancales incluidos, y la aplica el agua, no el trazo ([046](historia-046-la-acequia-desagua-en-terreno-mas-bajo.md); usuario, 2026-12-29). *Test:* `Evaluate_WhatIsNoHole_IsNotCut`, `Split_…` (celdas `f`).
 - [x] De ida: evaluar → comando → manejar sobre el mismo mundo, sin rechazo, en los casos anteriores. *Test:* los `world.Send(…)` de `DitchPlanEvaluatorTests.Mouths.cs`.
 - [x] La captura se pide una vez: tras 10 cambios del cursor sobre el mismo mundo, un contador da 1 cálculo del cauce. *Test:* `CaptureBuilderTests.Build_AfterTenMovesOfTheCursor_AsksForTheWaterOnce`.
 
 ## Archivos
-Producción: 7 (la ficha preveía 5; `GameSession.cs` para dar el cauce y, por el hallazgo 5 de la revisión, `DitchCutPath.cs`).
+Producción: 8 (la ficha preveía 5; `GameSession.cs` para dar el cauce y, para no pasar de 300 líneas por archivo, `DitchCutPath.cs` y `DitchHoles.cs`). `[PREGUNTA: aplicada la recomendada: aceptar el octavo archivo, que solo separa código de la propia historia]`
 - src/Simulation/Preview/DitchMouths.cs (nuevo)
 - src/Simulation/Preview/DitchCutPath.cs (nuevo; la geometría del corte)
+- src/Simulation/Preview/DitchHoles.cs (nuevo; qué celdas son hueco)
 - src/Simulation/Preview/DitchPlanEvaluator.cs
 - src/Simulation/Preview/WorldCapture.cs
 - src/Presentation/Tools/CaptureBuilder.cs
@@ -50,18 +51,24 @@ Tests: `Preview/DitchMouthsTests.cs`, `Preview/DitchPlanEvaluatorTests.Mouths.cs
   allá o 12 mm de lado, y vale el más cercano que da el trozo.
 - Un cauce o una zanja rellenados hasta la tierra dejan de ser hueco aunque el trazo no toque tierra: se comparan con
   la tierra de fuera del trazo, pasando solo por celdas con relleno. No se restan sin más las celdas `Filled`: una
-  rellenada a medias sigue más baja que la tierra y, por el criterio 7, sigue siendo hueco.
-- `[PREGUNTA: aplicada la recomendada]` Una esquirla de tierra se descarta como si fuera hueco: el trozo con boca cuyas
-  caras no llegan al mínimo (5 mm), o que corre pegado a la orilla a menos de 10 mm (la tolerancia de las cuerdas) y
-  ningún corte lo da. Vale también con una sola boca, si el trazo empieza o acaba a milímetros de la orilla.
+  rellenada a medias sigue más baja que la tierra y, por el criterio 7, sigue siendo hueco, aunque la zanja o el cauce
+  salga a terreno más bajo: se miran sus dos orillas.
+- Una zanja solo cuenta como rellenada si algo la rellenó después de excavarla por última vez; el relleno sobre el que
+  se excavó no cuenta.
+- Una esquirla de tierra se descarta como si fuera hueco (usuario, 2026-12-31): el trozo con boca cuyas
+  caras no llegan al mínimo (5 mm), o el de menos de 2 m (una celda) que corre pegado a la orilla a menos de 10 mm (la
+  tolerancia de las cuerdas) y ningún corte lo da. Uno más largo se rechaza con su motivo. Vale también con una sola boca, si el trazo empieza o acaba a milímetros de la orilla.
 - Un trozo que ningún corte reproduce se rechaza con `ditch_faces_mismatch`, y con él el plan: 2 de 250.000 trazos al
   azar, arcos que rodean una celda del hueco por milímetros.
 - Un trozo recortado puede tomar una esquina por la otra celda (las cuerdas de un arco más corto no son las mismas);
   empieza y acaba en las mismas celdas y nunca pasa por una de hueco.
 - Un arco abierto al radio mínimo marca «ajustada» solo las acequias que lo contienen.
-- `[PREGUNTA: aplicada la recomendada: aceptar ± 2 mm en arcos]` El largo de un arco es el de sus cuerdas (ADR-0020
-  D2) y uno más corto se parte en otras, así que ± 1 mm solo se cumple siempre en rectas.
-- `[PREGUNTA: aplicada la recomendada]` Si una orilla del hueco no queda por encima de él (una zanja en ladera, por el
+- El largo de un arco puede desviarse ± 2 mm (usuario, 2026-12-31). Medido en 1.104 trozos de arco al azar: la curva lo
+  cumple en todos (antes de preferir el corte sobre el círculo, 92 se pasaban, hasta 15 mm). El largo del juego es el de
+  las cuerdas (ADR-0020 D2) y un arco más corto se parte en otras: 134 (12 %) se pasan de 2 mm, hasta 6,6 mm.
+  `[PREGUNTA: aplicada la recomendada: dar por bueno el criterio con el largo de la curva; el de las cuerdas depende de
+  la tolerancia de 10 mm del ADR-0016 D3]` El criterio sigue sin marcar hasta la respuesta.
+- Se deja así (usuario, 2026-12-31; se revisa en la [016](historia-016-trazar-una-acequia-en-el-valle.md)): si una orilla del hueco no queda por encima de él (una zanja en ladera, por el
   lado de abajo), sus celdas dejan de ser hueco una tras otra mientras no bajen, y la acequia corre por ellas.
 - `DitchTracePreview.Source` dice de qué trazo dibujado sale cada acequia (lo necesitará la 016).
 
@@ -97,13 +104,20 @@ Nada: la captura y el evaluador están fuera del hash.
   `Evaluate_ALineAcrossADiagonalRiver_…`: `Assert.DoesNotContain() Failure` (celda de hueco dentro);
   `Evaluate_AlongABedFilledBack_…`: `Assert.Single() Failure: The collection was empty`. Verde: 172 pasan (`Preview` de
   acequias y `BuildDitchTests`); el barrido fijo es de 15.000 trazos y se pasó una vez con 250.000.
+- **Arreglos del repaso r1208** (2026-12-31). Rojo, mismo filtro: 6 fallan, 66 pasan.
+  `Evaluate_ALongTraceAlongAShore_…`: `Assert.Single() Failure: The collection was empty`;
+  `Evaluate_AnyTraceAlongAShore_…`: «0 of 1»; `Evaluate_AcrossATrenchDugInFilledGround_…` y otros tres cruces (vuelta a
+  excavar; zanja y cauce a medio rellenar con salida): una acequia sin bocas y se esperan dos. Aparte,
+  `Evaluate_AnyCutArc_…`: 92 de 1.104 arcos fuera de ± 2 mm. Verde: `Preview` de acequias y `BuildDitchTests`, 180 pasan.
+  Rápidas: Presentation 3811 pasan; Simulation 12240 pasan y 1 omitido.
 - Hash con río y SimCli: no se pasan; el evaluador y la captura están fuera del hash y `GameSession` solo gana una lectura.
 
 ## Revisión de código
 **Revisión independiente** (r1207, 2026-12-31): CON DEFECTOS, 5 hallazgos y 1 deuda; los cinco arreglados en la rama.
-**Pendiente**: el repaso del revisor. Deudas EXACTAS en `GameSession.cs`: TD-437 y TD-445, las dos con historia y
+**Repaso** (r1208, 2026-12-31): CON DEFECTOS, hallazgos 6, 7 y 8; arreglados en la rama.
+**Pendiente**: el segundo repaso del revisor. Deudas EXACTAS en `GameSession.cs`: TD-437 y TD-445, las dos con historia y
 bloqueadas por una decisión del usuario; ninguna de carpeta cumple su disparador.
-Qué mirar: `DitchMouths.IsFilledBack` (no se siguió la letra del hallazgo 4), las esquirlas de una sola boca y el
+Qué mirar: `DitchHoles.IsFilledBack` (no se siguió la letra del hallazgo 4), las esquirlas de una sola boca y el
 trozo que se rechaza con `ditch_faces_mismatch`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
