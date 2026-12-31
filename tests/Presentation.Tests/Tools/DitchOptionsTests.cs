@@ -152,6 +152,48 @@ public class DitchOptionsTests
         Assert.Equal(4_500, _plan.CurrentPlanStroke.Bed!.Value.IntakeDepth);
     }
 
+    // Story 015f. Cells are two metres wide: from 0 to 1 there is no face yet.
+    [Fact]
+    public void ANewSizeWithNoFaceYet_SizesTheWholeStroke_AndUndoGivesTheSizeBack()
+    {
+        _ditch.ShallowIntake();
+        Draw(0, 1);
+        _ditch.Deepen();
+
+        _plan.PlacePoint(10, 0);
+
+        AssertSized();
+        _plan.Undo();
+        Assert.Equal((new StrokeSize(500, HalfMetre), 2), (_plan.CurrentPlanStroke!.Size, _plan.CurrentStroke.Count));
+        _plan.Redo();
+        AssertSized();
+        Assert.True(_plan.TryStepBack());
+        Assert.Equal(new StrokeSize(500, HalfMetre), _plan.CurrentPlanStroke!.Size);
+
+        void AssertSized()
+        {
+            Assert.Empty(_plan.Strokes);
+            Assert.Equal((new StrokeSize(500, 6_000), 3), (_plan.CurrentPlanStroke!.Size, _plan.CurrentStroke.Count));
+            Assert.Equal(4_500, _plan.CurrentPlanStroke.Bed!.Value.IntakeDepth);
+        }
+    }
+
+    [Fact]
+    public void ANewSizeWithNoFaceYet_WithACurveOfTwoArcs_IsStillOneStrokeAndOneStep()
+    {
+        _ditch.ShallowIntake();
+        Draw(0, 1);
+        _ditch.Deepen();
+
+        Assert.Null(_plan.Click(ClickShape.TwoArcs, 30));
+
+        Assert.Empty(_plan.Strokes);
+        Assert.Equal((new StrokeSize(500, 6_000), 4), (_plan.CurrentPlanStroke!.Size, _plan.CurrentStroke.Count));
+        Assert.Equal(4_500, _plan.CurrentPlanStroke.Bed!.Value.IntakeDepth);
+        _plan.Undo();
+        Assert.Equal((new StrokeSize(500, HalfMetre), 2), (_plan.CurrentPlanStroke!.Size, _plan.CurrentStroke.Count));
+    }
+
     [Theory]
     [InlineData(nameof(DitchOptions.Widen), 600, 5_000)]
     [InlineData(nameof(DitchOptions.Shallow), 500, 4_000)]

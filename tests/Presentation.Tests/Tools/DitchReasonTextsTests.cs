@@ -46,6 +46,13 @@ public class DitchReasonTextsTests
     public void TheMismatchOfFaces_SaysToMoveTheStrokeALittle(string language, string advice) =>
         Assert.Contains(advice, TextOf(language, $"tools.ditch_reason.{DitchReasons.FacesMismatch}") ?? string.Empty);
 
+    // Not a reason of the owner: an order that changes nothing is never sent.
+    [Theory]
+    [InlineData("en", "The plan digs no new ditch")]
+    [InlineData("es", "El plano no excava ninguna acequia nueva")]
+    public void ThePlanThatChangesNothing_HasItsText(string language, string text) =>
+        Assert.Equal(text, TextOf(language, "tools.ditch_reason.plan_changes_nothing"));
+
     [Theory]
     [InlineData("en", "Ditch")]
     [InlineData("es", "Acequia")]

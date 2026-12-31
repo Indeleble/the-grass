@@ -15,6 +15,10 @@ public class DitchOptionsCombinationsTests
 {
     private const int LongestSequence = 7;
 
+    // Clicks this far apart leave their cell each time; those a metre apart, only every other time.
+    private const int FarMetres = 10;
+    private const int NearMetres = 1;
+
     private enum Act
     {
         Place,
@@ -28,26 +32,27 @@ public class DitchOptionsCombinationsTests
     }
 
     [Theory]
-    [InlineData(ClickShape.Line)]
-    [InlineData(ClickShape.SnappedLine)]
-    [InlineData(ClickShape.Arc)]
-    [InlineData(ClickShape.TwoArcs)]
-    public void AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope(ClickShape shape)
+    [InlineData(ClickShape.Line, FarMetres)]
+    [InlineData(ClickShape.SnappedLine, FarMetres)]
+    [InlineData(ClickShape.Arc, FarMetres)]
+    [InlineData(ClickShape.TwoArcs, FarMetres)]
+    [InlineData(ClickShape.Line, NearMetres)]
+    public void AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope(ClickShape shape, int metresApart)
     {
         var failures = new List<string>();
 
-        var visited = Explore(shape, [], failures);
+        var visited = Explore(new(shape, metresApart), [], failures);
 
         Assert.True(visited > 1_000, $"Only {visited} sequences were explored.");
         Assert.True(failures.Count == 0, $"{failures.Count}: {string.Join('\n', failures.Take(20))}");
     }
 
-    private static int Explore(ClickShape shape, Act[] sequence, List<string> failures)
+    private static int Explore(Clicks clicks, Act[] sequence, List<string> failures)
     {
         var visited = 1;
         foreach (var act in Enum.GetValues<Act>())
         {
-            var table = Table.After(shape, sequence);
+            var table = Table.After(clicks, sequence);
             var before = table.Look();
             if (!table.Do(act))
             {
@@ -61,7 +66,7 @@ public class DitchOptionsCombinationsTests
             }
             else if (longer.Length < LongestSequence)
             {
-                visited += Explore(shape, longer, failures);
+                visited += Explore(clicks, longer, failures);
             }
         }
 
@@ -71,7 +76,8 @@ public class DitchOptionsCombinationsTests
     // The rule that the last action broke, or null.
     private static string? Broken(Act act, Seen before, Table table) =>
         (act == Act.Redo ? null : ChangedByOpening(before, table.Look()))
-        ?? (act == Act.Place ? WrongAfterCut(before, table.Look()) : null)
+        ?? (act == Act.Place ? WrongAfterCut(before, table.Look()) ?? WrongWithoutCut(before, table.Look()) : null)
+        ?? (table.HoldsWhatFinishingDrops ? "a finished stroke has no faces" : null)
         ?? NotTakenBack(act, before, table);
 
     // A click that ends a stroke leaves it as it was, and starts one whose intake is its depth.
@@ -82,6 +88,12 @@ public class DitchOptionsCombinationsTests
             ? null
             : $"the cut gave {after} from {before}";
     }
+
+    // A click that ends nothing goes on with the same intake and slope, whatever size it gives the stroke.
+    private static string? WrongWithoutCut(Seen before, Seen after) =>
+        after.Finished.Length > before.Finished.Length || before.Points == 0 || after.InProgress == before.InProgress
+            ? null
+            : $"the click gave {after} from {before}";
 
     // A finished stroke that is the one in progress again is as it was. Doing an opening again also gives back what
     // was changed after it, which the other rule checks.
@@ -109,34 +121,39 @@ public class DitchOptionsCombinationsTests
     }
 
     /// <summary>What the player can tell of the intakes and slopes of a plan.</summary>
-    private sealed record Seen(int Depth, int Intake, int Points, StrokeBed? InProgress, StrokeBed[] Finished)
+    private sealed record Seen(
+        int Depth, int Intake, int Points, StrokeSize? Size, StrokeBed? InProgress, StrokeBed[] Finished)
     {
         public bool IsEmpty => Points == 0 && Finished.Length == 0;
 
         public override string ToString() =>
-            $"depth {Depth}, intake {Intake}, {Points} points of [{InProgress}], finished [{string.Join(' ', Finished)}]";
+            $"depth {Depth}, intake {Intake}, {Points} points of {Size} [{InProgress}], finished [{string.Join(' ', Finished)}]";
     }
+
+    private sealed record Clicks(ClickShape Shape, int MetresApart);
 
     private sealed class Table
     {
         private readonly ToolPlan _plan = new(minPointSpacingMm: 1_000);
         private readonly DitchOptions _ditch;
-        private readonly ClickShape _shape;
+        private readonly Clicks _clicks;
 
         private int _nextX;
 
-        private Table(ClickShape shape)
+        private Table(Clicks clicks)
         {
-            _shape = shape;
+            _clicks = clicks;
             _ditch = new DitchOptions(
                 _plan,
                 new DitchLimits(0.2, 1, 0.5, 0.2, 1, 0.5, 0.05, 1.5, new Ratio(0, 1)),
                 new DitchSteps(0.1, 0.1, 0.05, 0.001, 0.05));
         }
 
-        public static Table After(ClickShape shape, IEnumerable<Act> sequence)
+        public bool HoldsWhatFinishingDrops => _plan.Strokes.Any(stroke => !_plan.WouldKeep(stroke));
+
+        public static Table After(Clicks clicks, IEnumerable<Act> sequence)
         {
-            var table = new Table(shape);
+            var table = new Table(clicks);
             foreach (var act in sequence)
             {
                 table.Do(act);
@@ -149,6 +166,7 @@ public class DitchOptionsCombinationsTests
             _ditch.Depth,
             _ditch.IntakeDepth,
             _plan.CurrentStroke.Count,
+            _plan.CurrentPlanStroke?.Size,
             _plan.CurrentPlanStroke?.Bed,
             [.. _plan.Strokes.Select(stroke => stroke.Bed!.Value)]);
 
@@ -159,8 +177,8 @@ public class DitchOptionsCombinationsTests
             switch (act)
             {
                 case Act.Place:
-                    _nextX += 10;
-                    _plan.Click(_shape, _nextX);
+                    _nextX += _clicks.MetresApart;
+                    _plan.Click(_clicks.Shape, _nextX);
                     break;
                 case Act.Finish:
                     _plan.FinishStroke();
