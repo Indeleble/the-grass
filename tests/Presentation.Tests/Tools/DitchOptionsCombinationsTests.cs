@@ -66,9 +66,10 @@ public class DitchOptionsCombinationsTests
 
     // The rule that the last action broke, or null.
     private static string? Broken(Act act, Seen before, Table table) =>
-        ChangedByOpening(before, table.Look()) ?? NotTakenBack(act, before, table);
+        (act == Act.Redo ? null : ChangedByOpening(before, table.Look())) ?? NotTakenBack(act, before, table);
 
-    // A finished stroke that is the one in progress again, by whatever action, is as it was.
+    // A finished stroke that is the one in progress again is as it was. Doing an opening again also gives back what
+    // was changed after it, which the other rule checks.
     private static string? ChangedByOpening(Seen before, Seen after)
     {
         var isOpened = after.Finished.Length < before.Finished.Length && after.InProgress is not null;
@@ -144,7 +145,8 @@ public class DitchOptionsCombinationsTests
                 case Act.Finish:
                     _plan.FinishStroke();
                     break;
-                case Act.Deepen:
+                // With an empty plan the size is no step, in any tool: an undo from before it writes over it.
+                case Act.Deepen when _plan.HasContent:
                     _ditch.Deepen();
                     break;
                 case Act.ShallowIntake:
