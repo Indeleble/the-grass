@@ -1,13 +1,13 @@
 # Historia 017h: El agua de la acequia se dibuja dentro de ella
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1206-agua
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
+> **Última actualización**: 2026-12-31
 
 ## Contexto
 **Origen**: opción E del prototipo [aspecto-acequia](../../../prototypes/aspecto-acequia/INFORME.md), elegida por el usuario el 2026-12-29.

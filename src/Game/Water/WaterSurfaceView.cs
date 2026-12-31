@@ -23,6 +23,13 @@ public partial class WaterSurfaceView : Node3D
     // Technical value: the lowest priority, so that the water never covers a mark (ADR-0019).
     private const int UnderTheMarks = (int)Material.RenderPriorityMin;
 
+    // The uniforms of water_look.gdshaderinc, which the ribbon of the ditches takes from the sheet.
+    private static readonly string[] LookUniforms =
+    [
+        "surface", "map_cells", "cell_side_m", "drawn_min_depth_m", "edge_fade_depth_m", "shallow_colour",
+        "deep_colour", "deep_colour_depth_m", "shallow_opacity", "deep_opacity",
+    ];
+
     private readonly Texture2Drd _texture = new();
     private ShaderMaterial? _material;
     private Rid _bound;
@@ -39,6 +46,22 @@ public partial class WaterSurfaceView : Node3D
         BuildBlocks(layout, _material, lowest, highest);
         Visible = false;
         return _material;
+    }
+
+    /// <summary>
+    /// Gives another material the texture and the look of the sheet (story obras-hidraulicas 017h), once attached. The
+    /// texture is the same object, so what <see cref="Show"/> binds reaches both.
+    /// </summary>
+    public void Share(ShaderMaterial other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        var own = _material ?? throw new InvalidOperationException("The sheet of water is not attached yet.");
+        foreach (var uniform in LookUniforms)
+        {
+            other.SetShaderParameter(uniform, own.GetShaderParameter(uniform));
+        }
+
+        other.RenderPriority = own.RenderPriority;
     }
 
     /// <summary>
