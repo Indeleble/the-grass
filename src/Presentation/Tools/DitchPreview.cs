@@ -20,11 +20,14 @@ internal sealed class DitchReaders(WorldCapture? capture, string? error) : IWorl
 
 /// <summary>
 /// The evaluator of the ditches behind the query of the previews (ADR-0016 D7): one part per ditch, with its reasons
-/// as codes. What else the evaluator says of each one, the view draws and the command comes from, so it is kept beside
-/// the evaluation.
+/// as codes, or one for the whole plan if it gives no ditch. What else the evaluator says of each one, the view draws
+/// and the command comes from, so it is kept beside the evaluation.
 /// </summary>
 public sealed class DitchPreview(DitchPlanEvaluator evaluator) : IPlanEvaluator<DitchPlan>
 {
+    /// <summary>The id of the reason of a plan whose strokes are all inside holes (tools rule 5).</summary>
+    public const string PlanChangesNothing = "plan_changes_nothing";
+
     // Written by the thread of the query and read by that of the view; it goes when its evaluation does.
     private readonly ConditionalWeakTable<PlanEvaluation, DitchPlanPreview> _details = new();
 
@@ -43,6 +46,11 @@ public sealed class DitchPreview(DitchPlanEvaluator evaluator) : IPlanEvaluator<
         foreach (var trace in detail.Traces)
         {
             result.AddPart(trace.Class, [.. trace.Findings.Select(finding => new PlanReason(finding.Reason))]);
+        }
+
+        if (detail.Traces.IsEmpty)
+        {
+            result.AddPart(PlanPartClass.NotBuildable, new PlanReason(PlanChangesNothing));
         }
 
         _details.Add(result, detail);

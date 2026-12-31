@@ -92,8 +92,26 @@ internal sealed class DitchConfirmation(
 
     private bool SayProblems(DitchPlanPreview? shown, ImmutableArray<PlanStroke> strokes)
     {
-        var problems = shown?.Traces.Where(trace => trace.Class == PlanPartClass.NotBuildable).ToList();
-        if (problems is not { Count: > 0 })
+        if (shown is null)
+        {
+            return false;
+        }
+
+        // Nothing to dig: a problem of the whole plan, which has no ditch to point at.
+        if (shown.Traces.IsEmpty)
+        {
+            _outcome = new(ConfirmationResult.Problems, Plan.Version)
+            {
+                ProblemCount = 1,
+                PartIndex = IndexInPlan(strokes[0]),
+                Position = strokes[0].Points[0],
+            };
+
+            return true;
+        }
+
+        var problems = shown.Traces.Where(trace => trace.Class == PlanPartClass.NotBuildable).ToList();
+        if (problems.Count == 0)
         {
             return false;
         }
@@ -120,14 +138,14 @@ internal sealed class DitchConfirmation(
             {
                 _outcome = At(ConfirmationResult.Differs, changed, pending.Strokes);
             }
-            else if (now.Command is { } command)
+            else
             {
-                Send(pending, command, now);
+                // What was seen had ditches and no problem, and this is the same: it always has its command.
+                Send(pending, now.Command!.Value, now);
             }
         }
     }
 
-    // None if every stroke of the plan is inside a hole: there is nothing to send.
     private void Send(Pending pending, BuildDitchCommand command, DitchPlanPreview detail)
     {
         var ticket = orders.Submit(in command, new OrderLabel(DitchPlanController.ToolId, ++_ordersGiven));

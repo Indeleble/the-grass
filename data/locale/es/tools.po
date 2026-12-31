@@ -528,6 +528,9 @@ msgstr "La toma quedaría demasiado somera o demasiado honda"
 msgid "tools.ditch_reason.ditch_mouth_without_hole"
 msgstr "Este extremo de la acequia no tiene un hueco más bajo al que abrirse"
 
+msgid "tools.ditch_reason.plan_changes_nothing"
+msgstr "El plano no excava ninguna acequia nueva"
+
 #. Nombres de las tierras y de los materiales de muro, como los da el coste.
 msgid "substrates.gravel.name"
 msgstr "Grava"

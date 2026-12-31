@@ -114,9 +114,9 @@ public sealed record StrokeRule(SubTool SubTool)
     /// <summary>Null when the sub-tool draws lines.</summary>
     public AreaRule? Area { get; init; }
 
-    /// <summary>A straight line with every point in the same cell is not kept: what the sub-tool builds runs between
-    /// cells.</summary>
-    public bool NeedsTwoCells { get; init; }
+    /// <summary>A straight line that crosses no face between cells is not kept: what the sub-tool builds runs over
+    /// them.</summary>
+    public bool NeedsAFace { get; init; }
 }
 
 /// <summary>The rules of the sub-tools that draw on a plan, and which of them is active.</summary>
@@ -150,15 +150,34 @@ internal sealed class StrokeRules
         }
 
         return stroke.Points.Count >= FewestPointsOfALine
-            && !(rule is { NeedsTwoCells: true } && IsInOneCell(stroke));
+            && !(rule is { NeedsAFace: true } && HasNoFaces(stroke));
     }
 
-    // An arc between two points of a cell may leave it. The points of a plan are inside the map, never negative.
-    private static bool IsInOneCell(PlanStroke stroke) =>
-        !stroke.HasArcs && stroke.Points.All(point => CellOf(point) == CellOf(stroke.Points[0]));
+    // Asked of what digs it, so that a point on a line between cells is of the same cell for both. An arc is left to
+    // the evaluator, which opens it first. The points of a plan are inside the map: a grid that holds them is enough.
+    private static bool HasNoFaces(PlanStroke stroke)
+    {
+        if (stroke.HasArcs)
+        {
+            return false;
+        }
 
-    private static (int X, int Z) CellOf(Mm2 point) =>
-        (point.X / GridResolve.CellSizeMm, point.Z / GridResolve.CellSizeMm);
+        var drawn = new Stroke(
+            stroke.Points.Select(point => new StrokePoint(point)).ToArray(),
+            stroke.Spans.Select(span => span.Primitive).ToArray());
+        var chain = GridResolve.ResolveChannel(
+            drawn, CellsUpTo(stroke.Points.Max(point => point.X)), CellsUpTo(stroke.Points.Max(point => point.Z)),
+            new FreeFaces());
+
+        return chain is { Fault: ChannelFault.None, Faces.Count: 0 };
+    }
+
+    private static int CellsUpTo(int millimetres) => (millimetres / GridResolve.CellSizeMm) + 1;
+
+    private sealed class FreeFaces : IFaceReader
+    {
+        public FaceUse UseOf(FaceIndex face) => FaceUse.Free;
+    }
 }
 
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>

@@ -63,7 +63,7 @@ public sealed class DitchOptions
         {
             Size = () => new StrokeSize(WidthMm, Depth),
             FirstBed = new StrokeBed(null, SlopeOf(slope)),
-            NeedsTwoCells = true,
+            NeedsAFace = true,
         });
     }
 

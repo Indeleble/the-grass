@@ -7,7 +7,8 @@ using TheGrass.Simulation.HydraulicWorks;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>The text that says why a ditch cannot be dug: the key of each id of <see cref="DitchReasons"/>.</summary>
+/// <summary>The text that says why a ditch cannot be dug: the key of each id of <see cref="DitchReasons"/>,
+/// and that of the plan that changes nothing.</summary>
 public static class DitchRejectionTexts
 {
     private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
@@ -34,6 +35,7 @@ public static class DitchRejectionTexts
         [DitchReasons.DepthOutOfRange] = new("tools.ditch_reason.ditch_depth_out_of_range"),
         [DitchReasons.IntakeOutOfRange] = new("tools.ditch_reason.ditch_intake_out_of_range"),
         [DitchReasons.MouthWithoutHole] = new("tools.ditch_reason.ditch_mouth_without_hole"),
+        [DitchPreview.PlanChangesNothing] = new("tools.ditch_reason.plan_changes_nothing"),
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <param name="id">The id of a reason; one nobody here knows, such as a mod's, has the general text.</param>
