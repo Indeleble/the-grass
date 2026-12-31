@@ -21,7 +21,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Preview;
 
 /// <summary>Story obras-hidraulicas 014: the preview of a ditch plan says what the handler will say.</summary>
-public sealed class DitchPlanEvaluatorTests
+public sealed partial class DitchPlanEvaluatorTests
 {
     private const int Side = 32;
     private const int ChunkSide = 16;
@@ -423,11 +423,18 @@ public sealed class DitchPlanEvaluatorTests
 
         public TerrainGrid Terrain { get; }
 
+        public HashSet<CellIndex> Water { get; } = [];
+
+        public List<PublishedExcavation> Excavations { get; } = [];
+
         public ImmutableArray<DitchTracePreview> Evaluate(params DitchTrace[] traces) =>
             EvaluatePlan(traces).Traces;
 
         public DitchPlanPreview EvaluatePlan(params DitchTrace[] traces) =>
-            new DitchPlanEvaluator(_types, _rules).Evaluate(new DitchPlan([.. traces]), Capture());
+            EvaluateIn(Enumerable.Range(0, Shape.ChunkCount).Select(chunk => new TerrainChunk(chunk)), traces);
+
+        public DitchPlanPreview EvaluateIn(IEnumerable<TerrainChunk> captured, params DitchTrace[] traces) =>
+            new DitchPlanEvaluator(_types, _rules).Evaluate(new DitchPlan([.. traces]), Capture(captured));
 
         public CommandOutcome Send(DitchTraceOrder trace) => Send(BuildDitches.CommandOf(trace));
 
@@ -519,7 +526,13 @@ public sealed class DitchPlanEvaluatorTests
                 cell, new Elevation(Ground), new Elevation(Ground + 20_000), StepDirection.West));
         }
 
-        public WorldCapture Capture()
+        public void Fill(int thickness, params CellIndex[] cells) => new TerrainEditor(Terrain).Apply(TerrainEdit.Fill(
+            cells.Select(cell => new CellThickness(cell, thickness)).ToArray(), substrate: 0, hasSoil: false));
+
+        public WorldCapture Capture() =>
+            Capture(Enumerable.Range(0, Shape.ChunkCount).Select(chunk => new TerrainChunk(chunk)));
+
+        private WorldCapture Capture(IEnumerable<TerrainChunk> captured)
         {
             _registry.Publish(default(StepContext) with { Step = ++_step });
             Assert.True(_registry.View.TryTakeNext(out var publication));
@@ -528,11 +541,14 @@ public sealed class DitchPlanEvaluatorTests
             var ditches = publication.Shared<PublishedDitches>()[0];
             _registry.View.Release(publication);
             var earthworks = new PublishedEarthworks(
-                works.Orders, [.. _walls], works.Stockpiles, works.Storages, works.StockpileCapacityCm3);
+                works.Orders, [.. _walls], works.Stockpiles, works.Storages, works.StockpileCapacityCm3)
+            {
+                Excavations = [.. Excavations],
+            };
 
             return new WorldCapture(
-                _step, Shape, Enumerable.Range(0, Shape.ChunkCount).Select(chunk => ChunkOf(new TerrainChunk(chunk))),
-                new CapturedObjects(roads, earthworks) { Ditches = ditches });
+                _step, Shape, captured.Select(ChunkOf),
+                new CapturedObjects(roads, earthworks) { Ditches = ditches, Water = Water });
         }
 
         private CapturedChunk ChunkOf(TerrainChunk chunk)
@@ -540,7 +556,7 @@ public sealed class DitchPlanEvaluatorTests
             var count = ChunkDeltaSet.ValuesPerChunk;
             var (relief, occupancy, locks) = (new int[count], new byte[count], new byte[count]);
             var (topSubstrate, topThickness, bottomSubstrate) = (new byte[count], new int[count], new byte[count]);
-            var (bottomTop, fillCount) = (new int[count], new ushort[count]);
+            var (bottomTop, fillCount, fills) = (new int[count], new ushort[count], new ColumnFill[count]);
             var (row, column) = (chunk.Value / Shape.ChunksX, chunk.Value % Shape.ChunksX);
             var first = (row * ChunkSide * Side) + (column * ChunkSide);
             for (var slot = 0; slot < count; slot++)
@@ -552,12 +568,19 @@ public sealed class DitchPlanEvaluatorTests
                 var strata = Terrain.Column(cell);
                 (topSubstrate[slot], topThickness[slot]) = (strata.TopLayerSubstrate, strata.TopLayerThickness);
                 (bottomSubstrate[slot], bottomTop[slot]) = (strata.BottomSubstrate, strata.BottomTop.Units);
+                fillCount[slot] = (ushort)strata.FillCount;
+                if (strata.FillCount > 0)
+                {
+                    // No test fills a cell twice.
+                    var fill = strata.FillFromTop(0);
+                    fills[slot] = new ColumnFill(fill.Substrate, fill.HasSoil, fill.Thickness);
+                }
             }
 
             return new CapturedChunk(
                 chunk,
                 new ChunkGroundLayers(relief, occupancy, locks),
-                new ChunkColumnLayers(topSubstrate, topThickness, bottomSubstrate, bottomTop, fillCount, []));
+                new ChunkColumnLayers(topSubstrate, topThickness, bottomSubstrate, bottomTop, fillCount, [fills]));
         }
     }
 

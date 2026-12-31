@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
@@ -102,6 +103,9 @@ public sealed record CapturedObjects(PublishedRoadNetwork Roads, PublishedEarthw
 {
     /// <summary>The ditches of the same step; null if the capture was built without them.</summary>
     public PublishedDitches? Ditches { get; init; }
+
+    /// <summary>The cells generation meant for water; null if the capture was built without them.</summary>
+    public IReadOnlySet<CellIndex>? Water { get; init; }
 }
 
 /// <summary>The canal of one face of a published ditch.</summary>
@@ -131,6 +135,7 @@ public sealed class WorldCapture
 
         (Step, Shape, Roads, Earthworks) = (step, shape, published.Roads, published.Earthworks);
         Ditches = published.Ditches;
+        Water = published.Water ?? Water;
         _canals = Ditches is { Ditches.Count: > 0 } ? CanalsOf(shape, Ditches) : null;
         _crowns = Earthworks.Walls.IsEmpty ? null : CrownsOf(Earthworks);
         Chunks = [.. chunks.OrderBy(chunk => chunk.Chunk.Value)];
@@ -146,6 +151,10 @@ public sealed class WorldCapture
 
     /// <summary>The ditches of the same step; null if the capture was built without them.</summary>
     public PublishedDitches? Ditches { get; }
+
+    /// <summary>The cells of the bed, the wadis, the meanders and the pond; empty if the capture was built without
+    /// them.</summary>
+    public IReadOnlySet<CellIndex> Water { get; } = ImmutableHashSet<CellIndex>.Empty;
 
     /// <summary>The work orders, walls, stockpiles and storages of the same step.</summary>
     public PublishedEarthworks Earthworks { get; }

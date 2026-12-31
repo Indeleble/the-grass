@@ -35,6 +35,7 @@ public sealed class CaptureBuilder
     private PublishedEarthworks? _earthworks;
     private PublishedDitches? _ditches;
     private long _step;
+    private IReadOnlySet<CellIndex>? _waterCells;
     private int[] _regionPlan = [];
     private ImmutableArray<int> _region = [];
 
@@ -47,6 +48,9 @@ public sealed class CaptureBuilder
         (_shape, _marginChunks) = (shape, marginChunks);
         _replica = new RegionMirror(shape, fillDepths);
     }
+
+    /// <summary>The ground meant for water, which the publications do not carry; asked once.</summary>
+    public Func<IEnumerable<CellIndex>>? Water { private get; init; }
 
     /// <returns>What is left to declare of a reach around a plan: the margin of the region already holds the rest.
     /// </returns>
@@ -128,6 +132,7 @@ public sealed class CaptureBuilder
             _step, _shape, needed.Select(_replica.TakeChecked), new CapturedObjects(_roads, _earthworks)
             {
                 Ditches = _ditches,
+                Water = _waterCells ??= new HashSet<CellIndex>(Water?.Invoke() ?? []),
             });
 
         return new(capture, null);

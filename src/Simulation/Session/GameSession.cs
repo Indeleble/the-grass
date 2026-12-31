@@ -67,6 +67,7 @@ public sealed class GameSession : ICreationWorld
     private readonly SessionWorldSystems _systems;
     private readonly CommandCodecs _codecs;
     private readonly CellIndex[] _riverEnds;
+    private readonly InitialStaticWater _staticWater;
     private readonly int _visibleWaterUnits;
 
     private GameSession(SessionRequest request, IRegistrationOrder order)
@@ -94,6 +95,7 @@ public sealed class GameSession : ICreationWorld
 
         // Before the handlers: those of terraforming read the water.
         _systems = SessionWorldSystems.Mount(game, states);
+        _staticWater = request.Terrain.StaticWater;
         _riverEnds = [.. request.Terrain.RiverInlets, .. request.Terrain.RiverOutlets];
         _visibleWaterUnits = CellWaterStates.VisibleUnits(
             game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM);
@@ -306,6 +308,11 @@ public sealed class GameSession : ICreationWorld
     internal SessionRoads Roads => _systems.Roads;
 
     internal SessionVegetation Vegetation => _systems.Vegetation;
+
+    /// <summary>The cells of the bed, the wadis, the meanders and the pond, from the seed: what a ditch stops at.
+    /// </summary>
+    public IReadOnlyList<CellIndex> WaterGround() =>
+        [.. _staticWater.Channel, .. _staticWater.Wadis, .. _staticWater.Meanders, .. _staticWater.Pond];
 
     /// <summary>What a view evaluates a roads plan with: the rules of the handlers and the readers of a capture.</summary>
     public RoadPlanning RoadPlanning => Roads.Planning;
