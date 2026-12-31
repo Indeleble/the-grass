@@ -47,6 +47,9 @@ msgstr "Terraza"
 msgid "tools.sub.wall"
 msgstr "Muro"
 
+msgid "tools.sub.ditch"
+msgstr "Acequia"
+
 #. Modes in plan of the roads tool while drawing, each on a button of the panel with its icon.
 msgid "tools.mode.straight"
 msgstr "Recta"
@@ -466,6 +469,64 @@ msgstr "Los muros marcados perderán la marca y se quedarán como están."
 #. Algo de lo marcado para borrar perdió la marca solo. 'count' es el número de tramos.
 msgid "tools.status.lost_marks"
 msgstr "{count, plural, one {{count, number} tramo ha perdido la marca de borrar porque ha cambiado} other {{count, number} tramos han perdido la marca de borrar porque han cambiado}}"
+
+#. Por qué no se puede cavar una acequia, dicho del plano de la herramienta de acequias.
+msgid "tools.ditch_reason.ditch_too_deep"
+msgstr "La acequia quedaría demasiado honda aquí"
+
+msgid "tools.ditch_reason.ditch_faces_mismatch"
+msgstr "La acequia no puede seguir exactamente este trazo. Mueve un poco el trazo"
+
+msgid "tools.ditch_reason.ditch_unknown_type"
+msgstr "No se conoce este tipo de acequia"
+
+msgid "tools.ditch_reason.ditch_curve_too_tight"
+msgstr "La curva es demasiado cerrada para una acequia"
+
+msgid "tools.ditch_reason.ditch_outside_map"
+msgstr "La acequia sale del mapa"
+
+msgid "tools.ditch_reason.ditch_face_has_channel"
+msgstr "Aquí ya hay una acequia, o el trazo pasa dos veces por el mismo sitio"
+
+msgid "tools.ditch_reason.ditch_face_occupied"
+msgstr "Estorba un camino de tierra o algo construido"
+
+msgid "tools.ditch_reason.ditch_face_too_long"
+msgstr "Un tramo de la acequia es demasiado largo. Mueve un poco el trazo"
+
+msgid "tools.ditch_reason.ditch_face_too_short"
+msgstr "Un tramo de la acequia es demasiado corto. Mueve un poco el trazo"
+
+msgid "tools.ditch_reason.ditch_without_faces"
+msgstr "El trazo es demasiado corto para hacer una acequia"
+
+msgid "tools.ditch_reason.ditch_negative_slope"
+msgstr "La pendiente de una acequia no puede ser negativa"
+
+msgid "tools.ditch_reason.ditch_fixed_beds_unsupported"
+msgstr "Solo se puede fijar la hondura de la toma"
+
+msgid "tools.ditch_reason.ditch_refused_by_the_ground"
+msgstr "El terreno no permite una acequia aquí"
+
+msgid "tools.ditch_reason.ditch_face_under_works"
+msgstr "Estorba una obra sin terminar"
+
+msgid "tools.ditch_reason.ditch_face_in_wall"
+msgstr "Estorba un muro"
+
+msgid "tools.ditch_reason.ditch_width_out_of_range"
+msgstr "Este tipo de acequia no admite ese ancho"
+
+msgid "tools.ditch_reason.ditch_depth_out_of_range"
+msgstr "Este tipo de acequia no admite esa hondura"
+
+msgid "tools.ditch_reason.ditch_intake_out_of_range"
+msgstr "La toma quedaría demasiado somera o demasiado honda"
+
+msgid "tools.ditch_reason.ditch_mouth_without_hole"
+msgstr "Este extremo de la acequia no tiene un hueco más bajo al que abrirse"
 
 #. Nombres de las tierras y de los materiales de muro, como los da el coste.
 msgid "substrates.gravel.name"

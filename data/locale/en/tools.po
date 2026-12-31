@@ -47,6 +47,9 @@ msgstr "Terrace"
 msgid "tools.sub.wall"
 msgstr "Wall"
 
+msgid "tools.sub.ditch"
+msgstr "Ditch"
+
 #. Modes in plan of the roads tool while drawing, each on a button of the panel with its icon.
 msgid "tools.mode.straight"
 msgstr "Straight"
@@ -466,6 +469,64 @@ msgstr "The marked walls will lose the mark and stay as they are."
 #. Something marked to be deleted lost its mark on its own. 'count' is the number of sections.
 msgid "tools.status.lost_marks"
 msgstr "{count, plural, one {{count, number} section lost its deletion mark because it changed} other {{count, number} sections lost their deletion mark because they changed}}"
+
+#. Why a ditch cannot be dug, said of the plan of the ditch tool.
+msgid "tools.ditch_reason.ditch_too_deep"
+msgstr "The ditch would be dug too deep here"
+
+msgid "tools.ditch_reason.ditch_faces_mismatch"
+msgstr "The ditch cannot follow this exact line. Draw the line a little differently"
+
+msgid "tools.ditch_reason.ditch_unknown_type"
+msgstr "This kind of ditch is not known"
+
+msgid "tools.ditch_reason.ditch_curve_too_tight"
+msgstr "The curve is too tight for a ditch"
+
+msgid "tools.ditch_reason.ditch_outside_map"
+msgstr "The ditch leaves the map"
+
+msgid "tools.ditch_reason.ditch_face_has_channel"
+msgstr "There is already a ditch here, or the line goes over the same place twice"
+
+msgid "tools.ditch_reason.ditch_face_occupied"
+msgstr "A dirt road or something built is in the way"
+
+msgid "tools.ditch_reason.ditch_face_too_long"
+msgstr "One stretch of the ditch is too long. Draw the line a little differently"
+
+msgid "tools.ditch_reason.ditch_face_too_short"
+msgstr "One stretch of the ditch is too short. Draw the line a little differently"
+
+msgid "tools.ditch_reason.ditch_without_faces"
+msgstr "The line is too short to make a ditch"
+
+msgid "tools.ditch_reason.ditch_negative_slope"
+msgstr "The slope of a ditch cannot be negative"
+
+msgid "tools.ditch_reason.ditch_fixed_beds_unsupported"
+msgstr "Only the depth of the intake can be set"
+
+msgid "tools.ditch_reason.ditch_refused_by_the_ground"
+msgstr "The ground does not allow a ditch here"
+
+msgid "tools.ditch_reason.ditch_face_under_works"
+msgstr "There is unfinished work in the way"
+
+msgid "tools.ditch_reason.ditch_face_in_wall"
+msgstr "A wall is in the way"
+
+msgid "tools.ditch_reason.ditch_width_out_of_range"
+msgstr "This kind of ditch does not allow that width"
+
+msgid "tools.ditch_reason.ditch_depth_out_of_range"
+msgstr "This kind of ditch does not allow that depth"
+
+msgid "tools.ditch_reason.ditch_intake_out_of_range"
+msgstr "The intake would be too shallow or too deep"
+
+msgid "tools.ditch_reason.ditch_mouth_without_hole"
+msgstr "This end of the ditch has no lower hollow to open into"
 
 #. Names of the earths and of the wall materials, as the cost gives them.
 msgid "substrates.gravel.name"
