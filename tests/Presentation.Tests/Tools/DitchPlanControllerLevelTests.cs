@@ -1,6 +1,4 @@
-using System.Linq;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.HydraulicWorks;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
