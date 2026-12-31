@@ -27,6 +27,8 @@ Fuera del encargo: `r1219-caudal` y `r1238-031-032` tampoco están integradas y 
 
 **Obras 054 (usuario, 2026-12-31):** aprobados los 9 archivos de producción (límite 6), por ir a la vez en gemela y GPU (**A**). Falta anotarlo en la ficha al integrar.
 
+**Obras 016a (usuario, 2026-12-31):** aprobado juntar las líneas repetidas con `TerrainToolFeed` en la misma rama, con 8 archivos de producción (**A**). Sin lanzar todavía: el usuario pidió algo sobre no compilar de nuevo, por aclarar.
+
 ## 2. Historias `Implementada`: qué hacer antes de cerrar
 Recuento (`contar-historias.ps1`): 1146 historias, 816 hechas, 35 implementadas, 106 listas, 123 bloqueadas, 50 partidas (16 con otro estado).
 
