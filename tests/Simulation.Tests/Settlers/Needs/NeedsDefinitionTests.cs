@@ -333,6 +333,16 @@ public sealed class NeedsDefinitionTests : IDisposable
         Assert.NotNull(error.Line);
     }
 
+    // It has no level to run out of, whatever its id.
+    [Fact]
+    public void Load_AConditionThatIsLethal_IsRejectedNamingTheNeed()
+    {
+        var needs = Needs();
+        NeedAt(needs, "water")["kind"] = "condition";
+
+        AssertRejected(needs, Schedule(), "'water'", "cannot be lethal");
+    }
+
     [Fact]
     public void Load_DefaultWorkdayLongerThanTheMaximum_IsRejectedNamingTheParameter()
     {
