@@ -18,8 +18,9 @@ public sealed partial class DitchPlanEvaluatorTests
     private const int HoleDepth = 10_000;
     private const int LengthToleranceMm = 1;
 
-    // The length of an arc is that of its chords (ADR-0020 D2), and a shorter arc is halved into others.
-    private const int ArcLengthToleranceMm = 2;
+    // The length of an arc is that of its chords (ADR-0020 D2), and a shorter arc is halved into others. Up to a
+    // centimetre of error is taken as good (decision of the user, 2026-12-31).
+    private const int ArcLengthToleranceMm = 10;
 
     [Fact]
     public void Evaluate_EndingInTheWater_StopsAtTheShoreWithAMouth()
@@ -160,7 +161,7 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.True(world.Send(plan.Command!.Value).Applied);
     }
 
-    // Of the arcs themselves: the faces add up their chords, which are others in a shorter arc.
+    // Both the arc itself and its chords, which are what the water runs along.
     [Fact]
     public void Evaluate_AnyCutArc_IsAsLongAsItsPartOfTheCircle()
     {
@@ -173,15 +174,17 @@ public sealed partial class DitchPlanEvaluatorTests
             var (river, stroke) = RandomCase(random, i % 2 == 0 ? StrokeKind.Arc : StrokeKind.ArcInMetres);
             strays.AddRange(InAValleyWith(river.Holds).Evaluate(Trace(stroke))
                 .Where(piece => piece.Stroke != stroke && piece.Order is not null)
-                .Select(piece => (
-                    Math.Abs(ArcLength(piece.Stroke) - PartOfTheCircle(stroke, piece.Stroke)),
-                    $"{river}, {Told(stroke)}")));
+                .SelectMany(piece => new[] { ArcLength(piece.Stroke), ChordsLength(piece.Stroke) }.Select(length => (
+                    Math.Abs(length - PartOfTheCircle(stroke, piece.Stroke)), $"{river}, {Told(stroke)}"))));
         }
 
         Assert.NotEmpty(strays);
         var beyond = strays.Where(each => each.Stray > ArcLengthToleranceMm).OrderDescending().ToList();
         Assert.True(beyond.Count == 0, $"{beyond.Count} of {strays.Count}: {string.Join('\n', beyond.Take(5))}");
     }
+
+    private static double ChordsLength(Stroke stroke) =>
+        GridResolve.ResolveChannel(stroke, Side, Side, new Bare()).LengthMm;
 
     private static double ArcLength(Stroke arc)
     {

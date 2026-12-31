@@ -230,25 +230,25 @@ public sealed partial class DitchPlanEvaluatorTests
         AssertCrossedAsAHole(world);
     }
 
-    // As finding 7: filled halfway it is still lower than both its banks, whatever there is at its way out.
-    [Fact]
-    public void Evaluate_AcrossATrenchFilledHalfwayWithAWayOut_GivesTwoDitches()
+    // Whatever was filled is land, though it is still lower than both its banks.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Evaluate_AcrossWhatWasFilledHalfway_IsBuiltWhole(bool isTrench)
     {
         var world = FilledGroundWithATrench(dug: HoleDepth / 2);
-        world.Excavations.Add(new(2, [], []) { Filled = world.Excavations[0].Cells });
+        CellIndex[] cells = [.. world.Excavations[0].Cells];
+        if (isTrench)
+        {
+            world.Excavations.Add(new(2, [], []) { Filled = [.. cells] });
+        }
+        else
+        {
+            world.Excavations.Clear();
+            world.Water.UnionWith(cells);
+        }
 
-        AssertCrossedAsAHole(world);
-    }
-
-    // The same for a bed, which no order has dug.
-    [Fact]
-    public void Evaluate_AcrossABedFilledHalfwayWithAWayOut_GivesTwoDitches()
-    {
-        var world = FilledGroundWithATrench(dug: HoleDepth / 2);
-        world.Water.UnionWith(world.Excavations[0].Cells);
-        world.Excavations.Clear();
-
-        AssertCrossedAsAHole(world);
+        Assert.Null(WhyNotWhole(world, Straight()));
     }
 
     // The closing fills of a cancelled order are published with what it had dug.
@@ -259,16 +259,6 @@ public sealed partial class DitchPlanEvaluatorTests
         world.Excavations[0] = world.Excavations[0] with { Filled = world.Excavations[0].Cells };
 
         Assert.Equal(FacesOf(Straight()), Assert.Single(world.Evaluate(Trace(Straight()))).Order!.Value.Faces);
-    }
-
-    // What is lower than the land is still a hole, and the bank of a bed nobody has filled tells nothing.
-    [Fact]
-    public void Evaluate_AlongABedFilledHalfway_IsDiscarded()
-    {
-        var world = AlongABed(5, 5);
-        world.Fill(HoleDepth / 2, [.. world.Water]);
-
-        Assert.Empty(world.Evaluate(Trace(Straight())));
     }
 
     // A causeway across the bed: the trace runs along the bed and only the filled cells are land.
@@ -283,16 +273,6 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Equal((true, true), MouthsOf(preview));
         Assert.Equal(FacesOf(Straight()).Skip(2).Take(3), preview.Order!.Value.Faces);
         Assert.True(world.Send(preview.Order.Value).Applied);
-    }
-
-    // Filled up to the edge of what was captured: the search for land does not leave the capture.
-    [Fact]
-    public void Evaluate_ABedFilledBeyondTheCapture_DoesNotReadOutsideIt()
-    {
-        var world = AlongABed(0, ChunkSide - 1);
-        world.Fill(HoleDepth, [.. world.Water]);
-
-        Assert.Empty(world.EvaluateIn([new TerrainChunk(0)], Trace(Straight())).Traces);
     }
 
     // Rows 0 to 7 were filled two metres and column 4 of them was dug; from row 8 on the ground is lower than all.
