@@ -19,6 +19,9 @@ public sealed partial class DitchPlanEvaluatorTests
     private const int MinFaceMm = 5;
     private const int SliverToleranceMm = 40;
 
+    // A trace crosses a face at least every side of a cell, but where it comes back by the one it crossed.
+    private const int LongestMeanFaceMm = 2_200;
+
     // Finding 1: arcs whose chords cross the shore some millimetres away from their circle.
     [Theory]
     [InlineData(30_000, 8_000, 41_000, 50_000, -9_413, false, 13, 2, 2)]
@@ -38,9 +41,10 @@ public sealed partial class DitchPlanEvaluatorTests
     [Fact]
     public void Evaluate_ALineThroughACornerOfTheShore_CanBeBuilt()
     {
+        // Westwards from the far side of the column, so it starts in the water.
         var plan = AssertParted(cell => cell.X == 25, Line(new(52_000, 13_000), new(30_000, 46_000)));
 
-        Assert.Equal(2, plan.Traces.Length);
+        Assert.Single(plan.Traces);
     }
 
     // Finding 2, case B, and finding 3: every river in diagonal, of any width, under the two lines of the review.
@@ -73,25 +77,58 @@ public sealed partial class DitchPlanEvaluatorTests
     public void Evaluate_AnyTraceAcrossAnyRiver_IsPartedAndCanBeBuilt(StrokeKind kind)
     {
         const int Seed = 41;
-        var strokes = int.TryParse(Environment.GetEnvironmentVariable("DITCH_SWEEP"), out var asked) ? asked : 1_500;
+        const int Threads = 8;
+        const int Strokes = 3_000;
         var random = new Random(Seed + (int)kind);
-        var failures = new List<string>();
-        for (var i = 0; i < strokes; i++)
-        {
-            var (first, width, way) = (random.Next(-Side, 2 * Side), random.Next(1, 6), random.Next(4));
-            first = way < 2 ? random.Next(Side) : first;
-            var stroke = RandomStroke(random, kind);
-            try
-            {
-                AssertParted(cell => AcrossRiver(cell, way) is var at && at >= first && at < first + width, stroke);
-            }
-            catch (Exception fault)
-            {
-                failures.Add($"river {way}:{first}+{width}, {Told(stroke)}: {fault.Message}");
-            }
-        }
+        var cases = Enumerable.Range(0, Strokes).Select(_ => RandomCase(random, kind)).ToArray();
 
-        Assert.True(failures.Count == 0, $"{failures.Count} of {strokes}: {string.Join('\n', failures.Take(5))}");
+        var failures = cases.AsParallel().AsOrdered().WithDegreeOfParallelism(Threads)
+            .Select(each => FaultOf(each.River, each.Stroke)).OfType<string>().ToList();
+
+        Assert.True(failures.Count == 0, $"{failures.Count} of {Strokes}: {string.Join('\n', failures.Take(5))}");
+    }
+
+    // Found by longer sweeps, all of them at the edge of what a cut can give.
+    [Fact]
+    public void Evaluate_ATraceThatGrazesAShore_IsParted()
+    {
+        // The line starts 3 mm from the shore: too short a ditch to be seen, or built.
+        Assert.Single(AssertParted(cell => cell.X - cell.Z == 15, Line(new(38_823, 7_998), new(43_404, 48_679))).Traces);
+
+        // So nearly along a side of the cell of the hole that it takes some centimetres to get a millimetre in.
+        AssertParted(cell => cell.X + cell.Z == 23, Line(new(23_968, 16_947), new(24_104, 38_518)));
+
+        // Out of the hole, a dip back into it by the next cell, and out for good.
+        AssertParted(cell => cell.Z == 26, new Stroke(
+            [new(new(26_180, 52_655)), new(new(31_208, 54_645)), new(new(39_638, 52_368)), new(new(27_182, 5_677))],
+            [default, new Primitive(1_336), default]));
+
+        // The end of the arc is on the line of the shore it has just crossed.
+        AssertParted(
+            cell => cell.X + cell.Z is 15 or 16,
+            new Stroke([new(new(33_000, 12_000)), new(new(24_000, 6_000))], [new Primitive(-1_895)]));
+
+        // Its first 0.8 m are 3 mm out of the hole: the arc of them is a line on the shore.
+        Assert.Single(AssertParted(
+            cell => cell.Z is >= 21 and < 25,
+            new Stroke([new(new(29_000, 42_000)), new(new(40_000, 59_000))], [new Primitive(5_752)])).Traces);
+    }
+
+    // Finding 1: only by a dip of millimetres does this arc go round the first cell of the hole, and no shorter one
+    // does. It is one in some 100,000 traces; it is refused and not left out, and the rest is told.
+    [Fact]
+    public void Evaluate_AStretchThatNoCutGives_IsRefusedAndNotLeftOut()
+    {
+        bool IsHole(CellIndex cell) => Shape.CellAt(cell) is var at && at.X + at.Z is >= 25 and < 28;
+        var world = new World(height: cell => IsHole(cell) ? Ground - HoleDepth : Ground);
+        world.Water.UnionWith(Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell)).Where(IsHole));
+
+        var plan = world.EvaluatePlan(Trace(new Stroke(
+            [new(new(40_181, 21_002)), new(new(32_666, 21_445))], [new Primitive(762)])));
+
+        var refused = plan.Traces[0];
+        Assert.Equal((PlanPartClass.NotBuildable, DitchReasons.FacesMismatch), (refused.Class, refused.Findings[0].Reason));
+        Assert.Null(plan.Command);
     }
 
     // Finding 1: an intake chosen for a ditch is never that of another one.
@@ -197,15 +234,42 @@ public sealed partial class DitchPlanEvaluatorTests
         return world;
     }
 
-    private static int AcrossRiver(GridCell cell, int way) => way switch
+    // Up to five cells wide, straight or in diagonal.
+    private readonly record struct River(int First, int Width, int Way)
     {
-        0 => cell.X,
-        1 => cell.Z,
-        2 => cell.X + cell.Z,
-        _ => cell.X - cell.Z,
-    };
+        public bool Holds(GridCell cell) => Way switch
+        {
+            0 => cell.X,
+            1 => cell.Z,
+            2 => cell.X + cell.Z,
+            _ => cell.X - cell.Z,
+        } is var at && at >= First && at < First + Width;
+    }
 
-    // Southwards, as one that turns back has faces too long. Within the map and no arc tighter than the radius, so that the trace is cut as drawn.
+    private static (River River, Stroke Stroke) RandomCase(Random random, StrokeKind kind)
+    {
+        var way = random.Next(4);
+        var first = way < 2 ? random.Next(Side) : random.Next(-Side, 2 * Side);
+
+        return (new River(first, random.Next(1, 6), way), RandomStroke(random, kind));
+    }
+
+    // Null if the trace is parted as it has to be.
+    private static string? FaultOf(River river, Stroke stroke)
+    {
+        try
+        {
+            AssertParted(river.Holds, stroke);
+
+            return null;
+        }
+        catch (Exception fault)
+        {
+            return $"{river}, {Told(stroke)}: {fault.Message}";
+        }
+    }
+
+    // Turning less than half back, as what doubles back has faces too long. Within the map and no arc tighter than the radius, so that the trace is cut as drawn.
     private static Stroke RandomStroke(Random random, StrokeKind kind)
     {
         var step = kind is StrokeKind.LineInMetres or StrokeKind.ArcInMetres ? 1_000 : 1;
@@ -214,7 +278,7 @@ public sealed partial class DitchPlanEvaluatorTests
         while (true)
         {
             var points = Enumerable.Range(0, kind == StrokeKind.Several ? random.Next(3, 5) : 2)
-                .Select(_ => Point()).OrderBy(point => point.Z).Select(point => new StrokePoint(point)).ToArray();
+                .Select(_ => new StrokePoint(Point())).ToArray();
             var primitives = points.Skip(1).Select((to, i) =>
             {
                 var chord = (int)Distance(
@@ -224,23 +288,33 @@ public sealed partial class DitchPlanEvaluatorTests
 
                 return new Primitive(isArc ? random.Next(-chord / 3, (chord / 3) + 1) : 0);
             }).ToArray();
-            var isFair = primitives.Select((primitive, i) => ArcRadius.IsAtLeast(
-                points[i].Position, points[i + 1].Position, primitive.SagittaMm, RadiusMm)
-                && points[i].Position != points[i + 1].Position).All(fair => fair);
-            if (isFair)
+            if (Enumerable.Range(0, primitives.Length).All(i => IsFair(points, primitives[i], i)))
             {
                 return new Stroke(points, primitives);
             }
         }
     }
 
-    // Every stretch of land of the trace is a ditch that the handler takes, but for the slivers between two holes.
+    private static bool IsFair(StrokePoint[] points, Primitive primitive, int place)
+    {
+        var (from, to) = (points[place].Position, points[place + 1].Position);
+
+        return from != to
+            && ArcRadius.IsAtLeast(from, to, primitive.SagittaMm, RadiusMm)
+            && (place == 0 || GoesOn(points[place - 1].Position, from, to));
+    }
+
+    private static bool GoesOn(Mm2 from, Mm2 through, Mm2 to) =>
+        ((long)(through.X - from.X) * (to.X - through.X)) + ((long)(through.Z - from.Z) * (to.Z - through.Z)) > 0;
+
+    // Nothing is asked of a trace refused as drawn, such as one that doubles back.
+    // Every stretch of land of the trace is a ditch that the handler takes, but for the slivers at a shore.
     private static DitchPlanPreview AssertParted(Func<GridCell, bool> isRiver, Stroke stroke)
     {
         var holes = Enumerable.Range(0, Shape.CellCount).Select(cell => new CellIndex(cell))
             .Where(cell => isRiver(Shape.CellAt(cell))).ToHashSet();
         var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
-        if (chain.Fault != ChannelFault.None || chain.Faces.Count == 0)
+        if (chain.Faces.Count == 0 || chain.LengthMm > chain.Faces.Count * LongestMeanFaceMm)
         {
             return new([], null);
         }
@@ -254,7 +328,7 @@ public sealed partial class DitchPlanEvaluatorTests
         foreach (var stretch in DitchMouths.Split(cells, holes, cell => holes.Contains(cell) ? 0 : 1))
         {
             var run = cells.GetRange(stretch.FirstFace, stretch.FaceCount + 1);
-            var isGiven = next < plan.Traces.Length && EndsOf(plan.Traces[next]) == (run[0], run[^1]);
+            var isGiven = next < plan.Traces.Length && Gives(plan.Traces[next], stroke, stretch, run);
             Assert.True(isGiven || IsSliver(stroke, stretch, run), $"no ditch for {stretch}, of {plan.Traces.Length}");
             next += isGiven ? 1 : 0;
         }
@@ -270,11 +344,13 @@ public sealed partial class DitchPlanEvaluatorTests
         return plan;
     }
 
-    private static (CellIndex First, CellIndex Last) EndsOf(DitchTracePreview trace)
+    // From the cell of each mouth, or from the end of the trace where it has none.
+    private static bool Gives(DitchTracePreview trace, Stroke drawn, DitchStretch stretch, List<CellIndex> run)
     {
         var cells = CellsOf(trace.Stroke, FacesOf(trace.Stroke));
 
-        return (cells[0], cells[^1]);
+        return (stretch.OpensAtStart ? cells[0] == run[0] : trace.Stroke.Points[0] == drawn.Points[0])
+            && (stretch.OpensAtEnd ? cells[^1] == run[^1] : trace.Stroke.Points[^1] == drawn.Points[^1]);
     }
 
     private static List<CellIndex> CellsOf(Stroke stroke, ImmutableArray<FaceIndex> faces) =>
@@ -284,11 +360,27 @@ public sealed partial class DitchPlanEvaluatorTests
     private static bool IsSliver(Stroke stroke, DitchStretch stretch, List<CellIndex> run)
     {
         var line = GridResolve.PolylineOf(stroke);
-        var land = run.GetRange(1, run.Count - 2).Sum(cell =>
+        var (skipped, left) = (stretch.OpensAtStart ? 1 : 0, stretch.OpensAtEnd ? 1 : 0);
+        var land = run.GetRange(skipped, run.Count - skipped - left).Sum(cell =>
             line.Zip(line.Skip(1), (from, to) => LengthInside(Shape.CellAt(cell), from, to)).Sum());
 
-        return stretch is { OpensAtStart: true, OpensAtEnd: true }
-            && land < (stretch.FaceCount * MinFaceMm) + SliverToleranceMm;
+        return skipped + left > 0
+            && (land < (stretch.FaceCount * MinFaceMm) + SliverToleranceMm || IsAlongTheShore(line, stretch, run));
+    }
+
+    // No further from the line of its mouth than a chord may stray from its arc.
+    private static bool IsAlongTheShore(List<Mm2> line, DitchStretch stretch, List<CellIndex> run)
+    {
+        var land = run.ToHashSet();
+        land.Remove(stretch.OpensAtStart ? run[0] : run[^1]);
+        var (at, beside) = stretch.OpensAtStart
+            ? (Shape.CellAt(run[1]), Shape.CellAt(run[0]))
+            : (Shape.CellAt(run[^2]), Shape.CellAt(run[^1]));
+
+        return line.Where(point => land.Contains(Shape.CellContaining(point))).All(point =>
+            (at.X != beside.X
+                ? Math.Abs(point.X - (Math.Max(at.X, beside.X) * 2_000))
+                : Math.Abs(point.Z - (Math.Max(at.Z, beside.Z) * 2_000))) <= ArcSampling.ToleranceMm);
     }
 
     private static double LengthInside(GridCell cell, Mm2 from, Mm2 to)
