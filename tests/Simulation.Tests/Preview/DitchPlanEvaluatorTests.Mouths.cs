@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
@@ -157,6 +158,48 @@ public sealed partial class DitchPlanEvaluatorTests
         }
 
         Assert.True(world.Send(plan.Command!.Value).Applied);
+    }
+
+    // Of the arcs themselves: the faces add up their chords, which are others in a shorter arc.
+    [Fact]
+    public void Evaluate_AnyCutArc_IsAsLongAsItsPartOfTheCircle()
+    {
+        const int Seed = 1;
+        const int Strokes = 3_000;
+        var random = new Random(Seed);
+        var strays = new List<(double Stray, string Case)>();
+        for (var i = 0; i < Strokes; i++)
+        {
+            var (river, stroke) = RandomCase(random, i % 2 == 0 ? StrokeKind.Arc : StrokeKind.ArcInMetres);
+            strays.AddRange(InAValleyWith(river.Holds).Evaluate(Trace(stroke))
+                .Where(piece => piece.Stroke != stroke && piece.Order is not null)
+                .Select(piece => (
+                    Math.Abs(ArcLength(piece.Stroke) - PartOfTheCircle(stroke, piece.Stroke)),
+                    $"{river}, {Told(stroke)}")));
+        }
+
+        Assert.NotEmpty(strays);
+        var beyond = strays.Where(each => each.Stray > ArcLengthToleranceMm).OrderDescending().ToList();
+        Assert.True(beyond.Count == 0, $"{beyond.Count} of {strays.Count}: {string.Join('\n', beyond.Take(5))}");
+    }
+
+    private static double ArcLength(Stroke arc)
+    {
+        var (from, to) = (arc.Points[0].Position, arc.Points[^1].Position);
+        var chord = Distance(to.X - from.X, to.Z - from.Z);
+        var sagitta = Math.Abs(arc.Primitives[0].SagittaMm);
+
+        return sagitta == 0 ? chord : 4 * Math.Atan(2 * sagitta / chord) * CircleOf(arc).Radius;
+    }
+
+    // An arc is half a circle at most.
+    private static double PartOfTheCircle(Stroke arc, Stroke piece)
+    {
+        var (centreX, centreZ, radius) = CircleOf(arc);
+        double AngleOf(StrokePoint point) => Math.Atan2(point.Position.Z - centreZ, point.Position.X - centreX);
+        var turn = Math.Abs(AngleOf(piece.Points[^1]) - AngleOf(piece.Points[0]));
+
+        return Math.Min(turn, (2 * Math.PI) - turn) * radius;
     }
 
     // The cells of the row of the straight trace, told by their x, are lower ground with water.
