@@ -35,11 +35,12 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
-    // At its depth the ditch would be cut 1.6 m at the rise; with the intake raised, 1.4 m.
+    // The ground rises right after the first face, so the whole bed runs level with it: 1.6 m deep at its depth, 1.4 m
+    // with the intake raised.
     [Fact]
     public void Evaluate_ARaisedIntake_SavesATraceThatIsTooDeepWithoutIt()
     {
-        var world = new World(height: cell => cell.Value % Side >= 6 ? Ground + 11_000 : Ground);
+        var world = new World(height: cell => cell.Value % Side >= 1 ? Ground + 11_000 : Ground);
         Assert.Null(Assert.Single(world.Evaluate(Levelled(intake: null))).Order);
 
         var preview = Assert.Single(world.Evaluate(Levelled(Intake)));
