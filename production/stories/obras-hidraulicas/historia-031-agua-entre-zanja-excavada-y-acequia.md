@@ -43,7 +43,7 @@ Terreno a 10,00 m. Zanja de 1 × 10 celdas (20 m) y 1 m de hondo (fondo a 9,00).
 - [x] **Zanja a medio rellenar** (regla de la 041): la acequia, de hondo 0,3, cruza de lado a lado la zanja por una celda rellenada de 9,00 a 9,50; las demás siguen a 9,00 y secas. Es una sola acequia: su solera baja a 9,20 en esa celda y no vuelve a subir. Variante llana, 0,015 m³/s: **0 unidades** en el resto de la zanja y, en régimen, caudal al final ± 5 % del aporte. — `ACellOfTheTrenchHalfFilled_TakesTheDitchAcross_WithoutGivingWaterToTheTrench`
 - [x] En todos los casos: balance de masa **exacto, a la unidad**, 0 celdas negativas y mismo hash con 1 y 16 hilos (en un caso por sentido). — `AssertBalance` en todos; `TheWaterOfATrenchAndADitch_IsTheSameWithOneAndSixteenThreads`
 - [x] **GPU**: `channel-water-trench-out` (A con aporte, llana) y `channel-water-trench-in` (E, inclinada), con las condiciones de paridad de `channel-water-straight0`. — arnés, los dos PASS
-- [ ] Un caso por sentido con 1 m de ancho, 0,5 de hondo y 0,06 m³/s (inclinada), y otro con 0,2 × 0,3 m y 0,005 m³/s (llana), con las mismas tolerancias. — **a medias**: el 0,2 × 0,3 pasa en los dos sentidos; el de 1 m **no cumple** la altura frente a la referencia (ver «Defecto encontrado»): `TheWideSlopingDitch_IsAsDeepAsAloneWithTheSubstepsOfTheGame`, omitido
+- [x] Un caso por sentido con 1 m de ancho, 0,5 de hondo y 0,06 m³/s (inclinada), y otro con 0,2 × 0,3 m y 0,005 m³/s (llana), con las mismas tolerancias. — `TheWideSlopingDitch_IsAsDeepAsAloneWithTheSubstepsOfTheGame` (1 m, sin `Skip` desde la 054) y los casos de 0,2 m de A y E
 - [x] **Dos balsas a nivel** (usuario, 2026-12-31: el agua decide su sentido): acequia de 100 m y hondo 0,5 entre dos balsas de 40 m² a 9,90 y 9,60. Se igualan y, al echar 9 m³ en la segunda, el agua vuelve a la primera. — `TwoPonds_LevelOut_AndTheWaterComesBackWhenTheSecondIsFilled`
 
 ## Si un criterio no se cumple
@@ -78,7 +78,7 @@ Nada, salvo que haga falta un arreglo; entonces, solo con acequias.
 - (b) el fondo de la zanja puede quedar por encima de la celda (`DitchCells.Update`): 3 fallos. `Expected: 0 Actual: 2062`; `AFillingTrench_…`: `Range (9,89 - 9,91) Actual: 10,05`.
 - (c) la caída sin límite de pendiente (`ChannelFlux.SurfaceSeenFrom`): con los primeros tests no caía ninguno; se añadió `WaterThatFallsIntoTheTrench_…`, que falla: `Assert.Equal() Collections differ: [1922, 1948, …] / [1925, 1952, …]`.
 
-**Verde final** (mismo comando): 23 pasan, 1 teoría omitida (el defecto; dos casos). Arnés `channel-water-trench-out`, `channel-water-trench-in` y `channel-water-straight0`: PASS (IoU 1,00000; mayor diferencia 3, 2 y 5 unidades).
+**Verde final** (mismo comando): 23 pasan, 1 teoría omitida (el defecto; dos casos). Arnés `channel-water-trench-out`, `channel-water-trench-in` y `channel-water-straight0`: PASS (IoU 1,00000; mayor diferencia 3, 2 y 5 unidades). **Con la [054](historia-054-los-subpasos-y-la-velocidad-del-agua.md)** (2026-12-31) pasan los 25, ninguno omitido.
 
 | Caso | L/s (referencia) | Altura a 50 m, m (referencia) | Otros |
 |---|---|---|---|
@@ -93,7 +93,7 @@ Nada, salvo que haga falta un arreglo; entonces, solo con acequias.
 
 Cruce: la zanja pasa de 9,70 a los 2078 s y la segunda lleva 15 L/s. Desborde: primera unidad fuera con las celdas a 10,001 m; zanja entre 10,009 y 10,009. Con una celda de tierra: primera unidad en la zanja con la acequia a 10,005 m. Balsas: igualadas a los 402 s en 9,655 m (la acequia guarda unos 8 m³); tras llenar, 9,725 en las dos y 4,5 m³ de vuelta; salpican 3,2 L al entrar en la acequia seca.
 
-**Defecto encontrado (no arreglado: la sesión es solo de tests)**: la altura de una acequia inclinada depende de los subpasos. El planificador cuenta la onda y no la velocidad del agua; cuando `v · Δt / L` pasa de 1/4, el tope del cuarto del donante (`ChannelFlux`) sujeta el caudal y el agua se acumula. El caudal de régimen no cambia; la altura sí. Medido (pendiente 0,01, 100 m):
+**Defecto encontrado (arreglado en la 054; las tablas de aquí son de antes)**: la altura de una acequia inclinada depende de los subpasos. El planificador cuenta la onda y no la velocidad del agua; cuando `v · Δt / L` pasa de 1/4, el tope del cuarto del donante (`ChannelFlux`) sujeta el caudal y el agua se acumula. El caudal de régimen no cambia; la altura sí. Medido (pendiente 0,01, 100 m):
 
 | Paso y subpasos | 0,5 m, 30 L/s | 1 m, 60 L/s |
 |---|---|---|
@@ -103,7 +103,7 @@ Cruce: la zanja pasa de 9,70 a los 2078 s y la segunda lleva 15 L/s. Desborde: p
 | 60 s, N = 60 | 0,120 | 0,120 |
 | 60 s, N = 120 | 0,115 | 0,106 |
 
-En el paso del juego la acequia va un 21 % (0,5 m) o un 31 % (1 m) más llena de lo que da su caudal. Es distinto de la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) (difusión θ). Va en la [054](historia-054-los-subpasos-y-la-velocidad-del-agua.md), con su coste medido: espera al usuario. Las referencias inclinadas de esta historia (0,120) están afectadas; las de 0,5 m entran en el ± 10 %.
+En el paso del juego la acequia va un 21 % (0,5 m) o un 31 % (1 m) más llena de lo que da su caudal. Es distinto de la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) (difusión θ). Va en la [054](historia-054-los-subpasos-y-la-velocidad-del-agua.md), ya implementada. Las referencias inclinadas de esta historia (0,120) están afectadas; las de 0,5 m entran en el ± 10 %.
 
 **Ojo al montar pruebas**: el planificador solo cuenta las caras que le traen las entradas. Un montaje que meta los canales directamente en el solver debe repetirlos en la primera entrada (lo hace `BuiltDitchRig`); sin eso, elige pocos subpasos y la acequia oscila y rebosa.
 
