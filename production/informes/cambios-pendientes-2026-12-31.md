@@ -2,6 +2,8 @@
 
 Sesión `r1231-cambios-docs`. Es una propuesta: **no se ha editado ningún documento aprobado.** Recoge tus 18 respuestas del paso 3, las 7 sobre acequias y la excepción de la ficha 015e. Líneas de `main` en `6375a17f4`.
 
+> **Estado (2026-12-31, r1232):** los bloques **A y B están aprobados y aplicados**, con las recomendadas de las preguntas 1 a 7. Los bloques C, D y E y la pregunta 8 siguen pendientes. Contradicciones halladas al aplicar: `production/informes/cambios-de-diseno/impacto-2026-12-31-acequias-que-riegan.md`.
+
 ## Resumen
 
 **Qué cambia para el juego**
@@ -251,13 +253,15 @@ Hoy solo tienen ficha la 015e y la infiltración de la acequia (033). Compuerta 
 | RF8 | Surcos preparados a la vista; pasa a la épica de cultivos cuando exista |
 
 ## Preguntas
-1. **[PREGUNTA] ¿La acequia de piedra hay que aprenderla?** Recomendada: en el MVP no, porque no hay colonos; después pide la técnica ya aprobada.
-2. **[PREGUNTA] ¿Y acolchar?** Recomendada: cualquiera puede extender restos; la técnica mejora el resultado en los campos.
-3. **[PREGUNTA] ¿Desde dónde se mide el metro de pared?** Recomendada: del suelo al borde de la acequia. Con 0,5 m de hondo, el agua corre hasta 0,5 m sobre el suelo.
-4. **[PREGUNTA] ¿Y si la pared necesita más de 1 m?** Recomendada: ese tramo no se puede trazar y se dice por qué. La otra opción es que la acequia baje, y se perdería altura sin que lo notes.
-5. **[PREGUNTA] ¿La compuerta de borde nace cerrada?** Recomendada: sí, para que no se vacíe la acequia al colocarla.
-6. **[PREGUNTA] ¿El muro se abre solo si es de una celda y el cruce es recto?** Recomendada: sí por ahora; es lo único medido.
-7. **[PREGUNTA] ¿Las dos dudas de la 015e?** Recomendada: el jugador puede subir la toma nueva a mano, y el límite vale también en una boca.
+Cerradas de la 1 a la 7 el 2026-12-31: el usuario acepta las recomendadas. Sigue abierta la 8.
+
+1. **¿La acequia de piedra hay que aprenderla?** Recomendada: en el MVP no, porque no hay colonos; después pide la técnica ya aprobada.
+2. **¿Y acolchar?** Recomendada: cualquiera puede extender restos; la técnica mejora el resultado en los campos.
+3. **¿Desde dónde se mide el metro de pared?** Recomendada: del suelo al borde de la acequia. Con 0,5 m de hondo, el agua corre hasta 0,5 m sobre el suelo.
+4. **¿Y si la pared necesita más de 1 m?** Recomendada: ese tramo no se puede trazar y se dice por qué. La otra opción es que la acequia baje, y se perdería altura sin que lo notes.
+5. **¿La compuerta de borde nace cerrada?** Recomendada: sí, para que no se vacíe la acequia al colocarla.
+6. **¿El muro se abre solo si es de una celda y el cruce es recto?** Recomendada: sí por ahora; es lo único medido.
+7. **¿Las dos dudas de la 015e?** Recomendada: el jugador puede subir la toma nueva a mano, y el límite vale también en una boca.
 8. **[PREGUNTA] ¿Creamos las tres épicas nuevas?** Recomendada: sí, la primera en el MVP y las otras dos aplazadas.
 
 ## Orden para aplicarlo (sesión principal)

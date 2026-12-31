@@ -27,6 +27,7 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 62 | 47 | 0 | 7 | 4 | Congelada (recorte del 2026-12-16) |
 | [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
 | [Obras hidráulicas](obras-hidraulicas.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Abierta (acequias; el usuario pasa a ellas el 2026-12-24) |
+| [Acequias que riegan](acequias-que-riegan.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Abierta (MVP; detrás de la 016 de obras, 2026-12-31) |
 | [Suavizado del terreno](suavizado-del-terreno.md) | Presentación | mundo/terraformacion (bordes dibujados) | 0 | 0 | 0 | 0 | 0 | Aplazada (prototipo PROCEED, 2026-12-24) |
 | [Render de instancias](render-de-instancias.md) | Presentación | transversal (ADR-0018) | 0 | 0 | 0 | 0 | 0 | Aplazada (H6; recursos 017 y 018 la esperan) |
 | [Luz y entorno](luz-y-entorno.md) | Presentación | interfaz/ciclo-de-luz | 0 | 0 | 0 | 0 | 0 | Aplazada (H6) |
@@ -70,7 +71,7 @@ El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 | 22 | herramientas-de-trazado | 17, 20 | 002 a 006 (muros): esperan la herramienta de terreno, sin historias |
 | 23 | vegetacion | montaje (humedad provisional por cercanía al agua, historia 040) | carpetas `Vegetation` con permiso |
 
-Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR); las espera la épica aplazada [obras-hidraulicas](obras-hidraulicas.md). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
+Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR); las recoge la épica [acequias-que-riegan](acequias-que-riegan.md). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
 Entre historias hay cruces que no siguen el orden de las épicas:
 - numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).
