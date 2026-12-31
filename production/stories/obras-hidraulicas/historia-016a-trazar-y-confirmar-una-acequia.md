@@ -1,11 +1,11 @@
 # Historia 016a: Trazar una acequia recta en el valle y confirmarla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27 y 31
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Integración (con captura)
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: `sesion/r1264-016a`
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1242: creada al partir la 016)
 
@@ -81,7 +81,9 @@ Nada: ni datos ni simulación.
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: tests en verde, con el test antes, y las tres capturas.
-**Fallo inicial**:
+**Fallo inicial**: con las firmas puestas (la franja, el estado y los botones no hacen nada).
+- `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchToolFeedTests"`: fallan los 14. Ejemplos: `TwoPointsAndSomeFrames_GiveTheSummaryAndTheStateOfThePanel`, `Assert.Equal() Failure: Expected: Tuple (0, False) Actual: Tuple (null, null)`; `Open_DeclaresTheRegionOfThePlanWithTheInterestFromAbove`, `Expected: [0, 1, 2, 4, 5, ···] Actual: []`.
+- `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BaseGameContentTests.ToolDitch"`: `System.NotImplementedException`.
 **Verde final**:
 **Capturas** (una sesión sin ventana que no pueda tomarlas lo dice aquí y no las da por hechas):
 

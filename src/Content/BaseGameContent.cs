@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
@@ -18,6 +19,11 @@ public sealed record ToolRegionData(int MarginChunks, int ColumnFillDepths);
 /// <param name="Material">Its place among the wall materials of the terraforming, which the evaluator takes.</param>
 /// <param name="MaxHeightM">The tallest wall it holds.</param>
 public sealed record ToolWallData(int Material, double MaxHeightM);
+
+/// <summary>The ditches the player may trace.</summary>
+/// <param name="Types">Every ditch type.</param>
+/// <param name="TypeId">The one the ditch tool traces.</param>
+public sealed record ToolDitchData(IContentTable<DitchType> Types, int TypeId);
 
 /// <summary>The data of the base game and every check on it, listed only here (ADR-0029 D1).</summary>
 public static class BaseGameContent
@@ -122,6 +128,9 @@ public static class BaseGameContent
         var (material, index) = materials.Select((wall, place) => (wall, place)).Single(m => m.wall.ResourceId == wanted);
         return new ToolWallData(index, material.MaxWallHeightM);
     }
+
+    /// <returns>The ditch types and the one the tool traces.</returns>
+    public static ToolDitchData ToolDitch(LoadedContent loaded) => throw new NotImplementedException();
 
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
