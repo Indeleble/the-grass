@@ -1,7 +1,7 @@
 # Historia 040: Construir una acequia con ancho, hondo, bocas y toma elegidos
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), filas OH2 y OH9
-> **Estado**: En curso (falta decidir la mitad de 0,3 m del criterio del valle)
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -27,13 +27,12 @@
 - [x] **Boca**: en el extremo marcado, F1 usa la celda de tierra (037) y la fila lleva la marca (044). Si la celda de fuera no está más baja que la de tierra, `ditch_mouth_without_hole`. El manejador no mira el agua ni adivina bocas. — `Build_WithAMouth_*`, `Build_WithAnIntakeInAMouth_MeasuresItFromTheLand`
 - [x] Con las dos bocas y una sola cara no hay celda de tierra: se rechaza con `ditch_mouth_without_hole`. — `Build_OfOneFaceWithBothMouths_IsRejected`
 - [x] La acequia guardada lleva los cuatro valores y la toma; al cargar, sus caras cuadran con la rejilla, también las bocas con la marca de sus caras. — `Load_MouthsThatAreNotTheMarkedCanals_*`, `SavedWithMouthsAndAnIntake_*`, `SavedWithAChosenSectionAndAnIntake_*`
-- [ ] **En el valle** (`SessionDitchesValleyTests`, semilla 1): desde el río, con boca: 30 m, desde el primer paso, en la primera orilla con el terreno 0,45–0,50 m sobre el lecho. Hondo 0,3: 0 unidades tras 2 días; 0,5: ≥ 1 cm en la última celda antes de 2 días. Si no hay una orilla así, la sesión para y lo dice. Sustituye al caso actual, que toma con 0,3 y sin boca.
+- [x] **En el valle** (decisión del usuario, 2026-12-31: se quita la mitad de 0,3 m, que cubre CA-49 con zanja controlada; bajar el caudal del río queda pendiente en la épica). Texto anterior, `SessionDitchesValleyTests`, semilla 1: desde el río, con boca: 30 m, desde el primer paso, en la primera orilla con el terreno 0,45–0,50 m sobre el lecho. Hondo 0,3: 0 unidades tras 2 días; 0,5: ≥ 1 cm en la última celda antes de 2 días. Si no hay una orilla así, la sesión para y lo dice. Sustituye al caso actual, que toma con 0,3 y sin boca.
   - **A medias** (r1183). Cumplido: 0,5 m recibe ≥ 1 cm (`TheWaterOfTheRiver_GetsThroughAMouthIntoADitchDeepEnough`).
     **No se cumple** «0,3: 0 unidades»: el río de la semilla 1 lleva en las orillas de 0,45–0,50 m una mediana de 41 cm
     (p10 36, p90 42; pico hasta el paso 960), no 2–10 cm. En la primera orilla la acequia de 0,3 m tiene 20 cm en la
     última celda al paso 120. De 2.971 orillas, una sola se queda en 14 cm o menos (puesto 3522 del cauce, 11 cm).
-    [PREGUNTA: (a, recomendada) quitar la mitad de 0,3 m del valle y dejarla a CA-49, con zanja controlada;
-    (b) elegir la orilla por el agua del río; (c) esperar a bajar el caudal del río.]
+    Resuelta (usuario, 2026-12-31): se quita la mitad de 0,3 m.
 - [x] Las razones nuevas van **al final** de la lista numerada de `DitchReasons`; las que hay no cambian de número. — `CodeOf_AReason_KeepsItsNumber` (16 a 19)
 
 ## Archivos
