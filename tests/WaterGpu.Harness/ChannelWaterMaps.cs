@@ -491,6 +491,8 @@ internal static class ChannelWaterMaps
 
         return new DitchMap(valley, Sorted(edits), InputOf, steps, 8)
         {
+            // At 5 cm a cell of the edge, 2 units apart, falls on each side of the threshold.
+            WetUnits = StrokeWetUnits,
             Far = valley.Cell(RiverDitchAt + RiverDitchFaces, row),
         };
     }
@@ -592,6 +594,42 @@ internal static class ChannelWaterMaps
         }
 
         return new CoreValley(shape, bed, start, parameters);
+    }
+
+    /// <summary>Junctions, ends and shut gates anywhere, with water under and over the ground and fast flows
+    /// everywhere: every face takes all it may.</summary>
+    public static (CoreValley Valley, ChannelEdit[] Channels) AnyNet(int seed)
+    {
+        const double fast = 6;
+        const double deep = 0.15;
+        var random = new Random(seed);
+        var valley = Valley(
+            new GridShape(16, 16, ChunkSide), (_, _) => Land, (_, _) => random.NextDouble() * deep, Parameters);
+        var channels = new List<ChannelEdit>();
+        for (var index = 0; index < valley.Shape.FaceCount; index++)
+        {
+            var (x, z) = (index / 2 % 16, index / 2 / 16);
+            if ((index % 2 == 0 ? x : z) == 15)
+            {
+                continue;
+            }
+
+            var face = new FaceIndex(index);
+            valley.Start.SetFlow(face, (random.NextDouble() - 0.5) * fast);
+            if (random.Next(3) != 0)
+            {
+                continue;
+            }
+
+            valley.Start.AddChannel(face);
+            valley.Start.SetChannelFlow(face, (random.NextDouble() - 0.5) * fast);
+            var edit = Channel(valley, face, Land - DitchDepthMetres, widthCm: random.Next(20, 101));
+            channels.Add(random.Next(8) == 0
+                ? edit with { Channel = edit.Channel!.Value with { OpeningPermille = 0 } }
+                : edit);
+        }
+
+        return (valley, [.. channels]);
     }
 
     public static FaceIndex East(CoreValley valley, int x, int z) => new(valley.Cell(x, z).Value * 2);

@@ -28,7 +28,7 @@ internal static class ChannelRecordCases
     };
 
     // ChannelFlowTests.AChannelWhoseChunkGoesStill_IsLeftAtRest: in a ditch of 1 m², 21 units are just above a film of
-    // 80 units of depth, and the substep that moves them leaves a film.
+    // 80 units of depth, and the substep that moves them, 10 at most through each of its two channels, leaves a film.
     private static string? StillChunkAtRest()
     {
         const int water = 21;
@@ -37,8 +37,8 @@ internal static class ChannelRecordCases
             new GridShape(16, 16, 4), (_, _) => 10.1,
             (x, z) => x == 2 && z == 2 ? water / (double)CoreValley.UnitsPerMetre : 0, parameters);
         using var pair = new ChannelPair(valley) { IsShort = true };
-        var edit = ChannelWaterMaps.Channel(valley, ChannelWaterMaps.East(valley, 2, 2), 9.7);
-        pair.Step(new WaterStepInput { ChannelEdits = [edit] }, 1);
+        var edits = Enumerable.Range(1, 2).Select(x => ChannelWaterMaps.Channel(valley, ChannelWaterMaps.East(valley, x, 2), 9.7));
+        pair.Step(new WaterStepInput { ChannelEdits = [.. edits] }, 1);
         if (!Flows(pair.Gpu.ExportState()) || !Flows(pair.Twin))
         {
             return "nothing ran along the channel: the case proves nothing";
@@ -48,11 +48,10 @@ internal static class ChannelRecordCases
         for (var step = 2; step <= 3; step++)
         {
             pair.Step(new WaterStepInput(), 1);
-            var left = ChannelPair.ChannelsOf(pair.Gpu.ExportState()).Single();
-            if (pair.Gpu.ActiveChunkList().Length > 0 || left.Flow != 0 || left.Remainder != 0)
+            var left = ChannelPair.ChannelsOf(pair.Gpu.ExportState());
+            if (pair.Gpu.ActiveChunkList().Length > 0 || left.Any(channel => channel.Flow != 0 || channel.Remainder != 0))
             {
-                return $"step {step}: the still channel keeps {BitConverter.UInt32BitsToSingle(left.Flow):E2} m²/s and "
-                    + $"a remainder of {left.Remainder}";
+                return $"step {step}: a still channel keeps a flow or a remainder ({string.Join(' ', left)})";
             }
 
             if (pair.Compare($"still channel, step {step}") is { } failure)

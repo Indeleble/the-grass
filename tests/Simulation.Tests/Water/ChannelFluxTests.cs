@@ -199,12 +199,12 @@ public sealed class ChannelFluxTests
     private static ChannelledMove MoveFast(int direction, int remainder, int shares = 4)
     {
         var (from, to) = direction > 0 ? (Scarce, Plenty) : (Plenty, Scarce);
-        const double fast = 3;
+        const double fast = 30;
 
         return ChannelFlux.Move(
             Flux(),
-            new FaceSide(Bed + High, Bed, from, shares),
-            new FaceSide(Bed + High, Bed, to, shares),
+            new FaceSide(Bed + High, Bed, from, from / shares),
+            new FaceSide(Bed + High, Bed, to, to / shares),
             Ditch,
             new FaceMemory(direction * fast, direction * fast, remainder),
             new FaceMemory(direction * fast, 0, remainder));

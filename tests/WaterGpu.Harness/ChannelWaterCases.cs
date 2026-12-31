@@ -36,6 +36,7 @@ internal static class ChannelWaterCases
         ["channel-water-trench-in"] = () => Parity(ChannelWaterMaps.TrenchIn(600), "falling into a trench"),
         ["channel-water-union3"] = () => Parity(ChannelWaterMaps.Union3(600), "a ditch that splits"),
         ["channel-water-union4"] = () => Parity(ChannelWaterMaps.Union4(600), "a crossing"),
+        ["channel-water-shares"] = SharesOfTheDonor,
         ["channel-water-shut"] = ShutHalfWay,
         ["channel-water-open-end"] = () => Parity(ChannelWaterMaps.OpenEnd(600), "open end"),
         // Its 100 steps end before a cell of the sheet sits on the wet threshold.
@@ -111,6 +112,24 @@ internal static class ChannelWaterCases
         return water.WaterAt(map.Far) == 0 ? $"{label}: no water at the far end of the ditch"
             : !CoreValley.Water(water).Any(units => units > map.WetUnits) ? $"{label}: no cell counts for the extent"
             : pair.Compare(label);
+    }
+
+    // Any net of ditches from old flows far above what its cells hold (obras hidráulicas 054): each channel takes its
+    // share of the water under the ground, and no cell goes below zero.
+    private static string? SharesOfTheDonor()
+    {
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var (valley, channels) = ChannelWaterMaps.AnyNet(seed);
+            using var pair = new ChannelPair(valley) { IsShort = true };
+            pair.Step(new WaterStepInput { ChannelEdits = channels }, substeps: 1);
+            if (pair.Compare($"shares of the donor, seed {seed}") is { } failure)
+            {
+                return failure;
+            }
+        }
+
+        return null;
     }
 
     // A gate shut in the middle of a chain with water in it: nothing more goes along that face.
