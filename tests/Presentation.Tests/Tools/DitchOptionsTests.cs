@@ -237,6 +237,99 @@ public class DitchOptionsTests
         Assert.Equal(new StrokeBed(null, new Ratio(1, 1_000)), _plan.CurrentPlanStroke!.Bed);
     }
 
+    // The intake chosen after a cut is of the ditch the cut started: it leaves and comes back with it.
+    [Fact]
+    public void SteppingBackOverACut_GivesEachDitchItsOwnIntake()
+    {
+        _ditch.ShallowIntake();
+        Draw(0, 10);
+        _ditch.Widen();
+        _plan.PlacePoint(20, 0);
+        _ditch.DeepenIntake();
+        Assert.Equal(5_500, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth);
+
+        Assert.True(_plan.TryStepBack());
+        Assert.Equal(4_500, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth);
+        _plan.Undo();
+        Assert.Equal(4_500, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth);
+        _plan.Redo();
+        _plan.Redo();
+
+        Assert.Equal(4_500, Assert.Single(_plan.Strokes).Bed!.Value.IntakeDepth);
+        Assert.Equal(5_500, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth);
+    }
+
+    [Theory]
+    [InlineData(StrokeEnd.Start)]
+    [InlineData(StrokeEnd.End)]
+    public void AReopenedStroke_HasItsIntakeAndSlopeInForce_UntilItIsUndone(StrokeEnd end)
+    {
+        var drawn = new StrokeBed(4_500, new Ratio(1, 1_000));
+        var chosen = new StrokeBed(4_000, new Ratio(2, 1_000));
+        _ditch.ShallowIntake();
+        _ditch.Steepen();
+        Draw(0, 10);
+        _plan.FinishStroke();
+        _ditch.ShallowIntake();
+        _ditch.Steepen();
+
+        _plan.Reopen(_plan.Strokes[0], end);
+
+        Assert.Equal(drawn, _plan.CurrentPlanStroke!.Bed);
+        Assert.Equal(drawn, new StrokeBed(_ditch.IntakeDepth, _ditch.Slope));
+        _plan.FinishStroke();
+        Assert.Equal(drawn, Assert.Single(_plan.Strokes).Bed);
+        _plan.Undo();
+        _plan.Undo();
+        Assert.Equal(chosen, new StrokeBed(_ditch.IntakeDepth, _ditch.Slope));
+        Assert.Equal(drawn, Assert.Single(_plan.Strokes).Bed);
+    }
+
+    [Fact]
+    public void WithANewDepthWaitingForItsClick_TheIntakeMovesFromTheDepthOfTheStroke()
+    {
+        Draw(0, 10);
+        _ditch.Shallow();
+
+        _ditch.ShallowIntake();
+        Assert.Equal((4_500, 4_500), (_ditch.IntakeDepth, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth));
+
+        _ditch.DeepenIntake();
+        Assert.Equal((HalfMetre, null), (_ditch.IntakeDepth, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth));
+
+        _ditch.DeepenIntake();
+        Assert.Equal((5_500, 5_500), (_ditch.IntakeDepth, _plan.CurrentPlanStroke!.Bed!.Value.IntakeDepth));
+    }
+
+    [Fact]
+    public void ADiscardedPlan_LeavesTheIntakeAndSlopeInForce()
+    {
+        Draw(0, 10);
+        _ditch.ShallowIntake();
+        _ditch.Steepen();
+
+        _plan.TryDiscard(confirmed: true);
+
+        Assert.Equal((4_500, new Ratio(1, 1_000)), (_ditch.IntakeDepth, _ditch.Slope));
+    }
+
+    // A plan that came back holds the content alone once the point that started it is taken from under it.
+    [Fact]
+    public void WithOnlyAPlanThatCameBack_TheIntakeStillStaysAndMoves()
+    {
+        Draw(0);
+        _ditch.ShallowIntake();
+        _plan.Return([new([new(50_000, 0), new(60_000, 0)]) { SubTool = SubTool.Ditch }]);
+
+        _plan.TryStepBack();
+        Assert.Equal(4_500, _ditch.IntakeDepth);
+        _ditch.ShallowIntake();
+        Assert.Equal(4_000, _ditch.IntakeDepth);
+        _plan.TryDiscard(confirmed: true);
+
+        Assert.Equal(4_000, _ditch.IntakeDepth);
+    }
+
     [Fact]
     public void WithAPlanOfAnotherSubTool_TheButtonsDoNothing()
     {

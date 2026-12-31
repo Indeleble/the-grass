@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TheGrass.ModApi.Numerics;
+using TheGrass.Presentation.Tools;
+using Xunit;
+
+namespace TheGrass.Presentation.Tests.Tools;
+
+/// <summary>
+/// Story obras-hidraulicas 015d: the intake and slope through every short sequence of clicks, cuts, strokes opened
+/// again, steps back, undos and redos. The rules are checked after each action, whatever came before it.
+/// </summary>
+public class DitchOptionsCombinationsTests
+{
+    private const int LongestSequence = 7;
+
+    private enum Act
+    {
+        Place,
+        Finish,
+        Deepen,
+        ShallowIntake,
+        Reopen,
+        StepBack,
+        Undo,
+        Redo,
+    }
+
+    [Fact]
+    public void AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope()
+    {
+        var failures = new List<string>();
+
+        var visited = Explore([], failures);
+
+        Assert.True(visited > 1_000, $"Only {visited} sequences were explored.");
+        Assert.True(failures.Count == 0, $"{failures.Count}: {string.Join('\n', failures.Take(20))}");
+    }
+
+    private static int Explore(Act[] sequence, List<string> failures)
+    {
+        var visited = 1;
+        foreach (var act in Enum.GetValues<Act>())
+        {
+            var table = Table.After(sequence);
+            var before = table.Look();
+            if (!table.Do(act))
+            {
+                continue;
+            }
+
+            Act[] longer = [.. sequence, act];
+            if (Broken(act, before, table) is { } rule)
+            {
+                failures.Add($"{string.Join(' ', longer)}: {rule}");
+            }
+            else if (longer.Length < LongestSequence)
+            {
+                visited += Explore(longer, failures);
+            }
+        }
+
+        return visited;
+    }
+
+    // The rule that the last action broke, or null.
+    private static string? Broken(Act act, Seen before, Table table) =>
+        ChangedByOpening(before, table.Look()) ?? NotTakenBack(act, before, table);
+
+    // A finished stroke that is the one in progress again, by whatever action, is as it was.
+    private static string? ChangedByOpening(Seen before, Seen after)
+    {
+        var isOpened = after.Finished.Length < before.Finished.Length && after.InProgress is not null;
+        return !isOpened || before.Finished.Contains(after.InProgress!.Value)
+            ? null
+            : $"the stroke opened again is {after.InProgress} and not one of {before}";
+    }
+
+    // Undoing the action, or doing again what it undid, gives the plan as it was. What is chosen with an empty plan is
+    // no step, so there is nothing to give back.
+    private static string? NotTakenBack(Act act, Seen before, Table table)
+    {
+        if (before.IsEmpty)
+        {
+            return null;
+        }
+
+        var opposite = act is Act.StepBack or Act.Undo ? Act.Redo : Act.Undo;
+        table.Do(opposite);
+        var back = table.Look();
+        return back.ToString() == before.ToString() ? null : $"{opposite} gave {back} and not {before}";
+    }
+
+    /// <summary>What the player can tell of the intakes and slopes of a plan.</summary>
+    private sealed record Seen(int Depth, int Intake, int Points, StrokeBed? InProgress, StrokeBed[] Finished)
+    {
+        public bool IsEmpty => Points == 0 && Finished.Length == 0;
+
+        public override string ToString() =>
+            $"depth {Depth}, intake {Intake}, {Points} points of [{InProgress}], finished [{string.Join(' ', Finished)}]";
+    }
+
+    private sealed class Table
+    {
+        private readonly ToolPlan _plan = new(minPointSpacingMm: 1_000);
+        private readonly DitchOptions _ditch;
+
+        private int _nextX;
+
+        private Table() => _ditch = new DitchOptions(
+            _plan,
+            new DitchLimits(0.2, 1, 0.5, 0.2, 1, 0.5, 0.05, 1.5, new Ratio(0, 1)),
+            new DitchSteps(0.1, 0.1, 0.05, 0.001, 0.05));
+
+        public static Table After(IEnumerable<Act> sequence)
+        {
+            var table = new Table();
+            foreach (var act in sequence)
+            {
+                table.Do(act);
+            }
+
+            return table;
+        }
+
+        public Seen Look() => new(
+            _ditch.Depth,
+            _ditch.IntakeDepth,
+            _plan.CurrentStroke.Count,
+            _plan.CurrentPlanStroke?.Bed,
+            [.. _plan.Strokes.Select(stroke => stroke.Bed!.Value)]);
+
+        // False when the plan ignores the action.
+        public bool Do(Act act)
+        {
+            var version = _plan.Version;
+            switch (act)
+            {
+                case Act.Place:
+                    _nextX += 10;
+                    _plan.PlacePoint(_nextX, 0);
+                    break;
+                case Act.Finish:
+                    _plan.FinishStroke();
+                    break;
+                case Act.Deepen:
+                    _ditch.Deepen();
+                    break;
+                case Act.ShallowIntake:
+                    _ditch.ShallowIntake();
+                    break;
+                case Act.Reopen when _plan.State == PlanState.Planned:
+                    _plan.Reopen(_plan.Strokes[0], StrokeEnd.End);
+                    break;
+                case Act.StepBack:
+                    _plan.TryStepBack();
+                    break;
+                case Act.Undo:
+                    _plan.Undo();
+                    break;
+                case Act.Redo:
+                    _plan.Redo();
+                    break;
+            }
+
+            return _plan.Version != version;
+        }
+    }
+}
