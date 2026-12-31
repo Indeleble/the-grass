@@ -20,7 +20,8 @@ public sealed class WaterKernelCoefficients
 
     public const double UnitDepthMetres = 1 / (CellSideMetres * CellSideMetres * UnitsPerCubicMetre);
 
-    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero.
+    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero. The water
+    // in a ditch is shared among its channels instead (FaceSide.ChannelShare).
     public const int DonorShare = 4;
 
     // One unit in the fixed point of the remainder of a face: an internal technical scale (D20).

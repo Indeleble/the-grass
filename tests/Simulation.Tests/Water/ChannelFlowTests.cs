@@ -161,16 +161,16 @@ public sealed class ChannelFlowTests
     [Fact]
     public void AChannelWhoseChunkGoesStill_IsLeftAtRest()
     {
-        // In a ditch of 1 m², 21 units are just above a film of 80 units of depth.
+        // In a ditch of 1 m², 21 units are just above a film of 80 units of depth; its two channels take 10 at most.
         var parameters = WaterTestValley.Parameters with { MinFlowDepthMetres = new(2, 1_000) };
         using var canal = new ChannelTestSolver(
             new GridShape(16, 16, 4),
             (_, _) => Ground,
             (x, z) => x == 2 && z == 2 ? 21 / (double)Metre : 0,
             parameters);
-        var face = canal.East(2, 2);
-        canal.Step(1, ChannelTestSolver.Edits([canal.Channel(face, Sill)]));
-        Assert.NotEqual(0, canal.State.ChannelFlowAt(face));
+        FaceIndex[] faces = [canal.East(1, 2), canal.East(2, 2)];
+        canal.Step(1, ChannelTestSolver.Edits(faces.Select(face => canal.Channel(face, Sill))));
+        Assert.All(faces, face => Assert.NotEqual(0, canal.State.ChannelFlowAt(face)));
 
         // Twice, so that both states of the solver are seen.
         for (var i = 0; i < 2; i++)
@@ -178,7 +178,8 @@ public sealed class ChannelFlowTests
             canal.Step(1);
 
             Assert.Empty(canal.Solver.ActiveChunkList());
-            Assert.Equal((0.0, 0), (canal.State.ChannelFlowAt(face), canal.State.ChannelRemainderAt(face)));
+            Assert.All(faces, face => Assert.Equal(
+                (0.0, 0), (canal.State.ChannelFlowAt(face), canal.State.ChannelRemainderAt(face))));
         }
     }
 

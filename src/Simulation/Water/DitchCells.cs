@@ -9,8 +9,10 @@ namespace TheGrass.Simulation.Water;
 /// depth. Above the cell there is no ditch to fill: the hollow that a mouth opens into holds its water as before.
 /// </param>
 /// <param name="AreaCm2">Its surface in plan: half of what its faces cover, or all of its only face. The open faces
-/// (obras hidráulicas 046) only count in a cell that has no other.</param>
-internal readonly record struct DitchCell(long Floor, long AreaCm2);
+/// (obras hidráulicas 046) only count in a cell that has no other. Never more than the cell.</param>
+/// <param name="Carriers">Through how many of its faces water goes along a channel: not through a shut gate, nor on
+/// the border of the map.</param>
+internal readonly record struct DitchCell(long Floor, long AreaCm2, int Carriers = 0);
 
 /// <summary>
 /// The ditches of the map and the chunks that have one near (ADR-0020 D1 and D3), kept up to date with each edit of a
@@ -84,15 +86,6 @@ internal sealed class DitchCells(
             (area, used) = Covered(faces[..count], open: true);
         }
 
-        var floor = bed[cell];
-        foreach (var face in faces[..count])
-        {
-            if (channels.TryGetValue(face, out var channel))
-            {
-                floor = Math.Min(floor, FloorOf(face, channel));
-            }
-        }
-
         if (used == 0)
         {
             if (_cells.Remove(cell))
@@ -108,7 +101,39 @@ internal sealed class DitchCells(
             Mark(cell, 1);
         }
 
-        _cells[cell] = new DitchCell(floor, used == 1 ? area : area / 2);
+        // A weaving stroke gives its faces more length than there is room for in the cell.
+        var plan = Math.Min(used == 1 ? area : area / 2, DitchLevel.CellAreaCm2);
+        _cells[cell] = new DitchCell(FloorOf(cell, faces[..count]), plan, CarriersOf(faces[..count]));
+    }
+
+    // The lowest bed of the faces around a cell, never above it.
+    private long FloorOf(int cell, ReadOnlySpan<int> faces)
+    {
+        var floor = bed[cell];
+        foreach (var face in faces)
+        {
+            if (channels.TryGetValue(face, out var channel))
+            {
+                floor = Math.Min(floor, FloorOf(face, channel));
+            }
+        }
+
+        return floor;
+    }
+
+    private int CarriersOf(ReadOnlySpan<int> faces)
+    {
+        var carriers = 0;
+        foreach (var face in faces)
+        {
+            if (channels.TryGetValue(face, out var channel) && ChannelFlux.Carries(channel)
+                && TryGetNeighbour(shape, face, out _))
+            {
+                carriers++;
+            }
+        }
+
+        return carriers;
     }
 
     // What the canals of the grid around a cell cover in plan, or what its open faces do, and how many they are.

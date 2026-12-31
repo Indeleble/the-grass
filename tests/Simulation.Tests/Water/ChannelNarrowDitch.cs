@@ -15,9 +15,10 @@ namespace TheGrass.Simulation.Tests.Water;
 /// <param name="Degrees">0, along the grid, or 45, a staircase of faces.</param>
 /// <param name="FlowPercent">Of the full section.</param>
 /// <param name="Gush">The inflow of a step enters whole at its start, not shared among its substeps.</param>
+/// <param name="LeastSubsteps">Those of a step that other water of the map asks for.</param>
 internal sealed record NarrowCase(
     double Width, double Depth, double Slope, int Degrees, int FlowPercent, int StepSeconds = 2,
-    int SubstepFactor = 1, bool UpToArrival = false, bool Gush = false)
+    int SubstepFactor = 1, bool UpToArrival = false, bool Gush = false, int LeastSubsteps = 0)
 {
     public override string ToString() =>
         $"{Width}x{Depth} S={Slope} {Degrees}deg {FlowPercent}% dt={StepSeconds}s{(Gush ? " gush" : "")}";
@@ -203,8 +204,8 @@ internal sealed class ChannelNarrowDitch : IDisposable
     public WaterChunkSummary Next(WaterChunkSummary summary) =>
         Step(summary.Step + 1, Substeps(summary), Input, () => Solver.Solver.Advance(1));
 
-    private int Substeps(WaterChunkSummary summary) =>
-        WaterSubstepPlanner.Plan(summary, Solver.Parameters, _faceCm) * _case.SubstepFactor;
+    private int Substeps(WaterChunkSummary summary) => Math.Max(
+        WaterSubstepPlanner.Plan(summary, Solver.Parameters, _faceCm) * _case.SubstepFactor, _case.LeastSubsteps);
 
     public void Dispose() => Solver.Dispose();
 
@@ -334,7 +335,7 @@ internal sealed class ChannelNarrowDitch : IDisposable
         });
     }
 
-    // One substep: the worst Courant number of its faces, those held by the quarter of the donor and those moving.
+    // One substep: the worst Courant number of its faces, those held by the share of the donor and those moving.
     private (double Courant, int Capped, int Moving) Advance(double seconds)
     {
         var depths = new double[_faces.Length];
@@ -362,15 +363,24 @@ internal sealed class ChannelNarrowDitch : IDisposable
             moving++;
             var speed = Math.Abs(flow) / depths[k];
             worst = Math.Max(worst, (speed + Math.Sqrt(9.81 * depths[k])) * seconds / (_faceCm / 100.0));
-            // The quarter of the donor is for the channel and the sheet over the ground together.
+            // The share of the donor is for the channel and the sheet over the ground together.
             var discharge = (flow * _case.Width)
                 + (current.FlowAt(_faces[k]) * (WaterKernelCoefficients.CellSideMetres - _case.Width));
-            var donor = flow > 0 ? donors[k].From : donors[k].To;
-            var most = donor / WaterKernelCoefficients.DonorShare * UnitCubicMetres / seconds;
+            var share = flow > 0 ? ChannelShare(k, donors[k].From) : ChannelShare(k + 1, donors[k].To);
+            var most = share * UnitCubicMetres / seconds;
             held += Math.Abs(discharge) >= most * (1 - 1e-9) ? 1 : 0;
         }
 
         return (worst, held, moving);
+    }
+
+    // The most that a face takes from its cell: its share of the water in the ditch and a quarter of that over it.
+    private long ChannelShare(int k, int water)
+    {
+        Assert.True(Solver.Solver.Ditches.TryGet(_cells[k], out var ditch));
+        var inTheDitch = Math.Min(water, DitchLevel.Capacity(_beds[_cells[k].Value], ditch));
+
+        return (inTheDitch / ditch.Carriers) + ((water - inTheDitch) / WaterKernelCoefficients.DonorShare);
     }
 
     private long Surface(int k, int water) =>

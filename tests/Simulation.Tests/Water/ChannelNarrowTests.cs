@@ -36,7 +36,7 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheDischarge_IsTheInflow(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Discharge), AssertDischarge);
 
-    [Theory(Skip = "At 0.02 80% the quarter of the donor raises the water over the banks of 0.5 to 1 m (obras "
+    [Theory(Skip = "1x1 at 0.02 80% splashes at its dry head in the first seconds, also with more substeps (obras "
         + "hidráulicas 050).")]
     [MemberData(nameof(Sections))]
     public void TheDischargeOfTheKnownFailures_IsTheInflow(int section) =>
@@ -45,21 +45,15 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     [Theory]
     [MemberData(nameof(Sections))]
     public void TheLevel_IsThatOfTheBackwaterCurve(int section) =>
-        Check(Passing(section, ChannelNarrowFailures.Level), AssertLevel);
-
-    [Theory(Skip = "Off the backwater curve at 0.02, where the quarter of the donor holds the water (obras "
-        + "hidráulicas 050).")]
-    [MemberData(nameof(Sections))]
-    public void TheLevelOfTheKnownFailures_IsThatOfTheBackwaterCurve(int section) =>
-        Check(Of(section, ChannelNarrowFailures.Level), AssertLevel);
+        Check(Of(section, ChannelNarrowMatrix.All), AssertLevel);
 
     [Theory]
     [MemberData(nameof(Sections))]
     public void TheWater_ArrivesAsWithMoreSubsteps(int section) =>
         Check(Passing(section, ChannelNarrowFailures.Arrival), AssertArrival);
 
-    [Theory(Skip = "Late at 0.02 by more than the tolerance: the quarter of the donor holds the front. Until obras "
-        + "hidráulicas 050.")]
+    [Theory(Skip = "1x1 at 0.02 is late by more than the tolerance: the share of the donor holds the front (obras "
+        + "hidráulicas 050).")]
     [MemberData(nameof(Sections))]
     public void TheWaterOfTheKnownFailures_ArrivesAsWithMoreSubsteps(int section) =>
         Check(Of(section, ChannelNarrowFailures.Arrival), AssertArrival);
@@ -105,14 +99,14 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     public void TheCourantNumberOfTheKnownFailures_IsUnderOne(int section) =>
         Check(Of(section, ChannelNarrowFailures.Courant), AssertCourant);
 
-    // The failures above are of the first seconds, all but one: from then on, every face of the rest is under one.
+    // Without the first seconds, when the head is dry.
     [Theory]
     [MemberData(nameof(Sections))]
     public void TheCourantNumber_OnceTheHeadIsWet_IsUnderOne(int section) =>
         Check(Passing(section, ChannelNarrowFailures.LaterCourant), AssertLaterCourant);
 
-    [Theory(Skip = "Courant 1.004 for 0.2x0.2 at 0.003 45 deg 80%, at the head while it fills: the planner counts on "
-        + "the depth of the step before. A real mouth may pass one too (obras hidráulicas 037, ChannelMouthTests).")]
+    [Theory(Skip = "Courant up to 1.23 with the speed of the water, which the planner does not count: obras hidráulicas "
+        + "054 lets it run and adds no substeps.")]
     [MemberData(nameof(Sections))]
     public void TheCourantNumberOnceWetOfTheKnownFailures_IsUnderOne(int section) =>
         Check(Of(section, ChannelNarrowFailures.LaterCourant), AssertLaterCourant);
@@ -124,7 +118,6 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
     {
         AssertStillFail(
             section, nameof(ChannelNarrowFailures.Discharge), ChannelNarrowFailures.Discharge, AssertDischarge);
-        AssertStillFail(section, nameof(ChannelNarrowFailures.Level), ChannelNarrowFailures.Level, AssertLevel);
         AssertStillFail(section, nameof(ChannelNarrowFailures.Arrival), ChannelNarrowFailures.Arrival, AssertArrival);
         AssertStillFail(section, nameof(ChannelNarrowFailures.Courant), ChannelNarrowFailures.Courant, AssertCourant);
         AssertStillFail(
@@ -132,8 +125,7 @@ public sealed class ChannelNarrowTests(ITestOutputHelper output)
             AssertLaterCourant);
     }
 
-    // The datum of the story: at 0.02 the quarter of the donor holds the faces, but the ditch of 0.2 m ends up
-    // carrying its inflow, deeper.
+    // The datum of the story: at 0.02 the share of the donor holds the faces, but the ditch of 0.2 m carries its inflow.
     [Fact]
     public void ADitchOf20Cm_AtTwoInAHundred_LosesNoDischarge() => Check(
         ChannelNarrowMatrix.All.Where(ditch => ditch.Width == 0.2 && ditch.Slope == 0.02),

@@ -110,6 +110,7 @@ const uint OUTLETS = 2u;
 const uint FLAGS_WORD = 11u;
 const uint NEAR_FLAG = 1u;
 const uint SHUT_SHIFT = 27u;
+const uint CARRIERS_SHIFT = 29u;
 // The face word: the width in cm in its low bits and the signed bed below the face in the rest.
 const int BED_SHIFT = 8;
 const uint WIDTH_MASK = 255u;
@@ -174,17 +175,19 @@ float leaving_sideways(uint cell, uint direction)
     return flow_now[cell * 2u + across] - entering;
 }
 
-// One side of a face (FaceSide): the surface of its cell, or that of its ditch.
+// One side of a face (FaceSide): the surface of its cell, or that of its ditch, its water, less what is in its ditch,
+// and the most that a face with channel takes.
 struct Side
 {
     int surface;
     int bed;
     int water;
+    int channel_share;
 };
 
 Side plain_side(uint cell)
 {
-    return Side(bed[cell] + water_now[cell], bed[cell], water_now[cell]);
+    return Side(bed[cell] + water_now[cell], bed[cell], water_now[cell], water_now[cell] / k.donor_share);
 }
 
 bool has_ditch_near(uint chunk)
@@ -199,6 +202,8 @@ uint record_of(uint cell)
     return record_at(chunk_of(cell), local);
 }
 
+// FaceMoves.DitchedSide: the channels of a cell share the water in its ditch, which stays if all are shut; that over
+// the ground leaves through the four faces, as without a ditch.
 Side ditched_side(uint cell, uint record)
 {
     Side side = plain_side(cell);
@@ -206,6 +211,12 @@ Side ditched_side(uint cell, uint record)
     {
         side.surface = ditched_surface(
             side.bed, side.water, record, uint(k.units_per_elevation), uint(k.cell_side_cm));
+        int carriers = int(channel_table[record * RECORD_WORDS + 3u] >> CARRIERS_SHIFT);
+        uint drop = ditch_drop(record, uint(k.units_per_elevation));
+        int in_the_ditch = int(min(uint(side.water), ditch_capacity(record, drop, uint(k.cell_side_cm))));
+        int along_each = carriers > 0 ? in_the_ditch / carriers : 0;
+        side.water -= in_the_ditch;
+        side.channel_share = along_each + side.water / k.donor_share;
     }
 
     return side;
@@ -303,10 +314,10 @@ void move_face(uint cell, uint other, uint direction, Side from, Side to)
     remainder_next[face] = moved.y;
 }
 
-// Of the water of the cell that a movement of this sign leaves (ChannelFlux.Quarter).
-int quarter(bool forwards, Side from, Side to)
+// Of the water of the cell that a movement of this sign leaves (ChannelFlux.Share).
+int share_of(bool forwards, Side from, Side to)
 {
-    return (forwards ? from.water : to.water) / k.donor_share;
+    return forwards ? from.channel_share : to.channel_share;
 }
 
 // ChannelFlux.SurfaceSeenFrom: water falls freely off a bed above a cell, as in a mouth, so that cell does not count
@@ -348,9 +359,9 @@ void move_channelled_face(uint cell, uint other, uint direction, Side from, Side
         along = inertial(channel_flow_now[slot], channel_flow_now[slot], over_bed, slope, walls);
     }
 
-    // The quarter of the donor is for the two flows together.
+    // The share of the donor is for the two flows together.
     precise float discharge = sheet * sheet_width + along * width;
-    precise float most = float(quarter(discharge > 0.0, from, to)) * k.unit_depth_metres * k.cell_side_metres
+    precise float most = float(share_of(discharge > 0.0, from, to)) * k.unit_depth_metres * k.cell_side_metres
         * k.cell_side_metres / k.substep_seconds;
     if (abs(discharge) > most)
     {
@@ -364,9 +375,9 @@ void move_channelled_face(uint cell, uint other, uint direction, Side from, Side
     ivec2 sheet_moved = sheet_flows ? carry(sheet_movement, remainder_now[face], NO_CAP) : ivec2(0);
     ivec2 channel_moved = channel_flows ? carry(channel_movement, channel_remainder_now[slot], NO_CAP) : ivec2(0);
 
-    // The whole units of both may still pass the quarter: the channel gives way, and keeps no remainder.
+    // The whole units of both may still pass that share: the channel gives way, and keeps no remainder.
     int units = sheet_moved.x + channel_moved.x;
-    int most_units = quarter(units > 0, from, to);
+    int most_units = share_of(units > 0, from, to);
     if (abs(units) > most_units)
     {
         units = sign(units) * most_units;

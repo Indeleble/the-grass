@@ -89,6 +89,78 @@ public sealed class DitchCellsTests
         Assert.Equal(15_000, ditch.AreaCm2);
     }
 
+    // Obras hidráulicas 055: long faces of a weaving stroke cover more than there is in plan. 3 of 1 × 3 m are 4.5 m²,
+    // half of what they cover; the cell has 4.
+    [Theory]
+    [InlineData(200, 30_000)]
+    [InlineData(266, 39_900)]
+    [InlineData(267, 40_000)]
+    [InlineData(300, 40_000)]
+    [InlineData(511, 40_000)]
+    public void Junction_IsNeverLargerThanItsCell(int lengthCm, long areaCm2)
+    {
+        var face = Ditch with { WidthCm = 100, LengthCm = (ushort)lengthCm };
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(3, 5), face), Put(East(4, 5), face), Put(South(4, 5), face));
+
+        Assert.True(solver.Ditches.TryGet(Cell(4, 5), out var ditch));
+        Assert.Equal(areaCm2, ditch.AreaCm2);
+    }
+
+    [Fact]
+    public void EndCell_IsNeverLargerThanItsCell()
+    {
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(3, 5), Ditch with { WidthCm = 100, LengthCm = 500 }));
+
+        Assert.True(solver.Ditches.TryGet(Cell(3, 5), out var end));
+        Assert.Equal(40_000, end.AreaCm2);
+    }
+
+    // Obras hidráulicas 054: the faces among which the water of the ditch is shared.
+    [Fact]
+    public void Carriers_AreTheFacesThatWaterCanTake()
+    {
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(3, 5)), Put(East(4, 5)), Put(South(4, 4)), Put(South(4, 5)));
+
+        Assert.Equal((1, 4), (CarriersOf(solver, 3, 5), CarriersOf(solver, 4, 5)));
+    }
+
+    [Fact]
+    public void AnOpenEnd_IsACarrier_AndAShutGateIsNotUntilItOpens()
+    {
+        using var solver = NewSolver();
+
+        Step(
+            solver, 1, Put(East(3, 5), Ditch with { OpeningPermille = 0 }), Put(East(4, 5)),
+            Put(South(4, 5), Ditch with { IsOpenEnd = true }));
+        Assert.Equal((0, 2), (CarriersOf(solver, 3, 5), CarriersOf(solver, 4, 5)));
+
+        Step(solver, 2, Put(East(3, 5)));
+        Assert.Equal((1, 3), (CarriersOf(solver, 3, 5), CarriersOf(solver, 4, 5)));
+    }
+
+    [Fact]
+    public void AFaceOnTheBorder_IsNoCarrier()
+    {
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(Side - 2, 5)), Put(East(Side - 1, 5)));
+
+        Assert.Equal(1, CarriersOf(solver, Side - 1, 5));
+    }
+
+    private static int CarriersOf(CpuWaterSolver solver, int x, int z)
+    {
+        Assert.True(solver.Ditches.TryGet(Cell(x, z), out var ditch));
+
+        return ditch.Carriers;
+    }
+
     [Fact]
     public void FaceOnTheBorder_CountsForItsOnlyCell()
     {

@@ -13,7 +13,9 @@ internal static class DitchLevel
     private const int MmPerCm = 10;
 
     private const long CellSideCm = GridResolve.CellSizeMm / MmPerCm;
-    private const long CellAreaCm2 = CellSideCm * CellSideCm;
+
+    /// <summary>The surface in plan of a cell.</summary>
+    internal const long CellAreaCm2 = CellSideCm * CellSideCm;
 
     /// <summary>Without a ditch.</summary>
     public static long Surface(long bed, int water) => bed + water;
@@ -23,11 +25,15 @@ internal static class DitchLevel
     /// <param name="ditch">Its ditch.</param>
     public static long Surface(long bed, int water, in DitchCell ditch)
     {
-        // Rounded up: the unit that only partly fits in the ditch leaves the surface level with the cell.
-        var capacity = ((ditch.AreaCm2 * (bed - ditch.Floor)) + CellAreaCm2 - 1) / CellAreaCm2;
+        var capacity = Capacity(bed, ditch);
 
         return water > capacity
             ? bed + (water - capacity)
             : Math.Min(bed, ditch.Floor + (water * CellAreaCm2 / ditch.AreaCm2));
     }
+
+    /// <summary>The water that fits in the ditch of a cell, in units of depth over the whole cell.</summary>
+    public static long Capacity(long bed, in DitchCell ditch) =>
+        // Rounded up: the unit that only partly fits in the ditch leaves the surface level with the cell.
+        ((ditch.AreaCm2 * (bed - ditch.Floor)) + CellAreaCm2 - 1) / CellAreaCm2;
 }

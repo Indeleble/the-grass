@@ -73,6 +73,21 @@ public sealed class ChannelFluxTests
         Assert.Equal(direction * Quarter, units, 1e-6);
     }
 
+    // A cell with its water in the ditch gives each of its channels an equal share (obras hidráulicas 054).
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(-1, 1)]
+    [InlineData(1, 2)]
+    [InlineData(-1, 2)]
+    [InlineData(1, 3)]
+    [InlineData(-1, 3)]
+    public void AFaceWithChannel_TakesItsShareOfTheDonor(int direction, int shares)
+    {
+        var move = MoveFast(direction, direction * (WaterKernelCoefficients.RemainderScale - 1), shares);
+
+        Assert.Equal(direction * (Scarce / shares), move.Sheet.Units + move.Channel.Units);
+    }
+
     // Each remainder is almost a unit: with those of the flows, they add one more than the quarter.
     [Theory]
     [InlineData(1)]
@@ -181,15 +196,15 @@ public sealed class ChannelFluxTests
         Flux(), new FaceSide(Bed + High, Bed, Plenty), new FaceSide(Bed + Low, Bed, Plenty), channel, default, default);
 
     // Old flows far above what the donor, short of water, can give.
-    private static ChannelledMove MoveFast(int direction, int remainder)
+    private static ChannelledMove MoveFast(int direction, int remainder, int shares = 4)
     {
         var (from, to) = direction > 0 ? (Scarce, Plenty) : (Plenty, Scarce);
-        const double fast = 3;
+        const double fast = 30;
 
         return ChannelFlux.Move(
             Flux(),
-            new FaceSide(Bed + High, Bed, from),
-            new FaceSide(Bed + High, Bed, to),
+            new FaceSide(Bed + High, Bed, from, from / shares),
+            new FaceSide(Bed + High, Bed, to, to / shares),
             Ditch,
             new FaceMemory(direction * fast, direction * fast, remainder),
             new FaceMemory(direction * fast, 0, remainder));

@@ -48,9 +48,9 @@ internal static class ChannelFlux
             ? AlongFlow(flux, channelTo - channelFrom, channel, inChannel, channelDepth)
             : 0;
 
-        // The quarter of the donor is for the two flows together.
+        // The share of the donor is for the two flows together.
         var discharge = (sheetFlow * sheetWidth) + (channelFlow * width);
-        var most = Quarter(discharge, from, to) * WaterKernelCoefficients.UnitDepthMetres
+        var most = Share(discharge, from, to) * WaterKernelCoefficients.UnitDepthMetres
             * CellSideMetres * CellSideMetres / flux.SubstepSeconds;
         if (Math.Abs(discharge) > most)
         {
@@ -91,12 +91,12 @@ internal static class ChannelFlux
         return new FaceMove(flow, units, left);
     }
 
-    // The whole units of both, with their remainders, may still add up to more than the quarter of the cell that
+    // The whole units of both, with their remainders, may still add up to more than the share of the cell that
     // gives them: the channel gives way, and keeps no remainder.
     private static ChannelledMove Capped(ChannelledMove move, in FaceSide from, in FaceSide to)
     {
         var units = move.Sheet.Units + move.Channel.Units;
-        var most = (int)Quarter(units, from, to);
+        var most = Share(units, from, to);
         if (Math.Abs(units) <= most)
         {
             return move;
@@ -108,6 +108,6 @@ internal static class ChannelFlux
     }
 
     // Of the water of the cell that a movement of this sign leaves.
-    private static long Quarter(double movement, in FaceSide from, in FaceSide to) =>
-        (movement > 0 ? from.Water : to.Water) / WaterKernelCoefficients.DonorShare;
+    private static int Share(double movement, in FaceSide from, in FaceSide to) =>
+        movement > 0 ? from.ChannelShare : to.ChannelShare;
 }

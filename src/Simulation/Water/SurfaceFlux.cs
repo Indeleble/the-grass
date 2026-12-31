@@ -7,7 +7,15 @@ namespace TheGrass.Simulation.Water;
 /// One side of a face. The surface and the bed are in water units of depth over the datum, so that they are
 /// whole numbers and still water has exactly no slope.
 /// </summary>
-internal readonly record struct FaceSide(long Surface, long Bed, int Water);
+/// <param name="Water">What it holds, less what is in its ditch: a face without channel takes at most a quarter.</param>
+/// <param name="ChannelShare">The most that a face with channel takes.</param>
+internal readonly record struct FaceSide(long Surface, long Bed, int Water, int ChannelShare)
+{
+    public FaceSide(long surface, long bed, int water)
+        : this(surface, bed, water, water / WaterKernelCoefficients.DonorShare)
+    {
+    }
+}
 
 /// <summary>What a face carries from one substep to the next, and the mean old flow of its two neighbours.</summary>
 internal readonly record struct FaceMemory(double Flow, double NeighbourFlow, int Remainder);

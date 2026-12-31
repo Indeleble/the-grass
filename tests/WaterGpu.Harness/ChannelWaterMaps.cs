@@ -90,7 +90,7 @@ internal static class ChannelWaterMaps
     private const int OpenEndReopenStep = 300;
 
     // Half a centimetre: its water never gets to the 5 cm of the other maps.
-    private const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
+    public const int StrokeWetUnits = CoreValley.UnitsPerMetre / 200;
 
     // A river down the middle of a valley and a ditch that leaves it along the contour.
     private const int RiverSide = 64;
@@ -181,6 +181,167 @@ internal static class ChannelWaterMaps
             Hole = valley.Cell(PitSide, PitRow),
             WetUnits = StrokeWetUnits,
         };
+    }
+
+    // The trench and the ditch of obras hidráulicas 031: 10 cells 1 m deep at one end of a ditch of 100 m.
+    private const int TrenchCells = 10;
+    private const int DitchHead = 10;
+    private const int DitchEnd = 60;
+    private const int TrenchRow = 8;
+    private const double TrenchBed = 9;
+    private const double TrenchFall = 0.02;
+    private const int TrenchInflowUnits = 600;
+
+    private static readonly GridShape TrenchShape = new(80, 16, ChunkSide);
+
+    /// <summary>A fed trench with 0.5 m of water that a flat ditch 0.6 m deep takes from (obras hidráulicas 031).
+    /// </summary>
+    public static DitchMap TrenchOut(int steps)
+    {
+        static bool InTrench(int x, int z) => z == TrenchRow && x is >= 1 and <= TrenchCells;
+        var valley = Valley(
+            TrenchShape, (x, z) => InTrench(x, z) ? TrenchBed : Land, (x, z) => InTrench(x, z) ? 0.5 : 0,
+            Parameters);
+        var chain = Enumerable.Range(DitchHead, DitchEnd - DitchHead)
+            .Select(x => Channel(valley, East(valley, x, TrenchRow), Land - 0.6))
+            .ToArray();
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(1, TrenchRow), TrenchInflowUnits)],
+            Outlets = [valley.Cell(DitchEnd, TrenchRow)],
+        };
+
+        return new DitchMap(valley, chain, _ => input, steps, 8)
+        {
+            Far = valley.Cell(DitchEnd - 1, TrenchRow),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    /// <summary>A falling ditch that pours into a dry trench, which fills until it backs up into it (obras
+    /// hidráulicas 031).</summary>
+    public static DitchMap TrenchIn(int steps)
+    {
+        static double GroundAt(int x) => Land + (TrenchFall * Math.Max(0, DitchEnd - 1 - x));
+        var valley = Valley(
+            TrenchShape,
+            (x, z) => z == TrenchRow && x >= DitchEnd && x < DitchEnd + TrenchCells ? TrenchBed : GroundAt(x),
+            (_, _) => 0, Parameters);
+
+        // F1: 0.3 m under the land of each face and never rising; the last face runs on the land of its mouth.
+        var bed = double.MaxValue;
+        var chain = Enumerable.Range(DitchHead, DitchEnd - DitchHead)
+            .Select(x =>
+            {
+                bed = Math.Min(bed - (TrenchFall / 2), GroundAt(Math.Min(x + 1, DitchEnd - 1)) - 0.3);
+
+                return Channel(valley, East(valley, x, TrenchRow), bed);
+            })
+            .ToArray();
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(DitchHead, TrenchRow), TrenchInflowUnits)],
+        };
+
+        return new DitchMap(valley, chain, _ => input, steps, 8)
+        {
+            Far = valley.Cell(DitchEnd - 1, TrenchRow),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    // The junctions of obras hidráulicas 032: arms of 100 m whose beds fall 3 mm a metre.
+    private const int ArmFaces = 50;
+    private const int JunctionColumn = 55;
+    private const int JunctionRow = 56;
+    private const int CrossColumn = 30;
+    private const double ArmFall = 0.006;
+    private const double ArmDepth = 0.5;
+
+    /// <summary>A ditch that splits in two alike, the ground in mirror (obras hidráulicas 032).</summary>
+    public static DitchMap Union3(int steps)
+    {
+        var valley = Valley(
+            new GridShape(64, 112, ChunkSide),
+            (x, z) => Land + (ArmFall * (JunctionColumn - x)) - (ArmFall * Math.Abs(z - JunctionRow)),
+            (_, _) => 0, Parameters);
+        const int head = JunctionColumn - ArmFaces;
+        ChannelEdit[] chain =
+        [
+            .. Falling(valley, Enumerable.Range(head, ArmFaces).Select(x => East(valley, x, JunctionRow)), ArmFall / 2),
+            .. Falling(
+                valley,
+                Enumerable.Range(1, ArmFaces).Select(i => South(valley, JunctionColumn, JunctionRow - i)),
+                ArmFall / 2),
+            .. Falling(
+                valley,
+                Enumerable.Range(0, ArmFaces).Select(i => South(valley, JunctionColumn, JunctionRow + i)),
+                ArmFall / 2),
+        ];
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(head, JunctionRow), TrenchInflowUnits)],
+            Outlets =
+            [
+                valley.Cell(JunctionColumn, JunctionRow - ArmFaces),
+                valley.Cell(JunctionColumn, JunctionRow + ArmFaces),
+            ],
+        };
+
+        return new DitchMap(valley, Sorted(chain), _ => input, steps, 8)
+        {
+            Far = valley.Cell(JunctionColumn, JunctionRow + ArmFaces - 1),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    /// <summary>A ditch that crosses a level dry one, free at both ends (obras hidráulicas 032).</summary>
+    public static DitchMap Union4(int steps)
+    {
+        const int head = JunctionColumn - ArmFaces;
+        const int halfCross = ArmFaces / 2;
+        var valley = Valley(
+            new GridShape(64, 96, ChunkSide), (x, _) => Land - (ArmFall * (x - head)), (_, _) => 0, Parameters);
+        ChannelEdit[] chain =
+        [
+            .. Falling(valley, Enumerable.Range(head, ArmFaces).Select(x => East(valley, x, JunctionRow)), ArmFall / 2),
+            .. Falling(
+                valley,
+                Enumerable.Range(JunctionRow - halfCross, ArmFaces).Select(z => South(valley, CrossColumn, z)),
+                fall: 0),
+        ];
+        var input = new WaterStepInput
+        {
+            RiverInflows = [new WaterDeposit(valley.Cell(head, JunctionRow), TrenchInflowUnits)],
+            Outlets =
+            [
+                valley.Cell(CrossColumn, JunctionRow - halfCross),
+                valley.Cell(JunctionColumn, JunctionRow),
+                valley.Cell(CrossColumn, JunctionRow + halfCross),
+            ],
+        };
+
+        return new DitchMap(valley, Sorted(chain), _ => input, steps, 8)
+        {
+            Far = valley.Cell(CrossColumn, JunctionRow + halfCross - 1),
+            WetUnits = StrokeWetUnits,
+        };
+    }
+
+    // F1 along the faces of one trace, in its order: ArmDepth under the land of each and never rising.
+    private static ChannelEdit[] Falling(CoreValley valley, IEnumerable<FaceIndex> faces, double fall)
+    {
+        var bed = double.MaxValue;
+
+        return [.. faces.Select(face =>
+        {
+            var owner = face.Value / 2;
+            var other = owner + (face.Value % 2 == 0 ? 1 : valley.Shape.WidthCells);
+            var ground = Math.Min(valley.Bed[owner].Units, valley.Bed[other].Units) / (double)ElevationPerMetre;
+            bed = Math.Min(bed - fall, ground - ArmDepth);
+
+            return Channel(valley, face, bed);
+        })];
     }
 
     /// <summary>A ditch fed at its head, whose end opens to ground below its bed (obras hidráulicas 046).</summary>
@@ -330,6 +491,8 @@ internal static class ChannelWaterMaps
 
         return new DitchMap(valley, Sorted(edits), InputOf, steps, 8)
         {
+            // At 5 cm a cell of the edge, 2 units apart, falls on each side of the threshold.
+            WetUnits = StrokeWetUnits,
             Far = valley.Cell(RiverDitchAt + RiverDitchFaces, row),
         };
     }
@@ -431,6 +594,42 @@ internal static class ChannelWaterMaps
         }
 
         return new CoreValley(shape, bed, start, parameters);
+    }
+
+    /// <summary>Junctions, ends and shut gates anywhere, with water under and over the ground and fast flows
+    /// everywhere: every face takes all it may.</summary>
+    public static (CoreValley Valley, ChannelEdit[] Channels) AnyNet(int seed, bool isShut = false)
+    {
+        const double fast = 6;
+        const double deep = 0.15;
+        var random = new Random(seed);
+        var valley = Valley(
+            new GridShape(16, 16, ChunkSide), (_, _) => Land, (_, _) => random.NextDouble() * deep, Parameters);
+        var channels = new List<ChannelEdit>();
+        for (var index = 0; index < valley.Shape.FaceCount; index++)
+        {
+            var (x, z) = (index / 2 % 16, index / 2 / 16);
+            if ((index % 2 == 0 ? x : z) == 15)
+            {
+                continue;
+            }
+
+            var face = new FaceIndex(index);
+            valley.Start.SetFlow(face, (random.NextDouble() - 0.5) * fast);
+            if (random.Next(3) != 0)
+            {
+                continue;
+            }
+
+            valley.Start.AddChannel(face);
+            valley.Start.SetChannelFlow(face, (random.NextDouble() - 0.5) * fast);
+            var edit = Channel(valley, face, Land - DitchDepthMetres, widthCm: random.Next(20, 101));
+            channels.Add(isShut || random.Next(8) == 0
+                ? edit with { Channel = edit.Channel!.Value with { OpeningPermille = 0 } }
+                : edit);
+        }
+
+        return (valley, [.. channels]);
     }
 
     public static FaceIndex East(CoreValley valley, int x, int z) => new(valley.Cell(x, z).Value * 2);
