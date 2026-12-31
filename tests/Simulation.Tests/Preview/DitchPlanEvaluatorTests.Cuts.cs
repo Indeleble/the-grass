@@ -413,16 +413,21 @@ public sealed partial class DitchPlanEvaluatorTests
         var cells = CellsOf(stroke, [.. chain.Faces.Select(face => face.Face)]);
         var plan = world.EvaluatePlan(Trace(stroke));
 
-        var next = 0;
+        // The plan may run the other way than the trace was drawn.
+        var left = plan.Traces.ToList();
         foreach (var stretch in DitchMouths.Split(cells, holes.Contains))
         {
             var run = cells.GetRange(stretch.FirstFace, stretch.FaceCount + 1);
-            var isGiven = next < plan.Traces.Length && Gives(plan.Traces[next], stroke, stretch, run);
-            Assert.True(isGiven || IsSliver(stroke, stretch, run), $"no ditch for {stretch}, of {plan.Traces.Length}");
-            next += isGiven ? 1 : 0;
+            var given = left.FindIndex(trace => Gives(trace, stroke, stretch, run));
+            Assert.True(
+                given >= 0 || IsSliver(stroke, stretch, run), $"no ditch for {stretch}, of {plan.Traces.Length}");
+            if (given >= 0)
+            {
+                left.RemoveAt(given);
+            }
         }
 
-        Assert.Equal(next, plan.Traces.Length);
+        Assert.Empty(left);
         Assert.All(plan.Traces, trace =>
         {
             Assert.True(trace.Findings.IsEmpty, string.Join(",", trace.Findings));
