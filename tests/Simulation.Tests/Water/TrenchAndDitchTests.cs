@@ -105,6 +105,28 @@ public sealed class TrenchAndDitchTests(ITestOutputHelper output)
         rig.AssertBalance();
     }
 
+    // Below the bed the trench does not count, however far below: the slope of the fall has its limit.
+    [Fact]
+    public void WaterThatFallsIntoTheTrench_DoesNotFeelHowFarBelowTheBedItIs()
+    {
+        using var low = IntoTheTrench(50, 0.3, 0.015, sloping: false);
+        using var high = IntoTheTrench(50, 0.3, 0.015, sloping: false);
+        low.Hold(Cells(End, End + 9), 9.3);
+        high.Hold(Cells(End, End + 9), 9.65);
+
+        // The same substeps in both: the planner counts the depth of the trench, which is not what is compared here.
+        low.FixedSubsteps = high.FixedSubsteps = 8;
+        low.RunSeconds(1_800);
+        high.RunSeconds(1_800);
+
+        var ditch = Cells(Head, End - 1);
+        Assert.True(low.WaterOf(ditch) > 0);
+        Assert.Equal(
+            ditch.Select(cell => low.WaterOf([cell])), ditch.Select(cell => high.WaterOf([cell])));
+        low.AssertBalance();
+        high.AssertBalance();
+    }
+
     [Theory]
     [InlineData(0.015, false)]
     [InlineData(0.03, true)]
