@@ -81,6 +81,8 @@ Nada: es presentación.
 **Para la 017f y la 017i**: en el valle, `Terrain3DView.ShareDitches` hay que llamarlo también con el material de la lámina; si no, el río se ve dentro de una acequia seca que corra a su lado.
 **Visto y ajeno**: unos puntos claros en el talud de la zanja junto a la boca (`trench-mouth-10-dry`), también en seco: son del terreno (017e).
 
+**Revisión del usuario** (2026-12-31): capturas aceptadas por ahora. Las marcas repetidas de la diagonal fina y la ladera, que parece vacía, se revisan jugando en el valle (017i).
+
 ## Revisión de código
 **`godot-shaders-specialist`** (2026-12-31, una pasada, solo lectura): 5 hallazgos. Los arreglos posteriores están medidos, pero no los ha vuelto a ver. **Falta la revisión de antes de integrar.**
 

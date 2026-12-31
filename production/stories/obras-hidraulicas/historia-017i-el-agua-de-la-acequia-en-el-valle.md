@@ -18,6 +18,7 @@
 
 ## Criterios de aceptación
 - [ ] La cinta aparece al construir la acequia y al cargar la partida, y sigue la textura del agua cuando cambia de partida (como `WaterSurfaceView.Show`).
+- [ ] Jugando en el valle, el usuario revisa dos cosas vistas en las capturas de la 017h: marcas claras repetidas en una acequia fina en diagonal, y que cuesta abajo parece más vacía de lo que está (unos 5 cm al 5 % y 20 cm al 20 %). Si no las acepta, historia de arreglo.
 - [ ] Al cargar una partida en pausa, el agua de las acequias no se ve como charcos sobre el terreno antes del primer paso (r1204; ya pasa en `main`).
 - [ ] Jugado con el MCP, valle con semilla 1: una acequia de 0,5 m y una de 1 m de ancho, las dos de 0,5 m de hondo o más, arrancan del río y giran con radio 2 y 5 m; el agua **entra sola y llega al final**. Tras la [045](historia-045-el-terreno-talla-acequias-estrechas.md), también una de 0,2 m de ancho.
 - [ ] **Capturas** (las revisa el usuario) a 10, 40 y 150 m, con cámara alta y baja. Qué debe mirar: bordes lisos (V1), agua sin cuadrados ni peldaños (V2), sin agua fuera (V3), 0,5 y 1 m distinguibles a 40 m (V4) y arranque en el río sin corte (V5).
