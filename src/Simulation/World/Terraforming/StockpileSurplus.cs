@@ -51,8 +51,10 @@ public sealed record ExcavatedMaterials(
 }
 
 /// <summary>What is asked about the ground to make a new stockpile.</summary>
+/// <param name="VisibleDepthMm">From this depth a cell is seen as water and is not free (rule 5). Hydrology owns it;
+/// it is not the depth the works stop at.</param>
 public sealed record SurplusGround(
-    INearestFreeCell Search, IAutomaticStockpileGround Ground, IStockpileWater Water);
+    INearestFreeCell Search, IAutomaticStockpileGround Ground, IStockpileWater Water, int VisibleDepthMm);
 
 /// <summary>What a cut took out of the ground.</summary>
 public readonly record struct Excavated(
@@ -223,7 +225,7 @@ public sealed class StockpileSurplus(
 
     private bool IsFree(CellIndex cell) =>
         placement.WhyNot([cell]) == ReasonCode.None
-        && ground.Water.DepthMm(cell) < stockpiles.VisibleDepthMm
+        && ground.Water.DepthMm(cell) < ground.VisibleDepthMm
         && !ground.Ground.IsRoadOrWetPile(cell);
 
     private Lot LotOf(in MaterialVolume volume, ReadOnlyMemory<CellThickness> cut, long quantity)

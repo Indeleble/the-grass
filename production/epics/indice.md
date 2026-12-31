@@ -6,39 +6,40 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 |---|---|---|---|---|---|---|---|---|
 | [Números exactos y reglas de calidad](numeros-exactos.md) | Base | transversal | 22 | 22 | 0 | 0 | 0 | Hecha |
 | [Azar determinista por clave](azar-determinista.md) | Base | transversal | 10 | 10 | 0 | 0 | 0 | Hecha |
-| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 38 | 35 | 0 | 3 (2) | 0 | Lista |
-| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 19 | 19 | 0 | 0 | 0 | Hecha |
-| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 28 | 27 | 0 | 1 (1) | 0 | Lista |
-| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 17 | 15 | 0 | 1 | 1 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 17 | 16 | 0 | 1 | 0 | Lista |
+| [Registro de contenido y validación](registro-de-contenido.md) | Base | transversal (`data/`) | 39 | 35 | 0 | 4 (2) | 0 | Lista |
+| [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 23 | 19 | 1 | 3 | 0 | Hecha |
+| [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 30 | 27 | 0 | 3 (1) | 0 | Lista |
+| [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 22 | 20 | 0 | 1 | 1 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 19 | 16 | 0 | 2 | 1 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 16 | 0 | 0 | 1 | Lista |
-| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 23 | 22 | 0 | 0 | 1 | Lista |
-| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 18 | 13 | 0 | 0 | 5 | Lista |
+| [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 32 | 24 | 1 | 5 | 2 | Lista |
+| [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 22 | 13 | 0 | 4 | 5 | Lista |
 | [Estado de la partida](estado-de-la-partida.md) | Base | partida/inicio-y-fin (estado) | 8 | 5 | 0 | 1 | 2 | Lista |
-| [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 29 | 21 | 0 | 3 | 5 | Lista |
-| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 25 | 23 | 0 | 0 | 2 | Lista |
-| [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 17 | 15 | 0 | 2 | 0 | Lista |
-| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 12 | 12 | 0 | 0 | 0 | Hecha |
-| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 29 | 27 | 0 | 0 | 2 | Lista |
-| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 29 | 21 | 2 | 5 | 1 | Lista |
-| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 51 | 35 | 0 | 16 | 0 | Lista |
-| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 37 | 30 | 0 | 4 | 2 | Congelada (recorte del 2026-12-16) |
-| [Pasarelas](pasarelas.md) | Funcionalidad | logistica/caminos | 8 | 0 | 0 | 5 | 3 | Aplazada (salen de caminos, 2026-12-16) |
-| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 62 | 47 | 0 | 7 | 4 | Congelada (recorte del 2026-12-16) |
+| [Ciclo de vida de los colonos](ciclo-de-vida.md) | Núcleo | colonos/ciclo-de-vida | 34 | 21 | 0 | 7 | 6 | Lista |
+| [Textos traducibles](textos-traducibles.md) | Presentación | interfaz/idioma-y-textos | 31 | 26 | 0 | 2 | 2 | Lista |
+| [Necesidades de los colonos](necesidades.md) | Núcleo | colonos/necesidades | 21 | 15 | 0 | 5 | 1 | Lista |
+| [Rejilla del terreno](rejilla-del-terreno.md) | Núcleo | transversal (ADR-0008) | 14 | 14 | 0 | 0 | 0 | Hecha |
+| [Generación del mapa](generacion-del-mapa.md) | Base | mundo/generacion-del-mapa | 42 | 29 | 0 | 6 | 6 | Lista |
+| [Render del terreno y cámara](render-del-terreno-y-camara.md) | Presentación | interfaz/camara-y-controles | 74 | 62 | 0 | 2 | 2 | Lista |
+| [Hidrología](hidrologia.md) | Núcleo | agua/hidrologia | 84 | 52 | 1 | 12 | 14 | Lista |
+| [Caminos](caminos.md) | Funcionalidad | logistica/caminos | 71 | 47 | 3 | 6 | 8 | Congelada (recorte del 2026-12-16) |
+| [Pasarelas](pasarelas.md) | Funcionalidad | logistica/caminos | 10 | 1 | 1 | 5 | 3 | Reactivada para el MVP (solo la cadena del 2026-12-28) |
+| [Terraformación](terraformacion.md) | Funcionalidad | mundo/terraformacion | 90 | 62 | 0 | 18 | 5 | Congelada (recorte del 2026-12-16) |
 | [Muros editables](muros-editables.md) | Funcionalidad | mundo/terraformacion | 10 | 0 | 0 | 10 | 0 | Aplazada (salen de terraformación, 2026-12-16) |
-| [Obras hidráulicas](obras-hidraulicas.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Abierta (acequias; el usuario pasa a ellas el 2026-12-24) |
-| [Acequias que riegan](acequias-que-riegan.md) | Núcleo | agua/obras-hidraulicas | 0 | 0 | 0 | 0 | 0 | Abierta (MVP; detrás de la 016 de obras, 2026-12-31) |
-| [Suavizado del terreno](suavizado-del-terreno.md) | Presentación | mundo/terraformacion (bordes dibujados) | 0 | 0 | 0 | 0 | 0 | Aplazada (prototipo PROCEED, 2026-12-24) |
+| [Obras hidráulicas](obras-hidraulicas.md) | Núcleo | agua/obras-hidraulicas | 70 | 20 | 24 | 6 | 18 | Abierta (acequias; el usuario pasa a ellas el 2026-12-24) |
+| [Acequias que riegan](acequias-que-riegan.md) | Núcleo | agua/obras-hidraulicas | 43 | 0 | 0 | 9 | 34 | Abierta (MVP; detrás de la 016 de obras, 2026-12-31) |
+| [Suavizado del terreno](suavizado-del-terreno.md) | Presentación | mundo/terraformacion (bordes dibujados) | 11 | 11 | 0 | 0 | 0 | Reactivada para el MVP (2026-12-28) |
 | [Render de instancias](render-de-instancias.md) | Presentación | transversal (ADR-0018) | 0 | 0 | 0 | 0 | 0 | Aplazada (H6; recursos 017 y 018 la esperan) |
 | [Luz y entorno](luz-y-entorno.md) | Presentación | interfaz/ciclo-de-luz | 0 | 0 | 0 | 0 | 0 | Aplazada (H6) |
 | [Rutas y transporte de colonos](rutas-y-transporte-de-colonos.md) | Núcleo | colonos/transporte (ADR-0014, 0028) | 0 | 0 | 0 | 0 | 0 | Aplazada (H7; MVP sin colonos, D129) |
 | [La comida se estropea y el nopal](comida-y-nopal.md) | Funcionalidad | varios (cambio de diseño del 2026-12-30) | 0 | 0 | 0 | 0 | 0 | Aplazada (llega con plantas y colonos) |
-| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 33 | 26 | 1 | 4 | 2 | Lista |
-| [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 23 | 10 | 0 | 8 | 5 | Lista |
-| [Vegetación](vegetacion.md) | Núcleo | ecologia/vegetacion (MVP solo hierba) | 48 | 3 | 0 | 3 | 42 | Lista (16 en el MVP, 32 después) |
-| **Total** | | | **627** | **467** | **3** | **74** | **76** | |
+| [Montaje de la partida](montaje.md) | Base | transversal (raíz de composición, ADR-0029) | 65 | 46 | 0 | 4 | 8 | Lista |
+| [Herramientas de trazado](herramientas-de-trazado.md) | Presentación | interfaz/herramientas-de-trazado | 255 | 189 | 4 | 15 | 16 | Lista |
+| [Edición de caminos](edicion-de-caminos.md) | Presentación | interfaz/herramientas-de-trazado | 8 | 0 | 0 | 0 | 0 | Aplazada (después del MVP) |
+| [Vegetación](vegetacion.md) | Núcleo | ecologia/vegetacion (MVP solo hierba) | 49 | 15 | 1 | 1 | 32 | Lista (16 en el MVP, 32 después) |
+| **Total** | | | **1198** | **816** | **35** | **116** | **164** | |
 
-Cifras contadas en las cabeceras de las historias el 2026-12-16 con `tools/contar-historias.ps1`. **Sin cerrar** son las `Implementada` (2, render 016 y 017) y `En curso` (1, montaje 017): su código está en `main` y les falta `/story-done`. El total incluye 7 historias partidas (3 de caminos, 4 de terraformación) que no cuentan en ninguna otra columna, y las 10 de muros-editables figuran en sus Listas y en las de terraformación solo una vez. Si un recuento no cuadra, pasa `tools/comprobar-epicas.ps1`.
+Cifras contadas en las cabeceras de las historias el 2026-12-31 con `tools/contar-historias.ps1`. **Sin cerrar** son las `Implementada`. **Historias** incluye las partidas y las aplazadas o descartadas, que no salen en otra columna. Las fichas de muros-editables están en la carpeta de terraformación, las de pasarelas en la de caminos y las de edición de caminos en la de herramientas: esas tres filas no se suman otra vez en el total. Si la tabla de una épica no cuadra con sus fichas, pasa `tools/comprobar-epicas.ps1`.
 
 Las épicas de la Base están creadas y divididas en historias.
 
@@ -70,8 +71,10 @@ El orden 1 a 8 es el de la cabecera de cada épica; las demás van detrás.
 | 21 | montaje | 4, 5, 7, 8, 11, 12, 14; 18, 19 y 20 para conectar sus sistemas | 012: ADR del puente |
 | 22 | herramientas-de-trazado | 17, 20 | 002 a 006 (muros): esperan la herramienta de terreno, sin historias |
 | 23 | vegetacion | montaje (humedad provisional por cercanía al agua, historia 040) | carpetas `Vegetation` con permiso |
+| 24 | obras-hidraulicas | 9, 18, 21 | — |
+| 25 | acequias-que-riegan | 20, 22, 24 | parte visual: detrás de la 016 de obras; pared: prueba con agua (001) y decisión C7; piedra: cantidad por m² |
 
-Las compuertas no tienen historia todavía (S-7e hecho: compuerta de fondo GR); las recoge la épica [acequias-que-riegan](acequias-que-riegan.md). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
+Las compuertas, el conducto, la pared y la acequia de piedra tienen sus historias en [acequias-que-riegan](acequias-que-riegan.md) (S-7e hecho: compuerta de fondo GR). El spike que iba antes de las historias del agua (S-7f, validado con S-7g) está hecho.
 
 Entre historias hay cruces que no siguen el orden de las épicas:
 - numeros-exactos: 001 → 013 → 012 → 002 a 010 → 011 (la 003 depende de la 012).

@@ -27,3 +27,31 @@ Respuestas del usuario al paso 3 (2026-12-31, sin aplicar aún a documentos apro
 
 ## Lectura del usuario (2026-12-29)
 Leídos `riesgos-y-problemas.md`, `auditoria-de-jugabilidad.md` y `juegos-de-referencia.md`: conforme con todo, **salvo** lo que se apoya en lo que el juego hace hoy. El juego está en fase de investigación técnica (hasta dónde se puede llegar) y casi no hace nada todavía: esa parte no se aplica ni se convierte en trabajo. Vale también para la parte C.
+
+<!-- indice:inicio -->
+| Documento o carpeta | Estado | Fecha | Preguntas abiertas |
+|---|---|---|---|
+| [Análisis del juego actual (auditoría de diseño, sesión A)](analisis-del-juego-actual.md) | borrador | 2026-12-22 | — |
+| [Auditoría de jugabilidad (auditoría de diseño, sesión A)](auditoria-de-jugabilidad.md) | borrador | 2026-12-22 | — |
+| [Auditoría de la simulación ecológica (auditoría de diseño, sesión C)](auditoria-de-simulacion-ecologica.md) | borrador | 2026-12-29 | — |
+| [Auditoría de diseño, fase 3. Base científica de la ecología](base-cientifica-de-la-ecologia.md) | borrador | 2026-12-22 | — |
+| [Dirección de diseño propuesta (auditoría de diseño, sesión C)](direccion-de-diseno-propuesta.md) | borrador | 2026-12-29 | — |
+| [La ecología en el proyecto (auditoría de diseño, sesión A)](ecologia-en-el-proyecto.md) | borrador | 2026-12-22 | — |
+| [Encargo de la auditoría de diseño (texto del usuario)](encargo.md) | borrador | 2026-12-22 | — |
+| [Hoja de ruta de diseño (auditoría de diseño, sesión C)](hoja-de-ruta-de-diseno.md) | borrador | 2026-12-29 | — |
+| [Interacciones entre sistemas (auditoría de diseño, sesión A)](interacciones-entre-sistemas.md) | borrador | 2026-12-22 | — |
+| [Auditoría de diseño, fase 4. Juegos de referencia](juegos-de-referencia.md) | borrador | 2026-12-22 | — |
+| [Oportunidades de diseño (auditoría de diseño, sesión C)](oportunidades-de-diseno.md) | borrador | 2026-12-29 | — |
+| [Paso 2, la comida se estropea (C1)](paso-2-comida-que-se-estropea.md) | borrador | 2026-12-30 | — |
+| [Paso 2, el nopal de dos caras (C2)](paso-2-nopal.md) | borrador | 2026-12-30 | — |
+| [Paso 2, los números del primer y segundo año (V4)](paso-2-numeros-del-primer-ano.md) | borrador | 2026-12-30 | — |
+| [Paso 3, guardar el agua; presas, charcas y zanjas (C4 y N5)](paso-3-agua-guardada.md) | borrador | 2026-12-31 | — |
+| [Paso 3, la lluvia lava la ladera desnuda (C3 y N4)](paso-3-lavado-de-ladera.md) | borrador | 2026-12-31 | — |
+| [Paso 3, la permacultura aplicada al valle (N5)](paso-3-permacultura-del-valle.md) | borrador | 2026-12-31 | — |
+| [Paso 3, semillas y reforestación (N2)](paso-3-semillas-y-reforestacion.md) | borrador | 2026-12-31 | — |
+| [Paso 3, el suelo vivo retiene agua (C4)](paso-3-suelo-que-retiene-agua.md) | borrador | 2026-12-31 | — |
+| [Preguntas abiertas (auditoría de diseño, sesión C)](preguntas-abiertas.md) | borrador | 2026-12-29 | — |
+| [Rejugabilidad y longevidad (auditoría de diseño, sesión C)](rejugabilidad.md) | borrador | 2026-12-29 | — |
+| [Resumen ejecutivo (auditoría de diseño, sesión C)](resumen-ejecutivo.md) | borrador | 2026-12-29 | — |
+| [Riesgos y problemas de diseño (auditoría de diseño, sesión A)](riesgos-y-problemas.md) | borrador | 2026-12-22 | — |
+<!-- indice:fin -->

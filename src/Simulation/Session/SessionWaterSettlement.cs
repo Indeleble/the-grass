@@ -18,8 +18,10 @@ internal sealed class SessionWaterSettlement(SessionBase game, TerrainGrid terra
         var settled = WaterSettlingStart.Build(Valley(bed), River(hydrology));
 
         water.Simulation.Load(SessionWater.Start(game.Request, settled, bed));
+        var photo = Photo(settled);
+        water.Processes.Publication.PublishFirst(photo);
         // As the close of a day would have left them, so that whoever asks before the first one finds the river wet.
-        water.Processes.CellStates.Evaluate(Photo(settled), game.Request.Ports.CellMoisture);
+        water.Processes.CellStates.Evaluate(photo, game.Request.Ports.CellMoisture);
     }
 
     private SettlingValley Valley(Elevation[] bed)

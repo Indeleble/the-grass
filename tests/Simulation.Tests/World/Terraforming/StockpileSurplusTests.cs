@@ -24,6 +24,10 @@ public class StockpileSurplusTests
     private const long Capacity = 2_000_000_000;
     private const long HundredCubicMetres = 100_000_000;
 
+    // Apart on purpose: where a stockpile is born looks at the water that is seen, not at the depth works stop at.
+    private const int VisibleDepthMm = 50;
+    private const double WorksMinDepthM = 0.08;
+
     private static readonly GridShape Shape = new(Side, Side, chunkSideCells: 16);
 
     // The amount that enters is exactly the one that leaves the ground.
@@ -293,7 +297,7 @@ public class StockpileSurplusTests
         {
             _terrain = Flat(top);
             _resources = new ResourceState(SurplusDoubles.Catalogue, _audit);
-            Stockpiles = new Stockpiles(Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+            Stockpiles = new Stockpiles(Sites, new RecordedClosures(), TerraformingSamples.Parameters, WorksMinDepthM);
             var types = new CommandTypeRegistry();
             StockpileCommands.Register(types, new LotVariantCodec(SurplusDoubles.Catalogue));
             ApplySegment.Register(types);
@@ -309,7 +313,7 @@ public class StockpileSurplusTests
                     Substrates,
                     ["silt", "gravel", "granite"],
                     new SurplusDoubles.FixedSoil()),
-                new SurplusGround(new SurplusDoubles.BruteForceSearch(Side), _ground, _water));
+                new SurplusGround(new SurplusDoubles.BruteForceSearch(Side), _ground, _water, VisibleDepthMm));
             var handler = new StockpileHandler(Stockpiles, placement, storage, editor, _water, _haulage);
             _queue.RegisterHandler<PlaceStockpileCommand>(handler);
             _queue.RegisterHandler<PrepareStockpileCommand>(handler);

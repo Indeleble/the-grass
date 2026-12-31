@@ -274,7 +274,8 @@ public sealed class SessionTerraformingPortsTests
             new SurplusGround(
                 new GridNearestFreeCell(session.Terrain.Shape),
                 new AutomaticStockpileGround(ports.RoadFootprints, stockpiles),
-                new PublishedStockpileWater(session.Water.Publication)));
+                new PublishedStockpileWater(session.Water.Publication),
+                VisibleDepthMm: 20));
         var excavated = new Excavated(
             new CellThickness[] { new(new CellIndex(100), 10_000) },
             [new MaterialVolume(0, true, new Volume(CutCubicCentimetres))]);
@@ -296,7 +297,7 @@ public sealed class SessionTerraformingPortsTests
         resources.Sites,
         new Tests.World.Terraforming.RecordedClosures(),
         SessionBase.TableOf<TerraformingParameters>(SessionFixture.Content).Get(0),
-        SessionBase.TableOf<HydrologyParameters>(SessionFixture.Content).Get(0).Surface.VisibleMinDepthM);
+        SessionBase.TableOf<TerraformingParameters>(SessionFixture.Content).Get(0).UnderwaterMinDepthM);
 
     // The water of the root, whose solver hands over a sheet with water on that cell only.
     private static GameSession WithSheet(CellIndex cell, int units)

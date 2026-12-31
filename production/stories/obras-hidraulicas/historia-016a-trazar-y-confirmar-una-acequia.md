@@ -1,0 +1,92 @@
+# Historia 016a: Trazar una acequia recta en el valle y confirmarla
+
+> **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27 y 31
+> **Estado**: Bloqueada (031 y 032)
+> **Capa**: Presentación
+> **Tipo**: Integración (con captura)
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2026-12-31 (r1249: contrastada con el código; r1242: creada al partir la 016)
+
+## Contexto
+**Origen**: partición de la [016](historia-016-trazar-una-acequia-en-el-valle.md). Es lo mínimo para trazar una acequia jugando: el botón, los puntos y confirmar, con el tamaño por defecto (0,5 × 0,5 m, pendiente 0).
+**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), reglas 27, 31 y 32; base (aprobada), reglas 1 a 8.
+**Pruebas**: CE-05 (acequias) en el juego; CA-03d de la base.
+**Requisitos**: TR-trazado-009 y TR-trazado-010.
+**ADR**: ADR-0010, ADR-0011, ADR-0016 (D3 y D7), ADR-0017 y ADR-0029, aprobados.
+**Ensamblados**: Presentation, Content y Game · **APIs de Godot**: `Node3D`, `_UnhandledInput`, lo que use `PlanDrawing`
+
+### Qué hay hoy (leído en el código, `cbe7fc801`)
+- `DitchPlanController` (015) evalúa y confirma, pero nadie lo crea. `ToolSelector` ya acepta el plano de acequias (cuarto parámetro) y `ToolPanel` ya tiene el nombre de la subherramienta.
+- Las publicaciones bajan en cadena: `RoadToolFeed` → `TerrainToolFeed` → `RoadMagnetNetworkTap`. La de acequias entra entre la de terreno y el grifo de la red, y pasa hacia abajo el interés que recibe más su región, como hace `TerrainToolFeed`.
+- `RoadToolInput` sirve tal cual con `new DrawingTarget(ToolKind.Ditches, [SubTool.Ditch])`. Sin límites de curva solo traza rectas y no toca los modos de caminos.
+- `ActivePanelSource.Of` da un estado vacío con la herramienta de acequias: el nodo nuevo escribe el suyo en el panel, sin pasar por ahí. El nodo de terreno vacía el panel al perder el turno en el fotograma de `ValleyView`, que va antes que el `_Process` del nuevo.
+- `Game` no puede nombrar `DitchType` ni `IContentTable`: `BaseGameContent` da la tabla y el tipo por defecto, y `ValleyTools` los usa con `var`. Las reglas de caminos que pide `DitchPlanEvaluator` salen de `Session.RoadPlanning.Rules`.
+
+## Criterios de aceptación
+- [ ] Test antes (aserción que falla, con las firmas puestas: tras dos puntos y varios fotogramas con publicaciones, no hay resumen): `DitchToolFeed` entrega cada publicación al controlador, declara la región del plano junto con el interés de arriba y da el resumen y el estado del panel.
+- [ ] Con la herramienta cerrada no pide región, no hay resumen y deshacer, rehacer, descartar y confirmar no hacen nada; las órdenes en cola se siguen leyendo. Con la de caminos o la de terreno abierta, su región no cambia.
+- [ ] El estado del panel tras confirmar dice el motivo: una orden devuelta usa `DitchRejectionTexts`; lo demás, los textos comunes (`RoadRejectionTexts.StatusOf`).
+- [ ] `BaseGameContent` da los tipos de acequia y el que traza la herramienta (`earth`). Test con los datos del juego: límites de 0,2 a 1 m y 0,5 × 0,5 m por defecto.
+- [ ] **En el juego, con el MCP** (valle, semilla 1): el botón de acequias abre la herramienta; cada clic sobre el suelo pone un punto; el doble clic termina el trazo; Intro y «Confirmar» confirman. Deshacer, rehacer, descartar, Esc y clic derecho actúan sobre ese plano. Con el diálogo de descartar abierto, Intro lo acepta y no confirma.
+- [ ] **Existe**: al confirmar, el plano se vacía. Trazar otra vez por el mismo sitio da un problema en el panel (la cara ya tiene canal).
+- [ ] Un plano de caminos o de terreno pendiente sigue igual tras trazar y confirmar una acequia, y al revés (CA-03d). El panel muestra siempre el de la herramienta abierta.
+
+### Capturas (las revisa el usuario)
+1. La barra con los tres botones, a 1280×720, con la herramienta de acequias abierta y su panel.
+2. Un trazo de tres puntos sin confirmar: una franja del ancho de la acequia (0,5 m) pegada al suelo, sin rejilla.
+3. Tras confirmar y repetir el trazo encima: el panel con «1 problema».
+
+La acequia construida **no se ve todavía** (017f), ni su agua (017i): no es un fallo de esta historia.
+
+## Archivos
+Producción: 5 (≤ 5).
+- src/Presentation/Tools/DitchToolFeed.cs (nuevo: la cadena, el estado y la franja de cada trazo, con `StrokeBand.Outline` y color neutro)
+- src/Content/BaseGameContent.cs (los tipos de acequia y el de la herramienta)
+- src/Game/Tools/DitchToolNode.cs (nuevo, con su registro de montaje; copia el patrón de `TerrainToolNode`)
+- src/Game/Tools/ToolSelectorBar.cs (el tercer botón)
+- src/Game/Valley/ValleyTools.cs (plano, opciones, evaluador, cadena y nodo)
+
+Tests: `tests/Presentation.Tests/Tools/DitchToolFeedTests.cs` (nuevo) y `tests/Simulation.Tests/Content/`.
+
+**Cómo caben en 5:**
+- El botón se saca en código, duplicando el de terreno en `_Ready`: así no se toca `ToolSelectorBar.tscn`.
+- `ValleyTools.Mount` crea el nodo y lo cuelga junto al de terreno (`AddSibling`). El nodo hace su propio fotograma en `_Process`: así no se toca `ValleyView.cs`, que ya tiene 406 líneas.
+- El botón usa el texto que ya existe, `tools.sub.ditch` («Acequia»). «Acequias» llega con la 016e.
+- El nodo nuevo escribe en el panel solo mientras su herramienta está abierta, y lo vacía al cerrarse solo si no se ha abierto otra.
+
+Si algo de esto no funciona, la sesión para y lo dice; no añade un sexto archivo.
+
+## Fuera de alcance
+- La clase de cada parte, los motivos sobre el terreno, el texto junto al cursor, la marca «en cola» y llevar la vista al problema (016b).
+- El fantasma hasta el cursor (016c), los botones de tamaño (016d), «A nivel» (016e) y las curvas (016f).
+- Una tecla para abrir la herramienta: la especificación la deja para después (015b).
+
+## Preguntas abiertas
+- `[PREGUNTA: aplicada la recomendada]` **No espera a la 015g, 015h, 015i ni 015e**, que la 016 sí esperaba. Hasta que entren, el fondo depende del sentido en que se dibuja, como ya hace la 015 integrada. Se corrige solo al integrarlas, sin tocar esta historia. Alternativa: esperar a las cuatro.
+- `[PREGUNTA: aplicada la recomendada]` **Sí espera a la 031 y la 032:** comprueban con agua lo primero que hará el jugador, unir una acequia a una zanja o a otra acequia, y ADR-0020 («Riesgos») pide medir las uniones antes de ofrecerlas.
+- `[PREGUNTA: aplicada la recomendada]` La distancia mínima entre puntos es la de la herramienta de terreno (`MinTerrainPointSpacingMm`); no hay dato propio.
+
+## Deuda
+- `comprobar-deuda.ps1 -Archivos` con los cinco. A 2026-12-31, una EXACTA: TD-535 (`BaseGameContent.cs`, esfuerzo M, asignaciones de teclas de mods), que esta historia no dispara.
+
+## Qué cambia en el hash, la huella y el soak
+Nada: ni datos ni simulación.
+
+## Dependencias
+- Depende de: 031 y 032 (hechas en `sesion/r1238-031-032`, sin integrar; al integrarla, esta pasa a `Lista`). Esa rama encontró que una acequia ancha en pendiente se llena de más (054, espera decisión del usuario): no estorba aquí, porque se traza con pendiente 0. Ya integradas: 012a, 012b, 015 (con 015b, 015c, 015d y 015f), 041, 046, 052 y herramientas-de-trazado 088c.
+- Desbloquea: 016b, 016d y 017f.
+- En serie con: las que toquen `ValleyTools.cs` o `ToolSelectorBar.cs`.
+
+## Evidencias
+**Tipo**: Integración · **Exigido**: tests en verde, con el test antes, y las tres capturas.
+**Fallo inicial**:
+**Verde final**:
+**Capturas** (una sesión sin ventana que no pueda tomarlas lo dice aquí y no las da por hechas):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+- [ ] /revisar-codigo aprobado.

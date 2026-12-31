@@ -2,7 +2,7 @@
 titulo: Vegetación
 sistema: ecologia/vegetacion
 estado: aprobado
-fecha: 2026-12-30
+fecha: 2026-12-31
 relacionados:
   - docs/00-vision/descripcion-del-juego.md
   - docs/00-vision/pilares.md
@@ -225,9 +225,11 @@ La fórmula H_ef se define como:
 | Δ | float | > 0 | días naturales | partida/tiempo | Días naturales del paso diario |
 
 **Provisional para el MVP (decisión del usuario, 2026-12-25).** Mientras no haya infiltración, la humedad del suelo H no la da la hidrología: se calcula según la distancia d del centro de la celda al agua más cercana (río, estanque o zanja con agua):
-- d ≤ 4 m: H = 60 %;
-- de 4 a 12 m: baja en línea recta de 60 % al 10 %, la humedad del suelo seco;
+- d ≤ 4 m: H = 15 %, el mínimo con el que la herbácea crece del todo;
+- de 4 a 12 m: baja en línea recta del 15 % al 10 %, la humedad del suelo seco;
 - más allá: 10 %.
+
+Con estos valores la hierba sale entera hasta 4 m del agua y ralea hasta apagarse a los 12 m en limo y arcilla (decisión del usuario, 2026-12-31). En arena y grava manda antes el suelo (F8, el menor de los factores), así que allí el degradado es más corto. Es una humedad solo para la herbácea: las plantas leñosas, aplazadas, no deben leerla (el chopo pide 40 %).
 
 El agua no se consume. Los valores van en `data/`. Se sustituye por la H de la hidrología cuando entre la infiltración (historia hidrología 033a).
 
@@ -782,3 +784,7 @@ Las preguntas 1 a 21 (con 6b y 13b) están **resueltas por el usuario el 2026-11
 - `[PREGUNTA: aplicada la recomendada — un nopalar es el grupo de nopales que cumplen la condición y distan entre sí `pest_spread_m` o menos; un sorteo por grupo y año, con la clave de su menor identificador, al empezar la primavera]` «Su nopalar» y el momento del año no están definidos.
 - `[PREGUNTA: aplicada la recomendada — la plaga se pasa una vez al año a todo nopal a `pest_spread_m` o menos de uno infestado, y el vigor baja por igual hasta 0 en `pest_years_to_kill` años sin recuperarse]` No están decididos el ritmo del contagio ni la forma de la bajada de vigor.
 - `[PREGUNTA: aplicada la recomendada — `far_establishment_probability` se aplica con las condiciones de la regla 16, incluida `v_germinacion`]` Con 0,1 × v y sin umbral podría germinar donde no vive.
+
+### Cambio admin 2026-12-31: la hierba ralea al alejarse del agua
+F1, «Provisional para el MVP»: la humedad junto al agua pasa del 60 % al 15 %. Criterio: CA-71.
+- `[PREGUNTA: aplicada la recomendada — solo se cambia el dato y se juzga en pantalla]` Para que ralee igual en arena y grava habría que multiplicar la humedad por el suelo, en lugar de tomar el menor: cambia F8, CA-59 y CA-70.

@@ -40,6 +40,7 @@ public static class TerraformingBinding
             MaxBatterWidthM = values.Real("max_batter_width_m"),
             StockpileCapacity = values.Volume("stockpile_capacity_m3"),
             StockpilePreparation = values.Duration("stockpile_preparation_h"),
+            UnderwaterMinDepthM = values.Real("underwater_min_depth_m"),
             UnderwaterHysteresisM = values.Real("underwater_hysteresis_m"),
             PlantRemoval = values.Duration("plant_removal_h"),
             ColumnFillsDepthMax = values.Whole("column_fills_depth_max"),

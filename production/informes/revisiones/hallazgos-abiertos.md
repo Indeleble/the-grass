@@ -368,3 +368,11 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | K2 | medio | `dotnet build TheGrass.sln -c Release` falla en `main` (4 errores: `DugTrial.cs`, bajo `#if TOOLS`, usa `DugTrialShapes`, que está bajo `#if DEBUG`) (r1189, 2026-12-30) | arreglo suelto de la principal, al primer hueco de compilación | Cerrado (r1198, 2026-12-30) |
 | K3 | menor | `ClosingSurroundings` no tiene test con otro encargo sin terminar al lado (anterior a la rama; r1189, 2026-12-30) | se añade en el mismo arreglo suelto que K2 (solo test) | Cerrado (r1198, 2026-12-30) |
 | K4 | menor | El error de una orden `terraforming.confirm` mal formada no dice qué parte del lote, muro o forma está mal (anterior a la rama; r1196, 2026-12-30) | montaje 043 (criterio CA-H043-1) | Con historia |
+
+## Revisiones de obras 017a y 040 (r1249, 2026-12-31)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| L1 | menor | El medidor de la 017a falla en silencio si cambia el texto del sombreador (`DugTrial.Gpu.cs:156`) | criterio de obras 017f (toca el dibujo de la acequia) | Apuntado |
+| L2 | menor | Dos comentarios que ya no son ciertos (`terrain_surface.gdshader:567` y `:680`) | vegetación 040b-3 (toca ese sombreador) | Apuntado |
+| L3 | menor | `DitchSurvey` debería ir en su propio archivo (`BuildDitchHandler.cs:107`) | obras 015g (toca ese archivo) | Apuntado |

@@ -2,9 +2,11 @@
 
 Fecha: 2026-12-31 · Sesión: r1222-revision-caudal (solo lectura) · Rango: `030c22687`..`8031908b3`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3 (0 serios, 1 medio, 2 menores)
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+> **Estas líneas son las del último repaso (r1260, al final).** La primera revisión (r1222) dio CON DEFECTOS con 3 hallazgos, la segunda (r1246) con 1, el M2, y el repaso r1255 con 1, el M3. Los cinco están cerrados.
 
 **Los datos y los tests están bien.** Los tres hallazgos son del informe `caudal-r1219.md`: faltan consecuencias que el usuario necesita para contestar a sus dos preguntas. Se arreglan por la vía corta, sin tocar `data/` ni tests.
 
@@ -53,3 +55,111 @@ Deuda solucionable pendiente: 0
 ## Pendiente del usuario (no son hallazgos)
 - El verano por debajo de `visible_min_depth_m` y la crecida que ya no desborda.
 - Renovar las líneas base del soak (10 y 30 días), que caducan.
+
+---
+
+# Segunda revisión: rama entera, con los mínimos de agua (historia 052)
+
+Fecha: 2026-12-31 · Sesión: r1246-revision-caudal (solo lectura) · Rango: `main...d6ec1f4b8`
+
+## Hallazgos de la primera revisión: los 3 cerrados
+- **M1:** las tres consecuencias están en `caudal-r1219.md` §2.3, §2.4 y §2.5. **m1:** §2.1 dice que 0,015 se queda justo y propone 0,02. **m2:** F5 (`:299`), `vegetacion.md:195` y la acequia de 0,4 m, incluidos.
+
+## Hallazgo abierto
+
+### M2 · medio · en verano, la tierra excavada puede amontonarse dentro del río
+- **Dónde:** `src/Simulation/World/Terraforming/StockpileSurplus.cs:224-227` (`IsFree`), con el valor de `src/Simulation/Session/SessionTerraforming.cs:157`.
+- **Criterio incumplido:** terraformación, regla 5 («Celda libre y agua visible», decisión del usuario, 2026-11-26) y CA-24i: una celda es libre si su lámina no llega a `profundidad_visible_min_m`, que ahora es 0,02. El código usa el mínimo de las obras, 0,05.
+- **Escenario** (por lectura; no reproducido en partida): en verano el río lleva unos 3,5 cm y se ve. Se cava junto a él o en su cauce, sin acopio con sitio. Una celda del río con 35 mm cuenta como libre y, si es la más cercana, el acopio automático nace en el agua. En primavera, con 14 cm, queda con agua y su tierra no se puede usar. Antes de la rama no pasaba: el mínimo era el mismo 0,05, pero el río de verano llevaba unos 9 cm (estimado).
+- **Por qué no lo ven los tests:** el de CA-24i (`StockpileSurplusTests`) usa un solo mínimo de 50 mm para las dos cosas.
+- **Arreglo:** que `IsFree` compare con el mínimo visible de hidrología; parar y reanudar las obras sigue con 0,05. Test antes: con 20 y 35 mm la celda no es libre, con 19 sí. Es un archivo de producción más (7 en la rama): lo autoriza la principal o va en una historia de arreglo en la misma rama.
+- **Textos que lo dan por bueno y cambian con el arreglo:** historia 052 («también dónde nace uno automático»), `caudal-r1219.md` §4 (quitar `terraformacion/especificacion.md:118` de la tabla) e historia 053 (CA-H053-2 no debe quitar el nombre «visible» a este uso).
+- Si el usuario prefiere 0,05 también aquí, es un cambio de su decisión de 2026-11-26: hay que preguntárselo.
+
+## Comprobado
+| Qué | Resultado |
+|---|---|
+| Decisiones: primavera 0,06 (0,009855 × 6,0875), visible 0,02, obras 0,05 | Correctas en `data/` |
+| Quién lee el mínimo de las obras | Cortes, vaciados, montones y taludes de cierre; entran con 70 mm y salen por debajo de 50. Solo sobra M2 |
+| Quién lee el visible | Estados del agua, asentamiento y suelo. Sin cambios de código |
+| Build en Release | 0 avisos, 0 errores |
+| Rápidas en Release | 12.258 de simulación y 3.823 de presentación pasan, 0 fallan |
+| Lentas de `Terraforming`, `Content`, `Session`, `Water`, `Vegetation` y `SimCli` | 587 pasan, 0 fallan, 5 omitidas (también las dos de coste que fallaron a la sesión por carga) |
+| SimCli con río, `--seed 1`, 1 día | `5a0b7be9894687bc` y `be5d36707f9f0b0f`, iguales a los declarados; sin violaciones de conservación |
+| `comprobar-premisas`, `validar-docs`, `comprobar-historia` (052) | Limpios |
+| `comprobar-deuda` | Ninguna EXACTA |
+| Test antes que implementación | Sí: `91c2e150d` y luego `dbbf88a9c` |
+| Fusión con `main` | Sin conflictos de texto. No compilada; `main` no añade usos de los tipos cambiados |
+
+No pasado: rápidas en Debug (batería de la principal), soak y `comprobar-antes-de-revisar` (usings sin uso).
+
+## Para la principal (no son hallazgos)
+- **`caudal-r1219.md` §3 está atrasado en un punto:** dice que la orilla «ahora pierde los 10» en `vegetacion.md:195`. Con 0,02 no pierde nada (§4). No copiarlo tal cual.
+- **A la tabla de textos de §4 le faltan** los que también usan el criterio «bajo agua»: `terraformacion/pruebas.md:151`, `:152`, `:169` y `:172`; `obras/pruebas.md:32` y `:33`; `edificios/pruebas.md:52`; `caminos/pruebas.md:207`, `:209` y `:212`; `recoleccion/pruebas.md:135`; `recursos-y-materiales/especificacion.md:428` y `pruebas.md:63`.
+- Faltan la 052 y la 053 en la tabla de `production/epics/terraformacion.md`.
+- El hash de `.claude/rules/sesiones.md` y las líneas base del soak caducan; renovarlas necesita el OK del usuario.
+
+---
+
+# Repaso del arreglo de M2 (historia 054)
+
+Fecha: 2026-12-31 · Sesión: r1255-repaso-caudal (solo lectura) · Rango: `d6ec1f4b8..b9766cda5` (3 commits)
+
+## M2: cerrado
+- `StockpileSurplus.IsFree` compara con el mínimo visible de hidrología (0,02), que entra por `SurplusGround.VisibleDepthMm`; es el único sitio que elige la celda. Parar y reanudar las obras sigue con 0,05.
+- El test va antes (`c2316654a`, luego `1a060e3a9`) y prueba 19, 20 y 35 mm con los datos reales. CA-24i usa ya dos mínimos distintos (50 y 80 mm).
+- Corregidos los textos que daban por bueno el error (052, 053 y `caudal-r1219.md` §2.5, §3 y §4) y añadidos los que faltaban en la tabla de §4.
+
+## Hallazgo abierto
+
+### M3 · medio · el primer día, la tierra excavada aún puede amontonarse dentro del río
+- **Dónde:** `src/Simulation/Session/SessionTerraformingPorts.cs:108-109` (`PublishedStockpileWater.DepthMm`), que lee `IsFree`.
+- **Causa:** sin lámina publicada, devuelve 0 en todas las celdas. La primera se pide al cerrar el día 1 (`WaterProcesses.cs`, `PublishProcess`) y llega R pasos después. Un acopio en un trozo con agua la adelanta, pero hace falta tener uno. El asentamiento calcula la foto del río (`SessionWaterSettlement.cs:21`) y solo la usa para los estados de celda: no la publica.
+- **Criterio incumplido:** terraformación, regla 5 («Celda libre y agua visible»), la misma de M2.
+- **Escenario** (por lectura; no reproducido en partida): partida nueva, día 1 entre las 6:00 y las 24:00, sin acopios. Se cava en el río o en su orilla: todas las celdas cuentan como secas y el montón puede nacer en el río, con 14 cm. Al publicarse la lámina queda con agua y su tierra no se puede usar.
+- **Por qué no lo ven los tests:** el nuevo coloca antes un acopio en agua para que se pida la lámina, y lo dice en su comentario.
+- **Origen:** anterior a la rama (montaje 020a, «0 hasta que haya una»); el caudal no lo cambia. Entra porque un jugador lo notaría y la regla del 2026-12-24 pide arreglar lo que encuentre el revisor.
+- **Arreglo propuesto:** que el asentamiento publique su foto como primera lámina (`SessionWaterSettlement.cs` y `WaterPublication.cs`). Test antes: partida recién creada, corte junto al río sin acopios, y el montón nace en una celda sin agua visible. La lámina entra en el estado, así que cambia el hash de las 12:00. Son 2 archivos de producción más (9 en la rama): lo autoriza la principal o va en una historia de arreglo.
+
+## Comprobado sobre `b9766cda5`
+| Qué | Resultado |
+|---|---|
+| Tests en Release, rápidos y lentos: `Terraforming` y `HydrologyParameters`; resto de `Session` | 1.399 y 281 pasan, 0 fallan |
+| SimCli con río, `--seed 1`, 1 día | `5a0b7be9894687bc` y `be5d36707f9f0b0f`, los declarados; sin violaciones de conservación |
+| `comprobar-premisas`, `validar-docs`, `comprobar-historia` (054) | Limpios |
+| `comprobar-deuda` | Una EXACTA, TD-503 (horas de preparar acopios); espera a la historia de obras, no se cumple aquí |
+| Fusión con `main` | Sin conflictos de texto; no compilada |
+
+No pasado: rápidas de la solución entera (la sesión las declara en verde sobre `1a060e3a9`; después solo hay documentos), Debug, soak y `comprobar-antes-de-revisar`.
+
+Para la principal: falta también la 054, con la 052 y la 053, en la tabla de `production/epics/terraformacion.md`.
+
+---
+
+# Repaso del arreglo de M3 (historia 055)
+
+Fecha: 2026-12-31 · Sesión: r1260-repaso-caudal (solo lectura) · Rango: `b9766cda5..8fe80603d` (6 commits)
+
+## M3: cerrado
+- El asentamiento publica su foto como primera lámina, con paso 0 (`SessionWaterSettlement.cs:21-22`, `WaterPublication.PublishFirst`). Es la misma foto que ya usaban los estados de celda.
+- `PublishedStockpileWater.DepthMm` la lee desde el primer paso. Con ella, el día 1 el montón automático no nace en el río, un corte bajo el río espera y un acopio puesto en el cauce consta como mojado.
+- Quien más lee la lámina la admite: el cierre del día exige la de su propio paso y la pide como antes, y el registro de diagnóstico ya preveía una del paso 0. Entra en el guardado y en el hash sin cambiar el formato.
+- Una partida sin río sigue sin lámina hasta el primer cierre: no tiene agua inicial que mostrar.
+- Los tests van antes (`e4e6fd89e` y `8b922a4c1`, luego `f2de0101e`); la ficha anota la aserción que falla. No he repetido el rojo.
+
+Sin hallazgos nuevos.
+
+## Comprobado sobre `8fe80603d`
+| Qué | Resultado |
+|---|---|
+| Tests en Release, rápidos y lentos: `Session`, `Terraforming`, `WaterPublication`, `WaterDiagnostics` y `ValleyRiverDepth` | 1.473 pasan, 0 fallan |
+| SimCli con río, `--seed 1`, 1 día | 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0` y `data_hash` `680997d75771…`, los declarados; sin rechazos ni violaciones de conservación |
+| `comprobar-premisas`, `validar-docs`, `comprobar-historia` (055) | Limpios |
+| `comprobar-deuda` (los 2 archivos de producción) | Ninguna EXACTA |
+| Fusión con `main` y con `sesion/r1238-031-032` (`461879cff`) | Sin conflictos de texto; no compiladas |
+
+No pasado: rápidas de la solución entera (la sesión las declara en verde sobre `f2de0101e`; después solo hay documentos y un `using` de tests), resto de lentas de `Water`, Debug, soak y `comprobar-antes-de-revisar`.
+
+Para la principal:
+- Faltan la 052, la 053, la 054 y la 055 en la tabla de `production/epics/terraformacion.md`.
+- El hash de las 12:00 vuelve a cambiar: el de `.claude/rules/sesiones.md` y las líneas base del soak siguen caducados, y renovarlas necesita el OK del usuario.

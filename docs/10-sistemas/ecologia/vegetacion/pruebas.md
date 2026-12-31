@@ -2,7 +2,7 @@
 titulo: Pruebas — Vegetación
 sistema: ecologia/vegetacion
 estado: borrador
-fecha: 2026-11-27
+fecha: 2026-12-31
 relacionados: [./especificacion.md]
 ---
 
@@ -91,6 +91,12 @@ Las preguntas 1 a 21 y 22 a 28 de la especificación están resueltas (usuario, 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
 | CA-69 | GIVEN dos plantas en celdas de terreno distintas de la misma celda de microclima y una tercera en la celda de microclima vecina, con fotos distintas WHEN corre el paso diario THEN las dos primeras leen la misma T_min_loc y T_max_loc, y la tercera, las de la suya, sin interpolar | Clima, regla 10; ADR-0023 D1 | automático |
+
+## Cambio admin (2026-12-31): la hierba ralea al alejarse del agua
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-71 | GIVEN la humedad provisional y la herbácea con los valores de `data/`, una sola celda de agua y celdas libres sin copas a 0, 2, 4, 6, 8, 10, 12 y 14 m, con la salud inicial de suelo (grava 2,5; arena 7,5; limo 20; arcilla 25) WHEN se calcula h_obj con H_ef = H THEN en limo y arcilla vale 1; 1; 1; 0,75; 0,5; 0,25; 0; 0; en arena 0,375 hasta 8 m, 0,25 a 10 m y 0 desde 12 m; en grava 0,125 hasta 10 m y 0 desde 12 m (tolerancia 1e-9) | F1 («Provisional para el MVP»), F8 | automático |
 
 ## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
 Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.

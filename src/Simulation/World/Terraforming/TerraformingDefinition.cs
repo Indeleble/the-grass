@@ -42,6 +42,10 @@ public sealed record TerraformingParameters : IContentRecord
 
     public required Duration StockpilePreparation { get; init; }
 
+    /// <summary>Depth of water below which the works go on; with the hysteresis on top, the one that stops them.</summary>
+    /// <remarks>Not the depth water is seen at, which hydrology owns.</remarks>
+    public required double UnderwaterMinDepthM { get; init; }
+
     public required double UnderwaterHysteresisM { get; init; }
 
     /// <summary>Work to remove one plant. Roads, mining and gathering share it.</summary>
@@ -72,6 +76,7 @@ public sealed record TerraformingParameters : IContentRecord
         writer.WriteDouble(MaxBatterWidthM);
         writer.WriteInteger(StockpileCapacity.CubicCentimetres);
         writer.WriteInteger(StockpilePreparation.Milliseconds);
+        writer.WriteDouble(UnderwaterMinDepthM);
         writer.WriteDouble(UnderwaterHysteresisM);
         writer.WriteInteger(PlantRemoval.Milliseconds);
         writer.WriteInteger(ColumnFillsDepthMax);
