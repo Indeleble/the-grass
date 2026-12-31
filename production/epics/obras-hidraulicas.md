@@ -48,7 +48,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 013 | [Publicar las acequias](../stories/obras-hidraulicas/historia-013-publicar-las-acequias-a-la-vista.md) | Lógica | S | 4 | 006 | Hecha |
 | 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005, 040 | Implementada |
 | 015a | [Pasos de los botones](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Implementada |
-| 015b | [Datos de la herramienta](../stories/obras-hidraulicas/historia-015b-datos-de-la-herramienta-de-acequias.md) | Datos | S | 4 | — | Lista |
+| 015b | [Datos de la herramienta](../stories/obras-hidraulicas/historia-015b-datos-de-la-herramienta-de-acequias.md) | Datos | S | 4 | — | Implementada |
 | 015c | [Selector y textos](../stories/obras-hidraulicas/historia-015c-selector-y-textos-de-acequias.md) | Lógica | S | 5 | 015b | Bloqueada (015b) |
 | 015d | [Opciones por trazo](../stories/obras-hidraulicas/historia-015d-opciones-de-la-acequia-por-trazo.md) | Lógica | M | 5 | 015b, 015c | Bloqueada (015b y 015c) |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 4 | 015b, 015c, 015d | Bloqueada (015b, 015c y 015d) |
