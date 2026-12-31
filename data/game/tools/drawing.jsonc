@@ -62,6 +62,8 @@
       "ditch_width_step_m": 0.1,
       "ditch_depth_step_m": 0.1,
       "ditch_intake_step_m": 0.05,
+      // The highest slope the player may choose for a ditch (rule 32); the buttons go from 0 to this.
+      "max_ditch_slope_m_m": 0.05,
 
       // How what the tools draw looks (rules 3, 7 and 11) and the mark of the orbit (camera rule 4). Greybox values.
       "plan_view": {

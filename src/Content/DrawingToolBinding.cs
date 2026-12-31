@@ -106,7 +106,7 @@ public static class DrawingToolBinding
             Number(values, DitchWidthStepKey),
             Number(values, DitchDepthStepKey),
             Number(values, DitchIntakeStepKey),
-            0,
+            Number(values, "max_ditch_slope_m_m"),
             PlanViewParameters.Typed(values["plan_view"]!.AsObject()),
             MagnetViewParameters.Typed(values["magnet_view"]!.AsObject()),
             TrenchViewParameters.Typed(values["trench_view"]!.AsObject()));
