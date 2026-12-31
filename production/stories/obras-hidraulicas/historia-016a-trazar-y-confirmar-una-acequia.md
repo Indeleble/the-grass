@@ -109,8 +109,10 @@ Nada: ni datos ni simulación.
 6. Con una acequia sin confirmar, abrir caminos (franja tenue) y salir con Esc: la franja desaparece; al abrir cualquier herramienta, vuelve.
 7. Con una acequia sin confirmar, excavar o rellenar debajo con la herramienta de terreno: la franja sigue pegada al suelo.
 
+**Prueba de la principal en el juego (2027-01-01, MCP enganchado, valle):** comprobado el botón y su panel; tres puntos dan el trazo sin confirmar; Intro confirma y vacía el plano («En cola: 1» en pausa); repetir el trazo encima da «1 problema»; Esc desde caminos quita la franja y vuelve al abrir Acequia. Capturas en `production/informes/evidencias/obras-hidraulicas-016a/`. Sin probar: excavar bajo el plano, doble clic, clic derecho, diálogo de descartar y los planos tenues. La franja se ve fina y a puntos; el usuario aceptó integrar así (2027-01-01) y el aspecto queda para la 016b.
+
 ## Revisión de código
-Revisión independiente en `production/informes/revisiones/previa-r1264-016a.md`: 4 hallazgos. Arreglados el 1 y el 2 en `6b78b07ea` (test antes en `35639ded3`), y el 3 y el 4 en `9763c7625` y en «Preguntas abiertas»; falta el repaso del revisor. Las líneas repetidas entre `DitchToolFeed` y `TerrainToolFeed` están juntas en la clase base `ToolPlanFeed`, en un commit `refactor` aparte y sin cambiar comportamiento, con la aprobación del usuario (2027-01-01).
+Revisión independiente en `production/informes/revisiones/previa-r1264-016a.md` (repaso final: aprobada, 0 hallazgos). Primera pasada: 4 hallazgos. Arreglados el 1 y el 2 en `6b78b07ea` (test antes en `35639ded3`), y el 3 y el 4 en `9763c7625` y en «Preguntas abiertas»; falta el repaso del revisor. Las líneas repetidas entre `DitchToolFeed` y `TerrainToolFeed` están juntas en la clase base `ToolPlanFeed`, en un commit `refactor` aparte y sin cambiar comportamiento, con la aprobación del usuario (2027-01-01).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
