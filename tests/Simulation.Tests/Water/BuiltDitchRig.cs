@@ -27,6 +27,9 @@ internal sealed record Trace(GridCell[] Through)
     public bool OpensAtStart { get; init; }
 
     public bool OpensAtEnd { get; init; }
+
+    /// <summary>The points of its stroke in mm, instead of the centres of <see cref="Through"/>.</summary>
+    public Mm2[]? Points { get; init; }
 }
 
 /// <summary>The terrain of a <see cref="BuiltDitchRig"/> and what is built on it.</summary>
@@ -74,6 +77,7 @@ internal sealed class BuiltDitchRig : IDisposable
     private readonly WaterSimulation _water;
     private readonly Dictionary<FaceIndex, int> _widths;
     private readonly SortedDictionary<int, double> _held = [];
+    private IReadOnlyList<ChannelEdit> _pending;
     private long _added;
     private long _step = 1;
 
@@ -93,7 +97,9 @@ internal sealed class BuiltDitchRig : IDisposable
             new PartitionRunner(threads));
         _added = Solver.InitialTotal;
 
-        // The ditches go in with a first step, so that the simulation starts with a summary that knows them.
+        // The ditches go in with a first step, so that the simulation starts with a summary that knows them. The first
+        // input brings them again, as after a load: the planner only counts the faces that the inputs have brought.
+        _pending = ChannelTestSolver.Edits(edits).ChannelEdits;
         Solver.Solver.BeginStep(0, ChannelTestSolver.Edits(edits), 1);
         Solver.Solver.Advance(1);
         var summary = Solver.Solver.WaitSummary(0);
@@ -177,6 +183,10 @@ internal sealed class BuiltDitchRig : IDisposable
     public FaceIndex East(int x, int z) => new(Cell(x, z).Value * 2);
 
     public FaceIndex South(int x, int z) => new((Cell(x, z).Value * 2) + 1);
+
+    /// <summary>The surface in plan of the ditch of a cell, in cm².</summary>
+    public long AreaOf(GridCell cell) =>
+        Solver.Solver.Ditches.TryGet(Shape.IndexOf(cell), out var ditch) ? ditch.AreaCm2 : 0;
 
     public long WaterOf(IEnumerable<GridCell> cells) =>
         cells.Sum(cell => (long)Solver.Solver.Current.WaterAt(Shape.IndexOf(cell)));
@@ -270,9 +280,11 @@ internal sealed class BuiltDitchRig : IDisposable
         var fed = Inflows.Keys.Select(cell => Shape.IndexOf(cell).Value).Concat(_held.Keys).Distinct().Order();
         _water.BeginStep(new WaterStepInput
         {
+            ChannelEdits = _pending,
             RiverInflows = [.. fed.Select(index => new WaterDeposit(new CellIndex(index), 0))],
             Outlets = [.. Outlets.Select(Shape.IndexOf).OrderBy(cell => cell.Value)],
         });
+        _pending = [];
         var substeps = _planner.Substeps;
         for (var i = 0; i < substeps; i++)
         {
@@ -365,9 +377,9 @@ internal sealed class BuiltDitchRig : IDisposable
 
     private static DitchTraceOrder OrderOf(GridShape shape, Trace trace)
     {
-        var points = trace.Through
-            .Select(cell => new StrokePoint(new Mm2((cell.X * CellMm) + (CellMm / 2), (cell.Z * CellMm) + (CellMm / 2))))
-            .ToArray();
+        var centres = trace.Through.Select(
+            cell => new Mm2((cell.X * CellMm) + (CellMm / 2), (cell.Z * CellMm) + (CellMm / 2)));
+        var points = (trace.Points ?? [.. centres]).Select(point => new StrokePoint(point)).ToArray();
         var stroke = new Stroke(points, new Primitive[points.Length - 1]);
         var chain = GridResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, new Bare());
 
