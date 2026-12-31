@@ -29,6 +29,8 @@ Fuera del encargo: `r1219-caudal` y `r1238-031-032` tampoco están integradas y 
 
 **Obras 016a (usuario, 2026-12-31):** aprobado juntar las líneas repetidas con `TerrainToolFeed` en la misma rama, con 8 archivos de producción (**A**). Sin lanzar todavía: el usuario pidió algo sobre no compilar de nuevo, por aclarar.
 
+**Nota `tramo_bajo_agua` (2027-01-01):** avisa desde 5 cm, pero la obra se para desde 7 (5 + 2 de histéresis, obras regla 14). Preguntar al usuario cuando haya historia que ponga el aviso en acequias (recomendado: avisar desde 7, para no anunciar una espera que no ocurre). Tests por revisar tras el cambio de umbrales: informe de r1274 (CA-08c, CA-19, CA-24d, CA-93f, `WaterProximityMoistureTests`).
+
 ## 2. Historias `Implementada`: qué hacer antes de cerrar
 Recuento (`contar-historias.ps1`): 1146 historias, 816 hechas, 35 implementadas, 106 listas, 123 bloqueadas, 50 partidas (16 con otro estado).
 
