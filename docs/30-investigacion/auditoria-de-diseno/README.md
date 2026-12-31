@@ -14,6 +14,8 @@ Paso 2 de la hoja de ruta (2026-12-30, borradores): [arco de la partida](../../1
 
 Paso 3 (2026-12-31, borradores): [lavado de ladera](paso-3-lavado-de-ladera.md), [suelo que retiene agua](paso-3-suelo-que-retiene-agua.md), [agua guardada](paso-3-agua-guardada.md), [semillas y reforestación](paso-3-semillas-y-reforestacion.md) y [permacultura del valle](paso-3-permacultura-del-valle.md).
 
+Respuestas del usuario al paso 3 (2026-12-31, sin aplicar aún a documentos aprobados): (1) la tierra desnuda se sella y el agua corre, 10 mm por tormenta desnuda y 40 cubierta, midiendo el coste; (2) los árboles de ribera beben del agua que infiltran las presas; (3) se puede forrar una balsa con arcilla apisonada al rellenar.
+
 ## Reglas
 - Todo en español, cabecera YAML y `estado: borrador`. Nombres sin tildes ni eñes, sin prefijos numéricos.
 - Solo se escribe en esta carpeta. No se tocan la visión, documentos aprobados, ADR, historias, código ni datos. Nada se convierte en ADR, épica ni historia sin aprobación del usuario.
