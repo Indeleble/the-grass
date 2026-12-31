@@ -21,6 +21,8 @@ Decisión de r1021: **cómo cerrar CA-H056-1 y 5c**. Recomendada por la sesión:
 
 Fuera del encargo: `r1219-caudal` y `r1238-031-032` tampoco están integradas y tienen reclamos vivos; no las he evaluado.
 
+**Decisiones del usuario (2026-12-31):** seguir las recomendaciones de la tabla. r1021: **A**, terminar la 056 admitiendo `CurveBranches.cs` como sexto archivo y medir con el equipo en reposo. Hecho: trabajo sin guardar de r323 y r754 en commits en sus ramas; worktree de r487 retirado (la rama se conserva). En cola para cuando haya hueco de compilación: r748, r754, r1021.
+
 ## 2. Historias `Implementada`: qué hacer antes de cerrar
 Recuento (`contar-historias.ps1`): 1146 historias, 816 hechas, 35 implementadas, 106 listas, 123 bloqueadas, 50 partidas (16 con otro estado).
 
