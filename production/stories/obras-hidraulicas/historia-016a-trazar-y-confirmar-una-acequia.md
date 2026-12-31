@@ -41,7 +41,7 @@
 La acequia construida **no se ve todavía** (017f), ni su agua (017i): no es un fallo de esta historia.
 
 ## Archivos
-Producción: 5 (≤ 5), más `src/Presentation/Tools/ToolSelector.cs` tras la revisión (solo un comentario).
+Producción: 5 (≤ 5), más `src/Presentation/Tools/ToolSelector.cs` tras la revisión (solo un comentario). **El usuario aprobó el 2027-01-01 llegar a 8** para pagar la deuda de la revisión: se suman `src/Presentation/Tools/ToolPlanFeed.cs` (nuevo) y `src/Presentation/Tools/TerrainToolFeed.cs`.
 - src/Presentation/Tools/DitchToolFeed.cs (nuevo: la cadena, el estado y la franja de cada trazo, con `StrokeBand.Outline` y color neutro)
 - src/Content/BaseGameContent.cs (los tipos de acequia y el de la herramienta)
 - src/Game/Tools/DitchToolNode.cs (nuevo, con su registro de montaje; copia el patrón de `TerrainToolNode`)
@@ -94,6 +94,7 @@ Nada: ni datos ni simulación.
 - `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BaseGameContentTests.ToolDitch"`: `System.NotImplementedException`.
 - Arreglos de la revisión (`35639ded3`), tres casos fallan: `WithNoToolOpen_ThePlanIsNotDrawn_…`, `Assert.Empty() Failure: Collection was not empty`; `OnNewGround_TheBandIsGivenAgainOnceAsAnotherSet` (dos casos), `Assert.NotNull() Failure: Value is null`.
 **Verde final**:
+- Tras juntar las líneas repetidas (`d1003e1a1`; antes, el test que faltaba de la herramienta de terreno cerrada, verde ya con el código viejo): build con 0 avisos y 0 errores, formato sin cambios y rápidas en verde: Presentation 3994, Simulation 12294 (1 omitido), 0 fallos.
 - Tras los arreglos (`9763c7625`): build con 0 avisos y 0 errores, formato sin cambios y rápidas en verde: Presentation 3993, Simulation 12294 (1 omitido), 0 fallos.
 - `dotnet build TheGrass.sln -m:1`: 0 avisos, 0 errores. `dotnet format --verify-no-changes`: sin cambios.
 - `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3989, Simulation 12294 (1 omitido), 0 fallos. Después solo se quitaron dos `using` (build, formato y los 14 de `DitchToolFeedTests` en verde).
@@ -109,7 +110,7 @@ Nada: ni datos ni simulación.
 7. Con una acequia sin confirmar, excavar o rellenar debajo con la herramienta de terreno: la franja sigue pegada al suelo.
 
 ## Revisión de código
-Revisión independiente en `production/informes/revisiones/previa-r1264-016a.md`: 4 hallazgos. Arreglados el 1 y el 2 en `6b78b07ea` (test antes en `35639ded3`), y el 3 y el 4 en `9763c7625` y en «Preguntas abiertas»; falta el repaso del revisor. Las líneas que `DitchToolFeed` repite de `TerrainToolFeed` siguen igual: esperan el permiso del usuario.
+Revisión independiente en `production/informes/revisiones/previa-r1264-016a.md`: 4 hallazgos. Arreglados el 1 y el 2 en `6b78b07ea` (test antes en `35639ded3`), y el 3 y el 4 en `9763c7625` y en «Preguntas abiertas»; falta el repaso del revisor. Las líneas repetidas entre `DitchToolFeed` y `TerrainToolFeed` están juntas en la clase base `ToolPlanFeed`, en un commit `refactor` aparte y sin cambiar comportamiento, con la aprobación del usuario (2027-01-01).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
