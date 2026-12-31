@@ -120,7 +120,7 @@ Todas son lo mismo para el agua: **quitar de un sitio y poner en otro más alto.
 7. **Entrada de agua en cualquier celda,** no solo desde el río: la lluvia y las bombas la necesitan.
 
 ## Preguntas para el usuario
-Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre solo donde pasa).
+Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre solo donde pasa); **2: A**, como un elemento que se coloca: una compuerta en el borde que permite regar a manta. El objetivo principal de las acequias es transportar e infiltrar agua.
 
 1. **[PREGUNTA] ¿La acequia puede atravesar un muro?**
    - **A (recomendada):** sí, el muro se abre solo donde pasa. En un bancal el agua cae al de abajo; en una presa sale por debajo.
