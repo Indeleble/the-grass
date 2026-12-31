@@ -12,8 +12,10 @@ using TheGrass.Simulation.World.Terrain;
 namespace TheGrass.Simulation.Preview;
 
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
+/// <param name="IntakeDepthUnits">The depth of the bed of the first face under the shore; null to dig it at the depth
+/// of the ditch.</param>
 public sealed record DitchTrace(
-    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, ImmutableArray<PinnedBed> Pins);
+    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
@@ -138,7 +140,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             OpensAtEnd = keepsEnd || (stretch.OpensAtEnd && surfaces[last] < surfaces[last - 1]),
         };
 
-        return drawn with { Profile = profile, Pins = isFirst ? drawn.Pins : [] };
+        return drawn with { Profile = profile, IntakeDepthUnits = isFirst ? drawn.IntakeDepthUnits : null };
     }
 
     private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey)
@@ -149,8 +151,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, []);
-        var result = survey.Examine(order, checksFaces: false);
+        var (order, result) = Surveyed(trace, survey);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -161,6 +162,21 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             trace.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
             [.. result.Levels]);
+    }
+
+    // The command takes a bed, not a depth: a first survey tells the shore the intake is measured from.
+    private static (DitchTraceOrder Order, DitchSurveyResult Result) Surveyed(DitchTrace trace, DitchSurvey survey)
+    {
+        var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
+        var result = survey.Examine(order, checksFaces: false);
+        if (trace.IntakeDepthUnits is not { } intake || result.FirstGround is not { } shore)
+        {
+            return (order, result);
+        }
+
+        order = order with { Pins = [new PinnedBed(0, new Elevation(shore.Units - intake))] };
+
+        return (order, survey.Examine(order, checksFaces: false));
     }
 
     // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terrain;
 
@@ -86,6 +87,15 @@ public enum StrokeEnd
 /// <param name="Depth">In units of elevation.</param>
 public readonly record struct StrokeSize(int WidthMm, int Depth);
 
+/// <summary>The intake and slope of a stroke of a ditch.</summary>
+/// <param name="IntakeDepth">Under the shore at its first face, in units of elevation; null while it is the depth of
+/// the stroke.</param>
+public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope)
+{
+    /// <summary>The same slope, with the intake at the depth of the stroke.</summary>
+    internal StrokeBed AtItsDepth => this with { IntakeDepth = null };
+}
+
 /// <summary>What the strokes of a sub-tool that draws areas have.</summary>
 /// <param name="MinAreaSquareMm">An area that covers less than this is not kept.</param>
 /// <param name="GroundLevel">The level the first vertex of an empty plan puts, in units of elevation.</param>
@@ -96,6 +106,10 @@ public sealed record StrokeRule(SubTool SubTool)
 {
     /// <summary>The size of what is drawn next, which cuts the stroke when it changes; null when it has none.</summary>
     public Func<StrokeSize>? Size { get; init; }
+
+    /// <summary>The intake and slope before the player changes them. From then on the plan says those in force, which
+    /// the stroke in progress takes whole and a finished one keeps; null when it has none.</summary>
+    public StrokeBed? FirstBed { get; init; }
 
     /// <summary>Null when the sub-tool draws lines.</summary>
     public AreaRule? Area { get; init; }
@@ -165,6 +179,9 @@ public sealed class PlanStroke
     /// <summary>Null when the tool of the plan gives no size, and in a stroke of a single point.</summary>
     public StrokeSize? Size { get; init; }
 
+    /// <summary>Null when the sub-tool gives no intake nor slope.</summary>
+    public StrokeBed? Bed { get; init; }
+
     /// <summary>The sub-tool the stroke was drawn with; null in a plan whose tool has a single way to draw.</summary>
     public SubTool? SubTool { get; init; }
 
@@ -177,14 +194,27 @@ public sealed class PlanStroke
     public bool HasArcs => Spans.Any(span => span.IsArc);
 
     /// <summary>The same stroke with that level.</summary>
-    internal PlanStroke WithLevel(int? level) =>
-        new(Points, Anchors, Spans) { Size = Size, SubTool = SubTool, Level = level, Footbridge = Footbridge };
+    internal PlanStroke WithLevel(int? level) => With(level, Bed);
+
+    /// <summary>The same stroke with that intake and slope.</summary>
+    internal PlanStroke WithBed(StrokeBed bed) => With(Level, bed);
+
+    private PlanStroke With(int? level, StrokeBed? bed) =>
+        new(Points, Anchors, Spans)
+        {
+            Size = Size,
+            Bed = bed,
+            SubTool = SubTool,
+            Level = level,
+            Footbridge = Footbridge,
+        };
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
     public PlanStroke Reversed() =>
         new(Points.Reverse(), Anchors.Reverse(), Spans.Reverse().Select(span => span.Reversed()))
         {
             Size = Size,
+            Bed = Bed,
             SubTool = SubTool,
             Level = Level,
             Footbridge = Footbridge?.Reversed(),

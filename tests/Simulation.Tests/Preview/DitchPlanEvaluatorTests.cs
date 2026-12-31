@@ -304,7 +304,7 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Null(preview.Order);
         var faces = trace.Stroke.Points.ToArray().All(point => point.Position.X >= 0) ? FacesOf(trace.Stroke) : [];
         var outcome = world.Send(BuildDitches.TraceOf(
-            trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, trace.Pins, faces));
+            trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, PinsOf(trace), faces));
         Assert.False(outcome.Applied);
         Assert.Equal(DitchReasons.CodeOf(reason), outcome.Reason);
     }
@@ -348,7 +348,7 @@ public sealed partial class DitchPlanEvaluatorTests
             DitchReasons.OutsideMap => Trace(Line(new(-1_000, 11_000), new(5_000, 11_000))),
             DitchReasons.WidthOutOfRange => Trace(Straight(), Standard with { WidthCm = 110 }),
             DitchReasons.DepthOutOfRange => Trace(Straight(), Standard with { DepthUnits = 1_000 }),
-            DitchReasons.IntakeOutOfRange => straight with { Pins = [new PinnedBed(0, new Elevation(Ground - 100))] },
+            DitchReasons.IntakeOutOfRange => straight with { IntakeDepthUnits = 100 },
             DitchReasons.MouthWithoutHole => Trace(Straight(), Standard with { OpensAtStart = true }),
             DitchReasons.NegativeSlope => straight with { Slope = new Ratio(-1, 1_000) },
             DitchReasons.UnknownType => straight with { TypeId = 7 },
@@ -369,7 +369,11 @@ public sealed partial class DitchPlanEvaluatorTests
 
     private static DitchTrace Trace(Stroke stroke) => Trace(stroke, Standard);
 
-    private static DitchTrace Trace(Stroke stroke, DitchProfile profile) => new(stroke, 0, profile, Slope, []);
+    private static DitchTrace Trace(Stroke stroke, DitchProfile profile) => new(stroke, 0, profile, Slope);
+
+    // The straight scenarios run on the flat: the shore of their first face is the ground.
+    private static ImmutableArray<PinnedBed> PinsOf(DitchTrace trace) =>
+        trace.IntakeDepthUnits is { } intake ? [new PinnedBed(0, new Elevation(Ground - intake))] : [];
 
     // A state with its handler and its publishers, and the capture mounted from what they publish.
     private sealed class World
