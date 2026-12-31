@@ -47,6 +47,16 @@ Producción: 4 (≤ 5).
 - src/Presentation/Tools/DitchRejectionTexts.cs (nuevo, como `TerrainRejectionTexts`)
 Tests: `tests/Presentation.Tests/Tools/`.
 
+### Parada de r1228 (2026-12-31): falta un archivo reclamado
+- **Hace falta `src/Presentation/Tools/PlanStroke.cs`** (quinto de producción; cabe en el tope). El criterio de CE-21 pide descartar al terminar un trazo recto con los dos puntos en la misma celda. Quién descarta es `StrokeRules.Keeps`, en ese archivo, y hoy solo cuenta puntos. Desde el controlador no se puede quitar un trazo del plan: filtrarlo solo al evaluar lo dejaría en el plan y descartarlo preguntaría.
+- No se ha escrito código ni tests.
+
+Diseño previsto (leído en el código, sin probar):
+- `DitchPreview`: `IPlanEvaluator<DitchPlan>` sobre `DitchPlanEvaluator`, con unos `IWorldReaders` que llevan la `WorldCapture`; el `DitchPlanPreview` se guarda junto a su `PlanEvaluation` (una parte por trazo evaluado, con los motivos como códigos).
+- `DitchConfirmation`: como `TerrainConfirmation`, con `ConfirmationOutcome` sin cambios (`PartIndex` = trazo dibujado, por `Source`). Cada orden en cola guarda sus trazos y el `Source` de cada acequia.
+- `[PREGUNTA]` A decidir al implementar: la revalidación compara clase, motivo y además las caras de cada acequia, para no enviar un corte distinto del visto (como la huella de la orden en terreno).
+- La conversión de `DitchType` a `DitchLimits` va en `DitchPlanController.cs`; si debe ir junto a `DitchLimits`, hace falta reclamar también `DitchOptions.cs`.
+
 ## Fuera de alcance
 - Imán, guías, trazo libre, invertir sentido, fijar solera, empalmar, perfil dibujado (lo de la 014).
 - Compuerta, pozo y shaduf.
