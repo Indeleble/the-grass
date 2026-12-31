@@ -63,7 +63,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 015e | [El tramo nuevo no queda más alto](../stories/obras-hidraulicas/historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) | Lógica | S | 5 | 015g, 015h, 015i | Bloqueada (015g, 015h y 015i) |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 4 | 015b, 015c, 015d | Implementada |
 | 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | — | — | — | Partida (2026-12-31) en 016a a 016g; no se ejecuta |
-| 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Lista |
+| 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Implementada |
 | 054 | [Los subpasos y la velocidad del agua](../stories/obras-hidraulicas/historia-054-los-subpasos-y-la-velocidad-del-agua.md) | Lógica | M | 9 (aprobado) | 031 | Implementada |
 | 055 | [Una acequia no es mayor que su celda](../stories/obras-hidraulicas/historia-055-una-acequia-no-es-mayor-que-su-celda.md) | Lógica | S | 1 | 032 | Implementada |
 | 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Bloqueada (016a) |
