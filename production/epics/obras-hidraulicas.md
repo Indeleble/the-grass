@@ -1,5 +1,5 @@
 # Épica: Obras hidráulicas
-> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 46 y 2 prototipos (001-016, 012a, 012b, 015a, 017a-017j, 031-041 y 043-048; el aspecto y la 042)
+> **Capa**: Núcleo `[PREGUNTA: aplicada la recomendada: Núcleo, como hidrología, porque D1–D6 de ADR-0020 cambian el solver del agua]` · **Estado**: Abierta (lo jugable mínimo) · **MVP**: sí (decisión del usuario, 2026-12-29: las acequias completas entran en el MVP) · **Historias**: 67 y 2 prototipos (el aspecto y la 042); la 016 y la 017 están partidas y no cuentan
 > **Especificación**: `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (aprobado) · **Módulo**: Agua (`TheGrass.Simulation.Water`; adaptador `TheGrass.WaterGpu`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-20 (sesión r437, permiso del usuario del 2026-12-20) por el hueco H5 de `production/informes/revisiones/auditoria-spikes-2026-12-19.md`: hidrología dice «Fuera de esta épica: canales de cara, conductos y compuertas (ADR-0020, D1–D6; obras hidráulicas)» y esa épica no existía.
 
@@ -16,13 +16,16 @@ Lo jugable mínimo de la acequia está escrito; compuerta, conducto, shaduf y po
 
 **El alcance crece: toca `/scope-check` antes de repartir las nuevas.** La épica pasa de 32 a 44 historias (+38 %), más el prototipo 042; el límite de la práctica 2 de épica es +25 %. La propuesta calculaba 9 historias nuevas; son 12 porque, al contar archivos, sale la marca de boca en la rejilla (044) y el dibujo se parte en dos (043 y 045), y el usuario añade el desagüe de los extremos (046).
 
+**Partición de la 016 (r1242, 2026-12-31).** Pasa de 1 a 7 historias sin alcance nuevo: salían 7 archivos o más. La 053, aprobada en la especificación y sin historia, añade 2.
+
 ## Orden de lo que queda
 1. **Agua**: 010 → 034 (medir) → 036 (paredes) → 037 (boca) → 038 (boca en la GPU) → 046 (desagüe de los extremos; también espera a la 044). La 012a, tras la 010.
 2. **Datos y estado**, a la vez que lo anterior: 035 → 039, y 044 suelta.
 3. **040** (construir con tamaño y toma) junta las dos ramas. Después, 012b (basta la 038), 031 (también espera a la 046) y 032.
-4. **Herramienta**: 014 → 041 → 015 (con la 015a, que puede ir ya) → 015g → 015h → 015i → 015e → 016.
+4. **Herramienta**: 014 → 041 → 015 (con la 015a, que puede ir ya) → 015g → 015h → 015i → 015e. **Primera acequia trazable**: 016a, en cuanto estén la 031 y la 032, sin esperar a la 015g ni a las siguientes `[PREGUNTA: aplicada la recomendada]`. Después 016b → 016c → 016f; 016d → 016e (con la 015h); y 016g, jugada, al final.
 5. **Dibujo**, en paralelo con el agua: 042 (prototipo) → 043 (también espera a la 039) → 045; 017g ya; 017h, 017f, 017i y 017j al final.
 6. 033, tras la 046; antes de montar el suelo (hidrología 033a).
+7. **Quitar una acequia**: 053 (la orden, tras integrar r1238-031-032) → 053-2 (la ficha, tras la 017f y la herramientas-de-trazado 020).
 
 Si en la 034 el agua de 0,2 m tiembla o llega mal, se para y el usuario decide si el mínimo sube a 0,3 m. La 032 espera además la revisión de criterios de `qa-tester`.
 
@@ -59,17 +62,24 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 015i | [Continuar una acequia construida](../stories/obras-hidraulicas/historia-015i-continuar-una-acequia-construida.md) | Lógica | S | 3 | 015g, 015h | Bloqueada (015g y 015h) |
 | 015e | [El tramo nuevo no queda más alto](../stories/obras-hidraulicas/historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) | Lógica | S | 5 | 015g, 015h, 015i | Bloqueada (015g, 015h y 015i) |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 4 | 015b, 015c, 015d | Implementada |
-| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | M | ≥ 7 (partir) | 012a, 012b, 015, 015e, 015g, 015h, 015i, 088c, 031, 032, 041, 046 | Bloqueada (015g, 015h, 015i, 015e, 031 y 032; y partirla) |
+| 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | — | — | — | Partida (2026-12-31) en 016a a 016g; no se ejecuta |
+| 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Bloqueada (031 y 032) |
+| 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Bloqueada (016a) |
+| 016c | [Fantasma recortado](../stories/obras-hidraulicas/historia-016c-fantasma-de-la-acequia-recortado.md) | Visual | M | 5 | 016b | Bloqueada (016b) |
+| 016d | [Botones de tamaño, toma y pendiente](../stories/obras-hidraulicas/historia-016d-botones-de-tamano-toma-y-pendiente.md) | UI | S | 5 | 016a | Bloqueada (016a) |
+| 016e | [Botón «A nivel»](../stories/obras-hidraulicas/historia-016e-boton-a-nivel.md) | UI | S | 5 | 015h, 016d | Bloqueada (015h y 016d) |
+| 016f | [Acequias en curva](../stories/obras-hidraulicas/historia-016f-acequias-en-curva.md) | Integración | M | 5 | 016c | Bloqueada (016c) |
+| 016g | [Jugar las acequias y medir](../stories/obras-hidraulicas/historia-016g-jugar-las-acequias-en-el-valle.md) | Visual | M | 0 | 015e, 015g, 015h, 015i, 016b a 016f, 017i | Bloqueada (015e, 015g, 015h, 015i, 016b a 016f y 017i) |
 | 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
 | 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Implementada |
 | 017b | [Datos de aspecto](../stories/obras-hidraulicas/historia-017b-datos-de-aspecto-de-la-acequia.md) | Datos | S | 4 | — | Hecha |
 | 017c | [Campo de la acequia](../stories/obras-hidraulicas/historia-017c-campo-de-la-acequia.md) | Lógica | M | 5 | 013, 017b | Hecha |
 | 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Hecha |
 | 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Hecha |
-| 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016, 017e | Bloqueada (016) |
+| 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016a, 017e | Bloqueada (016a) |
 | 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Implementada |
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Implementada |
-| 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016, 017f, 017h, 045 | Bloqueada (017f, 017h y 045) |
+| 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016a, 017f, 017h, 045 | Bloqueada (017f, 017h y 045) |
 | 017j | [De lejos, sin rayas](../stories/obras-hidraulicas/historia-017j-la-acequia-de-lejos.md) | Visual | S | 3 | 017i | Bloqueada (017i) |
 | 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040, 046 | Lista |
 | 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Lista (detrás de la 031) |
@@ -93,6 +103,8 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 050 | [El tope no frena la acequia en pendiente](../stories/obras-hidraulicas/historia-050-el-tope-frena-la-acequia-en-pendiente.md) | Integración | M | por contar | 036 | Bloqueada (036) |
 | 051 | [Subpasos al abrir una boca](../stories/obras-hidraulicas/historia-051-subpasos-al-abrir-una-boca.md) | Lógica | M | 3 | 037, 038 | Implementada |
 | 052 | [Un solo comando por plano](../stories/obras-hidraulicas/historia-052-un-solo-comando-por-plano-de-acequias.md) | Lógica | M | 4 | 014 | Implementada |
+| 053 | [Quitar una acequia (la orden)](../stories/obras-hidraulicas/historia-053-quitar-una-acequia.md) | Lógica | M | 5 | 005, 006, 013, 046, 052 | Lista (tras integrar r1238-031-032) |
+| 053-2 | [La ficha de la acequia](../stories/obras-hidraulicas/historia-053-2-la-ficha-de-la-acequia.md) | UI | M | 5 | 053, 017f, herramientas 020 | Bloqueada (053, 017f y herramientas-de-trazado 020) |
 
 ## Decisiones que la gobiernan
 - **ADR-0020** (aprobado el 2026-12-03, D1–D6) y sus notas posteriores: S-7d (TFx, 2026-12-03), S-7e (compuerta de fondo GR, 2026-12-03), compuerta en una cara de conducto (2026-12-03), S-7f y S-7g (estabilidad, 2026-12-04) y activación de trozos con conductos (2026-12-12).
