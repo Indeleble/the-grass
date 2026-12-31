@@ -230,6 +230,63 @@ public class DitchToolFeedTests
     }
 
     [Fact]
+    public void WithNoToolOpen_ThePlanIsNotDrawn_AndComesBackOnOpeningAnyTool()
+    {
+        _ditch.DrawStroke((40, 41), (50, 41));
+        Frame(ToolKind.Terrain);
+        _feed.TakeDrawing();
+
+        Frame(null);
+        var closed = _feed.TakeDrawing();
+        Frame(null);
+        var stillClosed = _feed.TakeDrawing();
+        Frame(ToolKind.Roads);
+        var reopened = _feed.TakeDrawing();
+
+        Assert.NotNull(closed);
+        Assert.Empty(closed.Pieces.Pieces);
+        Assert.Null(stillClosed);
+        Assert.NotNull(reopened);
+        Assert.True(reopened.IsPending);
+        Assert.Single(reopened.Pieces.Pieces);
+    }
+
+    [Theory]
+    [InlineData(ToolKind.Ditches)]
+    [InlineData(ToolKind.Terrain)]
+    public void OnNewGround_TheBandIsGivenAgainOnceAsAnotherSet(ToolKind open)
+    {
+        _ditch.DrawStroke((40, 41), (50, 41));
+        Frame(open);
+        var before = _feed.TakeDrawing();
+
+        _ditch.Ground.PublishStep();
+        TakeAll();
+        Frame(open);
+        var after = _feed.TakeDrawing();
+
+        // The view only lays the pieces on the ground again when they are another object.
+        Assert.NotNull(before);
+        Assert.NotNull(after);
+        Assert.NotSame(before.Pieces, after.Pieces);
+        Assert.Equal(before.Pieces.Vertices, after.Pieces.Vertices);
+        Assert.Null(_feed.TakeDrawing());
+    }
+
+    [Fact]
+    public void OnNewGround_WithNothingDrawn_NothingIsGiven()
+    {
+        Frame(ToolKind.Ditches);
+        _feed.TakeDrawing();
+
+        _ditch.Ground.PublishStep();
+        TakeAll();
+        Frame(ToolKind.Ditches);
+
+        Assert.Null(_feed.TakeDrawing());
+    }
+
+    [Fact]
     public void AFrameWithNothingNew_DeclaresNothingAndAllocatesNothing()
     {
         Answered();
