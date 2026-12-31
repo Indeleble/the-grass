@@ -70,6 +70,8 @@ internal sealed class ValleyTools
         _editSight = new RoadEditSight(_edit, _footbridgeTypeId);
         // Demolishing walls is of Edit too (story 157-2).
         _walls = new WallDemolitionController(game.Session.PlayerInbox, game.RoadWorld.Shape);
+        // The spacing of the terrain strokes: the ditches have no value of their own in data/ and are drawn at the same
+        // scale. A point closer than that to the one before is not placed.
         _ditchPlan = new ToolPlan(BaseGameContent.DrawingTool(game.Content).MinTerrainPointSpacingMm);
         Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit, _walls), terrainPlan);
         var trench = TrenchOptionsOf(terrainPlan);

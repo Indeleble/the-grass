@@ -62,7 +62,7 @@ public sealed class ToolSelector
     private readonly Dictionary<string, InputProfile> _profiles;
 
     /// <param name="profiles">The profiles of the input catalogue; every one a tool can need must be there.</param>
-    /// <param name="ditches">Without it the plan of ditches is empty: the game does not mount it yet.</param>
+    /// <param name="ditches">Without it the plan of ditches is empty.</param>
     public ToolSelector(
         IToolPlanSlot roads, IToolPlanSlot terrain, IReadOnlyList<InputProfile> profiles,
         IToolPlanSlot? ditches = null)
