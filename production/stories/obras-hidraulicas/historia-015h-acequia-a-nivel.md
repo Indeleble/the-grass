@@ -75,7 +75,7 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 - `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: 3.994 de presentación y 12.339 de simulación pasan, 0 fallan, 1 omitido.
 - Lentas en Release: `Session`, 40 pasan; `SimCli`, 30 pasan. En `Preview` y `HydraulicWorks` no hay ninguna.
 - SimCli con río, `--seed 1 --days 1` (Release): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, los mismos de antes; sin rechazos ni violaciones de conservación.
-- `comprobar-deuda.ps1 -Rama`: nada.
+- `comprobar-deuda.ps1 -Rama`: nada. `comprobar-antes-de-revisar.ps1`: dos `using` sobrantes en un test, quitados después (`4c7f08448`); los 17 de `LevelTests` de presentación pasan.
 
 **Decisiones propias** (sesión sin ventana), además de las tres de «Preguntas abiertas»:
 1. [PREGUNTA: aplicada la recomendada] Si un hueco parte el trazo, el botón se enseña puesto solo si todas sus acequias están a nivel; al pulsarlo con una sí y otra no, pone todas.
