@@ -8,6 +8,9 @@ Las acequias sirven para transportar e infiltrar agua. Aquí van la compuerta, e
 
 Las fichas de AR1 a AR8 están escritas (r1243, 2026-12-31), con los archivos contados en el código. AR9 y AR10 quedan fuera del MVP.
 
+## Decisiones del usuario
+- 2026-12-31: **una compuerta se puede quitar sola** y el borde queda cerrado, sin tocar la acequia. Falta llevarlo a la especificación (documento aprobado) y darle ficha.
+
 ## Pendiente
 «C1» a «C9» son las contradicciones del informe de impacto. C1 a C6 y C8 están resueltas en los documentos (decisión del usuario, 2026-12-31). Quedan abiertas C7 y C9: su fila no pasa a `Lista` hasta que el usuario las resuelva.
 
