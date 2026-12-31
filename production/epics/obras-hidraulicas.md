@@ -61,8 +61,8 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Implementada |
 | 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016, 017f, 017h, 045 | Bloqueada (017f, 017h y 045) |
 | 017j | [De lejos, sin rayas](../stories/obras-hidraulicas/historia-017j-la-acequia-de-lejos.md) | Visual | S | 3 | 017i | Bloqueada (017i) |
-| 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040, 046 | Bloqueada (040 y 046) |
-| 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Bloqueada (036, 037 y 040; revisión de criterios por `qa-tester`) |
+| 031 | [Agua entre zanja excavada y acequia](../stories/obras-hidraulicas/historia-031-agua-entre-zanja-excavada-y-acequia.md) | Integración | M | 0 (tests) | 040, 046 | Lista |
+| 032 | [Uniones de acequias con agua](../stories/obras-hidraulicas/historia-032-uniones-de-acequias-con-agua.md) | Integración | M | 0 (tests) | 036, 037, 040 | Lista (detrás de la 031) |
 | 033 | [Infiltración desde la acequia](../stories/obras-hidraulicas/historia-033-infiltracion-desde-la-acequia.md) | Lógica | M | 5 | 007, 009, 037, 046 | Bloqueada (037 y 046) |
 | 034 | [Medir de 0,2 a 1 m](../stories/obras-hidraulicas/historia-034-medir-acequias-de-02-a-1-m.md) | Integración | M | 0 (tests) | 010 | Hecha |
 | 035 | [Un tipo con rangos](../stories/obras-hidraulicas/historia-035-un-tipo-de-acequia-con-rangos.md) | Datos | S | 4 | — | Implementada |
