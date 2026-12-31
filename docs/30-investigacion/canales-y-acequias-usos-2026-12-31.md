@@ -137,7 +137,7 @@ Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre sol
 5. **[PREGUNTA] ¿El muro de piedra seca deja pasar agua?** **Respuesta: A** (se deja preparado, sin efecto hasta que haya lluvia y suelo).
    - **A (recomendada):** se deja preparado, sin efecto, hasta que haya lluvia y suelo; entonces se prueba.
    - B: siempre estanco: más simple, pero los bancales se encharcan.
-6. **[PREGUNTA] ¿Y si levantas un muro sobre una acequia ya hecha?**
+6. **[PREGUNTA] ¿Y si levantas un muro sobre una acequia ya hecha?** **Respuesta: A** (la acequia sigue pasando).
    - **A (recomendada):** igual que en la pregunta 1: la acequia sigue pasando.
    - B: no deja; primero hay que quitar la acequia.
 7. **[PREGUNTA] ¿Surcos entre las hileras de cultivo?**
