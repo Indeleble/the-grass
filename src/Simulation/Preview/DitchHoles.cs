@@ -2,20 +2,29 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Preview;
 
 /// <summary>Where the holes of a capture are and how a trace runs over them.</summary>
+/// <remarks>A cell of water or of a trench is a hole while it is lower than its banks. Which ones those are is told by
+/// the axis of the trench; a bed has none, and its banks are the closest ones.</remarks>
 internal sealed class DitchHoles(WorldCapture capture, CaptureTerrainReader terrain)
 {
+    private const int Unknown = int.MaxValue;
+
     private readonly HashSet<CellIndex> _candidates = CandidatesOf(capture);
     private readonly HashSet<CellIndex> _openTrenches = OpenTrenchesOf(capture);
+    private readonly HashSet<CellIndex> _levelled = LevelledOf(capture);
+    private readonly Dictionary<CellIndex, Lazy<Mm2[][]>> _axes = AxesOf(capture);
+    private readonly Dictionary<CellIndex, bool> _isBetweenBanks = [];
 
     public CaptureTerrainReader Terrain => terrain;
 
-    /// <returns>Whether a cell is of water or of a trench and has not been filled back.</returns>
-    public bool MayBeHole(CellIndex cell) => _candidates.Contains(cell) && !IsFilledBack(cell);
+    /// <returns>Whether a cell is of water or of a trench, and neither was it filled back nor the ground beside it dug
+    /// down to it.</returns>
+    public bool MayBeHole(CellIndex cell) => _candidates.Contains(cell) && !IsLevelWithTheLand(cell);
 
     /// <returns>The faces of a stroke and the cells they join, from its start; null if the rules of the ditch
     /// have to refuse it whole.</returns>
@@ -73,12 +82,36 @@ internal sealed class DitchHoles(WorldCapture capture, CaptureTerrainReader terr
         return open;
     }
 
-    // Whether a cell of water or of a trench was filled up to the land beside it, or beside the other filled cells it
-    // joins without going up. Only what was filled is walked: a bed as generated is told by the chain alone. One still
-    // lower than both its banks was not filled back, wherever its bed comes out.
-    private bool IsFilledBack(CellIndex cell)
+    // What was dug without a shape: a level area, a terrace or a road.
+    private static HashSet<CellIndex> LevelledOf(WorldCapture capture) =>
+        [.. capture.Earthworks.Excavations.Where(each => each.Shapes.IsEmpty).SelectMany(each => each.Cells)];
+
+    // The axes of the last trench that dug each cell.
+    private static Dictionary<CellIndex, Lazy<Mm2[][]>> AxesOf(WorldCapture capture)
     {
-        if (!capture.Holds(cell) || !IsFilled(cell) || IsBetweenHigherBanks(cell))
+        var axes = new Dictionary<CellIndex, Lazy<Mm2[][]>>();
+        foreach (var excavation in capture.Earthworks.Excavations.Where(each => !each.Shapes.IsEmpty))
+        {
+            var ofOrder = new Lazy<Mm2[][]>(() => [.. excavation.Shapes.Select(AxisOf)]);
+            foreach (var cell in excavation.Cells)
+            {
+                axes[cell] = ofOrder;
+            }
+        }
+
+        return axes;
+    }
+
+    private static Mm2[] AxisOf(ExcavationShape shape) => shape.Pieces.IsDefaultOrEmpty
+        ? [.. shape.Axis]
+        : [.. GridResolve.PolylineOf(new Stroke([.. shape.Axis.Select(point => new StrokePoint(point))], shape.Pieces.AsSpan()))];
+
+    // Whether a cell joins land without going up, by cells that are not between higher banks either: past one that is,
+    // the land is at the way out of the hole. As generated or as dug a hole is told by the chain alone, so what tells
+    // is what was changed since: any land beside a filled cell, and the land that was dug beside another.
+    private bool IsLevelWithTheLand(CellIndex cell)
+    {
+        if (!capture.Holds(cell) || IsBetweenHigherBanks(cell))
         {
             return false;
         }
@@ -91,10 +124,12 @@ internal sealed class DitchHoles(WorldCapture capture, CaptureTerrainReader terr
             {
                 if (!_candidates.Contains(beside))
                 {
-                    return true;
+                    if (IsFilled(at) || _levelled.Contains(beside))
+                    {
+                        return true;
+                    }
                 }
-
-                if (IsFilled(beside) && seen.Add(beside))
+                else if (!IsBetweenHigherBanks(beside) && seen.Add(beside))
                 {
                     pending.Enqueue(beside);
                 }
@@ -105,43 +140,85 @@ internal sealed class DitchHoles(WorldCapture capture, CaptureTerrainReader terr
     }
 
     // The fills under an open trench are of the ground it was dug in.
-    private bool IsFilled(CellIndex cell) =>
-        _candidates.Contains(cell) && !_openTrenches.Contains(cell) && terrain.Column(cell).FillCount > 0;
+    private bool IsFilled(CellIndex cell) => !_openTrenches.Contains(cell) && terrain.Column(cell).FillCount > 0;
 
-    // Across the bed is the way its banks are closest: the other may run along it.
     private bool IsBetweenHigherBanks(CellIndex cell)
     {
-        var banks = new[] { BanksAlong(cell, 1, 0), BanksAlong(cell, 0, 1) }.OfType<Banks>().ToList();
+        if (!_isBetweenBanks.TryGetValue(cell, out var isBetween))
+        {
+            isBetween = _axes.TryGetValue(cell, out var axes)
+                ? BanksOfTrench(cell, axes.Value).Lower > SurfaceOf(cell)
+                : IsBetweenBanksOfBed(cell);
+            _isBetweenBanks.Add(cell, isBetween);
+        }
 
-        return banks.Count > 0
-            && banks.Where(each => each.Width == banks.Min(other => other.Width))
-                .All(each => each.Lower > SurfaceOf(cell));
+        return isBetween;
     }
 
-    private Banks? BanksAlong(CellIndex cell, int stepX, int stepZ) =>
-        BankTowards(cell, -stepX, -stepZ) is { } before && BankTowards(cell, stepX, stepZ) is { } after
-            ? new(before.Steps + after.Steps, Math.Min(SurfaceOf(before.Cell), SurfaceOf(after.Cell)))
-            : null;
-
-    // The first land that way; null if the capture ends before.
-    private (int Steps, CellIndex Cell)? BankTowards(CellIndex from, int stepX, int stepZ)
+    // Across the bed is the way its banks are closest: the other may run along it. One higher bank is enough for a bed
+    // nobody filled, which goes on giving water beside a pit. In a filled one, the closest may be a closed end and a
+    // way out; then the other way tells.
+    private bool IsBetweenBanksOfBed(CellIndex cell)
     {
+        var surface = SurfaceOf(cell);
+        Banks[] both = [BanksAlong(cell, new(1, 0), null), BanksAlong(cell, new(0, 1), null)];
+        var closest = Array.FindAll(both, each => each.Width == both.Min(other => other.Width));
+        if (!IsFilled(cell))
+        {
+            return Array.Exists(closest, each => each.Higher > surface);
+        }
+
+        return Array.TrueForAll(closest, each => each.Lower > surface)
+            || (Array.Exists(closest, each => each.Lower < surface && each.Higher > surface)
+                && Array.Exists(both, each => each.Lower > surface && each.Higher < Unknown));
+    }
+
+    private Banks BanksOfTrench(CellIndex cell, Mm2[][] axes)
+    {
+        var centre = CentreOf(terrain.Shape.CellAt(cell));
+        var chord = axes.SelectMany(axis => Enumerable.Range(0, axis.Length - 1).Select(k => (
+                Chord: new Chord(axis[k], axis[k + 1], k == 0, k == axis.Length - 2),
+                Away: AxisQueries.ClosestPointOnAxis(centre, [new(0, axis.AsMemory(k, 2))], int.MaxValue)!.Value)))
+            .MinBy(each => each.Away.SquaredDistanceMm2).Chord;
+
+        return BanksAlong(cell, chord.Across, chord);
+    }
+
+    private Banks BanksAlong(CellIndex cell, Step step, Chord? chord)
+    {
+        var (before, after) = (BankTowards(cell, new(-step.X, -step.Z), chord), BankTowards(cell, step, chord));
+
+        return new(
+            before.Steps + after.Steps, Math.Min(before.Surface, after.Surface),
+            Math.Max(before.Surface, after.Surface));
+    }
+
+    // The first land that way, or where the capture ends, as high as can be. Land past the end of a trench is no bank
+    // of it: the cells there are ragged if the trench is askew.
+    private (int Steps, int Surface) BankTowards(CellIndex from, Step step, Chord? chord)
+    {
+        const double Half = 0.5;
         var start = terrain.Shape.CellAt(from);
         for (var steps = 1; ; steps++)
         {
-            var at = new GridCell(start.X + (stepX * steps), start.Z + (stepZ * steps));
+            var at = new GridCell(
+                (int)Math.Floor(start.X + Half + (step.X * steps)), (int)Math.Floor(start.Z + Half + (step.Z * steps)));
             if (!IsCaptured(at))
             {
-                return null;
+                return (steps, Unknown);
             }
 
             var bank = terrain.Shape.IndexOf(at);
-            if (!_candidates.Contains(bank))
+            if (!_candidates.Contains(bank) && chord?.IsPastAnEnd(CentreOf(at), CentreOf(start)) != true)
             {
-                return (steps, bank);
+                return (steps, SurfaceOf(bank));
             }
         }
     }
+
+    private static Mm2 CentreOf(GridCell cell) => new(
+        (cell.X * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2),
+        (cell.Z * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2));
 
     private int SurfaceOf(CellIndex cell) => terrain.Surface(cell).Units;
 
@@ -157,6 +234,31 @@ internal sealed class DitchHoles(WorldCapture capture, CaptureTerrainReader terr
         cell.X >= 0 && cell.X < terrain.Shape.WidthCells && cell.Z >= 0 && cell.Z < terrain.Shape.HeightCells
         && capture.Holds(terrain.Shape.IndexOf(cell));
 
-    // How far apart the land on both sides of a cell is, and the lower of the two.
-    private readonly record struct Banks(int Width, int Lower);
+    // How far apart the land on both sides of a cell is, and its surfaces.
+    private readonly record struct Banks(int Width, int Lower, int Higher);
+
+    // From a cell to the next, one at most each way.
+    private readonly record struct Step(double X, double Z);
+
+    // A part of the axis of a trench, and whether the trench ends with it.
+    private readonly record struct Chord(Mm2 From, Mm2 To, bool IsFirst, bool IsLast)
+    {
+        private long X => To.X - From.X;
+
+        private long Z => To.Z - From.Z;
+
+        public Step Across => Math.Max(Math.Abs(X), Math.Abs(Z)) is var longest and > 0
+            ? new(-Z / (double)longest, X / (double)longest)
+            : new(1, 0);
+
+        // Further than the cell it is a bank of, which may stand out itself.
+        public bool IsPastAnEnd(Mm2 land, Mm2 cell)
+        {
+            var (at, own, length) = (Along(land), Along(cell), Along(To));
+
+            return (IsFirst && at < Math.Min(0, own)) || (IsLast && at > Math.Max(length, own));
+        }
+
+        private long Along(Mm2 point) => ((point.X - From.X) * X) + ((point.Z - From.Z) * Z);
+    }
 }
