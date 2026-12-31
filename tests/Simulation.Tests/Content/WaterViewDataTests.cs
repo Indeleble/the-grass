@@ -79,7 +79,7 @@ public sealed class WaterViewDataTests : IDisposable
     public void WaterView_DrawnMinDepth_DoesNotFollowTheVisibleDepthOfHydrology()
     {
         CopyBaseData();
-        Replace(HydrologyBinding.DataPath, "\"visible_min_depth_m\": 0.05", "\"visible_min_depth_m\": 0.12");
+        Replace(HydrologyBinding.DataPath, "\"visible_min_depth_m\": 0.02", "\"visible_min_depth_m\": 0.12");
 
         var view = BaseGameContent.WaterView(BaseGameContent.LoadWithPresentation(_folder.FullName));
 

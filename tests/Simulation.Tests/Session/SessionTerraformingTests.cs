@@ -334,6 +334,48 @@ public sealed class SessionTerraformingTests
         Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
     }
 
+    // CA-H052-1: the works stop at their own depth, 50 mm and 20 mm of hysteresis, and not at the one water is seen at.
+    [Theory]
+    [InlineData(69, false)]
+    [InlineData(70, true)]
+    public void AStockpile_GoesUnderWaterAtTheDepthOfTheWorks(int depthMm, bool isWet)
+    {
+        var water = new FloodedSolver { DepthMmAt = _ => depthMm };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+
+        SessionFixture.Run(session, MidDay);
+
+        Assert.NotEmpty(water.SheetsAskedAt);
+        Assert.Equal(isWet, Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
+    // CA-H052-2: what is ordered in the river in spring is done when it falls to the 35 mm of summer, still seen as
+    // water. At 50 mm it goes on waiting.
+    [Theory]
+    [InlineData(50, true)]
+    [InlineData(49, false)]
+    [InlineData(35, false)]
+    public void ACutAndAStockpileOfSpring_WaitUntilTheRiverFallsBelowTheDepthOfTheWorks(int summerMm, bool isWaiting)
+    {
+        const int SpringMm = 140;
+        var water = new FloodedSolver { DepthMmAt = step => step < 2 * MidDay ? SpringMm : summerMm };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+        SessionFixture.Run(session, MidDay);
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(FloodedSolver.OtherWetCell, new Elevation(TargetLevel))]));
+        SessionFixture.Run(session, MidDay - 1);
+        Assert.Equal(Ground, session.Terrain.Surface(FloodedSolver.OtherWetCell).Units);
+        Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
+
+        SessionFixture.Run(session, MidDay);
+
+        var expected = isWaiting ? Ground : TargetLevel;
+        Assert.Equal(expected, session.Terrain.Surface(FloodedSolver.OtherWetCell).Units);
+        Assert.Equal(isWaiting, Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
     // CA-MON020b-8: the photo of the day close must not be held back by a sheet asked for a stockpile, whatever
     // the step the water came at.
     [Theory]
@@ -493,8 +535,13 @@ public sealed class SessionTerraformingTests
     /// </summary>
     private sealed class FloodedSolver
     {
-        // A sheet counts 40 units to the millimetre over a cell of 2 x 2 m: 500 mm.
-        private const int FloodUnits = 500 * 40;
+        // A sheet counts 40 units to the millimetre over a cell of 2 x 2 m.
+        private const int WaterUnitsPerMm = 40;
+
+        /// <summary>In the chunk of the first one, and out of its reach.</summary>
+        public static CellIndex OtherWetCell { get; } = Cell(10, 10);
+
+        public Func<long, int> DepthMmAt { get; init; } = _ => 500;
 
         public long FloodsFrom { get; init; }
 
@@ -535,7 +582,8 @@ public sealed class SessionTerraformingTests
             }
 
             var water = new int[shape.CellCount];
-            water[Cell(4, 4).Value] = FloodUnits;
+            water[Cell(4, 4).Value] = DepthMmAt(sheet.Step) * WaterUnitsPerMm;
+            water[OtherWetCell.Value] = water[Cell(4, 4).Value];
             return sheet with { Water = water };
         }
 

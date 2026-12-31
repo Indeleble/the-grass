@@ -57,7 +57,7 @@ public sealed class HydrologyParametersTests : IDisposable
             },
             Surface = new()
             {
-                VisibleMinDepthM = 0.05,
+                VisibleMinDepthM = 0.02,
                 DryMaxMoisturePct = 15,
                 MinCutLengthM = 20,
                 BankRadiusM = 4,
