@@ -1,0 +1,50 @@
+# Caudal del río a 0,06 m³/s reales: qué cambia y qué textos quedan desfasados
+
+Sesión r1219-caudal (2026-12-31). Decisión del usuario tras `docs/30-investigacion/muro-en-el-rio-2026-12-31.md`. Nada aprobado se ha tocado.
+**[medido]**: gemela en CPU, valle `development` entero, caudal constante hasta régimen. **[cálculo]**: Manning (2 m, n 0,035, pendiente 0,00085), que acierta lo medido a 1 cm.
+
+**Datos** (`hydrology.jsonc`): 0,009855 / 0,0009855 / 0,003285 / 0,0049275; × 6,0875 = 0,0600 / 0,0060 / 0,0200 / 0,0300 m³/s. Con otro `dias_por_estacion` el caudal real cambia (con 90 días, 0,010).
+
+## 1. Qué cambia
+
+| | Caudal real | Calado (mediana) | Orilla sobre el agua | Fuera del cauce > 1 cm |
+|---|---|---|---|---|
+| Primavera, antes | 0,365 | 41 cm [medido] | unos 9 cm | 2,9 ha mojadas con el cauce |
+| **Primavera** | 0,060 | **14 cm** [medido] | 36 cm | 0 |
+| **Verano** | 0,006 | **3,5 cm** (máx. 4,1) [medido] | 46 cm | 0 |
+| Otoño / invierno | 0,020 / 0,030 | 7 / 9 cm [cálculo] | 43 / 41 cm | 0 |
+| **Crecida** (factor 4) | 0,099 | **19 cm** [medido] | 31 cm | 0,01 ha |
+| Crecida con factor 10 (tope del rango), o año húmedo con 4 | 0,159 | 25 cm [medido con 10] | 25 cm | 0,09 ha |
+
+- **Asentamiento:** deja 11 cm (antes 35); el régimen llega antes de 12 h de juego.
+- **Acequias:** toma la que baja de la superficie del río: **más de 36 cm de hondo en primavera y de 46 en verano**; en pasos de 10 cm, 40 y 50. La de 0,3 no toma ni en crecida. La de 0,5 (CA-50) sigue tomando: 19 cm al final a los 230 pasos. CA-49 no usa el río: igual.
+- **Muro, zanja y cancelación** (`Terraforming`): siguen en verde.
+- **Hash (semilla 1, con río):** día 1 12:00 `1fb1d7715106f1b8`, 24:00 `b8fc5e37be6a796c`; `data_hash` `2417323b9919…`. Las líneas base de 10 y 30 días caducan. No se ha pasado soak: renovarlas necesita el OK del usuario.
+
+## 2. Lo que se rompe (sin forzar; decide el usuario)
+
+1. **En verano las reglas dejan de ver el río.** Con 3,5 cm, ninguna celda del cauce llega a los 5 cm de `visible_min_depth_m`. Se sigue pintando (desde 1 cm), pero no cuenta como «Con agua»: **la franja verde de la orilla pasa de 10 m a 0 m cada verano** (`Summer_OnTheRiverLeftAlone_…`; con el caudal anterior no perdía nada) y todo el cauce queda como cortado y con barro. En año seco también se perdería el otoño (4,7 cm [cálculo]).
+   - **[PREGUNTA] Recomendada: bajar `visible_min_depth_m` a 0,02** (rango 0,01–0,2; 0,025 es justo: el 5 % menos hondo está en 2,9 cm). Respeta el caudal elegido. Afecta también a caminos y zanjas: se mide aparte.
+   - Alternativa: verano real de unos 0,015 m³/s [cálculo] (0,0025 en `data/`): rompe la proporción pedida.
+   - O aceptarlo: el río se seca para las plantas cada verano y la presa pasa a ser imprescindible.
+2. **La crecida ya no sale del cauce,** en ningún año y ni con el factor al tope: para llenarlo haría falta un factor de unos 48. Contradice «se extiende por el lecho de grava» y «el pico inunda la llanura cada año». A cambio, F6 y CA-18c (rellano de inicio) quedan con más margen.
+   - **[PREGUNTA] Recomendada: aceptarlo por ahora** y decidir el pico en la pregunta 2 de hidrología.
+
+## 3. Textos desfasados y propuesta
+
+| Documento | Dice | Propuesto |
+|---|---|---|
+| `hidrologia/especificacion.md:52` | «unos días crece y se extiende por el lecho de grava» | «unos días crece dentro de su cauce» (si se acepta §2.2) |
+| ídem `:198` (F1) | «0,006 m³/s por día natural, es decir, 518,4 m³ […] y unos 3.156 m³ por día de juego» | «0,0009855 m³/s por día natural, es decir, 85,1 m³ […] y unos 518 m³ por día de juego» |
+| ídem | «0,06 × 4 = 0,24 m³/s […] 62.208 m³»; «0,384 m³/s (99.532,8 m³)»; «0,12 m³/s (31.104 m³)» | «0,009855 × 4 = 0,0394 m³/s […] 10.218 m³»; «0,0631 m³/s (16.348 m³)»; «0,0197 m³/s (5.109 m³)» |
+| ídem | «0,06 × 6,0875 = 0,365 m³/s […] 0,365 + 0,24 = 0,605 m³/s, 1,66 veces» | «0,009855 × 6,0875 = 0,06 m³/s […] 0,06 + 0,039 = 0,099 m³/s, 1,66 veces» |
+| ídem `:352` (caso límite) | «con […] 1,83 m³/s el calado (~0,48 m) queda al límite […] puede desbordarse en una lámina fina cada primavera» | «con 0,06 m³/s el calado es de 14 cm y en la crecida de 19: el río no sale de su cauce de 0,5 m (medido, 2026-12-31)» |
+| ídem `:390` (Parámetros) | «0,06 / 0,006 / 0,02 / 0,03 (decisión […] 2026-12-23 […])» | «0,009855 / 0,0009855 / 0,003285 / 0,0049275 (por día natural; decisión del usuario, 2026-12-31: 0,06 / 0,006 / 0,02 / 0,03 ya multiplicados por `factor_calendario` 6,0875)» |
+| ídem `:393` (`factor_pico_crecida`) | muy alto: «El pico inunda la llanura cada año»; muy bajo: «Sin crecidas» | añadir «con el caudal del 2026-12-31 no sale del cauce en todo el rango» |
+| ídem `:528` (pregunta 17) | «cifras de calado y desborde con el caudal nuevo: pendiente de medir» | «medido el 2026-12-31: 14 cm en primavera, 19 en crecida, sin desborde» |
+| `obras-hidraulicas/especificacion.md:214` (caso 1) | «Hoy el río del valle lleva unos 41 cm y una de 0,3 m también toma; bajar su caudal queda pendiente» | «El río lleva 14 cm en primavera y 3,5 en verano (medido, 2026-12-31): toma desde 0,4 m de hondo en primavera y 0,5 en verano; la de 0,3 no» |
+| `obras-hidraulicas/pruebas.md:62` (CA-50) | «La mitad "una de 0,3 m no recibe" se retira […] lleva hoy unos 41 cm» | «… de 0,5 m de hondo THEN recibe agua; una de 0,3 m, no» (y su test) |
+| ADR-0020 `:468` (nota D4) | «el río lleva unos 41 cm» | «lleva unos 14 cm en primavera (medido el 2026-12-31)» |
+
+- **Siguen valiendo:** CA-05b, CA-05c y CA-30 de hidrología (dan su propio caudal en el GIVEN) y CA-49. ADR-0009 cita 1,83 m³/s como historia: no urge.
+- **Sin aprobar, para la principal:** `production/epics/obras-hidraulicas.md:131` (pendiente hecho), `production/epics/vegetacion.md:195` (pregunta 17: 35 y 9 cm), la tabla de `historia-038-zanja-presa-y-verano-seco.md`, `historia-051` (cabecera) y el hash de `.claude/rules/sesiones.md` (`53c88b320adbd892`).
