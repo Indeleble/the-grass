@@ -23,7 +23,7 @@ Fuera del encargo: `r1219-caudal` y `r1238-031-032` tampoco están integradas y 
 
 **Decisiones del usuario (2026-12-31):** seguir las recomendaciones de la tabla. r1021: **A**, terminar la 056 admitiendo `CurveBranches.cs` como sexto archivo y medir con el equipo en reposo. Hecho: trabajo sin guardar de r323 y r754 en commits en sus ramas; worktree de r487 retirado (la rama se conserva). En cola para cuando haya hueco de compilación: r748, r754, r1021.
 
-**Río (usuario, 2026-12-31):** se acepta que, con el caudal nuevo, la crecida de primavera no salga del cauce (**A**); las inundaciones volverán con la lluvia y las tormentas. Falta llevarlo a la especificación de hidrología al integrar r1219.
+**Río (usuario, 2026-12-31):** se acepta que, con el caudal nuevo, la crecida de primavera no salga del cauce (**A**); las inundaciones volverán con la lluvia y las tormentas. Falta llevarlo a la especificación de hidrología al integrar r1219. **Soak:** con OK para renovar las líneas base de 10 y 30 días tras integrar r1219, con el equipo en reposo.
 
 ## 2. Historias `Implementada`: qué hacer antes de cerrar
 Recuento (`contar-historias.ps1`): 1146 historias, 816 hechas, 35 implementadas, 106 listas, 123 bloqueadas, 50 partidas (16 con otro estado).
