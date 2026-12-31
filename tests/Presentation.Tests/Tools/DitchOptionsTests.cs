@@ -1,7 +1,6 @@
 using System;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Presentation.Tools;
-using TheGrass.Simulation.HydraulicWorks;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
@@ -12,19 +11,16 @@ public class DitchOptionsTests
     private const int HalfMetre = 5_000; // units of Elevation
 
     // The values of the base game (data/water/hydraulic_works/ditch_types.jsonc and data/game/tools/drawing.jsonc).
-    private static readonly DitchType Earth = new()
-    {
-        MinWidthCm = 20,
-        MaxWidthCm = 100,
-        WidthCm = 50,
-        MinDepthUnits = 2_000,
-        MaxChosenDepthUnits = 10_000,
-        DepthUnits = HalfMetre,
-        MinIntakeDepthUnits = 500,
-        MaxDepthUnits = 15_000,
-        DefaultSlope = new Ratio(0, 1),
-        MinCurveRadiusMm = 2_000,
-    };
+    private static readonly DitchLimits Earth = new(
+        MinWidthM: 0.2,
+        MaxWidthM: 1,
+        DefaultWidthM: 0.5,
+        MinDepthM: 0.2,
+        MaxDepthM: 1,
+        DefaultDepthM: 0.5,
+        MinIntakeM: 0.05,
+        MaxIntakeM: 1.5,
+        DefaultSlope: new Ratio(0, 1));
 
     private static readonly DitchSteps Steps = new(
         WidthStepM: 0.1, DepthStepM: 0.1, IntakeStepM: 0.05, SlopeStepMPerM: 0.001, MaxSlopeMPerM: 0.05);

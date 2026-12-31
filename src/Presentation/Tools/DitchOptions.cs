@@ -1,9 +1,24 @@
 using System;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
+
+/// <summary>The limits and first values of a ditch of the type the player traces, in metres, as its data says them.
+/// </summary>
+/// <param name="MaxDepthM">The deepest the player may choose.</param>
+/// <param name="MaxIntakeM">The deepest a ditch may be cut.</param>
+/// <param name="DefaultSlope">Fall of the bed per metre of ditch.</param>
+public sealed record DitchLimits(
+    double MinWidthM,
+    double MaxWidthM,
+    double DefaultWidthM,
+    double MinDepthM,
+    double MaxDepthM,
+    double DefaultDepthM,
+    double MinIntakeM,
+    double MaxIntakeM,
+    Ratio DefaultSlope);
 
 /// <summary>What one press of the buttons of the ditch moves, and the highest slope they reach, as the data of the
 /// drawing tools says them.</summary>
@@ -18,7 +33,6 @@ public sealed record DitchSteps(
 public sealed class DitchOptions
 {
     private const int MillimetresPerMetre = 1000;
-    private const int MillimetresPerCentimetre = 10;
 
     // The slope is counted in millionths of a metre per metre, a hundredth of the finest step data/ allows.
     private const int SlopeUnitsPerMetrePerMetre = 1_000_000;
@@ -33,25 +47,22 @@ public sealed class DitchOptions
     private int? _intake;
     private int _slope;
 
-    public DitchOptions(ToolPlan plan, DitchType type, DitchSteps steps)
+    public DitchOptions(ToolPlan plan, DitchLimits limits, DitchSteps steps)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(steps);
         _plan = plan;
         _width = (
-            type.MinWidthCm * MillimetresPerCentimetre,
-            type.MaxWidthCm * MillimetresPerCentimetre,
-            Rounded(steps.WidthStepM, MillimetresPerMetre));
-        _depth = (type.MinDepthUnits, type.MaxChosenDepthUnits, Rounded(steps.DepthStepM, Elevation.UnitsPerMetre));
-        _intakeRange = (
-            type.MinIntakeDepthUnits, type.MaxDepthUnits, Rounded(steps.IntakeStepM, Elevation.UnitsPerMetre));
+            Millimetres(limits.MinWidthM), Millimetres(limits.MaxWidthM), Millimetres(steps.WidthStepM));
+        _depth = (Units(limits.MinDepthM), Units(limits.MaxDepthM), Units(steps.DepthStepM));
+        _intakeRange = (Units(limits.MinIntakeM), Units(limits.MaxIntakeM), Units(steps.IntakeStepM));
         _slopeRange = (
             0,
             Rounded(steps.MaxSlopeMPerM, SlopeUnitsPerMetrePerMetre),
             Rounded(steps.SlopeStepMPerM, SlopeUnitsPerMetrePerMetre));
-        (WidthMm, Depth) = (type.WidthCm * MillimetresPerCentimetre, type.DepthUnits);
-        _slope = (int)Math.Min(_slopeRange.Max, type.DefaultSlope.FloorOf(SlopeUnitsPerMetrePerMetre));
+        (WidthMm, Depth) = (Millimetres(limits.DefaultWidthM), Units(limits.DefaultDepthM));
+        _slope = (int)Math.Min(_slopeRange.Max, limits.DefaultSlope.FloorOf(SlopeUnitsPerMetrePerMetre));
         Register();
     }
 
@@ -148,6 +159,10 @@ public sealed class DitchOptions
     private static int Up(int value, (int Min, int Max, int Step) range) => Math.Min(range.Max, value + range.Step);
 
     private static int Down(int value, (int Min, int Max, int Step) range) => Math.Max(range.Min, value - range.Step);
+
+    private static int Millimetres(double metres) => Rounded(metres, MillimetresPerMetre);
+
+    private static int Units(double metres) => Rounded(metres, Elevation.UnitsPerMetre);
 
     private static int Rounded(double value, int unitsPerOne) =>
         checked((int)Math.Round(value * unitsPerOne, MidpointRounding.AwayFromZero));
