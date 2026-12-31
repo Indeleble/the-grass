@@ -1,7 +1,7 @@
 # Historia 016a: Trazar una acequia recta en el valle y confirmarla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27 y 31
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Integración (con captura)
 > **Estimación**: M
@@ -25,10 +25,10 @@
 - `Game` no puede nombrar `DitchType` ni `IContentTable`: `BaseGameContent` da la tabla y el tipo por defecto, y `ValleyTools` los usa con `var`. Las reglas de caminos que pide `DitchPlanEvaluator` salen de `Session.RoadPlanning.Rules`.
 
 ## Criterios de aceptación
-- [ ] Test antes (aserción que falla, con las firmas puestas: tras dos puntos y varios fotogramas con publicaciones, no hay resumen): `DitchToolFeed` entrega cada publicación al controlador, declara la región del plano junto con el interés de arriba y da el resumen y el estado del panel.
-- [ ] Con la herramienta cerrada no pide región, no hay resumen y deshacer, rehacer, descartar y confirmar no hacen nada; las órdenes en cola se siguen leyendo. Con la de caminos o la de terreno abierta, su región no cambia.
-- [ ] El estado del panel tras confirmar dice el motivo: una orden devuelta usa `DitchRejectionTexts`; lo demás, los textos comunes (`RoadRejectionTexts.StatusOf`).
-- [ ] `BaseGameContent` da los tipos de acequia y el que traza la herramienta (`earth`). Test con los datos del juego: límites de 0,2 a 1 m y 0,5 × 0,5 m por defecto.
+- [x] Test antes (aserción que falla, con las firmas puestas: tras dos puntos y varios fotogramas con publicaciones, no hay resumen): `DitchToolFeed` entrega cada publicación al controlador, declara la región del plano junto con el interés de arriba y da el resumen y el estado del panel. — `DitchToolFeedTests.TwoPointsAndSomeFrames_…`, `Open_DeclaresTheRegion…`
+- [x] Con la herramienta cerrada no pide región, no hay resumen y deshacer, rehacer, descartar y confirmar no hacen nada; las órdenes en cola se siguen leyendo. Con la de caminos o la de terreno abierta, su región no cambia. — `DitchToolFeedTests.Closed_…`, `WithAnotherToolOpen_…`, `Status_OfAReturnedOrder_…`
+- [x] El estado del panel tras confirmar dice el motivo: una orden devuelta usa `DitchRejectionTexts`; lo demás, los textos comunes (`RoadRejectionTexts.StatusOf`). — `DitchToolFeedTests.Status_…` (dos)
+- [x] `BaseGameContent` da los tipos de acequia y el que traza la herramienta (`earth`). Test con los datos del juego: límites de 0,2 a 1 m y 0,5 × 0,5 m por defecto. — `BaseGameContentTests.ToolDitch_RealData_…`
 - [ ] **En el juego, con el MCP** (valle, semilla 1): el botón de acequias abre la herramienta; cada clic sobre el suelo pone un punto; el doble clic termina el trazo; Intro y «Confirmar» confirman. Deshacer, rehacer, descartar, Esc y clic derecho actúan sobre ese plano. Con el diálogo de descartar abierto, Intro lo acepta y no confirma.
 - [ ] **Existe**: al confirmar, el plano se vacía. Trazar otra vez por el mismo sitio da un problema en el panel (la cara ya tiene canal).
 - [ ] Un plano de caminos o de terreno pendiente sigue igual tras trazar y confirmar una acequia, y al revés (CA-03d). El panel muestra siempre el de la herramienta abierta.
@@ -58,6 +58,14 @@ Tests: `tests/Presentation.Tests/Tools/DitchToolFeedTests.cs` (nuevo) y `tests/S
 
 Si algo de esto no funciona, la sesión para y lo dice; no añade un sexto archivo.
 
+## Notas de implementación (r1264)
+- `Game` no puede nombrar `TheGrass.Simulation.Preview` ni `Presentation` `IContentTable` (tests de arquitectura): el evaluador se construye en `ToolDitchData.EvaluatorWith` (`BaseGameContent.cs`).
+- El id `earth` es una constante de `BaseGameContent`: hay un solo tipo y el jugador no lo elige.
+- `[PREGUNTA: aplicada la recomendada]` Con otra herramienta abierta, el plano de acequias se dibuja tenue, como el de terreno.
+- Para quien revise: el comentario de `ToolSelector.cs` sobre `ditches` («the game does not mount it yet») ya no es cierto; es un sexto archivo y no se ha tocado.
+- `ValleyTools.cs` pasa de 274 a unas 320 líneas (umbral orientativo, 300).
+- Deuda: TD-535 (EXACTA, M) no se dispara; las CARPETA de `src/Content` tampoco (no cambia ningún validador ni dato).
+
 ## Fuera de alcance
 - La clase de cada parte, los motivos sobre el terreno, el texto junto al cursor, la marca «en cola» y llevar la vista al problema (016b).
 - El fantasma hasta el cursor (016c), los botones de tamaño (016d), «A nivel» (016e) y las curvas (016f).
@@ -85,10 +93,19 @@ Nada: ni datos ni simulación.
 - `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchToolFeedTests"`: fallan los 14. Ejemplos: `TwoPointsAndSomeFrames_GiveTheSummaryAndTheStateOfThePanel`, `Assert.Equal() Failure: Expected: Tuple (0, False) Actual: Tuple (null, null)`; `Open_DeclaresTheRegionOfThePlanWithTheInterestFromAbove`, `Expected: [0, 1, 2, 4, 5, ···] Actual: []`.
 - `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~BaseGameContentTests.ToolDitch"`: `System.NotImplementedException`.
 **Verde final**:
-**Capturas** (una sesión sin ventana que no pueda tomarlas lo dice aquí y no las da por hechas):
+- `dotnet build TheGrass.sln -m:1`: 0 avisos, 0 errores. `dotnet format --verify-no-changes`: sin cambios.
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 3989, Simulation 12294 (1 omitido), 0 fallos. Después solo se quitaron dos `using` (build, formato y los 14 de `DitchToolFeedTests` en verde).
+- Las lentas no se pasan: no cambian ni datos ni simulación, y en `src/Content` solo hay un método de lectura nuevo (hash igual).
+- En `AFrameWithNothingNew_…` se corrigió el test tras el rojo: la primera `TakeDrawing` reservaba memoria dentro del bucle medido; ahora se toma antes.
+**Capturas** (una sesión sin ventana que no pueda tomarlas lo dice aquí y no las da por hechas): **NO VERIFICADO, sin capturas y sin probar en el juego.** `run_project` del MCP pide una confirmación que la sesión sin ventana no puede dar («confirmation was cancelled»). Quedan sin marcar los tres últimos criterios. Qué mirar (valle, semilla 1):
+1. A 1280×720: tres botones en la barra («Acequia» el tercero, a la derecha del de terreno); al pulsarlo se abre su panel.
+2. Cada clic sobre el suelo pone un punto y el doble clic termina el trazo. Un solo punto no dibuja nada (el fantasma es la 016c). Con tres puntos: franja gris de 0,5 m pegada al suelo, sin rejilla.
+3. Intro y «Confirmar» vacían el plano; repetir el trazo encima da «1 problema» en el panel.
+4. Deshacer, rehacer, descartar, Esc y clic derecho actúan sobre el plano de acequias; con el diálogo de descartar abierto, Intro lo acepta y no confirma.
+5. Al pasar entre caminos, terreno y acequias, el panel muestra el de la herramienta abierta y los otros planos siguen (dibujados tenues).
 
 ## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
