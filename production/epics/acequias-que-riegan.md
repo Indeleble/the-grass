@@ -18,7 +18,7 @@ Sin fichas todavía: `/create-stories` parte de estas filas y cuenta los archivo
 | AR3 | La acequia atraviesa un muro, abierta o cubierta (recoge OH5 y OH6) | obras, regla 13; extensión, tabla de causas y CE-27; ADR-0020 D5 y notas del 2026-12-12 y del 2026-12-31 | — |
 | AR4 | Muro levantado sobre una acequia. Hoy la validación no lo mira | obras, regla 3, casos 5 y 25 y CA-66; terraformación, regla 11 y CA-97; ADR-0008, nota del 2026-12-31 | AR3 |
 | AR5 | Prueba con agua de la acequia con pared, también corriendo sobre un muro (`/spike`) | ADR-0020, notas del 2026-12-31 | — |
-| AR6 | Pared: datos y F1; construir y guardar; agua en GPU; herramienta; dibujo (unas 5 historias) | obras, reglas 3, 4 y 13 y F1; extensión, reglas 28 y 32 | AR5; **C7 abierta** (qué celda de la cara lleva la pared y si una pasarela la cruza) |
+| AR6 | Pared: datos y F1; construir y guardar; agua en GPU; herramienta; dibujo (unas 5 historias) | obras, reglas 3, 4 y 13 y F1; extensión, reglas 28 y 32 | AR5; **C7 abierta** (qué celda de la cara lleva la pared y si una pasarela la cruza); **S1 abierta** (qué hace «a nivel» con pared: `production/informes/cambios-de-diseno/impacto-2026-12-31-sentido-del-agua.md`) |
 | AR7 | Tipo de piedra: datos, material y aspecto | obras, reglas 1 y 4, `bed_infiltration_factor`, `bed_stone_m3_per_m2` (valor por fijar), CA-67 y CA-68; ADR-0013 y ADR-0020, notas del 2026-12-31 (id del tipo por fijar) | 033 de obras |
 | AR8 | Dato de filtración de los muros, `seepage_mm_per_day`, a 0 | hidrología, regla 15; terraformación, Parámetros | — |
 | AR9 | Después del MVP: formas y materiales realistas de la pared | obras, regla 3 | AR6 y diseño |

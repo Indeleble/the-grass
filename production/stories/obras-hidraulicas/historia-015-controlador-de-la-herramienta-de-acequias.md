@@ -59,7 +59,7 @@ Tests: `tests/Presentation.Tests/Tools/` (dos archivos nuevos; `TerrainPlanContr
 ### Preguntas abiertas
 - `[PREGUNTA: aplicada la recomendada]` Texto del plano que no cambia nada: «El plano no excava ninguna acequia nueva» / «The plan digs no new ditch».
 - `[PREGUNTA: aplicada la recomendada]` Si al revalidar han cambiado las caras de una acequia, aunque la clase y el motivo sean los mismos, no se envía.
-- `[PREGUNTA]` Reabrir un trazo **por su arranque** lo invierte (base, regla 11), y con él el sentido del agua: el arranque pasa a ser el último punto puesto. No lo decide esta historia; la 016 decide si la acequia admite reabrir por el arranque o si se conserva el sentido.
+- Cerrada (decisión del usuario, 2026-12-31): da igual por qué punta se reabra un trazo, porque el fondo lo decide el terreno. La [015g](historia-015g-el-fondo-lo-decide-el-terreno.md) sustituye el criterio «el primer punto es el arranque» y cambia su test.
 
 ## Fuera de alcance
 - Imán, guías, trazo libre, invertir sentido, fijar solera, empalmar, perfil dibujado (lo de la 014).

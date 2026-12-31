@@ -1,64 +1,71 @@
-# Historia 015e: La acequia que nace de un corte no empieza más alta que el final de la anterior
+# Historia 015e: La acequia que nace de un corte no queda más alta que la anterior donde se tocan
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Bloqueada (hasta que la 015 esté integrada; la excepción a la regla 32 está aprobada y aplicada, 2026-12-31)
+> **Estado**: Bloqueada (015g, 015h y 015i)
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1232: excepción aprobada y preguntas cerradas; creada al cerrar la revisión previa de la 015d)
+> **Última actualización**: 2026-12-31 (r1240: reescrita con el punto compartido, porque el fondo ya no sigue el sentido del trazo; r1232: excepción aprobada; creada al cerrar la revisión previa de la 015d)
 
 ## Contexto
-**Origen**: criterio de la 015d que no se pudo hacer (hallazgo 4 de `previa-r1221-015d.md`). El usuario lo decidió el 2026-12-31 y aprobó ese día la excepción a la regla 32.
+**Origen**: criterio de la 015d que no se pudo hacer (hallazgo 4 de `previa-r1221-015d.md`). El usuario lo decidió el 2026-12-31. Ese mismo día decidió que el fondo lo decide el terreno (`production/informes/sentido-del-agua-2026-12-31.md`): «arranque» y «final» dejan de servir y se habla del **punto compartido**.
+**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), regla 32 («Toma»); `agua/obras-hidraulicas/especificacion.md` (aprobada), regla 3 y F1.
 **Pruebas**: CE-102 de `pruebas-extension.md`.
-**Especificación**: `interfaz/herramientas-de-trazado/extension.md` (aprobada), regla 32; `agua/obras-hidraulicas/especificacion.md` (aprobada), regla 3 y F1.
 **Requisitos**: TR-trazado-009.
-**ADR**: ADR-0020 (aprobado), D2; ADR-0016 (aprobado), D3.
+**ADR**: ADR-0020 (aprobado), D2 y su nota del 2026-12-31; ADR-0016 (aprobado), D3.
 **Ensamblados**: Presentation y Simulation (vista previa) · **APIs de Godot**: ninguna
 
-### Qué hay hoy (leído en el código)
-- Cambiar ancho u hondo con dos o más puntos parte el trazo (`StrokeCut`). La acequia nueva toma su hondo como toma (`PlanHistory.Do`, `StrokeBed.AtItsDepth`): con menos hondo arranca más alta que el final de la anterior.
+### Qué hay hoy (leído en el código, `296ddfb49`)
+- Cambiar ancho u hondo con dos o más puntos parte el trazo (`StrokeCut`). La nueva toma su hondo (`PlanHistory.Do`, `StrokeBed.AtItsDepth`): con menos hondo queda más alta que la anterior en el punto del corte.
 - El trazo terminado no guarda que el siguiente nació de un corte suyo.
-- El final de la anterior depende del terreno: solo lo sabe la vista previa (`DitchTracePreview.Levels`). El comando ya lleva una cota absoluta (`Pins`), así que el manejador no cambia.
-
-## Texto aprobado (usuario, 2026-12-31; ya está en las especificaciones)
-- `extension.md`, regla 32, **Toma**: «Mientras el jugador no la toca, es igual al hondo y lo sigue. **La excepción es la acequia que empieza al partir un trazo por un cambio de ancho o de hondo: no empieza más alta que el final de la anterior y, si hace falta, su toma queda más honda que el hondo elegido** (decisión del usuario, 2026-12-31).»
-- `obras-hidraulicas`, regla 3 (**Ancho, hondo y toma**) y variable `profundidad_toma` de F1: la misma excepción a «por defecto, igual al hondo».
+- El fondo de la anterior en ese punto depende del terreno: solo lo sabe la vista previa (`DitchTracePreview.Levels`).
+- El punto compartido puede ser el lado alto o el lado bajo de la nueva. La orden solo fija el lado alto; la 015i trae el cálculo que baja el otro extremo desde él.
 
 ## Criterios de aceptación
-- [ ] Test antes, con la aserción que falla: terreno plano a 10,00 y pendiente 0; primera acequia de hondo 0,5 (final a 9,50); corte con hondo 0,3: la nueva arranca a 9,50 y no a 9,70. El manejador acepta el comando.
-- [ ] En pendiente y con menos hondo tras el corte, la solera de arranque de la nueva no supera la solera final de la anterior.
-- [ ] Si con el hondo elegido ya arranca igual o más baja, no cambia nada.
-- [ ] Dos cortes seguidos: cada acequia se compara con la inmediatamente anterior.
-- [ ] Un trazo que no nace de un corte (terminado y empezado aparte, aunque toque el final de otro) no tiene límite.
-- [ ] Si la toma que hace falta pasa del máximo del tipo, el plano se rechaza con el motivo de hoy; no se arranca más alta en silencio.
-- [ ] Si el jugador toca la toma de la acequia nueva, puede subirla por encima del final de la anterior.
-- [ ] Si el final de la anterior cae en una boca, el límite cuenta igual, con la solera de su última cara.
+- [ ] Test antes, con la aserción que falla: terreno plano a 10,00 y pendiente 0; primera acequia de hondo 0,5 (fondo a 9,50); corte con hondo 0,3: la nueva queda a 9,50 en el punto compartido, y no a 9,70. El manejador acepta el comando.
+- [ ] Lo mismo con el punto compartido en el lado alto de la nueva (se sigue cuesta abajo) y en el lado bajo (cuesta arriba), con pendiente 0 y con 0,002.
+- [ ] Si con el hondo elegido ya queda igual o más baja en ese punto, no cambia nada: es un límite, no una igualdad como en la 015i.
+- [ ] Dos cortes seguidos: cada acequia se compara con la inmediatamente anterior, ya calculada.
+- [ ] Un trazo que no nace de un corte (terminado y empezado aparte, aunque toque la punta de otro del plano) no tiene límite.
+- [ ] Si el corte que hace falta pasa del tope, el plano se rechaza con `ditch_too_deep`; no queda más alta en silencio.
+- [ ] Si el jugador toca la toma de la acequia nueva, manda la toma.
+- [ ] Si el punto compartido cae en una boca de la anterior, el límite cuenta igual, con la solera de esa cara.
+- [ ] «A nivel» en la nueva: vale el más bajo de los dos fondos, el suyo a nivel y el del límite.
+- [ ] Reabrir la anterior o la nueva por cualquier punta y dejarlas igual no cambia el resultado.
 - [ ] Deshacer el corte sigue siendo un solo paso, y rehacerlo devuelve el límite.
 
 ## Archivos
-Producción: 4 previstos; se vuelven a contar al desbloquear.
+Producción: 5 (≤ 5), contados con la 015i hecha.
 - src/Presentation/Tools/PlanStroke.cs (que un trazo sigue a otro por un corte)
 - src/Presentation/Tools/PlanHistory.cs (el corte lo marca)
-- src/Simulation/Preview/DitchPlanEvaluator.cs (`DitchTrace` lo lleva y el evaluador aplica el límite)
-- El archivo donde la 015 arme cada `DitchTrace` desde su `PlanStroke`
+- src/Presentation/Tools/DitchPlanController.cs (`TraceOf` lo pasa a `DitchTrace`)
+- src/Simulation/Preview/DitchPlanEvaluator.cs
+- src/Simulation/Preview/DitchJoint.cs (de la 015i: también «no más alta que»)
 
-Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs` y `tests/Presentation.Tests/Tools/DitchOptionsTests.cs`.
+Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`, `tests/Presentation.Tests/Tools/DitchOptions*Tests.cs` y `DitchPlanControllerTests.cs`.
 
 ## Fuera de alcance
 - Unir las dos acequias en una sola.
+- Continuar una acequia ya construida (015i).
 
 ## Preguntas abiertas
 Ninguna. Cerradas el 2026-12-31 (decisión del usuario, las recomendadas):
-- Si el jugador toca luego la toma de la acequia nueva, puede subirla por encima del final de la anterior: la excepción solo cubre la toma sin tocar.
-- Si el final de la anterior cae en una boca, el límite cuenta, con la solera de su última cara.
+- Si el jugador toca luego la toma de la acequia nueva, puede subirla: la excepción solo cubre la toma sin tocar.
+- Si el punto compartido cae en una boca, el límite cuenta, con la solera de esa cara.
 
 ## Qué cambia en el hash, la huella y el soak
 El estado y los comandos no cambian. Toca `src/Simulation`: hash con río una vez (debe salir igual).
 
 ## Dependencias
-- Depende de: 015d y 015 (integrada). El cambio de la regla 32 ya está aplicado.
+- Depende de: 015g, 015h y 015i. Ya integradas: 015d y 015.
+- Desbloquea: 016.
 - En serie con: las que toquen `PlanHistory.cs`, `PlanStroke.cs` o `DitchPlanEvaluator.cs`.
+
+## Evidencias
+**Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
+**Fallo inicial**:
+**Verde final**:
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
