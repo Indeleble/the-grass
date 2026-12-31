@@ -78,11 +78,11 @@ Nada, salvo que haga falta un arreglo; entonces, solo con acequias.
 - (b) el fondo de la zanja puede quedar por encima de la celda (`DitchCells.Update`): 3 fallos. `Expected: 0 Actual: 2062`; `AFillingTrench_…`: `Range (9,89 - 9,91) Actual: 10,05`.
 - (c) la caída sin límite de pendiente (`ChannelFlux.SurfaceSeenFrom`): con los primeros tests no caía ninguno; se añadió `WaterThatFallsIntoTheTrench_…`, que falla: `Assert.Equal() Collections differ: [1922, 1948, …] / [1925, 1952, …]`.
 
-**Verde final** (mismo comando): 23 pasan, 1 omitido (el defecto). Arnés `channel-water-trench-out`, `channel-water-trench-in` y `channel-water-straight0`: PASS (IoU 1,00000; mayor diferencia 3, 2 y 5 unidades).
+**Verde final** (mismo comando): 23 pasan, 1 teoría omitida (el defecto; dos casos). Arnés `channel-water-trench-out`, `channel-water-trench-in` y `channel-water-straight0`: PASS (IoU 1,00000; mayor diferencia 3, 2 y 5 unidades).
 
 | Caso | L/s (referencia) | Altura a 50 m, m (referencia) | Otros |
 |---|---|---|---|
-| A llana 0,5 × 0,6 | 30 (30) | 0,233 (0,239) | zanja 9,683; boca 0,283 |
+| A llana 0,5 × 0,6 | 30 (30) | 0,233 (0,234) | zanja 9,683; boca 0,283 |
 | A inclinada 0,5 × 0,6 | 30 (30) | 0,114 (0,120) | zanja 9,509; boca 0,115 |
 | E llana 0,5 × 0,3 | 15 (15) | 0,162 (0,163) | última solera 9,70 |
 | E inclinada 0,5 × 0,3 | 30 (30) | 0,115 (0,120) | |
@@ -98,12 +98,14 @@ Cruce: la zanja pasa de 9,70 a los 2078 s y la segunda lleva 15 L/s. Desborde: p
 | Paso y subpasos | 0,5 m, 30 L/s | 1 m, 60 L/s |
 |---|---|---|
 | 2 s, N = 2 (planificador) | 0,120 | 0,120 |
-| 2 s, N = 3 a 16 | 0,115 | 0,106 |
-| 60 s, N = 36 (planificador, paso del juego) | **0,200** | — |
-| 60 s, N = 60 | 0,120 | — |
-| 60 s, N = 120 | 0,115 | — |
+| 2 s, N = 3, 4 y 8 | 0,114 a 0,115 | 0,106 |
+| 60 s, N = 52 (planificador, paso del juego) | **0,139** | **0,139** |
+| 60 s, N = 60 | 0,120 | 0,120 |
+| 60 s, N = 120 | 0,115 | 0,106 |
 
-En el paso del juego la acequia de 0,5 m va un 75 % más llena que la de Manning. Es distinto de la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) (difusión θ). Propuesta: historia propia (planificador o tope), con su medida de coste; toca el hash. Las referencias inclinadas de esta historia (0,120) están afectadas; las de 0,5 m entran en el ± 10 %.
+En el paso del juego la acequia va un 21 % (0,5 m) o un 31 % (1 m) más llena de lo que da su caudal. Es distinto de la [049](historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) (difusión θ). Propuesta: historia propia (planificador o tope), con su medida de coste; toca el hash. Las referencias inclinadas de esta historia (0,120) están afectadas; las de 0,5 m entran en el ± 10 %.
+
+**Ojo al montar pruebas**: el planificador solo cuenta las caras que le traen las entradas. Un montaje que meta los canales directamente en el solver debe repetirlos en la primera entrada (lo hace `BuiltDitchRig`); sin eso, elige pocos subpasos y la acequia oscila y rebosa.
 
 **Decisiones propias**: una sola geometría para A y E (trazo de la celda 10 a la 60, zanja a un lado u otro); el aporte entra subpaso a subpaso; los casos de cruce usan 50 m por acequia; la hondonada ocupa 5 celdas de todo el ancho; balsas de 1 × 10 celdas.
 
