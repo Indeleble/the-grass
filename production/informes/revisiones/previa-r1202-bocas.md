@@ -3,8 +3,10 @@
 > Sesión `r1207-revisar-041`, solo lectura · 2026-12-31 · diff `main...sesion/r1202-bocas` (`9547a4c90`)
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
-Deuda solucionable pendiente: 1
+Hallazgos abiertos: 3
+Deuda solucionable pendiente: 0
+
+> Recuento tras el repaso `r1208-repaso-041` (2026-12-31), al final. La primera pasada dejó 5 hallazgos y 1 deuda; los apartados siguientes son los suyos, sin cambios.
 
 Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchMouths.Cut`: en arcos pierde trozos y en esquinas mete la acequia en el hueco.
 
@@ -60,3 +62,32 @@ Repartir la cadena, la captura y el paso al manejador están bien. Falla `DitchM
 | Orilla que no queda por encima: deja de ser hueco en cadena | Decide el usuario, con la medida de abajo. No cuenta como hallazgo. |
 
 **Medida para la última**, en el valle de los tests (una sola semilla), con rectas de 160 m al azar: no se cortan 141 de 10 785 pasos por el cauce (1,3 %), 474 de 5 145 por ramblas (9 %), 51 de 8 782 por la charca y ninguno por los meandros. Los ejemplos vistos son pasos de 1 a 4 celdas, no cruces anchos. Alternativa: que baste con estar por debajo de una de las dos orillas; cortaría más ramblas, pero la boca del lado bajo la rechazaría el manejador (`ditch_mouth_without_hole`), así que exige más cambios.
+
+## Repaso de `3e8e5ed85`..`09799c765` (r1208, 2026-12-31)
+**Los cinco de arriba**: 2, 3 y 5 cerrados. Del 1 queda un caso (hallazgo 6) y el arreglo del 4 trae un defecto nuevo (hallazgo 7). El test va antes que el arreglo y el refactor, aparte.
+
+**Pruebas**: `Preview` y `BuildDitchTests`, 205 superados. Rápidas enteras, lentas y `comprobar-antes-de-revisar.ps1`: no repetidas.
+
+**Barrido repetido**, con semillas nuevas, sobre el ensamblado de la rama:
+- Con comprobación propia, 160 000 trazos de una recta o un arco: 43 824 con corte, 0 rechazos del manejador, ninguna excepción y 1 plan no construible. Los tramos de tierra sin acequia pasan de 50 mm en 7 casos, todos arcos que rozan la orilla (el mayor, 1,5 m).
+- Con el barrido de la rama, otros 100 000 (5 clases): 0 fallos.
+- Trazos casi pegados a una orilla, que ninguno de los dos cubre: de ahí sale el hallazgo 6.
+
+6. **[MEDIO] Un trazo largo pegado a la orilla sigue desapareciendo sin aviso.**
+   - **Dónde**: `DitchMouths.cs:222-226` (`IsSliver`, rama `IsAlong`): no pone límite al largo.
+   - **Ejemplo**: recta (31992,54401)→(32001,7403) con agua en la columna 16. Son 41,8 m de tierra en 22 caras, a 8 mm de la orilla como mucho: 0 acequias, ningún motivo y ningún comando.
+   - **Medida**: 6 000 trazos con los extremos a ± 10 mm de la línea de la orilla: 1 253 pierden más de 1 m (695, más de 10 m) y en 37 de ellos el resto del plan se envía sin ese trozo. A mano alzada es muy raro, pero el jugador sí lo dibujó. `IsAlongTheShore` (`DitchPlanEvaluatorTests.Cuts.cs:372`) da por bueno lo mismo, así que el barrido no lo ve.
+   - **Arreglo**: descartar por `IsAlong` solo si el trozo es corto (por ejemplo, menos de una celda); si no, rechazarlo con su motivo, como los demás sin corte. El mismo límite en el test, y este ejemplo en rojo antes.
+
+7. **[MEDIO] Una zanja abierta en terreno rellenado se toma por tierra y la acequia la cruza sin partirse.**
+   - **Dónde**: `DitchMouths.cs:86` (`IsFilled`): `FillCount > 0` también vale para el relleno anterior a la zanja, que queda debajo de ella.
+   - **Ejemplo ejecutado**: explanada rellenada 2 m, zanja de 1 m de hondo que sale por su borde a terreno más bajo, y un trazo que la cruza. Sale 1 acequia construible, que el manejador acepta; con las mismas cotas sin relleno, salen 2. Si la zanja no sale a terreno más bajo, también salen 2.
+   - **Consecuencia**: incumple el criterio 3 (dos acequias) y el 7: la celda está 1 m más baja que su vecina de tierra.
+   - **Arreglo**: en una zanja, contar como rellenada solo la celda que esté en `Filled` de un encargo posterior al último que la excavó, y mantener la comparación de cotas. Test con ese ejemplo.
+
+8. **[MENOR] Comentarios en `DitchPlanEvaluatorTests.Cuts.cs`**: el de la línea 272 mide 162 caracteres y los de 310 y 311 son dos frases sueltas sobre lo mismo. Recortar y unir.
+
+**Lo que se pedía juzgar**
+- **2 de 250 000 con `ditch_faces_mismatch`: aceptable.** Aquí, 1 de 43 824 con corte. No se calla, para el plano entero (regla 27) y basta mover el trazo unos centímetros. Para la 016: el texto de ese motivo tiene que decirle al jugador que mueva el trazo.
+- **No restar sin más las celdas `Filled`: correcto, cumple el criterio 7.** Una celda a medio rellenar sigue más baja que la tierra y sigue siendo hueco (`Evaluate_AlongABedFilledHalfway_IsDiscarded`). Rectifica el arreglo propuesto en el hallazgo 4. Lo que falla es lo contrario (hallazgo 7).
+- **Descarte de esquirlas**: por el largo mínimo (5 mm de media por cara) está bien, también con una sola boca. Por cercanía a la orilla, no: hallazgo 6.
