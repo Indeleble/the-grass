@@ -15,8 +15,8 @@ Con el río a 0,06 m³/s, el verano lleva 3,5 cm y no llega a los 5 cm de `visib
 - [x] CA-H052-4: `visible_min_depth_m` vale 0,02. — `HydrologyParametersTests`
 
 ## Quién usa cada mínimo
-- **De las obras** (0,05): cortes, vaciados, montones (también dónde nace uno automático) y taludes de cierre de una cancelación. Todos lo leen de `Stockpiles`.
-- **Visible** (0,02): celda «Con agua», orilla verde, barro y corte del cauce, asentamiento inicial. Los caminos (frenar al vadear, desgaste) también, pero no están montados. Beber y regar a mano no están programados; sus especificaciones citan el visible.
+- **De las obras** (0,05): cortes, vaciados, montones ya puestos y taludes de cierre de una cancelación. Todos lo leen de `Stockpiles`.
+- **Visible** (0,02): dónde nace un montón automático (regla 5; lo corrige la [054](historia-054-el-monton-automatico-no-nace-en-agua-visible.md)), celda «Con agua», orilla verde, barro y corte del cauce, asentamiento inicial. Los caminos (frenar al vadear, desgaste) también, pero no están montados. Beber y regar a mano no están programados; sus especificaciones citan el visible.
 
 ## Archivos
 Producción: 6 en toda la rama (con el caudal, que solo toca `hydrology.jsonc`).
@@ -50,4 +50,4 @@ Load_AValueOnTheBoundary_IsAccepted("underwater_min_depth_m", 0.01 y 0.2): key n
 - Sin regla que obligue a que el mínimo de las obras sea mayor que el visible: los dos son válidos en cualquier orden.
 
 ## Revisión de código
-Autorrevisión: el único constructor de `Stockpiles` en `src/` es el de `SessionTerraforming`; `UnderwaterProcess`, `ClosingSurroundings` y `StockpileSurplus` lo leen de ahí. El dato entra en el hash del contenido. Falta la revisión independiente (toca `src/Simulation`).
+Autorrevisión: el único constructor de `Stockpiles` en `src/` es el de `SessionTerraforming`; `UnderwaterProcess` y `ClosingSurroundings` lo leen de ahí. `StockpileSurplus` también lo leía, por error: hallazgo M2 de la revisión independiente (r1246), cerrado en la 054. El dato entra en el hash del contenido. Revisión independiente: `previa-r1219-caudal.md`.

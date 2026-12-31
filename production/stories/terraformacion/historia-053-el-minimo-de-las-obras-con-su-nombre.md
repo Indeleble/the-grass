@@ -9,19 +9,18 @@ Desde la 052 las obras tienen su mínimo, `UnderwaterMinDepthM`, pero el código
 
 ## Criterios de aceptación
 - [ ] CA-H053-1: `Stockpiles` y `CellExtractionQuery` toman el mínimo de `TerraformingParameters`, sin el parámetro `visibleMinDepthM`. Fallo inicial: un test de `CellExtractionQuery` con `UnderwaterMinDepthM` cambiado.
-- [ ] CA-H053-2: ni los nombres ni los comentarios de `World/Terraforming` llaman «visible» o «seen as water» a ese mínimo (`VisibleDepthMm`, `EntersWaterAtMm`).
+- [ ] CA-H053-2: ni los nombres ni los comentarios de `World/Terraforming` llaman «visible» o «seen as water» a ese mínimo (`Stockpiles.VisibleDepthMm`, `EntersWaterAtMm`). `SurplusGround.VisibleDepthMm` conserva el nombre: es el visible de verdad (historia 054).
 - [ ] CA-H053-3: el hash de SimCli no cambia.
 
 ## Archivos
-Producción: 5.
+Producción: 4.
 - `src/Simulation/World/Terraforming/Stockpiles.cs`
 - `src/Simulation/World/Terraforming/CellExtractionQuery.cs`
-- `src/Simulation/World/Terraforming/StockpileSurplus.cs`
 - `src/Simulation/World/Terraforming/UnderwaterProcess.cs`
 - `src/Simulation/Session/SessionTerraforming.cs`
 
 ## Dependencias
-Tras la 052. Va antes de que minería monte la extracción de celdas. Comparte `StockpileSurplus.cs` con la 051: no van a la vez.
+Tras la 052 y la 054. Va antes de que minería monte la extracción de celdas.
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
