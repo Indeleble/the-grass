@@ -10,10 +10,7 @@ namespace TheGrass.Simulation.Tests.Preview;
 /// <summary>Story obras-hidraulicas 041: the stretches of a chain of cells that stay out of the holes.</summary>
 public sealed class DitchMouthsTests
 {
-    private const int Land = 100;
-    private const int Low = 50;
-
-    // A chain is told a letter per cell: L land, h a lower cell of water or trench, f one filled back to the land.
+    // A chain is told a letter per cell: L land, h hole.
     [Theory]
     [InlineData("LLLhhh", "0+3>")]
     [InlineData("hhhLLL", "<2+3")]
@@ -22,13 +19,11 @@ public sealed class DitchMouthsTests
     [InlineData("hhLhh", "<1+2>")]
     [InlineData("hhhh", "")]
     [InlineData("LLLL", "0+3")]
-    [InlineData("LLfffLL", "0+6")]
     public void Split_GivesTheStretchesOfLandWithTheirMouths(string cells, string expected)
     {
         var chain = cells.Select((_, i) => new CellIndex(i)).ToList();
-        var candidates = chain.Where(cell => cells[cell.Value] != 'L').ToHashSet();
 
-        var stretches = DitchMouths.Split(chain, candidates, cell => cells[cell.Value] == 'h' ? Low : Land);
+        var stretches = DitchMouths.Split(chain, cell => cells[cell.Value] == 'h');
 
         Assert.Equal(expected, string.Join(",", stretches.Select(Told)));
     }
@@ -50,7 +45,7 @@ public sealed class DitchMouthsTests
             var cells = CellsOf(stroke, faces, shape);
             var holes = Enumerable.Range(0, shape.CellCount).Select(cell => new CellIndex(cell))
                 .Where(cell => shape.CellAt(cell).X is 8 or 15 or 16).ToHashSet();
-            var stretches = DitchMouths.Split(cells, holes, cell => holes.Contains(cell) ? Low : Land);
+            var stretches = DitchMouths.Split(cells, holes.Contains);
 
             Assert.NotEmpty(stretches);
             var cuts = DitchMouths.Cut(stroke, faces, stretches, shape, minRadiusMm: 2_000, holes.Contains);

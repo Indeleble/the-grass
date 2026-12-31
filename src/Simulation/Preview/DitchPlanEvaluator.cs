@@ -57,7 +57,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
         for (var source = 0; source < plan.Traces.Length; source++)
         {
-            foreach (var part in PartsOf(plan.Traces[source], holes))
+            foreach (var part in PartsOf(plan.Traces[source], holes, terrain))
             {
                 var preview = PreviewOf(part, survey) with { Source = source };
                 planned.UnionWith(preview.Order?.Faces ?? []);
@@ -77,7 +77,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             : null;
 
     // What is left of a drawn trace out of the holes, each part with the arcs of it that were opened.
-    private List<Part> PartsOf(DitchTrace drawn, DitchHoles holes)
+    private List<Part> PartsOf(DitchTrace drawn, DitchHoles holes, CaptureTerrainReader terrain)
     {
         var limits = types.Contains(drawn.TypeId) ? LimitsOf(drawn.TypeId) : (CurveLimits?)null;
         var (stroke, opened) = limits is { } curve ? Opened(drawn.Stroke, curve) : (drawn.Stroke, []);
@@ -88,37 +88,30 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return whole;
         }
 
-        var inHoles = cells.Where(holes.MayBeHole).ToHashSet();
         if (faces.Count == 0)
         {
-            return inHoles.Count > 0 ? [] : whole;
+            return holes.Contains(cells[0]) ? [] : whole;
         }
 
-        var stretches = DitchMouths.Split(cells, inHoles, cell => holes.Terrain.Surface(cell).Units);
+        var stretches = DitchMouths.Split(cells, holes.Contains);
         if (stretches is [{ OpensAtStart: false, OpensAtEnd: false }])
         {
             return whole;
         }
 
-        inHoles.ExceptWith(stretches.SelectMany(stretch => LandOf(stretch, cells)));
-        var land = cells.Except(inHoles).ToHashSet();
         var cuts = DitchMouths.Cut(
-            stroke, faces, stretches, holes.Terrain.Shape, limits?.MinRadiusMm ?? 0,
-            cell => !land.Contains(cell) && holes.MayBeHole(cell));
+            stroke, faces, stretches, terrain.Shape, limits?.MinRadiusMm ?? 0, holes.Contains);
+        int[] surfaces = [.. cells.Select(cell => terrain.Surface(cell).Units)];
 
-        return [.. cuts.Select((cut, i) => PartOf(trace, cut, faces, isFirst: i == 0, opened))];
+        return
+        [
+            .. cuts.Select((cut, i) => PartOf(StretchOf(trace, cut.Stretch, surfaces, isFirst: i == 0), cut, faces, opened)),
+        ];
     }
 
-    // The cells of a stretch but for those of its mouths.
-    private static IEnumerable<CellIndex> LandOf(DitchStretch stretch, List<CellIndex> cells) => cells
-        .Skip(stretch.FirstFace + (stretch.OpensAtStart ? 1 : 0))
-        .Take(stretch.FaceCount + 1 - (stretch.OpensAtStart ? 1 : 0) - (stretch.OpensAtEnd ? 1 : 0));
-
     // A stretch that no cut gives is refused, and with it the plan: it is never left out in silence.
-    private static Part PartOf(
-        DitchTrace drawn, DitchCut cut, IReadOnlyList<FaceIndex> faces, bool isFirst, List<OpenedArc> opened)
+    private static Part PartOf(DitchTrace trace, DitchCut cut, IReadOnlyList<FaceIndex> faces, List<OpenedArc> opened)
     {
-        var trace = StretchOf(drawn, cut.Stretch, faces.Count, isFirst);
         if (cut.Piece is not { } piece)
         {
             return new(trace, [])
@@ -132,16 +125,17 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             .Select(arc => arc.Finding)]);
     }
 
-    // A cut end is a mouth; an end of the trace stays as asked. The chosen intake is that of the first ditch, the
-    // others take theirs at their depth.
-    private static DitchTrace StretchOf(DitchTrace drawn, DitchStretch stretch, int faceCount, bool isFirst)
+    // A cut end is a mouth if the ground goes down into the hole, as the rules of the ditch ask of one; an end of the
+    // trace stays as asked. The chosen intake is that of the first ditch, the others take theirs at their depth.
+    private static DitchTrace StretchOf(DitchTrace drawn, DitchStretch stretch, int[] surfaces, bool isFirst)
     {
-        var keepsStart = stretch.FirstFace == 0 && drawn.Profile.OpensAtStart;
-        var keepsEnd = stretch.FirstFace + stretch.FaceCount == faceCount && drawn.Profile.OpensAtEnd;
+        var (first, last) = (stretch.FirstFace, stretch.FirstFace + stretch.FaceCount);
+        var keepsStart = first == 0 && drawn.Profile.OpensAtStart;
+        var keepsEnd = last == surfaces.Length - 1 && drawn.Profile.OpensAtEnd;
         var profile = drawn.Profile with
         {
-            OpensAtStart = stretch.OpensAtStart || keepsStart,
-            OpensAtEnd = stretch.OpensAtEnd || keepsEnd,
+            OpensAtStart = keepsStart || (stretch.OpensAtStart && surfaces[first] < surfaces[first + 1]),
+            OpensAtEnd = keepsEnd || (stretch.OpensAtEnd && surfaces[last] < surfaces[last - 1]),
         };
 
         return drawn with { Profile = profile, Pins = isFirst ? drawn.Pins : [] };

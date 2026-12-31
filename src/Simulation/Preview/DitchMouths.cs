@@ -24,26 +24,21 @@ public static class DitchMouths
     private const int MaxTries = 200;
 
     /// <param name="chain">The cells of a trace from its start: one more than its faces.</param>
-    /// <param name="candidates">Cells of water or of a trench. One is a hole only if it is lower than the land the
-    /// chain passes to beside it. Those that were filled back are not to be given: a chain with no land at all
-    /// is in the hole.</param>
-    public static IReadOnlyList<DitchStretch> Split(
-        IReadOnlyList<CellIndex> chain, IReadOnlySet<CellIndex> candidates, Func<CellIndex, int> surface)
+    public static IReadOnlyList<DitchStretch> Split(IReadOnlyList<CellIndex> chain, Func<CellIndex, bool> isHole)
     {
         ArgumentNullException.ThrowIfNull(chain);
-        ArgumentNullException.ThrowIfNull(candidates);
-        ArgumentNullException.ThrowIfNull(surface);
-        var isHole = HolesOf(chain, candidates, surface);
+        ArgumentNullException.ThrowIfNull(isHole);
+        var inHole = chain.Select(isHole).ToArray();
         var stretches = new List<DitchStretch>();
         for (var from = 0; from < chain.Count; from++)
         {
-            if (isHole[from])
+            if (inHole[from])
             {
                 continue;
             }
 
             var to = from;
-            while (to + 1 < chain.Count && !isHole[to + 1])
+            while (to + 1 < chain.Count && !inHole[to + 1])
             {
                 to++;
             }
@@ -108,30 +103,6 @@ public static class DitchMouths
 
     private static IReadOnlyList<ResolvedFace> FacesOf(DitchPiece piece, GridShape shape) =>
         GridResolve.ResolveChannel(piece.Stroke, shape.WidthCells, shape.HeightCells, FreeFaces.Instance).Faces;
-
-    private static bool[] HolesOf(
-        IReadOnlyList<CellIndex> chain, IReadOnlySet<CellIndex> candidates, Func<CellIndex, int> surface)
-    {
-        var isHole = chain.Select(candidates.Contains).ToArray();
-        bool IsLandNoHigher(int land, int cell) =>
-            land >= 0 && land < chain.Count && !isHole[land] && surface(chain[cell]) >= surface(chain[land]);
-
-        // What turns out to be land is land for its neighbour in the chain too.
-        var changed = true;
-        while (changed)
-        {
-            changed = false;
-            for (var i = 0; i < chain.Count; i++)
-            {
-                if (isHole[i] && (IsLandNoHigher(i - 1, i) || IsLandNoHigher(i + 1, i)))
-                {
-                    (isHole[i], changed) = (false, true);
-                }
-            }
-        }
-
-        return isHole;
-    }
 
     // A whole trace, with what it is cut by.
     private sealed record Trace(

@@ -86,17 +86,10 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Null(plan.Command);
     }
 
-    // Lower ground that is neither water nor a trench, and water filled back to the ground, are not holes.
-    [Theory]
-    [InlineData(Ground - HoleDepth, false)]
-    [InlineData(Ground, true)]
-    public void Evaluate_WhatIsNoHole_IsNotCut(int height, bool isWater)
+    [Fact]
+    public void Evaluate_AcrossANaturalHollow_IsNotCut()
     {
-        var world = new World(height: cell => cell == Cell(4, 5) ? height : Ground);
-        if (isWater)
-        {
-            world.Water.Add(Cell(4, 5));
-        }
+        var world = new World(height: cell => cell == Cell(4, 5) ? Ground - HoleDepth : Ground);
 
         var preview = Assert.Single(world.Evaluate(Trace(Straight())));
 

@@ -152,7 +152,7 @@ public sealed partial class DitchPlanEvaluatorTests
         {
             var stroke = Line(new(Beside(), random.Next(4_000, 30_000)), new(Beside(), random.Next(34_000, 60_000)));
             var cells = CellsOf(stroke, FacesOf(stroke));
-            var longOnes = DitchMouths.Split(cells, world.Water, cell => world.Water.Contains(cell) ? 0 : 1)
+            var longOnes = DitchMouths.Split(cells, world.Water.Contains)
                 .Count(stretch => !IsSliver(stroke, stretch, cells.GetRange(stretch.FirstFace, stretch.FaceCount + 1)));
 
             var plan = world.EvaluatePlan(Trace(stroke));
@@ -414,7 +414,7 @@ public sealed partial class DitchPlanEvaluatorTests
         var plan = world.EvaluatePlan(Trace(stroke));
 
         var next = 0;
-        foreach (var stretch in DitchMouths.Split(cells, holes, cell => holes.Contains(cell) ? 0 : 1))
+        foreach (var stretch in DitchMouths.Split(cells, holes.Contains))
         {
             var run = cells.GetRange(stretch.FirstFace, stretch.FaceCount + 1);
             var isGiven = next < plan.Traces.Length && Gives(plan.Traces[next], stroke, stretch, run);

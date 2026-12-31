@@ -168,9 +168,6 @@ public sealed class WorldCapture
             ? captured
             : throw new InvalidOperationException($"The capture of step {Step} does not hold chunk {chunk.Value}.");
 
-    /// <summary>Whether the chunk of a cell was captured.</summary>
-    internal bool Holds(CellIndex cell) => _byChunk.ContainsKey(Shape.ChunkOf(cell).Value);
-
     /// <returns>False if no ditch has the face.</returns>
     /// <exception cref="NotSupportedException">The capture was built without the ditches.</exception>
     internal bool TryGetCanal(FaceIndex face, out CapturedCanal canal)
