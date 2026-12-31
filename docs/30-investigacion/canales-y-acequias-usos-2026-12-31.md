@@ -128,7 +128,7 @@ Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre sol
 2. **[PREGUNTA] ¿Cómo se saca agua a mitad de una acequia?**
    - **A (recomendada):** con un clic en el borde, que se abre y se cierra. Hace también de sifón.
    - B: con una acequia pequeña por cada salida, como hasta ahora.
-3. **[PREGUNTA] ¿Hasta qué altura puede levantar pared una acequia?**
+3. **[PREGUNTA] ¿Hasta qué altura puede levantar pared una acequia?** **Respuesta: A** (hasta 1 m). En el MVP la pared es genérica. **Pendiente a medio plazo:** diseño completo y realista de formas y materiales (con tierra sola, solo unos centímetros; un canal elevado pide piedra, ladrillo, arcilla, madera...).
    - **A (recomendada):** hasta 1 m sobre el suelo. Para ir más alta, encima de un muro. Los pilares, más adelante.
    - B: solo lo justo para salvar baches, unos 30 cm; el canal elevado de la foto no se podría hacer.
 4. **[PREGUNTA] ¿Qué gana una acequia de piedra?**
