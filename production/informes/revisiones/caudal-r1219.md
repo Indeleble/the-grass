@@ -19,7 +19,7 @@ Sesión r1219-caudal (2026-12-31). Decisión del usuario tras `docs/30-investiga
 - **Asentamiento:** deja 11 cm (antes 35); el régimen llega antes de 12 h de juego.
 - **Acequias:** toma la que baja de la superficie del río: **más de 36 cm de hondo en primavera y de 46 en verano**; en pasos de 10 cm, 40 y 50. La de 0,3 no toma ni en crecida. Con orilla de 0,5 m, la de 0,4 solo toma en primavera (en otoño e invierno hacen falta más de 43 y 41 cm) [cálculo]. La de 0,5 (CA-50) sigue tomando: 19 cm al final a los 230 pasos. CA-49 no usa el río: igual.
 - **Muro, zanja y cancelación** (`Terraforming`): siguen en verde.
-- **Hash (semilla 1, con río):** día 1 12:00 `5a0b7be9894687bc`, 24:00 `be5d36707f9f0b0f`; `data_hash` `680997d75771…` (con los dos mínimos de §4; solo con el caudal eran `1fb1d7715106f1b8` y `b8fc5e37be6a796c`). Las líneas base de 10 y 30 días caducan. No se ha pasado soak: renovarlas necesita el OK del usuario.
+- **Hash (semilla 1, con río):** día 1 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`; `data_hash` `680997d75771…` (con los dos mínimos de §4 y la primera lámina publicada al asentar, historia 055; antes de ella, `5a0b7be9894687bc` y `be5d36707f9f0b0f`; solo con el caudal, `1fb1d7715106f1b8` y `b8fc5e37be6a796c`). Las líneas base de 10 y 30 días caducan. No se ha pasado soak: renovarlas necesita el OK del usuario.
 
 ## 2. Lo que se rompe (sin forzar; decide el usuario)
 
@@ -55,7 +55,7 @@ Sesión r1219-caudal (2026-12-31). Decisión del usuario tras `docs/30-investiga
 
 ## 4. `visible_min_depth_m` a 0,02 y mínimo propio de las obras: aplicado
 
-**Hecho (historia 052):** el agua cuenta desde 0,02 m; las obras se paran con 0,07 y siguen por debajo de 0,05, como antes. El dato nuevo es `underwater_min_depth_m`, en `data/world/terraforming/`. Lo usan cortes, vaciados, montones y taludes de cierre; nada más cambia de umbral. **Dónde nace un montón automático** sigue el mínimo visible, 0,02 (terraformación, regla 5): en verano no nace dentro del río (historia 054; la 052 lo dejó con 0,05 por error). Un corte y un montón puestos con 14 cm se reanudan con 3,5 (test de la raíz, con agua fijada; no repetido en el valle entero).
+**Hecho (historia 052):** el agua cuenta desde 0,02 m; las obras se paran con 0,07 y siguen por debajo de 0,05, como antes. El dato nuevo es `underwater_min_depth_m`, en `data/world/terraforming/`. Lo usan cortes, vaciados, montones y taludes de cierre; nada más cambia de umbral. **Dónde nace un montón automático** sigue el mínimo visible, 0,02 (terraformación, regla 5): en verano no nace dentro del río (historia 054; la 052 lo dejó con 0,05 por error), tampoco el primer día (historia 055). Un corte y un montón puestos con 14 cm se reanudan con 3,5 (test de la raíz, con agua fijada; no repetido en el valle entero).
 
 La tabla es la medida previa, **con un solo mínimo para todo**: es el motivo de separarlos.
 
