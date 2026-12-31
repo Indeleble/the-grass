@@ -508,3 +508,10 @@ Fuente: `production/informes/cambios-pendientes-2026-12-31.md`, bloque A; obras 
 - **Desagüe de los extremos.** Excepción a la nota del 2026-12-29: una esquina con pared no es una cara abierta. Los extremos no cambian.
 - **Compuerta de borde (D6).** Una cara lateral con compuerta es una cara abierta con apertura. A diferencia de la del extremo, su apertura es estado: entra en el guardado y en el hash.
 - **Hueco abierto (D5).** Si el borde de la acequia llega a la coronación, el muro se abre en esa celda y el agua pasa a cielo abierto; si queda por debajo, es el conducto cubierto de D5. El límite de una celda de grueso y cruce recto se mantiene, porque es lo medido.
+
+### 2026-12-31: tipos de acequia, acequia sobre un muro y muro sobre una acequia (D1 y D5). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: `production/informes/cambios-de-diseno/impacto-2026-12-31-acequias-que-riegan.md`, C3, C4 y C6. Sin medir.
+- **Tipos (D1).** El juego trae dos, `earth` y uno de piedra (id por fijar en su historia de datos). Sustituye al «un solo tipo» de la nota del 2026-12-29; el ancho y el hondo los sigue eligiendo el jugador.
+- **Acequia sobre un muro (D5).** El límite de una celda y cruce recto vale al **atravesar** el muro, con la solera bajo la coronación. Con pared y la solera a la altura de la coronación o más alta, la acequia corre por encima, sin límite de celdas ni de giros, y no es un conducto. Entra en la prueba con agua de la pared.
+- **Muro sobre una acequia.** El bloqueo de columna de N1 no impide levantar un muro sobre una cara con canal; vale lo que admite D5.
