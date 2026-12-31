@@ -19,6 +19,18 @@ public sealed class BaseGameContentTests
         Assert.False(content.Tables.ContainsKey(DayBandsBinding.Name));
     }
 
+    // Story obras-hidraulicas 016a: the tool traces the earth ditch, of 0.2 to 1 m and 0.5 x 0.5 m to start with.
+    [Fact]
+    public void ToolDitch_RealData_IsTheEarthDitchWithItsSizes()
+    {
+        var ditch = BaseGameContent.ToolDitch(BaseGameContent.LoadWithPresentation(DataFolderTests.Find()));
+
+        var type = ditch.Types.Get(ditch.TypeId);
+
+        Assert.Equal("earth", ditch.Types.TextIdOf(ditch.TypeId));
+        Assert.Equal((20, 100, 50, 5_000), (type.MinWidthCm, type.MaxWidthCm, type.WidthCm, type.DepthUnits));
+    }
+
     // CA-MON004-2
     [Fact]
     public void SimCli_Source_HasNoListOfItsOwn()
