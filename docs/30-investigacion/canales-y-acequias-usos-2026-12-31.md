@@ -120,6 +120,8 @@ Todas son lo mismo para el agua: **quitar de un sitio y poner en otro más alto.
 7. **Entrada de agua en cualquier celda,** no solo desde el río: la lluvia y las bombas la necesitan.
 
 ## Preguntas para el usuario
+Respuestas (2026-12-31): **1: A** (la acequia atraviesa el muro, que se abre solo donde pasa).
+
 1. **[PREGUNTA] ¿La acequia puede atravesar un muro?**
    - **A (recomendada):** sí, el muro se abre solo donde pasa. En un bancal el agua cae al de abajo; en una presa sale por debajo.
    - B: solo por debajo de presas, como está aprobado. En los bancales habría que dejar un hueco a mano.
