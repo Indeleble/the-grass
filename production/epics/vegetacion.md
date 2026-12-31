@@ -1,5 +1,5 @@
 # Épica: Vegetación del MVP
-> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 48: 16 en el MVP (3 hechas, 3 listas y 10 bloqueadas) y 32 después del MVP (28 de plantas y 4 de la humedad de verdad)
+> **Capa**: Núcleo (con su dibujo en Presentación) · **Estado**: Lista · **Historias**: 52: 20 en el MVP (15 hechas, 1 implementada, 3 listas y 1 bloqueada) y 32 después del MVP (28 de plantas y 4 de la humedad de verdad)
 > **Especificación**: `docs/10-sistemas/ecologia/vegetacion/especificacion.md` (aprobada) · **Pruebas**: `pruebas.md` del mismo subsistema (**en borrador**: los criterios pueden cambiar con ella) · **Módulo**: Vegetación (`TheGrass.Simulation.Vegetation`)
 > **Manifiesto de control**: 2026-12-12b · Creada el 2026-12-24 a petición del usuario, sin usuario delante, sin informe de puerta de fase y sin revisión de `qa-tester` ni de `producer`.
 > **Recortada el 2026-12-24** por decisión del usuario: «Para MVP solo hierba».
@@ -28,6 +28,7 @@ Nada de fuera de la épica. La cadena de hidrología (032a a 034b, 035 y 039a a 
 | Fase 1: Las cuentas de la hierba | 002, 004, 007, 026, 040 | Nada en pantalla: el juego sabe qué humedad da el agua cercana y cuánto crece o se seca la hierba de un sitio, y está probado | — |
 | Fase 2: La hierba existe en la partida | 027 a 029, 021b | Nada en pantalla: la hierba sigue al río y a las obras, la ribera empieza verde, y se guarda | Fase 1 |
 | Fase 3: La hierba se ve | 030 a 032b | El suelo se pinta de verde o de pajizo, con hierba de prueba | 029 (la 030b, a nada) |
+| Fase 3b: Retoques vistos jugando (2026-12-30) | 040b, 040b-2, 040b-3 | La hierba ralea al alejarse del agua, la grava solo tiene matas sueltas y el paso a tierra no hace escalón | 032b; capturas con el río nuevo |
 | Fase 4: Comprobación | 038, 039 | La escena entera en el juego: zanja, presa y verano, vista por el usuario | Todo |
 
 **Orden:** 007 → 027 → 028 → 029 → 030 → 031 → 032 → 032b. La 040, a la vez que la 007 y antes de la 029; la 030b, en cualquier momento antes de la 031. Tras la 029, 021b → 038. La 039, la última.
@@ -78,6 +79,9 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Hecha | 0017 |
 | 032c | [La cola del verde no repite lo ya subido](../stories/vegetacion/historia-032c-la-cola-del-verde-no-repite.md) | Lógica | Hecha | 0017 |
 | 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Implementada | 0017 |
+| 040b | [La hierba ralea al alejarse del agua](../stories/vegetacion/historia-040b-la-hierba-ralea-al-alejarse-del-agua.md) | Datos | Lista | 0007, 0013 |
+| 040b-2 | [En la grava solo salen plantas sueltas](../stories/vegetacion/historia-040b-2-en-la-grava-solo-plantas-sueltas.md) | Visual | Lista | 0017 |
+| 040b-3 | [De la grava a la tierra sin escalón](../stories/vegetacion/historia-040b-3-de-la-grava-a-la-tierra-sin-escalon.md) | Visual | Lista | 0017 |
 | 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Hecha | 0013, 0029 |
 | 038 | [Zanja, presa y verano seco, comprobados](../stories/vegetacion/historia-038-zanja-presa-y-verano-seco.md) | Integración | Hecha | 0002, 0013 |
 | 039 | [Coste con el valle verde y revisión final](../stories/vegetacion/historia-039-coste-y-revision-final.md) | Integración | Bloqueada (032b, 038) | 0002, 0017 |
@@ -134,6 +138,8 @@ Van con la infiltración de hidrología: 034 → hidrología 033a → 034b → 0
 - **Hoy no llueve en la partida** (no hay clima). El erial no reverdece nunca; todo el verde sale del río, la zanja y la presa.
 - **La memoria queda en el tope exacto** (128 MB a 4 km): la próxima capa por celda, de quien sea, no cabe sin subirlo. Antes de ella se estudia si se puede subir (ADR-0008, pregunta 11).
 - **Hueco entre épicas (después del MVP):** hidrología 034b publica la humedad, pero nadie cambia el lector vacío de la partida. Lo recoge la 021.
+
+- **Grava y distancia (usuario, 2026-12-30):** la grava deja de pintarse de verde (040b-2; sustituye para ella al «reforzar el color» de la pregunta 14), el borde con la tierra se difumina (040b-3) y la franja se estrecha en degradado de 4 a 12 m (040b; respuesta a la pregunta 18, pide cambiar F1). El río va por 120 m de lecho de grava y, con el caudal nuevo (`r1219-caudal`), no desborda: `[PREGUNTA: aplicada la recomendada]` la orilla del río queda gris con matas y la franja verde se ve donde el agua llega a otros suelos; la «Visión general» y lo que diga la 039 se leen así.
 
 ## Archivos disputados
 | Archivo | Historias | Con quién choca (reclamos del 2026-12-24) |
@@ -206,7 +212,7 @@ De lo aplazado (se preguntan al retomarlo):
 10. `[PREGUNTA]` ¿Las historias 017 a 019 se quedan aquí o pasan a `render-de-instancias`? Recomendado: aquí.
 
 ## Definición de hecho de la épica
-- Las 16 historias del MVP cerradas con `/story-done` y ningún hallazgo serio o medio abierto. Las aplazadas no cuentan.
+- Las 20 historias del MVP cerradas con `/story-done` y ningún hallazgo serio o medio abierto. Las aplazadas no cuentan.
 - Los criterios de la tabla que son del MVP, verificados con test o captura.
 - Soak de 10 días en PASS y línea base renovada con OK del usuario.
 - El usuario ha visto en el juego la escena de la «Visión general».
