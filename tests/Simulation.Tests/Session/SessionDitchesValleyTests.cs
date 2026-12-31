@@ -64,8 +64,8 @@ public sealed class SessionDitchesValleyTests(ITestOutputHelper output)
     }
 
     // CA-10 and CA-50: from the river, through a mouth, the water gets into a ditch of 0.5 m. Nobody orders it. The
-    // cap is generous: the time it takes is only noted. [PREGUNTA: that one of 0.3 m stays dry is not asserted: the
-    // river of this valley carries some 0.4 m at almost every such bank, not the few cm the story counts on.]
+    // cap is generous: the time it takes is only noted. [PREGUNTA: that one of 0.3 m stays dry is not asserted: that
+    // half of CA-50 was withdrawn when the river carried 0.41 m; with 0.14 m it can come back.]
     [Fact]
     public void TheWaterOfTheRiver_GetsThroughAMouthIntoADitchDeepEnough()
     {

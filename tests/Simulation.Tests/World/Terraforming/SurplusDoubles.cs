@@ -59,7 +59,7 @@ internal static class SurplusDoubles
             stockpiles,
             new StockpilePlacement(terrain, new NoObstacles(), orders, stockpiles),
             new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()),
-            new SurplusGround(new BruteForceSearch(side), new NoRoads(), new Dry()));
+            new SurplusGround(new BruteForceSearch(side), new NoRoads(), new Dry(), VisibleDepthMm: 20));
 
     private static ContentEntry<ResourceDefinition> Entry(string id, ResourceDefinition definition) =>
         new(id, definition, "base");

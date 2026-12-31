@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
@@ -136,6 +135,18 @@ public sealed class SessionWaterSettlementTests(SettledValley valley, ITestOutpu
             0,
             dry.Count(cell => valley.Session.Water.CellStates.DaysWithoutSheetAt(new CellIndex(cell))
                 != CellWaterStates.NeverWet));
+    }
+
+    // CA-H055-1
+    [Fact]
+    public void Settling_PublishesTheSettledWaterAsTheSheetOfStepZero()
+    {
+        Assert.Equal(0, valley.Session.World.StepCount);
+
+        var sheet = Assert.IsType<WaterSheet>(valley.Session.Water.Publication.Sheet);
+
+        Assert.Equal(0, sheet.Step);
+        Assert.Equal(SettledValley.WaterOf(valley.Session), sheet.Water.ToArray());
     }
 
     [Fact]

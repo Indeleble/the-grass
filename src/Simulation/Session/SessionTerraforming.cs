@@ -154,11 +154,7 @@ internal sealed class SessionTerraforming
             [.. _parameters.WallMaterials.Select(wall => wall.ResourceId)]));
 
     private Stockpiles EmptyStockpiles() =>
-        new(
-            _resources.Sites,
-            _terrain,
-            _parameters,
-            _game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM);
+        new(_resources.Sites, _terrain, _parameters, _parameters.UnderwaterMinDepthM);
 
     private ExcavatedMaterials MaterialsOf(Substrate[] substrates)
     {
@@ -174,7 +170,10 @@ internal sealed class SessionTerraforming
             _placement,
             _materials,
             new SurplusGround(
-                new GridNearestFreeCell(_terrain.Shape), new AutomaticStockpileGround(roads, Stockpiles), _depths));
+                new GridNearestFreeCell(_terrain.Shape),
+                new AutomaticStockpileGround(roads, Stockpiles),
+                _depths,
+                Stockpiles.Millimetres(_game.Table<HydrologyParameters>().Get(0).Surface.VisibleMinDepthM)));
 
     private ClosingBatters BattersBeside(Substrate[] substrates, IRoadFootprintReader roads) =>
         new(
