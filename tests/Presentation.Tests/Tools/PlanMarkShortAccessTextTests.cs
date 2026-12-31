@@ -30,8 +30,9 @@ public class PlanMarkShortAccessTextTests
     }
 
     [Theory]
-    [InlineData("en", "access_too_short", "The road is too short to come down from the footbridge: make it longer")]
-    [InlineData("es", "access_too_short", "El camino es corto para bajar de la pasarela al suelo: alárgalo")]
+    [InlineData("en", "access_too_short", "The road is too short to join the footbridge to the ground: make it longer")]
+    [InlineData(
+        "es", "access_too_short", "El camino es demasiado corto para unir la pasarela con el suelo: alárgalo")]
     [InlineData("en", "access_off_ground", "The ground falls away too fast: the road cannot reach it this way")]
     [InlineData(
         "es", "access_off_ground", "El terreno baja demasiado deprisa: por aquí el camino no llega al suelo")]
