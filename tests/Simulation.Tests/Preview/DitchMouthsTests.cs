@@ -53,9 +53,11 @@ public sealed class DitchMouthsTests
             var stretches = DitchMouths.Split(cells, holes, cell => holes.Contains(cell) ? Low : Land);
 
             Assert.NotEmpty(stretches);
-            Assert.All(stretches, stretch =>
+            var cuts = DitchMouths.Cut(stroke, faces, stretches, shape, minRadiusMm: 2_000, holes.Contains);
+            Assert.Equal(stretches, cuts.Select(cut => cut.Stretch));
+            Assert.All(cuts, cut =>
             {
-                var piece = DitchMouths.Cut(stroke, faces, stretch, shape, minRadiusMm: 2_000);
+                var (stretch, piece) = cut;
 
                 Assert.True(piece is not null, $"to z {endZ}: {Told(stretch)} of {faces.Count}");
                 var given = GridResolve.ResolveChannel(piece.Stroke, 32, 32, free).Faces;
@@ -64,6 +66,20 @@ public sealed class DitchMouthsTests
                     (cells[stretch.FirstFace], cells[stretch.FirstFace + stretch.FaceCount]), (ends[0], ends[^1]));
             });
         }
+    }
+
+    // With every other cell a hole there is no way through; it has to be said, not left out.
+    [Fact]
+    public void Cut_AStretchThatNoCutGives_IsToldWithoutAPiece()
+    {
+        var shape = new GridShape(32, 32, 16);
+        var stroke = new Stroke([new(new(11_000, 11_000)), new(new(49_000, 11_000))], [default(Primitive)]);
+        var faces = GridResolve.ResolveChannel(stroke, 32, 32, new Free()).Faces.Select(face => face.Face).ToList();
+        var stretch = new DitchStretch(2, 5, OpensAtStart: true, OpensAtEnd: true);
+
+        var cut = Assert.Single(DitchMouths.Cut(stroke, faces, [stretch], shape, minRadiusMm: 2_000, _ => true));
+
+        Assert.Equal((stretch, null), (cut.Stretch, cut.Piece));
     }
 
     private static List<CellIndex> CellsOf(Stroke stroke, List<FaceIndex> faces, GridShape shape)
