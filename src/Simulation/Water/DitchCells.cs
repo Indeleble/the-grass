@@ -10,7 +10,9 @@ namespace TheGrass.Simulation.Water;
 /// </param>
 /// <param name="AreaCm2">Its surface in plan: half of what its faces cover, or all of its only face. The open faces
 /// (obras hidráulicas 046) only count in a cell that has no other. Never more than the cell.</param>
-internal readonly record struct DitchCell(long Floor, long AreaCm2);
+/// <param name="Carriers">Through how many of its faces water goes along a channel: not through a shut gate, nor on
+/// the border of the map.</param>
+internal readonly record struct DitchCell(long Floor, long AreaCm2, int Carriers = 0);
 
 /// <summary>
 /// The ditches of the map and the chunks that have one near (ADR-0020 D1 and D3), kept up to date with each edit of a

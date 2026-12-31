@@ -158,15 +158,15 @@ public sealed class TrenchAndDitchTests(ITestOutputHelper output)
 
     // ----- The 1 m ditch on a slope -----
 
-    // Alone and on a slope, the planner gives 2 substeps of 1 s: the quarter of its water that a cell may give in one
-    // then holds the ditch at 0.12 m, not at the 0.106 m of its discharge (see the story, Evidencias).
-    [Theory(Skip = "Defect: the depth of a sloping ditch depends on the substeps (obras 054, waits for the user).")]
+    // Alone and on a slope, the planner gives 2 substeps of 1 s: a quarter of the water of the cell in one would hold
+    // the ditch at 0.12 m, not at the 0.106 m of its discharge (obras hidráulicas 054).
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void TheWideSlopingDitch_IsAsDeepAsAloneWithTheSubstepsOfTheGame(bool fromTheTrench) =>
         AssertWideSlopingDitch(fromTheTrench, substepsOfTheReference: 0);
 
-    // The same criterion with a reference that the quarter does not hold.
+    // The same criterion with a reference that no share of the donor holds.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

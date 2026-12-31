@@ -45,6 +45,27 @@ public sealed class GpuChannelRecordsTests
         Assert.Equal((uint)((2 * 50 * 141) / 2), area);
     }
 
+    // Obras hidráulicas 054: in the last three bits of the word of the lengths, and the rest of the word stays.
+    [Theory]
+    [InlineData(1_000, 2)]
+    [InlineData(0, 1)]
+    public void Record_CarriesHowManyFacesShareTheWater(int opening, uint carriers)
+    {
+        var records = NewRecords();
+
+        records.Apply(
+            [],
+            [
+                new ChannelEdit(East(5, 5), Ditch),
+                new ChannelEdit(South(5, 5), Ditch with { OpeningPermille = (ushort)opening }),
+            ]);
+
+        var lengths = records.RecordsOf(0)[3];
+        Assert.Equal(carriers, lengths >> 29);
+        Assert.Equal((141u, 141u), (lengths & 0x1FF, (lengths >> 9) & 0x1FF));
+        Assert.Equal(opening == 0 ? 2u : 0u, (lengths >> 27) & 3);
+    }
+
     [Fact]
     public void Length511_IsPacked_And512Throws()
     {

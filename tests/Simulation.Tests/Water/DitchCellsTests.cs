@@ -119,6 +119,48 @@ public sealed class DitchCellsTests
         Assert.Equal(40_000, end.AreaCm2);
     }
 
+    // Obras hidráulicas 054: the faces among which the water of the ditch is shared.
+    [Fact]
+    public void Carriers_AreTheFacesThatWaterCanTake()
+    {
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(3, 5)), Put(East(4, 5)), Put(South(4, 4)), Put(South(4, 5)));
+
+        Assert.Equal((1, 4), (CarriersOf(solver, 3, 5), CarriersOf(solver, 4, 5)));
+    }
+
+    [Fact]
+    public void AnOpenEnd_IsACarrier_AndAShutGateIsNotUntilItOpens()
+    {
+        using var solver = NewSolver();
+
+        Step(
+            solver, 1, Put(East(3, 5), Ditch with { OpeningPermille = 0 }), Put(East(4, 5)),
+            Put(South(4, 5), Ditch with { IsOpenEnd = true }));
+        Assert.Equal((0, 2), (CarriersOf(solver, 3, 5), CarriersOf(solver, 4, 5)));
+
+        Step(solver, 2, Put(East(3, 5)));
+        Assert.Equal((1, 3), (CarriersOf(solver, 3, 5), CarriersOf(solver, 4, 5)));
+    }
+
+    [Fact]
+    public void AFaceOnTheBorder_IsNoCarrier()
+    {
+        using var solver = NewSolver();
+
+        Step(solver, 1, Put(East(Side - 2, 5)), Put(East(Side - 1, 5)));
+
+        Assert.Equal(1, CarriersOf(solver, Side - 1, 5));
+    }
+
+    private static int CarriersOf(CpuWaterSolver solver, int x, int z)
+    {
+        Assert.True(solver.Ditches.TryGet(Cell(x, z), out var ditch));
+
+        return ditch.Carriers;
+    }
+
     [Fact]
     public void FaceOnTheBorder_CountsForItsOnlyCell()
     {
