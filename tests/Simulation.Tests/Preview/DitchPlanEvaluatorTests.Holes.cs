@@ -68,49 +68,46 @@ public sealed partial class DitchPlanEvaluatorTests
     [Theory]
     [InlineData(0)]
     [InlineData(HoleDepth / 2)]
-    public void Evaluate_AcrossATrenchAtAnyAngleWithAWayOut_GivesTwoDitches(int filled)
-    {
-        const int Seed = 9;
-        const int Trenches = 400;
-        var random = new Random(Seed);
-        var faults = new List<string>();
-        var crossed = 0;
-        for (var i = 0; i < Trenches; i++)
+    public void Evaluate_AcrossATrenchAtAnyAngleWithAWayOut_GivesTwoDitches(int filled) =>
+        AssertAskew(9, (random, trench) =>
         {
-            var angle = random.NextDouble() * 2 * Math.PI;
-            var (alongX, alongZ) = (Math.Cos(angle), Math.Sin(angle));
-            var (length, width) = (random.Next(4_000, 16_000), random.Next(2_000, 10_000));
-            Mm2 At(double along, double aside) => new(
-                (int)(32_000 + (alongX * along) - (alongZ * aside)), (int)(32_000 + (alongZ * along) + (alongX * aside)));
-            bool IsOut(CellIndex cell) => Shape.CellAt(cell) is var at
-                && ((((at.X * CellMm) + 1_000 - 32_000) * alongX) + (((at.Z * CellMm) + 1_000 - 32_000) * alongZ)) > length;
-            Mm2[] axis = [At(0, 0), At(length, 0)];
-            var cells = StrokeBand.Cells(axis, width, Shape).Where(cell => !IsOut(cell)).ToHashSet();
-            var place = random.Next(1_000, length);
-            var stroke = Line(At(place, -12_000), At(place, 12_000));
+            var place = random.Next(1_000, trench.Length);
+            var stroke = Line(trench.At(place, -12_000), trench.At(place, 12_000));
             var chain = CellsOf(stroke, FacesOf(stroke));
-            if (chain.Exists(IsOut) || !chain.Exists(cells.Contains))
+            if (chain.Exists(trench.IsOut) || !chain.Exists(trench.Cells.Contains))
             {
-                continue;
+                return null;
             }
-
-            crossed++;
-            var world = new World(height: cell =>
-                IsOut(cell) ? Ground - (2 * HoleDepth) : cells.Contains(cell) ? Ground - HoleDepth : Ground);
-            Dig(world, 1, new([.. axis], width, new Elevation(Ground - HoleDepth)), cells);
-            FillBack(world, 2, filled, cells);
 
             // More than two where the trace leaves the ragged side and comes back.
-            var plan = world.EvaluatePlan(Trace(stroke));
-            if (plan.Traces.Length < 2 || plan.Command is null)
-            {
-                faults.Add($"{plan.Traces.Length} by {place} of {length}, {width} wide, {angle:F2}");
-            }
-        }
+            var plan = trench.World(filled, isDugAround: false).EvaluatePlan(Trace(stroke));
 
-        Assert.True(crossed > Trenches / 2, $"Only {crossed} cross.");
-        Assert.True(faults.Count == 0, $"{faults.Count} of {crossed}: {string.Join('\n', faults.Take(10))}");
-    }
+            return plan.Traces.Length >= 2 && plan.Command is not null
+                ? string.Empty
+                : $"{plan.Traces.Length} by {place} of {trench}";
+        });
+
+    // Inside it from end to end: in the hole while it is lower than its banks, and on land when it is not.
+    [Theory]
+    [InlineData(0, false, true)]
+    [InlineData(HoleDepth / 2, false, true)]
+    [InlineData(HoleDepth, false, false)]
+    [InlineData(0, true, false)]
+    public void Evaluate_AlongATrenchAtAnyAngle_IsDiscardedOnlyInAHole(int filled, bool isDugAround, bool isHole) =>
+        AssertAskew(10, (_, trench) =>
+        {
+            var stroke = Line(trench.At(500, 0), trench.At(trench.Length - 500, 0));
+            if (!CellsOf(stroke, FacesOf(stroke)).TrueForAll(trench.Cells.Contains))
+            {
+                return null;
+            }
+
+            var world = trench.World(filled, isDugAround);
+
+            return (isHole ? WhyNotParted(world, stroke) : WhyNotWhole(world, stroke)) is { } fault
+                ? $"{fault}, {trench}"
+                : string.Empty;
+        });
 
     // One bank as it was and the other dug down to the bottom of the trench: a step of the ground, as where a trace
     // crosses a trench with a bank that is no higher.
@@ -180,6 +177,20 @@ public sealed partial class DitchPlanEvaluatorTests
         world.Excavations.Add(new(1, [], [.. AllCells().Where(cell => cell.Value % Side >= 9)]));
 
         Assert.Equal((false, true), MouthsOf(Assert.Single(world.Evaluate(Trace(Straight())))));
+    }
+
+    // What is wrong of each trench; empty if nothing is, and null if it is no case.
+    private static void AssertAskew(int seed, Func<Random, Askew, string?> faultOf)
+    {
+        const int Trenches = 400;
+        var random = new Random(seed);
+        var told = Enumerable.Range(0, Trenches).Select(_ => faultOf(random, new Askew(
+            random.NextDouble() * 2 * Math.PI, random.Next(4_000, 16_000), random.Next(2_000, 10_000))))
+            .OfType<string>().ToList();
+
+        var faults = told.Where(fault => fault.Length > 0).ToList();
+        Assert.True(told.Count > Trenches / 2, $"Only {told.Count} cases.");
+        Assert.True(faults.Count == 0, $"{faults.Count} of {told.Count}: {string.Join('\n', faults.Take(10))}");
     }
 
     private static IEnumerable<CellIndex> AllCells() =>
@@ -295,5 +306,55 @@ public sealed partial class DitchPlanEvaluatorTests
 
         private bool Holds(GridCell cell) =>
             cell.X >= FirstColumn && cell.X < FirstColumn + Width && cell.Z >= FirstRow && cell.Z < EndRow;
+    }
+
+    // A trench a metre deep from the middle of the map. The ground past its end is lower than all.
+    private sealed class Askew
+    {
+        private const int Middle = Side * CellMm / 2;
+
+        private readonly double _angle;
+        private readonly int _width;
+
+        public Askew(double angle, int length, int width)
+        {
+            (_angle, Length, _width) = (angle, length, width);
+            Cells = [.. StrokeBand.Cells(Axis, width, Shape).Where(cell => !IsOut(cell))];
+        }
+
+        public int Length { get; }
+
+        public HashSet<CellIndex> Cells { get; }
+
+        private Mm2[] Axis => [At(0, 0), At(Length, 0)];
+
+        public Mm2 At(double along, double aside) => new(
+            (int)(Middle + (Math.Cos(_angle) * along) - (Math.Sin(_angle) * aside)),
+            (int)(Middle + (Math.Sin(_angle) * along) + (Math.Cos(_angle) * aside)));
+
+        public bool IsOut(CellIndex cell)
+        {
+            var at = Shape.CellAt(cell);
+            var (x, z) = ((at.X * CellMm) + 1_000 - Middle, (at.Z * CellMm) + 1_000 - Middle);
+
+            return (x * Math.Cos(_angle)) + (z * Math.Sin(_angle)) > Length;
+        }
+
+        public World World(int filled, bool isDugAround)
+        {
+            var world = new World(height: cell => IsOut(cell) ? Ground - (2 * HoleDepth)
+                : isDugAround || Cells.Contains(cell) ? Ground - HoleDepth : Ground);
+            Dig(world, 1, new([.. Axis], _width, new Elevation(Ground - HoleDepth)), Cells);
+            if (isDugAround)
+            {
+                world.Excavations.Add(new(2, [], [.. AllCells().Where(cell => !Cells.Contains(cell) && !IsOut(cell))]));
+            }
+
+            FillBack(world, 3, filled, Cells);
+
+            return world;
+        }
+
+        public override string ToString() => $"{Length} long, {_width} wide, at {_angle:F2}";
     }
 }
