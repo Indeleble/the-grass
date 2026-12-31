@@ -7,7 +7,7 @@
 > **Estimación**: M
 > **Rama**: sesion/r1221-015d
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1216: creada al partir la 015)
+> **Última actualización**: 2026-12-31 (cerrados los 4 hallazgos de `previa-r1221-015d.md`; falta el repaso del revisor)
 
 ## Contexto
 **Origen**: partición de la 015 (r1215). El plano no guarda toma ni pendiente, y la toma que elige el jugador (un hondo bajo la orilla) no se puede pedir al evaluador.
@@ -30,8 +30,8 @@
 - [x] **La toma se mide desde la orilla**: `DitchTrace` la lleva como hondo y el evaluador la pasa a cota con el terreno de la primera cara ya cortada (en una boca, la celda de tierra). Test: orilla a 10,00, zanja a 9,00, hondo 0,5 y toma 0,3 dan la primera solera a 9,70 y las demás a 9,50; comando aceptado por el manejador. — `DitchPlanEvaluatorTests.Intake.cs`.
 - [x] En un trazo que cruza un hueco y sale como dos acequias, la toma ajustada vale solo para la primera. — `Evaluate_CrossingTwoHoles_GivesThreeAndOnlyTheFirstKeepsTheIntake`.
 - [ ] **Cambiar ancho o hondo con el trazo empezado** (regla 32; `StrokeCut`): con un solo punto, cambia el trazo entero; con dos o más, lo dibujado se queda y el clic siguiente empieza otra acequia desde el último punto, con su propio hondo y la toma igual a él, pero **sin empezar más alta** que el final de la anterior: si hace falta, queda más honda de lo elegido (usuario, 2026-12-31). Test: en pendiente, tras elegir menos hondo, la solera de arranque no supera la solera final de la anterior. Un paso de deshacer.
-  - **Hecho**: el corte, el punto único, el hondo propio, la toma igual a él y el paso de deshacer (`ANewDepthWithOnePoint_…`, `ANewSizeWithAPart_CutsThere_…`). **Sin hacer**: «sin empezar más alta que el final de la anterior», porque contradice la regla 32 (ver «Pendiente»).
-- [x] **Cambiar toma o pendiente** con un trazo en curso vale para todo ese trazo, sin partirlo. Los trazos terminados no cambian, tampoco al deshacer y rehacer. — `ANewIntakeOrSlope_…`, `AFinishedStroke_NeverChanges_…`, `AStrokeUndoneToNothingAndRedone_…`.
+  - **Hecho**: el corte, el punto único, el hondo propio, la toma igual a él y el paso de deshacer (`ANewDepthWithOnePoint_…`, `ANewSizeWithAPart_CutsThere_…`). **Sin hacer aquí**: «sin empezar más alta que el final de la anterior», porque contradice la regla 32. Lo recoge la [015e](historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md), bloqueada.
+- [x] **Cambiar toma o pendiente** con un trazo en curso vale para todo ese trazo, sin partirlo. Los trazos terminados no cambian, tampoco al deshacer y rehacer. — `ANewIntakeOrSlope_…`, `AFinishedStroke_NeverChanges_…`, `AStrokeUndoneToNothingAndRedone_…`, `SteppingBackOverACut_…`, `AReopenedStroke_…` y `DitchOptionsCombinationsTests`.
 
 ## Archivos
 Producción: 6 (los 5 previstos y `PlanHistory.cs`, donde vive el paso del corte).
@@ -41,13 +41,10 @@ Producción: 6 (los 5 previstos y `PlanHistory.cs`, donde vive el paso del corte
 - src/Presentation/Tools/PlanHistory.cs
 - src/Simulation/Preview/DitchPlanEvaluator.cs
 - src/Simulation/HydraulicWorks/BuildDitchHandler.cs
-Tests: `tests/Presentation.Tests/Tools/DitchOptionsTests.cs` y `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`.
+Tests: `tests/Presentation.Tests/Tools/DitchOptionsTests.cs`, `DitchOptionsCombinationsTests.cs` y `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`.
 
 ## Pendiente
-El tramo nuevo tras cambiar ancho o hondo no está limitado por el final del anterior: hoy arranca a su hondo y puede quedar más alto. Para implementarlo hay que cambiar antes, por `/propagate-design-change`:
-- `extension.md`, regla 32, **Toma**: «Mientras el jugador no la toca, es igual al hondo y lo sigue. **La excepción es la acequia que empieza al partir un trazo por un cambio de ancho o de hondo: no empieza más alta que el final de la anterior y, si hace falta, su toma queda más honda que el hondo elegido** (decisión del usuario, 2026-12-31).»
-- `obras-hidraulicas`, regla 3 y variable `profundidad_toma` de F1 («por defecto, igual al hondo»): la misma excepción.
-- Después, volver a contar archivos: el final del anterior depende del terreno, así que lo tiene que aplicar la vista previa.
+El tramo nuevo tras cambiar ancho o hondo no está limitado por el final del anterior: hoy arranca a su hondo y puede quedar más alto. Lo recoge la [015e](historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) (Bloqueada), con el criterio, sus tests y el texto propuesto para la regla 32 y para `obras-hidraulicas`.
 
 Para la 015: `ValleyTools` pasa de `DitchType` (tipo `earth`) a `DitchLimits` y arma cada `DitchTrace` con `PlanStroke.Size` y `PlanStroke.Bed`.
 
@@ -84,16 +81,25 @@ dotnet test tests/Simulation.Tests -c Release -m:1 --filter "FullyQualifiedName~
   Evaluate_ARaisedIntake_SavesATraceThatIsTooDeepWithoutIt: Expected: Buildable  Actual: NotBuildable
   Evaluate_CrossingTwoHoles_...OnlyTheFirstKeepsTheIntake: Expected: [1, 0, 0]  Actual: [0, 0, 0]
 ```
+Arreglos de la revisión previa (`e5cd551d4` antes de `de79fbf99`; 5 fallan, 25 pasan):
+```
+dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~DitchOptions"
+  SteppingBackOverACut_GivesEachDitchItsOwnIntake: Assert.Equal() Failure  Expected: 4500  Actual: null
+  AReopenedStroke_HasItsIntakeAndSlopeInForce_UntilItIsUndone (2 casos): Expected: 4500, 1/1000  Actual: 4000, 1/500
+  WithANewDepthWaitingForItsClick_...: Expected: (4500, 4500)  Actual: (3500, 3500)
+  AfterAnySequence_EachStrokeHasItsOwnIntakeAndSlope: Assert.True() Failure (130 secuencias)
+```
 **Verde final**:
 - `dotnet build`: 0 avisos; `dotnet format --verify-no-changes`: limpio.
-- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 3900 en verde; Simulation 12254 en verde y 1 omitido.
+- `dotnet test TheGrass.sln -m:1 --filter "Category!=Slow"`: Presentation 3907 en verde; Simulation 12254 en verde y 1 omitido.
 - Release, `Category=Slow` de `Tools` (Presentation): 5 en verde. `Preview` y `HydraulicWorks` no tienen pruebas lentas.
-- SimCli Release, semilla 1: día 1 12:00 `53c88b320adbd892` (igual que la referencia).
+- SimCli Release, semilla 1: día 1 12:00 `53c88b320adbd892` (igual que la referencia). No se repite tras los arreglos: no tocan `src/Simulation`.
 
 **Decisiones propias**:
-- [PREGUNTA: aplicada la recomendada] El corte suelta la toma ajustada: la acequia nueva toma su hondo, y deshacer la devuelve (`DitchOptions.FollowingTheDepth`).
+- [PREGUNTA: aplicada la recomendada] El corte suelta la toma ajustada: la acequia nueva toma su hondo, y deshacer la devuelve (`PlanHistory.Do`, `StrokeBed.AtItsDepth`).
 - [PREGUNTA: aplicada la recomendada] La toma solo vuelve a seguir al hondo cuando se iguala con los botones de toma, no cuando el hondo pasa por ella (`SetIntake`).
-- La toma y la pendiente vuelven con el trazo al deshacerlo entero y rehacerlo (`ToolPlan.Keep`).
+- La toma y la pendiente en vigor se deducen de los pasos hechos, como el nivel de los rellenos (`PlanBeds`). Las ponen el paso que empieza el plano, el corte y la reapertura; un cambio hecho después va con ese paso: se va y vuelve con él, y si ya no está, deshacer el cambio no hace nada visible.
+- Reabrir un trazo pone en vigor su toma y su pendiente, y así siguen para el trazo siguiente, como el nivel de un área.
 - La pendiente se cuenta en millonésimas de m/m.
 - La vista tiene su `DitchLimits` en metros: la regla de arquitectura impide a Presentation nombrar `DitchType`.
 - `DitchTrace` cambia `Pins` por `IntakeDepthUnits`.
@@ -102,7 +108,7 @@ dotnet test tests/Simulation.Tests -c Release -m:1 --filter "FullyQualifiedName~
 Autorrevisión de la propia sesión (commits `feat` y `fix` de 015d); la previa a integrar, independiente (toca `src/Simulation`), queda pendiente.
 - Arquitectura: `Simulation` sin Godot; estado y comandos sin cambios; `IntakeDepthUnits` solo existe en la vista previa, que arma el mismo comando que antes.
 - TDD: commit `test(...)` antes del `feat(...)`; después, un `test(...)` corrige un escenario mal planteado (la toma subida solo salva la zanja si el terreno sube tras la primera cara).
-- Límite conocido: con ancho u hondo cambiados y sin clic todavía, los botones de toma parten del hondo nuevo, y el valor alcanza al trazo en curso.
+- Con el hondo cambiado y sin clic todavía, la toma se muestra y se mueve desde el hondo del trazo en curso, que es al que alcanza (`DitchOptions.DepthOfTheIntake`).
 - `ToolPlan.cs` sigue por encima de 300 líneas (ya lo estaba).
 
 ## Definición de hecho (copiada de CLAUDE.md)
