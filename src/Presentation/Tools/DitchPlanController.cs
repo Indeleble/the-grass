@@ -104,6 +104,22 @@ public sealed class DitchPlanController
             type.DefaultSlope);
     }
 
+    /// <summary>Whether the stroke in progress is at one height, as its button shows it; null while there is none or it
+    /// is not told yet.</summary>
+    public bool? IsLevel =>
+        _tool.Plan.CurrentPlanStroke is { SubTool: SubTool.Ditch, Bed: { } bed }
+            ? bed.LevelChoice ?? LevelInProgress()
+            : null;
+
+    /// <summary>The button of "at one height"; it does nothing while <see cref="IsLevel"/> is null.</summary>
+    public void ToggleLevel()
+    {
+        if (IsLevel is { } shown)
+        {
+            _tool.Options.SetLevel(!shown);
+        }
+    }
+
     /// <summary>Called every frame, after <see cref="DeclareRegion"/>. While the declared region has not arrived it
     /// asks nothing.</summary>
     public void Frame()
@@ -186,7 +202,22 @@ public sealed class DitchPlanController
             stroke.Spans.Select(span => span.Primitive).ToArray());
         var profile = new DitchProfile(size.WidthMm / MillimetresPerCentimetre, size.Depth, false, false);
 
-        return new(drawn, _tool.TypeId, profile, bed.Slope, bed.IntakeDepth);
+        return new(drawn, _tool.TypeId, profile, bed.Slope, bed.IntakeDepth, bed.LevelChoice);
+    }
+
+    // What the preview took for the stroke in progress, the last of the plan; null while it does not say. Of the
+    // ditches a hole parts it into, "at one height" only if all are.
+    private bool? LevelInProgress()
+    {
+        var strokes = Strokes();
+        if (Detail is not { } detail || strokes.IsEmpty || !Plan.WouldKeep(Plan.CurrentPlanStroke!))
+        {
+            return null;
+        }
+
+        var parts = detail.Traces.Where(trace => trace.Source == strokes.Length - 1).ToArray();
+
+        return parts.Length == 0 ? null : parts.All(trace => trace.IsLevel);
     }
 
     private void Ask()

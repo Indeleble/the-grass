@@ -14,8 +14,10 @@ namespace TheGrass.Simulation.Preview;
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
 /// <param name="IntakeDepthUnits">The depth of the bed under the shore at the high side of the trace; null to dig it at
 /// the depth of the ditch.</param>
+/// <param name="AtLevel">Whether the player wants its whole bed at one height, its depth under the lowest ground it
+/// runs on, with neither intake nor slope; null to leave it to its ends.</param>
 public sealed record DitchTrace(
-    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null);
+    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null, bool? AtLevel = null);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
@@ -37,6 +39,9 @@ public sealed record DitchTracePreview(
 {
     /// <summary>The place in the plan of the trace it comes from.</summary>
     public int Source { get; init; }
+
+    /// <summary>Whether its bed was taken at one height, chosen or not (rule 32).</summary>
+    public bool IsLevel { get; init; }
 }
 
 /// <summary>
@@ -114,13 +119,16 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return [.. cuts.Select((cut, i) => PartOf(ditches[i], cut, faces, opened))];
     }
 
-    // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth.
+    // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth; but
+    // having chosen one leaves none of them to its ends.
     private static DitchTrace[] DitchesOf(DitchTrace drawn, IReadOnlyList<DitchCut> cuts, int[] surfaces)
     {
         DitchTrace[] ditches = [.. cuts.Select(cut => StretchOf(drawn, cut.Stretch, surfaces))];
         var high = HighEndOf(cuts, ditches, surfaces);
+        var atLevel = drawn.AtLevel ?? (drawn.IntakeDepthUnits is null ? null : false);
 
-        return [.. ditches.Select((ditch, i) => i == high ? ditch : ditch with { IntakeDepthUnits = null })];
+        return [.. ditches.Select((ditch, i) =>
+            i == high ? ditch : ditch with { IntakeDepthUnits = null, AtLevel = atLevel })];
     }
 
     // The ditch with the higher end of the whole trace, told by the ground its end face runs on: the shore in a mouth.
@@ -181,7 +189,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var (built, order, result) = DitchDirection.Downhill(trace, survey);
+        var (built, order, result, isLevel) = DitchDirection.Downhill(trace, survey);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -191,7 +199,10 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             [.. result.Findings, .. opened],
             built.Stroke,
             isBuildable ? order with { Faces = [.. result.Chain!.Faces.Select(face => face.Face)] } : null,
-            [.. result.Levels]);
+            [.. result.Levels])
+        {
+            IsLevel = isLevel,
+        };
     }
 
     // The limits of a road with the radius of the ditch (rule 32): they are built only by the reader of the road

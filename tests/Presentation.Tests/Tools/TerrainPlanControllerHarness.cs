@@ -116,6 +116,9 @@ internal sealed class TerrainHarness
     /// <summary>Cells two metres lower than the rest: a trench leaves them out and warns.</summary>
     public HashSet<(int X, int Z)> Hollow { get; } = [];
 
+    /// <summary>Cells half a metre over the rest.</summary>
+    public HashSet<(int X, int Z)> Raised { get; } = [];
+
     /// <summary>The level of the rest of the ground.</summary>
     public int Level { get; set; } = Ground;
 
@@ -271,7 +274,8 @@ internal sealed class TerrainHarness
     {
         var (x0, z0) = (chunk % Shape.ChunksX * ChunkSide, chunk / Shape.ChunksX * ChunkSide);
         return [.. Enumerable.Range(0, Cells).Select(i =>
-            Hollow.Contains((x0 + (i % ChunkSide), z0 + (i / ChunkSide))) ? Level - (2 * Metre) : Level)];
+            Hollow.Contains((x0 + (i % ChunkSide), z0 + (i / ChunkSide))) ? Level - (2 * Metre)
+            : Raised.Contains((x0 + (i % ChunkSide), z0 + (i / ChunkSide))) ? Level + (Metre / 2) : Level)];
     }
 
     private static T[] Filled<T>(T value) => Enumerable.Repeat(value, Cells).ToArray();

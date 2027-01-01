@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.World.Terrain;
@@ -11,7 +13,8 @@ namespace TheGrass.Simulation.Preview;
 internal static class DitchDirection
 {
     /// <summary>A trace as it is built, with its order and what the rules say of it.</summary>
-    internal readonly record struct Run(DitchTrace Trace, DitchTraceOrder Order, DitchSurveyResult Result);
+    internal readonly record struct Run(
+        DitchTrace Trace, DitchTraceOrder Order, DitchSurveyResult Result, bool IsLevel);
 
     /// <summary>The same trace walked the other way, each mouth with its end.</summary>
     public static DitchTrace Reversed(DitchTrace trace) => trace with
@@ -57,26 +60,59 @@ internal static class DitchDirection
     private static (bool IsRefused, long ExcavatedCm3, bool IsBackwards) CostOf(Run run) =>
         (run.Result.Findings.Count > 0, run.Result.Excavated.CubicCentimetres, IsBackwards(run.Trace.Stroke));
 
+    // The command takes a bed, not a depth: a first survey tells the ground the depths are measured from.
     private static Run RunOf(DitchTrace trace, DitchSurvey survey)
-    {
-        var (order, result) = Surveyed(trace, survey);
-
-        return new(trace, order, result);
-    }
-
-    // The command takes a bed, not a depth: a first survey tells the shore the intake is measured from.
-    private static (DitchTraceOrder Order, DitchSurveyResult Result) Surveyed(DitchTrace trace, DitchSurvey survey)
     {
         var order = BuildDitches.TraceOf(trace.Stroke, trace.TypeId, trace.Profile, trace.Slope, [], []);
         var result = survey.Examine(order, checksFaces: false);
-        if (trace.IntakeDepthUnits is not { } intake || result.RunGrounds is not [var shore, ..])
+        var grounds = result.RunGrounds;
+        var isLevel = trace.AtLevel ?? IsLevelByItsEnds(trace, grounds);
+        if (grounds.Count == 0 || (!isLevel && trace.IntakeDepthUnits is null))
         {
-            return (order, result);
+            return new(trace, order, result, isLevel);
         }
 
-        order = order with { Pins = [new PinnedBed(0, new Elevation(shore.Units - intake))] };
+        // At one height the ditch has no fall, so the bed of the first face is that of all of them.
+        var bed = isLevel
+            ? grounds.Min(ground => ground.Units) - trace.Profile.DepthUnits
+            : grounds[0].Units - trace.IntakeDepthUnits!.Value;
+        order = order with
+        {
+            Slope = isLevel ? new Ratio(0, 1) : order.Slope,
+            Pins = [new PinnedBed(0, new Elevation(bed))],
+        };
+        result = survey.Examine(order, checksFaces: false);
 
-        return (order, survey.Examine(order, checksFaces: false));
+        return new(trace, order, isLevel ? ToldByItsDeepestFace(result, grounds) : result, isLevel);
+    }
+
+    // It comes out at one height only with nothing chosen and one mouth, at its lower end (rule 32).
+    private static bool IsLevelByItsEnds(DitchTrace trace, IReadOnlyList<Elevation> grounds)
+    {
+        var (atStart, atEnd) = (trace.Profile.OpensAtStart, trace.Profile.OpensAtEnd);
+        if (trace.IntakeDepthUnits is not null || trace.Slope.Numerator != 0 || atStart == atEnd || grounds.Count == 0)
+        {
+            return false;
+        }
+
+        var (mouth, other) = atStart ? (grounds[0], grounds[^1]) : (grounds[^1], grounds[0]);
+
+        return mouth.Units < other.Units;
+    }
+
+    // The pinned first face is what F1 refuses, as an intake out of range: the player chose none, so it is told as a
+    // cut too deep, at the face with the deepest one.
+    private static DitchSurveyResult ToldByItsDeepestFace(DitchSurveyResult result, IReadOnlyList<Elevation> grounds)
+    {
+        var deepest = Enumerable.Range(0, grounds.Count).MaxBy(place => grounds[place].Units);
+
+        return result with
+        {
+            Findings = [.. result.Findings.Select(finding =>
+                finding.Reason is DitchReasons.TooDeep or DitchReasons.IntakeOutOfRange
+                    ? new DitchFinding(DitchReasons.TooDeep, result.Chain!.Faces[deepest].Face, deepest)
+                    : finding)],
+        };
     }
 
     private static Stroke Reversed(Stroke stroke) => new(
