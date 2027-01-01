@@ -2,7 +2,8 @@
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
 > **Arreglo de**: diagnostico/esquina-pasarela-2027-01-01.md
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1372-pasarelas-046
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2027-01-01
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 (aprobado) D4
@@ -27,6 +28,12 @@ En el extremo alto de una pasarela en ladera la tierra llega al tablero en el ej
 
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
+```
+dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~FootbridgeAsDrawnTests.OnAHillside_TheGroundReachesBothBorders" -m:1
+OnAHillside_TheGroundReachesBothBordersOfTheDrawnDeck (10, 20 y 26 %, sin y con caida lateral): 5 de 5 fallan
+fall 1000, across 1000: 96 faults: a step of 0,175 m at the higher end, 750 mm across
+fall 2600, across 0:    80 faults: a step of 0,221 m at the higher end, -750 mm across
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

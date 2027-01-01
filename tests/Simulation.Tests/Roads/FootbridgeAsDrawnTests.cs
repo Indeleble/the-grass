@@ -95,6 +95,24 @@ public sealed class FootbridgeAsDrawnTests
         where clearance < LeastClearance
         select $"{end} to {way}: the deck is only {clearance:F4} m over the drawn ground");
 
+    // Story 046: the ground reached the deck on its axis and not at the sides of its width. The slope falls the way the
+    // footbridge goes, and in the second rows also across it.
+    [Theory]
+    [InlineData(1_000, 0)]
+    [InlineData(2_000, 0)]
+    [InlineData(SteepestFall, 0)]
+    [InlineData(1_000, 1_000)]
+    [InlineData(2_000, 1_000)]
+    public void OnAHillside_TheGroundReachesBothBordersOfTheDrawnDeck(int fall, int across) => AssertNone(
+        from end in Ends
+        from way in Ways
+        from isLowerFirst in Either
+        from isFirstDone in Either
+        let slope = new Slope(fall, fall, across)
+        let drawn = Built(new(end, way, slope), isLowerFirst, isFirstDone)
+        from fault in drawn.BorderFaults(fall < SteepestFall)
+        select $"{end} to {way}, lower first {isLowerFirst}, done {isFirstDone}: {fault}");
+
     private static IEnumerable<string> FaultsOf(DrawnFootbridge drawn, bool isLowerFirst, bool isFirstDone) =>
         Built(drawn, isLowerFirst, isFirstDone).Faults(drawn.Slope.FallPerM < SteepestFall);
 
@@ -127,10 +145,11 @@ public sealed class FootbridgeAsDrawnTests
         Assert.True(found.Count == 0, $"{found.Count} faults:\n{string.Join('\n', found.Take(5))}");
     }
 
-    // In tenths of a millimetre in a metre: under the deck and on, and behind its higher end.
-    private readonly record struct Slope(int FallPerM, int BehindPerM)
+    // In tenths of a millimetre in a metre: under the deck and on, behind its higher end, and to one side.
+    private readonly record struct Slope(int FallPerM, int BehindPerM, int AcrossPerM = 0)
     {
-        public int LiftAt(long along) => (int)(-along * (along < 0 ? BehindPerM : FallPerM) / 1_000);
+        public int LiftAt(long along, long across) =>
+            (int)(((-along * (along < 0 ? BehindPerM : FallPerM)) - (across * AcrossPerM)) / 1_000);
     }
 
     // A slope that falls the way its footbridge goes, and the footbridge the tool lays on it.
@@ -148,7 +167,9 @@ public sealed class FootbridgeAsDrawnTests
         {
             (_end, _way, _far, Slope) = (end, way, At(end, way, DeckMm), slope);
             _session = GameSession.Build(SessionFixture.RequestOverRelief((x, z) =>
-                slope.LiftAt((((x - end.X) * (long)way.X) + ((z - end.Z) * (long)way.Z)) / 1_000)));
+                slope.LiftAt(
+                    (((x - end.X) * (long)way.X) + ((z - end.Z) * (long)way.Z)) / 1_000,
+                    (((z - end.Z) * (long)way.X) - ((x - end.X) * (long)way.Z)) / 1_000)));
             _ground = new(_session.Terrain);
             var rules = _session.Roads.Rules;
             var deckType = Enumerable.Range(0, rules.Types.Length).Single(type => rules.Types[type].IsFootbridge);
@@ -187,6 +208,27 @@ public sealed class FootbridgeAsDrawnTests
                 from across in Enumerable.Range(0, 13).Select(step => (step * half / 6) - half)
                 let point = At(At(_end, _way, distance), new(-_way.Z, _way.X), across)
                 select near + ((far - near) * distance / DeckMm) - DrawnGroundAt(point)).Min();
+        }
+
+        // Measured at each end on the two borders of the width, without the lift of the drawing.
+        public IEnumerable<string> BorderFaults(bool hasLower)
+        {
+            var lift = Shape.DeckLiftMm / 1_000.0;
+            var (near, far) = DrawnEnds();
+            var half = _deck.WidthMm / 2;
+            var ends = hasLower ? new[] { (_end, near), (_far, far) } : [(_end, near)];
+            foreach (var (end, drawnHeight) in ends)
+            {
+                foreach (var across in new[] { -half, half })
+                {
+                    var step = drawnHeight - lift - GroundAt(At(end, new(-_way.Z, _way.X), across));
+                    if (step > Tolerance || step < -Rounding)
+                    {
+                        var name = end == _end ? "higher" : "lower";
+                        yield return $"a step of {step:F3} m at the {name} end, {across} mm across";
+                    }
+                }
+            }
         }
 
         public IEnumerable<string> Faults(bool hasLower)
