@@ -40,6 +40,11 @@ Tests: `tests/Simulation.Tests/Content/TerrainViewDitchTests.cs`.
 
 **Tras el prototipo (PROCEED, 2027-01-01):** manda «A con dirección». El talud va de la solera al terreno y sustituye a `ditch_bank_slope_ratio` (AM4); el avance del rayo es un cuarto del ancho (AM5); donde no hay acequias va un recorrido aparte en `terrain_surface.gdshader` (AM7), así que pasa de 5 archivos y los datos salen antes a la 045a, que la principal escribe al pasar la 043 a `Lista`. La GPU se repite en reposo y en el valle (AM8).
 
+**De la 043 (previa r1301):** la 043 dejó el campo nuevo al lado del antiguo (`DitchAxisField`, `DitchAxisShape`, `DitchAxisTile`); el sombreador lo lee como `tests/Presentation.Tests/View/DitchAxisReading.cs`.
+- [ ] El campo antiguo de la acequia se retira: el juego usa solo el nuevo, sin código duplicado.
+- [ ] La fracción 0,3 del pie del talud sale de `data/`.
+- [ ] Rehacer una tesela ≤ 2 ms, medido en reposo.
+
 ## Fuera de alcance
 - De lejos (017j). El agua (017g a 017i).
 
