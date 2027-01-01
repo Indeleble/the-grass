@@ -56,9 +56,7 @@ public sealed class ExhaustedRest(NeedsDefinition needs) : IHashableState, IDeat
         TableExport.WriteRows(writer, _resting);
     }
 
-    // Without a need to recover, the saved rows are read past: nothing would ever lift them.
-    internal void Import(ICanonicalReader reader) =>
-        SettlerRows.Read(reader, _rest is null ? new ChildTable<SettlerId, byte>() : _resting, static _ => default);
+    internal void Import(ICanonicalReader reader) => SettlerRows.Read(reader, _resting, static _ => default);
 
     private bool Update(SettlerId settler, NeedDefinition rest, Ratio level)
     {

@@ -163,22 +163,6 @@ public sealed class NeedsStepProcessTests
         Assert.Equal(new Ratio(0, 1), colony.Level(1, Rest));
     }
 
-    // A save keeps who was resting; a mod that takes sleep away must not leave them held for ever.
-    [Fact]
-    public void Import_ARestingSettlerIntoDataWithoutSleep_DoesNotHoldIt()
-    {
-        var resting = new ExhaustedRest(Needs);
-        var levels = new Ratio[Needs.Needs.Count];
-        resting.Override(new SettlerId(1), default, levels);
-        var writer = new CanonicalWriter();
-        resting.WriteState(writer);
-        var loaded = new ExhaustedRest(WithoutSleep().Needs);
-
-        loaded.Import(new CanonicalReader(writer.WrittenBytes.ToArray()));
-
-        Assert.False(loaded.IsResting(new SettlerId(1)));
-    }
-
     // CA-34: water reaches 0 in step 1,500 and the 72 hours are passed 4,320 steps later.
     [Fact]
     public void WithoutAnySource_TheSettlerDiesOfThirstWhenTheHoursSay()

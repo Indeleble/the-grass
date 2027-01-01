@@ -12,6 +12,9 @@ internal sealed class NeedsRules : ICrossValidator
     // Not a design value: the tag whose behaviour is burning, where what a unit gives is data of each fuel.
     private const string FuelTag = "fuel";
 
+    // Not a design value: the activity whose behaviour the code defines as recovering a level.
+    private const string SleepActivity = "sleep";
+
     public string Id => "needs.rules";
 
     public IReadOnlyList<string> Reads => [NeedsDefinitionValidator.NeedsName, WorldTimeBinding.Name];
@@ -28,6 +31,7 @@ internal sealed class NeedsRules : ICrossValidator
             .Select((need, index) => (need, pointer: $"/needs/{index}"))
             .SelectMany(entry => LethalityErrors(report, entry.need, entry.pointer)
                 .Concat(NeedErrors(report, entry.need, entry.pointer, step)))
+            .Concat(ActivityErrors(report, root))
             .Concat(DuplicateIds(report, root))
             .Concat(DuplicateFuels(report, root))
             .Concat(WorkdayTimesOnTheStep(report, root, step));
@@ -124,6 +128,25 @@ internal sealed class NeedsRules : ICrossValidator
         {
             yield return report.At($"{pointer}/service_duration_h", $"need '{id}': 'service_duration_h' must be a multiple of 'world_step_s'");
         }
+    }
+
+    // Sleeping is the only activity that recovers a level, and it recovers one: the first declared.
+    // Apart from the other rules because a condition may declare a source too.
+    private static IEnumerable<ContentError> ActivityErrors(FileReport report, JsonObject root)
+    {
+        var served = Objects(root, "needs")
+            .Select((need, index) => (Id: TextOf(need, "id"), Source: SourceOf(need), Index: index))
+            .Where(entry => entry.Source.Kind == NeedSourceKind.Activity)
+            .ToList();
+
+        // A source without a name has its own error.
+        var unknown = served
+            .Where(entry => entry.Source.Name.Length > 0 && entry.Source.Name != SleepActivity)
+            .Select(entry => report.At($"/needs/{entry.Index}/source", $"need '{entry.Id}': the only activity that serves a need is '{SleepActivity}'"));
+        var extra = served
+            .Skip(1)
+            .Select(entry => report.At($"/needs/{entry.Index}/source", $"need '{entry.Id}': only one need can be served by an activity, and '{served[0].Id}' already is"));
+        return unknown.Concat(extra);
     }
 
     private static IEnumerable<ContentError> DuplicateIds(FileReport report, JsonObject root) =>
