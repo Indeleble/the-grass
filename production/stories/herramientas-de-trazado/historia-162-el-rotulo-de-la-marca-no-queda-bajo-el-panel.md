@@ -1,4 +1,4 @@
-# Historia 162: El rótulo de una marca no queda bajo el panel
+# Historia 162: El rótulo de una marca no queda bajo el panel (terreno)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
 > **Arreglo de**: 161
@@ -16,11 +16,18 @@ El motivo escrito sobre una marca del plano («No se puede construir…») queda
 No es el texto junto al cursor (`RoadEditNode`, que ya va por encima del panel), sino el `Label3D` de `src/Game/Tools/PlanLabels.cs`, que se dibuja debajo de toda la interfaz.
 
 ## Criterios de aceptación
-- [ ] El rótulo de una marca que cae sobre el panel se aparta y se lee entero, también al mover la cámara. Test antes (la colocación, en `Presentation`).
+- [ ] Con la herramienta de terreno, el rótulo de una marca que cae sobre el panel lateral de la herramienta se aparta y se lee entero, también al mover la cámara. La barra inferior de herramientas no entra. Test antes (la colocación, en `Presentation`).
 - [ ] Captura en el juego revisada por el usuario.
 
 ## Archivos
-Previstos (5): `src/Presentation/Tools/CursorTextPlacement.cs` (cuánto apartarse), `src/Game/Tools/PlanLabels.cs`, `src/Game/Tools/PlanDrawing.cs`, `src/Game/Tools/ToolPanel.cs` (rectángulo del panel) y `src/Game/Valley/ValleyTools.cs`. Sin verificar: quién llama a `PlanDrawing` en cada fotograma; contarlo antes de empezar. `MagnetMarker.AnnouncementOnScreen` ya calcula el rectángulo en pantalla de un `Label3D` de tamaño fijo.
+Contados sobre el código (2027-01-01), 5 de producción:
+- `src/Presentation/Tools/CursorTextPlacement.cs`: cuánto apartarse.
+- `src/Game/Tools/PlanLabels.cs`: aparta cada `Label3D`.
+- `src/Game/Tools/PlanDrawing.cs`: recibe el rectángulo tapado en `PlanDrawingSetup` (opcional) y coloca los rótulos en su `_Process`, que ya corre en cada fotograma.
+- `src/Game/Tools/ToolPanel.cs`: da el rectángulo de su nodo `Panel`; el control entero ocupa la ventana.
+- `src/Game/Tools/TerrainToolNode.cs`: lo pasa; su `TerrainToolSetup` ya lleva el panel.
+
+Caminos y acequias van en la 162-2 (3 archivos más; 8 en total). `TrenchOverlay` solo dibuja el fantasma, sin rótulos: no se toca. `MagnetMarker.AnnouncementOnScreen` ya calcula el rectángulo en pantalla de un `Label3D` de tamaño fijo.
 
 ## Dependencias
 - 161.
