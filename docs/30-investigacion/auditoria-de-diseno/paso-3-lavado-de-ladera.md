@@ -85,7 +85,7 @@ La cuenta cuadra. Supone que el 30 % acaba en el río [supuesto].
 2. **Decidido por el usuario, 2027-01-01: A**, con el ritmo ajustable en `data/`; se mide y se termina de ajustar en pruebas y jugando. ¿A qué ritmo se estropea la ladera?
    - **A (recomendada):** que se vea en unos tres años, aunque sea decenas de veces más rápido que en la realidad.
    - B: ritmo real; el daño solo se vería tras décadas.
-3. **[PREGUNTA] ¿Dejar las ramas y la hierba seca en el suelo lo protege?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿Dejar las ramas y la hierba seca en el suelo lo protege?
    - **A (recomendada):** sí, igual que la planta viva. El jugador elige entre llevarse la leña menuda o proteger la ladera.
    - B: no, solo protege lo verde. Más simple, pero cada verano dejaría el valle entero sin protección.
 4. **[PREGUNTA] ¿Qué pasa con la tierra fértil que llega al río?**
