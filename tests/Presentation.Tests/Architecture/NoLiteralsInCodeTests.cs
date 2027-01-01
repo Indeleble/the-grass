@@ -11,6 +11,7 @@ namespace TheGrass.Presentation.Tests.Architecture;
 public class NoLiteralsInCodeTests
 {
     private const string SampleFile = "src/Game/Ui/Menu.cs";
+    private const string MarkedLine = "label.Text = \"fps\"; // text-literal-ok: debug";
 
     private static readonly HashSet<string> Keys = new(StringComparer.Ordinal) { "ui.menu.start" };
 
@@ -23,7 +24,18 @@ public class NoLiteralsInCodeTests
         // 'TextKey' itself and the catalogue's dump of its own keys: the string comes from the PO files.
         ("src/Presentation/Text/TextKey.cs", "value"),
         ("src/Presentation/Text/TextCatalogue.cs", "key"),
+
+        // The warnings of a failed start are in English until row P2 of the epic 'calidad-de-codigo' translates them.
+        ("src/Game/SessionHost.cs", "warning"),
+        ("src/Game/SessionHost.cs", "string.Join(' ', lines)"),
+        ("src/Game/Text/GameTexts.cs", "string.Join(' ', errors)"),
     ];
+
+    /// <summary>
+    /// The marked debug texts someone has reviewed, as 'file: expression'. A mark that is not here fails, so a new one
+    /// is seen in any run and not only in a detailed log.
+    /// </summary>
+    private static readonly string[] ReviewedDebugTexts = [];
 
     [Fact]
     public void Ca23_NoCodeOfGameOrPresentation_HasAHandWrittenTextOrAnUnknownKey()
@@ -50,13 +62,23 @@ public class NoLiteralsInCodeTests
     }
 
     [Fact]
-    public void TheDebugExceptions_AreListedForReview()
+    public void TheDebugExceptions_AreListedForReview() =>
+        Assert.Empty(DebugTextsToReview(ScanSources(), ReviewedDebugTexts));
+
+    [Fact]
+    public void ADebugExceptionOutsideTheReviewedList_IsReported()
     {
-        foreach (var exception in ScanSources().SelectMany(scan => scan.DebugExceptions))
-        {
-            TestContext.Current.TestOutputHelper?.WriteLine(exception.ToString());
-        }
+        var scan = SourceLiteralScanner.Scan("src/Game/Debug/Overlay.cs", MarkedLine, Keys);
+
+        var found = Assert.Single(DebugTextsToReview([scan], []));
+
+        Assert.StartsWith("src/Game/Debug/Overlay.cs: ", found, StringComparison.Ordinal);
+        Assert.Empty(DebugTextsToReview([scan], [found]));
     }
+
+    [Fact]
+    public void AReviewedDebugTextThatNoLongerExists_IsReported() =>
+        Assert.Equal(["stale"], DebugTextsToReview([], ["stale"]));
 
     [Fact]
     public void ASampleWithALiteralAConcatenationAndAValidKey_GivesExactlyTheTwoFailuresWithFileAndLine()
@@ -91,6 +113,39 @@ public class NoLiteralsInCodeTests
     [InlineData("var url = \"http://x\"; label.Text = \"a\";")]
     [InlineData("label.Text = \"\"\"\n    Two lines\n    \"\"\";")]
     public void ALiteralGivenToATextProperty_Fails(string source) => Assert.Single(Scan(source).Findings);
+
+    [Theory]
+    [InlineData("""menu.AddItem("Open", 1);""")]
+    [InlineData("""menu.AddCheckItem("Grid");""")]
+    [InlineData("""menu.AddRadioCheckItem("Grid");""")]
+    [InlineData("""menu.SetItemText(0, "Open");""")]
+    [InlineData("""menu.SetItemTooltip(0, "Opens it");""")]
+    [InlineData("""label.SetText($"x {y}");""")]
+    [InlineData("""tabs.SetTabTitle(0, "Roads");""")]
+    [InlineData("""dialog.AddButton("Discard");""")]
+    [InlineData("""dialog.AddCancelButton("Cancel");""")]
+    [InlineData("""menu.AddSeparator("Tools");""")]
+    [InlineData("""menu.AddIconItem(icon, "Open");""")]
+    [InlineData("""menu.AddIconCheckItem(icon, "Grid");""")]
+    [InlineData("""menu.AddIconRadioCheckItem(icon, "Grid");""")]
+    [InlineData("""menu.AddMultistateItem("Speed", 3);""")]
+    [InlineData("""menu.AddSubmenuItem("Recent", node);""")]
+    [InlineData("""menu.AddSubmenuNodeItem("Recent", submenu);""")]
+    [InlineData("""rich.AppendText("More");""")]
+    [InlineData("""rich.AddText("More");""")]
+    [InlineData("""tabs.AddTab("Roads");""")]
+    [InlineData("""tabs.SetTabTooltip(0, "The roads");""")]
+    [InlineData("""tree.SetColumnTitle(0, "Name");""")]
+    [InlineData("""tree.SetColumnTitleTooltipText(0, "The name");""")]
+    [InlineData("""item.SetTooltipText(0, "The name");""")]
+    [InlineData("""item.SetSuffix(0, "metres");""")]
+    [InlineData("""SetText("x");""")]
+    public void ALiteralGivenToATextMethod_Fails(string source) => Assert.Single(Scan(source).Findings);
+
+    [Theory]
+    [InlineData("""menu.AddItem(catalogue.Text(new("ui.menu.start")), 1);""")]
+    [InlineData("""menu.SetItemText(index, name);""")]
+    public void ATextMethodWithoutAHandWrittenText_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
 
     [Theory]
     [InlineData("#region Player's texts\nlabel.Text = \"a\";\nvar initial = 'a';")]
@@ -146,10 +201,38 @@ public class NoLiteralsInCodeTests
     [InlineData("src/Game/Ui/DebugMenu.cs")]
     public void AMarkedLineOutsideADebugFolder_StillFails(string file)
     {
-        var scan = SourceLiteralScanner.Scan(file, "label.Text = \"fps\"; // text-literal-ok: debug", Keys);
+        var scan = SourceLiteralScanner.Scan(file, MarkedLine, Keys);
 
         Assert.Single(scan.Findings);
         Assert.Empty(scan.DebugExceptions);
+    }
+
+    [Theory]
+    [InlineData("""OS.Alert("Something broke");""")]
+    [InlineData("OS.Alert(warning);")]
+    [InlineData("""OS.Alert(string.Join('\n', errors));""")]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")), "Error");""")]
+    [InlineData("""OS.Alert(string.Format(pattern, name));""")]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")) + " Broken");""")]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")) + detail);""")]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")) + Describe(detail));""")]
+    [InlineData("""OS.Alert(catalogue.Text(key) ?? "Broken");""")]
+    public void AnAlertThatDoesNotComeFromTheCatalogue_Fails(string source) => Assert.Single(Scan(source).Findings);
+
+    [Theory]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")));""")]
+    [InlineData("""OS.Alert(_texts.Catalogue.Format(new("ui.menu.start"), arguments), _texts.Catalogue.Text(Title));""")]
+    [InlineData("""// OS.Alert("old");""")]
+    public void AnAlertFromTheCatalogue_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
+
+    // The marks nobody has reviewed and the reviewed ones that are gone.
+    private static List<string> DebugTextsToReview(IEnumerable<SourceScan> scans, string[] reviewed)
+    {
+        var marked = scans
+            .SelectMany(scan => scan.DebugExceptions)
+            .Select(exception => $"{exception.File}: {exception.Expression}")
+            .ToList();
+        return [.. marked.Except(reviewed), .. reviewed.Except(marked)];
     }
 
     private static SourceScan Scan(string source) => SourceLiteralScanner.Scan(SampleFile, source, Keys);

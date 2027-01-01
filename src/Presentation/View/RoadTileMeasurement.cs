@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using TheGrass.Presentation.Time;
 
 namespace TheGrass.Presentation.View;
 
@@ -11,15 +11,16 @@ namespace TheGrass.Presentation.View;
 /// series has <see cref="WarmFramesMin"/> frames. No tile is left at the end, so it must not run over a game that
 /// already has roads there.
 /// </summary>
-public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX, int chunksZ, int tilesPerFrameMax)
+public sealed class RoadTileMeasurement(
+    RoadFieldSettings settings, (int X, int Z) chunks, int tilesPerFrameMax, IRealTimeSource clock)
 {
     // Technical values of the measurement protocol, not of the design: the story fixes the length, and the width is
     // that of a dirt road, which only changes how many cells of a tile are near it.
     private const int SampleLengthMm = 1_000_000;
     private const int SampleWidthMm = 3_000;
 
-    private readonly RoadFieldTracker _tracker = new(settings, chunksX, chunksZ);
-    private readonly RoadFieldUploadPump _pump = new(settings, chunksX, chunksZ, tilesPerFrameMax);
+    private readonly RoadFieldTracker _tracker = new(settings, chunks.X, chunks.Z);
+    private readonly RoadFieldUploadPump _pump = new(settings, chunks.X, chunks.Z, tilesPerFrameMax);
     private readonly List<double> _uploadMs = [];
     private bool _inLap;
     private bool _coldLapDone;
@@ -31,7 +32,7 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
     public double ColdFirstUploadMs { get; private set; }
 
     /// <summary>The road the phase draws.</summary>
-    public RoadFieldSection Sample { get; } = DiagonalIn(settings.ChunkSideMm, chunksX, chunksZ);
+    public RoadFieldSection Sample { get; } = DiagonalIn(settings.ChunkSideMm, chunks.X, chunks.Z);
 
     /// <summary>The milliseconds of each frame of the warm laps that uploaded tiles.</summary>
     public IReadOnlyList<double> UploadMs => _uploadMs;
@@ -45,22 +46,22 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
     {
         ArgumentNullException.ThrowIfNull(target);
         var arriving = !_inLap;
-        var arrival = Stopwatch.GetTimestamp();
+        var arrival = clock.Now;
         if (arriving)
         {
             _pump.Mark(_tracker.Update([Sample]));
             _inLap = true;
         }
 
-        var start = Stopwatch.GetTimestamp();
+        var start = clock.Now;
         var uploaded = _pump.UploadFrame([Sample], target);
-        var end = Stopwatch.GetTimestamp();
+        var end = clock.Now;
         if (uploaded == 0)
         {
             return EndLap(target);
         }
 
-        var uploadMs = Stopwatch.GetElapsedTime(start, end).TotalMilliseconds;
+        var uploadMs = (end - start).TotalMilliseconds;
         if (_coldLapDone)
         {
             _uploadMs.Add(uploadMs);
@@ -68,7 +69,7 @@ public sealed class RoadTileMeasurement(RoadFieldSettings settings, int chunksX,
         else if (arriving)
         {
             ColdFirstUploadMs = uploadMs;
-            ArrivalMs = Stopwatch.GetElapsedTime(arrival, end).TotalMilliseconds;
+            ArrivalMs = (end - arrival).TotalMilliseconds;
         }
 
         return false;
