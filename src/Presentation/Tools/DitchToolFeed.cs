@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Text;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
@@ -22,11 +24,22 @@ public sealed class DitchToolFeed : ToolPlanFeed
     // Whether the plan has a stroke that is evaluated, kept for the version it was worked out for.
     private (int Version, bool Any) _evaluated = (-1, false);
 
+    // The region of the ghost, added to what this feed asks of the view under it.
+    private readonly CursorRegionView _underneath;
+
+    // What the click at the cursor would add: a straight line to it, kept while it stays on the same millimetre.
+    private FittedPart[] _added = [];
+
     public DitchToolFeed(ISimulationView view, DitchPlanController controller)
+        : this(new CursorRegionView(view), controller)
+    {
+    }
+
+    private DitchToolFeed(CursorRegionView view, DitchPlanController controller)
         : base(view)
     {
         ArgumentNullException.ThrowIfNull(controller);
-        _controller = controller;
+        (_underneath, _controller) = (view, controller);
     }
 
     public override PreviewResult? Result => _controller.View;
@@ -57,6 +70,27 @@ public sealed class DitchToolFeed : ToolPlanFeed
     public bool IsPending => IsSeen && !IsOpen;
 
     public int PlanVersion => Plan.Version;
+
+    /// <summary>The ground under the cursor, null off the ground or over the interface; before each frame.</summary>
+    public void PointAt(Vector3? ground)
+    {
+        if (ground is not { } point)
+        {
+            _added = [];
+            return;
+        }
+
+        var end = ToolPlan.ToMillimetres(point.X, point.Z);
+        if (_added.Length == 0 || _added[0].End != end)
+        {
+            _added = [new FittedPart(end, default, false)];
+        }
+    }
+
+    internal int FinishedStrokes => Plan.Strokes.Count;
+
+    /// <summary>What the click at the cursor would dig; null with no ghost.</summary>
+    internal DitchGhostView? Ghost => _controller.Ghost.View;
 
     /// <summary>Changes when a publication brings new relief: the bands have to be laid on it again.</summary>
     public long GroundVersion { get; private set; }
@@ -97,7 +131,12 @@ public sealed class DitchToolFeed : ToolPlanFeed
     public bool Frame(ToolKind? active)
     {
         IsSeen = active is not null;
-        return RunFrame(active == ToolKind.Ditches);
+        var open = active == ToolKind.Ditches;
+        var changed = RunFrame(open);
+        // After the plan, which declares its region first: that of the ghost comes on top.
+        _controller.Ghost.Frame(open ? _added : []);
+        _underneath.Add(_controller.Ghost.Region);
+        return changed;
     }
 
     protected override void ReadPublication(StepPublication publication)
@@ -117,6 +156,49 @@ public sealed class DitchToolFeed : ToolPlanFeed
     protected override void EvaluatePlan() => _controller.Frame();
 
     protected override void ConfirmPlan() => _controller.Confirm();
+
+    // A link of the chain of publications, under this feed: it adds some chunks to the region asked for.
+    private sealed class CursorRegionView(ISimulationView view) : ISimulationView
+    {
+        private ViewInterest? _asked;
+        private ImmutableArray<int> _added = [];
+
+        public GameStatePublication GameState => view.GameState;
+
+        public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication) =>
+            view.TryTakeNext(out publication);
+
+        public void Release(StepPublication publication) => view.Release(publication);
+
+        public void SetInterest(ViewInterest interest)
+        {
+            _asked = interest;
+            Forward();
+        }
+
+        /// <summary>Called every frame; the view under hears of it only when the chunks change.</summary>
+        public void Add(ImmutableArray<int> chunks)
+        {
+            // By content: a cursor on the same chunks asks for nothing new.
+            if (!_added.AsSpan().SequenceEqual(chunks.AsSpan()))
+            {
+                _added = chunks;
+                Forward();
+            }
+        }
+
+        private void Forward()
+        {
+            if (_asked is not { } asked)
+            {
+                return;
+            }
+
+            view.SetInterest(_added.IsEmpty
+                ? asked
+                : asked with { ToolRegionChunks = [.. asked.ToolRegionChunks.Union(_added).Order()] });
+        }
+    }
 
     private static bool HasRelief(ChunkDeltaSet chunks)
     {

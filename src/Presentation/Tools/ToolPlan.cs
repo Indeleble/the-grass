@@ -115,8 +115,7 @@ public sealed class ToolPlan : IToolPlanSlot
             throw new InvalidOperationException("A curve starts at the last point of the stroke in progress.");
         }
 
-        var end = second?.End ?? first.End;
-        if (RefusalOf(end) is { } reason)
+        if (RefusalOf(second?.End ?? first.End) is { } reason)
         {
             return reason;
         }
@@ -127,19 +126,47 @@ public sealed class ToolPlan : IToolPlanSlot
             CheckHalfTurn(first.End, next);
         }
 
+        Do(StepAlong(first, second, endAnchor));
+        return null;
+    }
+
+    /// <summary>The strokes the plan would have, the one in progress last, after a click that added those parts to
+    /// it. The plan stays as it is.</summary>
+    /// <param name="parts">One or two lines or arcs from the last point of the stroke in progress.</param>
+    /// <returns>Null where that click would place nothing, or there is no stroke in progress.</returns>
+    internal IReadOnlyList<PlanStroke>? StrokesAfter(IReadOnlyList<FittedPart> parts)
+    {
+        if (parts.Count == 0 || _content.Current.Count == 0 || RefusalOf(parts[^1].End) is not null)
+        {
+            return null;
+        }
+
+        var step = StepAlong(parts[0], parts.Count > 1 ? parts[1] : null, default);
+        var after = new PlanContent();
+        after.Load(Current());
+        step.Apply(after);
+        var last = after.CurrentStroke();
+        // As the history does: the ditch a cut starts takes its depth as intake.
+        var bed = step.CutsStroke ? Bed?.AtItsDepth : Bed;
+
+        return [.. _content.Strokes, .. after.Strokes, bed is { } own ? last.WithBed(own) : last];
+    }
+
+    private IPlanStep StepAlong(FittedPart first, FittedPart? second, Anchor endAnchor)
+    {
         var step = StepTo(
             first.End,
             second is null ? endAnchor : default,
             PlanSpan.Of(first, second is null ? CurveJoin.None : CurveJoin.AtEnd));
-        Do(second is { } last
+
+        return second is { } last
             ? new TwoArcsPlaced(
                 step,
-                new PointPlaced(end, endAnchor, PlanSpan.Of(last, CurveJoin.AtStart))
+                new PointPlaced(last.End, endAnchor, PlanSpan.Of(last, CurveJoin.AtStart))
                 {
                     SubTool = _content.CurrentSubTool,
                 })
-            : step);
-        return null;
+            : step;
     }
 
     /// <summary>The stroke in progress, with its anchors and spans; null when there is none.</summary>
