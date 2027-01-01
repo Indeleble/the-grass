@@ -1,7 +1,7 @@
 # Historia 015e: La acequia que nace de un corte no queda más alta que la anterior donde se tocan
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Bloqueada (015g, 015h y 015i)
+> **Estado**: En curso
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -64,7 +64,22 @@ El estado y los comandos no cambian. Toca `src/Simulation`: hash con río una ve
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**:
+**Fallo inicial** (2027-01-01, con solo las firmas `DitchTrace.CutFrom` y `DitchCutPoint`):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchPlanEvaluatorTests" -m:1`
+```
+Evaluate_AfterACut_TheLimitIsNotAnEquality(depth: 8000)          Expected: 92000  Actual: 95000
+Evaluate_AfterACut_AtOneHeight_TakesTheLowerOfTheTwoBeds(3000)   Expected: 95000  Actual: 97000
+Evaluate_AfterACut_PastTheDeepestCut_IsRefusedAsTooDeep          Assert.Single() Failure: The collection was empty
+Evaluate_WithTheOneThatWasCutLaterInThePlan_GivesTheSame         Expected: 95000  Actual: 97000
+Evaluate_AfterTwoCuts_...                                        Expected: 92000  Actual: 97000
+```
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchPlanControllerCutTests" -m:1`: 7 fallan, 2 pasan.
+```
+AtOneHeight_TakesTheOldBed            Expected: [5000, 5000]  Actual: [5000, 3000]
+ADeeperDepthAfterACut_KeepsItsOwnDepth  Expected: 6000        Actual: 5000
+```
+El primer criterio (0,5 y corte a 0,3 sin «a nivel») ya pasaba antes de esta historia por la junta de la 015i: lo que faltaba es que sea un límite y no una igualdad, que valga a nivel y en una boca.
 **Verde final**:
 
 ## Definición de hecho (copiada de CLAUDE.md)

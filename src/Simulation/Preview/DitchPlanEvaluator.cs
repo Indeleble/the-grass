@@ -17,7 +17,14 @@ namespace TheGrass.Simulation.Preview;
 /// <param name="AtLevel">Whether the player wants its whole bed at one height, its depth under the lowest ground it
 /// runs on, with neither intake nor slope; null to leave it to its ends.</param>
 public sealed record DitchTrace(
-    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null, bool? AtLevel = null);
+    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null, bool? AtLevel = null)
+{
+    /// <summary>The cut it was born from: a change of width or depth halfway along a trace (trace tools rule 32).</summary>
+    public DitchCutPoint? CutFrom { get; init; }
+}
+
+/// <summary>The trace that was cut, by its place in the plan, and the point both share.</summary>
+public sealed record DitchCutPoint(int Trace, Mm2 At);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
