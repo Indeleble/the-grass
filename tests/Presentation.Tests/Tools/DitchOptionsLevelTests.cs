@@ -124,6 +124,34 @@ public class DitchOptionsLevelTests
         Assert.True(Choice);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AChangeUndoneBeforeSteppingBack_IsRedoneToo(bool isSecond)
+    {
+        if (isSecond)
+        {
+            Draw(0, 10);
+            _plan.FinishStroke();
+        }
+
+        Draw(20, 30);
+        _ditch.SetLevel(true);
+        _ditch.DeepenIntake();
+        var intake = _ditch.IntakeDepth;
+        _plan.Undo();
+        _plan.TryStepBack();
+        _plan.TryStepBack();
+
+        _plan.Redo();
+        _plan.Redo();
+        Assert.True(Choice);
+        _plan.Redo();
+
+        Assert.False(Choice);
+        Assert.Equal(intake, _ditch.IntakeDepth);
+    }
+
     [Fact]
     public void AReopenedStroke_HasItsChoice()
     {

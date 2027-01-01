@@ -162,6 +162,18 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Equal([atLevel, atLevel], plan.Traces.Select(trace => trace.IsLevel));
     }
 
+    // The intake is of one ditch, but choosing it is a choice of the player for the whole trace.
+    [Fact]
+    public void Evaluate_AcrossAHole_WithTheIntakeChosen_NoneComesOutLevel()
+    {
+        var world = WestFieldAndAHole(eastRise: LevelDepth);
+        Assert.Equal([true, true], world.EvaluatePlan(Unsloped()).Traces.Select(trace => trace.IsLevel));
+
+        var plan = world.EvaluatePlan(Unsloped() with { IntakeDepthUnits = Intake });
+
+        Assert.Equal([false, false], plan.Traces.Select(trace => trace.IsLevel));
+    }
+
     private static DitchTrace Unsloped() => Trace(Straight()) with { Slope = new Ratio(0, 1), Profile = HalfMetreSection };
 
     private static DitchProfile HalfMetreSection => Standard with { DepthUnits = LevelDepth };
@@ -202,12 +214,13 @@ public sealed partial class DitchPlanEvaluatorTests
         _ => Ground + highest,
     });
 
-    private static World WestFieldAndAHole()
+    private static World WestFieldAndAHole(int eastRise = 0)
     {
         var world = new World(height: cell => (cell.Value % Side) switch
         {
             0 or 1 => Ground + LevelDepth,
             4 => Ground - HoleDepth,
+            >= 7 => Ground + eastRise,
             _ => Ground,
         });
         world.Water.Add(Cell(4, 5));
