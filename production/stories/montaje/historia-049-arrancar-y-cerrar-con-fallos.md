@@ -16,6 +16,7 @@ Aprobada por el usuario el 2027-01-01, antes de sistemas nuevos.
 ## Criterios de aceptación
 - [ ] AI-10: si falla la creación del agua en la GPU por cualquier causa de GPU, se usa el procesador y se avisa.
 - [ ] AI-11: si el valle falla al cargar, se avisa y se sale; no se reintenta cada fotograma.
+- [ ] Avisos de fallo al arrancar (decisión del usuario, 2027-01-01; Q-A7): una frase traducida (data/locale) que dice qué ha pasado y debajo el detalle técnico en inglés (hoy todo en inglés: SessionHost.cs, GameTexts.cs).
 - [ ] AI-12: cerrar mientras se crea la partida espera con tope o cancela, y libera el agua.
 
 ## Dependencias
