@@ -26,7 +26,8 @@ Las historias siguen en `production/stories/caminos/` (sus enlaces no se mueven)
 | 029g | Pasarela: textos de los seis motivos nuevos | Datos | Hecha | 0027, 0026, 0016 | — |
 | 042 | [Rampa automática desde una pasarela](../stories/caminos/historia-042-rampa-automatica-desde-una-pasarela.md) | Lógica | Implementada | 0016 | — |
 | 010d | La pasarela al construir | Integración | Bloqueada (024a, 024b, 024c, 018, 010c) | 0003, 0016, 0014 | P-R |
-| 045 | [La tierra no tapa el tablero a media distancia](../stories/caminos/historia-045-la-tierra-no-tapa-el-tablero-a-media-distancia.md) | Visual | Lista | 0016, 0017 | — |
+| 045 | [La tierra no tapa el tablero](../stories/caminos/historia-045-la-tierra-no-tapa-el-tablero-a-media-distancia.md) | Visual | Lista | 0016, 0017 | — |
+| 046 | [Sin escalón en los bordes del tablero](../stories/caminos/historia-046-sin-escalon-en-los-bordes-del-tablero.md) | Lógica | Lista | 0016 | 043 |
 | — | [Montaje 031: las pasarelas en la raíz](../stories/montaje/historia-031-pasarelas-en-la-raiz.md) (es de la épica de montaje; no cuenta en el recuento de esta) | Integración | Bloqueada (épica aplazada; 018, 029c, 029d, 029e, 010d, montaje 019c) | 0029, 0012, 0014, 0016 | — |
 
 ## Pendiente
