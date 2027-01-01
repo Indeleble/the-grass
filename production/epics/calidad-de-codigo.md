@@ -67,7 +67,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 033 | [La acequia publicada lleva números de celda](../stories/calidad-de-codigo/historia-033-la-acequia-publicada-con-numeros.md) | Lógica | S | 5 | 002 | Lista |
 | 034 | [Las obras publicadas van con su sistema](../stories/calidad-de-codigo/historia-034-las-obras-publicadas-con-su-sistema.md) | Lógica | M | 5 | 002 y 020 | Bloqueada (020) |
 | 035 | [Lo excavado que se publica va con su sistema](../stories/calidad-de-codigo/historia-035-lo-excavado-publicado-con-su-sistema.md) | Lógica | S | 5 | 034 | Bloqueada (034) |
-| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 | Bloqueada (aprobar la nota) |
+| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 | Implementada |
 | 037 | [Partir WaterProcesses y separar su formato de guardado](../stories/calidad-de-codigo/historia-037-partir-waterprocesses.md) | Lógica | M | 4 | — | Lista |
 | 038 | [Partir PlanPieceMesh](../stories/calidad-de-codigo/historia-038-partir-planpiecemesh.md) | Lógica | S | 5 | — | Lista |
 | 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Lista |
@@ -91,22 +91,22 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
 | 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Lista |
 | 059 | [Al recargar la escena del valle, el valle vuelve a dibujarse](../stories/calidad-de-codigo/historia-059-recargar-la-escena-del-valle-no-lo-recupera.md) | Lógica | S | 2 | — | Implementada |
-| 060 | [La vegetación define qué es una celda edificada](../stories/calidad-de-codigo/historia-060-la-vegetacion-define-que-es-una-celda-edificada.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 061 | [Los caminos definen lo que leen del agua y de los obstáculos](../stories/calidad-de-codigo/historia-061-los-caminos-definen-lo-que-leen-del-sitio.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 062 | [La terraformación define cómo se valora una obra](../stories/calidad-de-codigo/historia-062-la-terraformacion-define-como-se-valora-una-obra.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 063 | [Cada sistema declara los lectores de su plano](../stories/calidad-de-codigo/historia-063-cada-sistema-declara-los-lectores-de-su-plano.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 064 | [Un evaluador dice qué lectores necesita](../stories/calidad-de-codigo/historia-064-un-evaluador-dice-que-lectores-necesita.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 065 | [Caminos y terreno evalúan con sus propios lectores](../stories/calidad-de-codigo/historia-065-caminos-y-terreno-evaluan-con-sus-lectores.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 066 | [Las bocas y los cortes de una acequia van con su sistema](../stories/calidad-de-codigo/historia-066-las-bocas-de-una-acequia-van-con-su-sistema.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 067 | [El trazo de una acequia va con su sistema](../stories/calidad-de-codigo/historia-067-el-trazo-de-una-acequia-va-con-su-sistema.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 068 | [El plano de acequias va con su sistema](../stories/calidad-de-codigo/historia-068-el-plano-de-acequias-va-con-su-sistema.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 069 | [El evaluador de acequias va con las capturas](../stories/calidad-de-codigo/historia-069-el-evaluador-de-acequias-va-con-las-capturas.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 070 | [Los auxiliares del evaluador de acequias van con él](../stories/calidad-de-codigo/historia-070-los-auxiliares-del-evaluador-de-acequias.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 071 | [Los lectores de obras de la captura, en su carpeta](../stories/calidad-de-codigo/historia-071-los-lectores-de-obras-van-con-las-capturas.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 072 | [Los lectores de red y de terreno de la captura, en su carpeta](../stories/calidad-de-codigo/historia-072-los-lectores-de-red-y-terreno-van-con-las-capturas.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 073 | [La captura del mundo, en su carpeta](../stories/calidad-de-codigo/historia-073-la-captura-del-mundo-en-su-carpeta.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 074 | [IWorldReaders, por encima de los sistemas](../stories/calidad-de-codigo/historia-074-iworldreaders-por-encima-de-los-sistemas.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
-| 075 | [La vista previa no conoce ningún sistema](../stories/calidad-de-codigo/historia-075-la-vista-previa-no-conoce-ningun-sistema.md) | Lógica | S | — | 036 | Bloqueada (nota ADR-0016) |
+| 060 | [La vegetación define qué es una celda edificada](../stories/calidad-de-codigo/historia-060-la-vegetacion-define-que-es-una-celda-edificada.md) | Lógica | S | — | 020, 058 | Bloqueada (020, 058) |
+| 061 | [Los caminos definen lo que leen del agua y de los obstáculos](../stories/calidad-de-codigo/historia-061-los-caminos-definen-lo-que-leen-del-sitio.md) | Lógica | S | — | 060 | Bloqueada (060) |
+| 062 | [La terraformación define cómo se valora una obra](../stories/calidad-de-codigo/historia-062-la-terraformacion-define-como-se-valora-una-obra.md) | Lógica | S | — | 061 | Bloqueada (061) |
+| 063 | [Cada sistema declara los lectores de su plano](../stories/calidad-de-codigo/historia-063-cada-sistema-declara-los-lectores-de-su-plano.md) | Lógica | S | — | 062 | Bloqueada (062) |
+| 064 | [Un evaluador dice qué lectores necesita](../stories/calidad-de-codigo/historia-064-un-evaluador-dice-que-lectores-necesita.md) | Lógica | S | — | 063 | Bloqueada (063) |
+| 065 | [Caminos y terreno evalúan con sus propios lectores](../stories/calidad-de-codigo/historia-065-caminos-y-terreno-evaluan-con-sus-lectores.md) | Lógica | S | — | 064 | Bloqueada (064) |
+| 066 | [Las bocas y los cortes de una acequia van con su sistema](../stories/calidad-de-codigo/historia-066-las-bocas-de-una-acequia-van-con-su-sistema.md) | Lógica | S | — | 031 | Bloqueada (031) |
+| 067 | [El trazo de una acequia va con su sistema](../stories/calidad-de-codigo/historia-067-el-trazo-de-una-acequia-va-con-su-sistema.md) | Lógica | S | — | 066 | Bloqueada (066) |
+| 068 | [El plano de acequias va con su sistema](../stories/calidad-de-codigo/historia-068-el-plano-de-acequias-va-con-su-sistema.md) | Lógica | S | — | 067 | Bloqueada (067) |
+| 069 | [El evaluador de acequias va con las capturas](../stories/calidad-de-codigo/historia-069-el-evaluador-de-acequias-va-con-las-capturas.md) | Lógica | S | — | 068 | Bloqueada (068) |
+| 070 | [Los auxiliares del evaluador de acequias van con él](../stories/calidad-de-codigo/historia-070-los-auxiliares-del-evaluador-de-acequias.md) | Lógica | S | — | 069 | Bloqueada (069) |
+| 071 | [Los lectores de obras de la captura, en su carpeta](../stories/calidad-de-codigo/historia-071-los-lectores-de-obras-van-con-las-capturas.md) | Lógica | S | — | 062, 034, 070 | Bloqueada (062, 034, 070) |
+| 072 | [Los lectores de red y de terreno de la captura, en su carpeta](../stories/calidad-de-codigo/historia-072-los-lectores-de-red-y-terreno-van-con-las-capturas.md) | Lógica | S | — | 031, 071 | Bloqueada (031, 071) |
+| 073 | [La captura del mundo, en su carpeta](../stories/calidad-de-codigo/historia-073-la-captura-del-mundo-en-su-carpeta.md) | Lógica | S | — | 033, 034, 072 | Bloqueada (033, 034, 072) |
+| 074 | [IWorldReaders, por encima de los sistemas](../stories/calidad-de-codigo/historia-074-iworldreaders-por-encima-de-los-sistemas.md) | Lógica | S | — | 065, 073 | Bloqueada (065, 073) |
+| 075 | [La vista previa no conoce ningún sistema](../stories/calidad-de-codigo/historia-075-la-vista-previa-no-conoce-ningun-sistema.md) | Lógica | S | — | 074 | Bloqueada (074) |
 
 Los cruces A1b (`StandingWall`) y A1c (`Substrate`) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. A1f (caminos usan terraformación) queda cerrado: el usuario decidió el 2027-01-01 que los caminos van por encima de la terraformación, así que ese uso es correcto; lo que obliga a mover es la 058. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
 
