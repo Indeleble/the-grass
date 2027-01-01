@@ -1,12 +1,29 @@
 # Revisión previa: r1362-calidad-002 (calidad-de-codigo 002)
 
 > **Fecha**: 2027-01-01 · **Revisor**: sesión independiente `r1364-revision-002`, solo lectura
+> **Repaso**: 2027-01-01, sesión independiente `r1368-repaso-002`, solo los arreglos (`7062eb207`, `a88338a24`, `f3ecd10ec`)
 > **Alcance**: `git diff main...sesion/r1362-calidad-002` (4 commits; solo tests y la ficha)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
-Commit revisado: e3c24dabd4e17ef19bb200ddda0f6b9796eee37a
+Commit revisado: f3ecd10ec5288ef1ee39b630c5eef5617f84f61a
+
+## Repaso de los arreglos
+Los cuatro hallazgos están cerrados y los arreglos no traen defectos nuevos.
+1. **Usos sin nombre de tipo: cerrado.** `Of` cuenta `new()` y `Named` el tipo que declara cada miembro; seis casos de test. La lista recoge `Publication -> Resources 1`. Los cruces totales son ya 180, 12 y 14, los mismos que dio la sonda de la primera ronda. Lo que queda fuera (tipos que solo pasan por una expresión, indexadores, operadores y conversiones) está en la ficha; lo primero lo fijan dos casos de test.
+2. **Mensajes: cerrado.** Explican qué hacer si un archivo cambió de carpeta y que, al cerrarse un círculo, sobra el uso recién añadido. Un test para cada texto.
+3. **Tipo parcial: cerrado.** Comentario corregido y test que fija la regla.
+4. **Límite de `Game`: cerrado.** Escrito en `FolderCyclesTests` y en la ficha.
+
+**Comprobado en el repaso:**
+- **Con `main` fusionada (`62d72c61c`, con calidad 059), sin commit y deshecha después:** `FolderCyclesTests`, 44 pasan; todo `Architecture`, 620 pasan; 0 fallan, en Debug y con las lentas. La 059 no cambia ninguna cifra.
+- **Fallo inicial:** los tests de `7062eb207` sobre el código anterior dan los 9 fallos por aserción que dice la ficha.
+- **Sonda fuera del repositorio:** enlazar `Game` con `GodotSharp` 4.7.2 da los mismos cruces y archivos, así que hoy el límite del punto 4 no pierde nada.
+- **Filtros:** `comprobar-historia` y `validar-docs`, sin problemas; `comprobar-deuda`, solo TD-479 por carpeta, sin relación. `comprobar-tests-aflojados` avisa de la lista nueva (137 líneas): las 15 cifras que suben y la línea que entra salen de medir mejor, porque la rama no toca `src/`.
+- No he repetido la batería rápida entera.
+
+Lo que sigue es la primera ronda, sobre `e3c24dabd`.
 
 ## Filtro y pruebas
 - Con los tests de la rama sobre el código de `main` (`69df125b8`): `Simulation.Tests`, `FullyQualifiedName~Architecture`, en Debug y con las lentas: 608 pasan, 0 fallan. No he repetido la batería rápida entera.
@@ -46,4 +63,4 @@ Los círculos salen iguales en los tres. Es un máximo: la sonda cuenta también
 `folder-cycles-baseline.txt: linea base cambiada (-0 +136 lineas)`. No afloja nada: el archivo es nuevo y recoge los cruces que ya existían (Simulation 127, Presentation 5, Game 4). Antes no los vigilaba ningún test, y la rama suma 23 aserciones y 39 casos. El test no puede impedir que alguien suba una cifra a mano; en ese caso volverá a salir este aviso, y el revisor debe pedir el motivo. Al arreglar el hallazgo 1, la lista crecerá una vez por medir mejor, no por código nuevo.
 
 ## Para la principal
-- `r1363-calidad-059` toca `src/Simulation/Publication` y `src/Game/Valley`: la que se integre en segundo lugar debe volver a pasar `FolderCyclesTests`, por si cambia alguna cifra.
+- Nada pendiente: el cruce con `r1363-calidad-059` ya está comprobado en el repaso.
