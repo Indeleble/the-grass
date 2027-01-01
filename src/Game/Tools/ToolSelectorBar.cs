@@ -18,7 +18,7 @@ public partial class ToolSelectorBar : Control
 
     private static readonly TextKey RoadsKey = new("tools.selector.roads");
     private static readonly TextKey TerrainKey = new("tools.selector.terrain");
-    private static readonly TextKey DitchesKey = new("tools.sub.ditch");
+    private static readonly TextKey DitchesKey = new("tools.selector.ditches");
     private static readonly TextKey PendingPlanKey = new("tools.selector.pending_plan");
 
     private ToolSlot _roads = null!;

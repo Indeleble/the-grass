@@ -12,6 +12,10 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Presentation.Tools;
 
+/// <summary>What the button "at one height" has to show of the plan.</summary>
+/// <param name="HasStroke">There is a stroke in progress that a click would keep.</param>
+internal readonly record struct DitchLevelState(bool IsOn, bool CanToggle, bool HasStroke);
+
 /// <summary>
 /// The ditch tool between the publication and the terrain tool (story obras-hidraulicas 016a). To what every
 /// <see cref="ToolPlanFeed"/> does it adds the state of the panel and what <see cref="DitchSight"/> reads to show the
@@ -23,6 +27,10 @@ public sealed class DitchToolFeed : ToolPlanFeed
 
     // Whether the plan has a stroke that is evaluated, kept for the version it was worked out for.
     private (int Version, bool Any) _evaluated = (-1, false);
+
+    // The button of "at one height", and the plan and answer it was worked out for.
+    private (int Version, PreviewResult? Result) _levelFrom = (-1, null);
+    private DitchLevelState _level;
 
     // The region of the ghost, added to what this feed asks of the view under it.
     private readonly CursorRegionView _underneath;
@@ -91,6 +99,21 @@ public sealed class DitchToolFeed : ToolPlanFeed
         else if (_added.Count == 0 || _added[0].End != end)
         {
             _added = [new FittedPart(end, default, false)];
+        }
+    }
+
+    /// <summary>While the answer is not here it keeps what it showed, so that it does not blink.</summary>
+    internal DitchLevelState Level
+    {
+        get
+        {
+            var from = (Plan.Version, Result);
+            if (_levelFrom != from)
+            {
+                (_levelFrom, _level) = (from, LevelNow(_level));
+            }
+
+            return _level;
         }
     }
 
@@ -205,6 +228,33 @@ public sealed class DitchToolFeed : ToolPlanFeed
                 ? asked
                 : asked with { ToolRegionChunks = [.. asked.ToolRegionChunks.Union(_added).Order()] });
         }
+    }
+
+    // Of the stroke in progress; without one, of the last finished one, and then there is nothing to press.
+    private DitchLevelState LevelNow(DitchLevelState shown)
+    {
+        if (Plan.CurrentPlanStroke is { SubTool: SubTool.Ditch } current && Plan.WouldKeep(current))
+        {
+            return _controller.IsLevel is { } told ? new(told, true, true) : shown with { HasStroke = true };
+        }
+
+        var isOn = Plan.Strokes is [.., { SubTool: SubTool.Ditch }] && (LevelOfTheLastStroke() ?? shown.IsOn);
+
+        return new(isOn, false, false);
+    }
+
+    // Of the ditches a hole parts it into, "at one height" only if all are; null while the answer is not here.
+    private bool? LevelOfTheLastStroke()
+    {
+        var last = Plan.Strokes.Count - 1;
+        if (Plan.Strokes[last].Bed?.LevelChoice is { } chosen)
+        {
+            return chosen;
+        }
+
+        var parts = _controller.Detail?.Traces.Where(trace => trace.Source == last).ToArray();
+
+        return parts is { Length: > 0 } ? parts.All(trace => trace.IsLevel) : null;
     }
 
     private static bool HasRelief(ChunkDeltaSet chunks)

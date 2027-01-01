@@ -17,6 +17,10 @@ public sealed record DitchDrawing(IReadOnlyList<PlanMark> Marks, PlanPieceSet Pi
 /// its two buttons can move it.</summary>
 public sealed record DitchOptionRow(DitchOption Option, TextKey Name, string Value, bool CanLower, bool CanRaise);
 
+/// <summary>The button of "at one height" in the panel: whether it is shown pressed, whether it can be pressed and, if
+/// not, why.</summary>
+public sealed record DitchLevelButton(TextKey Name, bool IsOn, bool IsEnabled, TextKey? DisabledReason);
+
 /// <summary>
 /// What is shown of a plan of ditches (story obras-hidraulicas 016b): one mark per ditch of the answer, with its class
 /// and the text of each reason, the band of each one by its stroke, the rows of its options in the panel (016d) and,
@@ -47,6 +51,8 @@ public sealed class DitchSight(
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
     private static readonly TextKey CursorIntakeKey = new("tools.ditch_option.cursor_intake");
+    private static readonly TextKey LevelKey = new("tools.ditch_option.level");
+    private static readonly TextKey LevelNeedsStrokeKey = new("tools.disabled.level_needs_stroke");
 
     // In the order of the panel.
     private static readonly (DitchOption Option, TextKey Name)[] RowNames =
@@ -66,7 +72,7 @@ public sealed class DitchSight(
     private ((int Plan, int? Intake) Options, string Text)? _cursor;
 
     // What the version of the options was last counted for.
-    private (int Plan, int? Intake) _options = (-1, null);
+    private ((int Plan, int? Intake) Values, DitchLevelState Level) _options = ((-1, null), default);
     private int _optionsVersion;
     private (DitchGhostView? View, long Ground) _ghost;
 
@@ -95,9 +101,10 @@ public sealed class DitchSight(
     {
         get
         {
-            if (_options != OptionsNow)
+            var now = (OptionsNow, feed.Level);
+            if (_options != now)
             {
-                _options = OptionsNow;
+                _options = now;
                 _optionsVersion++;
             }
 
@@ -114,6 +121,26 @@ public sealed class DitchSight(
         .. RowNames.Select(row => new DitchOptionRow(
             row.Option, row.Name, ValueText(row.Option), options.CanLower(row.Option), options.CanRaise(row.Option))),
     ];
+
+    /// <summary>The button of "at one height". It can be pressed only with a stroke in progress; without one it shows
+    /// what the last stroke is.</summary>
+    public DitchLevelButton LevelButton()
+    {
+        var level = feed.Level;
+        TextKey? reason = level.CanToggle ? null : level.HasStroke ? CalculatingKey : LevelNeedsStrokeKey;
+
+        return new(LevelKey, level.IsOn, level.CanToggle, reason);
+    }
+
+    /// <summary>Turns what the button shows round, also while the next answer is on its way.</summary>
+    public void PressLevel()
+    {
+        var level = feed.Level;
+        if (level.CanToggle)
+        {
+            options.SetLevel(!level.IsOn);
+        }
+    }
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _cursor) = (true, null);

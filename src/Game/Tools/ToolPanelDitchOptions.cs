@@ -7,8 +7,9 @@ namespace TheGrass.Game.Tools;
 
 /// <summary>
 /// The rows of the options of the next ditch in <see cref="ToolPanel"/> (story obras-hidraulicas 016d): width, depth,
-/// intake and slope, each with its name, a button that lowers it, its value and one that raises it. What they say and
-/// whether a button can move is <see cref="DitchSight"/>'s; what a press does is <see cref="DitchOptions"/>'.
+/// intake and slope, each with its name, a button that lowers it, its value and one that raises it, and under them
+/// the button of "at one height" (016e). What they say and whether a button can move is <see cref="DitchSight"/>'s;
+/// what a press does is <see cref="DitchOptions"/>', and for "at one height" <see cref="DitchSight.PressLevel"/>.
 /// </summary>
 internal sealed class ToolPanelDitchOptions
 {
@@ -18,6 +19,7 @@ internal sealed class ToolPanelDitchOptions
     private readonly List<(Label Name, Button Lower, Label Value, Button Raise)> _rows = [];
     // Owned by the scene tree, which frees it.
     private readonly Control _grid;
+    private readonly Button _level;
     // The version of the options written; null when everything has to be written again.
     private int? _written;
 
@@ -28,6 +30,10 @@ internal sealed class ToolPanelDitchOptions
         var grid = new GridContainer { Columns = 4, Visible = false };
         above.AddSibling(grid);
         _grid = grid;
+        var level = new Button { ToggleMode = true, FocusMode = Control.FocusModeEnum.None, Visible = false };
+        grid.AddSibling(level);
+        _level = level;
+        _level.Pressed += _sight.PressLevel;
         foreach (var row in sight.OptionRows())
         {
             var option = row.Option;
@@ -54,6 +60,7 @@ internal sealed class ToolPanelDitchOptions
     public void Show(bool isOpen)
     {
         _grid.Visible = isOpen;
+        _level.Visible = isOpen;
         if (!isOpen || _written == _sight.OptionsVersion)
         {
             return;
@@ -69,6 +76,16 @@ internal sealed class ToolPanelDitchOptions
             lower.Disabled = !shown[i].CanLower;
             raise.Disabled = !shown[i].CanRaise;
         }
+
+        ShowLevel(_sight.LevelButton());
+    }
+
+    private void ShowLevel(DitchLevelButton shown)
+    {
+        _level.Text = _catalogue.Text(shown.Name);
+        _level.SetPressedNoSignal(shown.IsOn);
+        _level.Disabled = !shown.IsEnabled;
+        _level.TooltipText = shown.DisabledReason is { } reason ? _catalogue.Text(reason) : string.Empty;
     }
 
     // It takes no focus, so a later Enter confirms the plan instead of pressing it again.
