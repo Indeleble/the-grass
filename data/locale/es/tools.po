@@ -498,7 +498,7 @@ msgid "tools.ditch_reason.ditch_face_has_channel"
 msgstr "Aquí ya hay una acequia, o el trazo pasa dos veces por el mismo sitio"
 
 msgid "tools.ditch_reason.ditch_face_occupied"
-msgstr "Estorba un camino de tierra o algo construido"
+msgstr "Estorba un camino de tierra, un acopio o algo construido"
 
 msgid "tools.ditch_reason.ditch_face_too_long"
 msgstr "Un tramo de la acequia es demasiado largo. Mueve un poco el trazo"

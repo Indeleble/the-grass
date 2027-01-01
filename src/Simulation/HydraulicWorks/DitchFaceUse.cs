@@ -9,14 +9,15 @@ namespace TheGrass.Simulation.HydraulicWorks;
 
 /// <summary>
 /// What holds each face for a new ditch, the same for the tool and for the command handler. A face is taken by a
-/// canal of its own or by what is on either of its two cells: a dirt road, a building, an unfinished work order or
-/// a wall. A footbridge leaves it free (hydraulic works, rules 3, 10 and 13).
+/// canal of its own or by what is on either of its two cells: a dirt road, a building, a stockpile, an unfinished
+/// work order or a wall. A footbridge leaves it free (hydraulic works, rules 3, 10 and 13).
 /// </summary>
 public sealed class DitchFaceUse : IFaceReader
 {
     private readonly ITerrainReader _terrain;
     private readonly Func<CellIndex, bool> _hasDirtRoad;
     private readonly IWorkOrderSites _works;
+    private readonly Func<CellIndex, bool> _hasStockpile;
     private readonly FaceChannels _grid;
 
     // Internal because the orders are read through a port that is: the state passes its orders, a capture what it
@@ -34,10 +35,10 @@ public sealed class DitchFaceUse : IFaceReader
         ITerrainReader terrain, Func<CellIndex, bool> hasDirtRoad, IWorkOrderSites works,
         Func<CellIndex, bool> hasStockpile)
     {
-        _ = hasStockpile;
         _terrain = terrain;
         _hasDirtRoad = hasDirtRoad;
         _works = works;
+        _hasStockpile = hasStockpile;
         _grid = new(terrain.Shape);
     }
 
@@ -65,7 +66,7 @@ public sealed class DitchFaceUse : IFaceReader
 
     private string? WhyOccupied(CellIndex cell)
     {
-        if (_hasDirtRoad(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
+        if (_hasDirtRoad(cell) || _hasStockpile(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
         {
             return DitchReasons.FaceOccupied;
         }
