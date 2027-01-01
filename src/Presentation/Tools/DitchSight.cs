@@ -58,12 +58,13 @@ public sealed class DitchSight(
     ];
 
     // What the marks and the pieces were built from; version -1 is nothing.
-    private (int Version, PreviewResult? Result, long Ground) _built = (-1, null, 0);
+    private (int Version, PreviewResult? Result, long Ground, bool Ghosted) _built = (-1, null, 0, false);
     private IReadOnlyList<PlanMark> _marks = [];
     private PlanPieceSet _pieces = PlanPieceSet.Empty;
     private bool _pending;
     private bool _stale;
     private (int Version, string Text)? _cursor;
+    private (DitchGhostView? View, long Ground) _ghost;
 
     /// <summary>What is written next to the cursor, the same object while it does not change; null with the tool
     /// closed.</summary>
@@ -102,15 +103,14 @@ public sealed class DitchSight(
     /// <summary>The ghost to draw, empty with none; null while what is drawn is still right.</summary>
     public PlanPieceSet? TakeGhost()
     {
-        if (!feed.IsActive || feed.Cursor is not { } cursor || feed.LastPoint is not { } from)
+        var wanted = (View: feed.IsActive ? feed.Ghost : null, Ground: feed.GroundVersion);
+        if (ReferenceEquals(wanted.View, _ghost.View) && (wanted.View is null || wanted.Ground == _ghost.Ground))
         {
             return null;
         }
 
-        var band = new PieceSetBuilder();
-        var to = ToolPlan.ToMillimetres(cursor.X, cursor.Z);
-        band.Add(StrokeBand.Outline(new[] { from, to }, options.WidthMm, shape), PlanMarkClass.Unknown);
-        return band.ToSet();
+        _ghost = wanted;
+        return wanted.View is { } view ? GhostBands(view) : PlanPieceSet.Empty;
     }
 
     /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right. The pieces are
@@ -118,7 +118,9 @@ public sealed class DitchSight(
     public DitchDrawing? TakeDrawing()
     {
         var version = feed.IsSeen ? feed.PlanVersion : -1;
-        var wanted = (Version: version, Result: version < 0 ? null : feed.Result, Ground: feed.GroundVersion);
+        var wanted = (
+            Version: version, Result: version < 0 ? null : feed.Result, Ground: feed.GroundVersion,
+            Ghosted: feed.IsActive && feed.Ghost is not null);
         var rebuild = IsOutdated(wanted);
         if (!rebuild && !_stale && feed.IsPending == _pending)
         {
@@ -136,8 +138,9 @@ public sealed class DitchSight(
     }
 
     // With no band drawn there is nothing to lay again on new ground.
-    private bool IsOutdated((int Version, PreviewResult? Result, long Ground) wanted) =>
+    private bool IsOutdated((int Version, PreviewResult? Result, long Ground, bool Ghosted) wanted) =>
         wanted.Version != _built.Version || !ReferenceEquals(wanted.Result, _built.Result)
+        || wanted.Ghosted != _built.Ghosted
         || (wanted.Ground != _built.Ground && !_pieces.Pieces.IsEmpty);
 
     /// <summary>The line of a stroke, its arcs walked as chords.</summary>
@@ -174,6 +177,29 @@ public sealed class DitchSight(
         (_marks, _pieces) = (marks, bands.ToSet());
     }
 
+    // With no answer the band is the stroke to the cursor as drawn, with no class; with it, the ditches of that stroke.
+    private PlanPieceSet GhostBands(DitchGhostView view)
+    {
+        var bands = new PieceSetBuilder();
+        if (view.Answer is { } answer)
+        {
+            foreach (var ditch in answer.Traces.Where(ditch => ditch.Source >= view.First))
+            {
+                AddBand(bands, AxisOf(ditch.Stroke), view.Traces[ditch.Source], PlanCut.ClassOf(ditch.Class));
+            }
+        }
+        else
+        {
+            foreach (var stroke in view.Strokes)
+            {
+                var axis = AxisOf(stroke.Points, [.. stroke.Spans.Select(span => span.Primitive)]);
+                bands.Add(StrokeBand.Outline(axis, stroke.Size!.Value.WidthMm, shape), PlanMarkClass.Unknown);
+            }
+        }
+
+        return bands.ToSet();
+    }
+
     private void AddPlan(ImmutableArray<DitchTrace> drawn, List<PlanMark> marks, PieceSetBuilder bands)
     {
         if (feed.Detail is not { } detail)
@@ -193,11 +219,14 @@ public sealed class DitchSight(
     private void AddUnanswered(ImmutableArray<DitchTrace> drawn, List<PlanMark> marks, PieceSetBuilder bands)
     {
         var text = feed.Result is null ? CalculatingKey : QueryFailedKey;
-        foreach (var trace in drawn)
+        for (var source = 0; source < drawn.Length; source++)
         {
-            var axis = AxisOf(trace.Stroke);
+            var axis = AxisOf(drawn[source].Stroke);
             marks.Add(MarkOf(PlanMarkClass.Unknown, [text], axis));
-            AddBand(bands, axis, trace, PlanMarkClass.Unknown);
+            if (HasOwnBand(source))
+            {
+                AddBand(bands, axis, drawn[source], PlanMarkClass.Unknown);
+            }
         }
     }
 
@@ -206,9 +235,12 @@ public sealed class DitchSight(
     {
         var text = DitchRejectionTexts.Of(DitchPreview.PlanChangesNothing);
         marks.Add(MarkOf(PlanMarkClass.NotBuildable, [text], AxisOf(drawn[0].Stroke)));
-        foreach (var trace in drawn)
+        for (var source = 0; source < drawn.Length; source++)
         {
-            AddBand(bands, AxisOf(trace.Stroke), trace, PlanMarkClass.NotBuildable);
+            if (HasOwnBand(source))
+            {
+                AddBand(bands, AxisOf(drawn[source].Stroke), drawn[source], PlanMarkClass.NotBuildable);
+            }
         }
     }
 
@@ -225,9 +257,15 @@ public sealed class DitchSight(
             // Under an adjusted ditch stays what the player drew (rule 3 of the tools), dashed along the mark.
             var said = markClass == PlanMarkClass.Adjusted ? AxisOf(source.Stroke) : axis;
             marks.Add(MarkOf(markClass, texts, said));
-            AddBand(bands, axis, source, markClass);
+            if (HasOwnBand(ditch.Source))
+            {
+                AddBand(bands, axis, source, markClass);
+            }
         }
     }
+
+    // The ghost draws the stroke in progress, after the finished ones, as the click would leave it: not twice.
+    private bool HasOwnBand(int source) => !_built.Ghosted || source < feed.FinishedStrokes;
 
     private void AddBand(PieceSetBuilder bands, Mm2[] axis, DitchTrace trace, PlanMarkClass markClass) =>
         bands.Add(StrokeBand.Outline(axis, trace.Profile.WidthCm * MillimetresPerCentimetre, shape), markClass);

@@ -44,7 +44,7 @@ public sealed record DitchToolSetup(
 
 /// <summary>
 /// The ditch tool in the valley (story obras-hidraulicas 016a): forwards the click and the Enter key to
-/// <see cref="RoadToolInput"/>, draws the plan <see cref="DitchSight"/> gives and the marks of its queue (also with
+/// <see cref="RoadToolInput"/>, draws the plan and the ghost <see cref="DitchSight"/> gives and the marks of its queue (also with
 /// another tool open) and, while the ditch tool is open, writes the state of its plan in the panel and the size of the
 /// next ditch next to the cursor. It runs its own frame, after that of the valley, which is its parent. No rules
 /// here.
@@ -54,7 +54,7 @@ public partial class DitchToolNode : Node3D
     private PlanDrawing _drawing = null!;
     private QueuedPlanMarks _queued = null!;
     private long _drawnQueue;
-    // Only its label is used: the warnings and the ghost are those of the terrain.
+    // Its label and its ghost are used: the warnings are those of the terrain.
     private TrenchOverlay _overlay = null!;
     private ProblemView _problem = null!;
     private GodotInputAdapter _keys = null!;
@@ -120,6 +120,8 @@ public partial class DitchToolNode : Node3D
 
         var active = world.Selector.Active;
         var open = active == ToolKind.Ditches;
+        var over = PointerOverGround;
+        world.Feed.PointAt(open && over is { } pointer ? GroundUnder(new ScreenPoint(pointer.X, pointer.Y)) : null);
         var changed = world.Feed.Frame(active);
 
         // Written on getting the turn too, although nothing changed. On losing it the panel is emptied, unless another
@@ -144,7 +146,12 @@ public partial class DitchToolNode : Node3D
             _drawing.Redraw(drawing.Marks, drawing.Pieces, ghost: false, drawing.IsPending);
         }
 
-        WriteAtCursor(world);
+        if (world.Sight.TakeGhost() is { } ghost)
+        {
+            _overlay.DrawGhost(ghost);
+        }
+
+        WriteAtCursor(world, over);
     }
 
     public override void _ExitTree()
@@ -196,10 +203,12 @@ public partial class DitchToolNode : Node3D
         }
     }
 
-    // Over the ground only, not over the interface.
-    private void WriteAtCursor(DitchToolSetup world)
+    // Null off the window or over the interface.
+    private Vector2? PointerOverGround => GetViewport().GuiGetHoveredControl() is null ? _pointer : null;
+
+    private void WriteAtCursor(DitchToolSetup world, Vector2? pointer)
     {
-        if (_pointer is { } over && GetViewport().GuiGetHoveredControl() is null && world.Sight.CursorText is { } text)
+        if (pointer is { } over && world.Sight.CursorText is { } text)
         {
             _overlay.ShowLabel(text, over);
         }
