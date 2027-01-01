@@ -8,5 +8,15 @@ public sealed class OnceOnBuiltGround(Action connect)
     /// <summary>Whether it is still to be done.</summary>
     public bool IsAwaiting { get; private set; } = true;
 
-    public void Frame(bool groundIsBuilt) => _ = connect;
+    public void Frame(bool groundIsBuilt)
+    {
+        if (!groundIsBuilt || !IsAwaiting)
+        {
+            return;
+        }
+
+        // Done only once it has not thrown: else the next frame tries again.
+        connect();
+        IsAwaiting = false;
+    }
 }

@@ -42,8 +42,7 @@ public partial class ValleyView : Node3D
     private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
-    private WaterSurfaceView _water = null!;
-    private Action? _attachWater;
+    private ValleyWater _water = null!;
     private Func<MapSkirt>? _skirtSource;
     private MapSkirt? _skirt;
     private SkirtStaleness? _skirtStaleness;
@@ -57,7 +56,6 @@ public partial class ValleyView : Node3D
     {
         _terrain = GetNode<Terrain3DView>("Terrain");
         _camera = GetNode<CameraNode>("Camera");
-        _water = GetNode<WaterSurfaceView>("Water");
         _host = GetNode<SessionHost>("/root/SessionHost");
         _texts = GetNode<GameTexts>("/root/Texts");
         _clockLabel = new ClockLabel();
@@ -111,7 +109,7 @@ public partial class ValleyView : Node3D
         _focus = _camera.UploadFocus;
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
-        ShowTheWater();
+        _water.Frame(_feed.Built, _host.WaterSurface);
         _structures.Frame(_feed.Built);
 #if TOOLS
         // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
@@ -198,7 +196,7 @@ public partial class ValleyView : Node3D
         _mirror = mirror;
         _skirtStaleness = new SkirtStaleness(layout);
         mirror.ChunkApplied += _skirtStaleness.Mark;
-        var water = new WaterCeilingMirror(layout);
+        _water = new ValleyWater(GetNode<WaterSurfaceView>("Water"), layout);
         _previewWorker = new PreviewWorker();
         var tools = new ValleyTools(game, _camera, _texts, _toolBar, _previewWorker);
         var selector = tools.Selector;
@@ -218,7 +216,7 @@ public partial class ValleyView : Node3D
         var ditches = new ValleyDitches(ditchSource.Field, ground, _terrain.Ditches, view.Ditch.TilesPerFrameMax);
         var consumers = new ValleyConsumers
         {
-            Water = water,
+            Water = _water.Ceiling,
             Roads = roadField,
             Walls = builtWalls,
             Greenery = grass,
@@ -229,7 +227,7 @@ public partial class ValleyView : Node3D
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
-        _camera.Attach(new TerrainHeightSampler(relief, layout), water, layout, game);
+        _camera.Attach(new TerrainHeightSampler(relief, layout), _water.Ceiling, layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(selector, _texts.Catalogue);
         _camera.ActiveProfile = () => selector.ActiveProfile;
@@ -245,13 +243,7 @@ public partial class ValleyView : Node3D
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
-        // The sheet is cut by what is dug and by the ditches: else the river would show inside a dry one beside it.
-        _attachWater = () =>
-        {
-            var sheet = _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
-            _terrain.ShareDug(sheet);
-            _terrain.ShareDitches(sheet);
-        };
+        _water.Mount(_terrain, ground, BaseGameContent.WaterView(game.Content));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         _structures.Mount(game, mounted, new StructureSources(builtWalls, roadField, mirror, ground));
@@ -291,19 +283,6 @@ public partial class ValleyView : Node3D
             ofRoads.Frame(roads.Outcome);
             ofTerrain.Frame(terrain.Outcome);
         };
-    }
-
-    // The blocks of the water are bounded by the ground, so they wait for it; the texture is asked for every frame, so
-    // the water is drawn without a step and follows another game or a load (CA-H026-9).
-    private void ShowTheWater()
-    {
-        if (_attachWater is not null && _feed!.Built)
-        {
-            _attachWater();
-            _attachWater = null;
-        }
-
-        _water.Show(_host.WaterSurface);
     }
 
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
