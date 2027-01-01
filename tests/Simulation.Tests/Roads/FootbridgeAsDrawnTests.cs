@@ -325,6 +325,18 @@ public sealed class FootbridgeAsDrawnTests
                 select near + ((far - near) * distance / _deckMm) - DrawnGroundAt(point)).Min();
         }
 
+        // Where the ground is steepest the bank of that earth lowers it, as on the axis: here 0.054 m at 26 %,
+        // and 0.052 m at 20 % with 10 % across. Elsewhere on the grid it is up to 0.063 m in the latter, and
+        // 0.088 m at 20 % with 20 % across, which is not tested: those two are as before story 046.
+        // On a deck of 4 m at 20 %, 0.064 m in one place if the lower end was done first.
+        private double BorderTolerance()
+        {
+            var isSteep = Slope.FallPerM == SteepestFall
+                || (Slope.FallPerM == 2_000 && (Slope.AcrossPerM != 0 || _deckMm == 4_000));
+
+            return isSteep ? SteepestTolerance : Tolerance;
+        }
+
         // Measured at each end on the two borders of the width, without the lift of the drawing.
         public IEnumerable<string> BorderFaults(bool hasLower)
         {
@@ -337,11 +349,7 @@ public sealed class FootbridgeAsDrawnTests
                 foreach (var across in new[] { -half, half })
                 {
                     var step = drawnHeight - lift - GroundAt(At(end, new(-_way.Z, _way.X), across));
-                    // Where the ground is steepest the bank of that earth lowers it, as on the axis: here 0.054 m at 26 %,
-                    // and 0.052 m at 20 % with 10 % across. Elsewhere on the grid it is up to 0.063 m in the latter, and
-                    // 0.088 m at 20 % with 20 % across, which is not tested: those two are as before story 046.
-                    var isSteep = Slope.FallPerM == SteepestFall || (Slope.FallPerM == 2_000 && Slope.AcrossPerM != 0);
-                    var allowed = isSteep ? SteepestTolerance : Tolerance;
+                    var allowed = BorderTolerance();
                     if (step > allowed || step < -Rounding)
                     {
                         var name = end == _end ? "higher" : "lower";

@@ -30,6 +30,10 @@ internal readonly record struct DeckEnd(
     // Where the width of an end is looked at: a technical value, an eighth of a cell.
     private const int SpacingMm = CellMm / 8;
 
+    // How many cells past those that bear an end its banks, or what the profile of its road reads, may go: a technical
+    // value, measured on slopes of up to 20 % each way, where with three the price still changed.
+    private const int ReachCells = 4;
+
     /// <summary>Whether the earth bears the end all across its width, or only the cells next to its node.</summary>
     public bool IsBorneAcross { get; init; } = true;
 
@@ -218,6 +222,23 @@ internal readonly record struct DeckEnd(
         }
     }
 
+    /// <summary>The cells of a deck that the earth of the roads at both its ends may reach, in ascending order; none if it
+    /// is long. They do not depend on the ground nor on the roads, so that they are the same once one of them is there.
+    /// </summary>
+    public static ImmutableArray<CellIndex> BetweenTheEnds(GridShape shape, ReadOnlySpan<Mm2> axis, int widthMm)
+    {
+        var atOne = ReachOf(shape, AcrossTheEnd(axis[1], axis[0], widthMm));
+        var atTheOther = ReachOf(shape, AcrossTheEnd(axis[^2], axis[^1], widthMm));
+
+        return [.. atOne.Intersect(atTheOther).OrderBy(cell => cell.Value)];
+    }
+
+    private static IEnumerable<CellIndex> ReachOf(GridShape shape, IEnumerable<Mm2> end) => end
+        .SelectMany(point => GroundShares.At(shape, point))
+        .Select(share => share.Cell)
+        .Distinct()
+        .SelectMany(cell => GroundShares.Around(shape, cell, ReachCells));
+
     /// <param name="Bears">Whether it is less than a cell from the end each way.</param>
     private readonly record struct EndCell(CellIndex Index, Mm2 Centre, long Behind, bool Bears);
 
@@ -377,6 +398,19 @@ internal static class GroundShares
             foreach (var (column, east) in Along(point.X, shape.WidthCells))
             {
                 yield return (shape.IndexOf(new(column, row)), south * east);
+            }
+        }
+    }
+
+    /// <summary>A cell and those around it, as many each way.</summary>
+    public static IEnumerable<CellIndex> Around(GridShape shape, CellIndex cell, int cells)
+    {
+        var at = shape.CellAt(cell);
+        for (var z = Math.Max(0, at.Z - cells); z <= Math.Min(shape.HeightCells - 1, at.Z + cells); z++)
+        {
+            for (var x = Math.Max(0, at.X - cells); x <= Math.Min(shape.WidthCells - 1, at.X + cells); x++)
+            {
+                yield return shape.IndexOf(new(x, z));
             }
         }
     }
@@ -584,6 +618,22 @@ internal static class DeckBearings
             ? across
             : over(ByTheirEndOnly(decks)) with { IsBorneByItsEndOnly = true };
     }
+
+    /// <summary>The nodes at the other ends of the footbridges of the network a piece leaves, with the cells where its earth
+    /// may lie over that of the roads there. Those of the plan need none: the roads at both their ends go together already.
+    /// </summary>
+    public static ImmutableArray<RoadNodeCells> FarEndsOf(
+        PlannedPiece piece, IRoadNetworkReader roads, IRoadRulesReader rules, GridShape shape) =>
+    [
+        .. from stop in new[] { piece.From, piece.To }
+           where stop.Kind == RoadStopKind.ExistingNode
+           let node = new RoadNodeId(stop.EntityId)
+           from road in RoadTerraformingRequest.SectionsEndingAt(roads, node)
+           where road.TypeId == rules.Footbridge?.TypeId
+           let cells = DeckEnd.BetweenTheEnds(shape, roads.Axis(road.Id).Span, road.WidthMm)
+           where !cells.IsEmpty
+           select new RoadNodeCells((road.Start == node ? road.End : road.Start).Value, cells) { IsOnlyBeside = true },
+    ];
 
     /// <summary>The decks of a section as its pieces bear them, for what is drawn of the whole of it.</summary>
     public static DeckEnd[] AsBorneBy(DeckEnd[] decks, IEnumerable<PlannedPiece> pieces) =>

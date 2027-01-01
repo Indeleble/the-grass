@@ -171,7 +171,7 @@ public sealed class WorkOrderValidation
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
         }
 
-        var earthworks = SegmentsOf(OwnCells(surface, area, road), surface.Footprint, out var preparation);
+        var earthworks = SegmentsOf(OwnCells(surface, area, WorksBeside.SharingWorks(road)), surface.Footprint, out var preparation);
         return new WorkOrderEvaluation(
             reason,
             surface.Footprint.Cells,
@@ -403,7 +403,7 @@ public sealed class WorkOrderValidation
         new(segment.Cells.Sum(cell => Math.Abs((long)cell.Target.Units - cell.Current.Units)) * Cm3PerElevationUnit);
 
     // Every cut counts as earth: the rock under it needs the depth references of the generation (story 013).
-    private SegmentDefinition Definition(PlannedSegment segment, int stockpilesToPrepare)
+    internal SegmentDefinition Definition(PlannedSegment segment, int stockpilesToPrepare)
     {
         var volume = VolumeOf(segment);
         var (task, quantities) = segment.Kind == SegmentKind.Cut

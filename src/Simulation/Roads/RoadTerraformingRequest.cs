@@ -268,6 +268,7 @@ internal sealed class BuildRequests(
             .. piece.Nodes.Where(stop => stop.Kind == RoadStopKind.ExistingNode)
                 .Select(stop => RoadTerraformingRequest.JoinedNodeCells(
                     network, NearestCellsOf(EndOf(new(stop.EntityId))), shape, piece.Surface)),
+            .. DeckBearings.FarEndsOf(piece, network, rules, shape),
         ];
 
         return new(
@@ -278,7 +279,8 @@ internal sealed class BuildRequests(
     }
 
     // The ends and the other nodes under the platforms, which every piece, part and road that reaches them lays; and those
-    // of the order it had whose cells it still takes, for the platform of another junction close by.
+    // of the order it had whose cells it still takes, for the platform of another junction close by. Those it only lies
+    // beside are taken by its banks, not by its surface.
     private ImmutableArray<RoadNodeCells> NodesOf(
         PlannedNode from, PlannedNode to, ImmutableArray<JunctionPlatform> platforms, ImmutableArray<RoadNodeCells> known,
         IEnumerable<TargetCell> surface)
@@ -290,7 +292,8 @@ internal sealed class BuildRequests(
         return
         [
             .. joined.Select(node => CellsOf(node, known)),
-            .. known.Where(old => Array.TrueForAll(joined, node => node.Id != old.NodeId) && old.Cells.Any(taken.Contains)),
+            .. known.Where(old => Array.TrueForAll(joined, node => node.Id != old.NodeId)
+                && (old.IsOnlyBeside || old.Cells.Any(taken.Contains))),
         ];
     }
 
@@ -465,11 +468,11 @@ internal sealed partial class RoadPlanChecks
 
     /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of
     /// the sections: the surface of a cell an earlier piece prices is not priced again (TD-493).</summary>
-    /// <remarks>The preparing of stockpiles forecast is part of the work, and is given apart as well.</remarks>
-    public (ReasonCode Rejection, Duration Work, Duration StockpilePreparation) WorkOf(int section, IWorldReaders world)
+    /// <remarks>Apart, what of it is not compared: preparing stockpiles and the earth the road past a deck may lay.</remarks>
+    public (ReasonCode Rejection, Duration Work, Duration NotCompared) WorkOf(int section, IWorldReaders world)
     {
         var work = default(Duration);
-        var preparation = default(Duration);
+        var notCompared = default(Duration);
         var perM2 = _rules.SurfaceWorkPerM2[_plan.Sections[section].TypeId];
         var cells = new HashSet<CellIndex>();
         foreach (var piece in PiecesOf(section).Where(piece => !piece.Surface.Strip.IsEmpty))
@@ -485,11 +488,11 @@ internal sealed partial class RoadPlanChecks
             }
 
             work += pieceWork;
-            preparation += piecePreparation;
+            notCompared += piecePreparation + earthworks.WorkBeside;
         }
 
         _priced.UnionWith(cells);
-        return (ReasonCode.None, work, preparation);
+        return (ReasonCode.None, work, notCompared);
     }
 
     // Its area less that of the cells under its width that the pieces before it noted as theirs.
@@ -516,7 +519,7 @@ internal sealed partial class RoadPlanChecks
                 && platforms.Any(platform => RoadTerraformingRequest.Holds(platform, cut.Node)))
             .Select(cut => RoadTerraformingRequest.WithPlatforms(cut.Node, platforms) with { CutGroup = new(cut.Road.Road.Value) });
 
-        return [.. existing, .. cuts];
+        return [.. existing, .. cuts, .. DeckBearings.FarEndsOf(piece, _roads, _rules, _shape)];
     }
 
     private RoadNodeCells NodeCellsOf(RoadStop stop, long id) =>
