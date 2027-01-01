@@ -98,6 +98,22 @@ public class NoLiteralsInCodeTests
     public void ALiteralGivenToATextProperty_Fails(string source) => Assert.Single(Scan(source).Findings);
 
     [Theory]
+    [InlineData("""menu.AddItem("Open", 1);""")]
+    [InlineData("""menu.AddCheckItem("Grid");""")]
+    [InlineData("""menu.AddRadioCheckItem("Grid");""")]
+    [InlineData("""menu.SetItemText(0, "Open");""")]
+    [InlineData("""menu.SetItemTooltip(0, "Opens it");""")]
+    [InlineData("""label.SetText($"x {y}");""")]
+    [InlineData("""tabs.SetTabTitle(0, "Roads");""")]
+    [InlineData("""dialog.AddButton("Discard");""")]
+    public void ALiteralGivenToATextMethod_Fails(string source) => Assert.Single(Scan(source).Findings);
+
+    [Theory]
+    [InlineData("""menu.AddItem(catalogue.Text(new("ui.menu.start")), 1);""")]
+    [InlineData("""menu.SetItemText(index, name);""")]
+    public void ATextMethodWithoutAHandWrittenText_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
+
+    [Theory]
     [InlineData("#region Player's texts\nlabel.Text = \"a\";\nvar initial = 'a';")]
     [InlineData("#region The 12\" ruler\nlabel.Text = \"a\";")]
     public void AnUnpairedQuoteInADirective_DoesNotHideTheNextLines(string source) =>
