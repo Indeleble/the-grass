@@ -45,8 +45,8 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 012 | [Un solo árbitro decide quién escribe el panel](../stories/calidad-de-codigo/historia-012-un-solo-arbitro-del-panel.md) | Lógica | M | 5 | 011 | Bloqueada (011) |
 | 013 | [Una tabla describe cada herramienta](../stories/calidad-de-codigo/historia-013-una-tabla-describe-las-herramientas.md) | Lógica | M | 3 | herramientas 162 | Bloqueada (162 de herramientas) |
 | 014 | [La entrada común de trazos se llama StrokeInput](../stories/calidad-de-codigo/historia-014-la-entrada-comun-se-llama-strokeinput.md) | Lógica | S | 5 | 011 | Bloqueada (011) |
-| 015 | [Los muros y las pasarelas salen de ValleyView](../stories/calidad-de-codigo/historia-015-muros-y-pasarelas-fuera-de-valleyview.md) | UI | M | 2 | — | Lista |
-| 016 | [El agua sale de ValleyView](../stories/calidad-de-codigo/historia-016-el-agua-fuera-de-valleyview.md) | UI | S | 2 | 015 | Bloqueada (015) |
+| 015 | [Los muros y las pasarelas salen de ValleyView](../stories/calidad-de-codigo/historia-015-muros-y-pasarelas-fuera-de-valleyview.md) | UI | M | 2 | — | Implementada |
+| 016 | [El agua sale de ValleyView](../stories/calidad-de-codigo/historia-016-el-agua-fuera-de-valleyview.md) | UI | S | 2 | 015 | Implementada |
 | 017 | [El terreno sale de ValleyView](../stories/calidad-de-codigo/historia-017-el-terreno-fuera-de-valleyview.md) | UI | M | 2 | 016 | Bloqueada (016) |
 | 018 | [La sonda y los escenarios de prueba salen de ValleyView](../stories/calidad-de-codigo/historia-018-lo-de-desarrollo-fuera-de-valleyview.md) | UI | S | 2 | 017 | Bloqueada (017) |
 | 019 | [El orden de servicio sale de WorkOrders](../stories/calidad-de-codigo/historia-019-el-orden-de-servicio-fuera-de-workorders.md) | Lógica | M | 5 | — | Lista |
