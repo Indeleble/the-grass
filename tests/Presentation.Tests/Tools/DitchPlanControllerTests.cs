@@ -567,7 +567,7 @@ public class DitchPlanControllerTests
             .Select(field => (string)field.GetRawConstantValue()!)
             .ToArray();
 
-        Assert.Equal(19, codes.Length);
+        Assert.Equal(20, codes.Length);
         Assert.All(codes, code =>
         {
             Assert.Equal($"tools.ditch_reason.{code}", DitchRejectionTexts.Of(code).Value);
