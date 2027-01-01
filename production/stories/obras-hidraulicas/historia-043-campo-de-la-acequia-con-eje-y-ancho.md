@@ -1,13 +1,13 @@
 # Historia 043: El campo de la acequia lleva el eje, el ancho y el hondo (cálculo)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1301-043
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2027-01-01 (r1301-043)
 
 ## Contexto
 **Origen**: ficha escrita suponiendo que gana la opción A de la [042](historia-042-prototipo-del-dibujo-de-02-m.md). Si gana otra, se rehace antes de pasarla a `Lista`. La propuesta la daba como una sola historia; contando archivos son dos: el cálculo (esta) y la tarjeta ([045](historia-045-el-terreno-talla-acequias-estrechas.md)).
@@ -54,7 +54,14 @@ Nada: lo publicado no entra en el hash.
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchAxisField" -m:1`, con las firmas vacías:
+```
+System.NotImplementedException : The method or operation is not implemented.
+   at TheGrass.Presentation.View.DitchAxisField.Update(IReadOnlyList`1 ditches)
+   at ...DitchAxisFieldTests.Update_OfADitch_GivesASampleWithItsAxisItsWidthAndItsBed()
+Con error! - Con error: 43, Superado: 1, Total: 44
+```
+(El que pasa es el tamaño de la muestra, que ya fija la firma.)
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
