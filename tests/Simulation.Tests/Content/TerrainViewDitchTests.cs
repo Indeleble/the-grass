@@ -135,7 +135,6 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
     [Theory]
     [InlineData(5)]
     [InlineData(6)]
-    [InlineData(7)]
     public void Load_OlderVersion_IsMigratedWithTheDitchLookOfTheBaseGame(int version)
     {
         foreach (var line in File.ReadAllLines(DataFile).Where(l => l.TrimStart().StartsWith("\"ditch_", StringComparison.Ordinal)))
@@ -144,6 +143,17 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
         }
 
         Rewrite("schema_version", $"\"schema_version\": {version},");
+
+        Assert.Equal(BaseDitch(), View().Ditch);
+    }
+
+    // A file of version 7, as the base game shipped it before 045a, had every ditch value but the two of the width.
+    [Fact]
+    public void Load_VersionSeven_IsMigratedWithTheWidthFractionsOfTheBaseGame()
+    {
+        Rewrite("ditch_toe_inset_width_fraction", string.Empty);
+        Rewrite("ditch_ray_advance_width_fraction", string.Empty);
+        Rewrite("schema_version", "\"schema_version\": 7,");
 
         Assert.Equal(BaseDitch(), View().Ditch);
     }
