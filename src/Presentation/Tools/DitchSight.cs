@@ -51,6 +51,8 @@ public sealed class DitchSight(
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
     private static readonly TextKey CursorIntakeKey = new("tools.ditch_option.cursor_intake");
+    private static readonly TextKey LevelKey = new("tools.ditch_option.level");
+    private static readonly TextKey LevelNeedsStrokeKey = new("tools.disabled.level_needs_stroke");
 
     // In the order of the panel.
     private static readonly (DitchOption Option, TextKey Name)[] RowNames =
@@ -70,7 +72,7 @@ public sealed class DitchSight(
     private ((int Plan, int? Intake) Options, string Text)? _cursor;
 
     // What the version of the options was last counted for.
-    private (int Plan, int? Intake) _options = (-1, null);
+    private ((int Plan, int? Intake) Values, DitchLevelState Level) _options = ((-1, null), default);
     private int _optionsVersion;
     private (DitchGhostView? View, long Ground) _ghost;
 
@@ -99,9 +101,10 @@ public sealed class DitchSight(
     {
         get
         {
-            if (_options != OptionsNow)
+            var now = (OptionsNow, feed.Level);
+            if (_options != now)
             {
-                _options = OptionsNow;
+                _options = now;
                 _optionsVersion++;
             }
 
@@ -119,9 +122,25 @@ public sealed class DitchSight(
             row.Option, row.Name, ValueText(row.Option), options.CanLower(row.Option), options.CanRaise(row.Option))),
     ];
 
-    public DitchLevelButton LevelButton() => new(new("tools.ditch_option.level"), false, options.Depth < 0, null);
+    /// <summary>The button of "at one height". It can be pressed only with a stroke in progress; without one it shows
+    /// what the last stroke is.</summary>
+    public DitchLevelButton LevelButton()
+    {
+        var level = feed.Level;
+        TextKey? reason = level.CanToggle ? null : level.HasStroke ? CalculatingKey : LevelNeedsStrokeKey;
 
-    public void PressLevel() => _ = options.Depth;
+        return new(LevelKey, level.IsOn, level.CanToggle, reason);
+    }
+
+    /// <summary>Turns what the button shows round, also while the next answer is on its way.</summary>
+    public void PressLevel()
+    {
+        var level = feed.Level;
+        if (level.CanToggle)
+        {
+            options.SetLevel(!level.IsOn);
+        }
+    }
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _cursor) = (true, null);
