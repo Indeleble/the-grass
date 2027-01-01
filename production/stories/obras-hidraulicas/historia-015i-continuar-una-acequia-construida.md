@@ -7,7 +7,7 @@
 > **Estimación**: S
 > **Rama**: sesion/r1281-015i
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2027-01-01 (r1281: implementada)
+> **Última actualización**: 2027-01-01 (r1281: implementada y arreglados los hallazgos de la revisión previa)
 
 ## Contexto
 **Origen**: pregunta 2 de `production/informes/sentido-del-agua-2026-12-31.md`, respuesta A del usuario (2026-12-31). Va aparte de la 015g y la 015h porque trae su propio cálculo y sus casos.
@@ -31,15 +31,22 @@
 - [x] Si el jugador ha tocado la toma, manda la toma. — `Evaluate_WithTheIntakeChosen_TheIntakeRulesOverTheJoint`
 - [x] Una acequia que continúa a otra no sale «a nivel» por sí sola. — `Evaluate_ContinuingADitch_DoesNotComeOutLevelByItself`
 - [x] Si para igualar hay que cortar más de 1,5 m, el plano se rechaza con `ditch_too_deep`, no con el motivo de la toma. — `Evaluate_MatchingWithACutPastTheMost_SaysTooDeep`
+- [x] (Hallazgo 1 de la revisión previa) En una unión, los botones «toma» parten de la toma real y la enseñan, en el panel y junto al cursor; «sin tocar» es volver a esa toma, y el hondo se puede elegir como cualquier otro valor. — `DitchPlanControllerJointTests`, `DitchSightTests.WhenTheAnswerTellsTheIntakeOfAJoint…`, `Evaluate_*_TellsTheIntake…`
 
 ## Archivos
-Producción: 4 (≤ 5). Los tres previstos y `DitchDirection.cs`, que es donde se examina cada acequia y se fija su primera cara (como en la 015h).
+Producción: 4 (≤ 5), más 4 del arreglo del hallazgo 1 (8 en total, con permiso de la principal). Los tres previstos y `DitchDirection.cs`, que es donde se examina cada acequia y se fija su primera cara (como en la 015h).
 - src/Simulation/Preview/DitchJoint.cs (nuevo: qué punta toca la de otra acequia, a qué cota, y de dónde tiene que partir el fondo)
 - src/Simulation/Preview/DitchPlanEvaluator.cs
 - src/Simulation/Preview/DitchDirection.cs (fija el fondo de la unión; entre las dos direcciones, a igual terreno, gana la que no deja escalón)
 - src/Simulation/HydraulicWorks/DitchBed.cs (la caída de la pendiente por cara, hoy privada, para no repetir F1)
+- Arreglo del hallazgo 1:
+  - src/Presentation/Tools/DitchOptions.cs (los botones parten de la toma de la unión)
+  - src/Presentation/Tools/DitchPlanController.cs (la saca de la vista previa)
+  - src/Presentation/Tools/DitchSight.cs (la enseña, y la reescribe cuando llega la respuesta)
+  - src/Presentation/Tools/PlanStroke.cs (solo comentarios)
+  - y otra vez `DitchDirection.cs` y `DitchPlanEvaluator.cs`: la vista previa dice la toma de la unión aunque el jugador haya elegido otra
 
-Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`.
+Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`; `tests/Presentation.Tests/Tools/DitchPlanControllerJointTests.cs`, `DitchPlanControllerHarness.cs` y `DitchSightTests.cs`.
 
 ## Fuera de alcance
 - La acequia que nace de un corte (015e), que usará el mismo cálculo.
@@ -72,12 +79,21 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 - SimCli con río, `--seed 1 --days 1` (Release): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, los mismos de antes; sin rechazos ni violaciones de conservación.
 - Un test corregido tras el rojo (`abc17283f`): `Evaluate_JoinedAtItsHighSide…` esperaba una sola cota en el resto, y el terreno baja a mitad del trazo.
 
+**Arreglo del hallazgo 1** (tests `1d9892713`, código `56fe44c7a`):
+- Fallo inicial: 6 de `DitchPlanControllerJointTests` (toma esperada 5000 y sale 3000; tras «más honda», 5500 y sale 3500), `WhenTheAnswerTells…` (la versión de las opciones no cambia) y 7 del evaluador (`JointIntakeUnits` esperado 5000 y sale nulo).
+- Verde: `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`, 4.067 de presentación y 12.374 de simulación pasan, 0 fallan, 1 omitido.
+- SimCli con río, `--seed 1 --days 1` (Release): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin cambios; sin rechazos ni violaciones de conservación.
+- Sin probar en el juego.
+
 **Decisiones propias** (sesión sin ventana), además de las de «Preguntas abiertas»:
 1. [PREGUNTA: aplicada la recomendada] A igual terreno en las dos puntas, se elige la dirección que no deja escalón antes que la que menos excava.
 2. [PREGUNTA: aplicada la recomendada] Si la del lado alto no se puede igualar (a menos de 5 cm del terreno o por encima) y hay otra en el lado bajo, se iguala la del lado bajo.
+3. [PREGUNTA: aplicada la recomendada] Con un solo punto puesto no hay acequia que evaluar: la fila «toma» enseña el hondo hasta que hay un tramo.
+4. [PREGUNTA: aplicada la recomendada] Los pasos van desde la toma real, aunque no sea múltiplo del paso (de 0,53 a 0,58 o 0,48 m).
+5. [PREGUNTA: aplicada la recomendada] Mientras se calcula, el panel conserva la última toma de la unión. Si la unión pide más que el máximo, la enseña, no deja bajar más el fondo, y «menos honda» vuelve al máximo.
 
 ## Revisión de código
-Pendiente de la revisión independiente (`production/informes/revisiones/previa-r1281-015i.md`).
+Revisión independiente en `production/informes/revisiones/previa-r1281-015i.md` (r1286): 3 hallazgos, arreglados en la rama (1: `56fe44c7a`; 2: `0419f3d01`; 3: `16e9f217e`). Pendiente el repaso de los arreglos.
 
 Para el revisor:
 - `DitchDirection.RunOf`, `Told` y `ToldAsTooDeep`: lo que fija la vista previa se cuenta como `ditch_too_deep`; la toma del jugador conserva su motivo.
