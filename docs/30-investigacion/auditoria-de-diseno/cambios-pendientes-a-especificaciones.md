@@ -69,5 +69,5 @@ Nada de esto frena lo que viene ahora según `production/estado.md` (calidad, ag
 10. **Textos atrasados.** Los tres documentos del paso 2 dicen que no se ha cambiado nada, o lo tratan como propuesta, y el arco dice que su frase está «sin aplicar». `paso-4-rastros-del-valle.md` sí da la plaga por escrita, y acierta.
 
 ## Preguntas abiertas
-- [PREGUNTA] Contradicciones 1, 3, 4, 7 y 9: las decide el usuario al abrir su tanda. Las demás se resuelven al redactar.
-- [PREGUNTA] Que el suelo cubierto pierda un 30 % menos de agua al aire está propuesto en `paso-3-permacultura-del-valle.md`, pero no se preguntó. ¿Entra con la fila 4 (hidrología, F4)?
+- Contradicciones 1, 3, 4, 7 y 9: decididas el 2027-01-01. Las demás se resuelven al redactar.
+- **Decidido (2027-01-01):** el suelo cubierto pierde menos agua al aire (alrededor de un 30 % menos, ajustable); entra con la fila 4 (hidrología, F4).
