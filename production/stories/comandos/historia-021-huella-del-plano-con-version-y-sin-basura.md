@@ -1,6 +1,6 @@
 # Historia 021: La huella del plano tiene versión y no genera basura
 
-> **Épica**: comandos (`production/epics/comandos.md`) · **Estado**: Implementada (r1017, 2026-12-27; rama `sesion/r1017-112`, tras la herramientas 112; 1 archivo) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: comandos (`production/epics/comandos.md`) · **Estado**: Hecha (2027-01-01) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda T16 de `triaje-cierre-2026-12-26.md` y B8 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-205, TD-206, TD-229
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), confirmación · **ADR**: ADR-0003 D7, ADR-0016 D7 y D8, ADR-0002 D11 (aprobados)
 > **Versión del manifiesto**: 2026-12-12b
@@ -73,3 +73,6 @@ Autorrevisión de la sesión r1017 (2026-12-27) sobre `6ffdc18ac`; la revisión 
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: solo logica; el usuario pide cerrar lo que se pueda.
