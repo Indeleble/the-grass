@@ -1,6 +1,6 @@
 # Historia 025: Una curva imposible no tiene solución y los límites negativos se rechazan
 
-> **Épica**: geometria-compartida · **Estado**: Implementada · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: geometria-compartida · **Estado**: Hecha (2027-01-01) · **Capa**: Base · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: tanda A17 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-160, TD-164.
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 2 · **ADR**: ADR-0016 D2 y D3 (aprobado)
 > **Hash**: no cambia. Nada visible: `CurveModes.FromTangent` y `ThreePoints` no tienen hoy llamadas en `src/` (defecto latente).
@@ -56,3 +56,6 @@ Fecha: 2026-12-27 · Veredicto: APPROVED WITH SUGGESTIONS (autorrevisión; falta
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: sin llamadas)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: solo logica; el usuario pide cerrar lo que se pueda.
