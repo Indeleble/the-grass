@@ -70,6 +70,8 @@ Actual:   51000
 ```
 **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 4058 pasan, Simulation 12341 pasan y 1 omitido, 0 fallan; build sin warnings; `dotnet format --verify-no-changes` limpio. No se toca `Simulation`, `data/` ni el hash: sin lentas ni SimCli.
 **Medida**: en el mapa de pruebas de Presentation (64×64 celdas), en Release, con 10 trazos: lo que hace el hilo principal al mover el cursor (trazos, región, plano y captura) cuesta 0,14 ms de mediana y 0,17 ms p95 (máximo 1,7 ms en 400 movimientos, sin descartar el calentamiento). **No se ha medido en el valle** ni incluye la subida de la malla: pendiente de la principal, junto con las capturas.
+
+**Revisión de la principal** (2027-01-01): `production/informes/revisiones/previa-r1287-016c.md`, aprobada; el usuario acepta `ToolPlan.cs` como sexto archivo. La medida en el valle y el parpadeo se miran en la 016g.
 **Capturas**: pendientes, las toma la principal (1: cursor dentro del río; 2: cursor al otro lado de una zanja). Mirar además: si al mover el cursor parpadea la franja sin recortar antes de la recortada (es lo que pide el criterio), y que la franja del trazo en curso no se vea doble.
 
 ### Decisiones propias
