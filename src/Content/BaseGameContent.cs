@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
-using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Content;
@@ -15,9 +17,27 @@ namespace TheGrass.Content;
 /// <param name="ColumnFillDepths">How many fills deep a published column may be.</param>
 public sealed record ToolRegionData(int MarginChunks, int ColumnFillDepths);
 
+/// <summary>The material of a new free wall, without naming the simulation's records.</summary>
+/// <param name="Material">Its place among the wall materials of the terraforming, which the evaluator takes.</param>
+/// <param name="MaxHeightM">The tallest wall it holds.</param>
+public sealed record ToolWallData(int Material, double MaxHeightM);
+
+/// <summary>The ditches the player may trace.</summary>
+/// <param name="Types">Every ditch type.</param>
+/// <param name="TypeId">The one the ditch tool traces.</param>
+public sealed record ToolDitchData(IContentTable<DitchType> Types, int TypeId)
+{
+    /// <summary>The evaluator of the owner over these types: built here, as the game does not name it.</summary>
+    public DitchPlanEvaluator EvaluatorWith(IRoadRulesReader roadRules) => new(Types, roadRules);
+}
+
 /// <summary>The data of the base game and every check on it, listed only here (ADR-0029 D1).</summary>
 public static class BaseGameContent
 {
+    // The id of an entry of data/, not a balance value: the one ditch of the base game, which the tool traces while
+    // the player has no way to choose another.
+    private const string ToolDitchTypeId = "earth";
+
     /// <returns>The content of the base game, ready for the simulation.</returns>
     /// <exception cref="ContentLoadException">
     /// The folder has errors, among them a data file that no binding of this list reads.
@@ -51,14 +71,20 @@ public static class BaseGameContent
         return view.Get(view.IdOf(TerrainViewBinding.EntryId));
     }
 
-    /// <returns>How the water is drawn, with the least depth that hydrology calls water.</returns>
-    public static WaterView WaterView(LoadedContent loaded)
+    /// <returns>How the water is drawn.</returns>
+    public static WaterViewParameters WaterView(LoadedContent loaded)
     {
         ArgumentNullException.ThrowIfNull(loaded);
         var view = Presentation<WaterViewParameters>(loaded, WaterViewBinding.Name);
-        return new WaterView(
-            view.Get(view.IdOf(WaterViewBinding.EntryId)),
-            Only<HydrologyParameters>(loaded.Content, HydrologyBinding.Name).Surface.VisibleMinDepthM);
+        return view.Get(view.IdOf(WaterViewBinding.EntryId));
+    }
+
+    /// <returns>How the games are recorded, which only the host reads.</returns>
+    public static RecordingParameters Recording(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var recording = Presentation<RecordingParameters>(loaded, RecordingBinding.Name);
+        return recording.Get(recording.IdOf(RecordingBinding.EntryId));
     }
 
     /// <returns>The camera parameters, which the presentation converts and validates.</returns>
@@ -101,6 +127,26 @@ public static class BaseGameContent
         return new ToolRegionData(terraforming.ToolRegionMarginChunks, terraforming.ColumnFillsDepthMax);
     }
 
+    /// <returns>The material of <c>default_wall_material</c> and the tallest wall it holds.</returns>
+    public static ToolWallData ToolWall(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var materials = Only<TerraformingParameters>(loaded.Content, TerraformingBinding.Name).WallMaterials;
+
+        // The cross check of the drawing tools has already turned down a material that is none of these.
+        var wanted = DrawingTool(loaded).DefaultWallMaterial;
+        var (material, index) = materials.Select((wall, place) => (wall, place)).Single(m => m.wall.ResourceId == wanted);
+        return new ToolWallData(index, material.MaxWallHeightM);
+    }
+
+    /// <returns>The ditch types and the one the tool traces.</returns>
+    public static ToolDitchData ToolDitch(LoadedContent loaded)
+    {
+        ArgumentNullException.ThrowIfNull(loaded);
+        var types = (IContentTable<DitchType>)loaded.Content.Tables[DitchTypeBinding.Name];
+        return new ToolDitchData(types, types.IdOf(ToolDitchTypeId));
+    }
+
     private static IContentTable<T> Presentation<T>(LoadedContent loaded, string table) =>
         (IContentTable<T>)loaded.Presentation.Tables[table];
 
@@ -128,6 +174,7 @@ public static class BaseGameContent
         SpeciesBinding.Table,
         RoadTypeBinding.Table,
         RoadSurfaceBinding.Table,
+        DitchTypeBinding.Table,
         .. ResourceCatalogBinding.Tables,
         ResourceCatalogBinding.ReturnForms,
         DayBandsBinding.Table,
@@ -138,6 +185,7 @@ public static class BaseGameContent
         ControlsBinding.Table,
         KeyboardLayoutBinding.Table,
         DrawingToolBinding.Table,
+        RecordingBinding.Table,
     ];
 
     /// <returns>The parameter files of the base game, as in <see cref="Tables"/>.</returns>
@@ -156,6 +204,7 @@ public static class BaseGameContent
         RoadMovementBinding.Parameters,
         TerraformingBinding.Parameters,
         HydrologyBinding.Parameters,
+        VegetationBinding.Parameters,
     ];
 
     // Those the parameter files bring along are not listed: the loader takes them from their bindings.
@@ -165,6 +214,7 @@ public static class BaseGameContent
         new ResourceCrossValidator(),
         new RoadTypeValidator(),
         new RoadSurfaceValidator(),
+        DitchTypeBinding.Validator,
         DayBandsBinding.Validator,
         SubstrateHydraulicsBinding.Validator,
         TerrainViewBinding.Validator,

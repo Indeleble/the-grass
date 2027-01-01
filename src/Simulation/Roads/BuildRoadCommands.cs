@@ -60,27 +60,42 @@ public static class BuildRoads
         new([.. command.Sections.Select(section => new RoadPlanSection(
             StrokeOf(section), section.WidthMm, section.TypeId, section.ProfileMode, section.SlopeLimitPpm))]);
 
-    internal static string? FlawOf(ImmutableArray<BuildRoadSection> sections) =>
-        sections.IsEmpty ? "it has no sections" : sections.Select(FlawOf).FirstOrDefault(flaw => flaw is not null);
+    internal static string? FlawOf(ImmutableArray<BuildRoadSection> sections)
+    {
+        if (sections.IsEmpty)
+        {
+            return "it has no sections";
+        }
+
+        for (var i = 0; i < sections.Length; i++)
+        {
+            if (FlawOf(sections[i]) is { } flaw)
+            {
+                return $"section {i}: {flaw}";
+            }
+        }
+
+        return null;
+    }
 
     private static Stroke StrokeOf(in BuildRoadSection section) =>
         new(section.Points.AsSpan(), section.Primitives.AsSpan());
 
-    private static string? FlawOf(BuildRoadSection section)
+    private static string? FlawOf(in BuildRoadSection section)
     {
         if (section.Points.IsDefault || section.Primitives.IsDefault)
         {
-            return "an array of a section is unset";
+            return "an array of it is unset";
         }
 
         if (!Enum.IsDefined(section.PlanMode) || !Enum.IsDefined(section.ProfileMode))
         {
-            return "a section has an unknown mode";
+            return "it has an unknown mode";
         }
 
         if (section.WidthMm <= 0 || section.TypeId < 0 || section.SlopeLimitPpm < 0)
         {
-            return "a width, type or slope limit of a section is out of range";
+            return "its width, type or slope limit is out of range";
         }
 
         try

@@ -21,14 +21,30 @@ public sealed class RoadTypeValidator : ICrossValidator
         var walkable = Number(tables[RoadLimitsBinding.Name].Document.Root!, "max_walkable_slope_deg");
         var report = new FileReport(types.File, types.Document);
         var list = types.Document.Root![RoadTypeBinding.Name]!.AsArray();
+        string? footbridge = null;
         for (var i = 0; i < list.Count; i++)
         {
+            var id = list[i]![EntryListValidator.Id]!.GetValue<string>();
+            var entry = $"/{RoadTypeBinding.Name}/{i}";
             foreach (var (key, statement) in Faults(list[i]!, walkable))
             {
-                var pointer = JsonPointerText.Child($"/{RoadTypeBinding.Name}/{i}", key);
-                var id = list[i]![EntryListValidator.Id]!.GetValue<string>();
-                yield return report.At(pointer, $"'{id}': {key} = {Text(Number(list[i]!, key))} {statement}");
+                yield return report.At(
+                    JsonPointerText.Child(entry, key), $"'{id}': {key} = {Text(Number(list[i]!, key))} {statement}");
             }
+
+            if (!RoadTypeBinding.IsMarkedAsFootbridge(list[i]!))
+            {
+                continue;
+            }
+
+            if (footbridge is not null)
+            {
+                yield return report.At(
+                    JsonPointerText.Child(entry, "footbridge"),
+                    $"'{id}': footbridge is already marked on '{footbridge}'; at most one road type may be");
+            }
+
+            footbridge ??= id;
         }
     }
 

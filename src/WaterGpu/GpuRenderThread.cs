@@ -34,6 +34,13 @@ public sealed class GpuRenderThread
             return work();
         }
 
+        return Queue(work);
+    }
+
+    // Apart from Run: its lambda captures the work, and in the same method the closure would be made on every call,
+    // also on the direct path of every frame.
+    private T Queue<T>(Func<T> work)
+    {
         // Once closed nothing is queued: the engine would call it after .NET has shut down (TD-514). Counted before
         // the check, so that whoever settles the owed calls after closing sees a work that passed it.
         Interlocked.Increment(ref _owed);

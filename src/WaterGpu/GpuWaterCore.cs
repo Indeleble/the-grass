@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using TheGrass.Simulation.Water;
@@ -9,9 +8,9 @@ namespace TheGrass.WaterGpu;
 
 /// <summary>
 /// The substeps of a step on the GPU (hydrology 029b): it uploads what the step needs (its coefficients, the
-/// chunks of its inputs and outlets) and runs water_step.glsl, all the substeps of one call in one compute list.
-/// The GPU chooses the active chunks itself, without reading back and without indirect dispatch. What each pass
-/// does is in the shader.
+/// chunks of its inputs, channel edits and outlets) and runs water_step.glsl, all the substeps of one call in one
+/// compute list. The GPU chooses the active chunks itself, without reading back and without indirect dispatch. What
+/// each pass does is in the shader.
 /// </summary>
 internal sealed class GpuWaterCore : IDisposable
 {
@@ -41,6 +40,9 @@ internal sealed class GpuWaterCore : IDisposable
     private readonly Rid _shader;
     private readonly Rid _pipeline;
     private readonly Rid[] _stateSets;
+    private readonly GpuWaterChannels _channels;
+    private readonly Rid[] _channelSets = new Rid[2];
+    private int _channelGeneration;
     private readonly Rid _coefficients;
     private readonly Rid _chunkInputs;
 
@@ -54,9 +56,11 @@ internal sealed class GpuWaterCore : IDisposable
     /// <exception cref="InvalidOperationException">The shader does not compile on this device, or a buffer
     /// cannot be created.</exception>
     public GpuWaterCore(
-        RenderingDevice device, GpuWaterBuffers buffers, GridShape shape, WaterSolverParameters parameters)
+        RenderingDevice device, GpuWaterBuffers buffers, GpuWaterChannels channels, GridShape shape,
+        WaterSolverParameters parameters)
     {
         _device = device;
+        _channels = channels;
         _buffers = buffers;
         _shape = shape;
         _parameters = parameters;
@@ -66,11 +70,13 @@ internal sealed class GpuWaterCore : IDisposable
         _coefficients = GpuCompute.StorageBuffer(device, Coefficients(1));
         _chunkInputs = GpuCompute.StorageBuffer(device, new uint[shape.ChunkCount]);
         GrowOutlets(1);
+        BindChannels();
     }
 
     /// <summary>Uploads what the step needs and clears its outflow.</summary>
     public void BeginStep(WaterStepInput input, int substeps)
     {
+        BindChannels();
         var outlets = input.Outlets.Select(cell => cell.Value).Distinct().ToArray();
         GrowOutlets(outlets.Length);
         _outletCount = outlets.Length;
@@ -90,6 +96,7 @@ internal sealed class GpuWaterCore : IDisposable
         for (var substep = first; substep < first + count; substep++)
         {
             _device.ComputeListBindUniformSet(list, _stateSets[_buffers.Current], 0);
+            _device.ComputeListBindUniformSet(list, _channelSets[_buffers.Current], 2);
             if (substep % _parameters.ActivationPeriodSubsteps == 0)
             {
                 Refresh(list, substep, everyChunk);
@@ -131,6 +138,7 @@ internal sealed class GpuWaterCore : IDisposable
         _device.ComputeListBindComputePipeline(list, _pipeline);
         _device.ComputeListBindUniformSet(list, _stepSet, 1);
         _device.ComputeListBindUniformSet(list, _stateSets[_buffers.Current], 0);
+        _device.ComputeListBindUniformSet(list, _channelSets[_buffers.Current], 2);
         Pass(list, CarryProbePass, movements.Length, 0);
         _device.ComputeListEnd();
 
@@ -169,6 +177,22 @@ internal sealed class GpuWaterCore : IDisposable
 
     private Rid StateSet(int now) => GpuCompute.UniformSet(_device, _shader, 0, _buffers.StateBindings(now));
 
+    // The sets of buffers that have been freed went with them: there is nothing to free here.
+    private void BindChannels()
+    {
+        if (_channelGeneration == _channels.Generation)
+        {
+            return;
+        }
+
+        for (var now = 0; now < _channelSets.Length; now++)
+        {
+            _channelSets[now] = GpuCompute.UniformSet(_device, _shader, 2, _channels.Bindings(now));
+        }
+
+        _channelGeneration = _channels.Generation;
+    }
+
     private void GrowOutlets(int outlets)
     {
         if (outlets <= _outletCapacity)
@@ -200,7 +224,7 @@ internal sealed class GpuWaterCore : IDisposable
         [
             _shape.WidthCells, _shape.HeightCells, _shape.ChunkSideCells, _shape.ChunksX, _shape.ChunksZ,
             kernel.FilmUnits, WaterKernelCoefficients.DonorShare, WaterKernelCoefficients.RemainderScale,
-            kernel.ActivationReachCells,
+            kernel.ActivationReachCells, (int)WaterKernelCoefficients.UnitsPerElevationUnit, GpuCompute.CellSideCm,
         ];
         float[] floats =
         [
@@ -216,7 +240,9 @@ internal sealed class GpuWaterCore : IDisposable
         return bytes;
     }
 
-    // WaterSources.Chunks (computed at substep 0, every chunk if it rains) and OutletChunks (at every refresh).
+    // WaterSources.Chunks (computed at substep 0, every chunk if it rains) and OutletChunks (at every refresh). The
+    // chunks of the channel edits too (CpuWaterSolver.FirstChunks): a new channel may let out water that was too
+    // shallow to keep its chunk active.
     private uint[] ChunkInputs(WaterStepInput input)
     {
         var chunks = new uint[_shape.ChunkCount];
@@ -225,9 +251,14 @@ internal sealed class GpuWaterCore : IDisposable
             Array.Fill(chunks, InputsBit);
         }
 
-        foreach (var cell in InputCells(input))
+        foreach (var cell in WaterSources.Cells(input))
         {
             chunks[_shape.ChunkOf(cell).Value] |= InputsBit;
+        }
+
+        foreach (var edit in input.ChannelEdits)
+        {
+            chunks[_shape.ChunkOf(new CellIndex(edit.Face.Value / 2)).Value] |= InputsBit;
         }
 
         foreach (var cell in input.Outlets)
@@ -237,13 +268,6 @@ internal sealed class GpuWaterCore : IDisposable
 
         return chunks;
     }
-
-    // The cells of WaterSources.Cells: an edited cell counts too, as its chunk has to be computed.
-    private static IEnumerable<CellIndex> InputCells(WaterStepInput input) =>
-        input.ElevationEdits.Select(edit => edit.Cell)
-            .Concat(input.Withdrawals.Select(withdrawal => withdrawal.Cell))
-            .Concat(input.Transfers.SelectMany(transfer => new[] { transfer.Source, transfer.Destination }))
-            .Concat(input.Deposits.Concat(input.RiverInflows).Select(deposit => deposit.Cell));
 
     private void Update(Rid buffer, Array words)
     {

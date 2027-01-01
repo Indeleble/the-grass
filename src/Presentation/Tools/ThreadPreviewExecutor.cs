@@ -43,8 +43,6 @@ public sealed class PreviewWorker : IPreviewWorker, IDisposable
     // a validation checks it between pieces far more often than this; past it the thread is left, as a background one.
     private static readonly TimeSpan DefaultJoinTimeout = TimeSpan.FromSeconds(2);
 
-    private static readonly Lazy<PreviewWorker> SharedWorker = new(() => new PreviewWorker());
-
     private readonly Queue<Action> _jobs = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly CancellationToken _stopping;
@@ -67,9 +65,6 @@ public sealed class PreviewWorker : IPreviewWorker, IDisposable
         _thread = new Thread(Run) { IsBackground = true, Name = ThreadName };
         _thread.Start();
     }
-
-    /// <summary>The worker of the tools of the game, started the first time it is asked for.</summary>
-    public static PreviewWorker Shared => SharedWorker.Value;
 
     public int ThreadId => _thread.ManagedThreadId;
 
@@ -273,12 +268,6 @@ public sealed class ThreadPreviewExecutor(IPreviewWorker worker) : IPreviewExecu
     private const long UnknownStep = -1;
 
     private PreviewResult? _done;
-
-    /// <summary>On the worker the tools of the game share.</summary>
-    public ThreadPreviewExecutor()
-        : this(PreviewWorker.Shared)
-    {
-    }
 
     public void Start(Func<PreviewResult> job)
     {

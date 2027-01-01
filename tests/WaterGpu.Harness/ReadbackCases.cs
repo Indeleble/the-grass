@@ -30,6 +30,7 @@ internal static class ReadbackCases
         ["summary-served"] = SummaryServed,
         ["summary-films"] = SummaryFilms,
         ["sheet"] = Sheet,
+        ["sheet-reads"] = SheetReads,
         ["late-readback"] = LateReadback,
         ["invalid-nan"] = () => Invalid(NotFinite, "not finite", stepFirst: false),
         ["invalid-negative"] = () => Invalid(Negative, "negative", stepFirst: true),
@@ -47,7 +48,7 @@ internal static class ReadbackCases
     private static string? SummaryEqualsTwin()
     {
         var valley = CoreValley.DamBreak();
-        var bed = BedUnits(valley.Bed);
+        var bed = CoreValley.BedUnits(valley.Bed);
         using var gpu = valley.NewGpu();
         gpu.Load(valley.Start);
         for (var step = 1; step <= Steps; step++)
@@ -112,7 +113,7 @@ internal static class ReadbackCases
     private static string? SummaryFilms()
     {
         var valley = CoreValley.DrainingSlope();
-        var bed = BedUnits(valley.Bed);
+        var bed = CoreValley.BedUnits(valley.Bed);
         using var gpu = valley.NewGpu();
         gpu.Load(valley.Start);
         var input = new WaterStepInput { Outlets = CoreValley.EastColumn(valley.Shape) };
@@ -162,6 +163,56 @@ internal static class ReadbackCases
             : "a sheet that was not asked for was handed over";
 
         return before ?? after ?? notAsked;
+    }
+
+    // CA-H052: the sheet on its own, over the buffers of a state: the step that has ended is handed over at once, the
+    // one still running only when it ends, and none after starting over.
+    private static string? SheetReads()
+    {
+        var valley = CoreValley.DamBreak();
+        var shape = valley.Shape;
+        var device = RenderingServer.GetRenderingDevice();
+        using var buffers = new GpuWaterBuffers(device, shape, new int[shape.CellCount]);
+        var water = CoreValley.Water(valley.Start);
+        buffers.Upload(water, new uint[shape.FaceCount], new int[shape.FaceCount]);
+        using var sheets = new GpuWaterSheetReads(device, buffers, shape.CellCount);
+
+        sheets.Request(1, finishedStep: 1);
+        var ended = sheets.Wait(1);
+        if (ended.Step != 1 || !ended.Water.Span.SequenceEqual(water))
+        {
+            return "the sheet of the ended step is not the water of its buffer";
+        }
+
+        sheets.Request(2, finishedStep: 1);
+        if (sheets.TryTake(out _) || !Throws<InvalidOperationException>(() => sheets.Wait(2)))
+        {
+            return "the sheet of a step still running was handed over";
+        }
+
+        sheets.StepFinished(2);
+        WaterSheet? arrived = null;
+        Pump(() => sheets.TryTake(out arrived));
+        if (arrived is not { Step: 2 })
+        {
+            return "the sheet of step 2 did not arrive when it ended";
+        }
+
+        sheets.Request(3, finishedStep: 3);
+        sheets.Request(4, finishedStep: null);
+        if (!Throws<InvalidOperationException>(() => sheets.Wait(4)))
+        {
+            return "a sheet asked for half way through a step was handed over";
+        }
+
+        sheets.Clear();
+        sheets.StepFinished(4);
+
+        return !sheets.TryTake(out _)
+            && Throws<InvalidOperationException>(() => sheets.Wait(3))
+            && Throws<InvalidOperationException>(() => sheets.Wait(4))
+                ? null
+                : "a sheet or a request survived starting over";
     }
 
     // CA-HID029c-5 [PREGUNTA: aplicada la recomendada: the hash is the simulation's (029f); here, reads taken
@@ -303,7 +354,7 @@ internal static class ReadbackCases
         return HarnessCases.Difference(saved, cpu.ExportState(), "saved on the GPU, loaded on the twin");
     }
 
-    private static string? InvalidUntilLoad(GpuWaterSolver gpu, CoreValley valley, long step, string count)
+    internal static string? InvalidUntilLoad(GpuWaterSolver gpu, CoreValley valley, long step, string count)
     {
         string? message = null;
         try
@@ -398,9 +449,6 @@ internal static class ReadbackCases
         }
     }
 
-    private static long[] BedUnits(Elevation[] bed) =>
-        bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit).ToArray();
-
     private static string? SummaryDifference(WaterChunkSummary summary, IReadOnlyList<ChunkWater> expected, long step)
     {
         if (summary.Step != step)
@@ -428,7 +476,7 @@ internal static class ReadbackCases
         : sheet.Water.Span.SequenceEqual(CoreValley.Water(state)) ? null
         : $"the sheet of step {step} is not the water of the state";
 
-    private static bool Throws<T>(Action run)
+    internal static bool Throws<T>(Action run)
         where T : Exception
     {
         try

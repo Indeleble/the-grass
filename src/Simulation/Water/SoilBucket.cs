@@ -67,7 +67,6 @@ public sealed class SoilBucket
     private readonly SoilWater _soil;
     private readonly BucketTables _tables;
     private readonly int _maxTranspirationQ16;
-    private readonly long[] _percolated;
 
     /// <param name="maxTranspirationQ16">"f_transpiracion_max": the part of the shade saving the plants can use.</param>
     public SoilBucket(SoilLayers layers, SoilWater soil, BucketTables tables, int maxTranspirationQ16)
@@ -80,17 +79,15 @@ public sealed class SoilBucket
         _soil = soil;
         _tables = tables;
         _maxTranspirationQ16 = maxTranspirationQ16;
-        _percolated = new long[soil.Water.Length];
     }
 
-    /// <summary>What the cell has percolated since the sums were last taken, in units f.</summary>
-    public long PercolatedAt(CellIndex cell) => _percolated[cell.Value];
-
     /// <summary>One substep of every cell, however the surface chooses its chunks.</summary>
-    public void Run(int naturalDaysQ16, WaterState sheet, in BucketConditions conditions)
+    /// <returns>What the map has percolated, in units f.</returns>
+    public long Run(int naturalDaysQ16, WaterState sheet, in BucketConditions conditions)
     {
         ArgumentNullException.ThrowIfNull(sheet);
 
+        long percolated = 0;
         for (var index = 0; index < sheet.Shape.CellCount; index++)
         {
             var cell = new CellIndex(index);
@@ -104,8 +101,10 @@ public sealed class SoilBucket
                 AquiferRoom = conditions.AquiferRoom.IsEmpty ? long.MaxValue : conditions.AquiferRoom.Span[index],
             };
 
-            _percolated[index] += Step(cell, naturalDaysQ16, input).Percolation;
+            percolated += Step(cell, naturalDaysQ16, input).Percolation;
         }
+
+        return percolated;
     }
 
     /// <summary>One substep of one cell: takes what it loses out of its water.</summary>

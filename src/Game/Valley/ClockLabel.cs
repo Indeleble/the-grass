@@ -30,6 +30,8 @@ public partial class ClockLabel : CanvasLayer
     /// <summary>Starts showing the clock of a game; before this nothing is shown.</summary>
     public void Attach(GameClock clock, ITextCatalogue catalogue) => _gate.Attach(() => clock.Readout, catalogue);
 
+    public override void _ExitTree() => _gate.Detach();
+
     public override void _Process(double delta)
     {
         if (_gate.TextToShow() is not { } text)

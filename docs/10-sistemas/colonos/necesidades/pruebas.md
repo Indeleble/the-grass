@@ -2,7 +2,7 @@
 titulo: Pruebas — Necesidades
 sistema: colonos/necesidades
 estado: aprobado
-fecha: 2026-11-29
+fecha: 2026-12-24
 relacionados: [./especificacion.md]
 ---
 
@@ -51,7 +51,7 @@ Convenciones:
 | CA-26 | GIVEN un horario que (a) deja 23 h cubiertas, (b) solapa dos franjas, (c) no tiene franja `dormir`, (d) tiene un límite que no es múltiplo de `paso_mundo_s`, (e) tiene `dormir` de 4 h o de 5 h 49 min con el descanso propuesto, (f) tiene `umbral_urgente` ≤ `umbral_carencia`, (g) tiene `duracion_servicio_h` que no es múltiplo de `paso_mundo_s`, (h) tiene un recurso `combustible` sin `calor_pts_por_unidad` WHEN se validan THEN cada uno se rechaza con un mensaje que nombra la franja o el parámetro; con `dormir` de 5 h 50 min (5,8333 h, que sostiene el descanso: 12,5 × 5,8333 ≥ 4 × 18,1667) y con `dormir` de 7 h se acepta: no hay otro mínimo de sueño | Parámetros, caso 14, D8 | automático |
 | CA-27 | GIVEN el horario propuesto WHEN se calcula la jornada vigente THEN vale 8 h (4,5 + 3,5), igual que `jornada_referencia_h` de atributos, y el tiempo libre vale 4 h (2 + 2) | Reglas 7 y 8 | automático |
 | CA-28 | GIVEN el horario propuesto y las franjas propuestas de `partida/tiempo` WHEN se validan juntos THEN los límites de `dormir` y `trabajo` coinciden con los de tiempo; si se mueve el fin de `trabajo_tarde` a 16:00 sin mover la franja de tiempo, se rechaza | Regla 6 | automático |
-| CA-29 | GIVEN un adulto que bebe 3 l a lo largo de un día completo WHEN se cierra el día THEN hay extracciones por 3,0 l (± 1e-6) y, en el paso diario, un aporte de 3,0 l a la celda de su hogar emitido por este mismo sistema | Regla 13; hidrología, W11 | automático |
+| CA-29 | GIVEN un adulto que bebe 3 l a lo largo de un día completo WHEN se cierra el día THEN hay extracciones por 3,0 l (± 1e-6) y este sistema no emite ningún aporte: el saldo de agua retirada de este sistema en hidrología sube 3,0 l y no baja | Regla 13 (cambio admin 2026-12-24); hidrología, regla 12 | automático |
 | CA-30 | GIVEN `factor_calendario` = 2 (con 1, 0,75 l no es múltiplo de la unidad de 0,1 l), una celda con 3 l de agua y tres colonos (agua 40, 68 y 84, en cualquier orden de proceso) que beben a la vez 1,5 l, 1,0 l y 0,5 l naturales (el tope y F2), es decir, piden 3 l, 2 l y 1 l WHEN se aplican las extracciones THEN cada uno recibe la misma fracción de lo que pidió, 0,5: 1,5 l, 1 l y 0,5 l (suman 3 l; 0,75 l, 0,5 l y 0,25 l naturales), sus niveles suben 24, 16 y 8 puntos (a 64, 84 y 92) y ninguno es rechazado; con la celda a 0 l, los tres reciben 0, sus niveles no cambian, la cantidad no se crea y eligen de nuevo en el paso siguiente | Regla 13, caso 4, D1; hidrología, caso límite de extracciones | automático |
 | CA-31 | GIVEN 12 adultos, un almacenamiento con 540 kg de comida y 10 días completos (del 2.º al 11.º, ya en régimen) sin producir WHEN termina THEN la comida consumida más la variación de niveles equivale al desgaste: Σ consumido = (Σ desgaste − Σ (nivel_inicial − nivel_final)) / 32 (± 1e-6 kg); y el consumo medio es de 1,5 kg por colono y día (± 0,05) | F6, regla 23 | automático |
 | CA-32 | GIVEN 12 colonos con plaza, `Tmin_hogar` = 3 °C de las 06:00 del día 1 a las 06:00 del día 16 (15 noches completas) y leña de sobra WHEN termina THEN la leña consumida más Σ (nivel_inicial − nivel_final) del calor / 6.000 vale 3,024 m³ (± 1e-6), porque cada noche se quema el calor de las 8 h de sueño (fuego de la noche); con los 12 al raso (× 1,5), 4,536 m³ | F4 (calibración), regla 15 | automático |
@@ -84,7 +84,7 @@ Convenciones:
 | CA-59 | GIVEN un colono que decide beber en el paso `t` WHEN se aplica THEN el comando se aplica en la fase 1 del paso `t + 1` y el nivel sube entonces, no antes; y GIVEN `factor_calendario` distinto de 1 (1x, 5x, 50x) THEN el agua baja 4 puntos por cada hora de mundo sin escalar (96 en 24 h) | Regla 21; tiempo, reglas 4, 10 y 12 | automático |
 | CA-60 | GIVEN un día completo con servicios de agua, comida y calor WHEN se audita THEN cada salida de recurso es un comando de tipo «consumido por una necesidad» con emisor `colonos/necesidades`, la ceniza entra como producida por un proceso que consume leña, y la suma de los cambios de existencias es igual a la suma de los comandos | Regla 23 | automático |
 | CA-61 | GIVEN órdenes de jugador de mandar a un colono a comer, beber, dormir o calentarse, cambiar el horario por defecto, el horario de un colono o las plazas, o crear leña, comida o agua a mano WHEN se envían THEN ninguna existe como orden de este sistema o todas se rechazan, y el estado no cambia | Regla 25 | automático |
-| CA-62 | GIVEN el catálogo del MVP WHEN se cargan `comida` y `ceniza` THEN `comida` es kg con masa 1 y etiqueta `alimento`, `ceniza` es m³ con masa 600 kg/m³ y etiqueta `enmienda`; ningún tipo de almacenamiento admite `ceniza`, por lo que nunca es existencia ni se reserva; y tras 365 días ninguna de las dos se ha deteriorado | Regla 26 | automático |
+| CA-62 | GIVEN el catálogo del MVP WHEN se cargan `comida` y `ceniza` THEN `comida` es kg con masa 1 y etiqueta `alimento`, `ceniza` es m³ con masa 600 kg/m³ y etiqueta `enmienda`; ningún tipo de almacenamiento admite `ceniza`, por lo que nunca es existencia ni se reserva; y tras 365 días la ceniza no se ha deteriorado y la comida sí (vida media 1.460 días naturales) | Regla 26 | automático |
 | CA-63 | GIVEN un colono en `trabajo_manana` que llega a una fuente de agua a las 07:29 con `duracion_servicio_h` 0,1 (6 pasos) WHEN corre THEN el servicio termina a las 07:35 (aunque la franja de servicio acabó a las 07:30), vuelve a su puesto a las 07:35 y los 5 min de 07:30 a 07:35 (0,083333 h) no cuentan como trabajados; GIVEN un servicio de calor empezado a las 21:55 (0,25 h) THEN termina a las 22:10, llega a casa a las 22:10 y su descanso no sube entre las 22:00 y las 22:10; GIVEN un colono con agua 50 a las 07:30 THEN no sale a beber (nivel mayor que `umbral_urgente`, y la franja ya no cubre agua) | Regla 28.1, caso 13 | automático |
 | CA-64 | GIVEN la franja `mediodia` y un colono con agua 20 y comida 25 WHEN decide THEN atiende primero el agua y después la comida, encadenados sin pasar por el hogar; con agua 25 y comida 25, empate por ID de necesidad: primero el agua | Regla 28.2 | automático |
 | CA-65 | GIVEN `manana` con un colono con calor 10, `Tmin_hogar` = 3 °C, el desgaste de calor desactivado durante la franja y un primer servicio de 0,25 h que termina a las 07:20 (franja abierta) WHEN termina THEN repite: segunda quema de 0,005 m³ (el calor pasa de 70 a 100, 0,01 + 0,005 = 0,015 m³ en total); si el primero termina a las 07:30 (franja cerrada) no hay segunda quema en esa franja | Regla 28.3, F2, D9 | automático |
@@ -138,6 +138,16 @@ Los casos 20 y 21 los cubre CA-50 (soak), el 7 y el 8 CA-41 y CA-42, el 9 CA-04 
 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
-| CA-101 | GIVEN un adulto que bebe 1,5 l, con un doble de hidrología que devuelve lo servido R pasos después, y la extracción emitida justo antes del paso diario WHEN corre ese paso diario THEN el nivel aún no ha subido, el colono no ha pedido otra vez y el aporte no incluye esos 1,5 l; al llegar la respuesta sube el nivel por lo recibido y los 1,5 l van en el aporte del paso diario siguiente; si el colono muere antes de la respuesta, van igualmente en ese aporte, a la celda del hogar que tenía | Regla 13, regla 21; hidrología, regla 12 y CA-15h; ADR-0020 D7 | automático |
+| CA-101 | GIVEN un adulto que bebe 1,5 l, con un doble de hidrología que devuelve lo servido R pasos después, y la extracción emitida justo antes del paso diario WHEN corre ese paso diario THEN el nivel aún no ha subido, el colono no ha pedido otra vez y no hay aporte; al llegar la respuesta sube el nivel por lo recibido; si el colono muere antes de la respuesta, la respuesta se consume sin error, sin subir ningún nivel y sin aporte | Regla 13, regla 21; hidrología, regla 12 y CA-15h; ADR-0020 D7 | automático |
 
-CA-29 y CA-30 se leen con lo servido ya conocido: el nivel sube y el aporte del día cuenta cuando llega la respuesta.
+CA-29 y CA-30 se leen con lo servido ya conocido: el nivel sube y el saldo de agua retirada se ajusta cuando llega la respuesta.
+
+**Cambio admin (2026-12-24, decisión del usuario):** el agua bebida desaparece del origen y no vuelve. CA-29 y CA-101 ya no piden aporte. La orina queda como idea futura, sin criterio.
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-ALI-01 | GIVEN un adulto con comida 40 WHEN come tuna seca THEN el tope es 1 × 32 / 128 = 0,25 kg naturales y su nivel pasa a 72, como con 1 kg de grano | Reglas 27; F2 | automático |
+| CA-ALI-02 | GIVEN un almacenamiento con grano, tuna fresca y tuna seca libres WHEN un colono reserva su ración THEN toma la tuna fresca; sin ella, la seca; sin las dos, el grano | Regla 14 | automático |

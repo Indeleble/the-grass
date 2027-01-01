@@ -24,11 +24,13 @@ internal static class HarnessCases
         StepSeconds = 60,
         CflAlpha = new Ratio(85, 100),
         CflSurfaceFactor = new Ratio(7, 10),
+        CflChannelFactor = new Ratio(8, 10),
         MinSubsteps = 1,
         ActivationPeriodSubsteps = 4,
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(3, 100),
         MinFlowDepthMetres = new Ratio(1, 1000),
+        MinChannelFaceLengthMetres = new Ratio(1, 1),
     };
 
     public static IReadOnlyDictionary<string, Func<string?>> All { get; } = new Dictionary<string, Func<string?>>

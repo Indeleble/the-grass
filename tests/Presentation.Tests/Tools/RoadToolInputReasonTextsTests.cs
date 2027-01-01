@@ -48,6 +48,18 @@ public class RoadToolInputReasonTextsTests
         AssertHasText($"tools.class.{partClass}");
     }
 
+    // Story 041c: the class goes apart with its own text, so this one has to be true of a curve opened to the radius
+    // and of a part rejected for a tighter arc or for a kink with no room for any.
+    [Theory]
+    [InlineData("en", "Limited by this road's minimum radius")]
+    [InlineData("es", "Limitada por el radio mínimo de este camino")]
+    public void TheMinimumRadiusText_IsTrueOfAnAdjustedPartAndOfOneThatCannotBeBuilt(string language, string expected)
+    {
+        var entry = LocaleData.Base().Translated[language].Single(entry => entry.Key == "tools.reason.min_radius");
+
+        Assert.Equal(expected, entry.Text);
+    }
+
     private static IEnumerable<string> CodesOfTheEvaluator() =>
         typeof(RoadPlanReasons)
             .GetFields(BindingFlags.Public | BindingFlags.Static)

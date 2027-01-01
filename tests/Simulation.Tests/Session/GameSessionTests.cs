@@ -1,13 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.ModApi;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
-using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Randomness;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
@@ -42,12 +39,12 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "lifecycle.create_founder", "lifecycle.die", "lifecycle.give_birth", "needs.set_workday",
+                "ditches.build", "lifecycle.create_founder", "lifecycle.die", "lifecycle.give_birth", "needs.set_workday",
                 "resources.cancel_reservation", "resources.deliver", "resources.enter", "resources.enter_loose",
                 "resources.enter_transit", "resources.leave", "resources.pick_up", "resources.release_commitment",
                 "resources.remove_storage", "resources.reserve", "resources.set_storage_availability",
-                "roads.build", "roads.cancel", "roads.delete_segment", "roads.dismantle", "roads.move_node",
-                "roads.split_section", "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
+                "roads.build", "roads.cancel", "roads.delete_segment", "roads.delete_segments", "roads.dismantle",
+                "roads.move_node", "roads.split_section", "terraforming.apply_segment", "terraforming.cancel", "terraforming.confirm",
                 "terraforming.demolish_wall", "terraforming.empty_stockpile", "terraforming.place_stockpile",
                 "terraforming.prepare_stockpile", "terraforming.release_ended_order",
                 "terraforming.release_stalled_earth", "terraforming.reserve_earth", "terraforming.retire_stockpile",
@@ -295,8 +292,8 @@ public sealed class GameSessionTests
 
         Assert.Equal(
             [
-                "commands", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
-                "settlers.lifecycle", "settlers.needs", "water", "world.terraforming.outcrops",
+                "commands", "ditches", "game.status", "loop.clock", "loop.deferred_day", "resources", "roads.network",
+                "settlers.lifecycle", "settlers.needs", "vegetation.herbaceous", "water", "world.terraforming.outcrops",
                 "world.terraforming.sheet_requests", "world.terraforming.stockpiles",
                 "world.terraforming.work_orders", "world.terrain",
             ],

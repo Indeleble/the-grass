@@ -27,7 +27,7 @@ public sealed class RoadPlanRampsTests
         var axis = EndingOnItself.AsMemory();
         var lengthMm = AxisWalk.LengthOf(EndingOnItself);
         Assert.Equal(88_284, lengthMm);
-        var piece = new RampedPiece(axis, null, new PlatformEnd(CutMm, Plane));
+        var piece = new RampedPiece(axis, null, new PlatformEnd(CutMm, Plane), JunctionMeasuresTests.Polyline(axis.Span));
         var level = RoadPlanRamps.Over(axis, [piece], RampMm, Profile);
 
         var onPlatform = lengthMm - (CutMm / 2);

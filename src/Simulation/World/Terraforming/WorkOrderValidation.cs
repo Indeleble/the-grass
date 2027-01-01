@@ -10,6 +10,9 @@ using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
+/// <summary>How much of a resource walls are built with.</summary>
+public readonly record struct WallMaterialVolume(string ResourceId, Volume Volume);
+
 /// <summary>What an order would be if confirmed now.</summary>
 /// <param name="Reason"><see cref="ReasonCode.None"/> if it can be built.</param>
 /// <param name="Footprint">The area, the batters and the lines of the walls, in ascending order of cell.
@@ -26,6 +29,10 @@ public sealed record WorkOrderEvaluation(
     /// <summary>The cells where a wall with a flat crown would pass what its material holds, for the plan to
     /// mark them.</summary>
     public IReadOnlyList<CellIndex> TooHigh { get; init; } = [];
+
+    /// <summary>What <see cref="Walls"/> are built with, one entry per material, in the order of the parameters.
+    /// </summary>
+    public IReadOnlyList<WallMaterialVolume> WallMaterials { get; init; } = [];
 
     /// <summary>The part of <see cref="Work"/> that prepares the automatic stockpiles forecast. It depends on the
     /// room in the stockpiles, so what was seen is compared without it (trace tools, rule 4).</summary>
@@ -97,6 +104,12 @@ public sealed class WorkOrderValidation
         return new Elevation(wall.Cells.Max(cell => levelOf(cell).Units));
     }
 
+    /// <summary>The cells of an area and of its batters, against the walls already built. The area has to be on the map.
+    /// </summary>
+    internal IReadOnlyList<CellIndex> CellsWithBanks(ReadOnlySpan<TargetCell> area) => TargetSurface.Of(
+        _terrain, _substrates, _parameters.MaxBatterWidthM, area, new StandingWalls(_terrain.Shape, _sites.FinishedWalls()))
+        .Footprint.Cells;
+
     /// <summary>The evaluation of the order of a road, without walls of its own.</summary>
     /// <param name="road">Its other orders, and in their node those of who shares it, do not overlap it.
     /// </param>
@@ -112,7 +125,7 @@ public sealed class WorkOrderValidation
     /// <summary>The walls an order plans, whether or not it can be built: a batch counts them before it knows
     /// which of its parts stand only thanks to another. None if the lines cannot be planned at all.</summary>
     internal StandingWall[] PlannedSectionsOf(ReadOnlySpan<TargetCell> area, ImmutableArray<WallLine> walls) =>
-        WhyNotPlanned(area, walls) == ReasonCode.None
+        (ConfirmWorkOrder.FaultOf(area, walls)?.Reason ?? WhyNotPlanned(area, walls)) == ReasonCode.None
             ? [.. Sections(WallPlan.Of(_terrain, _parameters, area, walls))]
             : [];
 
@@ -123,7 +136,11 @@ public sealed class WorkOrderValidation
         IReadOnlyList<StandingWall> ofOthers)
     {
         walls = walls.IsDefault ? [] : walls;
-        var unfit = WhyNotPlanned(area, walls);
+        // The order of a road is not sent with this command, and it may move no ground.
+        var fault = road.Group == default
+            ? ConfirmWorkOrder.FaultOf(area, walls)
+            : ConfirmWorkOrder.FaultOfDrawn(area, walls);
+        var unfit = fault?.Reason ?? WhyNotPlanned(area, walls);
         if (unfit != ReasonCode.None)
         {
             return new WorkOrderEvaluation(unfit, [], [], []);
@@ -161,8 +178,22 @@ public sealed class WorkOrderValidation
             planned)
         {
             StockpilePreparation = preparation,
+            WallMaterials = MaterialsOf(planned),
         };
     }
+
+    // Section by section, as the material is reserved for each (CommittedEarth.WallNeeds).
+    private WallMaterialVolume[] MaterialsOf(PlannedWall[] walls) =>
+    [
+        .. walls.GroupBy(wall => wall.Material).OrderBy(group => group.Key).Select(group =>
+        {
+            var material = _parameters.WallMaterials[group.Key];
+            var cubicCentimetres = group.SelectMany(wall => wall.Sections).Sum(section => WallMaterial.MaterialFor(
+                material,
+                WallMaterial.FaceAreaCm2(section.LengthMm, section.Crown.Units - section.Base.Units)).CubicCentimetres);
+            return new WallMaterialVolume(material.ResourceId, new Volume(cubicCentimetres));
+        }),
+    ];
 
     // One per stockpile or storage the footprint treads on, before every other segment (rule 5). The ground
     // does not change in its cells; the work of carrying is not in data yet, so it takes no time.
@@ -244,11 +275,8 @@ public sealed class WorkOrderValidation
             return unfit;
         }
 
-        return HasNoHeight(walls) ? WorkOrderRejections.WallTooLow : WhatNoMaterialHolds(walls);
+        return WhatNoMaterialHolds(walls);
     }
-
-    // The shape of the command rejects these too: the query must not offer what would not be sent.
-    private static bool HasNoHeight(ImmutableArray<WallLine> walls) => walls.Any(wall => wall.HeightUnits <= 0);
 
     private ReasonCode WhatNoMaterialHolds(ImmutableArray<WallLine> walls) => walls.Any(
         wall => wall.HeightUnits is { } height && !Holds(wall.Material, height))

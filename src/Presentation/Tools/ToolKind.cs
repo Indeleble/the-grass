@@ -5,9 +5,13 @@ public enum ToolKind
 {
     Roads,
     Terrain,
+    Ditches,
 }
 
-/// <summary>The sub-tools of every tool, in the order of their number within it (rules 10 and 17).</summary>
+/// <summary>
+/// The sub-tools of every tool (rules 10 and 17); which tool has each and its number there are in
+/// <see cref="ToolSelector.SubToolsOf"/>.
+/// </summary>
 public enum SubTool
 {
     Draw,
@@ -20,4 +24,5 @@ public enum SubTool
     SlopedPlane,
     Terrace,
     Wall,
+    Ditch,
 }

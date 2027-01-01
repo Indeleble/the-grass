@@ -1,6 +1,5 @@
 using System;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Water;
 
@@ -8,7 +7,15 @@ namespace TheGrass.Simulation.Water;
 /// One side of a face. The surface and the bed are in water units of depth over the datum, so that they are
 /// whole numbers and still water has exactly no slope.
 /// </summary>
-internal readonly record struct FaceSide(long Surface, long Bed, int Water);
+/// <param name="Water">What it holds, less what is in its ditch: a face without channel takes at most a quarter.</param>
+/// <param name="ChannelShare">The most that a face with channel takes.</param>
+internal readonly record struct FaceSide(long Surface, long Bed, int Water, int ChannelShare)
+{
+    public FaceSide(long surface, long bed, int water)
+        : this(surface, bed, water, water / WaterKernelCoefficients.DonorShare)
+    {
+    }
+}
 
 /// <summary>What a face carries from one substep to the next, and the mean old flow of its two neighbours.</summary>
 internal readonly record struct FaceMemory(double Flow, double NeighbourFlow, int Remainder);
@@ -55,7 +62,7 @@ internal static class FaceCarry
 
 /// <summary>
 /// The local-inertial face of de Almeida and Bates with integer transport (agua-nucleo §3), with the θ diffusion
-/// of the note of 2026-12-04 in ADR-0001. A positive flow goes from the first side to the second.
+/// of the notes of 2026-12-04 and 2026-12-28 in ADR-0001. A positive flow goes from the first side to the second.
 /// </summary>
 internal sealed class SurfaceFlux
 {
@@ -63,6 +70,9 @@ internal sealed class SurfaceFlux
     internal const double Gravity = WaterKernelCoefficients.Gravity;
     private const double CellSideMetres = WaterKernelCoefficients.CellSideMetres;
     private const double UnitDepthMetres = WaterKernelCoefficients.UnitDepthMetres;
+
+    // A unit conversion: a centimetre is 100 units of elevation (0.1 mm).
+    private const long DepthUnitsPerCm = WaterKernelCoefficients.UnitsPerElevationUnit * 100;
 
     private readonly WaterKernelCoefficients _coefficients;
     private readonly DepthCubeRoots _cubeRoots;
@@ -75,12 +85,16 @@ internal sealed class SurfaceFlux
     }
 
     /// <summary>
-    /// The most water a cell can hold and still be a film: a face never carries flow between two cells that are
-    /// both films, as the sheet over a face is never deeper than the water of one of its sides.
+    /// The most water a cell can hold and still be a film: between two cells that are both films, no sheet over the
+    /// ground flows, as it is never deeper than the water of one of its sides. A channel may still carry it: a ditch is
+    /// narrower than its cell, so the same water stands deeper in it.
     /// </summary>
     public int FilmUnits => _coefficients.FilmUnits;
 
-    /// <summary>The sheet over a face, in water units of depth: never negative, as no surface is below its bed.</summary>
+    /// <summary>
+    /// The sheet over a face, in water units of depth: negative when the water of both cells stays in their ditches,
+    /// below the ground. A negative sheet is a film.
+    /// </summary>
     public static long DepthUnits(in FaceSide from, in FaceSide to) =>
         Math.Max(from.Surface, to.Surface) - Math.Max(from.Bed, to.Bed);
 
@@ -90,15 +104,16 @@ internal sealed class SurfaceFlux
     /// </summary>
     public bool IsFilm(long depthUnits) => depthUnits <= _coefficients.FilmUnits;
 
+    /// <summary>Seconds of one substep.</summary>
+    public double SubstepSeconds => _coefficients.SubstepSeconds;
+
     /// <summary>
     /// The move of a face that is not a film (<see cref="IsFilm"/>): the caller tests that first, so that a dry face
     /// reads none of its old flows.
     /// </summary>
     public FaceMove MoveSheet(in FaceSide from, in FaceSide to, in FaceMemory memory, long depthUnits)
     {
-        var depth = depthUnits * UnitDepthMetres;
-        var slope = (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres;
-        var flow = Flow(depth, _cubeRoots.Of(depthUnits), slope, memory);
+        var flow = SheetFlow(from, to, memory, depthUnits);
         var donor = flow > 0 ? from.Water : to.Water;
 
         var share = WaterKernelCoefficients.DonorShare;
@@ -108,12 +123,52 @@ internal sealed class SurfaceFlux
         return Transport(flow, donor / share, memory.Remainder);
     }
 
-    private double Flow(double depth, double cubeRoot, double slope, in FaceMemory memory)
+    /// <summary>The new flow of the sheet (m²/s), before the donor cap.</summary>
+    public double SheetFlow(in FaceSide from, in FaceSide to, in FaceMemory memory, long depthUnits)
     {
+        var slope = (to.Surface - from.Surface) * UnitDepthMetres / CellSideMetres;
         var theta = _coefficients.Theta;
         var carried = (theta * memory.Flow) + ((1 - theta) * memory.NeighbourFlow);
+
+        return Inertial(carried, memory.Flow, depthUnits, slope, walls: 1);
+    }
+
+    /// <summary>
+    /// The new flow of a channel (m²/s), before the donor cap. Its walls rub too: with the hydraulic radius of the
+    /// rectangular section, width × depth / (width + 2 × wall), the friction of the bed is multiplied by
+    /// ((width + 2 × wall) / width)^(4/3) (ADR-0020, note of 2026-12-29). The wall is wet up to the surface or up to
+    /// the ground, whichever is lower: over a flooded channel there is only water at the sides.
+    /// </summary>
+    /// <param name="oldFlow">The old flow of the channel.</param>
+    /// <param name="depthUnits">The depth over the bed of the channel, not a film.</param>
+    /// <param name="slope">Fall of the surface per metre, negative towards the second side.</param>
+    /// <param name="channel">The channel of the face; with its bed above the ground it has no walls.</param>
+    public double ChannelFlow(double oldFlow, long depthUnits, double slope, in ChannelFace channel)
+    {
+        // The roots come from the table of depths: the width and the wetted perimeter are whole units too, and
+        // the quotient of their roots is the root of the quotient.
+        var width = channel.WidthCm * DepthUnitsPerCm;
+        var ditch = Math.Max(0L, channel.BedUnits * WaterKernelCoefficients.UnitsPerElevationUnit);
+        var perimeter = width + (2 * Math.Min(depthUnits, ditch));
+        var walls = (double)perimeter / width * (_cubeRoots.Of(perimeter) / _cubeRoots.Of(width));
+
+        return Inertial(oldFlow, oldFlow, depthUnits, slope, walls);
+    }
+
+    /// <summary>
+    /// The local-inertial flow (m²/s) with semi-implicit friction, the same for the sheet and for a channel.
+    /// </summary>
+    /// <param name="carried">The old flow that the slope changes.</param>
+    /// <param name="oldFlow">The old flow of the face, which the friction reads.</param>
+    /// <param name="depthUnits">The depth that moves, not a film.</param>
+    /// <param name="slope">Fall of the surface per metre, negative towards the second side.</param>
+    /// <param name="walls">How many times the friction of the bed that of the whole section is.</param>
+    private double Inertial(double carried, double oldFlow, long depthUnits, double slope, double walls)
+    {
+        var depth = depthUnits * UnitDepthMetres;
         var driven = carried - (Gravity * depth * _coefficients.SubstepSeconds * slope);
-        var friction = _coefficients.FrictionFactor * Math.Abs(memory.Flow) / (depth * depth * cubeRoot);
+        var friction = _coefficients.FrictionFactor * Math.Abs(oldFlow) * walls
+            / (depth * depth * _cubeRoots.Of(depthUnits));
 
         return driven / (1 + friction);
     }

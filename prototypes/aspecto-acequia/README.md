@@ -1,7 +1,7 @@
-<!-- PROTOTIPO DESECHABLE — NO PARA PRODUCCIÓN. Nada de esto entra en src/. Ficha escrita antes de construir (sesión r685, 2026-12-23); sin construir todavía. -->
+<!-- PROTOTIPO DESECHABLE — NO PARA PRODUCCIÓN. Nada de esto entra en src/. Ficha escrita antes de construir (sesión r685, 2026-12-23); construido en r1108, 2026-12-29. -->
 # Prototipo: aspecto de la acequia en curva sobre la rejilla de 2 m
 
-> **Ruta**: Godot C# (plantilla de `prototypes/base/`, con `nuevo-spike.ps1 -Slug aspecto-acequia -Partes godot`) · **Tope**: un día · **Estado**: sin construir · **Veredicto**: PENDIENTE
+> **Ruta**: Godot C# (plantilla de `prototypes/base/`, con `nuevo-spike.ps1 -Slug aspecto-acequia -Partes godot`) · **Tope**: un día · **Estado**: construido, sin jugar ([INFORME.md](INFORME.md)) · **Veredicto**: PENDIENTE
 > **Épica**: `production/epics/obras-hidraulicas.md` · **Historias que dependen de él**: OH 017 (render de la acequia); orienta la 013 (qué publica la simulación del trazo)
 > **Pide**: el usuario, 2026-12-23 («sin dientes de sierra», `production/informes/decisiones-2026-12-23-zanja.md`, decisión 6)
 

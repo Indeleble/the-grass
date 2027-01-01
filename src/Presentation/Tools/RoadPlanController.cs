@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
@@ -13,11 +14,14 @@ namespace TheGrass.Presentation.Tools;
 /// <param name="Rules">The rules the owner evaluates with; null if the game has none, and then nothing is evaluated.</param>
 /// <param name="ReadersOf">The readers of a capture.</param>
 /// <param name="Shape">The map, to know which chunks a plan touches.</param>
+/// <param name="MaxBatterWidthM">How far a bank may run from the road before the evaluator gives it up; from the data
+/// of the terraforming.</param>
 public sealed record RoadToolWorld(
-    IRoadRulesReader? Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape)
+    IRoadRulesReader? Rules, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape, double MaxBatterWidthM)
 {
-    /// <summary>Where a query runs; each of the two queries of the tool asks for its own.</summary>
-    public Func<IPreviewExecutor> NewExecutor { get; init; } = () => new ThreadPreviewExecutor();
+    /// <summary>Where a query runs; each of the two queries of the tool asks for its own. The controller needs it
+    /// when the rules have road types; the game adds it where it owns the worker.</summary>
+    public Func<IPreviewExecutor>? NewExecutor { get; init; }
 
     public Func<IRoadRulesReader, IPlanEvaluator<RoadPlan>> EvaluatorFor { get; init; } =
         rules => new RoadPlanEvaluator(rules);
@@ -35,6 +39,12 @@ public sealed class RoadPlanController
     private readonly RoadToolWorld _world;
     private readonly OrderTracker _orders;
 
+    // How far from the line of a stroke a query may read.
+    private readonly int _reachMm;
+
+    // Where and how far a junction of the plan makes a query read.
+    private readonly JoinReach _join;
+
     // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
 
@@ -45,10 +55,15 @@ public sealed class RoadPlanController
     // The region the last publication taken was built for: chunks outside it may not have arrived yet.
     private ImmutableArray<int> _servedRegion = [];
 
-    // The chunks of the plan as the view sees it, kept for the version they were worked out for.
+    // The chunks of the plan as the view sees it, kept for the version and the network they were worked out for.
     private int _chunksVersion = -1;
+    private PublishedRoadNetwork? _chunksNetwork;
     private ImmutableArray<int> _seenChunks = [];
     private ConfirmationOutcome? _unavailable;
+
+    // The strokes of the plan as the view sees them, assembled once per version.
+    private int _assembledVersion = -1;
+    private AssembledRoadPlan? _assembled;
 
     public RoadPlanController(ToolPlan plan, CaptureBuilder capture, OrderTracker orders, RoadToolWorld world)
     {
@@ -57,10 +72,34 @@ public sealed class RoadPlanController
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
         (_plan, _capture, _world, _orders) = (plan, capture, world, orders);
-        _tool = world.Rules is { Types.IsDefaultOrEmpty: false } rules ? ToolOf(rules, orders) : null;
+        var (roadWidthMm, marginMm, platformMm, dataMm) = (0, 0, 0, 0);
+        if (world.Rules is { Types.IsDefaultOrEmpty: false } rules)
+        {
+            roadWidthMm = rules.Types[0].MinWidthMm;
+            // As the evaluator looks for the roads near a plan.
+            marginMm = Math.Max(rules.MinNodeSpacingMm, (roadWidthMm + rules.MaxRoadWidthMm + 1) / 2);
+            platformMm = ChunkBoxes.PlatformReach(rules);
+            dataMm = ChunkBoxes.FusingDistanceOfData(rules.JunctionLimits);
+            var newExecutor = world.NewExecutor
+                ?? throw new ArgumentException("A world with road types needs an executor.", nameof(world));
+            _tool = ToolOf(rules, orders, newExecutor);
+        }
+
+        _reachMm = (roadWidthMm / 2) + (int)Math.Ceiling(world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm;
+        // Junctions fuse within the sum of their drawn cores or within the distances of the data.
+        var coresMm = 2 * platformMm;
+        _join = new(
+            marginMm,
+            capture.ReachBeyondMargin(ChunkBoxes.SearchReach(world.Shape, marginMm) + platformMm + _reachMm),
+            Math.Max(coresMm, dataMm),
+            dataMm > coresMm);
     }
 
     public ToolPlan Plan => _plan;
+
+    /// <summary>Whether the plan as it is now has a road to ask about: a single point draws none. False with no rules.
+    /// </summary>
+    public bool HasSections => _tool is { } tool && !Assembled(tool).Plan.Sections.IsEmpty;
 
     /// <summary>The answer to the plan as it is now; null while it is not here or with no rules.</summary>
     public PreviewResult? View =>
@@ -73,6 +112,15 @@ public sealed class RoadPlanController
     /// <summary>The strokes of each order of the tool still queued, in the order they were given.</summary>
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued =>
         _tool?.Confirmation.Queued ?? Array.Empty<IReadOnlyList<PlanStroke>>();
+
+    /// <summary>The line of each section of each order of <see cref="Queued"/>, as the order sent it: assembled again
+    /// from its strokes, so that its kinks are rounded and its arcs sampled.</summary>
+    public IReadOnlyList<IReadOnlyList<Mm2[]>> QueuedAxes() =>
+        _tool is null
+            ? []
+            : [.. Queued.Select(strokes => _tool.Assembler.Assemble(strokes).Plan.Sections
+                .Select(section => RoadPlanTopology.SampleAxis(section.Stroke))
+                .ToArray())];
 
     /// <summary>Changes only when an order joins the queue or leaves it.</summary>
     public long QueuedVersion => _tool?.Confirmation.QueuedVersion ?? 0;
@@ -132,15 +180,12 @@ public sealed class RoadPlanController
     public ViewInterest Declare(ViewInterest current) =>
         _capture.Declare(SeenChunks().AsSpan(), current);
 
-    private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders)
+    private RoadTool ToolOf(IRoadRulesReader rules, OrderTracker orders, Func<IPreviewExecutor> newExecutor)
     {
-        // [PREGUNTA: aplicada la recomendada — the tool draws the first type of the table (the dirt road), at its
-        // minimum width, until the tools offer the types]
-        // The limits the evaluator checks the kinks with, from the rules themselves.
-        var assembler = new RoadPlanAssembler(rules.Types[0].MinWidthMm, typeId: 0, rules.StrokeLimitsOf(0));
-        var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
-        var revalidation = new PreviewQuery<RoadPlan>(
-            new RequiresCapture(_world.EvaluatorFor(rules)), _world.NewExecutor());
+        // The same assembler the pieces are cut with: what is drawn is what is asked and sent.
+        var assembler = PlanCut.AssemblerOf(rules);
+        var seen = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
+        var revalidation = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
         var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
 
         return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
@@ -173,11 +218,21 @@ public sealed class RoadPlanController
         _askedVersion = _plan.Version;
         var chunks = SeenChunks();
         _askedSignature = _capture.Signature(chunks.AsSpan());
-        var assembled = tool.Assembler.Assemble(PlanConfirmation.StrokesSeen(_plan));
-        if (!assembled.Plan.Sections.IsEmpty)
+        if (HasSections)
         {
-            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, assembled.Plan, CaptureOf(chunks));
+            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, Assembled(tool).Plan, CaptureOf(chunks));
         }
+    }
+
+    private AssembledRoadPlan Assembled(RoadTool tool)
+    {
+        if (_assembled is null || _assembledVersion != _plan.Version)
+        {
+            _assembled = tool.Assembler.Assemble(PlanConfirmation.StrokesSeen(_plan));
+            _assembledVersion = _plan.Version;
+        }
+
+        return _assembled;
     }
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
@@ -191,53 +246,35 @@ public sealed class RoadPlanController
 
     private ImmutableArray<int> SeenChunks()
     {
-        if (_chunksVersion != _plan.Version)
+        if (_chunksVersion != _plan.Version || !ReferenceEquals(_chunksNetwork, _capture.Roads))
         {
             _seenChunks = ChunksOf(PlanConfirmation.StrokesSeen(_plan));
-            _chunksVersion = _plan.Version;
+            (_chunksVersion, _chunksNetwork) = (_plan.Version, _capture.Roads);
         }
 
         return _seenChunks;
     }
 
-    // The chunks the strokes pass through, also those in the middle of a long segment.
+    // The chunks along the axis of each stroke, arcs included, widened by all a query may read around it: half the width of the
+    // road, the longest bank and one cell more; and those the junctions of the strokes make it read.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var half = Math.Max(1, _world.Shape.ChunkSideCells * GridResolve.CellSizeMm / 2);
+        var axes = new List<Mm2[]>(strokes.Count);
         foreach (var stroke in strokes)
         {
-            for (var index = 0; index < stroke.Points.Count; index++)
+            var axis = SpanCrosses.AxisOf(stroke);
+            axes.Add(axis);
+            for (var index = 0; index < axis.Length; index++)
             {
-                chunks.Add(ChunkOf(stroke.Points[index]));
-                if (index > 0)
-                {
-                    AddBetween(chunks, stroke.Points[index - 1], stroke.Points[index], half);
-                }
+                var from = axis[Math.Max(0, index - 1)];
+                ChunkBoxes.AddAlong(chunks, _world.Shape, from, axis[index], _capture.ReachBeyondMargin(_reachMm));
             }
         }
 
+        ChunkBoxes.AddJoined(chunks, _world.Shape, _capture.Roads, axes, _join);
+
         return [.. chunks];
-    }
-
-    private void AddBetween(SortedSet<int> chunks, Mm2 from, Mm2 to, int step)
-    {
-        var length = Math.Max(Math.Abs((long)to.X - from.X), Math.Abs((long)to.Z - from.Z));
-        var parts = (int)((length + step - 1) / step);
-        for (var part = 1; part < parts; part++)
-        {
-            chunks.Add(ChunkOf(new Mm2(
-                (int)(from.X + ((long)(to.X - from.X) * part / parts)),
-                (int)(from.Z + ((long)(to.Z - from.Z) * part / parts)))));
-        }
-    }
-
-    private int ChunkOf(Mm2 point)
-    {
-        var side = _world.Shape.ChunkSideCells * GridResolve.CellSizeMm;
-        var x = Math.Clamp(point.X / side, 0, _world.Shape.ChunksX - 1);
-        var z = Math.Clamp(point.Z / side, 0, _world.Shape.ChunksZ - 1);
-        return (z * _world.Shape.ChunksX) + x;
     }
 
     private sealed record RoadTool(RoadPlanAssembler Assembler, PreviewQuery<RoadPlan> Seen, PlanConfirmation Confirmation);

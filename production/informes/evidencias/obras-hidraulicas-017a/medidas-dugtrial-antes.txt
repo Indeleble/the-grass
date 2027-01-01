@@ -1,0 +1,12 @@
+DugTrial -- --dug-gpu, 2026-12-29, RTX 4070 Laptop, 1920x1080, scale 1, no vsync. Before any change (84fa1bd9c + meter).
+GPU ms less the empty frame (0.058); median of 3 passes (min to max of the pass medians).
+150 m, no trenches, everything: 0.809 (0.808 to 0.815)
+150 m, trenches, everything: 1.048 (1.042 to 1.048)
+150 m, trenches, without carving: 0.815 (0.809 to 0.816)
+150 m, trenches, without writing depth: 0.887 (0.884 to 0.890)
+near the crossing, everything: 2.107 (2.100 to 2.116); p95 2.115 to 2.132
+near the crossing, without carving: 1.442 (1.435 to 1.448)
+near the crossing, without writing depth: 1.181 (1.164 to 1.181)
+low, everything: 1.382 (1.381 to 1.388); p95 1.391 to 1.402
+low, without carving: 0.938 (0.935 to 0.945)
+low, without writing depth: 0.745 (0.741 to 0.746)

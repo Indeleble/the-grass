@@ -1,5 +1,4 @@
 using System;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -51,6 +50,24 @@ public class SolverFailureTests
         Assert.Throws<InvalidOperationException>(() => solver.ExportState());
     }
 
+    // Story 053: an invalid solver would take a request that never arrives, or hand over half a step.
+    [Fact]
+    public void FailedAdvance_RefusesSheetsAndSummaries()
+    {
+        var shape = Valley();
+        using var solver = Solver(shape, new FailingRunner(WaterTestValley.Runner, failAtCall: 1));
+        solver.Load(Start(shape));
+        solver.BeginStep(1, Withdrawing(), 4);
+
+        Assert.Throws<InvalidOperationException>(() => solver.Advance(4));
+
+        Assert.Throws<InvalidOperationException>(() => solver.RequestSheet(1));
+        Assert.Throws<InvalidOperationException>(() => solver.TryTakeSheet(out _));
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSheet(1));
+        Assert.Throws<InvalidOperationException>(() => solver.TryTakeSummary(1, out _));
+        Assert.Throws<InvalidOperationException>(() => solver.WaitSummary(1));
+    }
+
     // CA-HID041-3.
     [Fact]
     public void LoadAfterAFailure_RecoversAndRunsBitForBitLikeANewSolver()
@@ -71,7 +88,7 @@ public class SolverFailureTests
             Assert.Equal(expected.ServedWithdrawals, recovered.ServedWithdrawals);
         }
 
-        AssertSameState(fresh.ExportState(), failed.ExportState());
+        WaterTestValley.AssertSameState(fresh.ExportState(), failed.ExportState());
     }
 
     private static WaterStepInput Overflowing(int entry) => entry switch
@@ -129,20 +146,6 @@ public class SolverFailureTests
     }
 
     private static int Water(CpuWaterSolver solver, int cell) => solver.ExportState().WaterAt(new CellIndex(cell));
-
-    private static void AssertSameState(WaterState expected, WaterState actual)
-    {
-        for (var i = 0; i < expected.Shape.CellCount; i++)
-        {
-            Assert.Equal(expected.WaterAt(new CellIndex(i)), actual.WaterAt(new CellIndex(i)));
-        }
-
-        for (var i = 0; i < expected.Shape.FaceCount; i++)
-        {
-            Assert.Equal(expected.FlowAt(new FaceIndex(i)), actual.FlowAt(new FaceIndex(i)));
-            Assert.Equal(expected.RemainderAt(new FaceIndex(i)), actual.RemainderAt(new FaceIndex(i)));
-        }
-    }
 
     // Runs every call through the inner runner, and throws after the given one (0-based) has written its part.
     private sealed class FailingRunner(IPartitionRunner inner, int failAtCall) : IPartitionRunner

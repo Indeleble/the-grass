@@ -39,10 +39,10 @@ public sealed class HydrologyParametersTests : IDisposable
         {
             Inflow = new()
             {
-                SpringM3PerS = new Ratio(3, 50),
-                SummerM3PerS = new Ratio(3, 500),
-                AutumnM3PerS = new Ratio(1, 50),
-                WinterM3PerS = new Ratio(3, 100),
+                SpringM3PerS = new Ratio(1_971, 200_000),
+                SummerM3PerS = new Ratio(1_971, 2_000_000),
+                AutumnM3PerS = new Ratio(657, 200_000),
+                WinterM3PerS = new Ratio(1_971, 400_000),
                 DryYearFactor = new Ratio(1, 2),
                 WetYearFactor = new Ratio(8, 5),
             },
@@ -57,7 +57,7 @@ public sealed class HydrologyParametersTests : IDisposable
             },
             Surface = new()
             {
-                VisibleMinDepthM = 0.05,
+                VisibleMinDepthM = 0.02,
                 DryMaxMoisturePct = 15,
                 MinCutLengthM = 20,
                 BankRadiusM = 4,

@@ -2,16 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>
-/// The roads as terraforming reads them (ADR-0016 D8): the live sections whose order takes a cell. Nothing here is
-/// state: the strip comes from the axis and width the network keeps, and the levels from the order of the section.
+/// The roads as terraforming reads them (ADR-0016 D8): the live sections whose order takes a cell and, of those
+/// without an order, the ones whose works have started and that lie on the ground, over their strip. Nothing here is
+/// state: the strip comes from the axis and width the network keeps, and the levels from the orders of the road.
 /// </summary>
-public sealed class RoadFootprints(RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain)
+public sealed class RoadFootprints(
+    RoadNetwork network, IRoadWorkOrderReader orders, ITerrainReader terrain, IRoadRulesReader rules)
     : IRoadFootprintReader
 {
     private static readonly Comparer<CellIndex> ByCell = Comparer<CellIndex>.Create(
@@ -20,12 +23,38 @@ public sealed class RoadFootprints(RoadNetwork network, IRoadWorkOrderReader ord
     private static readonly Comparer<TargetCell> TargetByCell = Comparer<TargetCell>.Create(
         (left, right) => left.Cell.Value.CompareTo(right.Cell.Value));
 
-    public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell) =>
-    [
-        .. LiveOrdered().Select(id => (Id: id, Footprint: FootprintOf(id)))
-            .Where(section => section.Footprint is not null && Takes(section.Footprint.Footprint, cell))
-            .Select(section => Describe(section.Id, section.Footprint!)),
-    ];
+    // The cells are asked for one by one, so the strips of the sections without an order are worked out once per
+    // revision of the network. Only looked up by id, never walked.
+    private readonly Dictionary<RoadSectionId, ImmutableArray<CellIndex>> _bareStrips = [];
+    private long? _revision;
+
+    public IReadOnlyList<RoadSegmentFootprint> At(CellIndex cell)
+    {
+        ForgetStripsOfAnOlderNetwork();
+
+        return
+        [
+            .. LiveOrdered().Select(id => (Id: id, Taken: TakenBy(id)))
+                .Where(section => Takes(section.Taken.Cells, cell))
+                .Select(section => Describe(section.Id, section.Taken.Order)),
+        ];
+    }
+
+    public bool IsRoad(CellIndex cell)
+    {
+        ForgetStripsOfAnOlderNetwork();
+
+        return LiveOrdered().Any(id => Takes(TakenBy(id).Cells, cell));
+    }
+
+    /// <summary>The cells under the platforms of the junctions among some pieces of the roads. A platform reaches
+    /// past the strips of its roads, and no order of theirs need keep it.</summary>
+    internal static IEnumerable<CellIndex> JunctionCells(GridShape shape, RoadPieces pieces) => pieces.Pieces
+        .Where(piece => piece.Kind == RoadPieceKind.Junction)
+        .Select(piece => piece.Contour.Select(index => pieces.Vertices[index]).ToArray())
+        .SelectMany(contour => RoadPlanSurface.CellsOf(
+            GridResolve.ShapeCells(contour, shape.WidthCells, shape.HeightCells), shape))
+        .Select(cell => cell.Index);
 
     private static bool Takes(ImmutableArray<CellIndex> cells, CellIndex cell) => cells.BinarySearch(cell, ByCell) >= 0;
 
@@ -55,41 +84,76 @@ public sealed class RoadFootprints(RoadNetwork network, IRoadWorkOrderReader ord
     private RoadWorkOrderFootprint? FootprintOf(RoadSectionId id) =>
         network.WorkOrderOf(id) is { } order && orders.TryGetFootprint(order, out var footprint) ? footprint : null;
 
-    private RoadSegmentFootprint Describe(RoadSectionId id, RoadWorkOrderFootprint order)
+    // An order is looked for every time: its footprint may change without the network changing.
+    private (ImmutableArray<CellIndex> Cells, RoadWorkOrderFootprint? Order) TakenBy(RoadSectionId id) =>
+        FootprintOf(id) is { } order ? (order.Footprint, order) : (BareStripOf(id), null);
+
+    private void ForgetStripsOfAnOlderNetwork()
+    {
+        if (_revision != network.Revision)
+        {
+            _bareStrips.Clear();
+            _revision = network.Revision;
+        }
+    }
+
+    private ImmutableArray<CellIndex> BareStripOf(RoadSectionId id)
+    {
+        if (!_bareStrips.TryGetValue(id, out var strip))
+        {
+            var section = network.Section(id);
+            strip = LiesOnTheGround(section) ? StripOf(id, section.WidthMm) : [];
+            _bareStrips.Add(id, strip);
+        }
+
+        return strip;
+    }
+
+    // [PREGUNTA: aplicada la recomendada — without an order only the strip is kept: the batters the order made are
+    // ground by now]
+    private bool LiesOnTheGround(RoadSection section) =>
+        section.Condition.HasStarted && section.TypeId != rules.Footbridge?.TypeId;
+
+    private RoadSegmentFootprint Describe(RoadSectionId id, RoadWorkOrderFootprint? order)
     {
         var section = network.Section(id);
-        var strip = StripOf(id, section.WidthMm);
+        var strip = order is null ? BareStripOf(id) : StripOf(id, section.WidthMm);
+        var beside = OrdersBeside(section.Road, id);
         return new RoadSegmentFootprint(
             id.Value,
             new RoadGroupId(section.Road.Value),
             StatusOf(section.Condition),
-            order.Footprint,
+            order?.Footprint ?? strip,
             strip,
-            [.. strip.Select(cell => new TargetCell(cell, PlannedLevel(id, section.Road, order, cell)))],
+            [.. strip.Select(cell => new TargetCell(cell, PlannedLevel(order, beside, cell)))],
             [section.Start.Value, section.End.Value]);
     }
 
-    private ImmutableArray<CellIndex> StripOf(RoadSectionId id, int widthMm)
-    {
-        var axis = network.Axis(id);
+    // The orders of the other live sections of the road, from the lowest id: asked once for all the strip.
+    private RoadWorkOrderFootprint[] OrdersBeside(RoadId road, RoadSectionId id) =>
+    [
+        .. network.SectionsOf(road).ToArray()
+            .Where(other => other != id && network.HasLiveSection(other))
+            .OrderBy(other => other.Value)
+            .Select(FootprintOf)
+            .OfType<RoadWorkOrderFootprint>(),
+    ];
 
-        // Only the cells matter: the levels the strip is asked for are not used.
-        return [.. RoadPlanSurface.Strip(terrain.Shape, new StripSource(axis, [axis], widthMm), (_, _) => 0)
-            .Select(target => target.Cell)];
-    }
+    private ImmutableArray<CellIndex> StripOf(RoadSectionId id, int widthMm) =>
+        [.. RoadPlanSurface.StripCells(terrain.Shape, network.Axis(id), widthMm)];
 
-    // What the order of the section gives the cell; else what the order of the lowest section of its road that
-    // plans it gives; else the ground as it is.
-    private Elevation PlannedLevel(RoadSectionId id, RoadId road, RoadWorkOrderFootprint own, CellIndex cell)
+    // What the order of the section gives the cell, if it has one; else what the first order beside it that plans
+    // the cell gives; else the ground as it is.
+    private Elevation PlannedLevel(RoadWorkOrderFootprint? own, RoadWorkOrderFootprint[] beside, CellIndex cell)
     {
-        if (TryLevelOf(own, cell, out var level))
+        if (own is not null && TryLevelOf(own, cell, out var level))
         {
             return level;
         }
 
-        foreach (var other in network.SectionsOf(road).ToArray().Where(other => other != id).OrderBy(other => other.Value))
+        foreach (var order in beside)
         {
-            if (network.HasLiveSection(other) && FootprintOf(other) is { } order && TryLevelOf(order, cell, out level))
+            if (TryLevelOf(order, cell, out level))
             {
                 return level;
             }

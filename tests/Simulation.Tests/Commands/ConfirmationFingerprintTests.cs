@@ -82,7 +82,52 @@ public class ConfirmationFingerprintTests
         evaluation.AddCost("work", 40);
         evaluation.AddCost("wood", 7);
 
-        Assert.Equal(5952076621928958931UL, evaluation.Fingerprint().Value);
+        Assert.Equal(8048028231574864636UL, evaluation.Fingerprint().Value);
+    }
+
+    // CA-H021-3: after a first call that sizes its buffers, computing it again leaves no garbage (TD-229).
+    [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public void Fingerprint_ComputedAgain_DoesNotAllocate(int parts)
+    {
+        var evaluation = WithParts(parts);
+        var first = evaluation.Fingerprint();
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var again = evaluation.Fingerprint();
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(first, again);
+        Assert.Equal(0, allocated);
+    }
+
+    // CA-H021-3: sorting for the fingerprint leaves the reasons of a part as they arrived.
+    [Fact]
+    public void Reasons_OfAPart_KeepTheOrderTheyArrivedIn()
+    {
+        var evaluation = WithParts(1);
+
+        evaluation.Fingerprint();
+
+        Assert.Equal(["steep_slope", "occupied", "radius_opened"], evaluation.Parts[0].Reasons.Select(reason => reason.Code));
+    }
+
+    private static PlanEvaluation WithParts(int parts)
+    {
+        var evaluation = new PlanEvaluation();
+        for (var i = 0; i < parts; i++)
+        {
+            evaluation.AddPart(
+                PlanPartClass.Adjusted,
+                new PlanReason("steep_slope"),
+                new PlanReason("occupied"),
+                new PlanReason("radius_opened"));
+            evaluation.AddCost("work", 40, 4);
+            evaluation.AddCost("wood", 7);
+        }
+
+        return evaluation;
     }
 
     // Performance: only the confirmation itself. Computing an evaluation's fingerprint is PlanEvaluation's.

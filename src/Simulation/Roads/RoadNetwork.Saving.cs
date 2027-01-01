@@ -8,12 +8,13 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.World.Terraforming;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
 
 /// <summary>
-/// The way back from <see cref="WriteState{TContent}"/> (ADR-0012 D1). Axes, the chunk index and the sections
-/// of each road are derived and are not saved.
+/// The canonical export of the network and the way back from it (ADR-0012 D1). Axes, the chunk index, the sections
+/// of each road and the pieces are derived and are not saved.
 /// </summary>
 public sealed partial class RoadNetwork : ISavableState
 {
@@ -24,14 +25,22 @@ public sealed partial class RoadNetwork : ISavableState
 
     public string SystemId => "roads.network";
 
-    public int StateVersion => 1;
+    // Version 2 adds the pillars of each section.
+    private const int FirstVersionWithPiers = 2;
 
-    /// <summary>A network that hashes and saves itself, naming its road types by <paramref name="types"/>.</summary>
+    public int StateVersion => FirstVersionWithPiers;
+
+    /// <summary>
+    /// A network that hashes and saves itself, naming its road types by <paramref name="types"/>, and keeps the
+    /// pieces its roads are drawn with by <paramref name="rules"/>.
+    /// </summary>
     public static RoadNetwork Create<TContent>(
-        int chunksX, int chunksZ, int chunkSideMm, IContentTable<TContent> types)
+        int chunksX, int chunksZ, int chunkSideMm, IContentTable<TContent> types, IRoadRulesReader rules)
     {
+        ArgumentNullException.ThrowIfNull(rules);
         var network = new RoadNetwork(chunksX, chunksZ, chunkSideMm);
         network._writeState = writer => network.WriteState(writer, types);
+        network._pieces = new(network, rules);
 
         return network;
     }
@@ -41,6 +50,62 @@ public sealed partial class RoadNetwork : ISavableState
         var write = _writeState
             ?? throw new InvalidOperationException("A network without its road types cannot name them: use Create.");
         write(writer);
+    }
+
+    /// <summary>The canonical export: tables in a fixed order, rows by id, no derived index.</summary>
+    public void WriteState<TContent>(ICanonicalWriter writer, IContentTable<TContent> types)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        TableExport.WriteOwnedRows(writer, _roads);
+        TableExport.WriteOwnedRows(writer, _nodes);
+        foreach (var node in _nodeData.Rows)
+        {
+            writer.Write(node.Position.X);
+            writer.Write(node.Position.Z);
+            writer.Write(node.HeightTenthMm);
+        }
+
+        TableExport.WriteOwnedRows(writer, _sections);
+        var typeIds = new int[_sections.Count];
+        for (var row = 0; row < typeIds.Length; row++)
+        {
+            typeIds[row] = _sectionData[row].TypeId;
+        }
+
+        ContentRefColumn.Write(writer, typeIds, types);
+        for (var row = 0; row < _sections.Count; row++)
+        {
+            Write(writer, _sectionData[row], _conditions[row]);
+            writer.Write(_workOrders[row].Value);
+            writer.Write(_replacements[row].Value);
+            Write(writer, _piers[row].Span);
+        }
+    }
+
+    private static void Write(ICanonicalWriter writer, ReadOnlySpan<FootbridgePier> piers)
+    {
+        writer.WriteCount(piers.Length);
+        foreach (var pier in piers)
+        {
+            writer.Write(pier.DistanceTenthMm);
+            writer.Write(pier.Point.X);
+            writer.Write(pier.Point.Z);
+            writer.Write(pier.Cell.Value);
+        }
+    }
+
+    private static void Write(ICanonicalWriter writer, in RoadSectionDraft data, RoadSectionCondition condition)
+    {
+        writer.Write(data.Road.Value);
+        writer.Write(data.Start.Value);
+        writer.Write(data.End.Value);
+        writer.Write(data.WidthMm);
+        writer.Write((byte)data.PlanMode);
+        writer.Write((byte)data.ProfileMode);
+        writer.Write((byte)condition.State);
+        writer.Write(condition.HasStarted);
+        writer.Write(condition.IsCut);
+        StrokeState.Write(writer, data.Stroke);
     }
 
     public ISaveSnapshot CaptureForSave(ISnapshotArena arena) => ByteSnapshot.Of(this, arena);
@@ -55,10 +120,12 @@ public sealed partial class RoadNetwork : ISavableState
         var typeIds = ContentRefColumn.Read(reader, sections.Ids.Length, TypeTable, context);
         Require(!typeIds.Contains(ContentRefColumn.None), "a section names no road type of this game");
         var rows = new SavedSection[sections.Ids.Length];
+        var piers = new FootbridgePier[sections.Ids.Length][];
         for (var row = 0; row < rows.Length; row++)
         {
             rows[row] = ReadSection(reader, typeIds[row]);
             RequireDrawable(rows[row].Draft, roads.Ids, nodes.Ids, nodeData);
+            piers[row] = savedStateVersion < FirstVersionWithPiers ? [] : ReadPiers(reader);
         }
 
         // Last, so that a load that fails changes nothing.
@@ -69,7 +136,23 @@ public sealed partial class RoadNetwork : ISavableState
         for (var row = 0; row < rows.Length; row++)
         {
             (_sectionData[row], _conditions[row], _workOrders[row], _replacements[row]) = rows[row];
+            _piers[row] = piers[row];
         }
+    }
+
+    private FootbridgePier[] ReadPiers(ICanonicalReader reader)
+    {
+        var piers = new FootbridgePier[reader.ReadCount()];
+        for (var i = 0; i < piers.Length; i++)
+        {
+            var distance = reader.ReadInt64();
+            var point = new Mm2(reader.ReadInt32(), reader.ReadInt32());
+            var cell = reader.ReadInt32();
+            Require(distance >= 0 && IsOnTheMap(point) && cell >= 0 && cell < CellCount, "a pillar is outside the map");
+            piers[i] = new(distance, point, new CellIndex(cell));
+        }
+
+        return piers;
     }
 
     public void RebuildDerived(ILoadContext context)
@@ -86,6 +169,8 @@ public sealed partial class RoadNetwork : ISavableState
                 _chunks.Add(_sections.Ids[row].Value, axis);
             }
         }
+
+        _pieces?.Restart();
     }
 
     private NodeData[] ReadNodes(ICanonicalReader reader, int count)
@@ -130,40 +215,9 @@ public sealed partial class RoadNetwork : ISavableState
 
     private static Stroke ReadStroke(ICanonicalReader reader)
     {
-        var points = new StrokePoint[reader.ReadCount()];
-        for (var i = 0; i < points.Length; i++)
-        {
-            points[i] = ReadPoint(reader);
-        }
-
-        var primitives = new Primitive[Math.Max(0, points.Length - 1)];
-        for (var i = 0; i < primitives.Length; i++)
-        {
-            primitives[i] = new(reader.ReadInt32());
-        }
-
         try
         {
-            return new Stroke(points, primitives);
-        }
-        catch (ArgumentException error)
-        {
-            throw Corrupt(error.Message, error);
-        }
-    }
-
-    private static StrokePoint ReadPoint(ICanonicalReader reader)
-    {
-        var position = new Mm2(reader.ReadInt32(), reader.ReadInt32());
-        var kind = (AnchorKind)reader.ReadByte();
-        var entityId = reader.ReadInt64();
-        var hasHeight = reader.ReadBoolean();
-        var height = reader.ReadInt32();
-        Require(hasHeight || height == 0, "a point without a height has one");
-
-        try
-        {
-            return new(position, new Anchor(kind, entityId), hasHeight ? height : null);
+            return StrokeState.Read(reader);
         }
         catch (ArgumentException error)
         {

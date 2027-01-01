@@ -24,6 +24,10 @@ public class StockpileSurplusTests
     private const long Capacity = 2_000_000_000;
     private const long HundredCubicMetres = 100_000_000;
 
+    // Apart on purpose: where a stockpile is born looks at the water that is seen, not at the depth works stop at.
+    private const int VisibleDepthMm = 50;
+    private const double WorksMinDepthM = 0.08;
+
     private static readonly GridShape Shape = new(Side, Side, chunkSideCells: 16);
 
     // The amount that enters is exactly the one that leaves the ground.
@@ -110,6 +114,18 @@ public class StockpileSurplusTests
         game.Cut(Metre, Cell(20, 20));
 
         Assert.Equal([Cell(19, 19)], game.OnlyStockpile().Cells);
+    }
+
+    // Hydraulic works, rule 3: neither of the two cells of a face with a canal takes an automatic one.
+    [Fact]
+    public void Automatic_SkipsTheCellsWithADitch()
+    {
+        var game = new Game();
+        game.DitchEastOf(Cell(20, 19));
+
+        game.Cut(Metre, Cell(20, 20));
+
+        Assert.Equal([Cell(19, 20)], game.OnlyStockpile().Cells);
     }
 
     // CA-24i
@@ -293,7 +309,7 @@ public class StockpileSurplusTests
         {
             _terrain = Flat(top);
             _resources = new ResourceState(SurplusDoubles.Catalogue, _audit);
-            Stockpiles = new Stockpiles(Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
+            Stockpiles = new Stockpiles(Sites, new RecordedClosures(), TerraformingSamples.Parameters, WorksMinDepthM);
             var types = new CommandTypeRegistry();
             StockpileCommands.Register(types, new LotVariantCodec(SurplusDoubles.Catalogue));
             ApplySegment.Register(types);
@@ -309,7 +325,7 @@ public class StockpileSurplusTests
                     Substrates,
                     ["silt", "gravel", "granite"],
                     new SurplusDoubles.FixedSoil()),
-                new SurplusGround(new SurplusDoubles.BruteForceSearch(Side), _ground, _water));
+                new SurplusGround(new SurplusDoubles.BruteForceSearch(Side), _ground, _water, VisibleDepthMm));
             var handler = new StockpileHandler(Stockpiles, placement, storage, editor, _water, _haulage);
             _queue.RegisterHandler<PlaceStockpileCommand>(handler);
             _queue.RegisterHandler<PrepareStockpileCommand>(handler);
@@ -337,6 +353,9 @@ public class StockpileSurplusTests
             Assert.True(Stockpiles.TryGet(Assert.Single(Stockpiles.Ids), out var stockpile));
             return stockpile;
         }
+
+        public void DitchEastOf(CellIndex cell) => new TerrainEditor(_terrain).Apply(TerrainEdit.ChannelPlacement(
+            new[] { new FaceChannelRow(Shape.EastFace(cell), 40, 3_000, 2_000, 1_000, false) }));
 
         public void Cut(int depth, params CellIndex[] cells) => Work(SegmentTask.Cut, -depth, false, cells);
 

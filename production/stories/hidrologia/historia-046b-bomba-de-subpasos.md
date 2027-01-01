@@ -1,14 +1,14 @@
 # Historia 046b: Repartir los subpasos del agua entre fotogramas (TD-485)
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista (lanzar tras la 026 de render)
+> **Estado**: Lista (2026-12-24, sesión r759: 046a, 029e, 045, 024 y 026 están en `main`; 3 archivos de producción contados contra `9b27c417`). La sesión necesita lanzar Godot con ventana: los casos del arnés usan la GPU
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Modelo**: Opus, con revisión aparte (hilos y trabajo de GPU sobre el solver)
 > **Rama**: historia/hidrologia-046b-bomba-de-subpasos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-16
+> **Última actualización**: 2026-12-25 (r769: recontados contra `main` `f39cc591`, siguen 3; `RenderThreadWaterSolver`, `WaterProcesses.cs:619` y `SessionHost._Process` como se describen)
 
 ## Contexto
 Parte de la [046](historia-046-repartir-el-paso-del-agua-en-subpasos.md).
@@ -30,6 +30,8 @@ Parte de la [046](historia-046-repartir-el-paso-del-agua-en-subpasos.md).
 - `SessionHost._Process` ya tiene el sitio por fotograma: `Clock.Frame()` y después `RefreshSurface()`.
 - El hash y el guardado leen el agua con `WaterSimulation.Export()`, y `GpuWaterSolver.ExportState` rechaza un paso a medias.
 
+**Lo que falla hoy** (`9b27c417`): `RenderThreadWaterSolver.cs:16` corre todo el `Advance` en una sola llamada al hilo de render, y `WaterProcesses.cs:619` se lo pide con `int.MaxValue`; `GpuWaterPort` no tiene bomba y `SessionHost.cs:53-61` solo llama a `Clock.Frame()` y `RefreshSurface()`. `solver_gpu_budget_ms_per_frame` (`water_view.jsonc:25`) se lee en `WaterViewBinding.cs:47` y nada lo usa: `SessionHost` se lo pasa a la bomba desde el contenido de la partida creada.
+
 ## Enfoque
 - `RenderThreadWaterSolver` pasa a tener una cola FIFO de pasos: `BeginStep` y `Advance` anotan el trabajo y vuelven sin esperar al fotograma (`Advance` devuelve 0, así que `WaterProcesses` no cambia).
 - `GpuWaterPort` gana una bomba que `SessionHost` llama una vez por fotograma, antes de `RefreshSurface`: ejecuta `Advance(m)` sobre la cabeza de la cola, con m calculado a partir del coste por subpaso medido con marcas de GPU en fotogramas anteriores y del presupuesto (`solver_gpu_budget_ms_per_frame`, 046a). Si un paso acaba y queda presupuesto, empieza el siguiente. Siempre corre al menos un subpaso si hay trabajo.
@@ -50,7 +52,7 @@ Repartir no cambia el hash: N se fija en `BeginStep` con el resumen k − R, las
 - [ ] CA-HID046-4 (`split-order`): con tres pasos en cola, ningún `BeginStep(k + 1)` llega al solver antes del último subpaso de k; `WaitSummary(k)` y `WaitSheet(k)` pedidos con k a medias devuelven lo mismo que sin reparto y no lanzan «has not finished».
 - [ ] CA-HID046-5 (`split-save`): guardar con un paso a medias y otros en cola espera a la frontera y da el mismo estado que guardar sin reparto; cargar con trabajo en cola lo descarta y ningún subpaso viejo toca el estado cargado.
 - [ ] CA-HID046-6 (`split-failure`, `split-exit`): un fallo en un subpaso bombeado llega a la simulación en su siguiente llamada o espera (hidrología 041) y nadie se queda esperando; cerrar con trabajo en cola cancela las esperas y deja 0 llamadas debidas (los casos `owed-on-exit` y `closed-queues-nothing` de la 045 siguen en verde).
-- [ ] CA-HID046-8 (medida, con ventana): partida de 4 km a 1080p, 1x, sin tormenta, misma semilla y mismos pasos, antes y después, con agua honda (la que hoy da tirones; anotar semilla y paso), al menos 600 fotogramas con pasos en marcha. Se anota, por fotograma, GPU del solver, del refresco y de la superficie por separado (marcas de `CaptureTimestamp`) y el tiempo de fotograma. Se cumple si: solver + refresco + superficie ≤ 4 ms en p99; refresco + superficie ≤ 1,2 ms en p99; y ningún fotograma con pasos en marcha pasa de 100 ms. `[PREGUNTA: aplicada la recomendada: 100 ms como tope de «sin tirones»; TD-485 solo cita los de más de 1 s]`
+- [ ] CA-HID046-8 (medida, con ventana): partida de 4 km a 1080p, 1x, sin tormenta, misma semilla y mismos pasos, antes y después, con agua honda (la que hoy da tirones; anotar semilla y paso), al menos 600 fotogramas con pasos en marcha. Se anota, por fotograma, GPU del solver, del refresco y de la superficie por separado (marcas de `CaptureTimestamp`) y el tiempo de fotograma. Se cumple si: solver + refresco + superficie ≤ 4 ms en p99; refresco + superficie ≤ 1,2 ms en p99; y ningún fotograma con pasos en marcha pasa de 100 ms. `[PREGUNTA: aplicada la recomendada: 100 ms como tope de «sin tirones»; TD-485 solo cita los de más de 1 s]` Además se mide un paso con un embalse de 30 m a 4 km (subpasos, ms de GPU y velocidad real a 1x) contra el presupuesto de ADR-0001 (TD-490).
 - [ ] CA-HID046-9 (visible): grabación del río a 1x reanudado, antes y después, revisada por el usuario: el agua se mueve dentro del paso en vez de saltar una vez por paso, y en pausa termina lo pendiente y se queda quieta.
 
 ## Archivos

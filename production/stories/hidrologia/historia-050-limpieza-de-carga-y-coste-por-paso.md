@@ -1,6 +1,6 @@
 # Historia 050: Limpieza de hidrología: guardado corrupto y reservas por paso
 
-> **Épica**: hidrología · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: hidrología · **Estado**: Hecha (2026-12-26) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: menores m1 y la parte barata de m2 de `2026-12-19-hidrologia-revision-independiente.md` (r354), agrupados por su recomendación.
 > **Especificación**: `agua/hidrologia` (aprobada) · **ADR**: ADR-0001, ADR-0029
 
@@ -56,3 +56,6 @@ Fecha: 2026-12-19 · Veredicto: APPROVED WITH SUGGESTIONS · Archivos: `WaterSav
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Lo decide y mide la principal; el hash no debería cambiar.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración. (Autorrevisión hecha; falta la independiente.)
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit bc7a4362), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: sí del usuario 2026-12-26; precierre limpio

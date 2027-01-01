@@ -59,13 +59,13 @@ public class PublicationPoolTests
         Assert.Equal(Range(1, QueueCapacity), queued.ConvertAll(publication => publication.Step));
         Assert.Equal(Range(1, QueueCapacity), queued.ConvertAll(publication => publication.FirstStep));
 
-        // The merged buffer leaves with the first step that finds a free one.
+        // CA-H022-1: the merged buffer leaves with the first one the view gives back, with no other step.
         queued.ForEach(registry.View.Release);
-        registry.Publish(ContextOf(101));
 
         var merged = Take(registry.View);
         Assert.Equal(QueueCapacity + 1, merged.FirstStep);
-        Assert.Equal(101, merged.Step);
+        Assert.Equal(100, merged.Step);
+        Assert.False(registry.View.TryTakeNext(out _));
     }
 
     [Fact]
@@ -80,11 +80,53 @@ public class PublicationPoolTests
         var queued = TakeAll(registry.View);
         Assert.All(queued, publication => Assert.Equal([publication.Step], publication.Events<long>().ToArray()));
         queued.ForEach(registry.View.Release);
-        registry.Publish(ContextOf(13));
 
         var merged = Take(registry.View);
-        Assert.Equal(Range(QueueCapacity + 1, 13), merged.Events<long>().ToArray());
-        Assert.Equal([13L], merged.Rows<long>().ToArray());
+        Assert.Equal(Range(QueueCapacity + 1, 12), merged.Events<long>().ToArray());
+        Assert.Equal([12L], merged.Rows<long>().ToArray());
+    }
+
+    // CA-H022-2
+    [Fact]
+    public void The_step_after_the_merged_ones_left_carries_only_its_own_events()
+    {
+        var registry = Recording();
+        for (var step = 1; step <= 12; step++)
+        {
+            registry.Publish(ContextOf(step));
+        }
+
+        TakeAll(registry.View).ForEach(registry.View.Release);
+        registry.Publish(ContextOf(13));
+
+        var events = TakeAll(registry.View).ConvertAll(publication => publication.Events<long>().ToArray());
+        Assert.Equal([Range(QueueCapacity + 1, 12).ToArray(), [13L]], events);
+    }
+
+    // CA-H022-3
+    [Fact]
+    public void A_step_being_written_does_not_leave_when_the_view_gives_a_buffer_back()
+    {
+        var registry = new PublisherRegistry();
+        var releases = false;
+        registry.Register(new FakePublisher("a.owner", (in PublishContext context, PublicationWriter writer) =>
+        {
+            writer.AddEvent(context.StepContext.Step);
+            if (releases)
+            {
+                TakeAll(registry.View).ForEach(registry.View.Release);
+                Assert.False(registry.View.TryTakeNext(out _));
+            }
+        }));
+        for (var step = 1; step <= 12; step++)
+        {
+            registry.Publish(ContextOf(step));
+        }
+
+        releases = true;
+        registry.Publish(ContextOf(13));
+
+        Assert.Equal(Range(QueueCapacity + 1, 13), Take(registry.View).Events<long>().ToArray());
     }
 
     [Fact]
@@ -131,6 +173,48 @@ public class PublicationPoolTests
         }
 
         Assert.Throws<InvalidOperationException>(() => stale.Step);
+    }
+
+    // CA-H021-1 and CA-H021-2
+    [Fact]
+    public void A_released_publication_is_still_unreadable_when_its_buffer_is_read_again()
+    {
+        RequireDebug();
+        var registry = Recording();
+        registry.Publish(ContextOf(1));
+        var stale = Take(registry.View);
+        var staleChunks = stale.Chunks;
+        registry.View.Release(stale);
+        var held = new List<StepPublication>();
+
+        // One per buffer, so that the released one is among them.
+        for (var step = 2; step <= QueueCapacity + 1; step++)
+        {
+            registry.Publish(ContextOf(step));
+            held.Add(Take(registry.View));
+        }
+
+        Assert.Equal(Range(2, QueueCapacity + 1), held.ConvertAll(publication => publication.Step));
+        Assert.Throws<InvalidOperationException>(() => stale.Step);
+        Assert.Throws<InvalidOperationException>(() => staleChunks.Headers.Length);
+    }
+
+    // CA-H021-1
+    [Fact]
+    public void A_released_publication_cannot_be_released_again_when_its_buffer_is_read_again()
+    {
+        RequireDebug();
+        var registry = Recording();
+        registry.Publish(ContextOf(1));
+        var stale = Take(registry.View);
+        registry.View.Release(stale);
+        for (var step = 2; step <= QueueCapacity + 1; step++)
+        {
+            registry.Publish(ContextOf(step));
+            Take(registry.View);
+        }
+
+        Assert.Throws<InvalidOperationException>(() => registry.View.Release(stale));
     }
 
     [Fact]
@@ -192,12 +276,10 @@ public class PublicationPoolTests
 
         await simulation;
 
-        // One more step flushes whatever was still merging in the simulation buffer.
-        Drain(registry.View, events);
-        registry.Publish(ContextOf(Steps + 1));
+        // Giving the last ones back brings whatever was still merging in the simulation buffer.
         Drain(registry.View, events);
 
-        Assert.Equal(Range(1, Steps + 1), events);
+        Assert.Equal(Range(1, Steps), events);
     }
 
     [Fact]
@@ -213,7 +295,14 @@ public class PublicationPoolTests
             view.Release(publication!);
         });
 
-        Assert.Equal(0, bytes);
+        AssertAllocatesNoArrays(bytes, releases: 100);
+    }
+
+    private static void RequireDebug()
+    {
+#if !DEBUG
+        Assert.Skip("Only Debug tells a publication from the one that takes its buffer (ADR-0010).");
+#endif
     }
 
     // Writes the step number both as state and as an event, so that each publication tells what went into it.

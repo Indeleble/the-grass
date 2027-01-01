@@ -5,6 +5,8 @@ using System.Text.Json.Nodes;
 namespace TheGrass.Content;
 
 /// <summary>How the water is drawn, as its data file says it.</summary>
+/// <param name="DrawnMinDepthM">The least depth that is drawn. It is not the depth that counts as water for the rest
+/// of the game, which hydrology owns (visible_min_depth_m).</param>
 public sealed record WaterViewParameters(
     TerrainColour ShallowColour,
     TerrainColour DeepColour,
@@ -12,11 +14,8 @@ public sealed record WaterViewParameters(
     double ShallowOpacity,
     double DeepOpacity,
     double EdgeFadeDepthM,
+    double DrawnMinDepthM,
     double SolverGpuBudgetMsPerFrame);
-
-/// <summary>What the presentation needs to draw the water.</summary>
-/// <param name="VisibleMinDepthM">The least depth that is seen as water, owned by hydrology.</param>
-public sealed record WaterView(WaterViewParameters Parameters, double VisibleMinDepthM);
 
 /// <summary>How the parameters of the drawn water are loaded from data/.</summary>
 public static class WaterViewBinding
@@ -44,6 +43,7 @@ public static class WaterViewBinding
             Number(values, "shallow_opacity"),
             Number(values, "deep_opacity"),
             Number(values, "edge_fade_depth_m"),
+            Number(values, "drawn_min_depth_m"),
             Number(values, "solver_gpu_budget_ms_per_frame"));
     }
 

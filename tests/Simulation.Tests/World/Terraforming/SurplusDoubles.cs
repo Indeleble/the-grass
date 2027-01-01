@@ -46,7 +46,8 @@ internal static class SurplusDoubles
         new(
             orders,
             new StorageSites(new ResourceState(Catalogue)),
-            new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()));
+            new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()),
+            TerraformingSamples.Parameters);
 
     public static Stockpiles Empty(ResourceState resources) =>
         new(resources.Sites, new RecordedClosures(), TerraformingSamples.Parameters, visibleMinDepthM: 0.05);
@@ -58,7 +59,7 @@ internal static class SurplusDoubles
             stockpiles,
             new StockpilePlacement(terrain, new NoObstacles(), orders, stockpiles),
             new ExcavatedMaterials(Catalogue, substrates, substrateIds, new FixedSoil()),
-            new SurplusGround(new BruteForceSearch(side), new NoRoads(), new Dry()));
+            new SurplusGround(new BruteForceSearch(side), new NoRoads(), new Dry(), VisibleDepthMm: 20));
 
     private static ContentEntry<ResourceDefinition> Entry(string id, ResourceDefinition definition) =>
         new(id, definition, "base");

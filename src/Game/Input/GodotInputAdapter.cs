@@ -108,11 +108,7 @@ public partial class GodotInputAdapter : Node
             return;
         }
 
-        var focused = GetViewport().GuiGetFocusOwner();
-        if (focused is not null && !IsTextField(focused) && IsNavigationKey(key.PhysicalKeycode))
-        {
-            GetViewport().SetInputAsHandled();
-        }
+        KeepFromFocusedControl(code);
 
         if (!key.Pressed)
         {
@@ -128,11 +124,26 @@ public partial class GodotInputAdapter : Node
         }
     }
 
-    private static bool IsTextField(Control? control) => control is LineEdit or TextEdit;
+    // Runs in _Input, before the interface gets the key.
+    private void KeepFromFocusedControl(string code)
+    {
+        if (GetViewport().GuiGetFocusOwner() is not { } focused)
+        {
+            return;
+        }
 
-    // The keys a focused control would otherwise use for itself (camera and controls, edge cases).
-    private static bool IsNavigationKey(Key key) =>
-        key is Key.Space or Key.Tab or Key.Up or Key.Down or Key.Left or Key.Right;
+        switch (FocusedControlKeys.For(code, IsTextField(focused)))
+        {
+            case FocusedKeyResponse.Consume:
+                GetViewport().SetInputAsHandled();
+                break;
+            case FocusedKeyResponse.ReleaseFocus:
+                focused.ReleaseFocus();
+                break;
+        }
+    }
+
+    private static bool IsTextField(Control? control) => control is LineEdit or TextEdit;
 
     private static ScreenPoint PointOf(InputEventMouse mouse) => new(mouse.Position.X, mouse.Position.Y);
 

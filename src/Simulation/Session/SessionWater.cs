@@ -75,11 +75,13 @@ internal static class SessionWater
             StepSeconds = game.Time.WorldStepSeconds,
             CflAlpha = core.CflAlpha,
             CflSurfaceFactor = core.CflSurfaceFactor,
+            CflChannelFactor = core.CflChannelFactor,
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             DiffusionTheta = core.DiffusionTheta,
             ManningRoughness = hydrology.Settlement.ManningN,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
         };
     }
 
@@ -116,18 +118,8 @@ internal sealed class RiverlessWaterSolver(IWaterSolver solver) : IWaterSolver
 {
     public void Load(WaterState state) => solver.Load(state);
 
-    public void BeginStep(long worldStep, WaterStepInput input, int substeps) => solver.BeginStep(
-        worldStep,
-        new WaterStepInput
-        {
-            ElevationEdits = input.ElevationEdits,
-            Withdrawals = input.Withdrawals,
-            Transfers = input.Transfers,
-            Deposits = input.Deposits,
-            Rain = input.Rain,
-            Outlets = input.Outlets,
-        },
-        substeps);
+    public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
+        solver.BeginStep(worldStep, input.WithoutRiver(), substeps);
 
     public int Advance(int maxSubsteps) => solver.Advance(maxSubsteps);
 
@@ -143,6 +135,10 @@ internal sealed class RiverlessWaterSolver(IWaterSolver solver) : IWaterSolver
     public WaterSheet WaitSheet(long worldStep) => solver.WaitSheet(worldStep);
 
     public WaterState ExportState() => solver.ExportState();
+
+    public bool RunsSoilMoisture => solver.RunsSoilMoisture;
+
+    public IReadOnlyList<uint> TakePercolation() => solver.TakePercolation();
 
     public void Dispose() => solver.Dispose();
 }

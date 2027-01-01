@@ -1,7 +1,7 @@
 # Historia 050: El plano de la herramienta guarda arcos y anclas, y deshace por clic
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Rama**: sesion/r549-050 (sobre 039 integrada)
 > **Capa**: Presentación
 > **Tipo**: Lógica
@@ -87,3 +87,6 @@ Autorrevisión de la sesión, tras el filtro sin modelo. Falta la revisión inde
 - **Para la 043 (no es un defecto de la 050)**: un clic intermedio de un trazo recto enganchado a un nodo existente se redondea como cualquier quiebro, y su ancla se pierde (decisión propia 3). Con las decisiones del usuario del 2026-12-21 (dos nodos por curva generada, la menor curva posible), ese punto tendría que partir el redondeo o no redondearse. Lo decide la 043, o el cambio de diseño de las curvas automáticas.
 - **Compatibilidad con las decisiones de curvas**: el modelo guarda un `PlanSpan` entre cada dos puntos. Una curva generada con nodo al principio y al final cabe tal cual (dos puntos y un arco entre ellos), y la herramienta de curvas reales puede guardar sus arcos sin que el modo recto los redondee (decisión propia 2). Nada de la 050 fija el redondeo de la 039.
 - Veredicto de la autorrevisión: sin defectos abiertos.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

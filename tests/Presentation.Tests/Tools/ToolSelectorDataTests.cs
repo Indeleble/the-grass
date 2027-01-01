@@ -20,7 +20,7 @@ public sealed class ToolSelectorDataTests
         selector.Select(ToolKind.Roads);
         Assert.Equal("roads_draw", selector.ActiveProfile.Id);
         selector.Select(ToolKind.Terrain);
-        Assert.Equal("terrain_level", selector.ActiveProfile.Id);
+        Assert.Equal("terrain_excavate", selector.ActiveProfile.Id);
     }
 
     // CA-H017a0-1: with every tool the camera and the clock keep answering.
@@ -29,7 +29,7 @@ public sealed class ToolSelectorDataTests
     {
         var profiles = BaseProfiles().Where(profile => profile.Id != "no_tool").ToList();
 
-        Assert.Equal(10, profiles.Count);
+        Assert.Equal(11, profiles.Count);
         Assert.All(profiles, profile =>
         {
             Assert.Contains("global", profile.Contexts);
@@ -47,7 +47,7 @@ public sealed class ToolSelectorDataTests
     {
         public bool HasContent => false;
 
-        public bool TryStepBack(bool undoesPoints) => false;
+        public bool TryStepBack() => false;
 
         public void ReleaseSelectionAndGesture()
         {

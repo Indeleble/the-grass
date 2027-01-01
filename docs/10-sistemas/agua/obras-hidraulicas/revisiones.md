@@ -1,5 +1,12 @@
 # Revisiones — Obras hidráulicas
 
+## Cambio admin (2026-12-29): desagüe de los extremos
+Decisión del usuario (2026-12-29), con sus palabras: «una acequia desagua hacia cualquier agujero […] Será tarea del jugador allanar el terreno o lo que necesite». Modo admin; `estado` sin cambios.
+- Regla 3: el extremo que toca terreno más bajo que la solera queda abierto, natural o excavado. Caso límite 2 precisado; 23 y 24 nuevos.
+- No cambian la boca, la toma, F1, la ocupación ni el recorte del trazo.
+- Pruebas: CA-58 a CA-61 nuevos. ADR-0020, nota de la misma fecha; historia 046.
+- `[PREGUNTA]` abierta: qué cuenta como esquina.
+
 ## Cambio admin (2026-12-04): compuerta sobre conducto
 Decisión del usuario (2026-12-03); nota posterior de ADR-0020. Modo admin; `estado` sin cambios.
 - Regla 13: una compuerta en una cara de conducto está solo abierta o cerrada hasta medirla; en el MVP no se ofrece la posición media. Caso límite 19 nuevo; requisitos de interfaz ajustados.

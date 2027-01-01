@@ -52,7 +52,14 @@ public readonly record struct PublishedRoadSection(
     PublishedRoadProfileMode ProfileMode,
     PublishedRoadSectionState State,
     bool HasStarted,
-    bool IsCut);
+    bool IsCut)
+{
+    /// <summary>The id of the section whose works will replace this one; null unless it is being replaced.</summary>
+    public long? ReplacedBy { get; init; }
+
+    /// <summary>The id of its terraforming order, ended or not; null if it has none.</summary>
+    public long? WorkOrder { get; init; }
+}
 
 /// <summary>
 /// The road network of one step, shared by reference (ADR-0010, note of 2026-12-02). Nodes and sections are in
@@ -68,6 +75,7 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
     private readonly Mm2[][] _axes;
     private readonly IReadOnlySet<Mm2>[] _stops;
     private readonly long[][] _sectionsByChunk;
+    private readonly FootbridgePier[][] _piers;
     private readonly int _chunksX;
     private readonly int _chunksZ;
     private readonly int _chunkSideMm;
@@ -77,8 +85,11 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
         PublishedRoadSection[] sections,
         Mm2[][] axes,
         IReadOnlySet<Mm2>[] stops,
-        (int X, int Z, int SideMm, long[][] Sections) chunks)
+        (int X, int Z, int SideMm, long[][] Sections) chunks,
+        FootbridgePier[][]? piers = null)
     {
+        // A network of no footbridge may give none.
+        _piers = piers ?? [.. sections.Select(_ => Array.Empty<FootbridgePier>())];
         (_nodes, _sections, _axes, _stops) = (nodes, sections, axes, stops);
         (_chunksX, _chunksZ, _chunkSideMm, _sectionsByChunk) = chunks;
         _nodeIds = [.. nodes.Select(node => node.Id)];
@@ -107,6 +118,10 @@ public sealed class PublishedRoadNetwork : SharedSnapshot
     /// </summary>
     /// <exception cref="InvalidOperationException">No such section.</exception>
     public IReadOnlySet<Mm2> Stops(long id) => _stops[RowOf(_sectionIds, id, "section")];
+
+    /// <summary>The pillars of a footbridge section, in the order of the network; none for any other one.</summary>
+    /// <exception cref="InvalidOperationException">No such section.</exception>
+    public ReadOnlyMemory<FootbridgePier> PiersOf(long id) => _piers[RowOf(_sectionIds, id, "section")];
 
     /// <summary>
     /// The sections not in a final state whose axis may pass through the box, in ascending id order: what the

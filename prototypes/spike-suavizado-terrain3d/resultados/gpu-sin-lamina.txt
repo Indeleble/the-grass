@@ -1,0 +1,34 @@
+# godot=4.7.2-stable (official) gpu=NVIDIA GeForce RTX 4070 Laptop GPU args=do=bench variants=0,7 sheet=0 log=gpu-sin-lamina
+tiles=39 dug_cells=1057
+bench pass=0 cam=normal variant=0-antes gpu_median_ms=1.346 gpu_p95_ms=1.507
+bench pass=0 cam=cerca-w8 variant=0-antes gpu_median_ms=1.193 gpu_p95_ms=1.200
+bench pass=0 cam=rasante variant=0-antes gpu_median_ms=1.093 gpu_p95_ms=1.100
+bench pass=0 cam=lejos variant=0-antes gpu_median_ms=1.176 gpu_p95_ms=1.184
+bench pass=0 cam=normal variant=7-relieve-lamina gpu_median_ms=1.767 gpu_p95_ms=1.785
+bench pass=0 cam=cerca-w8 variant=7-relieve-lamina gpu_median_ms=1.954 gpu_p95_ms=1.966
+bench pass=0 cam=rasante variant=7-relieve-lamina gpu_median_ms=1.954 gpu_p95_ms=1.966
+bench pass=0 cam=lejos variant=7-relieve-lamina gpu_median_ms=1.388 gpu_p95_ms=1.401
+bench pass=1 cam=normal variant=0-antes gpu_median_ms=1.360 gpu_p95_ms=1.375
+bench pass=1 cam=cerca-w8 variant=0-antes gpu_median_ms=1.196 gpu_p95_ms=1.204
+bench pass=1 cam=rasante variant=0-antes gpu_median_ms=1.097 gpu_p95_ms=1.105
+bench pass=1 cam=lejos variant=0-antes gpu_median_ms=1.182 gpu_p95_ms=1.191
+bench pass=1 cam=normal variant=7-relieve-lamina gpu_median_ms=1.771 gpu_p95_ms=1.788
+bench pass=1 cam=cerca-w8 variant=7-relieve-lamina gpu_median_ms=1.951 gpu_p95_ms=1.963
+bench pass=1 cam=rasante variant=7-relieve-lamina gpu_median_ms=1.951 gpu_p95_ms=1.963
+bench pass=1 cam=lejos variant=7-relieve-lamina gpu_median_ms=1.388 gpu_p95_ms=1.399
+bench pass=2 cam=normal variant=0-antes gpu_median_ms=1.348 gpu_p95_ms=1.360
+bench pass=2 cam=cerca-w8 variant=0-antes gpu_median_ms=1.192 gpu_p95_ms=1.199
+bench pass=2 cam=rasante variant=0-antes gpu_median_ms=1.092 gpu_p95_ms=1.100
+bench pass=2 cam=lejos variant=0-antes gpu_median_ms=1.176 gpu_p95_ms=1.183
+bench pass=2 cam=normal variant=7-relieve-lamina gpu_median_ms=1.794 gpu_p95_ms=1.813
+bench pass=2 cam=cerca-w8 variant=7-relieve-lamina gpu_median_ms=1.963 gpu_p95_ms=1.977
+bench pass=2 cam=rasante variant=7-relieve-lamina gpu_median_ms=1.963 gpu_p95_ms=1.976
+bench pass=2 cam=lejos variant=7-relieve-lamina gpu_median_ms=1.405 gpu_p95_ms=1.416
+summary cerca-w8 0-antes median_of_passes_ms=1.193 min=1.192 max=1.196
+summary cerca-w8 7-relieve-lamina median_of_passes_ms=1.954 min=1.951 max=1.963
+summary lejos 0-antes median_of_passes_ms=1.176 min=1.176 max=1.182
+summary lejos 7-relieve-lamina median_of_passes_ms=1.388 min=1.388 max=1.405
+summary normal 0-antes median_of_passes_ms=1.348 min=1.346 max=1.360
+summary normal 7-relieve-lamina median_of_passes_ms=1.771 min=1.767 max=1.794
+summary rasante 0-antes median_of_passes_ms=1.093 min=1.092 max=1.097
+summary rasante 7-relieve-lamina median_of_passes_ms=1.954 min=1.951 max=1.963

@@ -19,10 +19,20 @@ public class CreationApplyPointTests
     private static readonly Type[] Types = typeof(CommandQueue).Assembly.GetTypes();
 
     [Theory]
-    [InlineData("CommandQueue.ApplyPending", "PendingCommandApplier SimulationStep")]
+    [InlineData("CommandQueue.ApplyPending", "SimulationStep")]
+    [InlineData("CommandQueue.ApplyWithoutAStep", "PendingCommandApplier")]
     [InlineData("PendingCommandApplier.Apply", "CreationContext")]
     [InlineData("CreationContext..ctor", "CreationOrchestrator`1")]
     public void ApplyingWithoutAStep_IsOnlyForTheCreation(string member, string callers)
+    {
+        Assert.Equal(callers, string.Join(' ', CallersOf(member)));
+    }
+
+    // ADR-0003 D10: a system or a mod is given its own sink, so that it cannot send as another.
+    [Theory]
+    [InlineData("CommandQueue.SinkForSystem", "CreationContext SessionProcesses SessionTerraforming SubscriberPhase")]
+    [InlineData("CommandQueue.SinkForMod", "ModCommandBridge ModCommandScope ModHost SubscriberPhase")]
+    public void ASinkByItsId_IsOnlyForWhoMountsTheGame(string member, string callers)
     {
         Assert.Equal(callers, string.Join(' ', CallersOf(member)));
     }

@@ -80,6 +80,7 @@ internal sealed class PublishedGame
 {
     public static readonly LayerId Soil = new(7);
 
+    private const int ChunkCount = 4;
     private const int StepSeconds = 60;
     private const int SixAm = 6 * 3_600;
 
@@ -118,6 +119,12 @@ internal sealed class PublishedGame
         writer.AddEvent(State.Total);
         var chunk = new int[ChunkDeltaSet.ValuesPerChunk];
         chunk[0] = (int)State.Steps;
-        writer.AddChunk<int>(Soil, (int)(State.Steps % 4), context.StepContext.Step, chunk);
+        for (var index = 0; index < ChunkCount; index++)
+        {
+            if (context.WholeLayers || index == State.Steps % ChunkCount)
+            {
+                writer.AddChunk<int>(Soil, index, context.StepContext.Step, chunk);
+            }
+        }
     }
 }

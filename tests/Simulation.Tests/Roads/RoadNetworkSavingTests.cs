@@ -174,7 +174,7 @@ public sealed class RoadNetworkSavingTests
         var context = new ResolvingLoadContext(new RoadTypes("dirt_road"));
 
         Assert.Throws<InvalidDataException>(
-            () => ((ISavableState)Empty()).ImportState(new CanonicalReader(Hashed(network)), 1, context));
+            () => ((ISavableState)Empty()).ImportState(new CanonicalReader(Hashed(network)), 2, context));
 
         Assert.Equal(
             [new MissingContentId("roads.network", "road_types", "gravel_road")], context.Resolver.Missing);
@@ -185,11 +185,11 @@ public sealed class RoadNetworkSavingTests
     {
         var (network, sections) = Scene();
         var renamed = new RoadTypes("dirt_road", "stone_road");
-        var target = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, renamed);
+        var target = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, renamed, RoadRulesOfData.Rules);
         var context = new ResolvingLoadContext(
             renamed, new ContentAlias("road_types", "gravel_road", "stone_road"));
 
-        ((ISavableState)target).ImportState(new CanonicalReader(Hashed(network)), 1, context);
+        ((ISavableState)target).ImportState(new CanonicalReader(Hashed(network)), 2, context);
 
         Assert.Equal(network.SectionIds, target.SectionIds);
         Assert.Equal(1, target.Section(sections[1]).TypeId);
@@ -211,7 +211,7 @@ public sealed class RoadNetworkSavingTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(2)]
+    [InlineData(3)]
     public void UnreadableVersion_IsRejected(int version)
     {
         var (network, _) = Scene();
@@ -335,7 +335,8 @@ public sealed class RoadNetworkSavingTests
         road, start, end, 0, WidthMm, RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
         new Stroke([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]));
 
-    private static RoadNetwork Empty() => RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types);
+    private static RoadNetwork Empty() =>
+        RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, RoadRulesOfData.Rules);
 
     private static byte[] Hashed(RoadNetwork network)
     {
@@ -354,7 +355,7 @@ public sealed class RoadNetworkSavingTests
     private static void Load(RoadNetwork target, byte[] bytes)
     {
         var context = new ResolvingLoadContext(Types);
-        target.ImportState(new CanonicalReader(bytes), 1, context);
+        target.ImportState(new CanonicalReader(bytes), 2, context);
         target.RebuildDerived(context);
     }
 

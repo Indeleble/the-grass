@@ -451,3 +451,89 @@ Fuente: `production/informes/revisiones/codigo-agua-adversaria-2026-12-12.md`, H
 - La regla de activación supone que el agua cruza **una cara por subpaso**. El enlace de conducto salta la celda de muro (2 celdas), y los enlaces extendidos de TFx son diagonales.
 - Con conductos, validar al montar el solver que **periodo de activación (`cadencia_activacion_subpasos`) × salto máximo ≤ lado del trozo** (`lado_trozo_celdas`), con salto 2. Si no, el agua sale de los trozos activos y se pierde.
 - La historia de canales añade la prueba de un conducto en el borde de un trozo.
+
+### 2026-12-29: registro de la zanja y memoria en la GPU (D3). Con permiso del usuario
+Fuente: obras-hidraulicas 008 y 011; `production/informes/revisiones/previa-r1110-acequia-gpu.md`.
+- El tercer «largo» del registro de 16 B guarda los bits bajos de la **superficie de la zanja**, no un largo: la superficie llega exacta a la GPU, como la usa la gemela (D9). El hondo se guarda en 22 bits.
+- El caudal de canal y su resto son 32 B más por registro (dos copias), 48 B en total.
+- Memoria medida a 4 km: 0,79 / 1,81 / 10,96 MB con 0 / 200 / 2.000 acequias (referencia de D3: 0,7 / 1,3 / 6,7); con los búferes crecidos, hasta 21,14 MB, por debajo de los 32 MB densos que D3 descartó.
+
+### 2026-12-29: tamaño libre, bocas y roce de las paredes (D1 a D4). Con permiso del usuario; sin cambiar el texto anterior
+Fuente: `docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md` y sus seis respuestas. Lo que sigue manda sobre D1 a D4 donde difiera. Las cifras son cálculo; las mide la historia 034.
+- **D1, ancho.** `channelWidth` es el ancho **elegido** por el jugador, de 20 a 100 cm, no el de un tipo de 50 o 100. El juego trae un solo tipo, `earth`, con rangos.
+- **D1, fondo de la zanja.** Es la solera más baja de sus caras con canal **y nunca por encima de la celda**. En la celda de hueco de una boca la zanja tiene capacidad 0 y el nivel es el de la celda.
+- **Boca.** Cara en la que la acequia se abre a una zanja excavada o al cauce; solo puede ser la primera del trazo, la última o ambas. En F1 cuenta la celda de tierra. `channelBed` sigue midiéndose bajo la cota de la cara (la menor de las dos celdas), así que ahí puede ser **negativo**. La fila de la cara lleva una marca de boca: con el signo no basta, porque una acequia más honda que el hueco da una solera positiva y su celda ocupada también debe ser la de tierra (historia 044).
+- **D2, comando y estado.** Se añaden el ancho, el hondo y qué extremos son bocas; de las soleras fijadas se admite la de la primera cara (la toma). Tramos de ancho o hondo distinto son trazos distintos.
+- **D3, palabra de cara.** En vez de 16 bits de ancho y 16 de solera sin signo, 8 bits de ancho (hasta 200 cm) y 24 de solera con signo. Sin memoria nueva.
+- **D4.** «Gratis con río» solo vale si el río es más hondo que la acequia. En el valle actual el río lleva unos 14 cm en primavera (medido el 2026-12-31, con el caudal nuevo; la estimación anterior era 2–10 cm y de ella salen los 28–50 subpasos) y una acequia llena de 1 m los sube a unos 157 en todo el mapa.
+- **Roce de las paredes.** El rozamiento de las caras con canal usa el radio hidráulico `ancho × altura / (ancho + 2 × altura)`, igual en la gemela y en la GPU. Sin él, una acequia de 0,2 × 0,2 llevaría el doble de lo real y una de 0,2 × 1, cinco veces más. Los spikes S-7 a S-7g se midieron sin él: sus caudales de referencia cambian.
+- **Salida libre en las bocas.** En una cara con la solera por encima de una de sus celdas, el nivel del agua de esa celda no cuenta por debajo de la solera, como en el conducto de D5.
+- **Pendiente por defecto 0 y corte máximo 1,5 m** (decisión del usuario). Con fondo plano la única pendiente es la de la superficie del agua: el temblor de la lámina en horizontal pasa a ser el caso normal y se mide primero.
+
+### 2026-12-29: desagüe de los extremos (D1 a D3). Con permiso del usuario; sin cambiar el texto anterior
+Fuente: decisión del usuario del 2026-12-29 (obras hidráulicas, regla 3, «Desagüe de los extremos»; CA-58 a CA-61). La implementa la historia 046. Sin medir.
+- **Qué pasaba.** La última celda de una cadena solo tiene canal en una cara. Por las demás, el agua pasa como lámina sobre la más alta de las dos celdas: la zanja no vaciaba hasta llenarse, aunque tuviera un barranco al lado.
+- **Cara abierta (derivada, no es estado).** Cara sin fila de una celda de extremo (una sola cara con canal) o de esquina, cuya otra celda tiene la cota efectiva **por debajo del fondo de la zanja**. Solo cuentan las celdas que comparten cara. Se excluye la celda del hueco de una boca. No distingue lo natural de lo excavado.
+- **Esquina.** Celda con dos caras con canal en ángulo recto, si ninguna de sus dos vecinas en la acequia es también un giro. Los escalones de una diagonal van siempre seguidos y no cuentan. `[PREGUNTA: aplicada la recomendada]`
+- **Para el agua es un canal más:** ancho y largo de la cara con canal de su celda y solera igual al fondo de la zanja (negativa bajo la cota de la cara, como en una boca). Valen la salida libre y el remanso de la nota anterior. Su caudal y su resto son estado del agua, como los de cualquier cara con canal.
+- **Dónde se calcula:** al formar los `ChannelEdits`, a partir de la rejilla, cuando cambian las caras o la cota de las celdas. La gemela y la GPU reciben lo mismo; ni el formato de D3 ni el sombreador cambian.
+- **Superficie de la zanja:** la cara abierta no suma en la fórmula de D1; si sumara, abrir un extremo agrandaría la zanja. En la celda baja, si no tiene otro canal, la capacidad es 0, como en el hueco de una boca.
+- **Lo que no toca:** la tabla de caras de la rejilla, la ocupación y el bloqueo de columna (N1), F1 y el comando.
+
+### 2026-12-29: factor propio del canal en SCp (D4). Decisión del usuario
+
+Fuente: obras-hidraulicas 010; `production/informes/revisiones/previa-r1136-subpasos.md`.
+- N₂ usa α · `cfl_channel_factor` (0,8, en `data/water/core`): N₂ = ⌈Δt_paso · √(g · h) / (α · 0,8 · L_min)⌉. El factor de la superficie sigue sin aplicarse al canal. Matiza la nota del 2026-12-04 («SCp no cambia»): SCp sigue sin llevar la velocidad, y este factor es su margen.
+- Motivo: con α = 0,85 a secas, la oscilación de una acequia cerrada de 1 m llega a Courant 1,12 y echa 191 L al campo en 2 h; con 0,8, Courant 0,80 y 0 L.
+- Coste: un 25 % más de subpasos sobre N₂, solo cuando la acequia manda. Con caras de 1,414 m, el sobrecoste máximo de D4 (+36 a +41 %) pasa a +70 a +76 % `[cálculo]`.
+
+### 2026-12-29: largo mínimo de cara para el cálculo del agua (D2 a D4). Decisión del usuario
+
+Fuente: obras-hidraulicas 010, hallazgo 1 de `production/informes/revisiones/previa-r1136-subpasos.md`.
+- Una cara más corta que `min_channel_face_length_m` (en `data/water/core`) entra en el agua con ese largo. Se aplica al cuantizar la fila, así que vale igual para el flujo, los subpasos y los dos solvers. La fila de la rejilla y el trazo no cambian: se puede trazar lo que se quiera (caso límite 18).
+- Motivo: N₂ usa la cara más corta de todo el mapa; una de 1 cm llevaría unos 24.000 subpasos.
+- Valor 1 m, medido en obras 048 y dado por bueno por el usuario (2026-12-30): quita entre un 1,2 y un 4,9 % de caudal en el montaje del test y hasta un 16 % en cadenas de muchas caras cortas (`previa-r1143-caras-cortas.md`).
+
+### 2026-12-30: la acequia nueva cuenta en SCp desde el paso en que se construye (D4). Decisión del usuario
+
+Fuente: `production/informes/revisiones/previa-r1159-boca.md`; obras-hidraulicas 051.
+- Desde el paso de la edición y hasta que el resumen la trae, N₂ cuenta el largo de las caras nuevas y el hondo que pueden llegar a tener. Después, como antes. Sin acequias no cambia nada.
+- Motivo: con el retardo del resumen, abrir una boca echa agua fuera (hasta 11,5 m³ con 50 caras de 1 m; unos 200 L contando la acequia desde el principio).
+- El margen extra por velocidad se mide en la 051 y no se decide aquí.
+
+### 2026-12-31: pared, compuerta de borde y hueco en el muro (D1, D5 y D6). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: `production/informes/cambios-pendientes-2026-12-31.md`, bloque A; obras hidráulicas, reglas 3, 6 y 13. Sin medir.
+- **Pared (D1).** Matiza la nota del 2026-12-29 («nunca por encima de la celda»): con pared, el fondo puede quedar por encima de la celda. La celda cuenta para el agua como un muro bajo con la zanja en lo alto. **Por comprobar con agua antes de programarlo.**
+- **Desagüe de los extremos.** Excepción a la nota del 2026-12-29: una esquina con pared no es una cara abierta. Los extremos no cambian.
+- **Compuerta de borde (D6).** Una cara lateral con compuerta es una cara abierta con apertura. A diferencia de la del extremo, su apertura es estado: entra en el guardado y en el hash.
+- **Hueco abierto (D5).** Si el borde de la acequia llega a la coronación, el muro se abre en esa celda y el agua pasa a cielo abierto; si queda por debajo, es el conducto cubierto de D5. El límite de una celda de grueso y cruce recto se mantiene, porque es lo medido.
+
+### 2026-12-31: tipos de acequia, acequia sobre un muro y muro sobre una acequia (D1 y D5). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: `production/informes/cambios-de-diseno/impacto-2026-12-31-acequias-que-riegan.md`, C3, C4 y C6. Sin medir.
+- **Tipos (D1).** El juego trae dos, `earth` y uno de piedra (id por fijar en su historia de datos). Sustituye al «un solo tipo» de la nota del 2026-12-29; el ancho y el hondo los sigue eligiendo el jugador.
+- **Acequia sobre un muro (D5).** El límite de una celda y cruce recto vale al **atravesar** el muro, con la solera bajo la coronación. Con pared y la solera a la altura de la coronación o más alta, la acequia corre por encima, sin límite de celdas ni de giros, y no es un conducto. Entra en la prueba con agua de la pared.
+- **Muro sobre una acequia.** El bloqueo de columna de N1 no impide levantar un muro sobre una cara con canal; vale lo que admite D5.
+
+### 2026-12-31: el lado alto lo decide el terreno (D2). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: `production/informes/sentido-del-agua-2026-12-31.md`; obras hidráulicas, regla 3 y F1.
+- La **primera cara** del comando `ditches.build` es la del **lado alto** del trazo, no la del primer punto dibujado. Quien arma la orden da la vuelta al trazo si hace falta; el manejador, el estado, el guardado y el hash no cambian.
+- «A nivel» viaja como una toma en esa primera cara y pendiente 0: el formato de la orden no cambia.
+- El cálculo del agua no usa este orden: el caudal va del nivel alto al bajo y puede cambiar de sentido.
+
+### 2026-12-31: las caras con canal se reparten el agua de la zanja (D1 y D3). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: obras-hidraulicas 054.
+- **D1, tope del donante.** Una cara con canal saca en un subpaso, como mucho, 1/n del agua que hay en la zanja de su celda más un cuarto de la que está por encima del terreno. n son sus caras con canal por las que pasa agua: ni compuertas cerradas ni caras del borde del mapa. Una cara sin canal saca como mucho un cuarto de la que está por encima del terreno. Si n es 0, el agua de la zanja no sale. Sustituye, solo en las celdas con zanja, al cuarto de toda el agua. Las cuatro caras nunca sacan más de lo que hay.
+- **D3, registro.** n va en los bits 29 a 31 de la palabra de los largos. Sin memoria nueva.
+- **Motivo.** El cuarto frenaba el agua y la acequia inclinada iba entre un 18 y un 66 % más llena (pendientes 0,01 y 0,02, paso de 60 s). Ahora, ± 5 %, sin añadir subpasos ni coste medible.
+- **Límite.** SCp sigue sin contar la velocidad. Por encima de media cara por subpaso, el tope vuelve a frenar: a pendiente 0,05, con la acequia como única agua honda del mapa, va entre un 28 y un 41 % más llena (antes, entre un 104 y un 126 %).
+
+### 2026-12-31: la zanja de una celda no es mayor que la celda (D1). Sin cambiar el texto anterior
+
+Fuente: obras-hidraulicas 055 (hallazgo de la 032).
+- **D1, superficie en planta.** La fórmula de la superficie en planta de la zanja se acota a la superficie de la celda (40.000 cm² con celdas de 2 m), en uniones y en extremos. Por debajo del tope no cambia.
+- **Motivo.** Un trazo en zigzag daba a las caras más largo del que cabe en la celda: una cruz de 1 m llegaba a 98.800 cm² y guardaba más agua de la que cabe.
+- **Alcance.** Se aplica en la zanja derivada: no rechaza ningún trazo, vale para las acequias ya guardadas y la gemela y la GPU reciben el mismo valor. El hash solo cambia si alguna celda pasaba del tope.

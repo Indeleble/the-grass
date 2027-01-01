@@ -1,0 +1,66 @@
+042: borde;0;recta 0, 0,2 y 0,3 m;pixel 10.2 mm;falta 149 mm;sobra 352 mm;a mas de 30 mm 187168 de 114266 px;peor en 290.15 248.99
+042: borde;0;recta 0, 0,5 y 1 m;pixel 11.1 mm;falta 121 mm;sobra 354 mm;a mas de 30 mm 147393 de 291600 px;peor en 289.71 259.51
+042: borde;0;recta 20, 0,2 y 0,3 m;pixel 13.0 mm;falta 150 mm;sobra 352 mm;a mas de 30 mm 130459 de 108973 px;peor en 308.28 242.51
+042: borde;0;recta 20, 0,5 y 1 m;pixel 13.0 mm;falta 112 mm;sobra 353 mm;a mas de 30 mm 107383 de 199206 px;peor en 319.52 264.27
+042: borde;0;recta 45, 0,2 y 0,3 m;pixel 15.7 mm;falta 145 mm;sobra 352 mm;a mas de 30 mm 104654 de 92678 px;peor en 341.45 252.02
+042: borde;0;recta 45, 0,5 y 1 m;pixel 15.7 mm;falta 147 mm;sobra 354 mm;a mas de 30 mm 93795 de 156958 px;peor en 341.43 257.62
+042: borde;0;arcos 2 m, 0,2 y 0,3 m;pixel 9.3 mm;falta 150 mm;sobra 361 mm;a mas de 30 mm 106036 de 59771 px;peor en 298.60 278.76
+042: borde;0;arcos 2 m, 0,5 y 1 m;pixel 9.3 mm;falta 113 mm;sobra 402 mm;a mas de 30 mm 93069 de 174061 px;peor en 331.74 280.72
+042: borde;0;T 0,2 en 0,2;pixel 4.6 mm;falta 100 mm;sobra 0 mm;a mas de 30 mm 38712 de 54825 px;peor en 292.10 291.41
+042: borde;0;T 0,2 en 1;pixel 4.6 mm;falta 98 mm;sobra 352 mm;a mas de 30 mm 171589 de 200556 px;peor en 300.03 292.26
+042: borde;0;T 1 en 0,2;pixel 4.6 mm;falta 100 mm;sobra 391 mm;a mas de 30 mm 121297 de 125928 px;peor en 309.50 290.92
+042: borde;0;T 0,5 en 0,5;pixel 4.6 mm;falta 125 mm;sobra 20 mm;a mas de 30 mm 14552 de 134136 px;peor en 319.87 291.28
+042: borde;0;T a 45, 0,2 en 0,2;pixel 4.6 mm;falta 100 mm;sobra 0 mm;a mas de 30 mm 43716 de 62186 px;peor en 323.10 291.41
+042: borde;0;T a 45, 0,2 en 1;pixel 4.6 mm;falta 118 mm;sobra 29 mm;a mas de 30 mm 24355 de 206342 px;peor en 334.88 291.03
+042: borde;0;cruz 0,2 con 0,2;pixel 4.6 mm;falta 99 mm;sobra 0 mm;a mas de 30 mm 50220 de 72455 px;peor en 292.10 302.11
+042: borde;0;cruz 0,2 con 1;pixel 4.6 mm;falta 98 mm;sobra 351 mm;a mas de 30 mm 175237 de 214488 px;peor en 300.58 302.96
+042: borde;0;cruz 0,2 honda con 1 somera;pixel 4.6 mm;falta 118 mm;sobra 351 mm;a mas de 30 mm 121472 de 214488 px;peor en 310.52 303.34
+042: borde;0;cruz 0,3 con 0,5;pixel 4.6 mm;falta 149 mm;sobra 8 mm;a mas de 30 mm 47698 de 152839 px;peor en 316.15 302.11
+042: borde;0;cruz a 20, 0,2 con 0,2;pixel 4.6 mm;falta 100 mm;sobra 5 mm;a mas de 30 mm 46585 de 71471 px;peor en 326.67 302.35
+042: borde;0;Y 0,2;pixel 4.6 mm;falta 100 mm;sobra 8 mm;a mas de 30 mm 42349 de 67865 px;peor en 332.79 300.79
+042: borde;0;seguida 0,2 y 1;pixel 4.6 mm;falta 114 mm;sobra 0 mm;a mas de 30 mm 17579 de 122212 px;peor en 343.88 292.52
+042: borde;0;dos juntas de 0,2 a 0,3 m;pixel 4.6 mm;falta 0 mm;sobra 355 mm;a mas de 30 mm 94734 de 74992 px;peor en 339.63 302.46
+042: borde;1;recta 0, 0,2 y 0,3 m;pixel 10.2 mm;falta 66 mm;sobra 836 mm;a mas de 30 mm 4586 de 114266 px;peor en 290.11 247.50
+042: borde;1;recta 0, 0,5 y 1 m;pixel 11.1 mm;falta 64 mm;sobra 1029 mm;a mas de 30 mm 25485 de 291600 px;peor en 290.24 255.34
+042: borde;1;recta 20, 0,2 y 0,3 m;pixel 13.0 mm;falta 65 mm;sobra 1059 mm;a mas de 30 mm 4392 de 108973 px;peor en 308.58 252.85
+042: borde;1;recta 20, 0,5 y 1 m;pixel 13.0 mm;falta 70 mm;sobra 1059 mm;a mas de 30 mm 20528 de 199206 px;peor en 311.42 253.89
+042: borde;1;recta 45, 0,2 y 0,3 m;pixel 15.7 mm;falta 57 mm;sobra 885 mm;a mas de 30 mm 14269 de 92678 px;peor en 332.69 242.15
+042: borde;1;recta 45, 0,5 y 1 m;pixel 15.7 mm;falta 43 mm;sobra 1064 mm;a mas de 30 mm 22927 de 156958 px;peor en 341.75 267.11
+042: borde;1;arcos 2 m, 0,2 y 0,3 m;pixel 9.3 mm;falta 25 mm;sobra 662 mm;a mas de 30 mm 4069 de 59771 px;peor en 295.85 280.12
+042: borde;1;arcos 2 m, 0,5 y 1 m;pixel 9.3 mm;falta 35 mm;sobra 514 mm;a mas de 30 mm 8711 de 174061 px;peor en 319.85 280.09
+042: borde;1;T 0,2 en 0,2;pixel 4.6 mm;falta 56 mm;sobra 953 mm;a mas de 30 mm 11412 de 54825 px;peor en 295.12 292.49
+042: borde;1;T 0,2 en 1;pixel 4.6 mm;falta 56 mm;sobra 908 mm;a mas de 30 mm 31808 de 200556 px;peor en 299.83 290.00
+042: borde;1;T 1 en 0,2;pixel 4.6 mm;falta 57 mm;sobra 988 mm;a mas de 30 mm 22725 de 125928 px;peor en 311.61 292.50
+042: borde;1;T 0,5 en 0,5;pixel 4.6 mm;falta 57 mm;sobra 928 mm;a mas de 30 mm 23031 de 134136 px;peor en 319.25 293.35
+042: borde;1;T a 45, 0,2 en 0,2;pixel 4.6 mm;falta 99 mm;sobra 872 mm;a mas de 30 mm 20234 de 62186 px;peor en 327.42 292.38
+042: borde;1;T a 45, 0,2 en 1;pixel 4.6 mm;falta 28 mm;sobra 908 mm;a mas de 30 mm 35666 de 206342 px;peor en 330.83 290.00
+042: borde;1;cruz 0,2 con 0,2;pixel 4.6 mm;falta 57 mm;sobra 883 mm;a mas de 30 mm 17692 de 72455 px;peor en 293.00 301.13
+042: borde;1;cruz 0,2 con 1;pixel 4.6 mm;falta 0 mm;sobra 968 mm;a mas de 30 mm 40924 de 214488 px;peor en 301.00 300.59
+042: borde;1;cruz 0,2 honda con 1 somera;pixel 4.6 mm;falta 0 mm;sobra 968 mm;a mas de 30 mm 40806 de 214488 px;peor en 309.00 300.59
+042: borde;1;cruz 0,3 con 0,5;pixel 4.6 mm;falta 79 mm;sobra 958 mm;a mas de 30 mm 34144 de 152839 px;peor en 315.86 301.00
+042: borde;1;cruz a 20, 0,2 con 0,2;pixel 4.6 mm;falta 99 mm;sobra 854 mm;a mas de 30 mm 22899 de 71471 px;peor en 324.38 300.50
+042: borde;1;Y 0,2;pixel 4.6 mm;falta 46 mm;sobra 952 mm;a mas de 30 mm 10803 de 67865 px;peor en 334.12 300.50
+042: borde;1;seguida 0,2 y 1;pixel 4.6 mm;falta 0 mm;sobra 878 mm;a mas de 30 mm 22166 de 122212 px;peor en 344.08 290.75
+042: borde;1;dos juntas de 0,2 a 0,3 m;pixel 4.6 mm;falta 100 mm;sobra 906 mm;a mas de 30 mm 13461 de 74992 px;peor en 340.13 301.00
+042: borde;2;recta 0, 0,2 y 0,3 m;pixel 10.2 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 114266 px;peor en 0.00 0.00
+042: borde;2;recta 0, 0,5 y 1 m;pixel 11.1 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 291600 px;peor en 0.00 0.00
+042: borde;2;recta 20, 0,2 y 0,3 m;pixel 13.0 mm;falta 1 mm;sobra 2 mm;a mas de 30 mm 0 de 108973 px;peor en 308.11 253.92
+042: borde;2;recta 20, 0,5 y 1 m;pixel 13.0 mm;falta 2 mm;sobra 2 mm;a mas de 30 mm 0 de 199206 px;peor en 308.10 253.95
+042: borde;2;recta 45, 0,2 y 0,3 m;pixel 15.7 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 92678 px;peor en 332.08 248.47
+042: borde;2;recta 45, 0,5 y 1 m;pixel 15.7 mm;falta 1 mm;sobra 0 mm;a mas de 30 mm 0 de 156958 px;peor en 341.01 254.75
+042: borde;2;arcos 2 m, 0,2 y 0,3 m;pixel 9.3 mm;falta 10 mm;sobra 10 mm;a mas de 30 mm 0 de 59771 px;peor en 303.64 278.50
+042: borde;2;arcos 2 m, 0,5 y 1 m;pixel 9.3 mm;falta 13 mm;sobra 7 mm;a mas de 30 mm 0 de 174061 px;peor en 327.16 279.12
+042: borde;2;T 0,2 en 0,2;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 54825 px;peor en 0.00 0.00
+042: borde;2;T 0,2 en 1;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 200556 px;peor en 0.00 0.00
+042: borde;2;T 1 en 0,2;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 125928 px;peor en 0.00 0.00
+042: borde;2;T 0,5 en 0,5;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 134136 px;peor en 0.00 0.00
+042: borde;2;T a 45, 0,2 en 0,2;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 62186 px;peor en 0.00 0.00
+042: borde;2;T a 45, 0,2 en 1;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 206342 px;peor en 0.00 0.00
+042: borde;2;cruz 0,2 con 0,2;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 72455 px;peor en 0.00 0.00
+042: borde;2;cruz 0,2 con 1;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 214488 px;peor en 0.00 0.00
+042: borde;2;cruz 0,2 honda con 1 somera;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 214488 px;peor en 0.00 0.00
+042: borde;2;cruz 0,3 con 0,5;pixel 4.6 mm;falta 1 mm;sobra 1 mm;a mas de 30 mm 0 de 152839 px;peor en 317.25 299.91
+042: borde;2;cruz a 20, 0,2 con 0,2;pixel 4.6 mm;falta 1 mm;sobra 0 mm;a mas de 30 mm 0 de 71471 px;peor en 323.97 301.47
+042: borde;2;Y 0,2;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 67865 px;peor en 335.86 300.07
+042: borde;2;seguida 0,2 y 1;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 122212 px;peor en 341.90 291.67
+042: borde;2;dos juntas de 0,2 a 0,3 m;pixel 4.6 mm;falta 0 mm;sobra 0 mm;a mas de 30 mm 0 de 74992 px;peor en 0.00 0.00

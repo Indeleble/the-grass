@@ -39,6 +39,7 @@ public sealed class TerraformingDataTests : IDisposable
         Assert.Equal(50, parameters.MaxBatterWidthM);
         Assert.Equal(new Volume(2_000_000_000), parameters.StockpileCapacity);
         Assert.Equal(new Duration(8 * 3_600_000), parameters.StockpilePreparation);
+        Assert.Equal(0.05, parameters.UnderwaterMinDepthM);
         Assert.Equal(0.02, parameters.UnderwaterHysteresisM);
     }
 
@@ -100,6 +101,7 @@ public sealed class TerraformingDataTests : IDisposable
     [InlineData("max_batter_width_m")]
     [InlineData("stockpile_capacity_m3")]
     [InlineData("stockpile_preparation_h")]
+    [InlineData("underwater_min_depth_m")]
     [InlineData("underwater_hysteresis_m")]
     public void Load_AMissingParameter_FailsNamingIt(string key)
     {
@@ -130,6 +132,8 @@ public sealed class TerraformingDataTests : IDisposable
     [Theory]
     [InlineData("outcrop_rock_work_factor", "25")]
     [InlineData("max_batter_width_m", "5")]
+    [InlineData("underwater_min_depth_m", "0.009")]
+    [InlineData("underwater_min_depth_m", "0.21")]
     [InlineData("underwater_hysteresis_m", "0")]
     [InlineData("segment_size_m", "3")]
     [InlineData("rock_work_increase_per_m", "2")]
@@ -158,6 +162,8 @@ public sealed class TerraformingDataTests : IDisposable
     [InlineData("massive_rock_work_factor", "6")]
     [InlineData("massive_rock_work_factor", "40")]
     [InlineData("stockpile_preparation_h", "0")]
+    [InlineData("underwater_min_depth_m", "0.01")]
+    [InlineData("underwater_min_depth_m", "0.2")]
     public void Load_AValueOnTheBoundary_IsAccepted(string key, string value)
     {
         var errors = ErrorsAfter(Terraforming, root => root[key] = JsonNode.Parse(value));

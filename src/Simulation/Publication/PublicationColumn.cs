@@ -16,6 +16,7 @@ internal sealed class PublicationColumn<T> : IPublicationColumn
 {
     private T[] _rows = [];
     private int _count;
+    private string? _owner;
 
     public ReadOnlySpan<T> Rows => new(_rows, 0, _count);
 
@@ -23,6 +24,21 @@ internal sealed class PublicationColumn<T> : IPublicationColumn
 
     /// <summary>The rows, to put them in publication order before the publication is sealed.</summary>
     public Span<T> Writable => new(_rows, 0, _count);
+
+    /// <summary>
+    /// Keeps the rows of two publishers from being read as those of one. Throws
+    /// <see cref="InvalidOperationException"/> if another one has written since it was cleared.
+    /// </summary>
+    public void Claim(string publisherId)
+    {
+        _owner ??= publisherId;
+        if (!string.Equals(_owner, publisherId, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"State publishers '{_owner}' and '{publisherId}' both write rows of type {typeof(T).Name}, "
+                + "which the view could not tell apart.");
+        }
+    }
 
     public void Add(in T row)
     {
@@ -35,5 +51,9 @@ internal sealed class PublicationColumn<T> : IPublicationColumn
         _count++;
     }
 
-    public void Clear() => _count = 0;
+    public void Clear()
+    {
+        _count = 0;
+        _owner = null;
+    }
 }

@@ -1,7 +1,7 @@
 # Historia 023b-0: Datos del camino dibujado
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-22, sesión r632-023b0; Lista desde la r623, 3 archivos de producción contados contra `main` en `74c2833c` y recontados en `6a228556`: siguen 3)
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Presentación (datos)
 > **Tipo**: Datos
 > **Estimación**: S
@@ -82,3 +82,6 @@ Sin más hallazgos con consecuencia: ADR-0007 D11 (fuera del hash, comprobado co
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: datos de presentación, fuera del hash; basta el punto del día 1.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)

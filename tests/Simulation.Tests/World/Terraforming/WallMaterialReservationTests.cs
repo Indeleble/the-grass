@@ -19,6 +19,8 @@ public class WallMaterialReservationTests
     private const int Metre = Elevation.UnitsPerMetre;
     private const int Ground = 100 * Metre;
     private const long CubicMetre = 1_000_000;
+    private const int StallDays = 5;
+    private const long DayMs = 86_400_000;
     private const byte Stone = 0;
     private const byte Wood = 1;
 
@@ -160,10 +162,138 @@ public class WallMaterialReservationTests
         Assert.Equal((0L, 12 * CubicMetre), (game.Committed(stockpile), game.Free(stockpile)));
     }
 
+    // Rule 4: the stone wall takes its stone from a dry stockpile, so the stone kept in the flooded one is free.
+    [Fact]
+    public void Reserve_TheLastStoneWall_FreesTheStoneThoughAWoodWallIsPending()
+    {
+        var game = new Game();
+        var flooded = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], (Stone, Cell(10, 10)), (Wood, Cell(10, 20)));
+        game.Apply(cuts[0]);
+        Assert.Equal(10 * CubicMetre, game.Committed(flooded));
+        game.Soak(flooded, 300);
+        game.Stockpile(Cell(40, 40), "stone", 10 * CubicMetre);
+
+        game.Reserve(walls[0]);
+
+        Assert.Equal(SegmentState.Pending, game.StateOf(walls[1]));
+        Assert.Equal((0L, 12 * CubicMetre), (game.Committed(flooded), game.Free(flooded)));
+    }
+
+    // Rule 4
+    [Theory]
+    [InlineData(Stone, 0L)]
+    [InlineData(Wood, 10 * CubicMetre)]
+    public void Apply_AWallOfStoneAndWoodWalls_OnlyTheStoneWallsHoldTheStone(byte built, long committed)
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], (Stone, Cell(10, 10)), (Wood, Cell(10, 20)));
+        game.Apply(cuts[0]);
+
+        game.Apply(walls[built]);
+
+        Assert.Equal((committed, (12 * CubicMetre) - committed), (game.Committed(stockpile), game.Free(stockpile)));
+    }
+
+    // Rule 4: a batch shares its stone, but its wood walls do not hold it.
+    [Fact]
+    public void Cancel_TheOrderOfTheStoneWallOfABatch_FreesTheStoneThoughAWoodWallIsPending()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cut, stoneWall) = game.CutAndWall(RockRow(3), Stone, Cell(10, 10));
+        var woodWall = game.Wall(Wood, Cell(10, 20));
+        game.JoinBatch(stoneWall, woodWall);
+        game.Apply(cut);
+        Assert.Equal(2 * CubicMetre, game.Free(stockpile));
+
+        game.CancelOrderOf(stoneWall);
+
+        Assert.Equal(SegmentState.Pending, game.StateOf(woodWall));
+        Assert.Equal(12 * CubicMetre, game.Free(stockpile));
+    }
+
+    // CA-H047-1
+    [Theory]
+    [InlineData(StallDays * DayMs, 10 * CubicMetre)]
+    [InlineData((StallDays * DayMs) + 1, 0L)]
+    public void Release_AWallStalledMoreThanTheDays_FreesTheCommittedStone(long stalledMs, long committed)
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cut, wall) = game.CutAndWall(RockRow(3), Stone, Cell(10, 10));
+        game.Apply(cut);
+
+        var outcome = game.Release(stalledMs, wall);
+
+        Assert.True(outcome.Applied);
+        Assert.Equal((committed, (12 * CubicMetre) - committed), (game.Committed(stockpile), game.Free(stockpile)));
+    }
+
+    // CA-H047-1
+    [Fact]
+    public void Release_EveryWallOfTheOrderStalled_FreesTheCommittedStone()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], Cell(10, 10), Cell(10, 20));
+        game.Apply(cuts[0]);
+
+        game.Release(30 * DayMs, walls);
+
+        Assert.Equal((0L, 12 * CubicMetre), (game.Committed(stockpile), game.Free(stockpile)));
+    }
+
+    // CA-H047-2
+    [Fact]
+    public void Release_WithAWallOfTheOrderThatIsNotStalled_KeepsTheStone()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], Cell(10, 10), Cell(10, 20));
+        game.Apply(cuts[0]);
+
+        game.Release(30 * DayMs, walls[0]);
+
+        Assert.Equal(12 * CubicMetre, game.Committed(stockpile));
+    }
+
+    // CA-H047-2
+    [Fact]
+    public void Release_AWallWhileACutOfTheOrderIsPending_KeepsTheStone()
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3), RockRow(3, z: 30)], Cell(10, 10));
+        game.Apply(cuts[0]);
+
+        game.Release(30 * DayMs, walls);
+
+        Assert.Equal(10 * CubicMetre, game.Committed(stockpile));
+    }
+
+    // CA-H047-1 and rule 4: the stone is committed with the stone walls only.
+    [Theory]
+    [InlineData(Stone, 0L)]
+    [InlineData(Wood, 10 * CubicMetre)]
+    public void Release_WithStoneAndWoodWalls_OnlyTheStoneWallsHoldTheStone(byte stalledWall, long committed)
+    {
+        var game = new Game();
+        var stockpile = game.Stockpile(Cell(25, 10));
+        var (cuts, walls) = game.CutsAndWalls([RockRow(3)], (Stone, Cell(10, 10)), (Wood, Cell(10, 20)));
+        game.Apply(cuts[0]);
+
+        game.Release(30 * DayMs, walls[stalledWall]);
+
+        Assert.Equal(committed, game.Committed(stockpile));
+    }
+
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 
     // Cells cut one metre into rock: 4 m3 of stone each.
-    private static CellIndex[] RockRow(int cells) => [.. Enumerable.Range(0, cells).Select(i => Cell(15 + i, 10))];
+    private static CellIndex[] RockRow(int cells, int z = 10) =>
+        [.. Enumerable.Range(0, cells).Select(i => Cell(15 + i, z))];
 
     private sealed class Game
     {
@@ -177,6 +307,7 @@ public class WallMaterialReservationTests
         private readonly Stockpiles _stockpiles;
         private readonly WorkOrders _orders = new();
         private readonly CommandQueue _queue;
+        private readonly CancelWorkOrderHandler _cancellation;
         private readonly Water _water = new();
         private long _applied;
 
@@ -206,8 +337,11 @@ public class WallMaterialReservationTests
             var types = new CommandTypeRegistry();
             ReserveEarth.Register(types);
             ApplySegment.Register(types);
+            ReleaseStalledEarth.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
             _queue.RegisterHandler(new ReserveEarthHandler(terrain, _orders, reservations, _storage));
+            _queue.RegisterHandler(new ReleaseStalledEarthHandler(_orders, _storage, materials, Parameters));
+            _cancellation = new CancelWorkOrderHandler(_orders, _storage, materials, Parameters);
             _queue.RegisterHandler(
                 new ApplySegmentHandler(
                     terrain, new TerrainEditor(terrain), _orders, surplus, _storage, Parameters));
@@ -248,22 +382,52 @@ public class WallMaterialReservationTests
 
         public (SegmentId Cut, SegmentId Wall) CutAndWall(CellIndex[] cut, byte material, CellIndex wall)
         {
-            var dig = new SegmentDefinition(
-                SegmentTask.Cut,
-                new Duration(1),
-                [.. cut.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))]);
-
             // The sections of the walls are the first segments of their order.
-            var id = _orders.Create([WallSegment(wall), dig], walls: [Planned(material, wall)]);
+            var id = _orders.Create([WallSegment(wall), Dig(cut)], walls: [Planned(material, wall)]);
             var segments = _orders.Segments.Of(id);
             return (segments[1], segments[0]);
         }
+
+        /// <summary>One order with several cuts and one stone wall in each of the given cells.</summary>
+        public (SegmentId[] Cuts, SegmentId[] Walls) CutsAndWalls(CellIndex[][] cuts, params CellIndex[] walls) =>
+            CutsAndWalls(cuts, [.. walls.Select(cell => (Stone, cell))]);
+
+        public (SegmentId[] Cuts, SegmentId[] Walls) CutsAndWalls(
+            CellIndex[][] cuts, params (byte Material, CellIndex Cell)[] walls)
+        {
+            var id = _orders.Create(
+                [.. walls.Select(wall => WallSegment(wall.Cell)), .. cuts.Select(Dig)],
+                walls: [.. walls.Select(wall => Planned(wall.Material, wall.Cell))]);
+            var segments = _orders.Segments.Of(id).ToArray();
+            return (segments[walls.Length..], segments[..walls.Length]);
+        }
+
+        // The double of the works: they say what is stopped and for how long.
+        public CommandOutcome Release(long stalledMs, params SegmentId[] segments) => Send(
+            _queue.SinkForSystem(Works).Emit(new ReleaseStalledEarthCommand(
+                [.. segments.Select(id => new StalledSegment(id, new Duration(stalledMs)))], StallDays)));
+
+        private static SegmentDefinition Dig(CellIndex[] cut) => new(
+            SegmentTask.Cut,
+            new Duration(1),
+            [.. cut.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))]);
 
         public void Apply(SegmentId segment) => Assert.True(Send(
             _queue.SinkForSystem(Works).Emit(new ApplySegmentCommand(segment, 0, HasSoil: false))).Applied);
 
         public void Reserve(params SegmentId[] segments) => Assert.True(Send(
             _queue.SinkForSystem(Works).Emit(new ReserveEarthCommand([.. segments]))).Applied);
+
+        public void JoinBatch(params SegmentId[] segments) => _orders.JoinBatch([.. segments.Select(OrderOf)]);
+
+        // One order alone, as the port of the roads does.
+        public void CancelOrderOf(SegmentId segment) => _cancellation.Cancel(OrderOf(segment));
+
+        private WorkOrderId OrderOf(SegmentId id)
+        {
+            Assert.True(_orders.Segments.TryGet(id, out var segment));
+            return segment.Order;
+        }
 
         public SegmentState StateOf(SegmentId id)
         {
@@ -291,7 +455,12 @@ public class WallMaterialReservationTests
             StepDirection.East,
             material,
             [cell],
-            [new PlannedSection(cell, new Elevation(Ground), new Elevation(Ground + Metre))]);
+            [
+                new PlannedSection(cell, new Elevation(Ground), new Elevation(Ground + Metre))
+                {
+                    LengthMm = StepGeometry.LengthMm(StepDirection.East),
+                },
+            ]);
 
         private SiteId SiteOf(StockpileId id)
         {

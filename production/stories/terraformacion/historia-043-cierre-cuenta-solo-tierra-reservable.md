@@ -1,6 +1,6 @@
 # Historia 043: El cierre al cancelar solo cuenta la tierra que puede reservar
 
-> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformación (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-25) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo H2 (medio) de `2026-12-19-terraformacion-revision-independiente.md` (r353): `EarthReservations.cs:82-91` (`AvailableEarthCm3` suma la tierra libre de todos los acopios y lo comprometido) frente a `Reserve` (`:152-160`), que solo mira `SourcesNear` y salta los mojados (`StockpilePlacement.cs:59-60`); lo usa `CancelWorkOrderHandler.cs:110` y `ClosingBatters.cs:194`.
 > **Especificación**: `mundo/terraformacion` (aprobada), regla 14 (acopios con agua) y cierre al cancelar · **ADR**: ADR-0001 (aprobado) · Práctica 5 de épica (tests de cruce: cancelar con agua)
 
@@ -43,3 +43,6 @@ Depende de: 016a, 016b-1, 016c-2 (hechas). Registro: `hallazgos-abiertos.md` (r3
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)

@@ -26,7 +26,7 @@ try {
     $filePath = $data.tool_input.file_path
     if ([string]::IsNullOrEmpty($filePath)) { exit 0 }
 
-    $normalized = $filePath -replace '\\', '/'
+    $normalized = [System.IO.Path]::GetFullPath($filePath) -replace '\\', '/'
     if ($normalized -notmatch '/src/(Simulation|ModApi)/') { exit 0 }
 
     $texts = @()

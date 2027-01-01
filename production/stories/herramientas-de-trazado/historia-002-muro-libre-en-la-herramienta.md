@@ -24,7 +24,8 @@
 
 ## Criterios de aceptación
 - [ ] CA-100: tipo «libre», línea en llano y 2 m: no pide cotas de los lados; un solo encargo con el muro, con su material y trabajo.
-- [ ] CA-101: cambiar entre «sigue el terreno» y «plana» cambia vista previa y coste; al abrir por primera vez, «sigue el terreno». Con captura.
+- [ ] CA-101: cambiar entre «sigue el terreno» y «plana» cambia vista previa y coste; al abrir por primera vez, «plana por arriba» (decisión del usuario, 2026-12-24). Con captura.
+- [ ] La altura de la plana se cuenta sobre el suelo del primer punto, no sobre la base más alta: `CrownHeightField` (hoy `HighestBaseUnits` y modo inicial `FollowsTerrain`) se ajusta a la decisión, y la consulta `WorkOrderValidation.HighestBase` se retira si queda sin uso.
 - [ ] Sin lado alto que elegir ni mostrar (D95). El tipo «con desnivel» sigue como hoy en la especificación (CA-72).
 - [ ] La forma se ve libre, sin casillas (D37). Textos en `data/locale/en/` y `es/`.
 

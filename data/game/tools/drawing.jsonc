@@ -18,6 +18,10 @@
       // Provisional (F3 of camara-y-controles): beyond this many metres per pixel the snap does not join.
       "max_layout_m_per_px": 1,
 
+      // Editar (rule 15): what is this close to the cursor is selected, however small it looks. It is
+      // radio_seleccion_min_px of camara-y-controles, here while there is no general selection.
+      "min_selection_radius_px": 8,
+
       // The guides: steps of the angle and of the distance of a parallel.
       "angle_step_deg": 15,
       "guide_distance_step_m": 1,
@@ -39,11 +43,104 @@
       "default_trench_depth_m": 1,
       "max_trench_depth_m": 5,
 
+      // A point of a terrain stroke closer than this to the one before is not placed. Of its own: the roads have
+      // min_node_spacing_m.
+      "min_terrain_point_spacing_m": 2,
+
       // The smallest area a fill may cover.
       "min_area_m2": 4,
 
       // What the free wall is drawn of: one of wall_materials of world/terraforming/terraforming.jsonc.
       "default_wall_material": "stone",
+
+      // How high over the ground of its point each end of a footbridge starts (roads rule 9).
+      "default_footbridge_end_height_m": 0.5,
+
+      // What each press of the buttons of the ditch moves (rule 32 of extension.md): the slope in metres per
+      // metre; the width, the depth and the height of the intake in whole centimetres.
+      "ditch_slope_step_m_m": 0.001,
+      "ditch_width_step_m": 0.1,
+      "ditch_depth_step_m": 0.1,
+      "ditch_intake_step_m": 0.05,
+      // The highest slope the player may choose for a ditch (rule 32); the buttons go from 0 to this.
+      "max_ditch_slope_m_m": 0.05,
+
+      // How what the tools draw looks (rules 3, 7 and 11) and the mark of the orbit (camera rule 4). Greybox values.
+      "plan_view": {
+        // As #rrggbb. The classes differ in hue and in lightness; each has its own pattern as well, set by the code.
+        "unknown_colour": "#cccccc",
+        "buildable_colour": "#59a6f2",
+        "adjusted_colour": "#fabf33",
+        "not_buildable_colour": "#e6404c",
+        // A built road the plan splits or joins (ADR-0017 D9).
+        "changing_colour": "#b373f2",
+
+        // From 0, transparent, to 1, opaque.
+        "plan_opacity": 0.85,
+        // What is left of the colour in the border of a piece and in the dark pixels of a pattern.
+        "border_shade": 0.45,
+        "pattern_shade": 0.55,
+        // Metres of the map over which a pattern repeats.
+        "pattern_tile_m": 1,
+        // The fewest pixels a tile covers on screen: from far away the lines are drawn wider, their axis the same.
+        "pattern_min_tile_px": 12,
+        // The border of the ghost, fainter than that of what is placed.
+        "ghost_border_opacity": 0.35,
+        // What is left of the opacity of the pieces and their borders while the plan is that of another tool. The texts
+        // are not faded, so that "pending" is read.
+        "pending_opacity_factor": 0.45,
+
+        // The texts over each part of the plan.
+        "label_lift_m": 3,
+        // They keep their size on the screen at any distance: the size of one of their pixels at that fixed scale of
+        // the engine.
+        "label_pixel_size_ratio": 0.0005,
+        "label_font_size_px": 48,
+        "label_outline_px": 12,
+
+        // The ring on the point an orbit turns around: its radius on the screen, and its width as a part of it.
+        "orbit_mark_colour": "#ffd933",
+        "orbit_mark_opacity": 0.9,
+        "orbit_mark_radius_px": 24,
+        "orbit_mark_thickness_ratio": 0.2,
+
+        // The dashed line of what was drawn under an adjusted part (rule 3), in metres of the map.
+        "dash_length_m": 0.5,
+        "dash_gap_m": 0.25,
+      },
+
+      // The mark of the magnet (rule 11): the ring with its real radius, the icon of the join and its text.
+      "magnet_view": {
+        "ring_colour": "#ffffff",
+        "ring_opacity": 0.9,
+        // The width of the band as a part of the radius.
+        "ring_width_ratio": 0.08,
+        "icon_colour": "#ffffff",
+        // Warmer, for what cannot be joined; its shape says it too.
+        "refused_icon_colour": "#ff7373",
+        "icon_lift_m": 3,
+        // The side of the icon on screen, as a part of its depth: the unit of the pixel of the text times its pixels.
+        // Its half stays short of where the text starts.
+        "icon_size_ratio": 0.04,
+        // As that of the plan: the text keeps its size on the screen.
+        "label_pixel_size_ratio": 0.0005,
+        "label_font_size_px": 48,
+        "label_outline_px": 12,
+        // From the point to the start of the text.
+        "label_offset_px": 60,
+      },
+
+      // The texts of the terrain tool: the warnings over the trench and the size next to the cursor.
+      "trench_view": {
+        "warning_lift_m": 3,
+        // The warning keeps its size on the screen at any distance: this is the size of one of its pixels at that
+        // fixed scale of the engine.
+        "warning_pixel_size_ratio": 0.0005,
+        "warning_font_size_px": 48,
+        "warning_outline_px": 12,
+        "cursor_offset_px": 20,
+        "cursor_outline_px": 6,
+      },
     },
   ],
 }

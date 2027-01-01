@@ -1,7 +1,7 @@
 # Historia 093: El dueño del terreno comprueba la huella de lo que el jugador vio
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -121,3 +121,6 @@ Of_AnotherReason_IsAnotherValue [FAIL]
 - Nota, no es defecto de esta historia: los tramos de vaciado (trabajo 0) no entran en la huella. Un acopio que aparezca dentro de la huella del encargo entre la vista y la aplicación no lo rechaza. Es coherente con la lista de «Reglas que fija esta historia» y con que las existencias no cuentan (regla 4).
 
 **Decisiones aplicadas** (ya escritas en la ficha): `[PREGUNTA: aplicada la recomendada]` la preparación de acopios no cuenta en la huella; la huella es opcional en el comando.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Simulation.Roads;
@@ -55,10 +54,17 @@ public sealed class RoadNetworkPublisher : IStatePublisher
 
         return new(
             NodeRows(),
-            [.. ids.Select(id => RowOf(_network.Section(id)))],
+            [
+                .. ids.Select(id => RowOf(_network.Section(id)) with
+                {
+                    ReplacedBy = _network.ReplacementOf(id)?.Value,
+                    WorkOrder = _network.WorkOrderOf(id)?.Value,
+                }),
+            ],
             [.. ids.Select(id => _network.Axis(id).ToArray())],
             [.. ids.Select(id => AxisBranch.StopsOf(_network.Section(id).Stroke))],
-            (_network.ChunksX, _network.ChunksZ, _network.ChunkSideMm, SectionsByChunk()));
+            (_network.ChunksX, _network.ChunksZ, _network.ChunkSideMm, SectionsByChunk()),
+            [.. ids.Select(id => _network.PiersOf(id).ToArray())]);
     }
 
     private PublishedRoadNode[] NodeRows()

@@ -105,7 +105,16 @@ public static class ControlsBinding
 
         private static IEnumerable<ContentError> ProfileFaults(JsonNode entry, FileReport report)
         {
-            var contexts = Objects(entry, "contexts").Select(context => TextOf(context, "id")).ToHashSet();
+            var contexts = new HashSet<string>();
+            foreach (var (context, index) in Objects(entry, "contexts").Select((context, index) => (context, index)))
+            {
+                var id = TextOf(context, "id");
+                if (!contexts.Add(id))
+                {
+                    yield return report.At($"/{Name}/0/contexts/{index}/id", $"context '{id}' is declared twice");
+                }
+            }
+
             var seen = new HashSet<string>();
             foreach (var (profile, index) in Objects(entry, "profiles").Select((profile, index) => (profile, index)))
             {

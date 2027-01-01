@@ -133,6 +133,9 @@ internal sealed partial class RoadPlanChecks
 
     public bool IsFootbridge(int section) => _plan.Sections[section].IsDeck;
 
+    /// <summary>The mode a section is built with: that of the plan, except for a footbridge (rule 9).</summary>
+    public RoadProfileMode ProfileModeOf(int section) => _plan.Sections[section].ProfileMode;
+
     /// <summary>The pillars of a footbridge; none for any other section.</summary>
     public ImmutableArray<FootbridgePier> PiersOf(int section) => IsFootbridge(section)
         ? PiersAlong(_topology[section].Axis.AsSpan(), OnTheOtherLevel(section))
@@ -202,9 +205,8 @@ internal sealed partial class RoadPlanChecks
     private HashSet<CellIndex> CellsOf(IEnumerable<NearSection> sections) =>
         [.. sections.SelectMany(near => CellsUnder(near.Axis, near.Section.WidthMm))];
 
-    private IEnumerable<CellIndex> CellsUnder(ReadOnlyMemory<Mm2> axis, int widthMm) => RoadPlanSurface
-        .Strip(_shape, new(axis, [axis], widthMm), (_, _) => 0)
-        .Select(cell => cell.Cell);
+    private IEnumerable<CellIndex> CellsUnder(ReadOnlyMemory<Mm2> axis, int widthMm) =>
+        RoadPlanSurface.StripCells(_shape, axis, widthMm);
 
     // The sections of the network on the other level that no end of the plan section joins: for a footbridge,
     // the roads under it without its accesses, and for a road the footbridges over it (rule 9).
@@ -291,24 +293,13 @@ internal sealed partial class RoadPlanChecks
                 yield return reason;
             }
 
-            if (PiersAlong(deck.Axis.Span, RoadsBefore(deck)).Any(pier => cells.Contains(pier.Cell)))
+            // Those it was built with: a road traced or removed under it later does not move them.
+            if (_roads.PiersOf(deck.Section.Id).ToArray().Any(pier => cells.Contains(pier.Cell)))
             {
                 yield return ClassedReason.NotBuildable(FootbridgePlan.CrossesPier, deck.Section.Id.Value);
             }
         }
     }
-
-    // The pillars of a footbridge of the network stand where the roads older than it put them: a road traced
-    // under it later kept off them and does not move them.
-    private List<NearSection> RoadsBefore(NearSection deck) =>
-        [.. RoadPlanTopology.Near(_roads, _rules, deck.Axis.Span, deck.Section.WidthMm)
-            // By road, not by section: the parts of a split section keep their road and get new ids.
-            .Where(near => near.Section.Road < deck.Section.Road)
-            .Where(near => FootbridgePlan.AreOnTwoLevels(_rules, deck.Section.TypeId, near.Section.TypeId))
-            .Where(near => !SharesANode(deck.Section, near.Section))];
-
-    private static bool SharesANode(RoadSection one, RoadSection other) =>
-        one.Start == other.Start || one.Start == other.End || one.End == other.Start || one.End == other.End;
 
     private IEnumerable<ClassedReason> ClearanceReasons(LevelledStrip deck, LevelledStrip road)
     {

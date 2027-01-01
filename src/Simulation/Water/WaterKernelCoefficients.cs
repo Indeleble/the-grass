@@ -20,7 +20,8 @@ public sealed class WaterKernelCoefficients
 
     public const double UnitDepthMetres = 1 / (CellSideMetres * CellSideMetres * UnitsPerCubicMetre);
 
-    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero.
+    // Each of the four faces of a cell may take at most a quarter of its water, so no cell goes below zero. The water
+    // in a ditch is shared among its channels instead (FaceSide.ChannelShare).
     public const int DonorShare = 4;
 
     // One unit in the fixed point of the remainder of a face: an internal technical scale (D20).
@@ -32,8 +33,8 @@ public sealed class WaterKernelCoefficients
     // Water units of depth in one unit of elevation (0.1 mm): 0.1 L over a cell is 0.025 mm of sheet.
     public const long UnitsPerElevationUnit = (long)GridResolve.CellSizeMm * GridResolve.CellSizeMm / 1_000_000;
 
-    // The θ diffusion reads the old flow of the face before, one cell beyond the one water can cross in a
-    // substep, and that flow may be left from before the refresh: two cells even with a period of one (D103).
+    // The θ diffusion reads the old flows of the faces before, after and beside, one cell beyond the one water can
+    // cross in a substep, and they may be left from before the refresh: two cells even with a period of one (D103).
     public const int MinActivationReachCells = 2;
 
     public WaterKernelCoefficients(WaterSolverParameters parameters, int substeps)

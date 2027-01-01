@@ -131,21 +131,51 @@ public sealed class FullSnapshotTests
     [Fact]
     public void ItIsNotLostWhenTheViewHasNoBufferToSpare()
     {
-        var step = PublicationFakes.Step(_registry, 0);
-        for (var i = 0; i < 10; i++)
+        PublishMoreStepsThanBuffers();
+        _registry.View.SetInterest(Everything);
+        _registry.PublishBetweenSteps();
+        PublicationFakes.Step(_registry, 10).Run();
+        foreach (var publication in TakeAll())
         {
-            step.Run();
+            _registry.View.Release(publication);
         }
+
+        PublicationFakes.Step(_registry, 11).Run();
+
+        Assert.Single(TakeAll().SelectMany(p => p.Shared<FullSnapshot>().ToArray()));
+        Assert.Equal(1, _terrain.WholeCalls);
+    }
+
+    // CA-H022-4: it left with the buffer the view gave back, so the next step does not send it again.
+    [Fact]
+    public void WhenItLeavesWithoutAStep_ItIsNotSentTwice()
+    {
+        PublishMoreStepsThanBuffers();
+        _registry.View.SetInterest(Everything);
+        _registry.PublishBetweenSteps();
+        Discard();
+
+        PublicationFakes.Step(_registry, 10).Run();
+
+        Assert.True(Assert.Single(TakeAll()).Shared<FullSnapshot>().IsEmpty);
+    }
+
+    // CA-H022-4
+    [Fact]
+    public void ARequestMadeAfterTheEarlierOneLeft_IsNotTakenForIt()
+    {
+        PublishMoreStepsThanBuffers();
+        _registry.View.SetInterest(Everything);
+        _registry.PublishBetweenSteps();
+        _registry.View.SetInterest(ViewInterest.None);
+        _registry.PublishBetweenSteps();
+        Discard();
 
         _registry.View.SetInterest(Everything);
         _registry.PublishBetweenSteps();
-        step.Run();
-        Discard();
-        step.Run();
 
-        var publications = TakeAll();
-        Assert.Single(publications.SelectMany(p => p.Shared<FullSnapshot>().ToArray()));
-        Assert.Equal(1, _terrain.WholeCalls);
+        Assert.Equal(1, Assert.Single(TakeAll()).Shared<FullSnapshot>().Length);
+        Assert.Equal(2, _terrain.WholeCalls);
     }
 
     [Fact]
@@ -178,9 +208,19 @@ public sealed class FullSnapshotTests
         Assert.Equal(without.Select(c => (c.Step, c.Date)), with.Select(c => (c.Step, c.Date)));
     }
 
+    private void PublishMoreStepsThanBuffers()
+    {
+        var step = PublicationFakes.Step(_registry, 0);
+        for (var i = 0; i < 10; i++)
+        {
+            step.Run();
+        }
+    }
+
+    // Until there are none: giving one back may bring the one that was waiting for a buffer.
     private void Discard()
     {
-        foreach (var publication in TakeAll())
+        while (_registry.View.TryTakeNext(out var publication))
         {
             _registry.View.Release(publication);
         }

@@ -243,7 +243,7 @@ public sealed class RoadMagnet
             : finished;
     }
 
-    private static long SquaredDistance(Mm2 first, Mm2 second)
+    internal static long SquaredDistance(Mm2 first, Mm2 second)
     {
         var (x, z) = ((long)first.X - second.X, (long)first.Z - second.Z);
         return (x * x) + (z * z);

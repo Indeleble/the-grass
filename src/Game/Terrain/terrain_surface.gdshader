@@ -5,6 +5,14 @@
 //  2. the four smooth normals in the `bilerp` branch of fragment(), with four more height reads.
 //  3. (story 020a) with `_background_mode` 0: vertices outside every region are dropped, the blend to `ground_level`
 //     is skipped, and a missing north or west neighbour in the normals takes the height of the opposite neighbour.
+//  4. (story 023b-2) the road uniforms and functions, and the ALBEDO line of fragment(), which paints the road over
+//     the ground colour.
+//  5. (story 032b) the grass uniforms and functions, which paint the grass between the ground colour and the road.
+//  6. (suavizado 006) the uniforms and functions of what has been dug, and the end of fragment(): where dug, the colour,
+//     the normal, the lit point and the depth of the pixel are those of the bank or the bottom. DEPTH is written for every pixel.
+//  7. (story 017a) in the shadow pass, where nothing dug lies under the pixel, the normals and the paint are skipped.
+//  8. (story render 046) with PLAIN_GROUND, fragment() does not blend the materials of Terrain3D.
+//  9. (story 017e) the irrigation ditches are carved with what has been dug: the lowest of the two and the ground.
 // Terrain3D ignores the position of its node, so the half cell of ADR-0017 D2 is added here, to the final vertex:
 // heights, colour, control and normals are still read in texel space and move with the geometry. The generated normals
 // are forward differences, which belong to the point half a cell further on: with them a crest is lit half a cell
@@ -15,7 +23,36 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx, skip_vertex_transform;
 
+// TEMPORARY (story render 046): the ground has one white texture (Terrain3DView.ApplyPlainMaterial), so its materials are
+// not blended, which saves 0.25 to 0.42 ms of GPU. Remove this line, and the branch it opens in fragment(), when the
+// first real texture arrives: with it the shader would not show it. PlainGroundTests fails that day.
+#define PLAIN_GROUND
+
 uniform float draw_offset_m = 0.0;
+
+// The road field (story 023b): TerrainRoadBinding sets all of these from data/game/terrain_view/. None has a default
+// value; without them road_chunk_side_m is 0 and no road is painted.
+uniform highp sampler2DArray road_layers : filter_nearest, repeat_disable;
+uniform highp sampler2D road_indirection : filter_nearest, repeat_disable;
+uniform float road_chunk_side_m;
+uniform float road_cell_m;
+uniform float road_margin_m;
+uniform vec3 road_built_colour : source_color;
+uniform float road_edge_width_m;
+uniform float road_edge_shade_fraction;
+uniform float road_in_works_fill_opacity_fraction;
+uniform float road_in_works_edge_opacity_fraction;
+uniform float road_edge_noise_m;
+uniform float road_noise_wavelength_m;
+uniform float road_surface_variation_fraction;
+
+// The grass (story 032b): TerrainGreeneryBinding sets all of these from data/game/terrain_view/. One layer for each
+// region, red the green cover and green the dry one (story 032). With grass_regions at zero no grass is painted.
+uniform highp sampler2DArray grass_layers : filter_nearest, repeat_disable;
+uniform ivec2 grass_regions;
+uniform float grass_strength[256];
+uniform vec3 grass_green_colour : source_color;
+uniform vec3 grass_parched_colour : source_color;
 
 
 
@@ -448,8 +485,431 @@ float get_height_or(const vec2 index_id, const vec2 offset, float fallback) {
 }
 
 
+// Road painting (story 023b-2). The shape of the noise is the one of the approved prototype geometria-uniones: two
+// octaves for the edge (the second three times finer, with less weight) and a tone noise of its own. These ratios are
+// part of the algorithm; the sizes a designer tunes are the uniforms.
+// The values of RoadFieldKind in the second channel of a tile.
+const float ROAD_KIND_BUILT = 1.0;
+const float ROAD_KIND_IN_WORKS = 2.0;
+const float ROAD_FINE_OCTAVE_RATIO = 3.0;
+const float ROAD_FINE_OCTAVE_WEIGHT = 0.4;
+const float ROAD_TONE_OCTAVE_RATIO = 2.0;
+// A technical floor, so that a footprint of zero does not divide by zero.
+const float ROAD_FOOTPRINT_MIN_M = 0.0001;
+
+// Integer hash (no sine: it loses precision kilometres away from the origin).
+float road_hash(ivec2 cell) {
+ uvec2 q = uvec2(cell) * uvec2(1597334673u, 3812015801u);
+ return float((q.x ^ q.y) * 1597334673u) * (1.0 / 4294967295.0);
+}
+
+// Value noise in [0, 1], faded to its mean where a pixel is as wide as its wavelength.
+float road_noise(vec2 world, float wavelength, float footprint) {
+ vec2 p = world / wavelength;
+ ivec2 i = ivec2(floor(p));
+ vec2 f = fract(p);
+ f = f * f * (3.0 - 2.0 * f);
+ float n = mix(mix(road_hash(i), road_hash(i + ivec2(1, 0)), f.x),
+ mix(road_hash(i + ivec2(0, 1)), road_hash(i + ivec2(1, 1)), f.x), f.y);
+ return mix(n, 0.5, clamp(footprint / wavelength, 0.0, 1.0));
+}
+
+// The signed distance to the road edge at a point of the simulation world, its gradient and how much of the road there
+// is in works (0 to 1), below 0 without a road. The samples lie on the corners of the road cells (contract point 3) and
+// are read one by one: the filter of the engine would mix the kinds. The works share is weighted only over the corners
+// that have a road, so that its half line runs smooth between built and in works instead of in steps of a cell.
+// Without a tile the distance is the margin.
+void road_field(vec2 world, out float distance_m, out vec2 gradient, out float works) {
+ distance_m = road_margin_m;
+ gradient = vec2(0.0);
+ works = -1.0;
+ if (road_chunk_side_m <= 0.0) {
+ return;
+ }
+
+ ivec2 chunk = ivec2(floor(world / road_chunk_side_m));
+ if (any(lessThan(chunk, ivec2(0))) || any(greaterThanEqual(chunk, textureSize(road_indirection, 0)))) {
+ return;
+ }
+
+ int layer = int(texelFetch(road_indirection, chunk, 0).r + 0.5) - 1;
+ if (layer < 0) {
+ return;
+ }
+
+ vec2 local = (world - vec2(chunk) * road_chunk_side_m) / road_cell_m;
+ int last_cell = textureSize(road_layers, 0).x - 2;
+ ivec2 corner = clamp(ivec2(floor(local)), ivec2(0), ivec2(last_cell));
+ vec2 f = clamp(local - vec2(corner), vec2(0.0), vec2(1.0));
+ vec2 s00 = texelFetch(road_layers, ivec3(corner, layer), 0).rg;
+ vec2 s10 = texelFetch(road_layers, ivec3(corner + ivec2(1, 0), layer), 0).rg;
+ vec2 s01 = texelFetch(road_layers, ivec3(corner + ivec2(0, 1), layer), 0).rg;
+ vec2 s11 = texelFetch(road_layers, ivec3(corner + ivec2(1, 1), layer), 0).rg;
+ distance_m = mix(mix(s00.x, s10.x, f.x), mix(s01.x, s11.x, f.x), f.y);
+ gradient = vec2(mix(s10.x - s00.x, s11.x - s01.x, f.y), mix(s01.x - s00.x, s11.x - s10.x, f.x)) / road_cell_m;
+
+ vec4 kinds = vec4(s00.y, s10.y, s01.y, s11.y);
+ vec4 weights = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+ float with_road = dot(weights, step(vec4(ROAD_KIND_BUILT - 0.5), kinds));
+ if (with_road > 0.0) {
+ works = dot(weights, step(vec4(ROAD_KIND_IN_WORKS - 0.5), kinds)) / with_road;
+ }
+}
+
+// The road over the ground colour: a fill with an irregular edge inside its width; in works, the same drawing as a
+// ghost. Coverage is box filtered by the size of the pixel across the edge, never wider than the margin of the field
+// (it saturates there); past that size the road fades instead, so that it does not flicker far away.
+vec3 paint_road(vec3 ground, vec2 world) {
+ float distance_m;
+ vec2 gradient;
+ float works;
+ road_field(world, distance_m, gradient, works);
+ // Derivatives are taken before any branch on the field, for every pixel.
+ vec2 world_dx = dFdx(world);
+ vec2 world_dy = dFdy(world);
+ if (works < 0.0) {
+ return ground;
+ }
+
+ float pixel_major = max(length(world_dx), length(world_dy));
+ float pixel_minor = min(length(world_dx), length(world_dy));
+ float across = abs(dot(gradient, world_dx)) + abs(dot(gradient, world_dy));
+ float pixel_across = max(across, pixel_minor);
+ float footprint = clamp(pixel_across, ROAD_FOOTPRINT_MIN_M, road_margin_m);
+ // Too far from the edge for the noise or the pixel to reach: no noise to compute.
+ if (distance_m >= road_edge_noise_m + 0.5 * footprint) {
+ return ground;
+ }
+
+ float coarse = road_noise(world, road_noise_wavelength_m, pixel_major);
+ float fine = road_noise(world, road_noise_wavelength_m / ROAD_FINE_OCTAVE_RATIO, pixel_major);
+ float edge_noise = mix(coarse, fine, ROAD_FINE_OCTAVE_WEIGHT);
+ float noisy_m = distance_m + (edge_noise - 0.5) * 2.0 * road_edge_noise_m;
+
+ float coverage = clamp(0.5 - noisy_m / footprint, 0.0, 1.0);
+ if (coverage <= 0.0) {
+ return ground;
+ }
+ float fill_coverage = clamp(0.5 - (noisy_m + road_edge_width_m) / footprint, 0.0, 1.0);
+ float edge_amount = (coverage - fill_coverage) / coverage;
+
+ float tone = road_noise(world, road_noise_wavelength_m / ROAD_TONE_OCTAVE_RATIO, pixel_major);
+ vec3 fill = road_built_colour * (1.0 + (tone - 0.5) * road_surface_variation_fraction);
+ vec3 road = mix(fill, fill * road_edge_shade_fraction, edge_amount);
+
+ // One pixel of soft step on the half line between built and in works.
+ float in_works = clamp(0.5 + (works - 0.5) * road_cell_m / footprint, 0.0, 1.0);
+ float ghost = mix(road_in_works_fill_opacity_fraction, road_in_works_edge_opacity_fraction, edge_amount);
+ float opacity = coverage * mix(1.0, ghost, in_works) * min(1.0, road_margin_m / pixel_across);
+ return mix(ground, road, opacity);
+}
+
+// Grass painting (story 032b). The sizes and contrasts of the two drawings (tufts of green, strands of straw) are part
+// of how they are drawn, as the octave ratios of the road; colours and strength by cover come from data/. The sizes are
+// such that the clumps still show at the normal height of play; the finer octaves fade with distance.
+const float GRASS_CLUMP_M = 1.8;
+const float GRASS_TUFT_M = 0.6;
+const float GRASS_BLADE_M = 0.2;
+const float GRASS_TUFT_WEIGHT = 0.45;
+const float GRASS_BLADE_WEIGHT = 0.3;
+// Value noise is soft: this much contrast gives the tufts an edge.
+const float GRASS_SHARPNESS = 2.0;
+const float GRASS_TUFT_RAGGEDNESS = 1.4;
+const float GRASS_TONE_CONTRAST = 1.1;
+// Straw lies in strands: long and thin, turned away from the grid.
+const vec2 GRASS_STRAW_M = vec2(1.8, 0.45);
+const float GRASS_STRAW_FINE_RATIO = 3.0;
+const float GRASS_STRAW_FINE_WEIGHT = 0.35;
+const vec2 GRASS_STRAW_TURN = vec2(0.866, 0.5);
+const float GRASS_STRAW_GAP = 0.3;
+const float GRASS_STRAW_TONE_CONTRAST = 0.8;
+// How much the ground between tufts and strands is shaded: it keeps the texture on a ground of the same colour or grey,
+// as straw on sand.
+const float GRASS_SHADE = 0.35;
+// Where a pixel is wider than a cell the cover is averaged over it, in full from this width on.
+const float GRASS_FAR_CELLS = 2.0;
+// The span of the strand noise over which straw goes from gap to strand.
+const vec2 GRASS_STRAW_EDGE = vec2(0.4, 0.6);
+
+// The strength of the green (x) and of the straw (y) of a cell. Both are read as they are: the green is painted over
+// the straw, so it rules by its cover, and the straw shows where the green leaves room.
+vec2 grass_cell(ivec2 cell) {
+ int side = int(_region_size);
+ ivec2 inside = clamp(cell, ivec2(0), grass_regions * side - 1);
+ ivec2 region = inside / side;
+ vec2 cover = texelFetch(grass_layers, ivec3(inside - region * side, region.y * grass_regions.x + region.x), 0).rg;
+ float green = grass_strength[int(cover.r * 255.0 + 0.5)];
+ float dry = grass_strength[int(cover.g * 255.0 + 0.5)];
+ return vec2(green, dry);
+}
+
+// The cover around a point, by a quadratic B-spline over the nine cells nearest to it: a diagonal strip one or two
+// cells wide keeps straight edges, where the plain blend of four cells draws beads and steps.
+vec2 grass_amount(vec2 cell_uv) {
+ ivec2 centre = ivec2(floor(cell_uv + 0.5));
+ vec2 t = cell_uv - vec2(centre);
+ vec2 before = 0.5 * (0.5 - t) * (0.5 - t);
+ vec2 middle = 0.75 - t * t;
+ vec2 after = 0.5 * (0.5 + t) * (0.5 + t);
+ vec3 across = vec3(before.x, middle.x, after.x);
+ vec3 down = vec3(before.y, middle.y, after.y);
+ vec2 amount = vec2(0.0);
+ for (int row = 0; row < 3; row++) {
+ for (int column = 0; column < 3; column++) {
+ amount += grass_cell(centre + ivec2(column - 1, row - 1)) * across[column] * down[row];
+ }
+ }
+ return amount;
+}
+
+// Far away a pixel spans several cells: four spreads over it keep thin strips from flickering.
+vec2 grass_amount_over(vec2 cell_uv, float cells_per_pixel) {
+ float far = clamp((cells_per_pixel - 1.0) / (GRASS_FAR_CELLS - 1.0), 0.0, 1.0);
+ if (far <= 0.0) {
+ return grass_amount(cell_uv);
+ }
+
+ float spread = 0.25 * cells_per_pixel;
+ vec2 averaged = 0.25 * (grass_amount(cell_uv + vec2(spread, spread)) + grass_amount(cell_uv + vec2(-spread, spread))
+ + grass_amount(cell_uv + vec2(spread, -spread)) + grass_amount(cell_uv - vec2(spread, spread)));
+ return far < 1.0 ? mix(grass_amount(cell_uv), averaged, far) : averaged;
+}
+
+// The grass over the ground colour.
+vec3 paint_grass(vec3 ground, vec2 cell_uv, vec2 world) {
+ // Derivatives are taken before any branch, for every pixel.
+ float footprint = max(length(dFdx(world)), length(dFdy(world)));
+ if (grass_regions.x <= 0) {
+ return ground;
+ }
+
+ vec2 amount = grass_amount_over(cell_uv, footprint * _vertex_density);
+ if (amount.x + amount.y <= 0.0) {
+ return ground;
+ }
+
+ float clumps = mix(road_noise(world, GRASS_CLUMP_M, footprint), road_noise(world, GRASS_TUFT_M, footprint),
+ GRASS_TUFT_WEIGHT);
+ float tuft = mix(clumps, road_noise(world, GRASS_BLADE_M, footprint), GRASS_BLADE_WEIGHT) - 0.5;
+ tuft = clamp(tuft * GRASS_SHARPNESS, -0.5, 0.5);
+
+ vec2 turned = vec2(dot(world, GRASS_STRAW_TURN), dot(world, vec2(-GRASS_STRAW_TURN.y, GRASS_STRAW_TURN.x)));
+ vec2 strands = turned / GRASS_STRAW_M;
+ float strand_footprint = footprint / GRASS_STRAW_M.y;
+ float strand = mix(road_noise(strands, 1.0, strand_footprint),
+ road_noise(strands * GRASS_STRAW_FINE_RATIO, 1.0, strand_footprint * GRASS_STRAW_FINE_RATIO),
+ GRASS_STRAW_FINE_WEIGHT);
+ float straw_mask = smoothstep(GRASS_STRAW_EDGE.x, GRASS_STRAW_EDGE.y, strand);
+ float straw_cover = amount.y * mix(GRASS_STRAW_GAP, 1.0, straw_mask);
+ // The raggedness stays within the room on both sides, so the mean cover is the same near and far.
+ float room = min(amount.x, 1.0 - amount.x);
+ float green_cover = clamp(amount.x + tuft * GRASS_TUFT_RAGGEDNESS * room, 0.0, 1.0);
+
+ vec3 straw = grass_parched_colour * (1.0 + (strand - 0.5) * GRASS_STRAW_TONE_CONTRAST);
+ vec3 green = grass_green_colour * (1.0 + tuft * GRASS_TONE_CONTRAST);
+ float shade = GRASS_SHADE * (amount.x * (0.5 - tuft) + amount.y * (1.0 - straw_mask));
+ return mix(mix(ground * (1.0 - shade), straw, straw_cover), green, green_cover);
+}
+
+// What has been dug (suavizado 006; ADR-0017, note of 2026-12-28): the ground is uploaded without the trench, and the
+// pixel follows the ray of the camera down to the bank or the bottom of the drawn shape. No water here: the sheet
+// draws all of it.
+#include "res://Terrain/ditch_field.gdshaderinc"
+
+uniform int dug_ray_steps_max = 0;
+uniform vec3 dug_colour : source_color;
+
+// Technical tolerances of the walk: a ray this close to the ground has arrived, and a ray flatter than this still
+// advances.
+const float DUG_HIT_M = 0.01;
+const float DUG_FALL_MIN = 0.02;
+const float DUG_LIP_MIN_M = 0.02;
+// Halvings that find where a ray that went past a jump crossed it: from a step of metres down to centimetres.
+const int DUG_BISECTIONS = 6;
+// Most a step advances over the map: half a cell, so that a ray cannot jump over the narrowest block left undug.
+const float DUG_ADVANCE_MAX_M = 1.0;
+// Steeper than this many times the bank, the field is jumping and not climbing: between samples of a shape that holds, or
+// of two that meet, the ground rises by the bank at most along each axis, so the root of 2 along both.
+const float DUG_WALL_BANKS = 2.0;
+// By a ditch a ray has also arrived when it is this much of a pixel above the ground: far away no more shows (story 017e).
+const float DITCH_HIT_PIXELS = 0.25;
+
+// Technical sizes of the walk of the sun into a ditch, which costs a field read a step: how far each goes over the map, and
+// the most of them.
+const float DITCH_SHADOW_STEP_M = 0.25;
+const int DITCH_SHADOW_STEPS = 16;
+
+// What the two fields say at a point: what has been dug and the irrigation ditches.
+struct Carving {
+ vec4 dug;
+ vec4 ditch;
+};
+
+Carving carving_at(vec2 world) {
+ return Carving(dug_field(world), ditch_field(world));
+}
+
+bool carving_is_ditch(Carving carving) {
+ return ditch_height(carving.ditch) < dug_height(carving.dug);
+}
+
+float carving_height(Carving carving) {
+ return min(dug_height(carving.dug), ditch_height(carving.ditch));
+}
+
+// The ground the ray meets at a point: the lowest of the drawn shapes and the land.
+float carving_floor(Carving carving, float land) {
+ return min(carving_height(carving), land);
+}
+
+// How far the ray can go from a point `gap` above the ground. Along one shape it never passes through: the bank is no
+// steeper than its slope, so gap / (fall + slopes x advance) is safe, and the flat bottom does not rise before the toe, so a
+// grazing ray takes longer steps there. Where the bottom changes between two shapes, or a shape stops holding, the ground
+// can rise sooner than this tells: the ray may end below it, and dug_paint then goes back to where it crossed. Hence no
+// step is longer than DUG_ADVANCE_MAX_M, nor than what a ditch nearby allows.
+float carving_step(Carving carving, float gap, vec3 ray, float land_steepness) {
+ float bank = ditch_reaches(carving.ditch) ? max(dug_bank_slope, ditch_bank_slope) : dug_bank_slope;
+ float closing = max(-ray.y, DUG_FALL_MIN) + (bank + land_steepness) * length(ray.xz);
+ bool is_ditch = carving_is_ditch(carving);
+ float distance_m = is_ditch ? carving.ditch.x : carving.dug.x;
+ float toe = is_ditch ? ditch_toe_m : dug_toe_m;
+ float advance = max(length(ray.xz), DUG_FALL_MIN);
+ float longest = min(DUG_ADVANCE_MAX_M, ditch_advance_max_m(carving.ditch)) / advance;
+ float safe = gap / closing;
+ if (distance_m >= -toe) {
+  return min(safe, longest);
+ }
+ float to_toe = (-distance_m - toe) / advance;
+ return min(max(safe, min(gap / max(-ray.y, DUG_FALL_MIN), to_toe)), longest);
+}
+
+float carving_hit_m(Carving carving, float across_m) {
+ return ditch_reaches(carving.ditch) ? max(DUG_HIT_M, across_m * DITCH_HIT_PIXELS) : DUG_HIT_M;
+}
+
+// The normal where the field jumps, from the heights one sample to each side: nearly level at a wall, and the same
+// whatever the camera looks at. `land` is the height of the uploaded ground at the point and `land_slope` how it goes on around it.
+vec3 dug_wall_normal(vec2 world, float sample_m, float land, vec2 land_slope) {
+ vec2 x = vec2(sample_m, 0.0);
+ vec2 z = vec2(0.0, sample_m);
+ vec2 turn = land_slope * sample_m;
+ vec2 rise = vec2(
+ carving_floor(carving_at(world + x), land + turn.x) - carving_floor(carving_at(world - x), land - turn.x),
+ carving_floor(carving_at(world + z), land + turn.y) - carving_floor(carving_at(world - z), land - turn.y));
+ return normalize(vec3(-rise.x, 2.0 * sample_m, -rise.y));
+}
+
+// A wall is told by the field at the point, never by how the ray came to it: its slope would then change with the camera.
+vec3 carving_normal(Carving carving, vec2 world, float land, vec2 land_slope) {
+ bool is_ditch = carving_is_ditch(carving);
+ vec4 field = is_ditch ? carving.ditch : carving.dug;
+ float bank = is_ditch ? ditch_bank_slope : dug_bank_slope;
+ if (!(is_ditch || dug_reaches(field)) || length(field.zw) > DUG_WALL_BANKS * bank) {
+  return dug_wall_normal(world, is_ditch ? ditch_sample_m : dug_sample_m, land, land_slope);
+ }
+ return normalize(vec3(-field.z, 1.0, -field.w));
+}
+
+// Where the ray that enters the uploaded ground at `seen` meets the drawn shapes; `carving` enters as that of the entry
+// and leaves as that of the point met. `land_slope` is how the uploaded ground goes on from the entry.
+vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Carving carving) {
+ float lid = seen.y;
+ vec2 start = seen.xz;
+ vec3 at = seen;
+ vec3 above = seen;
+ float gap = at.y - carving_floor(carving, lid);
+ float hit = carving_hit_m(carving, across_m);
+ int steps = dug_ray_steps_max;
+ for (int i = 0; i < steps || (i < ditch_ray_steps_max && ditch_reaches(carving.ditch)); i++) {
+  if (gap < hit) {
+   break;
+  }
+  above = at;
+  at += ray * carving_step(carving, gap, ray, length(land_slope));
+  carving = carving_at(at.xz);
+  gap = at.y - carving_floor(carving, lid + dot(land_slope, at.xz - start));
+  hit = carving_hit_m(carving, across_m);
+ }
+
+ bool is_by_ditch = ditch_reaches(carving.ditch);
+ // Out of steps by a ditch, along its bed or its bank: down to the ground, never a point in the air.
+ if (is_by_ditch && gap >= hit) {
+  at.y -= gap;
+  gap = 0.0;
+ }
+
+ // Past the ground, at a wall or where the bottom changes: back to where the ray crossed it. By a ditch, whose tolerance
+ // grows with the pixel, also when it is only a little past.
+ if (gap < (is_by_ditch ? 0.0 : -hit)) {
+  for (int i = 0; i < DUG_BISECTIONS; i++) {
+   vec3 middle = 0.5 * (above + at);
+   Carving there = carving_at(middle.xz);
+   float there_gap = middle.y - carving_floor(there, lid + dot(land_slope, middle.xz - start));
+   if (there_gap < 0.0) {
+    at = middle;
+    carving = there;
+   } else {
+    above = middle;
+   }
+  }
+ }
+ return at;
+}
+
+// Where the sun that enters a ditch ends in its shadow maps. The ground around the mouth casts the whole shadow of a ditch,
+// so any end under the ground will do, and nothing looks for the exact one: never above it, or the ditch would shade
+// itself, and no further than a step, or the light would go through to a ditch beside.
+vec3 ditch_shadow_walk(vec3 seen, vec3 ray, vec2 land_slope, Carving carving) {
+ float fall = max(-ray.y, DUG_FALL_MIN);
+ float longest = DITCH_SHADOW_STEP_M / max(length(ray.xz), DUG_FALL_MIN);
+ vec3 at = seen;
+ float gap = at.y - carving_floor(carving, seen.y);
+ for (int i = 0; i < DITCH_SHADOW_STEPS && gap >= 0.0; i++) {
+  at += ray * min((gap + DUG_HIT_M) / fall, longest);
+  gap = at.y - carving_floor(carving_at(at.xz), seen.y + dot(land_slope, at.xz - seen.xz));
+ }
+ return gap >= 0.0 ? at + ray * (gap + DUG_HIT_M) / fall : at;
+}
+
+// True where the pixel is dug: then `seen` enters as the point of the uploaded ground and leaves as the point seen, with
+// the colour and the normal (world) of what is there, and whether it is a ditch. `pixel_m` is what a pixel covers of the ground and `across_m` what
+// it covers across the ray, which a grazing one does not stretch.
+bool dug_paint(bool is_shadow, inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, float across_m,
+  inout vec3 colour, out vec3 normal, out bool is_ditch) {
+ normal = land_normal;
+ is_ditch = false;
+ Carving carving = carving_at(seen.xz);
+ float lid = seen.y;
+ // A pixel as wide as a ditch is deep shows no bank of it: only its colour, over the part of the pixel inside its
+ // edge, with no ray and no depth of its own.
+ if (ditch_reaches(carving.ditch) && dug_height(carving.dug) >= lid && across_m >= ditch_depth_m()) {
+  colour = mix(colour, dug_colour, clamp(0.5 - carving.ditch.x / across_m, 0.0, 1.0));
+  return false;
+ }
+ if (carving_height(carving) >= lid) {
+  return false;
+ }
+
+ vec2 start = seen.xz;
+ vec2 land_slope = -land_normal.xz / max(land_normal.y, 0.2);
+ if (is_shadow && carving_is_ditch(carving)) {
+  seen = ditch_shadow_walk(seen, ray, land_slope, carving);
+  return true;
+ }
+ vec3 at = carving_walk(seen, ray, land_slope, across_m, carving);
+ is_ditch = carving_is_ditch(carving);
+ seen = at;
+ float land_here = lid + dot(land_slope, at.xz - start);
+ vec3 dug_normal = carving_normal(carving, at.xz, land_here, land_slope);
+ // One pixel of soft lip: what is seen at the height of the land is still land.
+ float cover = clamp((land_here - at.y) / max(pixel_m, DUG_LIP_MIN_M), 0.0, 1.0);
+ normal = normalize(mix(land_normal, dug_normal, cover));
+ colour = mix(colour, dug_colour, cover);
+ return true;
+}
+
 void fragment() {
- 
+
  vec2 uv = UV;
  vec2 uv2 = UV2;
  
@@ -500,13 +960,20 @@ void fragment() {
  float v = 0.0;
 
 
+ // Story 017a: the shadow maps only take the depth. It differs from that of the uploaded ground only where something is
+ // dug under the pixel, so elsewhere their pass reads no heights and paints nothing. The body keeps the indentation of
+ // the generated shader.
+ vec2 ground_world = v_vertex.xz + vec2(draw_offset_m);
+ bool is_needed = !IN_SHADOW_PASS || carving_height(carving_at(ground_world)) < v_vertex.y;
+ vec3 w_normal = vec3(0.0, 1.0, 0.0);
+ if (is_needed) {
  h[3] = get_height(index[3], index_id, offsets.xx); 
  h[2] = get_height(index[2], index_id, offsets.yx); 
  h[0] = get_height(index[0], index_id, offsets.xy); 
  index_normal[3] = normalize(vec3(h[3] - h[2] + u, _vertex_spacing, h[3] - h[0] + v));
 
  
- vec3 w_normal = index_normal[3];
+ w_normal = index_normal[3];
 
  
  float bias = mix(mipmap_bias,
@@ -597,6 +1064,13 @@ void fragment() {
 
  
  
+#ifdef PLAIN_GROUND
+ // What accumulate_material() gives with one white texture and no normal map, with one read instead of up to eight.
+ vec4 nrm = textureLod(_texture_array_normal, vec3(0.5, 0.5, 0.0), 0.0);
+ nrm.a = clamp(nrm.a + _texture_roughness_mod_array[0], 0., 1.);
+ nrm.xyz = normalize(fma(nrm.xzy, vec3(2.0), vec3(-1.0)));
+ material mat = material(vec4(_texture_color_array[0].rgb, 1.0), nrm, _texture_normal_depth_array[0], 1.0, _texture_ao_affect_array[0], 1.0);
+#else
  uvec4 control = uvec4(floatBitsToUint(texelFetch(_control_maps, index[3], 0).r));
  if (bilerp) {
  control = uvec4(
@@ -661,6 +1135,7 @@ void fragment() {
  }
 
  
+#endif
  float weight_inv = 1.0 / max(mat.total_weight, 1e-8);
  mat.albedo_height *= weight_inv;
  mat.normal_rough *= weight_inv;
@@ -684,7 +1159,7 @@ void fragment() {
  specular = clamp(specular + wetness, 0., 1.);
 
  
- ALBEDO = mat.albedo_height.rgb * color_map.rgb;
+ ALBEDO = paint_road(paint_grass(mat.albedo_height.rgb * color_map.rgb, uv, ground_world), ground_world);
  ROUGHNESS = roughness;
  SPECULAR = specular;
  
@@ -692,7 +1167,39 @@ void fragment() {
  NORMAL_MAP_DEPTH = mat.normal_map_depth;
  AO = clamp(mat.ao, 0., 1.);
  AO_LIGHT_AFFECT = mat.ao_affect;
+ }
 
+ DEPTH = FRAGCOORD.z;
+ vec3 seen = vec3(ground_world.x, v_vertex.y, ground_world.y);
+ vec3 seen_colour = ALBEDO;
+ vec3 seen_normal;
+ float pixel_x_m = length(dFdx(seen));
+ float pixel_y_m = length(dFdy(seen));
+ float pixel_m = 0.5 * (pixel_x_m + pixel_y_m);
+ // With an orthogonal camera (the shadow maps of the sun) every ray goes its way: VIEW still points at its origin.
+ vec3 ray = PROJECTION_MATRIX[3][3] != 0.0 ? -INV_VIEW_MATRIX[2].xyz : (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+ bool is_ditch;
+ bool is_dug = dug_paint(IN_SHADOW_PASS, seen, normalize(ray), w_normal, pixel_m, min(pixel_x_m, pixel_y_m), seen_colour,
+   seen_normal, is_ditch);
+ // Far from a ditch only the colour changes.
+ ALBEDO = seen_colour;
+ if (is_dug) {
+ vec3 view_normal = normalize(mat3(VIEW_MATRIX) * seen_normal);
+ NORMAL_MAP_DEPTH = 0.0;
+ if (is_ditch) {
+ // The shadow is looked for at a point moved along NORMAL (the normal bias of the light), as far as a ditch is wide: along
+ // that of a bank it falls in the shade across it, in specks. So NORMAL stays that of the land, and the normal map,
+ // which only the light reads, brings that of the bank.
+ NORMAL_MAP = vec3(0.5 + 0.5 * dot(view_normal, TANGENT), 0.5 + 0.5 * dot(view_normal, BINORMAL), 1.0);
+ NORMAL_MAP_DEPTH = 1.0;
+ } else {
+ NORMAL = view_normal;
+ }
+ // Lit and shaded where it is seen, not on the uploaded ground.
+ LIGHT_VERTEX = (VIEW_MATRIX * vec4(seen, 1.0)).xyz;
+ vec4 clip = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(seen, 1.0));
+ DEPTH = clip.z / clip.w;
+ }
 
 }
 

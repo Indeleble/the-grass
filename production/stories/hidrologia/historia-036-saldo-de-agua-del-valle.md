@@ -57,3 +57,6 @@ N/A — implementar contra los criterios de aceptación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Deuda que recoge
+- TD-452: el resumen del paso informa de la lluvia caída, para que el saldo no la recalcule fuera del solver.

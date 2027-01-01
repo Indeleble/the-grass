@@ -1,7 +1,7 @@
 # Historia 020a: Faldón y borde del mapa sin línea oscura
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-23, sesión r690; capturas pendientes, ver Evidencias). Antes: Lista (2026-12-22, sesión r623: 3 archivos de producción, 4 si el diagnóstico pide el sombreador, contados contra `main` en `74c2833c`; 019b-3 Hecha y la 028b-2 en `main` con sus capturas de color aceptadas). En serie con la 036 por `Terrain3DView.cs` y `ValleyView.cs`: la que vaya primero, la otra espera. Pide revisión del `godot-shaders-specialist` (toca el material del adaptador) y captura revisada por el usuario
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -88,3 +88,6 @@ Autorrevisión: una sola responsabilidad por clase, sin números de diseño ni c
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: basta el punto del día 1.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

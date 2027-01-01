@@ -1,0 +1,702 @@
+# full: vista | variante | mediana de 3 pasadas | minima | maxima (ms, menos el fotograma vacio)
+result | 150 m no trenches | everything | 1.347 | 1.284 | 1.357
+result | 150 m no trenches | X no carving | 1.347 | 1.285 | 1.356
+result | 150 m no trenches | X no DEPTH | 1.392 | 1.390 | 1.394
+result | 150 m no trenches | X no carving, no DEPTH | 1.393 | 1.333 | 1.397
+result | 150 m no trenches | X no shadows | 1.091 | 1.084 | 1.094
+result | 150 m no trenches | X no shadows, no carving | 1.093 | 1.084 | 1.094
+result | 150 m no trenches | X no shadows, no DEPTH | 1.119 | 1.116 | 1.121
+result | 150 m no trenches | X no shadows, no carving, no DEPTH | 1.120 | 1.112 | 1.121
+result | 150 m no trenches | ground casts no shadow | 1.317 | 1.317 | 1.336
+result | 150 m no trenches | shadow pass writes flat depth | 1.426 | 1.417 | 1.437
+result | 150 m no trenches | S1 a: only the walk in the shadow pass | 1.435 | 1.430 | 1.437
+result | 150 m no trenches | S1 b: a without halvings | 1.433 | 1.433 | 1.441
+result | 150 m no trenches | S1 c: b with tolerance of half a texel | 1.444 | 1.435 | 1.445
+result | 150 m no trenches | S1 d: c with 8 steps | 1.436 | 1.435 | 1.439
+result | 150 m no trenches | S1 e: d, one step where the texel is over 0.1 m | 1.446 | 1.428 | 1.451
+result | 150 m no trenches | S1 f: one step everywhere | 1.432 | 1.431 | 1.433
+result | 150 m no trenches | S4 4 cascades, 2048 | 1.322 | 1.321 | 1.325
+result | 150 m no trenches | S4 2 cascades, 4096 | 1.379 | 1.372 | 1.387
+result | 150 m no trenches | S4 2 cascades, 2048 | 1.329 | 1.326 | 1.336
+result | 150 m no trenches | S4 orthogonal, 4096 | 1.424 | 1.417 | 1.424
+result | 150 m no trenches | S4 orthogonal, 2048 | 1.343 | 1.343 | 1.349
+result | 150 m no trenches | S4 4 cascades, 4096, 300 m | 1.467 | 1.463 | 1.470
+result | 150 m no trenches | S4 2 cascades, 2048, 300 m | 1.369 | 1.361 | 1.371
+result | 150 m no trenches | S4+S1 d: 2 cascades, 2048 | 1.418 | 1.414 | 1.432
+result | 150 m no trenches | C1 plain material, one read | 0.935 | 0.932 | 0.942
+result | 150 m no trenches | C1 plain material, constants | 0.919 | 0.918 | 0.919
+result | 150 m no trenches | C1 no shadows | 0.807 | 0.800 | 0.807
+result | 150 m no trenches | no shadows, no DEPTH, C1 | 0.816 | 0.808 | 0.826
+result | 150 m no trenches | least shader | 0.501 | 0.501 | 0.502
+result | 150 m no trenches | least shader, no shadows | 0.343 | 0.342 | 0.343
+result | 150 m no trenches | no grass | 1.148 | 1.147 | 1.156
+result | 150 m no trenches | no roads | 1.331 | 1.331 | 1.339
+result | 150 m no trenches | SH: no carving in the shadows, sun ray in colour | 1.434 | 1.429 | 1.437
+result | 150 m no trenches | SH: ground casts no shadow, sun ray in colour | 1.431 | 1.428 | 1.444
+result | 150 m no trenches | F3 no sheet | 1.172 | 1.167 | 1.187
+result | 150 m no trenches | F3 water in the trenches | 1.348 | 1.348 | 1.362
+result | 150 m no trenches | everything, again | 1.354 | 1.351 | 1.366
+result | 150 m trenches | everything | 1.413 | 1.408 | 1.423
+result | 150 m trenches | X no carving | 1.355 | 1.346 | 1.364
+result | 150 m trenches | X no DEPTH | 1.439 | 1.438 | 1.440
+result | 150 m trenches | X no carving, no DEPTH | 1.402 | 1.395 | 1.411
+result | 150 m trenches | X no shadows | 1.116 | 1.114 | 1.119
+result | 150 m trenches | X no shadows, no carving | 1.089 | 1.087 | 1.093
+result | 150 m trenches | X no shadows, no DEPTH | 1.162 | 1.153 | 1.162
+result | 150 m trenches | X no shadows, no carving, no DEPTH | 1.124 | 1.122 | 1.125
+result | 150 m trenches | ground casts no shadow | 1.359 | 1.347 | 1.361
+result | 150 m trenches | shadow pass writes flat depth | 1.469 | 1.466 | 1.475
+result | 150 m trenches | S1 a: only the walk in the shadow pass | 1.494 | 1.493 | 1.500
+result | 150 m trenches | S1 b: a without halvings | 1.504 | 1.488 | 1.513
+result | 150 m trenches | S1 c: b with tolerance of half a texel | 1.489 | 1.486 | 1.500
+result | 150 m trenches | S1 d: c with 8 steps | 1.490 | 1.488 | 1.498
+result | 150 m trenches | S1 e: d, one step where the texel is over 0.1 m | 1.480 | 1.476 | 1.492
+result | 150 m trenches | S1 f: one step everywhere | 1.474 | 1.471 | 1.479
+result | 150 m trenches | S4 4 cascades, 2048 | 1.377 | 1.374 | 1.378
+result | 150 m trenches | S4 2 cascades, 4096 | 1.457 | 1.453 | 1.463
+result | 150 m trenches | S4 2 cascades, 2048 | 1.384 | 1.380 | 1.391
+result | 150 m trenches | S4 orthogonal, 4096 | 1.534 | 1.528 | 1.537
+result | 150 m trenches | S4 orthogonal, 2048 | 1.406 | 1.402 | 1.409
+result | 150 m trenches | S4 4 cascades, 4096, 300 m | 1.609 | 1.608 | 1.612
+result | 150 m trenches | S4 2 cascades, 2048, 300 m | 1.443 | 1.442 | 1.445
+result | 150 m trenches | S4+S1 d: 2 cascades, 2048 | 1.464 | 1.454 | 1.484
+result | 150 m trenches | C1 plain material, one read | 0.990 | 0.987 | 0.991
+result | 150 m trenches | C1 plain material, constants | 0.978 | 0.973 | 0.979
+result | 150 m trenches | C1 no shadows | 0.825 | 0.822 | 0.827
+result | 150 m trenches | no shadows, no DEPTH, C1 | 0.865 | 0.828 | 0.866
+result | 150 m trenches | least shader | 0.502 | 0.501 | 0.504
+result | 150 m trenches | least shader, no shadows | 0.342 | 0.341 | 0.344
+result | 150 m trenches | no grass | 1.283 | 1.281 | 1.283
+result | 150 m trenches | no roads | 1.394 | 1.393 | 1.396
+result | 150 m trenches | SH: no carving in the shadows, sun ray in colour | 1.516 | 1.506 | 1.517
+result | 150 m trenches | SH: ground casts no shadow, sun ray in colour | 1.524 | 1.522 | 1.528
+result | 150 m trenches | F3 no sheet | 1.309 | 1.309 | 1.315
+result | 150 m trenches | F3 water in the trenches | 1.415 | 1.414 | 1.421
+result | 150 m trenches | everything, again | 1.415 | 1.413 | 1.420
+result | near the crossing | everything | 1.844 | 1.840 | 1.850
+result | near the crossing | X no carving | 1.312 | 1.306 | 1.316
+result | near the crossing | X no DEPTH | 1.359 | 1.356 | 1.364
+result | near the crossing | X no carving, no DEPTH | 1.152 | 1.152 | 1.156
+result | near the crossing | X no shadows | 0.960 | 0.959 | 0.963
+result | near the crossing | X no shadows, no carving | 0.870 | 0.864 | 0.871
+result | near the crossing | X no shadows, no DEPTH | 1.028 | 1.021 | 1.031
+result | near the crossing | X no shadows, no carving, no DEPTH | 0.903 | 0.902 | 0.905
+result | near the crossing | ground casts no shadow | 1.095 | 1.095 | 1.105
+result | near the crossing | shadow pass writes flat depth | 1.484 | 1.478 | 1.500
+result | near the crossing | S1 a: only the walk in the shadow pass | 1.766 | 1.762 | 1.770
+result | near the crossing | S1 b: a without halvings | 1.780 | 1.776 | 1.786
+result | near the crossing | S1 c: b with tolerance of half a texel | 1.720 | 1.712 | 1.738
+result | near the crossing | S1 d: c with 8 steps | 1.607 | 1.599 | 1.616
+result | near the crossing | S1 e: d, one step where the texel is over 0.1 m | 1.601 | 1.583 | 1.601
+result | near the crossing | S1 f: one step everywhere | 1.509 | 1.508 | 1.516
+result | near the crossing | S4 4 cascades, 2048 | 1.396 | 1.389 | 1.397
+result | near the crossing | S4 2 cascades, 4096 | 1.486 | 1.482 | 1.487
+result | near the crossing | S4 2 cascades, 2048 | 1.275 | 1.268 | 1.282
+result | near the crossing | S4 orthogonal, 4096 | 1.684 | 1.680 | 1.688
+result | near the crossing | S4 orthogonal, 2048 | 1.326 | 1.318 | 1.328
+result | near the crossing | S4 4 cascades, 4096, 300 m | 1.903 | 1.894 | 1.908
+result | near the crossing | S4 2 cascades, 2048, 300 m | 1.380 | 1.378 | 1.382
+result | near the crossing | S4+S1 d: 2 cascades, 2048 | 1.311 | 1.310 | 1.322
+result | near the crossing | C1 plain material, one read | 1.573 | 1.566 | 1.579
+result | near the crossing | C1 plain material, constants | 1.575 | 1.565 | 1.578
+result | near the crossing | C1 no shadows | 0.703 | 0.701 | 0.709
+result | near the crossing | no shadows, no DEPTH, C1 | 0.728 | 0.728 | 0.728
+result | near the crossing | least shader | 0.503 | 0.502 | 0.506
+result | near the crossing | least shader, no shadows | 0.293 | 0.293 | 0.294
+result | near the crossing | no grass | 1.740 | 1.734 | 1.745
+result | near the crossing | no roads | 1.822 | 1.822 | 1.832
+result | near the crossing | SH: no carving in the shadows, sun ray in colour | 1.607 | 1.600 | 1.613
+result | near the crossing | SH: ground casts no shadow, sun ray in colour | 1.408 | 1.401 | 1.418
+result | near the crossing | F3 no sheet | 1.758 | 1.754 | 1.760
+result | near the crossing | F3 water in the trenches | 1.924 | 1.915 | 1.928
+result | near the crossing | everything, again | 1.846 | 1.844 | 1.852
+result | low | everything | 1.576 | 1.572 | 1.578
+result | low | X no carving | 1.291 | 1.290 | 1.292
+result | low | X no DEPTH | 1.269 | 1.267 | 1.271
+result | low | X no carving, no DEPTH | 1.229 | 1.227 | 1.238
+result | low | X no shadows | 1.029 | 1.023 | 1.032
+result | low | X no shadows, no carving | 1.000 | 0.998 | 1.009
+result | low | X no shadows, no DEPTH | 1.069 | 1.064 | 1.074
+result | low | X no shadows, no carving, no DEPTH | 1.034 | 1.031 | 1.035
+result | low | ground casts no shadow | 1.150 | 1.148 | 1.156
+result | low | shadow pass writes flat depth | 1.370 | 1.358 | 1.372
+result | low | S1 a: only the walk in the shadow pass | 1.520 | 1.515 | 1.520
+result | low | S1 b: a without halvings | 1.523 | 1.521 | 1.526
+result | low | S1 c: b with tolerance of half a texel | 1.479 | 1.477 | 1.483
+result | low | S1 d: c with 8 steps | 1.427 | 1.418 | 1.427
+result | low | S1 e: d, one step where the texel is over 0.1 m | 1.411 | 1.409 | 1.416
+result | low | S1 f: one step everywhere | 1.378 | 1.368 | 1.384
+result | low | S4 4 cascades, 2048 | 1.277 | 1.277 | 1.280
+result | low | S4 2 cascades, 4096 | 1.362 | 1.357 | 1.367
+result | low | S4 2 cascades, 2048 | 1.210 | 1.205 | 1.214
+result | low | S4 orthogonal, 4096 | 1.512 | 1.507 | 1.524
+result | low | S4 orthogonal, 2048 | 1.254 | 1.239 | 1.264
+result | low | S4 4 cascades, 4096, 300 m | 1.656 | 1.655 | 1.662
+result | low | S4 2 cascades, 2048, 300 m | 1.298 | 1.294 | 1.307
+result | low | S4+S1 d: 2 cascades, 2048 | 1.247 | 1.244 | 1.248
+result | low | C1 plain material, one read | 1.328 | 1.322 | 1.328
+result | low | C1 plain material, constants | 1.293 | 1.293 | 1.302
+result | low | C1 no shadows | 0.804 | 0.800 | 0.822
+result | low | no shadows, no DEPTH, C1 | 0.814 | 0.811 | 0.832
+result | low | least shader | 0.580 | 0.579 | 0.581
+result | low | least shader, no shadows | 0.423 | 0.422 | 0.424
+result | low | no grass | 1.416 | 1.414 | 1.417
+result | low | no roads | 1.557 | 1.553 | 1.560
+result | low | SH: no carving in the shadows, sun ray in colour | 1.386 | 1.374 | 1.394
+result | low | SH: ground casts no shadow, sun ray in colour | 1.255 | 1.254 | 1.262
+result | low | F3 no sheet | 1.397 | 1.332 | 1.399
+result | low | F3 water in the trenches | 1.582 | 1.581 | 1.583
+result | low | everything, again | 1.573 | 1.572 | 1.574
+result | river 30 m | everything | 1.308 | 1.305 | 1.308
+result | river 30 m | X no carving | 1.308 | 1.255 | 1.309
+result | river 30 m | X no DEPTH | 1.184 | 1.181 | 1.186
+result | river 30 m | X no carving, no DEPTH | 1.184 | 1.183 | 1.187
+result | river 30 m | X no shadows | 0.915 | 0.911 | 0.915
+result | river 30 m | X no shadows, no carving | 0.915 | 0.915 | 0.917
+result | river 30 m | X no shadows, no DEPTH | 0.933 | 0.933 | 0.939
+result | river 30 m | X no shadows, no carving, no DEPTH | 0.933 | 0.932 | 0.939
+result | river 30 m | ground casts no shadow | 1.074 | 1.072 | 1.075
+result | river 30 m | shadow pass writes flat depth | 1.279 | 1.279 | 1.330
+result | river 30 m | S1 a: only the walk in the shadow pass | 1.283 | 1.280 | 1.293
+result | river 30 m | S1 b: a without halvings | 1.293 | 1.284 | 1.294
+result | river 30 m | S1 c: b with tolerance of half a texel | 1.293 | 1.286 | 1.337
+result | river 30 m | S1 d: c with 8 steps | 1.292 | 1.286 | 1.293
+result | river 30 m | S1 e: d, one step where the texel is over 0.1 m | 1.285 | 1.281 | 1.300
+result | river 30 m | S1 f: one step everywhere | 1.279 | 1.278 | 1.289
+result | river 30 m | S4 4 cascades, 2048 | 1.120 | 1.117 | 1.122
+result | river 30 m | S4 2 cascades, 4096 | 1.192 | 1.188 | 1.192
+result | river 30 m | S4 2 cascades, 2048 | 1.096 | 1.095 | 1.099
+result | river 30 m | S4 orthogonal, 4096 | 1.337 | 1.335 | 1.337
+result | river 30 m | S4 orthogonal, 2048 | 1.123 | 1.119 | 1.128
+result | river 30 m | S4 4 cascades, 4096, 300 m | 1.430 | 1.430 | 1.434
+result | river 30 m | S4 2 cascades, 2048, 300 m | 1.142 | 1.140 | 1.143
+result | river 30 m | S4+S1 d: 2 cascades, 2048 | 1.179 | 1.172 | 1.182
+result | river 30 m | C1 plain material, one read | 0.986 | 0.985 | 0.992
+result | river 30 m | C1 plain material, constants | 0.981 | 0.978 | 0.982
+result | river 30 m | C1 no shadows | 0.685 | 0.682 | 0.695
+result | river 30 m | no shadows, no DEPTH, C1 | 0.691 | 0.687 | 0.696
+result | river 30 m | least shader | 0.504 | 0.502 | 0.504
+result | river 30 m | least shader, no shadows | 0.290 | 0.290 | 0.290
+result | river 30 m | no grass | 1.116 | 1.114 | 1.120
+result | river 30 m | no roads | 1.240 | 1.237 | 1.291
+result | river 30 m | SH: no carving in the shadows, sun ray in colour | 1.291 | 1.278 | 1.331
+result | river 30 m | SH: ground casts no shadow, sun ray in colour | 1.137 | 1.137 | 1.142
+result | river 30 m | F3 no sheet | 1.123 | 1.122 | 1.125
+result | river 30 m | F3 water in the trenches | 1.251 | 1.166 | 1.261
+result | river 30 m | everything, again | 1.309 | 1.255 | 1.309
+
+# extra: S1 sin envolver fragment, SH y combinaciones
+result | 150 m no trenches | everything | 1.349 | 1.287 | 1.353
+result | 150 m no trenches | X no shadows | 1.093 | 1.089 | 1.093
+result | 150 m no trenches | ground casts no shadow | 1.316 | 1.249 | 1.323
+result | 150 m no trenches | shadow pass writes flat depth | 1.443 | 1.438 | 1.445
+result | 150 m no trenches | S1 a: only the walk in the shadow pass | 1.446 | 1.439 | 1.455
+result | 150 m no trenches | S1 b: a without halvings | 1.448 | 1.446 | 1.449
+result | 150 m no trenches | S1 c: b with tolerance of half a texel | 1.451 | 1.449 | 1.461
+result | 150 m no trenches | S1 d: c with 8 steps | 1.453 | 1.444 | 1.466
+result | 150 m no trenches | S1 e: d, one step where the texel is over 0.1 m | 1.447 | 1.446 | 1.457
+result | 150 m no trenches | S1 f: one step everywhere | 1.444 | 1.440 | 1.447
+result | 150 m no trenches | S4 4 cascades, 2048 | 1.324 | 1.252 | 1.328
+result | 150 m no trenches | S4 2 cascades, 2048 | 1.330 | 1.259 | 1.332
+result | 150 m no trenches | S4+S1 d: 2 cascades, 2048 | 1.437 | 1.419 | 1.445
+result | 150 m no trenches | SH: no carving in the shadows, sun ray in colour | 1.434 | 1.434 | 1.446
+result | 150 m no trenches | SH: ground casts no shadow, sun ray in colour | 1.323 | 1.318 | 1.338
+result | 150 m no trenches | artefact: wrapped, no shadows | 1.174 | 1.163 | 1.187
+result | 150 m no trenches | artefact: unwrapped, no shadows | 1.195 | 1.164 | 1.202
+result | 150 m no trenches | S4 4 cascades, 2048 + S1 d | 1.428 | 1.358 | 1.431
+result | 150 m no trenches | C1 + S1 d | 0.890 | 0.886 | 0.895
+result | 150 m no trenches | C1 + S4 2 cascades, 2048 | 0.894 | 0.892 | 0.895
+result | 150 m no trenches | C1 + S4 4 cascades, 2048 | 0.889 | 0.887 | 0.890
+result | 150 m no trenches | C1 + S1 d + S4 2 cascades, 2048 | 0.870 | 0.866 | 0.874
+result | 150 m no trenches | C1 + SH: ground casts no shadow, sun ray in colour | 0.886 | 0.884 | 0.888
+result | 150 m no trenches | everything, again | 1.355 | 1.345 | 1.357
+result | 150 m trenches | everything | 1.418 | 1.408 | 1.419
+result | 150 m trenches | X no shadows | 1.119 | 1.116 | 1.130
+result | 150 m trenches | ground casts no shadow | 1.354 | 1.342 | 1.364
+result | 150 m trenches | shadow pass writes flat depth | 1.480 | 1.479 | 1.487
+result | 150 m trenches | S1 a: only the walk in the shadow pass | 1.509 | 1.507 | 1.517
+result | 150 m trenches | S1 b: a without halvings | 1.523 | 1.513 | 1.524
+result | 150 m trenches | S1 c: b with tolerance of half a texel | 1.511 | 1.504 | 1.521
+result | 150 m trenches | S1 d: c with 8 steps | 1.503 | 1.498 | 1.509
+result | 150 m trenches | S1 e: d, one step where the texel is over 0.1 m | 1.499 | 1.492 | 1.503
+result | 150 m trenches | S1 f: one step everywhere | 1.497 | 1.490 | 1.508
+result | 150 m trenches | S4 4 cascades, 2048 | 1.372 | 1.305 | 1.381
+result | 150 m trenches | S4 2 cascades, 2048 | 1.380 | 1.308 | 1.393
+result | 150 m trenches | S4+S1 d: 2 cascades, 2048 | 1.482 | 1.468 | 1.489
+result | 150 m trenches | SH: no carving in the shadows, sun ray in colour | 1.519 | 1.512 | 1.528
+result | 150 m trenches | SH: ground casts no shadow, sun ray in colour | 1.362 | 1.296 | 1.372
+result | 150 m trenches | artefact: wrapped, no shadows | 1.274 | 1.217 | 1.277
+result | 150 m trenches | artefact: unwrapped, no shadows | 1.270 | 1.231 | 1.296
+result | 150 m trenches | S4 4 cascades, 2048 + S1 d | 1.481 | 1.480 | 1.484
+result | 150 m trenches | C1 + S1 d | 0.922 | 0.916 | 0.928
+result | 150 m trenches | C1 + S4 2 cascades, 2048 | 0.938 | 0.936 | 0.940
+result | 150 m trenches | C1 + S4 4 cascades, 2048 | 0.934 | 0.930 | 0.935
+result | 150 m trenches | C1 + S1 d + S4 2 cascades, 2048 | 0.891 | 0.890 | 0.894
+result | 150 m trenches | C1 + SH: ground casts no shadow, sun ray in colour | 0.924 | 0.923 | 0.932
+result | 150 m trenches | everything, again | 1.417 | 1.412 | 1.424
+result | near the crossing | everything | 1.841 | 1.837 | 1.851
+result | near the crossing | X no shadows | 0.963 | 0.956 | 0.972
+result | near the crossing | ground casts no shadow | 1.100 | 1.094 | 1.111
+result | near the crossing | shadow pass writes flat depth | 1.504 | 1.502 | 1.513
+result | near the crossing | S1 a: only the walk in the shadow pass | 1.818 | 1.808 | 1.819
+result | near the crossing | S1 b: a without halvings | 1.811 | 1.805 | 1.811
+result | near the crossing | S1 c: b with tolerance of half a texel | 1.766 | 1.763 | 1.781
+result | near the crossing | S1 d: c with 8 steps | 1.662 | 1.653 | 1.666
+result | near the crossing | S1 e: d, one step where the texel is over 0.1 m | 1.652 | 1.641 | 1.662
+result | near the crossing | S1 f: one step everywhere | 1.558 | 1.558 | 1.568
+result | near the crossing | S4 4 cascades, 2048 | 1.393 | 1.388 | 1.397
+result | near the crossing | S4 2 cascades, 2048 | 1.265 | 1.242 | 1.273
+result | near the crossing | S4+S1 d: 2 cascades, 2048 | 1.339 | 1.335 | 1.340
+result | near the crossing | SH: no carving in the shadows, sun ray in colour | 1.614 | 1.611 | 1.616
+result | near the crossing | SH: ground casts no shadow, sun ray in colour | 1.175 | 1.165 | 1.238
+result | near the crossing | artefact: wrapped, no shadows | 1.047 | 1.046 | 1.048
+result | near the crossing | artefact: unwrapped, no shadows | 1.066 | 1.059 | 1.068
+result | near the crossing | S4 4 cascades, 2048 + S1 d | 1.403 | 1.352 | 1.410
+result | near the crossing | C1 + S1 d | 1.115 | 1.111 | 1.127
+result | near the crossing | C1 + S4 2 cascades, 2048 | 0.879 | 0.874 | 0.881
+result | near the crossing | C1 + S4 4 cascades, 2048 | 1.041 | 1.038 | 1.057
+result | near the crossing | C1 + S1 d + S4 2 cascades, 2048 | 0.807 | 0.806 | 0.808
+result | near the crossing | C1 + SH: ground casts no shadow, sun ray in colour | 0.851 | 0.850 | 0.856
+result | near the crossing | everything, again | 1.840 | 1.838 | 1.841
+result | low | everything | 1.569 | 1.565 | 1.569
+result | low | X no shadows | 1.021 | 1.019 | 1.026
+result | low | ground casts no shadow | 1.145 | 1.145 | 1.146
+result | low | shadow pass writes flat depth | 1.372 | 1.371 | 1.380
+result | low | S1 a: only the walk in the shadow pass | 1.555 | 1.548 | 1.555
+result | low | S1 b: a without halvings | 1.546 | 1.543 | 1.548
+result | low | S1 c: b with tolerance of half a texel | 1.530 | 1.525 | 1.540
+result | low | S1 d: c with 8 steps | 1.476 | 1.467 | 1.486
+result | low | S1 e: d, one step where the texel is over 0.1 m | 1.469 | 1.463 | 1.473
+result | low | S1 f: one step everywhere | 1.408 | 1.404 | 1.414
+result | low | S4 4 cascades, 2048 | 1.277 | 1.276 | 1.285
+result | low | S4 2 cascades, 2048 | 1.205 | 1.202 | 1.206
+result | low | S4+S1 d: 2 cascades, 2048 | 1.252 | 1.251 | 1.262
+result | low | SH: no carving in the shadows, sun ray in colour | 1.404 | 1.397 | 1.405
+result | low | SH: ground casts no shadow, sun ray in colour | 1.153 | 1.150 | 1.166
+result | low | artefact: wrapped, no shadows | 1.093 | 1.089 | 1.104
+result | low | artefact: unwrapped, no shadows | 1.103 | 1.096 | 1.116
+result | low | S4 4 cascades, 2048 + S1 d | 1.296 | 1.290 | 1.301
+result | low | C1 + S1 d | 1.074 | 1.073 | 1.074
+result | low | C1 + S4 2 cascades, 2048 | 0.924 | 0.919 | 0.926
+result | low | C1 + S4 4 cascades, 2048 | 1.008 | 1.004 | 1.009
+result | low | C1 + S1 d + S4 2 cascades, 2048 | 0.869 | 0.863 | 0.876
+result | low | C1 + SH: ground casts no shadow, sun ray in colour | 0.879 | 0.878 | 0.887
+result | low | everything, again | 1.569 | 1.568 | 1.570
+result | river 30 m | everything | 1.307 | 1.306 | 1.308
+result | river 30 m | X no shadows | 0.914 | 0.913 | 0.915
+result | river 30 m | ground casts no shadow | 1.075 | 1.074 | 1.075
+result | river 30 m | shadow pass writes flat depth | 1.335 | 1.299 | 1.337
+result | river 30 m | S1 a: only the walk in the shadow pass | 1.346 | 1.298 | 1.370
+result | river 30 m | S1 b: a without halvings | 1.347 | 1.307 | 1.352
+result | river 30 m | S1 c: b with tolerance of half a texel | 1.350 | 1.307 | 1.354
+result | river 30 m | S1 d: c with 8 steps | 1.356 | 1.316 | 1.362
+result | river 30 m | S1 e: d, one step where the texel is over 0.1 m | 1.361 | 1.311 | 1.366
+result | river 30 m | S1 f: one step everywhere | 1.334 | 1.296 | 1.335
+result | river 30 m | S4 4 cascades, 2048 | 1.123 | 1.123 | 1.126
+result | river 30 m | S4 2 cascades, 2048 | 1.099 | 1.098 | 1.101
+result | river 30 m | S4+S1 d: 2 cascades, 2048 | 1.181 | 1.173 | 1.196
+result | river 30 m | SH: no carving in the shadows, sun ray in colour | 1.335 | 1.297 | 1.340
+result | river 30 m | SH: ground casts no shadow, sun ray in colour | 1.077 | 1.077 | 1.083
+result | river 30 m | artefact: wrapped, no shadows | 0.955 | 0.949 | 0.960
+result | river 30 m | artefact: unwrapped, no shadows | 0.960 | 0.950 | 0.963
+result | river 30 m | S4 4 cascades, 2048 + S1 d | 1.178 | 1.175 | 1.184
+result | river 30 m | C1 + S1 d | 0.949 | 0.949 | 0.955
+result | river 30 m | C1 + S4 2 cascades, 2048 | 0.872 | 0.865 | 0.879
+result | river 30 m | C1 + S4 4 cascades, 2048 | 0.844 | 0.841 | 0.846
+result | river 30 m | C1 + S1 d + S4 2 cascades, 2048 | 0.835 | 0.825 | 0.837
+result | river 30 m | C1 + SH: ground casts no shadow, sun ray in colour | 0.791 | 0.789 | 0.791
+result | river 30 m | everything, again | 1.306 | 1.306 | 1.308
+
+# flag: S1 como parametros de dug_paint y combinaciones con C1 de una lectura
+result | 150 m trenches | everything | 1.413 | 1.409 | 1.414
+result | 150 m trenches | X no shadows | 1.113 | 1.113 | 1.124
+result | 150 m trenches | C1 plain material, one read | 0.994 | 0.992 | 0.994
+result | 150 m trenches | S4 2 cascades, 2048 | 1.377 | 1.375 | 1.379
+result | 150 m trenches | S1 flag: walk only, as today | 1.489 | 1.486 | 1.489
+result | 150 m trenches | S1 flag: no halvings, half a texel, 32 steps | 1.497 | 1.490 | 1.499
+result | 150 m trenches | S1 flag: no halvings, half a texel, 16 steps | 1.492 | 1.492 | 1.496
+result | 150 m trenches | S1 flag: no halvings, half a texel, 12 steps | 1.488 | 1.487 | 1.488
+result | 150 m trenches | S1 flag: no halvings, half a texel, 8 steps | 1.486 | 1.485 | 1.491
+result | 150 m trenches | S1 flag: 16 steps, no shadows | 1.208 | 1.197 | 1.239
+result | 150 m trenches | S1 flag: 16 steps + S4 2 cascades, 2048 | 1.459 | 1.452 | 1.460
+result | 150 m trenches | C1 one read + S1 flag 16 steps | 0.970 | 0.967 | 0.972
+result | 150 m trenches | C1 one read + S4 2 cascades, 2048 | 0.955 | 0.954 | 0.957
+result | 150 m trenches | C1 one read + S1 flag 16 steps + S4 2 cascades, 2048 | 0.933 | 0.932 | 0.935
+result | 150 m trenches | SH: hole in the shadows, sun ray in colour | 1.523 | 1.523 | 1.527
+result | 150 m trenches | everything, again | 1.410 | 1.408 | 1.410
+result | near the crossing | everything | 1.832 | 1.832 | 1.835
+result | near the crossing | X no shadows | 0.956 | 0.954 | 0.958
+result | near the crossing | C1 plain material, one read | 1.566 | 1.560 | 1.576
+result | near the crossing | S4 2 cascades, 2048 | 1.267 | 1.189 | 1.269
+result | near the crossing | S1 flag: walk only, as today | 1.825 | 1.818 | 1.831
+result | near the crossing | S1 flag: no halvings, half a texel, 32 steps | 1.786 | 1.781 | 1.787
+result | near the crossing | S1 flag: no halvings, half a texel, 16 steps | 1.738 | 1.729 | 1.739
+result | near the crossing | S1 flag: no halvings, half a texel, 12 steps | 1.690 | 1.690 | 1.704
+result | near the crossing | S1 flag: no halvings, half a texel, 8 steps | 1.665 | 1.652 | 1.671
+result | near the crossing | S1 flag: 16 steps, no shadows | 1.056 | 1.046 | 1.059
+result | near the crossing | S1 flag: 16 steps + S4 2 cascades, 2048 | 1.322 | 1.318 | 1.322
+result | near the crossing | C1 one read + S1 flag 16 steps | 1.342 | 1.331 | 1.350
+result | near the crossing | C1 one read + S4 2 cascades, 2048 | 0.896 | 0.896 | 0.899
+result | near the crossing | C1 one read + S1 flag 16 steps + S4 2 cascades, 2048 | 0.853 | 0.851 | 0.857
+result | near the crossing | SH: hole in the shadows, sun ray in colour | 1.649 | 1.642 | 1.662
+result | near the crossing | everything, again | 1.835 | 1.834 | 1.842
+result | low | everything | 1.568 | 1.564 | 1.569
+result | low | X no shadows | 1.019 | 1.018 | 1.021
+result | low | C1 plain material, one read | 1.323 | 1.314 | 1.324
+result | low | S4 2 cascades, 2048 | 1.205 | 1.200 | 1.211
+result | low | S1 flag: walk only, as today | 1.555 | 1.554 | 1.565
+result | low | S1 flag: no halvings, half a texel, 32 steps | 1.521 | 1.521 | 1.532
+result | low | S1 flag: no halvings, half a texel, 16 steps | 1.499 | 1.498 | 1.503
+result | low | S1 flag: no halvings, half a texel, 12 steps | 1.484 | 1.484 | 1.485
+result | low | S1 flag: no halvings, half a texel, 8 steps | 1.464 | 1.460 | 1.473
+result | low | S1 flag: 16 steps, no shadows | 1.099 | 1.096 | 1.110
+result | low | S1 flag: 16 steps + S4 2 cascades, 2048 | 1.244 | 1.243 | 1.253
+result | low | C1 one read + S1 flag 16 steps | 1.172 | 1.172 | 1.172
+result | low | C1 one read + S4 2 cascades, 2048 | 0.948 | 0.945 | 0.953
+result | low | C1 one read + S1 flag 16 steps + S4 2 cascades, 2048 | 0.919 | 0.913 | 0.920
+result | low | SH: hole in the shadows, sun ray in colour | 1.422 | 1.414 | 1.424
+result | low | everything, again | 1.561 | 1.560 | 1.563
+
+# compare: pixeles distintos respecto a hoy
+compare | sun 29 | 150 m no trenches | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | ground casts no shadow | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S1 c: b with tolerance of half a texel | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S1 d: c with 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S1 e: d, one step where the texel is over 0.1 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S1 f: one step everywhere | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 4 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 2 cascades, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 orthogonal, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 orthogonal, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 4 cascades, 4096, 300 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4 2 cascades, 2048, 300 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | S4+S1 d: 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | 150 m no trenches | C1 plain material, constants | any 172069 (8.298 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | 150 m no trenches | SH: no carving in the shadows, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | SH: ground casts no shadow, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m no trenches | F3 water in the trenches | any 76034 (3.667 %) | over 8 75314 (3.632 %) | most 56
+compare | sun 29 | 150 m trenches | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | ground casts no shadow | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 c: b with tolerance of half a texel | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 d: c with 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 e: d, one step where the texel is over 0.1 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 f: one step everywhere | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S4 4 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S4 2 cascades, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S4 orthogonal, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S4 orthogonal, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S4 4 cascades, 4096, 300 m | any 212 (0.010 %) | over 8 9 (0.000 %) | most 15
+compare | sun 29 | 150 m trenches | S4 2 cascades, 2048, 300 m | any 749 (0.036 %) | over 8 18 (0.001 %) | most 12
+compare | sun 29 | 150 m trenches | S4+S1 d: 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | 150 m trenches | C1 plain material, constants | any 171854 (8.288 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | 150 m trenches | SH: no carving in the shadows, sun ray in colour | any 3110 (0.150 %) | over 8 3110 (0.150 %) | most 37
+compare | sun 29 | 150 m trenches | SH: ground casts no shadow, sun ray in colour | any 3110 (0.150 %) | over 8 3110 (0.150 %) | most 37
+compare | sun 29 | 150 m trenches | F3 water in the trenches | any 86532 (4.173 %) | over 8 85808 (4.138 %) | most 76
+compare | sun 29 | near the crossing | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | near the crossing | ground casts no shadow | any 13708 (0.661 %) | over 8 11766 (0.567 %) | most 47
+compare | sun 29 | near the crossing | S1 a: only the walk in the shadow pass | any 518 (0.025 %) | over 8 132 (0.006 %) | most 30
+compare | sun 29 | near the crossing | S1 b: a without halvings | any 518 (0.025 %) | over 8 132 (0.006 %) | most 30
+compare | sun 29 | near the crossing | S1 c: b with tolerance of half a texel | any 2618 (0.126 %) | over 8 910 (0.044 %) | most 32
+compare | sun 29 | near the crossing | S1 d: c with 8 steps | any 21623 (1.043 %) | over 8 16392 (0.791 %) | most 54
+compare | sun 29 | near the crossing | S1 e: d, one step where the texel is over 0.1 m | any 21623 (1.043 %) | over 8 16392 (0.791 %) | most 54
+compare | sun 29 | near the crossing | S1 f: one step everywhere | any 77074 (3.717 %) | over 8 70494 (3.400 %) | most 54
+compare | sun 29 | near the crossing | S4 4 cascades, 2048 | any 10229 (0.493 %) | over 8 6727 (0.324 %) | most 46
+compare | sun 29 | near the crossing | S4 2 cascades, 4096 | any 12340 (0.595 %) | over 8 6412 (0.309 %) | most 40
+compare | sun 29 | near the crossing | S4 2 cascades, 2048 | any 15193 (0.733 %) | over 8 11272 (0.544 %) | most 45
+compare | sun 29 | near the crossing | S4 orthogonal, 4096 | any 16201 (0.781 %) | over 8 8460 (0.408 %) | most 38
+compare | sun 29 | near the crossing | S4 orthogonal, 2048 | any 19358 (0.934 %) | over 8 11143 (0.537 %) | most 43
+compare | sun 29 | near the crossing | S4 4 cascades, 4096, 300 m | any 10970 (0.529 %) | over 8 4652 (0.224 %) | most 32
+compare | sun 29 | near the crossing | S4 2 cascades, 2048, 300 m | any 96155 (4.637 %) | over 8 8056 (0.389 %) | most 47
+compare | sun 29 | near the crossing | S4+S1 d: 2 cascades, 2048 | any 24558 (1.184 %) | over 8 10964 (0.529 %) | most 40
+compare | sun 29 | near the crossing | C1 plain material, one read | any 5 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | near the crossing | C1 plain material, constants | any 357903 (17.260 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | near the crossing | SH: no carving in the shadows, sun ray in colour | any 292427 (14.102 %) | over 8 289799 (13.976 %) | most 68
+compare | sun 29 | near the crossing | SH: ground casts no shadow, sun ray in colour | any 59574 (2.873 %) | over 8 52876 (2.550 %) | most 34
+compare | sun 29 | near the crossing | F3 water in the trenches | any 327465 (15.792 %) | over 8 325646 (15.704 %) | most 77
+compare | sun 29 | low | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | low | ground casts no shadow | any 143 (0.007 %) | over 8 54 (0.003 %) | most 38
+compare | sun 29 | low | S1 a: only the walk in the shadow pass | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | low | S1 b: a without halvings | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | low | S1 c: b with tolerance of half a texel | any 177 (0.009 %) | over 8 50 (0.002 %) | most 31
+compare | sun 29 | low | S1 d: c with 8 steps | any 382 (0.018 %) | over 8 255 (0.012 %) | most 38
+compare | sun 29 | low | S1 e: d, one step where the texel is over 0.1 m | any 931 (0.045 %) | over 8 784 (0.038 %) | most 38
+compare | sun 29 | low | S1 f: one step everywhere | any 1106 (0.053 %) | over 8 955 (0.046 %) | most 39
+compare | sun 29 | low | S4 4 cascades, 2048 | any 143 (0.007 %) | over 8 54 (0.003 %) | most 35
+compare | sun 29 | low | S4 2 cascades, 4096 | any 454 (0.022 %) | over 8 123 (0.006 %) | most 33
+compare | sun 29 | low | S4 2 cascades, 2048 | any 398 (0.019 %) | over 8 71 (0.003 %) | most 38
+compare | sun 29 | low | S4 orthogonal, 4096 | any 714 (0.034 %) | over 8 158 (0.008 %) | most 29
+compare | sun 29 | low | S4 orthogonal, 2048 | any 746 (0.036 %) | over 8 77 (0.004 %) | most 32
+compare | sun 29 | low | S4 4 cascades, 4096, 300 m | any 224 (0.011 %) | over 8 92 (0.004 %) | most 27
+compare | sun 29 | low | S4 2 cascades, 2048, 300 m | any 81174 (3.915 %) | over 8 50 (0.002 %) | most 38
+compare | sun 29 | low | S4+S1 d: 2 cascades, 2048 | any 656 (0.032 %) | over 8 234 (0.011 %) | most 36
+compare | sun 29 | low | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | low | C1 plain material, constants | any 216595 (10.445 %) | over 8 0 (0.000 %) | most 2
+compare | sun 29 | low | SH: no carving in the shadows, sun ray in colour | any 6702 (0.323 %) | over 8 6621 (0.319 %) | most 57
+compare | sun 29 | low | SH: ground casts no shadow, sun ray in colour | any 2788 (0.134 %) | over 8 2748 (0.133 %) | most 41
+compare | sun 29 | low | F3 water in the trenches | any 8870 (0.428 %) | over 8 8772 (0.423 %) | most 82
+compare | sun 29 | river 30 m | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | ground casts no shadow | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S1 c: b with tolerance of half a texel | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S1 d: c with 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S1 e: d, one step where the texel is over 0.1 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S1 f: one step everywhere | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 4 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 2 cascades, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 orthogonal, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 orthogonal, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 4 cascades, 4096, 300 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | S4 2 cascades, 2048, 300 m | any 146241 (7.053 %) | over 8 406 (0.020 %) | most 11
+compare | sun 29 | river 30 m | S4+S1 d: 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | C1 plain material, one read | any 2 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | river 30 m | C1 plain material, constants | any 145126 (6.999 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | river 30 m | SH: no carving in the shadows, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | SH: ground casts no shadow, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | river 30 m | F3 water in the trenches | any 601737 (29.019 %) | over 8 599890 (28.930 %) | most 56
+compare | sun 5 | 150 m no trenches | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | ground casts no shadow | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S1 c: b with tolerance of half a texel | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S1 d: c with 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S1 e: d, one step where the texel is over 0.1 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S1 f: one step everywhere | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S4 4 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S4 2 cascades, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S4 orthogonal, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S4 orthogonal, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | S4 4 cascades, 4096, 300 m | any 15816 (0.763 %) | over 8 6109 (0.295 %) | most 17
+compare | sun 5 | 150 m no trenches | S4 2 cascades, 2048, 300 m | any 14859 (0.717 %) | over 8 69 (0.003 %) | most 9
+compare | sun 5 | 150 m no trenches | S4+S1 d: 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | C1 plain material, one read | any 4 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | 150 m no trenches | C1 plain material, constants | any 123364 (5.949 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | 150 m no trenches | SH: no carving in the shadows, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | SH: ground casts no shadow, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m no trenches | F3 water in the trenches | any 76021 (3.666 %) | over 8 74546 (3.595 %) | most 44
+compare | sun 5 | 150 m trenches | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | ground casts no shadow | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 c: b with tolerance of half a texel | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 d: c with 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 e: d, one step where the texel is over 0.1 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 f: one step everywhere | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S4 4 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S4 2 cascades, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S4 orthogonal, 4096 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S4 orthogonal, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S4 4 cascades, 4096, 300 m | any 23933 (1.154 %) | over 8 13500 (0.651 %) | most 56
+compare | sun 5 | 150 m trenches | S4 2 cascades, 2048, 300 m | any 23695 (1.143 %) | over 8 5822 (0.281 %) | most 56
+compare | sun 5 | 150 m trenches | S4+S1 d: 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | C1 plain material, one read | any 4 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | 150 m trenches | C1 plain material, constants | any 122906 (5.927 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | 150 m trenches | SH: no carving in the shadows, sun ray in colour | any 3110 (0.150 %) | over 8 3110 (0.150 %) | most 33
+compare | sun 5 | 150 m trenches | SH: ground casts no shadow, sun ray in colour | any 3110 (0.150 %) | over 8 3110 (0.150 %) | most 33
+compare | sun 5 | 150 m trenches | F3 water in the trenches | any 86519 (4.172 %) | over 8 85035 (4.101 %) | most 46
+compare | sun 5 | near the crossing | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | near the crossing | ground casts no shadow | any 192815 (9.299 %) | over 8 189255 (9.127 %) | most 55
+compare | sun 5 | near the crossing | S1 a: only the walk in the shadow pass | any 85 (0.004 %) | over 8 30 (0.001 %) | most 30
+compare | sun 5 | near the crossing | S1 b: a without halvings | any 85 (0.004 %) | over 8 30 (0.001 %) | most 30
+compare | sun 5 | near the crossing | S1 c: b with tolerance of half a texel | any 7939 (0.383 %) | over 8 3566 (0.172 %) | most 47
+compare | sun 5 | near the crossing | S1 d: c with 8 steps | any 11137 (0.537 %) | over 8 6229 (0.300 %) | most 47
+compare | sun 5 | near the crossing | S1 e: d, one step where the texel is over 0.1 m | any 26881 (1.296 %) | over 8 19396 (0.935 %) | most 47
+compare | sun 5 | near the crossing | S1 f: one step everywhere | any 26881 (1.296 %) | over 8 19396 (0.935 %) | most 47
+compare | sun 5 | near the crossing | S4 4 cascades, 2048 | any 22349 (1.078 %) | over 8 12255 (0.591 %) | most 54
+compare | sun 5 | near the crossing | S4 2 cascades, 4096 | any 18471 (0.891 %) | over 8 7778 (0.375 %) | most 45
+compare | sun 5 | near the crossing | S4 2 cascades, 2048 | any 38322 (1.848 %) | over 8 20448 (0.986 %) | most 53
+compare | sun 5 | near the crossing | S4 orthogonal, 4096 | any 26949 (1.300 %) | over 8 10249 (0.494 %) | most 41
+compare | sun 5 | near the crossing | S4 orthogonal, 2048 | any 131058 (6.320 %) | over 8 26944 (1.299 %) | most 46
+compare | sun 5 | near the crossing | S4 4 cascades, 4096, 300 m | any 46513 (2.243 %) | over 8 5829 (0.281 %) | most 40
+compare | sun 5 | near the crossing | S4 2 cascades, 2048, 300 m | any 860143 (41.481 %) | over 8 18700 (0.902 %) | most 55
+compare | sun 5 | near the crossing | S4+S1 d: 2 cascades, 2048 | any 48969 (2.362 %) | over 8 23127 (1.115 %) | most 48
+compare | sun 5 | near the crossing | C1 plain material, one read | any 6 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | near the crossing | C1 plain material, constants | any 228613 (11.025 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | near the crossing | SH: no carving in the shadows, sun ray in colour | any 129014 (6.222 %) | over 8 123186 (5.941 %) | most 55
+compare | sun 5 | near the crossing | SH: ground casts no shadow, sun ray in colour | any 238801 (11.516 %) | over 8 223262 (10.767 %) | most 55
+compare | sun 5 | near the crossing | F3 water in the trenches | any 327184 (15.779 %) | over 8 324588 (15.653 %) | most 47
+compare | sun 5 | low | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | low | ground casts no shadow | any 3198 (0.154 %) | over 8 1289 (0.062 %) | most 43
+compare | sun 5 | low | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | low | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | low | S1 c: b with tolerance of half a texel | any 250 (0.012 %) | over 8 132 (0.006 %) | most 39
+compare | sun 5 | low | S1 d: c with 8 steps | any 254 (0.012 %) | over 8 136 (0.007 %) | most 39
+compare | sun 5 | low | S1 e: d, one step where the texel is over 0.1 m | any 518 (0.025 %) | over 8 223 (0.011 %) | most 40
+compare | sun 5 | low | S1 f: one step everywhere | any 518 (0.025 %) | over 8 223 (0.011 %) | most 40
+compare | sun 5 | low | S4 4 cascades, 2048 | any 701 (0.034 %) | over 8 389 (0.019 %) | most 40
+compare | sun 5 | low | S4 2 cascades, 4096 | any 521 (0.025 %) | over 8 223 (0.011 %) | most 39
+compare | sun 5 | low | S4 2 cascades, 2048 | any 738 (0.036 %) | over 8 298 (0.014 %) | most 39
+compare | sun 5 | low | S4 orthogonal, 4096 | any 1405 (0.068 %) | over 8 210 (0.010 %) | most 32
+compare | sun 5 | low | S4 orthogonal, 2048 | any 61603 (2.971 %) | over 8 387 (0.019 %) | most 33
+compare | sun 5 | low | S4 4 cascades, 4096, 300 m | any 31112 (1.500 %) | over 8 179 (0.009 %) | most 37
+compare | sun 5 | low | S4 2 cascades, 2048, 300 m | any 656445 (31.657 %) | over 8 1031 (0.050 %) | most 41
+compare | sun 5 | low | S4+S1 d: 2 cascades, 2048 | any 1037 (0.050 %) | over 8 409 (0.020 %) | most 40
+compare | sun 5 | low | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | low | C1 plain material, constants | any 76874 (3.707 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | low | SH: no carving in the shadows, sun ray in colour | any 4241 (0.205 %) | over 8 4038 (0.195 %) | most 42
+compare | sun 5 | low | SH: ground casts no shadow, sun ray in colour | any 5734 (0.277 %) | over 8 4073 (0.196 %) | most 43
+compare | sun 5 | low | F3 water in the trenches | any 8864 (0.427 %) | over 8 8755 (0.422 %) | most 76
+compare | sun 5 | river 30 m | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | ground casts no shadow | any 155133 (7.481 %) | over 8 64898 (3.130 %) | most 20
+compare | sun 5 | river 30 m | S1 a: only the walk in the shadow pass | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | S1 b: a without halvings | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | S1 c: b with tolerance of half a texel | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | S1 d: c with 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | S1 e: d, one step where the texel is over 0.1 m | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | S1 f: one step everywhere | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | S4 4 cascades, 2048 | any 95179 (4.590 %) | over 8 18038 (0.870 %) | most 20
+compare | sun 5 | river 30 m | S4 2 cascades, 4096 | any 76494 (3.689 %) | over 8 1696 (0.082 %) | most 16
+compare | sun 5 | river 30 m | S4 2 cascades, 2048 | any 113305 (5.464 %) | over 8 17762 (0.857 %) | most 20
+compare | sun 5 | river 30 m | S4 orthogonal, 4096 | any 124691 (6.013 %) | over 8 563 (0.027 %) | most 13
+compare | sun 5 | river 30 m | S4 orthogonal, 2048 | any 262668 (12.667 %) | over 8 8785 (0.424 %) | most 19
+compare | sun 5 | river 30 m | S4 4 cascades, 4096, 300 m | any 139027 (6.705 %) | over 8 1790 (0.086 %) | most 16
+compare | sun 5 | river 30 m | S4 2 cascades, 2048, 300 m | any 949740 (45.802 %) | over 8 36424 (1.757 %) | most 17
+compare | sun 5 | river 30 m | S4+S1 d: 2 cascades, 2048 | any 113305 (5.464 %) | over 8 17762 (0.857 %) | most 20
+compare | sun 5 | river 30 m | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | river 30 m | C1 plain material, constants | any 100902 (4.866 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | river 30 m | SH: no carving in the shadows, sun ray in colour | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | river 30 m | SH: ground casts no shadow, sun ray in colour | any 155133 (7.481 %) | over 8 64898 (3.130 %) | most 20
+compare | sun 5 | river 30 m | F3 water in the trenches | any 601671 (29.016 %) | over 8 599298 (28.901 %) | most 50
+
+# compare de la serie flag
+compare | sun 29 | 150 m trenches | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | 150 m trenches | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: walk only, as today | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: no halvings, half a texel, 32 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: no halvings, half a texel, 16 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: no halvings, half a texel, 12 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: no halvings, half a texel, 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: 16 steps, no shadows | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | S1 flag: 16 steps + S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | 150 m trenches | SH: hole in the shadows, sun ray in colour | any 3110 (0.150 %) | over 8 3110 (0.150 %) | most 37
+compare | sun 29 | near the crossing | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | near the crossing | C1 plain material, one read | any 5 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | near the crossing | S4 2 cascades, 2048 | any 15193 (0.733 %) | over 8 11272 (0.544 %) | most 45
+compare | sun 29 | near the crossing | S1 flag: walk only, as today | any 456 (0.022 %) | over 8 118 (0.006 %) | most 30
+compare | sun 29 | near the crossing | S1 flag: no halvings, half a texel, 32 steps | any 2618 (0.126 %) | over 8 910 (0.044 %) | most 32
+compare | sun 29 | near the crossing | S1 flag: no halvings, half a texel, 16 steps | any 8553 (0.412 %) | over 8 4882 (0.235 %) | most 41
+compare | sun 29 | near the crossing | S1 flag: no halvings, half a texel, 12 steps | any 12209 (0.589 %) | over 8 7810 (0.377 %) | most 46
+compare | sun 29 | near the crossing | S1 flag: no halvings, half a texel, 8 steps | any 21623 (1.043 %) | over 8 16392 (0.791 %) | most 54
+compare | sun 29 | near the crossing | S1 flag: 16 steps, no shadows | any 13708 (0.661 %) | over 8 11766 (0.567 %) | most 47
+compare | sun 29 | near the crossing | S1 flag: 16 steps + S4 2 cascades, 2048 | any 20618 (0.994 %) | over 8 9660 (0.466 %) | most 40
+compare | sun 29 | near the crossing | SH: hole in the shadows, sun ray in colour | any 59517 (2.870 %) | over 8 57987 (2.796 %) | most 34
+compare | sun 29 | low | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 29 | low | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | low | S4 2 cascades, 2048 | any 398 (0.019 %) | over 8 71 (0.003 %) | most 38
+compare | sun 29 | low | S1 flag: walk only, as today | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 29 | low | S1 flag: no halvings, half a texel, 32 steps | any 177 (0.009 %) | over 8 50 (0.002 %) | most 31
+compare | sun 29 | low | S1 flag: no halvings, half a texel, 16 steps | any 207 (0.010 %) | over 8 69 (0.003 %) | most 31
+compare | sun 29 | low | S1 flag: no halvings, half a texel, 12 steps | any 259 (0.012 %) | over 8 112 (0.005 %) | most 38
+compare | sun 29 | low | S1 flag: no halvings, half a texel, 8 steps | any 382 (0.018 %) | over 8 255 (0.012 %) | most 38
+compare | sun 29 | low | S1 flag: 16 steps, no shadows | any 143 (0.007 %) | over 8 54 (0.003 %) | most 38
+compare | sun 29 | low | S1 flag: 16 steps + S4 2 cascades, 2048 | any 556 (0.027 %) | over 8 171 (0.008 %) | most 36
+compare | sun 29 | low | SH: hole in the shadows, sun ray in colour | any 2788 (0.134 %) | over 8 2783 (0.134 %) | most 41
+compare | sun 5 | 150 m trenches | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | C1 plain material, one read | any 4 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | 150 m trenches | S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: walk only, as today | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: no halvings, half a texel, 32 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: no halvings, half a texel, 16 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: no halvings, half a texel, 12 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: no halvings, half a texel, 8 steps | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: 16 steps, no shadows | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | S1 flag: 16 steps + S4 2 cascades, 2048 | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | 150 m trenches | SH: hole in the shadows, sun ray in colour | any 3110 (0.150 %) | over 8 3110 (0.150 %) | most 33
+compare | sun 5 | near the crossing | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | near the crossing | C1 plain material, one read | any 6 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | near the crossing | S4 2 cascades, 2048 | any 38322 (1.848 %) | over 8 20448 (0.986 %) | most 53
+compare | sun 5 | near the crossing | S1 flag: walk only, as today | any 85 (0.004 %) | over 8 30 (0.001 %) | most 30
+compare | sun 5 | near the crossing | S1 flag: no halvings, half a texel, 32 steps | any 7940 (0.383 %) | over 8 3566 (0.172 %) | most 47
+compare | sun 5 | near the crossing | S1 flag: no halvings, half a texel, 16 steps | any 7990 (0.385 %) | over 8 3628 (0.175 %) | most 47
+compare | sun 5 | near the crossing | S1 flag: no halvings, half a texel, 12 steps | any 8224 (0.397 %) | over 8 3874 (0.187 %) | most 47
+compare | sun 5 | near the crossing | S1 flag: no halvings, half a texel, 8 steps | any 11140 (0.537 %) | over 8 6229 (0.300 %) | most 47
+compare | sun 5 | near the crossing | S1 flag: 16 steps, no shadows | any 192815 (9.299 %) | over 8 189255 (9.127 %) | most 55
+compare | sun 5 | near the crossing | S1 flag: 16 steps + S4 2 cascades, 2048 | any 49006 (2.363 %) | over 8 23063 (1.112 %) | most 48
+compare | sun 5 | near the crossing | SH: hole in the shadows, sun ray in colour | any 78809 (3.801 %) | over 8 75316 (3.632 %) | most 48
+compare | sun 5 | low | everything | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | low | C1 plain material, one read | any 1 (0.000 %) | over 8 0 (0.000 %) | most 1
+compare | sun 5 | low | S4 2 cascades, 2048 | any 738 (0.036 %) | over 8 298 (0.014 %) | most 39
+compare | sun 5 | low | S1 flag: walk only, as today | any 0 (0.000 %) | over 8 0 (0.000 %) | most 0
+compare | sun 5 | low | S1 flag: no halvings, half a texel, 32 steps | any 250 (0.012 %) | over 8 132 (0.006 %) | most 39
+compare | sun 5 | low | S1 flag: no halvings, half a texel, 16 steps | any 250 (0.012 %) | over 8 132 (0.006 %) | most 39
+compare | sun 5 | low | S1 flag: no halvings, half a texel, 12 steps | any 250 (0.012 %) | over 8 132 (0.006 %) | most 39
+compare | sun 5 | low | S1 flag: no halvings, half a texel, 8 steps | any 254 (0.012 %) | over 8 136 (0.007 %) | most 39
+compare | sun 5 | low | S1 flag: 16 steps, no shadows | any 3198 (0.154 %) | over 8 1289 (0.062 %) | most 43
+compare | sun 5 | low | S1 flag: 16 steps + S4 2 cascades, 2048 | any 1037 (0.050 %) | over 8 406 (0.020 %) | most 40
+compare | sun 5 | low | SH: hole in the shadows, sun ray in colour | any 3076 (0.148 %) | over 8 2865 (0.138 %) | most 40
+
+# pasos del rayo en la pasada de color
+steps | sun 29 | 150 m trenches | colour | dug 0.69 % = 14353 pixels | mean 4.37 | median 4 | p95 8 | most 32 | over 0 99.5 %
+steps | sun 29 | 150 m trenches | colour | with halvings 2
+steps | sun 29 | near the crossing | colour | dug 15.49 % = 321174 pixels | mean 4.90 | median 4 | p95 11 | most 32 | over 0 99.4 %
+steps | sun 29 | near the crossing | colour | with halvings 0
+steps | sun 29 | low | colour | dug 0.51 % = 10577 pixels | mean 15.06 | median 16 | p95 32 | most 32 | over 0 99.4 %
+steps | sun 29 | low | colour | with halvings 0
+steps | sun 5 | 150 m trenches | colour | dug 0.69 % = 14353 pixels | mean 4.37 | median 4 | p95 8 | most 32 | over 0 99.5 %
+steps | sun 5 | 150 m trenches | colour | with halvings 2
+steps | sun 5 | near the crossing | colour | dug 15.49 % = 321174 pixels | mean 4.90 | median 4 | p95 11 | most 32 | over 0 99.4 %
+steps | sun 5 | near the crossing | colour | with halvings 0
+steps | sun 5 | low | colour | dug 0.51 % = 10577 pixels | mean 15.06 | median 16 | p95 32 | most 32 | over 0 99.4 %
+steps | sun 5 | low | colour | with halvings 0
+
+# pasos por cascada, leidos del atlas (pasos-del-atlas.py.txt)
+29 150_m_trenches steps cascade 1 no trench; drawn 0% unread 1.0%
+29 150_m_trenches steps cascade 2 no trench; drawn 0% unread 1.1%
+29 150_m_trenches steps cascade 3 no trench; drawn 0% unread 1.1%
+29 150_m_trenches steps cascade 4 drawn 26% trench 0.16% = 7k texels, mean 12.4 median 7 p95 40 max 43 over0 100% unreadable 8.7%
+29 150_m_trenches halvings cascade 1 no trench; drawn 0% unread 1.0%
+29 150_m_trenches halvings cascade 2 no trench; drawn 0% unread 1.1%
+29 150_m_trenches halvings cascade 3 no trench; drawn 0% unread 1.1%
+29 150_m_trenches halvings cascade 4 drawn 26% trench 0.16% = 7k texels, mean 10.5 median 6 p95 39 max 43 over0 99% unreadable 8.7%
+29 near_the_crossing steps cascade 1 no trench; drawn 0% unread 1.0%
+29 near_the_crossing steps cascade 2 drawn 49% trench 7.24% = 303k texels, mean 5.7 median 4 p95 14 max 43 over0 100% unread 1.2%
+29 near_the_crossing steps cascade 3 drawn 84% trench 1.70% = 71k texels, mean 6.2 median 4 p95 20 max 43 over0 100% unread 1.1%
+29 near_the_crossing steps cascade 4 drawn 72% trench 0.18% = 7k texels, mean 15.7 median 9 p95 37 max 43 over0 96% unreadable 8.8%
+29 near_the_crossing halvings cascade 1 no trench; drawn 0% unread 1.0%
+29 near_the_crossing halvings cascade 2 drawn 49% trench 7.24% = 304k texels, mean 1.4 median 1 p95 1 max 43 over0 76% unread 1.2%
+29 near_the_crossing halvings cascade 3 drawn 84% trench 1.70% = 71k texels, mean 2.3 median 1 p95 13 max 43 over0 85% unread 1.1%
+29 near_the_crossing halvings cascade 4 drawn 72% trench 0.18% = 7k texels, mean 14.0 median 6 p95 37 max 43 over0 64% unreadable 8.8%
+29 low steps cascade 1 no trench; drawn 0% unread 1.1%
+29 low steps cascade 2 drawn 56% trench 0.30% = 13k texels, mean 7.4 median 4 p95 26 max 43 over0 100% unread 1.2%
+29 low steps cascade 3 drawn 58% trench 1.73% = 73k texels, mean 7.0 median 4 p95 31 max 43 over0 100% unread 1.1%
+29 low steps cascade 4 drawn 46% trench 0.22% = 9k texels, mean 18.5 median 17 p95 40 max 43 over0 99% unreadable 7.4%
+29 low halvings cascade 1 no trench; drawn 0% unread 1.1%
+29 low halvings cascade 2 drawn 56% trench 0.30% = 13k texels, mean 2.9 median 0 p95 25 max 43 over0 15% unread 1.2%
+29 low halvings cascade 3 drawn 58% trench 1.74% = 73k texels, mean 3.2 median 1 p95 27 max 43 over0 87% unread 1.1%
+29 low halvings cascade 4 drawn 46% trench 0.22% = 9k texels, mean 17.7 median 17 p95 40 max 43 over0 99% unreadable 7.4%
+5 150_m_trenches steps cascade 1 no trench; drawn 0% unread 1.0%
+5 150_m_trenches steps cascade 2 no trench; drawn 0% unread 1.1%
+5 150_m_trenches steps cascade 3 no trench; drawn 0% unread 1.1%
+5 150_m_trenches steps cascade 4 no trench; drawn 0% unreadable 7.1%
+5 150_m_trenches halvings cascade 1 no trench; drawn 0% unread 1.0%
+5 150_m_trenches halvings cascade 2 no trench; drawn 0% unread 1.1%
+5 150_m_trenches halvings cascade 3 no trench; drawn 0% unread 1.1%
+5 150_m_trenches halvings cascade 4 no trench; drawn 0% unreadable 7.1%
+5 near_the_crossing steps cascade 1 no trench; drawn 0% unread 1.1%
+5 near_the_crossing steps cascade 2 drawn 14% trench 1.53% = 64k texels, mean 8.2 median 6 p95 24 max 43 over0 100% unread 1.1%
+5 near_the_crossing steps cascade 3 drawn 58% trench 0.40% = 17k texels, mean 11.0 median 6 p95 34 max 43 over0 100% unread 1.1%
+5 near_the_crossing steps cascade 4 drawn 47% trench 0.11% = 5k texels, mean 19.2 median 19 p95 41 max 43 over0 99% unreadable 7.5%
+5 near_the_crossing halvings cascade 1 no trench; drawn 0% unread 1.1%
+5 near_the_crossing halvings cascade 2 drawn 14% trench 1.53% = 64k texels, mean 3.3 median 1 p95 19 max 43 over0 91% unread 1.1%
+5 near_the_crossing halvings cascade 3 drawn 58% trench 0.40% = 17k texels, mean 7.0 median 1 p95 34 max 43 over0 82% unread 1.1%
+5 near_the_crossing halvings cascade 4 drawn 47% trench 0.11% = 5k texels, mean 18.2 median 19 p95 41 max 43 over0 91% unreadable 7.5%
+5 low steps cascade 1 no trench; drawn 0% unread 1.0%
+5 low steps cascade 2 no trench; drawn 0% unread 1.1%
+5 low steps cascade 3 drawn 25% trench 0.45% = 19k texels, mean 12.4 median 7 p95 38 max 43 over0 99% unread 1.1%
+5 low steps cascade 4 drawn 40% trench 0.17% = 7k texels, mean 21.3 median 19 p95 42 max 43 over0 97% unreadable 8.0%
+5 low halvings cascade 1 no trench; drawn 0% unread 1.0%
+5 low halvings cascade 2 no trench; drawn 0% unread 1.1%
+5 low halvings cascade 3 drawn 25% trench 0.46% = 19k texels, mean 8.8 median 1 p95 38 max 43 over0 93% unread 1.1%
+5 low halvings cascade 4 drawn 40% trench 0.17% = 7k texels, mean 21.0 median 19 p95 42 max 43 over0 97% unreadable 8.0%

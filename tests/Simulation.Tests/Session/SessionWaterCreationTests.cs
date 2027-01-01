@@ -115,12 +115,14 @@ public sealed class SessionWaterCreationTests
             StepSeconds = 60,
             CflAlpha = core.CflAlpha,
             CflSurfaceFactor = core.CflSurfaceFactor,
+            CflChannelFactor = core.CflChannelFactor,
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             DiffusionTheta = core.DiffusionTheta,
             ManningRoughness = SessionBase.TableOf<HydrologyParameters>(SessionFixture.Content).Get(0)
                 .Settlement.ManningN,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
         };
     }
 

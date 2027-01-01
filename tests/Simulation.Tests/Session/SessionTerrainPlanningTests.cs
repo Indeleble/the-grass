@@ -40,7 +40,7 @@ public sealed class SessionTerrainPlanningTests
         var capture = CaptureAround(session, chunkX, chunkZ);
         var plan = new TerraformingPlan(
             TerraformingAction.Excavate, TerraformingForm.Line,
-            [[first, new Mm2(first.X + (4 * GridResolve.CellSizeMm), first.Z)]], 2_000, Elevation.UnitsPerMetre / 4);
+            [new([first, new Mm2(first.X + (4 * GridResolve.CellSizeMm), first.Z)], 2_000, Elevation.UnitsPerMetre / 4)]);
         var result = new PlanEvaluation();
 
         session.RoadPlanning.Terraforming.Evaluate(plan, session.RoadPlanning.ReadersOf(capture), result);
@@ -50,17 +50,20 @@ public sealed class SessionTerrainPlanningTests
         Assert.Contains(TerraformingPlanEvaluator.CutCostPrefix + under, result.Costs.Select(cost => cost.ItemId));
     }
 
-    private static WorldCapture CaptureAround(GameSession session, int chunkX, int chunkZ)
+    internal static WorldCapture CaptureAround(GameSession session, int chunkX, int chunkZ)
     {
         var shape = session.Terrain.Shape;
         PublishedRoadNetwork? roads = null;
         PublishedEarthworks? earthworks = null;
+        PublishedDitches? ditches = null;
         while (session.View.TryTakeNext(out var publication))
         {
             var network = publication.Shared<PublishedRoadNetwork>();
             roads = network.Length > 0 ? network[0] : roads;
             var orders = publication.Shared<PublishedEarthworks>();
             earthworks = orders.Length > 0 ? orders[0] : earthworks;
+            var dug = publication.Shared<PublishedDitches>();
+            ditches = dug.Length > 0 ? dug[0] : ditches;
             session.View.Release(publication);
         }
 
@@ -72,7 +75,7 @@ public sealed class SessionTerrainPlanningTests
             from x in Enumerable.Range(chunkX - Around, (2 * Around) + 1)
             where x >= 0 && x < shape.ChunksX
             select ChunkOf(session.Terrain, new TerrainChunk((z * shape.ChunksX) + x));
-        return new WorldCapture(1, shape, chunks.ToArray(), new CapturedObjects(roads, earthworks));
+        return new WorldCapture(1, shape, chunks.ToArray(), new CapturedObjects(roads, earthworks) { Ditches = ditches });
     }
 
     private static CapturedChunk ChunkOf(TerrainGrid terrain, TerrainChunk chunk)

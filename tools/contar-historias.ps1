@@ -15,7 +15,7 @@ if ([string]::IsNullOrEmpty($Raiz)) { $Raiz = Split-Path $PSScriptRoot -Parent }
 $total = @{}
 $epicas = @{}
 foreach ($f in Get-ChildItem (Join-Path $Raiz 'production\stories') -Recurse -Filter 'historia-*.md') {
-    $linea = Select-String -Path $f.FullName -Pattern '^> \*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
+    $linea = Select-String -Path $f.FullName -Pattern '^>.*?\*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
     $estado = 'Sin estado'
     if ($linea) {
         $m = [regex]::Match(($linea.Matches[0].Groups[1].Value -replace '[*:]', ''), '^\s*(\w+(?: \w+)?)')

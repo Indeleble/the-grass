@@ -20,6 +20,7 @@ public sealed class CaptureReaders : IWorldReaders
         ArgumentNullException.ThrowIfNull(capture);
         Roads = new CaptureRoadReader(capture);
         Terrain = new CaptureTerrainReader(capture);
+        Obstacles = RoadObstacles.Over(capture.Earthworks.Stockpiles);
     }
 
     /// <param name="substrates">The catalogue the earthworks are priced with.</param>
@@ -34,6 +35,8 @@ public sealed class CaptureReaders : IWorldReaders
     public IRoadNetworkReader Roads { get; }
 
     public ITerrainReader Terrain { get; }
+
+    public IRoadObstacleReader Obstacles { get; }
 
     /// <summary>The earthworks of a road; only a capture built with the parameters of terraforming has them.
     /// </summary>

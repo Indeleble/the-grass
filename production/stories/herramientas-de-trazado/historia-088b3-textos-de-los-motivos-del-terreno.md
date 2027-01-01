@@ -1,7 +1,7 @@
 # Historia 088b3: Textos de los motivos del terreno y lo que se dibuja de la zanja
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -23,15 +23,21 @@
 **Ensamblado**: Presentation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] `TerrainRejectionTexts.Of` da una clave distinta para `plan_changes_nothing`, `segment_not_excavated` (su texto lleva el parámetro del motivo, la superficie sin excavar: «tramo sin excavar ({0} m²)»; nunca casillas, D37), cada uno de los 10 ids de `WorkOrderRejections` (recorridos con `IdOf` sobre los códigos 1-10), `wall_too_low` y `wall_too_high`; uno desconocido da la general. Test antes que la implementación (aserción que falla: la clave de `overlaps_work_order`).
-- [ ] Las dos lenguas (`en`, `es`) tienen todas esas claves (el validador de textos de `Presentation` en verde).
-- [ ] `wall_too_low` se comprueba aquí por su clave de texto, no por su código (el código 11 no existe hasta la 088d0, que añade el test por código).
-- [ ] `TrenchMarks.Of(plan, result)` da un `PlanPieceSet` con una pieza por trazo, cuyo contorno es el de la unión de las celdas de `StrokeBand.Cells` (las mismas que el comando), y su borde; la clase de la pieza es la de la parte del trazo en la `PlanEvaluation` (`Buildable`, `NotBuildable`; un aviso no cambia la clase). Si la unión tiene huecos o varias islas, una pieza por componente conexo. Test antes que la implementación (aserción que falla: la pieza de una zanja recta de 2 m alineada con la rejilla tiene los 4 vértices del rectángulo de sus celdas; con el eje desfasado media celda, el rectángulo es el de las dos filas, igual que las celdas del comando).
-- [ ] Lo dibujado es lo excavado: para cualquier plano de los tests, las celdas bajo `ShapeCells` de las piezas son exactamente `StrokeBand.Cells` (test de igualdad de conjuntos).
-- [ ] Sin respuesta, calculando o con la consulta fallida, las piezas son `Unknown` (como en caminos).
-- [ ] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
-- [ ] Fantasma (regla 18): `TrenchMarks.Ghost(plan, cursor)` da las celdas del último punto al cursor como pieza `Unknown` aparte (el `ghost: true` de `PlanDrawing` la pinta con el borde más tenue); sin trazo en curso, ninguna. No se evalúa `[PREGUNTA: aplicada la recomendada: el fantasma de caminos sí se evalúa (historia 046); en la zanja, solo se dibuja hasta que lo pida el juego]`.
-- [ ] Mismas piezas mientras no cambian el plano ni la respuesta (la misma instancia, para que `PlanDrawing` no vuelva a pedir la malla, como `PlanMarkModel`).
+- [x] `TerrainRejectionTexts.Of` da una clave distinta para `plan_changes_nothing`, `segment_not_excavated` (su texto lleva el parámetro del motivo, la superficie sin excavar: «tramo sin excavar ({0} m²)»; nunca casillas, D37), cada uno de los 10 ids de `WorkOrderRejections` (recorridos con `IdOf` sobre los códigos 1-10), `wall_too_low` y `wall_too_high`; uno desconocido da la general. Test antes que la implementación (aserción que falla: la clave de `overlaps_work_order`).
+- [x] Las dos lenguas (`en`, `es`) tienen todas esas claves (el validador de textos de `Presentation` en verde).
+- [x] `wall_too_low` se comprueba aquí por su clave de texto, no por su código (el código 11 no existe hasta la 088d0, que añade el test por código).
+- Sustituido por la 098 (usuario, 2026-12-26): `TrenchMarks.Of(plan, result)` da un `PlanPieceSet` con una pieza por trazo, cuyo contorno es el de la unión de las celdas de `StrokeBand.Cells` (las mismas que el comando), y su borde; la clase de la pieza es la de la parte del trazo en la `PlanEvaluation` (`Buildable`, `NotBuildable`; un aviso no cambia la clase). Si la unión tiene huecos o varias islas, una pieza por componente conexo. Test antes que la implementación (aserción que falla: la pieza de una zanja recta de 2 m alineada con la rejilla tiene los 4 vértices del rectángulo de sus celdas; con el eje desfasado media celda, el rectángulo es el de las dos filas, igual que las celdas del comando).
+- Sustituido por la 098 (usuario, 2026-12-26): Lo dibujado es lo excavado: para cualquier plano de los tests, las celdas bajo `ShapeCells` de las piezas son exactamente `StrokeBand.Cells` (test de igualdad de conjuntos).
+- [x] Sin respuesta, calculando o con la consulta fallida, las piezas son `Unknown` (como en caminos).
+- [x] Una `PlanMark` por trazo con su clase, los metros del eje y las claves de texto de sus motivos por `TerrainRejectionTexts.Of`: la zanja de CA-59c lleva la de `segment_not_excavated`.
+- Sustituido por la 098 (usuario, 2026-12-26): Fantasma (regla 18): `TrenchMarks.Ghost(plan, cursor)` da las celdas del último punto al cursor como pieza `Unknown` aparte (el `ghost: true` de `PlanDrawing` la pinta con el borde más tenue); sin trazo en curso, ninguna. No se evalúa `[PREGUNTA: aplicada la recomendada: el fantasma de caminos sí se evalúa (historia 046); en la zanja, solo se dibuja hasta que lo pida el juego]`.
+- [x] Mismas piezas mientras no cambian el plano ni la respuesta (la misma instancia, para que `PlanDrawing` no vuelva a pedir la malla, como `PlanMarkModel`).
+
+**Tests de los marcados** (precierre 2026-12-26): textos, `TerrainRejectionTextsTests` (`EveryId_HasADifferentKeyThatIsNotTheGeneralOne`, `TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`, `AnUnknownId_HasTheGeneralText`, `EveryKey_IsInEachLanguage`); dibujo, `TrenchMarksTests` (`TwoStrokes_HaveAMarkEachWithItsOwnClassMetresAndReasons`, `WithoutAnAnswerOrWithAFailedQuery_ThePiecesAreUnknown`, `WhileNothingChanges_ThePiecesAreTheSameInstance`).
+
+**Sin marcar:** los tres que piden las celdas de `StrokeBand.Cells` (contorno, «lo dibujado es lo excavado» y fantasma). La historia 098 los cambió a propósito: lo dibujado sigue la banda de la línea trazada (`4762b244`, `40047e5a`).
+
+**Pruebas añadidas tras la previa de r855 (M1 y M2, 2026-12-26):** `TerrainRejectionTextsTests` exige ahora `{surface, number}` en `en` y `es`, y `TwoStrokes_HaveAMarkEachWithItsOwnClassMetresAndReasons` mira las dos `Marks` de dos trazos (clase, textos y metros). Pasan sin cambiar producción.
 
 ## Archivos
 Producción: 4 (≤ 5).
@@ -69,8 +75,14 @@ Revisión independiente (`previa-r718-terreno-088b3`), 2 menores descartados con
 1. `segment_not_excavated` sin parámetros (`TrenchMarks.cs:101`): se descarta. `TextKey` no lleva argumentos por diseño y el `{surface, number}` del `.po` lo exige `TerrainRejectionTextsTests.TheTextOfAnUndugSegment_CarriesItsSurfaceInSquareMetres`. Hoy nada muestra estos textos al jugador; la 088c, que dibuja, pasa `PlanReason.Parameters` al traductor.
 2. Caché por `last.Plan.Equals(plan)` (`TrenchMarks.cs:33`): se descarta, no hay defecto. `TerraformingPlan` sobrescribe `Equals` y compara los trazos elemento a elemento (`TerraformingPlan.cs:48-57`), y `WhileNothingChanges_ThePiecesAreTheSameInstance` ya construye dos planes con arrays distintos y comprueba que el caché acierta.
 
+## Decisiones del usuario para el cierre (2026-12-26)
+- Los criterios de contorno por celdas, «lo dibujado es lo excavado» y el fantasma quedan sustituidos por los bordes rectos de la 098.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es de la 088c)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobadas por el usuario el 2026-12-26; bateria completa 2026-12-26-bateria-b (PASS).

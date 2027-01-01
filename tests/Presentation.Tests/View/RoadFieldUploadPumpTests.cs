@@ -57,6 +57,28 @@ public class RoadFieldUploadPumpTests
         Assert.Equal([2], _target.Written);
     }
 
+    // CA-H023c-4: a diagonal of a kilometre crosses 67 chunks of 32 m; the cap is spent on them, not on those of its box.
+    [Fact]
+    public void UploadFrame_DiagonalOfAKilometre_SpendsTheCapOnlyOnTilesWithARoad()
+    {
+        const int MapChunks = 40;
+        const int ChunksWithRoad = 67;
+        var settings = new RoadFieldSettings(32_000, 500, 2_000);
+        RoadFieldSection[] sections = [new(1, 3_000, RoadFieldKind.Built, [new(8_000, 8_000), new(715_107, 715_107)])];
+        var pump = new RoadFieldUploadPump(settings, MapChunks, MapChunks, TilesPerFrameMax);
+        pump.Mark(new RoadFieldTracker(settings, MapChunks, MapChunks).Update(sections));
+
+        var frames = 0;
+        while (pump.UploadFrame(sections, _target) > 0)
+        {
+            frames++;
+        }
+
+        Assert.Equal((ChunksWithRoad + 1) / TilesPerFrameMax, frames);
+        Assert.Equal(ChunksWithRoad, _target.Written.Count);
+        Assert.Empty(_target.Removed);
+    }
+
     // CA-H023a-3
     [Fact]
     public void UploadFrame_ChunkLeftWithoutRoad_ArrivesAsRemoved()
@@ -107,34 +129,4 @@ public class RoadFieldUploadPumpTests
 
     private static RoadFieldSection Road(int startX, int z, int endX) =>
         new(1, 1_000, RoadFieldKind.Built, [new Mm2(startX, z), new Mm2(endX, z)]);
-
-    private sealed class RecordingRoadTarget : IRoadFieldTarget
-    {
-        public List<int> Written { get; } = [];
-
-        public List<int> Removed { get; } = [];
-
-        public Dictionary<int, RoadFieldTile> Tiles { get; } = [];
-
-        public int Commits { get; private set; }
-
-        public int Calls => Written.Count + Removed.Count + Commits;
-
-        public void WriteTile(int chunkIndex, RoadFieldTile tile)
-        {
-            Written.Add(chunkIndex);
-            Tiles[chunkIndex] = tile;
-        }
-
-        public void RemoveTile(int chunkIndex) => Removed.Add(chunkIndex);
-
-        public void CommitTiles() => Commits++;
-
-        public void Clear()
-        {
-            Written.Clear();
-            Removed.Clear();
-            Commits = 0;
-        }
-    }
 }

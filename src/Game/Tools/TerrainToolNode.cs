@@ -1,101 +1,56 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
-using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
-using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
 
-/// <summary>What the terrain tool node needs of the valley.</summary>
-/// <param name="Camera">The camera whose rays the cursor is cast through.</param>
-/// <param name="Picker">Finds the ground under a ray.</param>
-/// <param name="ReachM">How far along the ray the ground is looked for.</param>
-/// <param name="Selector">Says whether the terrain tool is the active one, and with which sub-tool.</param>
-/// <param name="Plan">The plan of the terrain tool.</param>
-/// <param name="Trench">The width and depth of the next trench.</param>
-/// <param name="Sight">What is shown of the trench.</param>
-/// <param name="Ground">The relief the plan is drawn on.</param>
-/// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
-/// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley.</param>
-/// <param name="Resolver">Resolves the keys of depth and width with the profile of the active sub-tool.</param>
-/// <param name="Dialog">While it is open no key changes the trench (camera and controls, rule 15).</param>
-/// <param name="Feed">Carries the plan to its evaluation and its confirmation.</param>
-/// <param name="Panel">The panel of the tools, shared with the roads.</param>
-public sealed record TerrainToolSetup(
-    Camera3D Camera,
-    TerrainPicker Picker,
-    double ReachM,
-    ToolSelector Selector,
-    ToolPlan Plan,
-    TrenchOptions Trench,
-    TrenchSight Sight,
-    TerrainHeightSampler Ground,
-    float SampleStepM,
-    PreviewWorker Worker,
-    ActionResolver Resolver,
-    IModalDialog Dialog,
-    TerrainToolFeed Feed,
-    ToolPanel Panel);
-
 /// <summary>
-/// The terrain tool in the valley while it excavates (story 088c): forwards the click and the Enter key to
-/// <see cref="RoadToolInput"/>, changes the depth and the width with their keys, draws what <see cref="TrenchSight"/>
-/// gives and, while the terrain tool rules the panel, writes the state of its plan in it. No rules here.
+/// The terrain tool in the valley while it excavates, fills or raises a wall (stories 088c, 089b and 088d3b1): forwards the click and the Enter
+/// key to <see cref="RoadToolInput"/>, the key that cancels the last order to <see cref="TerrainToolFeed.Cancel"/> and
+/// its other keys to <see cref="TerrainToolKeys"/>, draws what
+/// <see cref="TrenchSight"/> and <see cref="WallSight"/> give (also with another tool open, story 096) and, while the
+/// terrain tool rules the panel, writes the state of its plan in it. No rules here.
 /// </summary>
 public partial class TerrainToolNode : Node3D
 {
-    // Technical values of the greybox: where the texts stand and how big they are. The warning keeps its size on screen
-    // whatever the distance, as the trench is traced from high up and a size in metres could not be read from there.
-    private const float WarningLiftM = 3f;
-    private const float WarningPixelSize = 0.0005f;
-    private const int WarningFontSizePx = 48;
-    private const int WarningOutlinePx = 12;
-    private const float CursorOffsetPx = 20f;
-    private const int CursorOutlinePx = 6;
-
-    // Technical values: the ids of behaviour of the actions, which keys give them is data.
-    private const string DeeperAction = "height_step_down";
-    private const string ShallowerAction = "height_step_up";
-    private const string WidenAction = "stroke_width_up";
-    private const string NarrowAction = "stroke_width_down";
+    // Technical values: the ids of behaviour of the actions, which input gives each is data.
+    private const string CancelOrderAction = "cancel_last_order";
     private const string WidthWheelAction = "stroke_width_wheel";
     private const string WheelInput = "mouse_wheel";
 
-    private readonly AlwaysMet _conditions = new();
-    private readonly List<Label3D> _warnings = [];
     private PlanDrawing _drawing = null!;
-    private PlanDrawing _ghostDrawing = null!;
-    private Label _cursor = null!;
+    private QueuedPlanMarks _queued = null!;
+    private long _drawnQueue;
+    private int _planVersion;
+    private TrenchOverlay _overlay = null!;
+    private WallPlanDrawing _walls = null!;
     private GodotInputAdapter _keys = null!;
     private TerrainToolSetup? _world;
     private RoadToolInput _input = null!;
     // Null before the first movement and while the pointer is out of the window.
     private Vector2? _pointer;
     private float _wheelSteps;
-    private string? _written;
     private bool _ruledPanel;
+    private LanguageSubscription? _language;
 
     public override void _Ready()
     {
         _drawing = new PlanDrawing();
         AddChild(_drawing);
-        _ghostDrawing = new PlanDrawing();
-        AddChild(_ghostDrawing);
-        var layer = new CanvasLayer();
-        AddChild(layer);
-        _cursor = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _cursor.AddThemeConstantOverride("outline_size", CursorOutlinePx);
-        _cursor.AddThemeColorOverride("font_outline_color", Colors.Black);
-        layer.AddChild(_cursor);
+        _overlay = new TrenchOverlay();
+        AddChild(_overlay);
+        _walls = new WallPlanDrawing();
+        AddChild(_walls);
+        _queued = new QueuedPlanMarks();
+        AddChild(_queued);
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
-    /// <summary>Enter confirms only through it, so that it does nothing while a dialog is open.</summary>
+    /// <summary>Enter confirms only through it, so that with a dialog open it accepts that instead of the plan.</summary>
     public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the terrain tool.</summary>
@@ -103,21 +58,30 @@ public partial class TerrainToolNode : Node3D
     {
         _world = world;
         var catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
-        catalogue.LanguageChanged += () =>
+        _language = new LanguageSubscription(catalogue, () =>
         {
             world.Sight.Refresh();
-            _written = null;
+            _queued.Retext();
+            _overlay.Retext();
+        });
+        _queued.Attach(world.Ground, catalogue, world.Look, world.TextLook, world.SampleStepM);
+        var drawing = new PlanDrawingSetup(world.Ground, world.SampleStepM, catalogue, world.Worker, world.Look)
+        {
+            FillsBlendOnce = true,
         };
-        _drawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker);
-        _ghostDrawing.Attach(world.Ground, world.SampleStepM, catalogue, world.Worker);
+        _drawing.Attach(drawing);
+        _overlay.Attach(drawing, world.TextLook);
+        _walls.Attach(world.Ground, world.Look);
         _input = new RoadToolInput(
-            world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate]));
+            world.Selector, world.Plan, GroundUnder,
+            target: new DrawingTarget(ToolKind.Terrain, [SubTool.Excavate, SubTool.Fill, SubTool.Wall]));
         _input.ConfirmRequested += world.Feed.Confirm;
         // The feed ignores them while its tool is closed, as that of the roads does.
         world.Panel.UndoPressed += world.Feed.Undo;
         world.Panel.RedoPressed += world.Feed.Redo;
         world.Panel.DiscardConfirmed += world.Feed.Discard;
         world.Panel.ConfirmPressed += world.Feed.Confirm;
+        world.Panel.CancelOrderPressed += world.Feed.Cancel;
         _keys.KeyPressed += OnKeyPressed;
         _keys.WheelTurned += OnWheelTurned;
         _keys.PointerLeft += OnPointerLeft;
@@ -140,6 +104,14 @@ public partial class TerrainToolNode : Node3D
         if (changed)
         {
             world.Sight.ShowResult(world.Feed.Result);
+            world.Walls.ShowResult(world.Feed.Result);
+        }
+
+        // The mark of the queue does not depend on which tool is open (story 117).
+        if (world.Feed.QueuedVersion != _drawnQueue)
+        {
+            _drawnQueue = world.Feed.QueuedVersion;
+            _queued.Draw(world.Feed.QueuedAxes());
         }
 
         // Written on getting the turn too, although nothing changed. On losing it the panel is emptied, unless the
@@ -148,10 +120,29 @@ public partial class TerrainToolNode : Node3D
             || (!open && _ruledPanel && world.Selector.Active != ToolKind.Roads))
         {
             var state = ActivePanelSource.Of(world.Selector.Active, roads: null, StateOf(world.Feed)).State;
-            world.Panel.SetPlanState(Shown(state));
+            world.Panel.SetPlanState(Shown(state) with { CanCancel = world.Feed.CanCancel });
         }
 
         _ruledPanel = open;
+        DropStaleDiscard(world, open);
+    }
+
+    // What the player was asked about discarding is not what would be discarded now: a turned down plan came back.
+    // The version is noted also while closed, so that opening the tool later closes nothing.
+    private void DropStaleDiscard(TerrainToolSetup world, bool open)
+    {
+        if (world.Plan.Version == _planVersion)
+        {
+            return;
+        }
+
+        _planVersion = world.Plan.Version;
+
+        // The dialog is shared: while another tool rules, the question on it is that tool's.
+        if (open)
+        {
+            world.Panel.CloseDiscard();
+        }
     }
 
     public override void _ExitTree()
@@ -161,6 +152,7 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
+        _language?.Dispose();
         _keys.KeyPressed -= OnKeyPressed;
         _keys.WheelTurned -= OnWheelTurned;
         _keys.PointerLeft -= OnPointerLeft;
@@ -174,8 +166,11 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
-        DrawPlan(_world);
+        // The ghost first, so that it and what it takes the place of are asked for in the same frame. Their meshes are
+        // collected apart and may arrive in different ones.
         FollowCursor(_world);
+        DrawPlan(_world);
+        DrawWall(_world);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -199,8 +194,6 @@ public partial class TerrainToolNode : Node3D
         }
     }
 
-    private bool Excavates => _world!.Selector is { Active: ToolKind.Terrain, ActiveSubTool: SubTool.Excavate };
-
     private static PanelPlanState StateOf(TerrainToolFeed feed) =>
         new(feed.Summary, feed.IsCalculating, feed.HasPlan, feed.CanUndo, feed.CanRedo)
         {
@@ -217,9 +210,19 @@ public partial class TerrainToolNode : Node3D
 
     private void OnKeyPressed(KeyPress press)
     {
-        if (!_keys.TextFieldHasFocus && TryResolve(press, InputGesture.Press, out var action))
+        if (_keys.TextFieldHasFocus || !TryResolve(press, InputGesture.Press, out var action))
         {
-            Adjust(action);
+            return;
+        }
+
+        // The order is cancelled whatever the sub-tool; the other keys only change what a sub-tool has.
+        if (action == CancelOrderAction)
+        {
+            _world!.Feed.Cancel();
+        }
+        else
+        {
+            _world!.Keys.Apply(action);
         }
     }
 
@@ -227,7 +230,8 @@ public partial class TerrainToolNode : Node3D
     private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
     {
         var press = new KeyPress(WheelInput, WheelInput, modifiers);
-        if (!TryResolve(press, InputGesture.Wheel, out var action) || action != WidthWheelAction)
+        // With nothing to widen the notches are not saved up for later.
+        if (!_world!.Keys.Listens || !TryResolve(press, InputGesture.Wheel, out var action) || action != WidthWheelAction)
         {
             return;
         }
@@ -235,7 +239,7 @@ public partial class TerrainToolNode : Node3D
         _wheelSteps += steps;
         while (MathF.Abs(_wheelSteps) >= 1)
         {
-            Adjust(_wheelSteps > 0 ? WidenAction : NarrowAction);
+            _world!.Keys.Apply(_wheelSteps > 0 ? TerrainToolKeys.WidthUp : TerrainToolKeys.WidthDown);
             _wheelSteps -= MathF.Sign(_wheelSteps);
         }
     }
@@ -243,28 +247,8 @@ public partial class TerrainToolNode : Node3D
     private bool TryResolve(KeyPress press, InputGesture gesture, out string action)
     {
         action = string.Empty;
-        return Excavates && !_world!.Dialog.IsOpen
-            && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, _conditions, out action);
-    }
-
-    private void Adjust(string action)
-    {
-        var trench = _world!.Trench;
-        switch (action)
-        {
-            case DeeperAction:
-                trench.Deepen();
-                break;
-            case ShallowerAction:
-                trench.Shallow();
-                break;
-            case WidenAction:
-                trench.Widen();
-                break;
-            case NarrowAction:
-                trench.Narrow();
-                break;
-        }
+        return !_world!.Dialog.IsOpen
+            && _world.Resolver.TryResolve(_world.Selector.ActiveProfile, press, gesture, Unconditioned.Instance, out action);
     }
 
     private void DrawPlan(TerrainToolSetup world)
@@ -274,86 +258,48 @@ public partial class TerrainToolNode : Node3D
             return;
         }
 
-        _drawing.Redraw([.. drawing.Marks], drawing.Pieces, ghost: false);
-        for (var index = 0; index < drawing.Warnings.Count; index++)
-        {
-            ShowWarning(world, index, drawing.Warnings[index]);
-        }
-
-        for (var index = drawing.Warnings.Count; index < _warnings.Count; index++)
-        {
-            _warnings[index].Visible = false;
-        }
+        _drawing.Redraw([.. drawing.Marks], drawing.Pieces, ghost: false, drawing.IsPending);
+        _overlay.ShowWarnings(drawing.Warnings);
     }
 
-    private void ShowWarning(TerrainToolSetup world, int index, TrenchWarning warning)
+    private void DrawWall(TerrainToolSetup world)
     {
-        if (index == _warnings.Count)
+        if (world.Walls.TakeDrawing() is { } elevation)
         {
-            var created = new Label3D
-            {
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                NoDepthTest = true,
-                FixedSize = true,
-                PixelSize = WarningPixelSize,
-                FontSize = WarningFontSizePx,
-                OutlineSize = WarningOutlinePx,
-            };
-            AddChild(created);
-            _warnings.Add(created);
+            _walls.Draw(elevation);
         }
-
-        var at = warning.Metres;
-        var label = _warnings[index];
-        label.Text = warning.Text;
-        label.GlobalPosition = new Vector3(
-            at.X, world.Ground.HeightAt(new WorldPoint(at.X, at.Y)) + WarningLiftM, at.Y);
-        label.Visible = true;
     }
 
     // The label and the ghost follow the cursor while it is over the ground, not over the interface.
     private void FollowCursor(TerrainToolSetup world)
     {
-        var ground = Excavates && _pointer is { } over && GetViewport().GuiGetHoveredControl() is null
+        var ground = world.Keys.Listens && _pointer is { } over && GetViewport().GuiGetHoveredControl() is null
             ? GroundUnder(new ScreenPoint(over.X, over.Y))
             : null;
-        _cursor.Visible = ground is not null;
-        if (ground is not null)
+        if (ground is { } under && world.Sight.CursorText(under) is { } text)
         {
-            var size = world.Sight.SizeText;
-            if (!ReferenceEquals(size, _written))
-            {
-                _written = size;
-                _cursor.Text = size;
-            }
-
-            _cursor.Position = _pointer!.Value + new Vector2(CursorOffsetPx, CursorOffsetPx);
+            _overlay.ShowLabel(text, _pointer!.Value);
+        }
+        else
+        {
+            _overlay.HideLabel();
         }
 
         if (world.Sight.TakeGhost(ground) is { } ghost)
         {
-            _ghostDrawing.Redraw([], ghost, ghost: true);
+            _overlay.DrawGhost(ghost);
+        }
+
+        if (world.Walls.TakeGhost(ground) is { } wallGhost)
+        {
+            _walls.DrawGhost(wallGhost);
         }
     }
 
-    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
-    {
-        var (camera, screen) = (_world!.Camera, new Vector2(point.X, point.Y));
-        var origin = camera.ProjectRayOrigin(screen);
-        var direction = camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
-            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
-            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return _world.Picker.PointUnder(ray, _world.ReachM);
-    }
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
+        CursorGround.Under(_world!.Camera, _world.Picker, _world.ReachM, point);
 
     private void OnPointerLeft() => _pointer = null;
 
     private void OnPointerMoved(ScreenPoint point) => _pointer = new Vector2(point.X, point.Y);
-
-    // Depth and width have no condition of their own: what resolves can act.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public bool IsMet(string action) => true;
-    }
 }

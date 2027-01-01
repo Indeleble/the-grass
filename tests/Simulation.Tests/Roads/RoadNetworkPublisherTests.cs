@@ -8,6 +8,7 @@ using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Saving;
+using TheGrass.Simulation.World.Terraforming;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Roads;
@@ -234,6 +235,21 @@ public sealed class RoadNetworkPublisherTests
     }
 
     [Fact]
+    public void Publish_AfterASectionTakesOrGivesUpItsOrder_SharesIt()
+    {
+        var first = Publish();
+
+        _network.RememberWorkOrder(_westSection, new WorkOrderId(7));
+        var second = Publish();
+        _network.ForgetWorkOrder(_westSection);
+        var third = Publish();
+
+        Assert.Equal(
+            [null, 7, null],
+            new[] { first, second, third }.Select(network => network.Section(_westSection.Value).WorkOrder));
+    }
+
+    [Fact]
     public void Publish_AfterANewNode_SharesANewObject()
     {
         var first = Publish();
@@ -258,12 +274,12 @@ public sealed class RoadNetworkPublisherTests
     public void Publish_AfterALoad_SharesTheLoadedNetwork()
     {
         var types = new RoadTypes();
-        var loaded = RoadNetwork.Create(Chunks, Chunks, ChunkSideMm, types);
+        var loaded = RoadNetwork.Create(Chunks, Chunks, ChunkSideMm, types, RoadRulesOfData.Rules);
         var registry = new PublisherRegistry();
         registry.Register(new RoadNetworkPublisher(loaded));
         Assert.Empty(PublishOn(registry).Sections);
 
-        loaded.ImportState(new CanonicalReader(Export(_network)), 1, new TypesLoadContext(types));
+        loaded.ImportState(new CanonicalReader(Export(_network)), 2, new TypesLoadContext(types));
         loaded.RebuildDerived(new TypesLoadContext(types));
         var published = PublishOn(registry);
 

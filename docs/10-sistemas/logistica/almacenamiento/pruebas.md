@@ -80,3 +80,11 @@ Los criterios propios se comprueban con almacenamiento, recursos y dobles de pru
 | CA-62 | GIVEN una pila reducida con exceso de capacidad WHEN se captura THEN se lee que desborda sobre las celdas en retirada | Requisitos visuales (exceso) | captura |
 | CA-63 | GIVEN un almacenamiento con reservas, compromisos, sitio apartado, límites y estado Con agua WHEN se abre su ficha THEN se ven la capacidad, la ocupación total y por recurso, lo reservado, lo comprometido, lo apartado, el límite y la prioridad, y el estado con texto. **Espera a la especificación del ux-designer** | Requisitos de interfaz | captura |
 | CA-65 | GIVEN una pila de material en una zona que solo tiene almacenamientos (general) WHEN el jugador la marca como local del campamento THEN lo que produce el campamento la elige como local (por prioridad, cercanía e identificador) y sus límites, admisión y prioridad no cambian; al quitar la marca vuelve a ser general y lo guardado se queda | Regla 4 | automático |
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-GUA-01 | GIVEN una `pantry` y una `pila_exterior` WHEN se consultan THEN su condición de guarda es «cubierto» (factor 3) y «al aire libre» (factor 1), y un montón suelto cuenta como «al aire libre» | Reglas 2 y 11 | automático |
+| CA-GUA-02 | GIVEN comida que se estropea dentro de una `pantry` con límites por defecto WHEN corre el día THEN el residuo nace en ella como exceso (límite 0) y transporte lo ofrece para sacarlo | Reglas 2 y 9 | automático |

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Game.Input;
 using TheGrass.Game.Text;
 using TheGrass.Presentation.Camera;
@@ -24,6 +24,10 @@ namespace TheGrass.Game.Tools;
 /// <param name="SampleStepM">The longest edge of the triangles of the plan, so they follow the relief.</param>
 /// <param name="Worker">Where the triangles of the plan are worked out: the worker of the valley (story 063).</param>
 /// <param name="Magnet">What the magnet of Trazar reads (story 045).</param>
+/// <param name="Look">How the plan looks, as data/ says.</param>
+/// <param name="MagnetLook">How the mark of the magnet looks, as data/ says.</param>
+/// <param name="TextLook">How a text that keeps its size on the screen looks: that of the mark of the queue (2b-3).</param>
+/// <param name="ErasuresPending">Whether Edit has marks not confirmed: no point is placed while it does.</param>
 public sealed record RoadToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -34,7 +38,11 @@ public sealed record RoadToolSetup(
     PlanMarkModel Marks,
     float SampleStepM,
     IPreviewWorker Worker,
-    RoadMagnetSetup Magnet);
+    RoadMagnetSetup Magnet,
+    PlanViewParameters Look,
+    MagnetViewParameters MagnetLook,
+    TrenchViewParameters TextLook,
+    Func<bool> ErasuresPending);
 
 /// <summary>What the magnet of the roads tool reads of the valley (story 045).</summary>
 /// <param name="Parameters">Those of the drawing tools data (story 042), with the node spacing of the roads.</param>
@@ -45,9 +53,9 @@ public sealed record RoadMagnetSetup(
     RoadMagnetParameters Parameters, Func<PublishedRoadNetwork?> Network, MagnetJoinRules Rules, ActionResolver Resolver);
 
 /// <summary>
-/// The roads tool in the valley (story 018a-1): forwards the click and the Enter key to <see cref="RoadToolInput"/>, tells
-/// when they ask to confirm (story 081a) and
-/// draws the plan it builds. The point under the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
+/// The roads tool in the valley (story 018a-1): forwards the click, the Enter key, the keys of the curves and "back" to
+/// <see cref="RoadToolInput"/>, tells when they ask to confirm (story 081a) and draws the plan it builds. The point under
+/// the cursor is the one of <see cref="TerrainPicker"/>, over the replica of
 /// the relief, and the magnet sticks it to what is near (story 045): <see cref="RoadMagnetCursor"/> decides, the
 /// <see cref="MagnetMarker"/> draws. No rules here.
 /// </summary>
@@ -55,6 +63,7 @@ public partial class RoadToolNode : Node3D
 {
     private PlanDrawing _drawing = null!;
     private MagnetMarker _marker = null!;
+    private QueuedPlanMarks _queued = null!;
     private GodotInputAdapter _keys = null!;
     private RoadMagnetCursor? _magnet;
     private bool _pointerOutside;
@@ -63,11 +72,14 @@ public partial class RoadToolNode : Node3D
     private double _reachM;
     private ToolPlan _plan = null!;
     private PlanMarkModel _marks = null!;
+    private Func<bool> _erasuresPending = null!;
     private RoadToolInput? _input;
+    private ActionResolver _resolver = null!;
     private ITextCatalogue _catalogue = null!;
     private IReadOnlyList<PlanMark>? _drawnMarks;
     private PlanGhost? _drawnGhost;
     private bool _languageChanged;
+    private LanguageSubscription? _language;
     private string? _reportedFailure;
     private string? _reportedGhostFailure;
 
@@ -77,32 +89,64 @@ public partial class RoadToolNode : Node3D
         AddChild(_drawing);
         _marker = new MagnetMarker();
         AddChild(_marker);
+        _queued = new QueuedPlanMarks();
+        AddChild(_queued);
         _keys = GetNode<GodotInputAdapter>("../Input");
     }
 
-    /// <summary>Enter confirms only through it, so that it does nothing while a dialog is open (previa r646 M-1).</summary>
+    /// <summary>While its dialog is open, Enter accepts it instead of the plan and no key reaches the magnet (rule 15).</summary>
     public DialogInputGuard? DialogGuard { get; set; }
+
+    /// <summary>The curves of the map, to be set before <see cref="Attach"/>; without them the curve mode is not offered.
+    /// </summary>
+    public RoadCurves? Curves { get; set; }
+
+    /// <summary>Where the announcement of the magnet is drawn; null while there is none.</summary>
+    public ScreenRect? AnnouncementOnScreen() => _marker.AnnouncementOnScreen();
+
+    /// <summary>"Back" for the gesture of a curve first, and only without one for <paramref name="otherwise"/>.</summary>
+    public void Back(BackTrigger trigger, Action<BackTrigger> otherwise)
+    {
+        if (_input is null)
+        {
+            otherwise(trigger);
+            return;
+        }
+
+        _input.Back(trigger, otherwise);
+    }
 
     /// <summary>Starts working once the game exists. The plan is the one the selector keeps for the roads tool.</summary>
     public void Attach(RoadToolSetup world)
     {
         (_camera, _picker, _reachM, _plan) = (world.Camera, world.Picker, world.ReachM, world.Plan);
         _catalogue = GetNode<GameTexts>("/root/Texts").Catalogue;
-        _catalogue.LanguageChanged += () => _languageChanged = true;
+        _language = new LanguageSubscription(_catalogue, () => _languageChanged = true);
         _marks = world.Marks;
-        _drawing.Attach(world.Ground, world.SampleStepM, _catalogue, world.Worker);
-        _marker.Attach(world.Ground, _catalogue);
+        _erasuresPending = world.ErasuresPending;
+        _drawing.Attach(new PlanDrawingSetup(world.Ground, world.SampleStepM, _catalogue, world.Worker, world.Look));
+        _marker.Attach(world.Ground, _catalogue, world.MagnetLook);
+        _queued.Attach(world.Ground, _catalogue, world.Look, world.TextLook, world.SampleStepM);
         var magnet = world.Magnet;
         _magnet = new RoadMagnetCursor(new RoadMagnetCursorSetup(
             magnet.Parameters, world.Selector, world.Plan, magnet.Network, magnet.Rules, magnet.Resolver, GroundUnder,
             new ProjectedMagnetScreen(new CameraMagnetProjection(_camera), HeightOf(world.Ground)), world.Marks));
-        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt);
+        _resolver = magnet.Resolver;
+        _input = new RoadToolInput(world.Selector, world.Plan, GroundUnder, _magnet.ResolveAt, curve: Curves?.Limits)
+        {
+            ErasuresPending = world.ErasuresPending,
+            Area = Curves?.Area,
+        };
+        _input.Refused += reason => Refused?.Invoke(reason);
         _input.ConfirmRequested += () => ConfirmRequested?.Invoke();
         Subscribe();
     }
 
     /// <summary>Enter, or a click on the last point, asks to confirm the plan, as the button of the panel (story 081a).</summary>
     public event Action? ConfirmRequested;
+
+    /// <summary>A click placed nothing: the id of the text that says why, for next to the cursor (story 141).</summary>
+    public event Action<string>? Refused;
 
     public override void _ExitTree() => Unsubscribe();
 
@@ -111,6 +155,10 @@ public partial class RoadToolNode : Node3D
     /// counts as none. The same entry the real query will use (story 018b-1).
     /// </summary>
     public void ShowResult(PreviewResult? result) => _marks.Show(result);
+
+    /// <summary>The confirmed plans whose order still waits, with the tool open or closed (story 018b-2b-3).</summary>
+    public void ShowQueued(IReadOnlyList<IReadOnlyList<IReadOnlyList<System.Numerics.Vector2>>> plans) =>
+        _queued.Draw(plans);
 
     // The model gives the same list and the same ghost while nothing changes, and rebuilds its pieces with them, so
     // drawing again is a reference comparison. The magnet moves the ghost first (story 046b).
@@ -123,6 +171,11 @@ public partial class RoadToolNode : Node3D
 
         var language = _languageChanged;
         _languageChanged = false;
+        if (language)
+        {
+            _queued.Retext();
+        }
+
         ShowMagnet(language);
         var (marks, ghost) = (_marks.Marks, _marks.Ghost);
         if (ReferenceEquals(marks, _drawnMarks) && ReferenceEquals(ghost, _drawnGhost) && !language)
@@ -133,7 +186,8 @@ public partial class RoadToolNode : Node3D
         (_drawnMarks, _drawnGhost) = (marks, ghost);
         if (ghost is null)
         {
-            _drawing.Redraw(marks, _marks.Pieces, ghost: false);
+            // Becoming pending, or ceasing to be, gives other marks, so it is drawn again.
+            _drawing.Redraw(marks, _marks.Pieces, ghost: false, _marks.IsPending);
         }
         else
         {
@@ -145,12 +199,13 @@ public partial class RoadToolNode : Node3D
         Report(_marks.GhostFailure, ref _reportedGhostFailure, "The ghost of the plan could not be cut into pieces");
     }
 
-    // The cursor over the interface or out of the window is over no ground (rule 11).
+    // The cursor over the interface or out of the window is over no ground (rule 11). With marks pending the click places
+    // no point, so neither the magnet nor the ghost show one.
     private void ShowMagnet(bool languageChanged)
     {
         var viewport = GetViewport();
         var mouse = viewport.GetMousePosition();
-        ScreenPoint? cursor = _pointerOutside || viewport.GuiGetHoveredControl() is not null
+        ScreenPoint? cursor = _pointerOutside || viewport.GuiGetHoveredControl() is not null || _erasuresPending()
             ? null
             : new ScreenPoint(mouse.X, mouse.Y);
         var transform = _camera.GlobalTransform;
@@ -182,6 +237,7 @@ public partial class RoadToolNode : Node3D
             return;
         }
 
+        _language?.Dispose();
         _keys.KeyPressed -= OnKeyPressed;
         _keys.KeyReleased -= OnKeyReleased;
         _keys.FocusLost -= OnFocusLost;
@@ -192,9 +248,10 @@ public partial class RoadToolNode : Node3D
     // A text field with the keyboard keeps its keys (camera and controls, rule 15); releases always pass.
     private void OnKeyPressed(KeyPress press)
     {
-        if (!_keys.TextFieldHasFocus)
+        if (!_keys.TextFieldHasFocus && DialogGuard?.Delivers(down: true) != false)
         {
             _magnet!.KeyChanged(press, down: true);
+            _input!.KeyPressed(press, _resolver);
         }
     }
 
@@ -244,15 +301,15 @@ public partial class RoadToolNode : Node3D
         }
     }
 
-    private System.Numerics.Vector3? GroundUnder(ScreenPoint point)
+    private System.Numerics.Vector3? GroundUnder(ScreenPoint point) =>
+        CursorGround.Under(_camera, _picker, _reachM, point);
+
+    /// <summary>How many metres a pixel covers at a point of the world (F3 of camera and controls).</summary>
+    internal static double MetresPerPixelAt(Camera3D camera, System.Numerics.Vector3 world)
     {
-        var screen = new Godot.Vector2(point.X, point.Y);
-        var origin = _camera.ProjectRayOrigin(screen);
-        var direction = _camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
-            new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
-            new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return _picker.PointUnder(ray, _reachM);
+        var transform = camera.GlobalTransform;
+        var depth = (new Godot.Vector3(world.X, world.Y, world.Z) - transform.Origin).Dot(-transform.Basis.Z);
+        return CameraProjection.MetresPerPixel(depth, camera.Fov, (int)camera.GetViewport().GetVisibleRect().Size.Y);
     }
 
     private static System.Numerics.Vector3 ToNumerics(Godot.Vector3 vector) => new(vector.X, vector.Y, vector.Z);
@@ -275,11 +332,6 @@ public partial class RoadToolNode : Node3D
             return new System.Numerics.Vector2(screen.X, screen.Y);
         }
 
-        public double MetresPerPixelAt(System.Numerics.Vector3 world)
-        {
-            var transform = camera.GlobalTransform;
-            var depth = (new Godot.Vector3(world.X, world.Y, world.Z) - transform.Origin).Dot(-transform.Basis.Z);
-            return CameraProjection.MetresPerPixel(depth, camera.Fov, (int)camera.GetViewport().GetVisibleRect().Size.Y);
-        }
+        public double MetresPerPixelAt(System.Numerics.Vector3 world) => RoadToolNode.MetresPerPixelAt(camera, world);
     }
 }

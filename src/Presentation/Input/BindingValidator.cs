@@ -21,12 +21,36 @@ public static class BindingValidator
         CheckActionsHaveAnInput(catalogue, bindings, faults);
         var usable = bindings.Where(binding => CheckReferences(catalogue, binding, faults)).ToList();
         ReportConflicts(catalogue, usable, binding => SymbolicIdentity(binding), mixedBasisOnly: false, "", faults);
+        faults.AddRange(LayoutFaults(catalogue, layouts));
         foreach (var layout in layouts)
         {
             CheckLayout(catalogue, usable, layout, faults);
         }
 
         return faults.Distinct().ToList();
+    }
+
+    /// <returns>The faults of the layouts themselves, which <see cref="Validate"/> reports too.</returns>
+    public static IReadOnlyList<string> LayoutFaults(ActionCatalogue catalogue, IReadOnlyList<KeyboardLayout> layouts)
+    {
+        ArgumentNullException.ThrowIfNull(catalogue);
+        ArgumentNullException.ThrowIfNull(layouts);
+
+        var faults = new List<string>();
+        foreach (var layout in layouts)
+        {
+            var keys = layout.LettersByPhysicalKey.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToList();
+            faults.AddRange(keys
+                .Where(pair => !catalogue.KnownInputs.Contains(pair.Key))
+                .Select(pair => $"Layout '{layout.Name}': unknown physical key '{pair.Key}' writes '{pair.Value}'."));
+            faults.AddRange(keys
+                .GroupBy(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal)
+                .Where(letter => letter.Count() > 1)
+                .Select(letter =>
+                    $"Layout '{layout.Name}': letter '{letter.Key}' is on physical keys '{string.Join("' and '", letter)}'."));
+        }
+
+        return faults;
     }
 
     /// <exception cref="InvalidOperationException">The bindings have a fault; the message lists them all.</exception>

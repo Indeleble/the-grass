@@ -21,9 +21,9 @@ if ([string]::IsNullOrEmpty($Raiz)) { $Raiz = Split-Path $PSScriptRoot -Parent }
 function Get-Problemas {
     param([string]$Texto)
     $problemas = @()
-    $estado = [regex]::Match($Texto, '(?m)^> \*\*Estado\*\*:\s*\**\s*(\w+)')
+    $estado = [regex]::Match($Texto, '(?m)^>[^\r\n]*?\*\*Estado\*\*:\s*\**\s*(\w+)')
     if (-not $estado.Success -or $estado.Groups[1].Value -notin @('Implementada', 'Hecha')) { return $problemas }
-    $tipo = [regex]::Match($Texto, '(?m)^> \*\*Tipo\*\*:\s*(\w+)').Groups[1].Value
+    $tipo = [regex]::Match($Texto, '(?m)^>[^\r\n]*?\*\*Tipo\*\*:\s*(\w+)').Groups[1].Value
     $seccion = [regex]::Match($Texto, '(?s)## Evidencias(.*?)(?=\r?\n## |\z)').Groups[1].Value
     if ($tipo -notin @('Datos', 'Visual') -and $seccion -notmatch 'Fallo inicial') {
         $problemas += 'Evidencias sin "Fallo inicial"'
@@ -34,6 +34,11 @@ function Get-Problemas {
         $fallo -match '(?i)no compila|does not compile|error CS\d+' -and
         $fallo -notmatch '(?i)assert|aserci|expected|esperaba|but was|pero fue|actual') {
         $problemas += 'Fallo inicial solo dice que no compila: anota la asercion que falla'
+    }
+    # Only for what a branch brings now (2027-01-01): many older stories would fail it and could not be closed.
+    if ($Rama -and $tipo -notin @('Datos', 'Visual') -and $fallo -match 'NotImplementedException' -and
+        $fallo -notmatch '(?i)assert|aserci|expected|esperaba|but was|pero fue') {
+        $problemas += 'Fallo inicial solo muestra NotImplementedException: anota la asercion que falla'
     }
     $verde = [regex]::Match($seccion, '(?s)Verde final\*\*(.*)').Groups[1].Value
     $verde = ($verde -replace '\(lo rellena[^)]*\):?', '') -replace '\s+', ' '

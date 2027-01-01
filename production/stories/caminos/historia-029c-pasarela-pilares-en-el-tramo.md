@@ -1,7 +1,7 @@
 # Historia 029c: Pasarela: los pilares se guardan en el tramo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`; aplazada. Movida desde caminos el 2026-12-16: los pilares son de la pasarela)
-> **Estado**: Lista
+> **Estado**: Partida (2026-12-25) en [029c-1](historia-029c-1-pasarela-la-red-guarda-los-pilares.md), [029c-2](historia-029c-2-pasarela-publicar-los-pilares.md) y [029c-3](historia-029c-3-pasarela-construir-fija-los-pilares.md); no se ejecuta. Con el guardado ya hecho, la publicación y la captura eran más de 5 archivos
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M

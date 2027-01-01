@@ -288,7 +288,8 @@ public class UnderwaterTests
             _queue.RegisterHandler(new ReleaseEndedOrderHandler(
                 Orders,
                 _storage,
-                new ExcavatedMaterials(SurplusDoubles.Catalogue, [], [], new SurplusDoubles.FixedSoil())));
+                new ExcavatedMaterials(SurplusDoubles.Catalogue, [], [], new SurplusDoubles.FixedSoil()),
+                TerraformingSamples.Parameters));
             _queue.RegisterHandler<PlaceStockpileCommand>(new StockpileHandler(
                 Stockpiles,
                 new StockpilePlacement(_terrain, new Obstacles(), Orders, Stockpiles),

@@ -1,7 +1,7 @@
 # Historia 065b: El corte incompleto del plano se avisa
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (sesión r523-065b; CA-H065b-2 pendiente de captura; tras la 065a; en serie con la 063 por `PlanDrawing.cs`; sale de la 065 al partirla tras la previa r509, M3; criterios revisados por r507 y corregidos tras la previa r508)
+> **Estado**: Hecha (2026-12-25)
 > **Rama**: sesion/r523-065b
 > **Capa**: Presentación (triangulación y su aviso)
 > **Tipo**: Lógica + Visual
@@ -95,3 +95,6 @@ Autorrevisión r523 (filtro sin modelo antes: premisas y batería rápida en ver
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (no cambia: solo presentación).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

@@ -55,6 +55,38 @@ public class RoadRejectionTextsTests
     [Fact]
     public void NoOutcome_HasNoStatus() => Assert.Null(RoadRejectionTexts.StatusOf(null));
 
+    // CA-H147-1: the codes of an erasing order have the numbers of those of building, so they are read apart.
+    [Fact]
+    public void AnErasingOfSomethingGone_HasItsText() =>
+        Assert.Equal(
+            "tools.rejected.erase.no_such_target",
+            RoadRejectionTexts.OfErase(EditRoadRejections.NoSuchTarget).Value);
+
+    [Fact]
+    public void AnErasingOfSomethingThatDoesNotAdmitIt_HasItsText() =>
+        Assert.Equal(
+            "tools.rejected.erase.not_editable",
+            RoadRejectionTexts.OfErase(EditRoadRejections.NotEditable).Value);
+
+    // CA-H147-1: no erasing order is turned down as not buildable.
+    [Fact]
+    public void AnErasingThatIsNotBuildable_HasTheGeneralText() =>
+        Assert.Equal("tools.rejected.other", RoadRejectionTexts.OfErase(EditRoadRejections.NotBuildable).Value);
+
+    // CA-H147-2
+    [Fact]
+    public void AnErasingWithNoReason_IsAnOrderWithdrawn() =>
+        Assert.Equal("tools.rejected.withdrawn", RoadRejectionTexts.OfErase(ReasonCode.None).Value);
+
+    [Fact]
+    public void AnErasingWhoseResultChanged_HasItsText() =>
+        Assert.Equal(
+            "tools.rejected.result_changed", RoadRejectionTexts.OfErase(RejectionReasons.ResultChanged).Value);
+
+    [Fact]
+    public void AnErasingWithAnUnknownCode_HasTheGeneralText() =>
+        Assert.Equal("tools.rejected.other", RoadRejectionTexts.OfErase(new ReasonCode(77)).Value);
+
     // CA-H018b2b2-3: every text the panel and the mark of the queue can ask for exists in both languages.
     [Theory]
     [InlineData("tools.status.queued")]
@@ -66,6 +98,8 @@ public class RoadRejectionTextsTests
     [InlineData("tools.rejected.result_changed")]
     [InlineData("tools.rejected.withdrawn")]
     [InlineData("tools.rejected.other")]
+    [InlineData("tools.rejected.erase.no_such_target")]
+    [InlineData("tools.rejected.erase.not_editable")]
     public void EveryTextOfTheQueueAndTheRejection_IsInEachLanguage(string key)
     {
         var data = LocaleData.Base();

@@ -4,6 +4,7 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.MapGeneration;
+using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
@@ -23,9 +24,11 @@ public sealed class SessionRoadNetworkTests
     {
         var rules = Rules();
 
-        Assert.Equal(new RoadTypeLimits(3_000, 1_500, 4_000), Assert.Single(rules.Types));
+        // The dirt road and the footbridge, which copies its limits.
+        var limits = new RoadTypeLimits(3_000, 1_500, 4_000);
+        Assert.Equal([limits, limits with { IsFootbridge = true }], rules.Types);
         Assert.Equal(4_000, rules.MaxRoadWidthMm);
-        Assert.Equal(new Duration(1_800_000), Assert.Single(rules.SurfaceWorkPerM2));
+        Assert.Equal([new Duration(1_800_000), new Duration(1_800_000)], rules.SurfaceWorkPerM2);
     }
 
     // CA-MON019a1-1
@@ -70,21 +73,29 @@ public sealed class SessionRoadNetworkTests
         var degrees = SessionBase.TableOf<RoadType>(SessionFixture.Content).Get(0).MaxSlopeDeg;
         var exact = WadiSection.Tangent(degrees) * 1_000_000;
 
-        var rise = Assert.Single(Rules().Elevation.MaxRisePpmByType);
+        var rises = Rules().Elevation.MaxRisePpmByType;
 
-        Assert.Equal((int)Math.Floor(exact), rise);
-        Assert.Equal(267_949, rise);
-        Assert.True(rise <= exact);
+        // The dirt road and the footbridge, with the same maximum slope.
+        Assert.Equal([267_949, 267_949], rises);
+        Assert.Equal((int)Math.Floor(exact), rises[0]);
+        Assert.True(rises[0] <= exact);
     }
 
-    // CA-MON019a1-1
+    // Without the rules of the footbridges its sections would be built, and saved, as a road on the ground.
     [Fact]
-    public void Rules_HaveNoFootbridges()
+    public void Validate_OfAFootbridgeWithoutItsRules_RejectsItAsUnknownType()
     {
-        var rules = Rules();
+        var session = GameSession.Build(SessionFixture.Request());
+        var rules = session.Roads.Rules;
+        var without = new RoadPlanRules(
+            rules.MaxRoadWidthMm, rules.JunctionShape, rules.JunctionLimits, rules.Elevation, rules.Types,
+            rules.SurfaceWorkPerM2);
+        var handler = new BuildRoadHandler(
+            session.Roads.Network, session.Terraforming.RoadWorkOrders, session.Terrain, without);
 
-        Assert.Equal(8_000, rules.Elevation.SmoothingLengthMm);
-        Assert.Null(rules.Footbridge);
+        var verdict = handler.Validate(FootbridgeCommand(session), default);
+
+        Assert.Equal(BuildRoadRejections.UnknownType, verdict.Reason);
     }
 
     // CA-MON019a1-2
@@ -157,6 +168,24 @@ public sealed class SessionRoadNetworkTests
     }
 
     private static RoadPlanRules Rules() => GameSession.Build(SessionFixture.Request()).Roads.Rules;
+
+    // A plan the player could confirm as a road, drawn with the type of the footbridges.
+    private static BuildRoadCommand FootbridgeCommand(GameSession session)
+    {
+        var level = 97_000;
+        var plan = new RoadPlan([new RoadPlanSection(
+            new Stroke(
+                [new(new(20_000, 32_000), default, level), new(new(44_000, 32_000), default, level)],
+                [default(Primitive)]),
+            3_000,
+            TypeId: 1,
+            ProfileMode: RoadProfileMode.FixedGrade)]);
+        var evaluation = new PlanEvaluation();
+        var readers = new RoadStateReaders(session.Roads.Network, session.Terrain, session.Terraforming.RoadWorkOrders);
+        new RoadPlanEvaluator(session.Roads.Rules).Evaluate(plan, readers, evaluation);
+
+        return BuildRoads.CommandOf(plan, [RoadPlanMode.Straight], evaluation.Fingerprint());
+    }
 
     private static void Seed(RoadNetwork network)
     {

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Saving;
@@ -35,8 +36,8 @@ public sealed class WaterInputSources(
 
     public RiverBoundary Boundary { get; } = boundary;
 
-    /// <summary>The cells a load left for the first input to send again.</summary>
-    internal LoadedBedEdits LoadedBed { get; } = new(mountedBed);
+    /// <summary>What a load left for the first input to send again: cells and channels.</summary>
+    internal LoadedEdits Loaded { get; } = new(mountedBed);
 }
 
 /// <summary>
@@ -44,8 +45,9 @@ public sealed class WaterInputSources(
 /// valley of the seed before the save is read, so the works of the save reach it as the edits of the first input
 /// after the load (historia 048; ADR-0029 criterion 4). The mounted bed is let go at that first input: it is 4 bytes
 /// a cell (16 MB at 4 km) and a load only enters a session that has not stepped.
+/// It also notes that the first input owes the whole table of channels (obras hidráulicas 002).
 /// </summary>
-internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
+internal sealed class LoadedEdits(IReadOnlyList<Elevation> mountedBed)
 {
     private IReadOnlyList<Elevation>? _mountedBed = mountedBed;
     private CellIndex[] _pending = [];
@@ -94,16 +96,20 @@ internal sealed class LoadedBedEdits(IReadOnlyList<Elevation> mountedBed)
 }
 
 /// <summary>
-/// The channel edits of an input, out of the faces phase 1 changed, each with its final state (ADR-0008 D7; ADR-0020
-/// D1). It keeps the faces the solver has a channel on, so that a face put and removed within one step sends nothing.
-/// Derived, not saved: after a load the whole table goes again.
+/// The channel edits of an input: the faces phase 1 changed, each with its final state (ADR-0008 D7; ADR-0020 D1),
+/// and the open faces of the ditches that the changes of the step open, change or shut (obras hidráulicas 046). It
+/// keeps what the solver has, so that a face put and removed within one step sends nothing. Derived, not saved: after
+/// a load the whole table goes again.
 /// </summary>
-internal sealed class WaterChannelEdits
+/// <param name="minFaceLengthCm">The shortest length a face has for the water.</param>
+internal sealed class WaterChannelEdits(int minFaceLengthCm)
 {
-    // Only asked whether it holds a face, never walked: its order does not matter.
-    private readonly HashSet<int> _sent = [];
+    // Only looked up by face, never walked: its order does not matter.
+    private readonly Dictionary<int, ChannelFace> _sent = [];
 
-    public ChannelEdit[] Of(ITerrainReader terrain, ReadOnlySpan<FaceIndex> changed, bool everyChannel)
+    public ChannelEdit[] Of(
+        ITerrainReader terrain, ReadOnlySpan<FaceIndex> changed, ReadOnlySpan<CellIndex> changedCells,
+        bool everyChannel)
     {
         if (everyChannel)
         {
@@ -115,16 +121,18 @@ internal sealed class WaterChannelEdits
         {
             if (terrain.TryGetChannel(face, out var row))
             {
-                _sent.Add(face.Value);
-                edits.Add(new ChannelEdit(face, ChannelQuantisation.Of(row)));
-            }
-            else if (_sent.Remove(face.Value))
-            {
-                edits.Add(ChannelEdit.Removal(face));
+                Send(edits, face, ChannelQuantisation.Of(row, minFaceLengthCm));
             }
         }
 
-        return [.. edits];
+        // Without a canal in the water or among the changes there is no open face to look for, and most steps change
+        // nothing.
+        if (!changed.IsEmpty || (_sent.Count > 0 && !changedCells.IsEmpty))
+        {
+            UpdateOpenFaces(terrain, FacesNear(terrain.Shape, changed, changedCells), edits);
+        }
+
+        return ByFace(edits);
     }
 
     // The rows of a chunk come by face, but not those of the whole map: they are sorted at the end.
@@ -132,16 +140,110 @@ internal sealed class WaterChannelEdits
     {
         _sent.Clear();
         var edits = new List<ChannelEdit>();
+        var faces = new List<FaceIndex>();
         for (var chunk = 0; chunk < terrain.Shape.ChunkCount; chunk++)
         {
             foreach (var row in terrain.Channels(new TerrainChunk(chunk)))
             {
-                _sent.Add(row.Face.Value);
-                edits.Add(new ChannelEdit(row.Face, ChannelQuantisation.Of(row)));
+                faces.Add(row.Face);
+                Send(edits, row.Face, ChannelQuantisation.Of(row, minFaceLengthCm));
             }
         }
 
+        UpdateOpenFaces(terrain, FacesNear(terrain.Shape, CollectionsMarshal.AsSpan(faces), []), edits);
+
+        return ByFace(edits);
+    }
+
+    private void UpdateOpenFaces(ITerrainReader terrain, SortedSet<int> faces, List<ChannelEdit> edits)
+    {
+        foreach (var value in faces)
+        {
+            var face = new FaceIndex(value);
+            if (terrain.TryGetChannel(face, out _))
+            {
+                continue;
+            }
+
+            if (DitchOpenEnds.Of(terrain, face, minFaceLengthCm) is not { } open)
+            {
+                if (_sent.Remove(value))
+                {
+                    edits.Add(ChannelEdit.Removal(face));
+                }
+            }
+            else if (!_sent.TryGetValue(value, out var sent) || sent != open)
+            {
+                Send(edits, face, open);
+            }
+        }
+    }
+
+    private void Send(List<ChannelEdit> edits, FaceIndex face, ChannelFace channel)
+    {
+        _sent[face.Value] = channel;
+        edits.Add(new ChannelEdit(face, channel));
+    }
+
+    // The faces of the changed cells, of the cells of the changed faces and of their neighbours: an end or a corner
+    // looks at the cells beside it, and at the canals of the cells beside it.
+    private static SortedSet<int> FacesNear(
+        GridShape shape, ReadOnlySpan<FaceIndex> changed, ReadOnlySpan<CellIndex> changedCells)
+    {
+        var seeds = CellsOf(shape, changed, changedCells);
+        var cells = new HashSet<int>(seeds);
+        Span<int> around = stackalloc int[DitchCells.FacesAroundACell];
+        foreach (var seed in seeds)
+        {
+            foreach (var face in around[..DitchCells.FacesAround(shape, seed, around)])
+            {
+                cells.Add(face / 2);
+                if (DitchCells.TryGetNeighbour(shape, face, out var neighbour))
+                {
+                    cells.Add(neighbour);
+                }
+            }
+        }
+
+        // Only to fill a sorted set: the order of the walk does not reach the edits.
+        var faces = new SortedSet<int>();
+        foreach (var cell in cells)
+        {
+            foreach (var face in around[..DitchCells.FacesAround(shape, cell, around)])
+            {
+                faces.Add(face);
+            }
+        }
+
+        return faces;
+    }
+
+    // The changed cells and the two of each changed face; some may come twice.
+    private static List<int> CellsOf(
+        GridShape shape, ReadOnlySpan<FaceIndex> changed, ReadOnlySpan<CellIndex> changedCells)
+    {
+        var cells = new List<int>(changedCells.Length + (2 * changed.Length));
+        foreach (var cell in changedCells)
+        {
+            cells.Add(cell.Value);
+        }
+
+        foreach (var face in changed)
+        {
+            cells.Add(face.Value / 2);
+            if (DitchCells.TryGetNeighbour(shape, face.Value, out var neighbour))
+            {
+                cells.Add(neighbour);
+            }
+        }
+
+        return cells;
+    }
+
+    private static ChannelEdit[] ByFace(List<ChannelEdit> edits)
+    {
         edits.Sort((left, right) => left.Face.Value.CompareTo(right.Face.Value));
+
         return [.. edits];
     }
 }
@@ -519,7 +621,7 @@ public sealed class WaterProcesses
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(cellStates);
         ArgumentNullException.ThrowIfNull(moisture);
-        if (!sources.LoadedBed.IsOf(sources.Terrain.Shape))
+        if (!sources.Loaded.IsOf(sources.Terrain.Shape))
         {
             throw new ArgumentException("The mounted bed is not of the grid of the terrain.", nameof(sources));
         }
@@ -527,16 +629,19 @@ public sealed class WaterProcesses
         CellStates = cellStates;
         Requests = new WaterRequests(water.Ledger);
 
-        var inputs = new InputsProcess(sources, Requests);
+        var inputs = new InputsProcess(sources, Requests, water.MinChannelFaceLengthCm);
         All = Array.AsReadOnly<IStepProcess>(
         [
             inputs,
             new StepProcess(water, inputs),
-            new PublishProcess(water, Publication),
+            new PublishProcess(water, inputs, this),
             new CellStatesProcess(water, Publication, cellStates, moisture),
         ]);
         State = new WaterStateHashing(water, sources, Requests, Publication, cellStates);
     }
+
+    /// <summary>What the developer follows the water with (story montaje 047); null in a game nobody follows.</summary>
+    internal WaterDiagnostics? Diagnostics { get; set; }
 
     public WaterRequests Requests { get; }
 
@@ -552,14 +657,17 @@ public sealed class WaterProcesses
     public ISavableState State { get; }
 
     // 2a: the edits of phase 1, the requests since the last 2a, the rain and the river of the step.
-    private sealed class InputsProcess(WaterInputSources sources, WaterRequests requests) : IStepProcess
+    private sealed class InputsProcess(WaterInputSources sources, WaterRequests requests, int minFaceLengthCm)
+        : IStepProcess
     {
         public ProcessDescriptor Descriptor { get; } =
             new("water.inputs", StepPhase.PerStep, Cadence.EveryStep, [], []);
 
-        private readonly WaterChannelEdits _channels = new();
+        private readonly WaterChannelEdits _channels = new(minFaceLengthCm);
 
         public WaterStepInput Input { get; private set; } = new();
+
+        public int CellCount => sources.Terrain.Shape.CellCount;
 
         public void Run(in StepContext context)
         {
@@ -580,7 +688,7 @@ public sealed class WaterProcesses
         // A set published by an earlier step was already used by it. What a load left goes with the first one.
         private IReadOnlyList<BedElevationEdit> EditsOf(long step)
         {
-            var resent = sources.LoadedBed.Take();
+            var resent = sources.Loaded.Take();
             var changed = sources.TerrainChanges.Step == step
                 ? sources.TerrainChanges.ChangedCells
                 : ReadOnlySpan<CellIndex>.Empty;
@@ -596,7 +704,8 @@ public sealed class WaterProcesses
         private ChannelEdit[] ChannelEditsOf(long step) => _channels.Of(
             sources.Terrain,
             sources.TerrainChanges.Step == step ? sources.TerrainChanges.ChangedFaces : ReadOnlySpan<FaceIndex>.Empty,
-            sources.LoadedBed.TakeEveryChannel());
+            sources.TerrainChanges.Step == step ? sources.TerrainChanges.ChangedCells : ReadOnlySpan<CellIndex>.Empty,
+            sources.Loaded.TakeEveryChannel());
     }
 
     // 2b: the step k, planned with the summary of k − R. The queue to the main thread is attended inline here, as in
@@ -623,7 +732,7 @@ public sealed class WaterProcesses
     }
 
     // 2c: what the other processes of the phase read. The step that closes the day asks for its photo.
-    private sealed class PublishProcess(WaterSimulation water, WaterPublication publication) : IStepProcess
+    private sealed class PublishProcess(WaterSimulation water, InputsProcess inputs, WaterProcesses owner) : IStepProcess
     {
         public ProcessDescriptor Descriptor { get; } =
             new("water.publish", StepPhase.PerStep, Cadence.EveryStep, ["water.step"], []);
@@ -632,10 +741,11 @@ public sealed class WaterProcesses
         {
             if (context.ClosesDay)
             {
-                publication.RequestSheet();
+                owner.Publication.RequestSheet();
             }
 
-            publication.Publish(context.Step, water);
+            owner.Publication.Publish(context.Step, water);
+            owner.Diagnostics?.Note(inputs.Input, inputs.CellCount, context.Step, owner.Publication);
         }
     }
 

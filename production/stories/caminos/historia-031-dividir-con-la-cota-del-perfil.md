@@ -1,6 +1,6 @@
 # Historia 031: Dividir un tramo usa la cota del perfil
 
-> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-26) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo M2 (medio) de `2026-12-19-caminos-revision-independiente.md` (r357): `EditRoadHandlers.cs:262` y `:280-293` (`SplitSectionHandler.HeightAt` interpola linealmente entre las cotas de los dos nodos sea cual sea `ProfileMode`); la construcción ya usa la cota del perfil (`RoadTerraformingRequest.cs:92-93`, `RoadPlanElevation.ImposedByTheNetwork`, `TerrainFollowingProfile.cs:427-447`). Es TD-480.
 > **Especificación**: `caminos` (aprobada), perfil y edición · **ADR**: ADR-0001
 
@@ -32,3 +32,6 @@ Depende de: 011 (hecha). Registro: `hallazgos-abiertos.md` (r357). Cierra TD-480
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

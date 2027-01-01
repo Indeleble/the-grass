@@ -31,6 +31,12 @@ public class MagnetAnnouncementTests
     // The centre of a road in line through it, from (40 m, 50 m) to (60 m, 50 m), and of a star.
     private static readonly Mm2 Centre = new(50_000, 50_000);
 
+    // An oblique section, and the foot on it of a point by (55.3 m, 43.1 m): rounded, it falls a third of a micrometre
+    // past the axis, seen from the south.
+    private static readonly Mm2 ObliqueStart = new(50_000, 40_000);
+    private static readonly Mm2 ObliqueEnd = new(80_000, 50_000);
+    private static readonly Mm2 FootOnTheOblique = new(55_674, 41_891);
+
     private static readonly MagnetJoinRules Rules = new(TestStrokeLimits.Junctions, WidthMm);
 
     // On the line from (100 m, 100 m) to the bend at (120 m, 100 m), 5 m before it: the minimum radius of 3 m rounds
@@ -221,6 +227,45 @@ public class MagnetAnnouncementTests
         Assert.Equal(new TextKey("tools.snap.crossing"), announcement?.Text);
     }
 
+    // Previa r1044, finding 5: the foot on an oblique section is rounded to the millimetre, here a fraction of one past
+    // its axis, and the straight line to it from the other side is still no crossing, in the network or in the plan.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OnAnObliqueSection_WithTheFootRoundedPastItsAxis_IsAJunctionInT(bool inThePlan)
+    {
+        var onIt = inThePlan ? OnAnObliqueSpanOfThePlan() : OnAnObliqueSectionOfTheNetwork();
+        _plan.PlacePoint(60, 60);
+
+        Assert.Equal(MagnetJoin.TJunction, Announce(onIt)?.Join);
+    }
+
+    // Previa r1044, finding 5: the same on the way out of such a foot.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LeavingAFootRoundedPastAnObliqueSection_IsNoCrossing(bool inThePlan)
+    {
+        _ = inThePlan ? OnAnObliqueSpanOfThePlan() : OnAnObliqueSectionOfTheNetwork();
+        var stroke = FinishedStroke((60, 60), (70, 60));
+        _plan.PlacePoint(FootOnTheOblique.X / 1000.0, FootOnTheOblique.Z / 1000.0);
+
+        Assert.Equal(MagnetJoin.Extend, Announce(OnThePlan(stroke, 0))?.Join);
+    }
+
+    // Previa r1044, finding 5: ending a few millimetres past the oblique axis is still a crossing.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EndingJustPastAnObliqueSection_IsStillACrossingInX(bool inThePlan)
+    {
+        _ = inThePlan ? OnAnObliqueSpanOfThePlan() : OnAnObliqueSectionOfTheNetwork();
+        var stroke = FinishedStroke((FootOnTheOblique.X / 1000.0, (FootOnTheOblique.Z - 3) / 1000.0), (55, 30));
+        _plan.PlacePoint(60, 60);
+
+        Assert.Equal(MagnetJoin.Crossing, Announce(OnThePlan(stroke, 0))?.Join);
+    }
+
     // Previa r572 M1: a curved road leaves the node along its tangent, as the evaluator reads it (AxisBranch), not
     // along its first chord, which strays from it by up to half the angle of a chord. Branches 1° either side of
     // union_angulo_min_grados from the tangent, on the side where the chord would give the other answer.
@@ -314,6 +359,43 @@ public class MagnetAnnouncementTests
         Assert.Equal(expected, announcement?.Join);
     }
 
+    // Story 079: the stroke in progress is split at its curves as well, so a T on one of its spans is read off its
+    // fitted line too.
+    [Theory]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.TJunction)]
+    public void OnTheLineOfTheStrokeInProgressNextToARoundedBend_TheAngleIsToTheFittedLine(double fromTheLine, MagnetJoin expected)
+    {
+        foreach (var (x, z) in new[] { (100, 100), (120, 100), BendOf60DegreesFrom(120, 100), (170, 120) })
+        {
+            _plan.PlacePoint(x, z);
+        }
+
+        PlaceAt(FootNextToTheBend, fromTheLine, metres: 12);
+        var foot = new MagnetResult(FootNextToTheBend, default, MagnetTarget.PlanSpan) { PointIndex = -1 };
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(expected, announcement?.Join);
+    }
+
+    // Story 079 (guard): with a rounded bend in the stroke in progress as well, the section the click ends starts at a
+    // node of that curve, and the plan is still read as fitted.
+    [Theory]
+    [InlineData(-29.5, MagnetJoin.CannotJoin)]
+    [InlineData(-30.5, MagnetJoin.TJunction)]
+    public void AfterABendOfTheStrokeInProgress_TheAngleIsStillToTheFittedLine(double fromTheLine, MagnetJoin expected)
+    {
+        var stroke = FinishedStroke((100, 100), (120, 100), BendOf60DegreesFrom(120, 100));
+        var foot = new MagnetResult(FootNextToTheBend, default, MagnetTarget.PlanSpan) { Stroke = stroke, PointIndex = -1 };
+        _plan.PlacePoint(100, 112);
+        PlaceAt(FootNextToTheBend, fromTheLine, metres: 12);
+
+        var announcement = MagnetAnnouncement.Of(foot, _plan, Publish(), Rules, WithTheClick(foot));
+
+        Assert.Equal(expected, announcement?.Join);
+    }
+
     // CA-H046b-5: the new branch is read off the fitted stroke of the click as well, up to the cursor: a join to a
     // middle point of the plan still has its two branches and the new one.
     [Fact]
@@ -391,6 +473,20 @@ public class MagnetAnnouncementTests
     }
 
     private MagnetAnnouncement? Announce(MagnetResult result) => MagnetAnnouncement.Of(result, _plan, Publish(), Rules);
+
+    private MagnetResult OnAnObliqueSectionOfTheNetwork()
+    {
+        var section = AddSection(
+            _network.AddNode(ObliqueStart, 0), ObliqueStart, _network.AddNode(ObliqueEnd, 0), ObliqueEnd);
+        return new(FootOnTheOblique, new Anchor(AnchorKind.Segment, section.Value), MagnetTarget.Section) { PointIndex = -1 };
+    }
+
+    private MagnetResult OnAnObliqueSpanOfThePlan()
+    {
+        var stroke = FinishedStroke(
+            (ObliqueStart.X / 1000.0, ObliqueStart.Z / 1000.0), (ObliqueEnd.X / 1000.0, ObliqueEnd.Z / 1000.0));
+        return new(FootOnTheOblique, default, MagnetTarget.PlanSpan) { Stroke = stroke, PointIndex = -1 };
+    }
 
     private MagnetResult OnTheSection(Mm2 foot) =>
         new(foot, new Anchor(AnchorKind.Segment, _section), MagnetTarget.Section) { PointIndex = -1 };

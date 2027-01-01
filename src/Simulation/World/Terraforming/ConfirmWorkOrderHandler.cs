@@ -29,10 +29,12 @@ public sealed class ConfirmWorkOrderHandler(WorkOrderValidation validation, Work
     // Evaluated again rather than kept from Validate: nothing changes between the two.
     public long Apply(in ConfirmWorkOrderCommand command, in CommandContext context)
     {
+        WorkOrderPart[] parts = [.. WorkOrderBatch.PartsOf(command)];
         WorkOrderId[] created =
         [
-            .. EvaluateAll(command).Select(evaluation => orders.Create(
-                [.. evaluation.Segments], [.. evaluation.Footprint], [.. evaluation.Walls])),
+            .. WorkOrderBatch.EvaluateAll(validation, parts).Select((evaluation, at) => orders.Create(
+                [.. evaluation.Segments], [.. evaluation.Footprint], [.. evaluation.Walls],
+                shapes: parts[at].Shapes)),
         ];
         if (created.Length > 1)
         {

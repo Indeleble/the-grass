@@ -27,6 +27,7 @@
 - [ ] CA-05a, CA-05b, CA-05c: balances exactos tras cada paso.
 - [ ] CA-37: 100 encargos en 365 días, mismo hash en dos ejecuciones.
 - [ ] CA-92a, CA-92b: sin marcas de herramienta en el estado.
+- [ ] CA-COSTE-R1 (revisiones «m2, m3» y previa de r878): en una partida montada con caminos construidos y con encargo, se mide el coste por paso de `RoadWorkProcess` y el de una consulta `IRoadFootprintReader.IsRoad` y `At`, que montan de nuevo la huella y los niveles de cada tramo vivo con encargo (`IRoadWorkOrderReader.TryGetFootprint`). Los datos (número de tramos, µs y memoria reservada) se anotan en Evidencias, y la sesión o escribe la historia de arreglo en `Lista` o descarta con el motivo escrito. No se queda apuntado.
 
 ## Hash montado
 No lo cambia (solo tests). El soak se compara con la línea base renovada tras montaje 020b.

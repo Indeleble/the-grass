@@ -1,7 +1,7 @@
 # Historia 031: Subida del terreno con miles de trozos sucios
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (CA-1 a CA-3 cumplidos; CA-4 pendiente de remedir en reposo: p50 cumple, p99 con carga 2,9–3,6 ms. Abierta el 2026-12-18 por el CA-H019c-5 de la 019c; 1 archivo de producción)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -74,3 +74,6 @@ Una pasada (sesión sin ventana, tras el filtro sin modelo). Veredicto: **aproba
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

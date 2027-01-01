@@ -6,9 +6,12 @@
 // what the twin keeps for it (CA-HID029c-3).
 //
 // It also counts what makes the state invalid (CA-HID029c-6, D42): cells with negative water, faces with a flow
-// that is not finite, and cells whose bed plus water does not fit the int32 surface of the core.
+// that is not finite, and cells whose bed plus water does not fit the int32 surface of the core. The flows of the
+// channels are counted too, by the records of the chunk: nothing in the core would stop one that is not finite.
 //
-// One thread per chunk: no thread writes what another writes, but for the three counters of the header.
+// The deepest water over the floor of a ditch (ADR-0020 D4) sets the substeps of the channels in the planner.
+//
+// One thread per chunk: no thread writes what another writes, but for the counters of the header.
 
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 
@@ -17,9 +20,16 @@ layout(set = 0, binding = 0, std430) restrict readonly buffer Water { int water[
 layout(set = 0, binding = 1, std430) restrict readonly buffer Flow { float flow[]; };
 layout(set = 0, binding = 2, std430) restrict readonly buffer Bed { int bed[]; };
 
-// The header (negative cells, faces not finite, the overflows of the sources, surfaces beyond int32), then five
-// words per chunk: volume low and high (D41), wet cells, deepest film and highest surface.
+// The header (negative cells, faces not finite, the overflows of the sources, surfaces beyond int32, channels not
+// finite), then six words per chunk: volume low and high (D41), wet cells, deepest film, highest surface and deepest
+// water over the floor of a ditch.
 layout(set = 0, binding = 3, std430) restrict buffer Summary { uint summary[]; };
+
+// The channels, as water_step.glsl has them: the header of each chunk, a flow per record and side in the copy that
+// holds the state, and the records.
+layout(set = 1, binding = 0, std430) restrict readonly buffer ChannelHeaders { uint channel_headers[]; };
+layout(set = 1, binding = 1, std430) restrict readonly buffer ChannelFlow { float channel_flow[]; };
+layout(set = 1, binding = 2, std430) restrict readonly buffer ChannelTable { uint channel_table[]; };
 
 layout(push_constant, std430) uniform Grid
 {
@@ -30,7 +40,7 @@ layout(push_constant, std430) uniform Grid
 
     // WaterKernelCoefficients.UnitsPerElevationUnit: water units of depth in one unit of elevation.
     uint units_per_elevation_unit;
-    uint padding_1;
+    uint cell_side_cm;
     uint padding_2;
     uint padding_3;
 } grid;
@@ -38,9 +48,13 @@ layout(push_constant, std430) uniform Grid
 const uint NEGATIVE_CELLS = 0u;
 const uint FACES_NOT_FINITE = 1u;
 const uint SURFACES_BEYOND_INT32 = 3u;
-const uint HEADER_WORDS = 4u;
-const uint CHUNK_WORDS = 5u;
+const uint CHANNELS_NOT_FINITE = 4u;
+const uint HEADER_WORDS = 5u;
+const uint CHUNK_WORDS = 6u;
 const int INT32_MAX = 2147483647;
+const uint MASK_WORDS = 8u;
+
+#include "water_ditch.glsl"
 
 // The counters of one chunk, added to the header once.
 struct Faults
@@ -50,6 +64,11 @@ struct Faults
     uint beyond;
 };
 
+bool is_not_finite(float value)
+{
+    return isnan(value) || isinf(value);
+}
+
 void count_faults(uint cell, inout Faults faults)
 {
     int units = water[cell];
@@ -57,8 +76,39 @@ void count_faults(uint cell, inout Faults faults)
     faults.beyond += bed[cell] > 0 && units > INT32_MAX - bed[cell] ? 1u : 0u;
     for (uint face = cell * 2u; face < cell * 2u + 2u; face++)
     {
-        faults.not_finite += isnan(flow[face]) || isinf(flow[face]) ? 1u : 0u;
+        faults.not_finite += is_not_finite(flow[face]) ? 1u : 0u;
     }
+}
+
+// The cells of a chunk with a ditch.
+uint record_count(uint chunk)
+{
+    uint header = chunk * CHANNEL_HEADER_WORDS;
+    uint records = 0u;
+    for (uint word = 0u; word < MASK_WORDS; word++)
+    {
+        records += uint(bitCount(channel_headers[header + MASK_WORD + word]));
+    }
+
+    return records;
+}
+
+uint channels_not_finite(uint chunk, uint records)
+{
+    uint first = channel_headers[chunk * CHANNEL_HEADER_WORDS] * 2u;
+    uint count = 0u;
+    for (uint slot = first; slot < first + records * 2u; slot++)
+    {
+        count += is_not_finite(channel_flow[slot]) ? 1u : 0u;
+    }
+
+    return count;
+}
+
+// Depths round up, so that a film never reads as dry; in uint, as water + 3 may not fit int32.
+uint rounded_up(uint water_units)
+{
+    return (water_units + grid.units_per_elevation_unit - 1u) / grid.units_per_elevation_unit;
 }
 
 void main()
@@ -74,6 +124,8 @@ void main()
     uint wet = 0u;
     uint deepest = 0u;
     int highest = 0;
+    uint deepest_in_ditch = 0u;
+    uint records = record_count(chunk);
     Faults faults = Faults(0u, 0u, 0u);
     for (uint row = 0u; row < grid.chunk_side; row++)
     {
@@ -87,8 +139,7 @@ void main()
                 continue;
             }
 
-            // Depths round up, so that a film never reads as dry; in uint, as water + 3 may not fit int32.
-            uint depth = (uint(units) + grid.units_per_elevation_unit - 1u) / grid.units_per_elevation_unit;
+            uint depth = rounded_up(uint(units));
             int surface = bed[cell] / int(grid.units_per_elevation_unit) + int(depth);
             highest = wet == 0u || surface > highest ? surface : highest;
             deepest = max(deepest, depth);
@@ -96,6 +147,14 @@ void main()
             uint low = volume.x + uint(units);
             volume.y += low < volume.x ? 1u : 0u;
             volume.x = low;
+            // Most chunks have no ditch: their cells do not look for a record.
+            uint record = records == 0u ? NO_RECORD : record_at(chunk, row * grid.chunk_side + column);
+            if (record != NO_RECORD)
+            {
+                uint drop = ditch_drop(record, grid.units_per_elevation_unit);
+                uint over_floor = depth_in_ditch(record, uint(units), drop, grid.cell_side_cm);
+                deepest_in_ditch = max(deepest_in_ditch, rounded_up(over_floor));
+            }
         }
     }
 
@@ -105,6 +164,7 @@ void main()
     summary[at + 2u] = wet;
     summary[at + 3u] = deepest;
     summary[at + 4u] = uint(highest);
+    summary[at + 5u] = deepest_in_ditch;
     if (faults.negative > 0u)
     {
         atomicAdd(summary[NEGATIVE_CELLS], faults.negative);
@@ -118,5 +178,11 @@ void main()
     if (faults.beyond > 0u)
     {
         atomicAdd(summary[SURFACES_BEYOND_INT32], faults.beyond);
+    }
+
+    uint channels = channels_not_finite(chunk, records);
+    if (channels > 0u)
+    {
+        atomicAdd(summary[CHANNELS_NOT_FINITE], channels);
     }
 }

@@ -1,7 +1,7 @@
 # Historia 065a: Las tiras que pasan junto a sí mismas se parten
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (sesión r516-065a; antes de la 065b y en serie con la 063 por `PlanMarkModel.cs`)
+> **Estado**: Hecha (2026-12-25)
 > **Rama**: sesion/r516-065a
 > **Capa**: Simulación (corte de piezas y razón del evaluador) + Presentación (texto de la razón)
 > **Tipo**: Lógica
@@ -135,3 +135,6 @@ Autorrevisión de la sesión r516 (filtro sin modelo antes: premisas sin hallazg
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1 12:00).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

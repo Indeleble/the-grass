@@ -9,15 +9,15 @@ namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
 /// D90 (montaje 018): the optimizations of the twin change how long it takes, never a bit of its state. The hash was
-/// taken from the twin before any of them; a river, a deep pool, films and an outlet go through every branch of the
-/// face (film, carry, cap, the cube root above its limit).
+/// taken from the twin before any of them, and again when story hidrologia 059 changed the θ diffusion; a river, a
+/// deep pool, films and an outlet go through every branch of the face (film, carry, cap, the cube root above its limit).
 /// </summary>
 public class CpuWaterSolverGoldenTests
 {
     private const int Metre = WaterTestValley.UnitsPerMetre;
     private const int Width = 96;
     private const int Height = 64;
-    private const ulong ExpectedHash = 0x8565_5535_01BB_1D12UL;
+    private const ulong ExpectedHash = 0x1D30_8E37_73A0_9F79UL;
 
     private static readonly WaterSolverParameters Parameters =
         WaterTestValley.Parameters with { ActivationPeriodSubsteps = 8 };

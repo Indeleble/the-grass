@@ -3,6 +3,7 @@ using TheGrass.Content;
 using TheGrass.Game.Valley;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tests.Hosting;
+using TheGrass.Presentation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Presentation.Tests.Tools;
@@ -49,12 +50,50 @@ public sealed class TerrainToolControlsDataTests
         Assert.False(Resolver.TryResolve(Profile("no_tool"), new KeyPress("PageUp", string.Empty), InputGesture.Press, Always.Met, out _));
     }
 
-    private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
-
-    private sealed class Always : IActionConditions
+    /// <summary>Story tools 088d3b3 (CA-25e): the key answers whatever the sub-tool of the terrain tool.</summary>
+    [Theory]
+    [InlineData("terrain_level")]
+    [InlineData("terrain_excavate")]
+    [InlineData("terrain_fill")]
+    [InlineData("terrain_sloped_plane")]
+    [InlineData("terrain_terrace")]
+    [InlineData("terrain_wall")]
+    public void BaseData_TerrainProfiles_CtrlShiftZCancelsTheLastOrder(string profile)
     {
-        public static readonly Always Met = new();
+        var press = new KeyPress("KeyZ", "z", KeyModifiers.Ctrl | KeyModifiers.Shift);
 
-        public bool IsMet(string action) => true;
+        Assert.True(Resolver.TryResolve(Profile(profile), press, InputGesture.Press, Always.Met, out var action));
+        Assert.Equal("cancel_last_order", action);
+        Assert.Equal("tools", Controls.Bindings.Single(binding => binding.Action == action).Context);
     }
+
+    [Theory]
+    [InlineData("no_tool")]
+    [InlineData("roads_draw")]
+    [InlineData("roads_edit")]
+    [InlineData("roads_path")]
+    [InlineData("roads_footbridge")]
+    public void BaseData_OutsideTheTerrainTool_CtrlShiftZDoesNothing(string profile)
+    {
+        var press = new KeyPress("KeyZ", "z", KeyModifiers.Ctrl | KeyModifiers.Shift);
+
+        Assert.False(Resolver.TryResolve(Profile(profile), press, InputGesture.Press, Always.Met, out _));
+    }
+
+    /// <summary>Story tools 088d3b4 (camera and controls, rule 20): a Ctrl combination is named by its letter.</summary>
+    [Theory]
+    [InlineData("KeyW", "z", true)] // AZERTY
+    [InlineData("KeyZ", "w", false)] // AZERTY
+    [InlineData("KeyY", "z", true)] // QWERTZ
+    [InlineData("KeyZ", "y", false)] // QWERTZ
+    public void BaseData_CtrlShiftZ_FollowsTheLetterOfTheLayout(string physicalKey, string letter, bool cancels)
+    {
+        var press = new KeyPress(physicalKey, letter, KeyModifiers.Ctrl | KeyModifiers.Shift);
+
+        Resolver.TryResolve(Profile("terrain_excavate"), press, InputGesture.Press, Always.Met, out var action);
+
+        Assert.Equal(cancels, action == "cancel_last_order");
+    }
+
+    private static InputProfile Profile(string id) => Controls.Catalogue.Profiles.Single(profile => profile.Id == id);
 }

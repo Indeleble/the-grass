@@ -5,19 +5,52 @@ using TheGrass.Simulation.Geometry;
 
 namespace TheGrass.Simulation.Roads;
 
+/// <summary>The smallest box of the map that holds an axis, to leave out what cannot meet it. Its sides are part of it.</summary>
+internal readonly record struct AxisBox(int MinX, int MinZ, int MaxX, int MaxZ)
+{
+    public static AxisBox Of(ReadOnlySpan<Mm2> axis)
+    {
+        var box = Of(axis[0], axis[^1]);
+        foreach (var vertex in axis)
+        {
+            box = new(
+                Math.Min(box.MinX, vertex.X), Math.Min(box.MinZ, vertex.Z), Math.Max(box.MaxX, vertex.X), Math.Max(box.MaxZ, vertex.Z));
+        }
+
+        return box;
+    }
+
+    public static AxisBox Of(Mm2 from, Mm2 to) =>
+        new(Math.Min(from.X, to.X), Math.Min(from.Z, to.Z), Math.Max(from.X, to.X), Math.Max(from.Z, to.Z));
+
+    public bool Meets(AxisBox other) =>
+        MinX <= other.MaxX && other.MinX <= MaxX && MinZ <= other.MaxZ && other.MinZ <= MaxZ;
+
+    public bool IsWithin(Mm2 point, int distanceMm) =>
+        point.X >= (long)MinX - distanceMm && point.X <= (long)MaxX + distanceMm
+        && point.Z >= (long)MinZ - distanceMm && point.Z <= (long)MaxZ + distanceMm;
+}
+
+/// <summary>The sampled axis of every section of a plan and its box, made once for all its sections.</summary>
+internal readonly record struct SampledPlan(Mm2[][] Axes, AxisBox[] Boxes)
+{
+    public static SampledPlan Of(Mm2[][] axes) => new(axes, [.. axes.Select(axis => AxisBox.Of(axis))]);
+}
+
 /// <summary>A plan section and what it is resolved against: the network, the rules and the other sections of the plan.</summary>
 internal sealed class SectionContext
 {
-    /// <param name="planAxes">The sampled axes of every section of the plan, this one at <paramref name="index"/>.</param>
-    public SectionContext(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, Mm2[][] planAxes, int index)
+    /// <param name="sampled">Every section of the plan sampled, this one at <paramref name="index"/>.</param>
+    public SectionContext(IRoadNetworkReader roads, IRoadRulesReader rules, RoadPlan plan, SampledPlan sampled, int index)
     {
         Roads = roads;
         Rules = rules;
         Plan = plan;
-        PlanAxes = planAxes;
+        PlanAxes = sampled.Axes;
+        PlanBoxes = sampled.Boxes;
         Index = index;
         Section = plan.Sections[index];
-        Axis = planAxes[index];
+        Axis = sampled.Axes[index];
         SpacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         Near = RoadPlanTopology.Near(roads, rules, Axis, Section.WidthMm);
         OnItsLevel = [.. Near.Where(near => !FootbridgePlan.AreOnTwoLevels(rules, Section.TypeId, near.Section.TypeId))];
@@ -31,6 +64,9 @@ internal sealed class SectionContext
 
     /// <summary>The sampled axes of every section of the plan.</summary>
     public Mm2[][] PlanAxes { get; }
+
+    /// <summary>The box of each of <see cref="PlanAxes"/>.</summary>
+    public AxisBox[] PlanBoxes { get; }
 
     /// <summary>The index of this section in the plan.</summary>
     public int Index { get; }
@@ -79,58 +115,183 @@ internal sealed class SectionContext
     }
 }
 
+/// <summary>The road an end is anchored to, as the network has it now, and the foot of the end on it.</summary>
+internal readonly record struct AnchoredRoad(NearSection Road, Mm2 Foot)
+{
+    // Technical, not of design: the foot and the cuts of a road are rounded to the millimetre, so the axis of a part
+    // is up to 1 mm off that of the road for each time it was cut. Far below the spacing between two nodes.
+    private const int RoundingMm = 5;
+
+    /// <summary>
+    /// The section named by the anchor or, if it was split since, the live part of its road that holds the point:
+    /// the closest one and, of two as close, the one of lower id. None if no live section holds it. The foot stays
+    /// the one on the section the player saw.
+    /// </summary>
+    public static AnchoredRoad? Of(IRoadNetworkReader roads, StrokePoint point)
+    {
+        var id = new RoadSectionId(point.Anchor.EntityId);
+        var named = new NearSection(roads.Section(id), roads.Axis(id));
+        var foot = RoadPlanTopology.ClosestOn(named.Axis, point.Position).Position;
+        var state = named.Section.Condition.State;
+        if (!RoadSectionTransitions.IsFinal(state))
+        {
+            return new(named, foot);
+        }
+
+        return state == RoadSectionState.Split && PartWith(roads, named.Section.Road, foot) is { } part
+            ? new(part, foot)
+            : null;
+    }
+
+    private static NearSection? PartWith(IRoadNetworkReader roads, RoadId road, Mm2 foot)
+    {
+        var parts = roads
+            .SectionsNear(new(foot.X - RoundingMm, foot.Z - RoundingMm), new(foot.X + RoundingMm, foot.Z + RoundingMm))
+            .Where(id => roads.Section(id).Road == road)
+            .Select(id => new AxisCandidate(id.Value, roads.Axis(id)))
+            .ToArray();
+
+        return AxisQueries.ClosestPointOnAxis(foot, parts, RoundingMm) is { } closest
+            ? new(roads.Section(new(closest.SegmentId)), roads.Axis(new(closest.SegmentId)))
+            : null;
+    }
+}
+
+/// <summary>A section of the plan that an end touches, and the foot of the end on its axis.</summary>
+internal readonly record struct PlanFoot(int Section, Mm2 Foot);
+
+/// <summary>What one end of a plan section asks for, before the ends that join each other agree (PlanEndGroups).</summary>
+/// <param name="Point">The point as drawn.</param>
+/// <param name="Network">Where the network puts the end: its anchor, its axis or contact with it.</param>
+/// <param name="JoinedEnd">The end of another section it joins (PlanEndGroups.EndIndex).</param>
+/// <param name="Interior">The foot it has on another section of the plan, away from the ends of that one.</param>
+/// <param name="IsPlanNode">A node of the plan (CA-H079-7b): it stays at its point, and those that join it go there.</param>
+internal readonly record struct ProposedEnd(
+    StrokePoint Point, RoadStop? Network = null, int? JoinedEnd = null, PlanFoot? Interior = null, bool IsPlanNode = false);
+
 /// <summary>
-/// Where the two ends of a plan section go: onto the node or the section it is anchored to, onto an axis it lies
-/// on, or onto a road whose surface it touches (rule 11, «Unión de extremos»).
+/// What the two ends of a plan section join: the node or the section they are anchored to, an axis they lie on, a
+/// road whose surface they touch, or another section of the plan (rule 11, «Unión de extremos»). It reads the
+/// network and the drawn plan, never the other ends, so it is the same whatever the order of the sections.
 /// </summary>
 internal sealed class SectionEnds
 {
+    // Technical, not of design: a foot on an oblique road is rounded to the millimetre in x and in z, so two strokes that
+    // leave it (the magnet) go on from each other up to that far off the road they cross.
+    private const int OnAStreetSquaredMm2 = 2;
+
+    // No less than the root of OnAStreetSquaredMm2.
+    private const int OnAStreetMm = 2;
+
     private readonly SectionContext _section;
-    private readonly bool _withThePlan;
 
     public SectionEnds(SectionContext section)
-        : this(section, withThePlan: true)
-    {
-    }
-
-    // Without the plan, an end is resolved only by the rules that do not depend on the other sections: anchor,
-    // axis of the network and contact with it. They are the same whatever the order of the sections.
-    private SectionEnds(SectionContext section, bool withThePlan)
     {
         _section = section;
-        _withThePlan = withThePlan;
-        var points = section.Section.Stroke.Points;
-        var start = Resolve(points[0], startTouch: null);
-        var end = Resolve(points[^1], start.Touch);
-        (Start, End) = (start.Stop, end.Stop);
-        PlanJoins = [.. new[] { start.Join, end.Join }.Where(join => join is not null).Select(join => join!.Value)];
+        var start = ProposeEnd(isItsEnd: false, startTouch: null);
+        Start = start.End;
+        End = ProposeEnd(isItsEnd: true, start.Touch).End;
     }
 
-    public RoadStop Start { get; }
+    public int WidthMm => _section.Section.WidthMm;
 
-    public RoadStop End { get; }
+    public ProposedEnd Start { get; }
 
-    /// <summary>The ends of this section moved onto other sections of the plan, which pass through them.</summary>
-    public IReadOnlyList<PlanEndJoin> PlanJoins { get; }
+    public ProposedEnd End { get; }
 
-    private ResolvedEnd Resolve(StrokePoint point, Touch? startTouch)
+    private Proposal ProposeEnd(bool isItsEnd, Touch? startTouch)
+    {
+        var point = PointAt(_section.Section.Stroke, isItsEnd);
+
+        return point.Anchor.Kind == AnchorKind.None && EndThatGoesOnFrom(point.Position, isItsEnd) is { } next
+            ? AtANodeOfThePlan(point, next)
+            : Propose(point, startTouch);
+    }
+
+    private static StrokePoint PointAt(Stroke stroke, bool isItsEnd) => isItsEnd ? stroke.Points[^1] : stroke.Points[0];
+
+    // Where a stroke is split, at its curves or at a click with no turn, one section goes on smoothly from the other: it
+    // is a node of the plan and not the end of a stroke, which «Unión de extremos» would move onto the road it touches.
+    // [PREGUNTA: aplicada la recomendada] A stroke that starts exactly where another ends, with no turn, is the same drawing.
+    private int? EndThatGoesOnFrom(Mm2 point, bool isItsEnd)
+    {
+        var sections = _section.Plan.Sections;
+        for (var end = 0; end < 2 * sections.Length; end++)
+        {
+            var (other, isTheOthersEnd) = (sections[end / 2], end == PlanEndGroups.EndIndex(end / 2, isItsEnd: true));
+            if (end / 2 != _section.Index
+                && PointAt(other.Stroke, isTheOthersEnd).Position == point
+                && !FootbridgePlan.AreOnTwoLevels(_section.Rules, _section.Section.TypeId, other.TypeId)
+                && SmoothJoin.HeadingsAt(
+                    point,
+                    (BranchOf(_section.Section, isItsEnd), BranchOf(other, isTheOthersEnd)),
+                    _section.Rules,
+                    _section.Section.TypeId,
+                    other.TypeId) is not null)
+            {
+                return end;
+            }
+        }
+
+        return null;
+    }
+
+    private static RoadEnd BranchOf(RoadPlanSection section, bool isItsEnd) =>
+        SmoothJoin.Along(new JunctionBranch(0, default, section.WidthMm), section.Stroke, isItsEnd);
+
+    // Exactly on the axis of a road it is their crossing, unless that would move it to a node of the road close by: then
+    // it stays, and the spacing rejects it (decision of the user, P3). On another section of the plan, that one passes
+    // through it.
+    private Proposal AtANodeOfThePlan(StrokePoint point, int next)
+    {
+        foreach (var near in _section.Near)
+        {
+            if (RoadPlanTopology.ClosestOn(near.Axis, point.Position).SquaredDistanceMm2 == 0
+                && OnTheNetwork(point, near, point.Position) is var on && on.End.Network?.Position == point.Position)
+            {
+                return on with { End = on.End with { JoinedEnd = next, IsPlanNode = true } };
+            }
+        }
+
+        return new(new(
+            point, JoinedEnd: next, Interior: StreetAt(point.Position, next) is { } street ? new(street, point.Position) : null, IsPlanNode: true));
+    }
+
+    // The other section of the plan that passes through a node of it. Most nodes are in the box of none but the two that
+    // meet there, whose ends are no street.
+    private int? StreetAt(Mm2 node, int next)
+    {
+        var boxes = _section.PlanBoxes;
+        if (!Enumerable.Range(0, boxes.Length).Any(other =>
+            other != _section.Index && other != next / 2 && boxes[other].IsWithin(node, OnAStreetMm)))
+        {
+            return null;
+        }
+
+        return RoadPlanEndJoins.OnThePlan(
+            _section,
+            node,
+            (other, foot) => RoadPlanTopology.SquaredDistance(node, foot) <= OnAStreetSquaredMm2 && JoinedEndAt(other, foot) is null)?.Section;
+    }
+
+    private Proposal Propose(StrokePoint point, Touch? startTouch)
     {
         switch (point.Anchor.Kind)
         {
             case AnchorKind.Node:
-                return new(SectionContext.Existing(_section.Roads.Node(new RoadNodeId(point.Anchor.EntityId)), isJoinedNearby: false));
-            case AnchorKind.Segment:
-                var id = new RoadSectionId(point.Anchor.EntityId);
-                var anchored = new NearSection(_section.Roads.Section(id), _section.Roads.Axis(id));
-                return OnTheNetwork(anchored, RoadPlanTopology.ClosestOn(anchored.Axis, point.Position).Position);
+                var node = _section.Roads.Node(new RoadNodeId(point.Anchor.EntityId));
+                return new(new(point, SectionContext.Existing(node, isJoinedNearby: false)));
+            case AnchorKind.Segment when AnchoredRoad.Of(_section.Roads, point) is { } anchored:
+                return OnTheNetwork(point, anchored.Road, anchored.Foot);
         }
 
-        // Without the magnet, an end exactly on an axis joins it too (ADR-0016 D10).
+        // Without the magnet, or anchored to a road that is gone (the order is then rejected),
+        // an end exactly on an axis joins it too (ADR-0016 D10).
         foreach (var near in _section.Near)
         {
             if (RoadPlanTopology.ClosestOn(near.Axis, point.Position).SquaredDistanceMm2 == 0)
             {
-                return OnTheNetwork(near, point.Position);
+                return OnTheNetwork(point, near, point.Position);
             }
         }
 
@@ -139,56 +300,65 @@ internal sealed class SectionEnds
 
     // An end whose surface touches another road joins it at its foot (rule 11, «Unión de extremos»; ADR-0016 D10,
     // note of 2026-12-21). [PREGUNTA: aplicada la recomendada] The network before the plan, as the magnet.
-    private ResolvedEnd Touched(StrokePoint point, Touch? startTouch)
+    private Proposal Touched(StrokePoint point, Touch? startTouch)
     {
         if (RoadPlanEndJoins.OnTheNetwork(_section.OnItsLevel, point.Position, _section.Section.WidthMm) is { } road
             && !IsAlongTheStart(new(false, road.Road.Section.Id.Value, road.Foot, road.Road.Axis), startTouch))
         {
-            return OnTheNetwork(road.Road, road.Foot);
+            return OnTheNetwork(point, road.Road, road.Foot);
         }
 
-        var axes = _section.PlanAxes;
-        if (_withThePlan && RoadPlanEndJoins.OnThePlan(_section.Plan, axes, _section.Index, _section.Rules, point.Position) is { } other
-            && !IsAlongTheStart(new(true, other.Section, other.Foot, axes[other.Section]), startTouch))
-        {
-            return OnThePlan(other.Section, other.Foot, point);
-        }
-
-        return new(NewNode(point.Position, point));
+        return OnThePlan(point, startTouch);
     }
 
     // A foot closer than the spacing to a node of the road is made at that node, as an end exactly on its axis
     // (rule 1; CU-21, decision of the user of 2026-12-21).
-    private ResolvedEnd OnTheNetwork(NearSection road, Mm2 foot)
+    private Proposal OnTheNetwork(StrokePoint point, NearSection road, Mm2 foot)
     {
         var stop = _section.OnSectionOrNode(road, foot);
 
-        return new(stop, Touch: new(false, road.Section.Id.Value, foot, road.Axis));
+        return new(new(point, stop), new(false, road.Section.Id.Value, foot, road.Axis));
     }
 
-    // The same on a section of the plan: at its end, the node both share; elsewhere a new node it passes through.
-    private ResolvedEnd OnThePlan(int other, Mm2 foot, StrokePoint point)
+    // The closest section of the plan it touches. At the end of that one, both join, and the end may still lie on
+    // the inside of a third one, which the group of joined ends then takes (story 074).
+    private Proposal OnThePlan(StrokePoint point, Touch? startTouch)
+    {
+        if (ClosestOnThePlan(point, startTouch, (_, _) => true) is not { } closest)
+        {
+            return new(new(point));
+        }
+
+        var touch = new Touch(true, closest.Section, closest.Foot, _section.PlanAxes[closest.Section]);
+        if (JoinedEndAt(closest.Section, closest.Foot) is not { } joined)
+        {
+            return new(new(point, Interior: closest), touch);
+        }
+
+        var interior = ClosestOnThePlan(point, startTouch, (other, foot) => JoinedEndAt(other, foot) is null);
+
+        return new(new(point, JoinedEnd: joined, Interior: interior), touch);
+    }
+
+    private PlanFoot? ClosestOnThePlan(StrokePoint point, Touch? startTouch, Func<int, Mm2, bool> isWanted)
+    {
+        var axes = _section.PlanAxes;
+        return RoadPlanEndJoins.OnThePlan(_section, point.Position, isWanted) is { } other
+            && !IsAlongTheStart(new(true, other.Section, other.Foot, axes[other.Section]), startTouch)
+                ? new(other.Section, other.Foot)
+                : null;
+    }
+
+    // The end of the other section that a foot closer than the spacing to it is made at (rule 1).
+    private int? JoinedEndAt(int other, Mm2 foot)
     {
         var points = _section.Plan.Sections[other].Stroke.Points;
         var (toStart, toEnd) = (
             RoadPlanTopology.SquaredDistance(foot, points[0].Position), RoadPlanTopology.SquaredDistance(foot, points[^1].Position));
-        var touch = new Touch(true, other, foot, _section.PlanAxes[other]);
-        if (Math.Min(toStart, toEnd) < _section.SpacingSquared)
-        {
-            return new(EndOf(other, isItsEnd: toEnd < toStart), Touch: touch);
-        }
 
-        return new(NewNode(foot, point), new PlanEndJoin(_section.Index, other, foot), touch);
-    }
-
-    // [PREGUNTA: aplicada la recomendada] An end of another section of the plan is where that section puts it on
-    // the network (anchor, axis or contact: previa r567 m4); any other is a new node where it was drawn.
-    private RoadStop EndOf(int other, bool isItsEnd)
-    {
-        var context = new SectionContext(_section.Roads, _section.Rules, _section.Plan, _section.PlanAxes, other);
-        var ends = new SectionEnds(context, withThePlan: false);
-
-        return isItsEnd ? ends.End : ends.Start;
+        return Math.Min(toStart, toEnd) < _section.SpacingSquared
+            ? PlanEndGroups.EndIndex(other, isItsEnd: toEnd < toStart)
+            : null;
     }
 
     // [PREGUNTA: aplicada la recomendada] A single chord whose two feet lie on one straight chord of the same road
@@ -220,11 +390,8 @@ internal sealed class SectionEnds
         return [.. Enumerable.Range(0, distances.Length).Where(i => distances[i] == closest)];
     }
 
-    private static RoadStop NewNode(Mm2 at, StrokePoint point) =>
-        new(RoadStopKind.NewNode, at, 0, point.HeightTenthMm, false);
-
     /// <summary>A road an end touches or lies on, with the foot of the end on its axis.</summary>
     private readonly record struct Touch(bool OnThePlan, long Id, Mm2 Foot, ReadOnlyMemory<Mm2> Axis);
 
-    private readonly record struct ResolvedEnd(RoadStop Stop, PlanEndJoin? Join = null, Touch? Touch = null);
+    private readonly record struct Proposal(ProposedEnd End, Touch? Touch = null);
 }

@@ -1,13 +1,13 @@
 # Historia 047: La inundación junto al cauce, montada en la partida
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Bloqueada (la generación no entrega todavía la línea central del cauce con su orilla; falta contar archivos contra `main` antes de pasarla a `Lista`)
+> **Estado**: Bloqueada (por generación 037; falta contar los archivos del montaje contra `main` antes de pasarla a `Lista`)
 > **Capa**: Núcleo · **Tipo**: Integración · **Estimación**: M
 > **Origen**: pendiente de la 026 (`FloodStates` y `BankElevation` existen y están revisados, pero ninguna celda llega a Inundado en la partida: no se montan). Registrado en la revisión previa `previa-r321-hidrologia-026.md`.
 > **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobada), regla 14 · **ADR**: ADR-0022 D5, ADR-0029 D3/D4 (orden dorado), ADR-0001
 
 ## Criterios de aceptación (provisionales)
-- [ ] CA-H047-1: la generación entrega la línea central del cauce con su orilla (`ChannelBankPoint`) y la partida la guarda en su estado estático.
+- CA-H047-1 (entrega de la línea central con su orilla): pasa a [generación 037](../generacion-del-mapa/historia-037-linea-central-del-cauce.md).
 - [ ] CA-H047-2: `WaterProcesses` crea `FloodStates` con la línea central y se lo pasa a `CellWaterStates.Evaluate`; con una crecida que supere la orilla más el margen, las celdas conectadas al cauce pasan a Inundado, y vuelven a Mojado al bajar del margen menos la histéresis.
 - [ ] CA-H047-3: las listas de entradas y salidas de Inundado salen en orden de índice y las consume el publicador de avisos (ADR-0022 D5) sin recorrer el mapa.
 - [ ] CA-H047-4: guardar, cargar y continuar da el mismo hash con celdas inundadas; la lista dorada de orden (ADR-0029 D3, D4) se actualiza solo si la ficha lo prevé.

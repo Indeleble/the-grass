@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TheGrass.Presentation.Tests.Support;
 using TheGrass.Presentation.Tests.View;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
@@ -149,7 +150,10 @@ public class TerrainUploadPumpTests
 
     // The measured scene of render 030: 2048 cells a side, 4 regions, 32 chunks edited per frame in 2 regions.
     [Fact]
-    public void UploadFrame_TheMeasuredSceneOverSixHundredFrames_AllocatesNothingOutsideTheTarget()
+    public void UploadFrame_TheMeasuredSceneOverSixHundredFrames_AllocatesNothingOutsideTheTarget() =>
+        Assert.Equal(0, AllocationWindows.Smallest(BytesOfTheMeasuredScene));
+
+    private long BytesOfTheMeasuredScene()
     {
         const int chunksPerSide = 128;
         const int regionSide = 64;
@@ -171,7 +175,7 @@ public class TerrainUploadPumpTests
         }
 
         Assert.Equal(frames * Limits.UploadsPerFrameMax, uploaded);
-        Assert.Equal(0, allocated);
+        return allocated;
 
         static void MarkSixteenInEachOfTwoRegions(TerrainUploadPump pump, int frame)
         {

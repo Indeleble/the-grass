@@ -1,16 +1,16 @@
 # Documentación de The Grass
-> Generado por /indexar-docs el 2026-12-07 (tras la aprobación de ADR-0014, 0015, 0017, 0018, 0019 y 0028 y sus propagaciones; recuentos recalculados). No editar a mano dentro del bloque.
+> Generado por /indexar-docs el 2026-12-31 (estados, fechas y documentos nuevos al día; las preguntas abiertas son las del recuento del 2026-12-07 y los documentos nuevos llevan «—»). No editar a mano dentro del bloque.
 
 <!-- indice:inicio -->
 ## Estado general
 | Estado | Documentos |
 |---|---|
-| borrador | 112 |
+| borrador | 150 |
 | en-revision | 0 |
-| aprobado | 90 |
-| Preguntas abiertas | 18 (15 sin el registro TR) |
+| aprobado | 91 |
+| Preguntas abiertas | sin recontar (18 el 2026-12-07) |
 
-Cuenta los 202 documentos con cabecera YAML (los README no la llevan). Aprobados: 38 especificaciones (las 36 del MVP del 2026-11-30, que incluyen panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods, más `partida/guardado` e `interfaz/idioma-y-textos`), 22 documentos de pruebas, 2 documentos de visión (descripción del juego y pilares) y 28 ADR (0001 a 0028). Hay 18 `.md` sin cabecera: los 14 borradores de entrada de `00-vision/borradores/` y 4 `revisiones.md` (ver "Problemas encontrados").
+Cuenta los 241 documentos con cabecera YAML (los README no la llevan). Aprobados: 38 especificaciones, 22 documentos de pruebas, 2 de visión y 29 ADR.
 
 **Criterio de recuento** (usuario, 2026-11-24): preguntas abiertas únicas de la lista «Preguntas abiertas» de cada documento. No cuentan las leyendas de marcas, las menciones en el texto, las de `revisiones.md` o `pruebas.md`, las cerradas ni las que dicen «aplicada la recomendada». Recuento del 2026-12-07: generación 2, hidrología 4, atributos 3, clima 1, tiempo 1, caminos 1, mapa de sistemas 2, `colonos/transporte` 1 (en su README) y registro TR 3; total 18. Los documentos temáticos de `20-arquitectura/` y los ADR llevan su cuenta en su lista y no se suman. Las fichas de `30-investigacion/` no se recuentan.
 
@@ -42,7 +42,7 @@ Cuenta los 202 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | ciclo-de-vida | [aprobado](10-sistemas/colonos/ciclo-de-vida/especificacion.md) | [aprobado](10-sistemas/colonos/ciclo-de-vida/pruebas.md) | — | — | 0 (todas decididas) |
 | | necesidades | [aprobado](10-sistemas/colonos/necesidades/especificacion.md) | [aprobado](10-sistemas/colonos/necesidades/pruebas.md) | — | — | 0 (19 y 20 resueltas el 2026-11-29) |
 | | trabajo | [aprobado](10-sistemas/colonos/trabajo/especificacion.md) | [aprobado](10-sistemas/colonos/trabajo/pruebas.md) | — | [0015](40-decisiones/adr-0015-indices-espaciales-reservas-y-asignacion.md), [0028](40-decisiones/adr-0028-asignacion-con-rutas.md) | 0 (2 de R1 con la recomendada aplicada) |
-| | salud | pendiente | pendiente | — | — | 0 |
+| | salud | [borrador](10-sistemas/colonos/salud/especificacion.md) | [borrador](10-sistemas/colonos/salud/pruebas.md) | — | — | — |
 | | nutricion | pendiente | pendiente | — | — | 0 |
 | | animo | pendiente | pendiente | — | — | 0 |
 | | ocio | [aprobado](10-sistemas/colonos/ocio/especificacion.md) | [aprobado](10-sistemas/colonos/ocio/pruebas.md) | — | [0014](40-decisiones/adr-0014-rutas-conectividad-y-desplazamiento.md) | 0 (2 de R1 con la recomendada aplicada) |
@@ -83,6 +83,7 @@ Cuenta los 202 documentos con cabecera YAML (los README no la llevan). Aprobados
 | | idioma-y-textos | [aprobado](10-sistemas/interfaz/idioma-y-textos/especificacion.md) | [borrador](10-sistemas/interfaz/idioma-y-textos/pruebas.md) | — | [0027](40-decisiones/adr-0027-traduccion.md) | 0 |
 
 Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones.md` (borrador), salvo las pendientes. `produccion/zonas` guarda también la [propuesta del modelo de trabajo](10-sistemas/produccion/zonas/propuesta-modelo-de-trabajo.md) (borrador) y `partida/tiempo`, la [propuesta del tiempo observable](10-sistemas/partida/tiempo/propuesta-tiempo-observable.md) (borrador, 2026-11-30).
+Otros documentos: [El arco de la partida](10-sistemas/arco-de-la-partida.md) (borrador) · [Propuesta — sexo, orientación y nombres de los colonos](10-sistemas/colonos/ciclo-de-vida/propuesta-sexo-y-orientacion-2026-12-06.md) (borrador) · [Pantallas de idioma y textos](10-sistemas/interfaz/idioma-y-textos/pantallas.md) (borrador).
 
 ## Arquitectura
 - [Arquitectura](20-arquitectura/README.md): índice de la carpeta
@@ -100,6 +101,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Diseño técnico del núcleo del agua](20-arquitectura/agua-nucleo.md): borrador, 5 preguntas abiertas
 - [Revisión de arquitectura 2026-12-02](20-arquitectura/revision-arquitectura-2026-12-02.md): borrador; FAIL de cobertura del MVP; sus 7 preguntas, decididas en el propio informe
 - [Revisión de arquitectura 2026-12-06](20-arquitectura/revision-arquitectura-2026-12-06.md): borrador
+- [Revisión de arquitectura 2026-12-07](20-arquitectura/revision-arquitectura-2026-12-07.md): borrador
 
 ## Decisiones transversales
 - [Decisiones (ADR)](40-decisiones/README.md): índice de la carpeta
@@ -131,6 +133,7 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [ADR-0026 — Identificadores técnicos en inglés y migración](40-decisiones/adr-0026-identificadores-en-ingles.md): aprobado
 - [ADR-0027 — Textos traducibles](40-decisiones/adr-0027-traduccion.md): aprobado
 - [ADR-0028 — Asignación con rutas](40-decisiones/adr-0028-asignacion-con-rutas.md): aprobado, 1
+- [ADR-0029 — Raíz de composición de la partida](40-decisiones/adr-0029-raiz-de-composicion-de-la-partida.md): aprobado
 
 ## Investigación
 - [Síntesis de los borradores de visión](30-investigacion/sintesis-borradores-2026-11-20.md): borrador
@@ -172,6 +175,38 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 - [Spike — traducción en el motor (ADR-0027)](30-investigacion/spike-traduccion-motor.md): borrador
 - [Spike — librería ICU MessageFormat (ADR-0027 N2)](30-investigacion/spike-icu-messageformat.md): borrador, 2 preguntas
 - [Análisis de los huecos TR-guardado-006 y TR-partida-002](30-investigacion/analisis-huecos-guardado-partida.md): borrador, sin preguntas abiertas
+- [Usos reales de canales y acequias — qué puede hacer el jugador y qué falta](30-investigacion/canales-y-acequias-usos-2026-12-31.md): borrador
+- [Ideas, materiales de origen vegetal](30-investigacion/ideas-materiales-de-origen-vegetal.md): borrador
+- [Un muro que corta el río — qué pasa, por qué y qué opciones hay](30-investigacion/muro-en-el-rio-2026-12-31.md): borrador
+- [Optimización de GPU — terreno tallado, sombras, agua y lo que viene](30-investigacion/optimizacion-gpu-2026-12-29.md): borrador
+- [Permacultura y agricultura sintrópica en The Grass](30-investigacion/permacultura-y-agricultura-sintropica.md): borrador
+- [Tolerancia a la sequía y necesidad de agua por especie](30-investigacion/sequia-por-especie.md): borrador
+- [Spike — ecología viva a escala del valle (vegetación y suelo que siguen al agua)](30-investigacion/spike-ecologia-viva.md): borrador
+- [Toma de agua y tamaño libre de las acequias — propuesta de cambio con su impacto](30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md): borrador
+- [Zanjas de 0,5 y 1 m — técnicas para dibujarlas y simularlas](30-investigacion/zanjas-estrechas-2026-12-29.md): borrador
+- [Análisis del juego actual (auditoría de diseño, sesión A)](30-investigacion/auditoria-de-diseno/analisis-del-juego-actual.md): borrador
+- [Auditoría de jugabilidad (auditoría de diseño, sesión A)](30-investigacion/auditoria-de-diseno/auditoria-de-jugabilidad.md): borrador
+- [Auditoría de la simulación ecológica (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/auditoria-de-simulacion-ecologica.md): borrador
+- [Auditoría de diseño, fase 3. Base científica de la ecología](30-investigacion/auditoria-de-diseno/base-cientifica-de-la-ecologia.md): borrador
+- [Dirección de diseño propuesta (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/direccion-de-diseno-propuesta.md): borrador
+- [La ecología en el proyecto (auditoría de diseño, sesión A)](30-investigacion/auditoria-de-diseno/ecologia-en-el-proyecto.md): borrador
+- [Encargo de la auditoría de diseño (texto del usuario)](30-investigacion/auditoria-de-diseno/encargo.md): borrador
+- [Hoja de ruta de diseño (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/hoja-de-ruta-de-diseno.md): borrador
+- [Interacciones entre sistemas (auditoría de diseño, sesión A)](30-investigacion/auditoria-de-diseno/interacciones-entre-sistemas.md): borrador
+- [Auditoría de diseño, fase 4. Juegos de referencia](30-investigacion/auditoria-de-diseno/juegos-de-referencia.md): borrador
+- [Oportunidades de diseño (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/oportunidades-de-diseno.md): borrador
+- [Paso 2, la comida se estropea (C1)](30-investigacion/auditoria-de-diseno/paso-2-comida-que-se-estropea.md): borrador
+- [Paso 2, el nopal de dos caras (C2)](30-investigacion/auditoria-de-diseno/paso-2-nopal.md): borrador
+- [Paso 2, los números del primer y segundo año (V4)](30-investigacion/auditoria-de-diseno/paso-2-numeros-del-primer-ano.md): borrador
+- [Paso 3, guardar el agua; presas, charcas y zanjas (C4 y N5)](30-investigacion/auditoria-de-diseno/paso-3-agua-guardada.md): borrador
+- [Paso 3, la lluvia lava la ladera desnuda (C3 y N4)](30-investigacion/auditoria-de-diseno/paso-3-lavado-de-ladera.md): borrador
+- [Paso 3, la permacultura aplicada al valle (N5)](30-investigacion/auditoria-de-diseno/paso-3-permacultura-del-valle.md): borrador
+- [Paso 3, semillas y reforestación (N2)](30-investigacion/auditoria-de-diseno/paso-3-semillas-y-reforestacion.md): borrador
+- [Paso 3, el suelo vivo retiene agua (C4)](30-investigacion/auditoria-de-diseno/paso-3-suelo-que-retiene-agua.md): borrador
+- [Preguntas abiertas (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/preguntas-abiertas.md): borrador
+- [Rejugabilidad y longevidad (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/rejugabilidad.md): borrador
+- [Resumen ejecutivo (auditoría de diseño, sesión C)](30-investigacion/auditoria-de-diseno/resumen-ejecutivo.md): borrador
+- [Riesgos y problemas de diseño (auditoría de diseño, sesión A)](30-investigacion/auditoria-de-diseno/riesgos-y-problemas.md): borrador
 
 ## Referencias
 - [Referencias](90-referencias/README.md): índice de la carpeta
@@ -191,5 +226,5 @@ Todas las especificaciones y `pruebas.md` listadas tienen además su `revisiones
 11. **Propagaciones de ADR-0020 y ADR-0021**: aplicadas en obras hidráulicas y riego; las de extensión de trazado, hidrología, opciones y mods y avisos, sin comprobar en esta pasada.
 12. **Texto desfasado tras aprobar los 28 ADR** (solo se informa): `20-arquitectura/README.md` (texto manual: «19 ADR aprobados; faltan 0014, 0015 y 0017 a 0019»), `20-arquitectura/trazabilidad.md` (da 0014, 0015 y 0017 a 0019 como borrador) y `colonos/transporte`, pregunta 10 (llama borrador a ADR-0014).
 
-Cabeceras: los 202 documentos tienen `estado` válido (ninguno `sustituido`). `tools/validar-docs.ps1`: 0 errores y 0 avisos.
+Cabeceras: los 241 documentos tienen `estado` válido. `tools/validar-docs.ps1`: 0 errores y 0 avisos. Los apartados 3 a 12 de arriba son del 2026-12-07 y no se han vuelto a comprobar.
 <!-- indice:fin -->

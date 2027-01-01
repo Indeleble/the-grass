@@ -1,6 +1,5 @@
 // How the water is drawn (render-del-terreno-y-camara 025; ADR-0007 D11, ADR-0029 D1).
 // Presentation data: out of the content set and of its hash. The values are provisional until story 026 shows them.
-// The least depth that is drawn at all is not here: hydrology owns it (visible_min_depth_m).
 {
   "$schema": "water_view.schema.json",
   "schema_version": 1,
@@ -17,7 +16,11 @@
       "shallow_opacity": 0.45,
       "deep_opacity": 0.9,
 
-      // Depth above the least visible one over which the shore goes from transparent to its opacity.
+      // The least depth that is drawn: the film of a river that overtops is seen before it counts as water for the
+      // rest of the game (walking, wear, settlements), whose depth hydrology owns (visible_min_depth_m).
+      "drawn_min_depth_m": 0.01,
+
+      // Depth above the least drawn one over which the shore goes from transparent to its opacity.
       "edge_fade_depth_m": 0.05,
 
       // GPU milliseconds per frame the solver may use. With the 1.2 ms cap for the refresh and the surface

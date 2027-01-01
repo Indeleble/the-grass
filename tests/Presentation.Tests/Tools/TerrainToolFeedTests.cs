@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Publication;
@@ -17,13 +16,13 @@ public class TerrainToolFeedTests
     private readonly RecordingView _view;
     private readonly TerrainToolFeed _terrain;
     private readonly RoadToolFeed _roads;
-    private readonly ToolPlan _roadPlan = new(minNodeSpacingMm: 1000);
+    private readonly ToolPlan _roadPlan = new(minPointSpacingMm: 1000);
 
     public TerrainToolFeedTests()
     {
         _view = new RecordingView(_game.View);
         _terrain = new TerrainToolFeed(_view, _game.Controller);
-        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape);
+        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
         var roads = new RoadPlanController(_roadPlan, _game.Capture, _game.Orders, world);
         _roads = new RoadToolFeed(_terrain, _game.Capture, roads);
 
@@ -42,22 +41,6 @@ public class TerrainToolFeedTests
 
         Assert.Equal([0, 1, 2, 4, 5, 6, 8, 9, 10], Declared.ToolRegionChunks);
         Assert.True(Declared.NeedsFullSnapshot);
-    }
-
-    // A wide band reaches chunks its axis does not: the box of the strokes with half the width.
-    [Fact]
-    public void TheDeclaredRegion_CoversTheWidthOfTheBand()
-    {
-        for (var i = 0; i < 9; i++)
-        {
-            _game.Trench.Widen();
-        }
-
-        _game.Draw(z: 62);
-
-        Frame(roads: false, terrain: true);
-
-        Assert.Contains(12, Declared.ToolRegionChunks);
     }
 
     [Fact]
@@ -132,6 +115,29 @@ public class TerrainToolFeedTests
         Assert.Equal((true, true, false), (_terrain.HasPlan, _terrain.CanUndo, _terrain.IsCalculating));
     }
 
+    // CA-H151-3: the terrain tool already leaves a single point unevaluated, placed or left by undoing.
+    [Fact]
+    public void APlanOfASinglePoint_IsNotCalculating_AndHasNoSummary()
+    {
+        _game.Plan.PlacePoint(40, 41);
+        Frame(roads: false, terrain: true);
+        Assert.Equal((true, false), (_terrain.HasPlan, _terrain.IsCalculating));
+
+        _game.Plan.PlacePoint(50, 41);
+        Frame(roads: false, terrain: true);
+        _game.PublishStep();
+        TakeAll();
+        Frame(roads: false, terrain: true);
+        Frame(roads: false, terrain: true);
+        Assert.NotNull(_terrain.Summary);
+
+        _terrain.Undo();
+        Frame(roads: false, terrain: true);
+
+        Assert.False(_terrain.IsCalculating);
+        Assert.Null(_terrain.Summary);
+    }
+
     // CA-19: 5 points, two undone and one redone.
     [Fact]
     public void UndoAndRedo_ActOnThePlan()
@@ -159,6 +165,28 @@ public class TerrainToolFeedTests
         Assert.True(_terrain.Frame(toolOpen: true));
         Assert.Equal((PlanState.Empty, false), (_game.Plan.State, _terrain.HasPlan));
         Assert.Null(_terrain.Summary);
+    }
+
+    [Fact]
+    public void Closed_ShowsNothingAndItsButtonsDoNothing()
+    {
+        Answered();
+        _game.Plan.PlacePoint(60, 41);
+        _game.Plan.Undo();
+        Frame(roads: false, terrain: false);
+        var version = _game.Plan.Version;
+
+        _terrain.Undo();
+        _terrain.Redo();
+        _terrain.Discard();
+        _terrain.Confirm();
+        Frame(roads: false, terrain: false);
+
+        Assert.Equal((version, true), (_game.Plan.Version, _game.Plan.HasContent));
+        Assert.Equal((false, false), (_terrain.HasPlan, _terrain.IsCalculating));
+        Assert.Null(_terrain.Summary);
+        Assert.Null(_terrain.Outcome);
+        Assert.Empty(_game.Inbox.Submitted);
     }
 
     [Fact]
@@ -223,6 +251,31 @@ public class TerrainToolFeedTests
 
         Assert.True(_terrain.IsCalculating);
         Assert.Null(_terrain.Summary);
+    }
+
+    // CA-H089b2-5: the plan is asked about also with another sub-tool, so back in the excavation it is answered.
+    [Fact]
+    public void BackInTheExcavation_ThePlanIsAlreadyAnswered()
+    {
+        _game.Plan.PlacePoint(40, 41);
+        _game.Plan.PlacePoint(50, 41);
+        Frame(roads: false, terrain: true);
+        _game.PublishStep();
+        TakeAll();
+        Frame(roads: false, terrain: true);
+        Frame(roads: false, terrain: true);
+        Assert.NotNull(_terrain.Result);
+        _game.ChooseSubTool(SubTool.Fill);
+        Frame(roads: false, terrain: true);
+        _game.PublishStep();
+        TakeAll();
+        Frame(roads: false, terrain: true);
+
+        _game.ChooseSubTool(SubTool.Excavate);
+        Frame(roads: false, terrain: true);
+
+        Assert.False(_terrain.IsCalculating);
+        Assert.Equal(_game.Plan.Version, _terrain.Result?.Version);
     }
 
     private ViewInterest Declared => _view.Interests[^1];

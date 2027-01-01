@@ -35,7 +35,7 @@ public sealed class ChannelEditsInputTests
 
         Assert.Empty(world.Solver.Inputs[1].ChannelEdits);
         Assert.Equal([East], world.Solver.Inputs[2].ChannelEdits.Select(edit => edit.Face));
-        Assert.Equal([new ChannelEdit(East, ChannelQuantisation.Of(Ditch))], world.Solver.Inputs[2].ChannelEdits);
+        Assert.Equal([new ChannelEdit(East, ChannelQuantisation.Of(Ditch, 100))], world.Solver.Inputs[2].ChannelEdits);
         Assert.Empty(world.Solver.Inputs[3].ChannelEdits);
     }
 
@@ -90,13 +90,13 @@ public sealed class ChannelEditsInputTests
         Assert.Equal([East, South], world.Solver.Inputs[1].ChannelEdits.Select(edit => edit.Face));
         Assert.Equal(
             [
-                new ChannelEdit(East, ChannelQuantisation.Of(Ditch)),
-                new ChannelEdit(South, ChannelQuantisation.Of(SouthDitch)),
+                new ChannelEdit(East, ChannelQuantisation.Of(Ditch, 100)),
+                new ChannelEdit(South, ChannelQuantisation.Of(SouthDitch, 100)),
             ],
             world.Solver.Inputs[1].ChannelEdits);
     }
 
-    // As LoadedBedEdits with the bed: the solver loads only the water, so the first input brings every channel.
+    // As with the bed: the solver loads only the water, so the first input brings every channel.
     [Fact]
     public void FirstInputAfterALoad_CarriesEveryChannelOfTheGrid()
     {
@@ -116,6 +116,54 @@ public sealed class ChannelEditsInputTests
         Assert.Equal([East, South], loaded.Solver.Inputs[3].ChannelEdits.Select(edit => edit.Face));
         Assert.Equal(saved.Solver.Inputs[1].ChannelEdits, loaded.Solver.Inputs[3].ChannelEdits);
         Assert.Empty(loaded.Solver.Inputs[4].ChannelEdits);
+    }
+
+    // Obras hidráulicas 048: the water gets 1 m and the grid, which is what is drawn and saved, keeps its 1 cm.
+    [Fact]
+    public void AFaceShorterThanTheMinimum_GoesWithTheMinimum_AndTheGridKeepsItsLength()
+    {
+        var tiny = Ditch with { LengthMm = 10 };
+        using var world = new TestWorld();
+        world.PlaceChannels(tiny);
+        world.Run(1);
+        world.PlaceChannels(tiny with { OpeningPermille = 500 });
+        world.Run(1);
+
+        // The first input takes the whole table, and the second only the face changed.
+        Assert.Equal(100, Assert.Single(world.Solver.Inputs[1].ChannelEdits).Channel!.Value.LengthCm);
+        Assert.Equal(100, Assert.Single(world.Solver.Inputs[2].ChannelEdits).Channel!.Value.LengthCm);
+        Assert.True(world.Terrain.TryGetChannel(East, out var row));
+        Assert.Equal(10, row.LengthMm);
+    }
+
+    // Obras hidráulicas 046: the ground that changes beside an end opens and shuts it, and its flow is saved.
+    [Fact]
+    public void DiggingBesideAnEnd_SendsItsOpenFace_AndASaveMidwayGivesTheSameHash()
+    {
+        var beyond = new CellIndex((3 * Side) + 5);
+        var openFace = EastFaceOf(4, 3);
+        using var saved = new TestWorld();
+        saved.PlaceChannels(Ditch);
+        saved.Deposit(new CellIndex((3 * Side) + 3), 20_000);
+        saved.Run(2);
+        saved.Excavate(beyond, 10_000);
+        saved.Run(3);
+        using var loaded = new TestWorld();
+        SavableStateRoundTrip.Load(
+            loaded.Terrain,
+            SavableStateRoundTrip.Exported(saved.Terrain),
+            loaded.Terrain.StateVersion,
+            new OneSubstrate());
+        loaded.Load(SavableStateRoundTrip.Exported(saved.Water.State), saved.CompletedSteps);
+
+        saved.Run(100);
+        loaded.Run(100);
+
+        var sent = Assert.Single(saved.Solver.Inputs[3].ChannelEdits);
+        Assert.Equal(openFace, sent.Face);
+        Assert.True(sent.Channel!.Value.IsOpenEnd);
+        Assert.NotEqual(0, saved.Solver.ExportState().WaterAt(beyond));
+        Assert.Equal(saved.Hash(), loaded.Hash());
     }
 
     [Fact]

@@ -2,13 +2,20 @@ using TheGrass.Presentation.Text;
 
 namespace TheGrass.Presentation.Tools;
 
-/// <summary>What the panel shows of the plan of one tool; the session turns it into the state of the panel.</summary>
+/// <summary>What the panel shows of the plan of one tool, or of its marks; the session turns it into the state of the
+/// panel.</summary>
 public sealed record PanelPlanState(
     PlanSummary? Summary, bool IsCalculating, bool HasPlan, bool CanUndo, bool CanRedo)
 {
     public int Queued { get; init; }
 
     public TextKey? Outcome { get; init; }
+
+    /// <summary>What is marked to be erased; null while the panel does not act on the marks or there are none.</summary>
+    public EraseSummary? Erase { get; init; }
+
+    /// <summary>How many marks were lost on their own since the player last acted on the marks.</summary>
+    public int LostMarks { get; init; }
 
     public static PanelPlanState Empty { get; } = new(null, false, false, false, false);
 }

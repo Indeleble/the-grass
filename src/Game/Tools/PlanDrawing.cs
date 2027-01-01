@@ -2,101 +2,100 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 
 namespace TheGrass.Game.Tools;
 
+/// <summary>What a drawing of the plan needs.</summary>
+/// <param name="Ground">The relief the plan rests on.</param>
+/// <param name="StepM">The longest edge of a triangle, so the plan follows the slope.</param>
+/// <param name="Catalogue">Gives the text of each key of a mark.</param>
+/// <param name="Worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
+/// <param name="Look">How the plan looks, from data/.</param>
+public sealed record PlanDrawingSetup(
+    TerrainHeightSampler Ground, float StepM, ITextCatalogue Catalogue, IPreviewWorker Worker, PlanViewParameters Look)
+{
+    /// <summary>
+    /// The pieces may overlap (those of the terrain, story 101), so where they do only one fill is seen. Those of a
+    /// road never overlap.
+    /// </summary>
+    public bool FillsBlendOnce { get; init; }
+}
+
 /// <summary>
 /// The plan of a road on the ground (stories 018a-1, 018a-2 and 040): the pieces the simulation partitions the plan
-/// into, as triangles that do not overlap, so the transparency is constant, with one border per edge outside, resting
+/// into, as triangles that do not overlap, so the transparency is constant (those of the terrain may overlap, and
+/// their fills blend each pixel once, story 101), with one border per edge outside, resting
 /// on the relief. Each piece has the pattern and the colour of the class of its part, and each part a text over it
-/// with its class and its reasons, so validity is never only a colour. It is rebuilt only when the plan or what it
-/// shows changes, never every frame. The triangles are worked out in the worker of the preview (story 062) and taken
-/// in the frame; while they come, the last mesh stays drawn.
+/// with its class and its reasons, so validity is never only a colour; over an adjusted one, what the player drew
+/// stays as a dashed line (story 041b). It is rebuilt only when the plan or what it shows changes, never every frame.
+/// The triangles are worked out in the worker of the preview (story 062) and taken in the frame; while they come, the
+/// last mesh stays drawn. From far away the patterns and the dashes widen (story 149b): the texture through the
+/// materials, without cutting the mesh again.
 /// </summary>
 public partial class PlanDrawing : MeshInstance3D
 {
-    // Technical values of the greybox: the plan floats a little over the ground so it does not flicker against it,
-    // it is a flat colour with no light, and its pattern repeats every PatternTileM metres.
+    // Technical value: the plan floats a little over the ground so it does not flicker against it.
     private const float LiftOverGroundM = 0.08f;
-    private const float PatternTileM = 1f;
-    private const int PatternSizePx = 8;
-    private const int PatternLinePx = 2;
-    private const int PatternBlockPx = 4;
-    private const float PatternShade = 0.55f;
-    private const float BorderShade = 0.45f;
-
-    // The border of the ghost, fainter than that of what is placed (rule 11, story 046b): its alpha.
-    // [PREGUNTA: aplicada la recomendada — a value of the greybox next to the others of the drawing of the plan,
-    // none of which is in data/ yet; they move together when the drawing reads the presentation data (ADR-0017 D9).]
-    private const float GhostBorderAlpha = 0.35f;
-    private const float LabelLiftM = 3f;
-    private const float LabelPixelSizeM = 0.02f;
-    private const int LabelFontSizePx = 48;
-    private const int LabelOutlinePx = 12;
+    // Technical value: the silhouette floats over the plan, which it is drawn on.
+    private const float SilhouetteLiftM = 0.12f;
     private const float MillimetresPerMetre = 1000f;
 
-    // The colours differ in hue and in lightness, and each class has its own pattern as well (rule 3 of the tools):
-    // dots for unknown, plain for buildable, stripes for adjusted and crossed diagonals for not buildable.
-    private static readonly Color UnknownColour = new(0.8f, 0.8f, 0.8f, 0.85f);
-    private static readonly Color BuildableColour = new(0.35f, 0.65f, 0.95f, 0.85f);
-    private static readonly Color AdjustedColour = new(0.98f, 0.75f, 0.2f, 0.85f);
-    private static readonly Color NotBuildableColour = new(0.9f, 0.25f, 0.3f, 0.85f);
-
-    // "Existing that changes" (ADR-0017 D9): a built road the plan splits or joins, with wide vertical stripes.
-    private static readonly Color ChangingColour = new(0.7f, 0.45f, 0.95f, 0.85f);
-
     private readonly ImmediateMesh _mesh = new();
-    private readonly List<string> _lines = [];
-    private readonly List<Label3D> _labels = [];
-    private readonly StandardMaterial3D[] _materials = new StandardMaterial3D[4];
-    private readonly StandardMaterial3D[] _borders = new StandardMaterial3D[4];
-    private readonly StandardMaterial3D[] _ghostBorders = new StandardMaterial3D[4];
-    private StandardMaterial3D _changing = null!;
-    private StandardMaterial3D _changingBorder = null!;
-    private StandardMaterial3D _changingGhostBorder = null!;
+    // Of its own: it follows the marks at once, while the mesh of the pieces comes from the worker. Top level, so
+    // that moving this node to the origin of the pieces leaves it where it is.
+    private readonly ImmediateMesh _silhouetteMesh = new();
+    private MeshInstance3D _silhouette = null!;
+    private PlanSilhouette _dashes = null!;
+    private ViewScreenScale _screen = null!;
+    private double _scale = 1;
+    // Those of the last drawing, to dash them again when only the scale changes.
+    private IReadOnlyList<PlanMark> _marks = [];
+    private PlanLabels _labels = null!;
+    private PlanMaterials _materials = null!;
+    private PlanViewParameters _view = null!;
     // Only the jobs of the lane use the cache, one after another.
     private readonly PlanMeshPairCache _pieceMeshes = new();
     private PreviewLane<DrawnMeshes>? _meshes;
     private PlanPieceSet? _drawnPieces;
     private long _meshAsked;
     private string? _reportedFailure;
-    private ITextCatalogue _catalogue = null!;
     private TerrainHeightSampler _ground = null!;
     private int _maxEdgeMm;
-    private int _labelsUsed;
     private Vector2 _originM;
 
     public override void _Ready()
     {
         Mesh = _mesh;
-        _materials[0] = MaterialOf(UnknownColour, PatternOf((x, y) => x % PatternBlockPx < PatternLinePx && y % PatternBlockPx < PatternLinePx));
-        _materials[1] = MaterialOf(BuildableColour, null);
-        _materials[2] = MaterialOf(AdjustedColour, PatternOf((_, y) => y % PatternBlockPx < PatternLinePx));
-        _materials[3] = MaterialOf(
-            NotBuildableColour,
-            PatternOf((x, y) => (x + y) % PatternSizePx < PatternLinePx || (x - y + PatternSizePx) % PatternSizePx < PatternLinePx));
-        for (var index = 0; index < _borders.Length; index++)
-        {
-            _borders[index] = MaterialOf(BorderOf(ColourOf((PlanMarkClass)index)), null);
-            _ghostBorders[index] = MaterialOf(GhostBorderOf(ColourOf((PlanMarkClass)index)), null);
-        }
-
-        _changing = MaterialOf(ChangingColour, PatternOf((x, _) => x % PatternSizePx < PatternBlockPx));
-        _changingBorder = MaterialOf(BorderOf(ChangingColour), null);
-        _changingGhostBorder = MaterialOf(GhostBorderOf(ChangingColour), null);
         CastShadow = ShadowCastingSetting.Off;
+        _silhouette = new MeshInstance3D { Mesh = _silhouetteMesh, CastShadow = ShadowCastingSetting.Off, TopLevel = true };
+        AddChild(_silhouette);
     }
 
     public override void _Process(double delta)
     {
-        if (_meshes is not null && _meshes.TryCollect(out var mesh))
+        // Not attached yet: there is nothing drawn to take or to widen.
+        if (_meshes is null)
+        {
+            return;
+        }
+
+        if (_meshes.TryCollect(out var mesh))
         {
             DrawMesh(mesh);
         }
+
+        // With nothing drawn the ray of the scale is not cast.
+        if (!IsBlank)
+        {
+            FollowScale();
+        }
     }
+
+    private bool IsBlank => _marks.Count == 0 && _mesh.GetSurfaceCount() == 0;
 
     // Closing the tool or the game: what is asked is dropped, what runs is cancelled between its pieces and its token
     // source let go (story 063); back in the tree, the pieces are asked for again.
@@ -106,16 +105,17 @@ public partial class PlanDrawing : MeshInstance3D
         _drawnPieces = null;
     }
 
-    /// <param name="ground">The relief the plan rests on.</param>
-    /// <param name="stepM">The longest edge of a triangle, so the plan follows the slope.</param>
-    /// <param name="catalogue">Gives the text of each key of a mark.</param>
-    /// <param name="worker">Where the triangles are worked out: the one of the valley, which stops with the game.</param>
-    public void Attach(TerrainHeightSampler ground, float stepM, ITextCatalogue catalogue, IPreviewWorker worker)
+    public void Attach(PlanDrawingSetup setup)
     {
+        var (ground, stepM, catalogue, worker, view) = setup;
+        _view = view;
+        _materials = new PlanMaterials(view, setup.FillsBlendOnce);
         _meshes = new PreviewLane<DrawnMeshes>(worker);
-        _catalogue = catalogue;
+        _labels = new PlanLabels(this, catalogue, ground, view, _materials);
         _ground = ground;
+        _screen = new ViewScreenScale(ground, view);
         _maxEdgeMm = Math.Max(1, (int)Math.Round(stepM * MillimetresPerMetre));
+        _dashes = new PlanSilhouette((float)view.DashLengthM, (float)view.DashGapM, _maxEdgeMm / MillimetresPerMetre);
     }
 
     /// <summary>
@@ -123,8 +123,12 @@ public partial class PlanDrawing : MeshInstance3D
     /// of each mark. Those of a built road that changes, with no class yet, as "existing that changes".
     /// </summary>
     /// <param name="ghost">The pieces are those of the ghost (story 046b): what has no class yet has a fainter border.</param>
-    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces, bool ghost)
+    /// <param name="pending">The plan is that of another tool than the open one: all but its texts is drawn faint.</param>
+    public void Redraw(IReadOnlyList<PlanMark> marks, PlanPieceSet pieces, bool ghost, bool pending = false)
     {
+        // On the materials, so the mesh already drawn fades without cutting it again.
+        _materials.Fade(pending);
+
         // The model gives the same pieces while the plan and the answer do not change (a change of language): then
         // only the texts are drawn again, and the ground is not sampled again.
         if (!ReferenceEquals(pieces, _drawnPieces))
@@ -132,16 +136,64 @@ public partial class PlanDrawing : MeshInstance3D
             AskForTheMesh(pieces, ghost);
         }
 
-        foreach (var label in _labels)
+        _labels.Show(marks);
+
+        var wasBlank = IsBlank;
+        _marks = marks;
+        // The scale was not followed while blank: it is taken before anything is drawn with an old one.
+        if (wasBlank && !IsBlank)
         {
-            label.Visible = false;
+            FollowScale();
         }
 
-        _labelsUsed = 0;
-        foreach (var mark in marks)
+        DrawSilhouette();
+    }
+
+    private void FollowScale()
+    {
+        var scale = _screen.Of(this, _scale);
+        if (scale == _scale)
         {
-            ShowLabel(mark);
+            return;
         }
+
+        _scale = scale;
+        _materials.Widen(scale);
+        DrawSilhouette();
+    }
+
+    // The stroke as the player drew it, dashed, over the adjusted pieces (story 041b). It is drawn again only when the
+    // adjusted marks or the scale change, not each time the ghost moves.
+    private void DrawSilhouette()
+    {
+        if (!_dashes.TryRenew(_marks, _scale, out var dashes))
+        {
+            return;
+        }
+
+        _silhouetteMesh.ClearSurfaces();
+        if (dashes.Count == 0)
+        {
+            return;
+        }
+
+        var origin = dashes[0].From;
+        _silhouette.GlobalPosition = new Vector3(origin.X, 0, origin.Y);
+        _silhouetteMesh.SurfaceBegin(Mesh.PrimitiveType.Lines);
+        foreach (var (from, to) in dashes)
+        {
+            AddSilhouetteVertex(from, origin);
+            AddSilhouetteVertex(to, origin);
+        }
+
+        _silhouetteMesh.SurfaceEnd();
+        _silhouetteMesh.SurfaceSetMaterial(0, _materials.Silhouette);
+    }
+
+    private void AddSilhouetteVertex(System.Numerics.Vector2 metres, System.Numerics.Vector2 origin)
+    {
+        var height = _ground.HeightAt(new WorldPoint(metres.X, metres.Y)) + SilhouetteLiftM;
+        _silhouetteMesh.SurfaceAddVertex(new Vector3(metres.X - origin.X, height, metres.Y - origin.Y));
     }
 
     // The triangles of each piece come from the cache while its geometry does not change (story 059).
@@ -168,15 +220,14 @@ public partial class PlanDrawing : MeshInstance3D
         foreach (var part in others.Parts)
         {
             var faint = drawn.Ghost && part.Class == PlanMarkClass.Unknown;
-            var index = MaterialIndexOf(part.Class);
-            DrawSurface(others, part.Triangles, Mesh.PrimitiveType.Triangles, _materials[index]);
-            DrawSurface(others, part.BorderLines, Mesh.PrimitiveType.Lines, faint ? _ghostBorders[index] : _borders[index]);
+            DrawSurface(others, part.Triangles, Mesh.PrimitiveType.Triangles, _materials.Fill(part.Class));
+            DrawSurface(others, part.BorderLines, Mesh.PrimitiveType.Lines, _materials.Border(part.Class, faint));
         }
 
         foreach (var part in changing.Parts)
         {
-            DrawSurface(changing, part.Triangles, Mesh.PrimitiveType.Triangles, _changing);
-            DrawSurface(changing, part.BorderLines, Mesh.PrimitiveType.Lines, drawn.Ghost ? _changingGhostBorder : _changingBorder);
+            DrawSurface(changing, part.Triangles, Mesh.PrimitiveType.Triangles, _materials.Changing);
+            DrawSurface(changing, part.BorderLines, Mesh.PrimitiveType.Lines, _materials.ChangingBorder(drawn.Ghost));
         }
     }
 
@@ -216,109 +267,9 @@ public partial class PlanDrawing : MeshInstance3D
     private void AddVertex(System.Numerics.Vector2 metres)
     {
         var (x, z) = (_originM.X + metres.X, _originM.Y + metres.Y);
-        _mesh.SurfaceSetUV(new Vector2(x / PatternTileM, z / PatternTileM));
+        _mesh.SurfaceSetUV(new Vector2(x, z) / (float)_view.PatternTileM);
         _mesh.SurfaceAddVertex(new Vector3(metres.X, _ground.HeightAt(new WorldPoint(x, z)) + LiftOverGroundM, metres.Y));
     }
-
-    private void ShowLabel(PlanMark mark)
-    {
-        if (mark.Texts.Count == 0)
-        {
-            return;
-        }
-
-        if (_labelsUsed == _labels.Count)
-        {
-            _labels.Add(NewLabel());
-        }
-
-        var label = _labels[_labelsUsed++];
-        var middle = MiddleOf(mark.Metres);
-        label.Text = TextOf(mark);
-        label.Modulate = ColourOf(mark.Class);
-        label.GlobalPosition = new Vector3(middle.X, _ground.HeightAt(new WorldPoint(middle.X, middle.Y)) + LabelLiftM, middle.Y);
-        label.Visible = true;
-    }
-
-    private string TextOf(PlanMark mark)
-    {
-        _lines.Clear();
-        foreach (var key in mark.Texts)
-        {
-            _lines.Add(_catalogue.Text(key));
-        }
-
-        return string.Join('\n', _lines);
-    }
-
-    private Label3D NewLabel()
-    {
-        var label = new Label3D
-        {
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-            PixelSize = LabelPixelSizeM,
-            FontSize = LabelFontSizePx,
-            OutlineSize = LabelOutlinePx,
-            Visible = false,
-        };
-        AddChild(label);
-        return label;
-    }
-
-    // The middle point of a stroke, or the middle of its middle line.
-    private static Vector2 MiddleOf(IReadOnlyList<System.Numerics.Vector2> points)
-    {
-        var (before, after) = (ToGodot(points[(points.Count - 1) / 2]), ToGodot(points[points.Count / 2]));
-        return before.Lerp(after, 0.5f);
-    }
-
-    private static int MaterialIndexOf(PlanMarkClass markClass) => (int)markClass;
-
-    private static Color ColourOf(PlanMarkClass markClass) => markClass switch
-    {
-        PlanMarkClass.Buildable => BuildableColour,
-        PlanMarkClass.Adjusted => AdjustedColour,
-        PlanMarkClass.NotBuildable => NotBuildableColour,
-        _ => UnknownColour,
-    };
-
-    private static Color BorderOf(Color colour) =>
-        new(colour.R * BorderShade, colour.G * BorderShade, colour.B * BorderShade);
-
-    private static Color GhostBorderOf(Color colour) => BorderOf(colour) with { A = GhostBorderAlpha };
-
-    private static StandardMaterial3D MaterialOf(Color colour, Texture2D? pattern) => new()
-    {
-        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-        AlbedoColor = colour,
-        AlbedoTexture = pattern,
-        TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
-        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-    };
-
-    // White with the pixels where 'dark' says darkened: the colour of the class shows through as stripes or blocks.
-    private static ImageTexture PatternOf(Func<int, int, bool> dark)
-    {
-        var shade = new Color(PatternShade, PatternShade, PatternShade);
-        var image = Image.CreateEmpty(PatternSizePx, PatternSizePx, false, Image.Format.Rgba8);
-        image.Fill(Colors.White);
-        for (var x = 0; x < PatternSizePx; x++)
-        {
-            for (var y = 0; y < PatternSizePx; y++)
-            {
-                if (dark(x, y))
-                {
-                    image.SetPixel(x, y, shade);
-                }
-            }
-        }
-
-        return ImageTexture.CreateFromImage(image);
-    }
-
-    private static Vector2 ToGodot(System.Numerics.Vector2 metres) => new(metres.X, metres.Y);
 
     // The meshes worked out in the worker, with whether they were the ghost's when asked.
     private sealed record DrawnMeshes(PlanMeshPair Meshes, bool Ghost);

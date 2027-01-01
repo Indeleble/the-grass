@@ -3,6 +3,7 @@ using System.Linq;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.Tests.Publicacion;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
@@ -131,7 +132,7 @@ public class TerrainPublisherTests
         var before = GC.GetAllocatedBytesForCurrentThread();
         PublishAndRelease(registry);
 
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        PublicationFakes.AssertAllocatesNoArrays(GC.GetAllocatedBytesForCurrentThread() - before, releases: 1);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 # Historia 067: Nada del plano desaparece del dibujo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (segunda de la cadena 066 → 067, sesión r505; antes de la 065a, con la que comparte `RoadPlanPieces.cs`). Pendiente: la captura CA-H067-6, que revisa el usuario.
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación (piezas del plano)
 > **Tipo**: Lógica + Visual
 > **Estimación**: S-M
@@ -80,3 +80,6 @@ Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápi
 - **Solape aceptado** solo en los dos casos de «Decisión»: el test exime las parejas con una pieza de anillo (identificada por su `SegmentId` provisional y su tipo, para no confundirla con una unión del mismo número) y, en la compuesta sin piezas, todas; en la compuesta con piezas y entre S→X y X→E no se exime nada.
 - **Ids**: los de las piezas con anillo siguen a los de `set.Edges` (los del plano son `ProvisionalId(0…n-1)`; los de la red, por encima de `ProvisionalId(int.MaxValue)`), así que no chocan. `RoadPlanRamps` solo resta `ProvisionalId(0)` para cortes de uniones, que estas piezas no tienen.
 - **Deuda**: las mismas que la 066; ninguna nueva.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

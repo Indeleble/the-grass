@@ -1,7 +1,7 @@
 # Historia 037-1: Planificador sin recorrer todos los sucios, y topes de mipmaps en datos
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-19, r310; CA-H037-1-6 medido con carga, pendiente de remedir en reposo). Antes: Lista (2026-12-19, sesión r309). Parte 1 de 2 de la [037](historia-037-subida-repartida-entre-fotogramas.md). 4 archivos de producción contados contra `main` en `ee4e98e9` (≤ 5).
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -93,3 +93,6 @@ Una pasada (r310, 2026-12-19), tras el filtro (`comprobar-premisas.ps1` sin hall
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: el orden y el contenido de lo subido no cambian.)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

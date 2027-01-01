@@ -78,12 +78,25 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 028 | [Al cargar mandan el paso del mundo y el calendario guardados](../stories/montaje/historia-028-mandan-el-paso-y-el-calendario-guardados.md) | Integración | Hecha | — | — |
 | 029 | [Parámetros del solver de agua](../stories/montaje/historia-029-parametros-del-solver-de-agua.md) | Datos | Hecha | normal | — |
 | 030 | [Celdas del río en el terreno inicial](../stories/montaje/historia-030-celdas-del-rio-en-el-terreno-inicial.md) | Integración | Hecha | normal | — |
+| 031a | [Las reglas y los obstáculos de la pasarela en la raíz](../stories/montaje/historia-031a-las-reglas-de-la-pasarela-en-la-raiz.md) | Integración | Hecha | normal | caminos 010d-1 |
+| 031b | [La rejilla, el corte por agua y el rescate de la pasarela en la raíz](../stories/montaje/historia-031b-las-rutas-de-la-pasarela-en-la-raiz.md) | Integración | Bloqueada (después del MVP) | normal | 031a |
 | 032 | [La longitud de suavizado de los caminos, en `data/`](../stories/montaje/historia-032-longitud-de-suavizado-en-datos.md) | Datos | Hecha | normal | — |
 | 033 | [Las horas de retirar una planta, en `data/`](../stories/montaje/historia-033-horas-de-retirar-planta-en-datos.md) | Datos | Hecha | normal | — |
 | 034 | [El radio de rescate de los caminos, en `data/`](../stories/montaje/historia-034-radio-de-rescate-en-datos.md) | Datos | Hecha | normal | 032 |
 | 035 | [La cadencia de lectura de la lámina de los caminos, en `data/`](../stories/montaje/historia-035-cadencia-de-la-lamina-de-caminos-en-datos.md) | Datos | Hecha | normal | — |
-| 036 | [Cargar con otro `data/` pregunta o rechaza (M1 de la revisión r396)](../stories/montaje/historia-036-cargar-con-otros-datos-pregunta.md) | Integración | Implementada | normal | 027 |
+| 036 | [Cargar con otro `data/` pregunta o rechaza (M1 de la revisión r396)](../stories/montaje/historia-036-cargar-con-otros-datos-pregunta.md) | Integración | Hecha | normal | 027 |
 | 037 | [Limpieza de la raíz: carga dañada, manejadores exigidos y puertos (m1-m4 de r396)](../stories/montaje/historia-037-limpieza-de-la-raiz-de-composicion.md) | Lógica | Lista | normal | — |
+| 039 | [Una partida cargada en el juego calcula el agua con el solver de GPU](../stories/montaje/historia-039-la-carga-en-game-usa-el-solver-de-gpu.md) | Integración | Bloqueada (`Game` no carga partidas) | normal | — |
+| 040 | [La partida recibe lo que la generación produce además del terreno](../stories/montaje/historia-040-la-partida-recibe-el-mapa-generado.md) | Integración | Bloqueada (sin consumidor) | normal | — |
+| 041 | [Los sistemas del terreno salen del constructor de la raíz](../stories/montaje/historia-041-los-sistemas-del-terreno-salen-del-constructor.md) | Lógica | Hecha | — | vegetacion 029 |
+| 042 | [Los neutros de los colonos y el constructor de terraformación](../stories/montaje/historia-042-neutros-de-colonos-y-constructor-de-terraformacion.md) | Lógica | Hecha | — | 041 |
+| 043 | [Un mod lee por qué se rechazó su comando](../stories/montaje/historia-043-motivos-de-rechazo-con-id-de-texto.md) | Integración | Bloqueada (tanda B5 e ids por aprobar) | normal | — |
+| 044 | [Archivo de grabación de partida](../stories/montaje/historia-044-archivo-de-grabacion-de-partida.md) | Integración | Hecha | — | — |
+| 045 | [SimCli repite una grabación](../stories/montaje/historia-045-simcli-repite-una-grabacion.md) | Integración | Hecha | — | 044 |
+| 046 | [El juego graba cada partida](../stories/montaje/historia-046-el-juego-graba-cada-partida.md) | Integración | Hecha | — | 044 |
+| 047 | [Diagnóstico del agua junto a la grabación](../stories/montaje/historia-047-diagnostico-del-agua-junto-a-la-grabacion.md) | Integración | Hecha | — | 044 |
+| 048 | [No se pone un acopio bajo una pasarela hecha](../stories/montaje/historia-048-no-se-pone-un-acopio-bajo-una-pasarela.md) | Integración | Hecha | 0029 | 031a |
+| 049 | [Arrancar y cerrar con fallos](../stories/montaje/historia-049-arrancar-y-cerrar-con-fallos.md) | Integración | Bloqueada (contar archivos) | 0029 | — |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
 

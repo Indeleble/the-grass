@@ -237,7 +237,7 @@ public class ConfirmWorkOrderFingerprintTests
         StepDirection.North,
         material,
         [Cell(20, 20)],
-        [new PlannedSection(Cell(20, 20), new Elevation(Ground), new Elevation(crown))]);
+        [new PlannedSection(Cell(20, 20), new Elevation(Ground), new Elevation(crown)) { LengthMm = 2_000 }]);
 
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
 

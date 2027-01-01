@@ -1,7 +1,7 @@
 # Historia 061: Detalles del plano que dejó la 057
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-25)
 > **Rama**: sesion/r527-061
 > **Capa**: Simulación
 > **Tipo**: Lógica
@@ -113,3 +113,6 @@ Autorrevisión de la sesión r527 (2026-12-21), tras el filtro sin modelo (`comp
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Basta el punto del día 1 12:00: la partida base no da órdenes de camino, así que el hash no cambia.)
 - [x] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

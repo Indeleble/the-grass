@@ -1,6 +1,6 @@
 # Historia 036: Eje degenerado en la lectura de la captura
 
-> **Épica**: herramientas-de-trazado · **Capa**: Simulation (Preview) · **Tipo**: Lógica · **Tamaño**: XS · **Estado**: Implementada
+> **Épica**: herramientas-de-trazado · **Capa**: Simulation (Preview) · **Tipo**: Lógica · **Tamaño**: XS · **Estado**: Hecha (2026-12-25)
 > **Origen**: hallazgo medio de la sesión r312 (historia 035), registrado en `production/informes/revisiones/hallazgos-abiertos.md`.
 > **Depende de**: 033 (hecha en main).
 
@@ -33,3 +33,6 @@ Una pasada, tras el filtro sin modelo (premisas sin hallazgos, rápidas en verde
 
 ## Definición de hecho
 Build sin warnings y tests en verde. El historial muestra el test antes que la implementación. Cambia la simulación solo en lectura de la captura: el hash no cambia; basta el punto del día 1 12:00.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

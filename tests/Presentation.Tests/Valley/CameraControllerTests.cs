@@ -162,6 +162,22 @@ public sealed class CameraControllerTests
         Assert.Equal(2000, Desired.PivotZ);
     }
 
+    // Camera and controls, rules 15 and 20 (story tools 088d3b4): on AZERTY, Z is on the key that pans forward.
+    [Theory]
+    [InlineData("terrain_excavate", "z", false)]
+    [InlineData("terrain_excavate", "w", true)]
+    [InlineData("no_tool", "z", true)]
+    public void KeyChanged_MovementKeyWithModifiers_MovesUnlessTheActiveProfileClaimsIt(string profileId, string letter, bool moves)
+    {
+        var profile = ValleyFixtures.Controls.Catalogue.Profiles.Single(candidate => candidate.Id == profileId);
+
+        _controller.KeyChanged(
+            new KeyPress("KeyW", letter, KeyModifiers.Ctrl | KeyModifiers.Shift), down: true, activeProfile: profile);
+        _controller.Tick(Second);
+
+        Assert.Equal(moves, Desired.PivotZ < 2000);
+    }
+
     private static CameraController WithEdgeScroll()
     {
         var world = new CameraWorld(
@@ -363,6 +379,96 @@ public sealed class CameraControllerTests
         _controller.LoseFocus();
 
         Assert.Null(_controller.OrbitPoint);
+    }
+
+    // CA-H018b2c-5 (previa r747): a dialog that opens takes the mouse from the drag that was going on.
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void CancelGesture_InTheMiddleOfADrag_TheCameraNoLongerFollowsThePointer(PointerButton button)
+    {
+        Drag(button, Middle, new ScreenPoint(900, 450));
+        var left = Desired;
+
+        _controller.CancelGesture();
+        _controller.PointerMoved(new ScreenPoint(1100, 600));
+
+        Assert.Equal(left, Desired);
+        Assert.Null(_controller.OrbitPoint);
+    }
+
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void CancelGesture_WithAButtonDownThatHasNotMoved_NoDragStartsLater(PointerButton button)
+    {
+        _controller.ButtonChanged(button, Middle, KeyModifiers.None, down: true);
+        var left = Desired;
+
+        _controller.CancelGesture();
+        _controller.PointerMoved(new ScreenPoint(1100, 600));
+        _controller.PointerMoved(new ScreenPoint(1101, 600));
+
+        Assert.Equal(left, Desired);
+    }
+
+    [Fact]
+    public void CancelGesture_AfterTheRelease_TheNextPressDragsAgain()
+    {
+        Drag(PointerButton.Middle, Middle, new ScreenPoint(900, 450));
+        _controller.CancelGesture();
+        _controller.ButtonChanged(PointerButton.Middle, Middle, KeyModifiers.None, down: false);
+        var left = Desired;
+
+        Drag(PointerButton.Middle, Middle, new ScreenPoint(900, 450));
+
+        Assert.NotEqual(left, Desired);
+    }
+
+    // Story tools 085 (previa r986): a request to take the view somewhere is ignored while a drag lasts.
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void FlyTo_InTheMiddleOfADrag_IsIgnoredAlsoAfterTheRelease(PointerButton button)
+    {
+        var to = new ScreenPoint(900, 450);
+        Drag(button, Middle, to);
+        var left = Desired;
+
+        _controller.FlyTo(500, 500, reduceMotion: true);
+
+        Assert.Equal(left, Desired);
+
+        _controller.ButtonChanged(button, new ScreenPoint(to.X + 1, to.Y), KeyModifiers.None, down: false);
+        _controller.Tick(Second);
+
+        Assert.Equal(left.PivotX, Desired.PivotX);
+        Assert.Equal(left.PivotZ, Desired.PivotZ);
+    }
+
+    [Theory]
+    [InlineData(PointerButton.Middle)]
+    [InlineData(PointerButton.Right)]
+    public void FlyTo_AfterADragIsReleased_Flies(PointerButton button)
+    {
+        Drag(button, Middle, new ScreenPoint(900, 450));
+        _controller.ButtonChanged(button, new ScreenPoint(901, 450), KeyModifiers.None, down: false);
+
+        _controller.FlyTo(500, 500, reduceMotion: true);
+
+        Assert.Equal(500, Desired.PivotX);
+        Assert.Equal(500, Desired.PivotZ);
+    }
+
+    // A button held that has not moved is not a drag yet.
+    [Fact]
+    public void FlyTo_WithAButtonDownThatHasNotMoved_Flies()
+    {
+        _controller.ButtonChanged(PointerButton.Right, Middle, KeyModifiers.None, down: true);
+
+        _controller.FlyTo(500, 500, reduceMotion: true);
+
+        Assert.Equal(500, Desired.PivotX);
     }
 
     [Fact]

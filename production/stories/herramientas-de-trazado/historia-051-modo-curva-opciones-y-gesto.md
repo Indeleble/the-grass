@@ -1,46 +1,72 @@
 # Historia 051: Modo curva: opciones, curva tangente y gesto de tres puntos
 
-> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 050)
+> **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí (usuario, 2026-12-24: «incluirlo»)
+> **Estado**: Hecha (2026-12-30)
+> **Rama**: sesion/r1034-051
 > **Capa**: Presentación
 > **Tipo**: Lógica
-> **Estimación**: S-M
+> **Estimación**: M
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-25
 
 ## Contexto
-**Origen**: segunda parte de la [047](historia-047-modo-curva-tangente-y-de-tres-puntos.md) (recuento real: 6 archivos; revisión previa `previa-r413-historias-caminos.md`, hallazgo 1). La 050 deja el plano capaz de guardar arcos; aquí se eligen y se piden. La geometría ya está hecha: `CurveModes.FromTangent` y `CurveModes.ThreePoints` (`src/Simulation/Geometry/CurveModes.cs:16,39`, geometría 004 Hecha), que ya abren al radio mínimo un arco más cerrado.
-**Especificación**: `logistica/caminos` (aprobada), regla 2 «Curva» («sale tangente al tramo anterior y termina donde el jugador hace clic … Con una tecla cambia a curva de tres puntos (inicio, punto de control y final), para la primera curva de un camino o para curvas libres») y «Radio mínimo»; `interfaz/herramientas-de-trazado` (aprobada), regla 2 (acciones «Modo en planta · Curva de tres puntos», Trazar 4), regla 2b (volver), regla 2c («el segundo punto de una curva de tres puntos» es un gesto armado), regla 9 (opciones recordadas mientras dura la partida), regla 10 (opciones de Trazar); `pruebas.md` CU-03 y CU-05 (en curva tangente).
-**ADR**: ADR-0016 (aprobado) D3 (curva tangente = un arco; tres puntos = uno o dos arcos tangentes; abrir al radio mínimo es la misma función y la parte queda ajustada).
-**Ensamblado**: Presentation · **APIs de Godot**: ninguna
+**Origen**: segunda parte de la [047](historia-047-modo-curva-tangente-y-de-tres-puntos.md). La geometría está hecha (`CurveModes.FromTangent` y `ThreePoints`, `src/Simulation/Geometry/CurveModes.cs`); esta es su primera llamada desde la herramienta, por eso va detrás de [geometría 025](../geometria-compartida/historia-025-curvas-imposibles-y-limites-sin-validar.md).
+**Recontada el 2026-12-25**: «un solo paso de deshacer» para dos arcos pide tocar `ToolPlan` y `PlanHistory` (`PointPlaced` es un punto por paso). El redondeo de quiebros (CA-H051-7) pasa a la [051b](historia-051b-los-quiebros-de-un-trazo-con-arcos.md).
+**Especificación**: caminos (aprobada), regla 2 «Curva» y «Radio mínimo»; herramientas-de-trazado (aprobada), reglas 2, 2b, 2c, 9 y 10; `pruebas.md` CU-03 y CU-05 · **ADR**: ADR-0016 D3 (aprobado)
 
 ## Criterios de aceptación
-- [ ] CA-H051-1 (CA-H047-1): `ToolOptions` guarda el modo en planta de Trazar (recto o curva; en curva, tangente o de tres puntos), lo recuerda mientras dura la partida y empieza en recto. `[PREGUNTA: aplicada la recomendada: el modo libre queda fuera de esta historia; las acciones lo saltan hasta que tenga la suya]`
-- [ ] CA-H051-2 (CA-H047-2): en curva tangente, cada clic añade con `ToolPlan.PlaceArc` (050) el arco de `CurveModes.FromTangent` desde el último punto con la tangente de salida del tramo anterior; el primer tramo de un trazo, sin tangente previa, es una recta. `[PREGUNTA: aplicada la recomendada: la regla 2 manda usar la curva de tres puntos para la primera curva; el primer tramo en tangente sale recto]`
-- [ ] CA-H051-3 (CA-H047-3): en curva de tres puntos, el primer clic tras el último punto arma el gesto (punto de control) y el segundo pone el final con `CurveModes.ThreePoints` (uno o dos arcos, un solo paso de deshacer); `RoadToolInput.TryCancelGesture()` suelta el gesto armado y devuelve verdadero (el primer escalón de «volver», regla 2b; la tecla la conecta la 048); un clic sin punto bajo el cursor no lo completa.
-- [ ] CA-H051-4 (CA-H047-4): un arco pedido más cerrado que `radio_curva_min_m` se guarda abierto al mínimo (lo que devuelve `CurveModes`) y con la marca «ajustado» de la 050, la misma que leen la 039 y la 041.
-- [ ] CA-H051-5: `RoadPlanController.ChunksOf` declara también los trozos por los que pasa un arco (no solo su cuerda): un arco de flecha mayor que medio trozo entre dos puntos del mismo trozo declara el trozo de su punto medio. Test antes que la implementación.
-- [ ] CA-H051-7 (previa r551 de la 050): el modo curva no deja quiebros sin redondear (I6, `pruebas.md:293`: todo quiebro se redondea con el radio mínimo). La 050 manda tal cual los quiebros rectos de un trazo con arcos (decisión propia 2), correcto mientras nadie llama a `PlaceArc`; al empezar a llamarlo, esta historia los redondea.
-- [ ] CA-H051-6: `RoadToolInput` recibe los límites de curva (`CurveLimits`: radio mínimo del tipo y `tolerancia_geometrica_m`) como parámetro opcional del constructor; sin ellos el modo curva no se ofrece, así que `RoadToolNode.cs:64` compila sin cambios (los pasa la 048).
+- [x] CA-H051-1: `ToolOptions` guarda el modo en planta de Trazar (recto o curva; en curva, tangente o tres puntos), lo recuerda mientras dura la partida y empieza en recto. `[PREGUNTA: aplicada la recomendada: el modo libre queda fuera; las acciones lo saltan]`
+- [x] CA-H051-2: en curva tangente, cada clic añade con `ToolPlan.PlaceCurve` (el único camino para poner arcos; sustituye a `PlaceArc` de la 050 y conserva sus guardas) el arco de `CurveModes.FromTangent` desde el último punto con la tangente de salida del tramo anterior; sin tangente previa es una recta. `[PREGUNTA: aplicada la recomendada: la primera curva se hace con tres puntos]`
+- [x] CA-H051-3: en tres puntos, el primer clic tras el último punto arma el gesto (control) y el segundo pone el final con `CurveModes.ThreePoints`; uno o dos arcos, y un solo paso de deshacer; `TryCancelGesture()` suelta el gesto y devuelve verdadero; un clic sin punto bajo el cursor no lo completa. Sin solución no se pone nada.
+- [x] CA-H051-4: un arco más cerrado que el radio mínimo se guarda abierto al mínimo y marcado «ajustado».
+- [x] CA-H051-5: `RoadPlanController.ChunksOf` declara también los trozos por los que pasa un arco, no solo su cuerda.
+- [x] CA-H051-6: `RoadToolInput` recibe `CurveLimits` como parámetro opcional del constructor; sin ellos el modo curva no se ofrece y `RoadToolNode` compila sin cambios.
 
-## Archivos
-Producción: 3, recontados contra `0f66c30e`.
-- src/Presentation/Tools/ToolOptions.cs (modo en planta)
-- src/Presentation/Tools/RoadToolInput.cs (clic en curva, gesto armado y límites de curva)
-- src/Presentation/Tools/RoadPlanController.cs (`ChunksOf`, `:157-185`: la región sigue el arco)
+## Archivos (4)
+`src/Presentation/Tools/ToolOptions.cs`, `RoadToolInput.cs`, `ToolPlan.cs`, `PlanHistory.cs`. `RoadPlanController.cs` no cambia: `ChunksOf` ya recorre el eje muestreado de los arcos (CA-H051-5, con test).
 
 ## Fuera de alcance
-Teclas M y X, el modo en el panel, «volver» conectado a la tecla y el arco en el valle (048); el modo libre; guardar arcos en el plano (050).
-
-## Evidencias
-**Exigido**: test xUnit antes que la implementación; **Fallo inicial** con la aserción y **Verde final**.
+Teclas y «volver» (048), panel (048b), quiebros rectos (051b), fantasma con arco (051c), modo libre.
 
 ## Dependencias
-- Depende de: 050. En serie por `RoadToolInput.cs` con 043 y 049, y por `RoadPlanController.cs` con 039.
-- Desbloquea: 048.
+Geometría 025. Antes, la 068c (un quiebro junto a un arco). En serie por `ToolPlan.cs` con 110 y por `RoadToolInput.cs` con 111 y 051c.
+
+## Evidencias
+**Exigido**: test xUnit antes que la implementación.
+**Fallo inicial** (firmas vacías; `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadToolInputCurveTests|FullyQualifiedName~Declare_HoldsTheChunksAnArcRunsThrough"`: 18 con error, 7 superados):
+- `TheTangentCurveContinuesThePreviousPart`: `Assert.Equal()`, esperado `SagittaMm = 2928, IsArc = True`, real `SagittaMm = 0, IsArc = False`.
+- `InThreePointsTheFirstClickArmsAndTheSecondEnds`: esperado `(30000,0), 1`, real `(null, 2)`.
+- `TogglingTheCurveAlternatesStraightAndCurve`: `Assert.True()` falla.
+- `Declare_HoldsTheChunksAnArcRunsThrough` (CA-H051-5) ya pasaba: `ChunksOf` muestrea el arco (`SpanCrosses.AxisOf`). Comprobado que detecta el fallo: con `stroke.Points` en vez del eje, `Assert.Contains()` no encuentra el trozo 13 (`[8, 9, 10]`); la mutación se deshizo.
+
+**Verde final**:
+- `dotnet build`: 0 advertencias, 0 errores. `dotnet format TheGrass.sln --verify-no-changes`: sin cambios.
+- `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 3314 superados; Simulation 11037 superados, 1 omitido; 0 con error.
+- `dotnet test tests/Presentation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~Tools"`: 5 superados.
+- Tests por criterio: `RoadToolInputCurveTests` (CA-1 a 4 y 6) y `RoadPlanControllerTests.Declare_HoldsTheChunksAnArcRunsThrough` (CA-5).
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] `RoadToolInput` ofrece `ToggleCurve()` y `ToggleThreePoints()` (para las teclas de la 048). Con puntos en el plano cada cambio es un paso de deshacer (regla 6); sin límites no actúan.
+- [PREGUNTA: aplicada la recomendada] La forma de la curva (tangente o tres puntos) se recuerda al pasar a recto.
+- [PREGUNTA: aplicada la recomendada] La separación mínima entre puntos se pide al final de la curva, no al punto donde se juntan sus dos arcos, que no lo pone ningún clic.
+- [PREGUNTA: aplicada la recomendada] Sin solución, o con el final demasiado cerca, no se pone nada y el gesto sigue armado.
+- [PREGUNTA: aplicada la recomendada] El punto de control no une nada: se toma aunque el imán pida acercar la vista, y con el gesto armado un clic en el último punto no confirma.
+- [PREGUNTA: aplicada la recomendada] Intro y el doble clic sueltan el gesto; un plano que vuelve no lo suelta (regla 8).
+- Un final que el radio mínimo ha movido pierde el anclaje del clic: ya no está sobre lo que se eligió.
+- `CurveLimits.MaxReachMm` no se construye aquí: llega en los límites que da quien crea la herramienta (048).
+
+## Revisión de código
+Autorrevisión de la sesión (2026-12-27); falta la independiente previa a integrar.
+- Arquitectura: solo `Presentation`; la geometría es la de `CurveModes`, sin copiarla. Sin números de diseño.
+- Regresión: el modo recto pone los mismos puntos; el clic sin imán redondea con la misma función del plano.
+- TDD: el commit de test va antes del de implementación. Los casos de doble clic, Intro, plano que vuelve y control desde lejos se añadieron después, en un commit de test propio, y pasaron a la primera.
+- Pendiente con destino: el mensaje de la regla 2c por un clic sin punto (CA-H048-7, en la 048b).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: lo visible es la 048.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: es la 048b)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-30 (cierre en lote) · **Evidencias**: 2026-12-30-bateria-b.md (commit 8a007e784), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2026-12-30: lo visible, dado por bueno sin verlo (los defectos saldran al jugar); decisiones menores de las sesiones sin recopilar; soak de 10 dias no repetido desde obras 010 y caminos 041

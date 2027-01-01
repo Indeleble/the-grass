@@ -26,6 +26,10 @@ public sealed class SessionTerraformingTests
     // Far from both closings of the day, and a whole number of nothing in particular.
     private const int MidDay = 101;
 
+    // Enough to dig and to look at the water, and fewer than the R a sheet asked for takes.
+    private const int StepsBeforeAnySheet = R - 1;
+    private const int RiverRow = 4;
+
     // CA-MON020b-1
     [Fact]
     public void Build_GivesEveryCommandOfTerraformingAHandler()
@@ -49,7 +53,7 @@ public sealed class SessionTerraformingTests
         Sendable(new CancelWorkOrderCommand(new WorkOrderId(1)));
         Sendable(new ReserveEarthCommand([new SegmentId(1)]));
         Sendable(new ReleaseEndedOrderCommand(new WorkOrderId(1)));
-        Sendable(new ReleaseStalledEarthCommand([new StalledFill(new SegmentId(1), default)], 1));
+        Sendable(new ReleaseStalledEarthCommand([new StalledSegment(new SegmentId(1), default)], 1));
         Sendable(new DemolishWallCommand(new WallId(1)));
         Sendable(new PlaceStockpileCommand([Cell(3, 3)]));
         Sendable(new PrepareStockpileCommand(new StockpileId(1)));
@@ -334,6 +338,131 @@ public sealed class SessionTerraformingTests
         Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
     }
 
+    // CA-H052-1: the works stop at their own depth, 50 mm and 20 mm of hysteresis, and not at the one water is seen at.
+    [Theory]
+    [InlineData(69, false)]
+    [InlineData(70, true)]
+    public void AStockpile_GoesUnderWaterAtTheDepthOfTheWorks(int depthMm, bool isWet)
+    {
+        var water = new FloodedSolver { DepthMmAt = _ => depthMm };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+
+        SessionFixture.Run(session, MidDay);
+
+        Assert.NotEmpty(water.SheetsAskedAt);
+        Assert.Equal(isWet, Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
+    // CA-H052-2: what is ordered in the river in spring is done when it falls to the 35 mm of summer, still seen as
+    // water. At 50 mm it goes on waiting.
+    [Theory]
+    [InlineData(50, true)]
+    [InlineData(49, false)]
+    [InlineData(35, false)]
+    public void ACutAndAStockpileOfSpring_WaitUntilTheRiverFallsBelowTheDepthOfTheWorks(int summerMm, bool isWaiting)
+    {
+        const int SpringMm = 140;
+        var water = new FloodedSolver { DepthMmAt = step => step < 2 * MidDay ? SpringMm : summerMm };
+        var session = GameSession.Build(water.Request());
+        Place(session, Cell(4, 4));
+        SessionFixture.Run(session, MidDay);
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(FloodedSolver.OtherWetCell, new Elevation(TargetLevel))]));
+        SessionFixture.Run(session, MidDay - 1);
+        Assert.Equal(Ground, session.Terrain.Surface(FloodedSolver.OtherWetCell).Units);
+        Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
+
+        SessionFixture.Run(session, MidDay);
+
+        var expected = isWaiting ? Ground : TargetLevel;
+        Assert.Equal(expected, session.Terrain.Surface(FloodedSolver.OtherWetCell).Units);
+        Assert.Equal(isWaiting, Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
+    // CA-H054-1: an automatic stockpile keeps off what is seen as water, the 35 mm of the river in summer too, though
+    // the works would not stop there. The wet cell is the nearest one to the cut, by the lower cell.
+    [Theory]
+    [InlineData(19, 10, 10)]
+    [InlineData(20, 9, 11)]
+    [InlineData(35, 9, 11)]
+    public void AnAutomaticStockpile_IsNotBornWhereWaterIsSeen(int depthMm, int x, int z)
+    {
+        var water = new FloodedSolver { DepthMmAt = _ => depthMm };
+        var session = GameSession.Build(water.Request());
+
+        // Not prepared, so it receives nothing: it is there for the sheet to be asked for.
+        Place(session, Cell(4, 4));
+        SessionFixture.Run(session, MidDay);
+        Assert.NotEmpty(water.SheetsAskedAt);
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(10, 11), new Elevation(TargetLevel))]));
+
+        SessionFixture.Run(session, 10);
+
+        var stockpiles = session.Terraforming.Stockpiles;
+        var made = Assert.Single(stockpiles.Ids, id => Pile(session.Terraforming, id).IsAutomatic);
+        Assert.Equal([Cell(x, z)], Pile(session.Terraforming, made).Cells);
+    }
+
+    // CA-H055-2: before the first sheet of the day arrives, the river the game starts with counts already. The nearest
+    // cell to the cut, by the lower cell, is in the channel.
+    [Fact]
+    public void OnTheFirstDay_AnAutomaticStockpileIsNotBornInTheSettledRiver()
+    {
+        var session = WithASettledRiver();
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(10, RiverRow + 1), new Elevation(TargetLevel))]));
+
+        SessionFixture.Run(session, StepsBeforeAnySheet);
+
+        Assert.Equal([Cell(9, RiverRow + 1)], PileCells(session));
+    }
+
+    // CA-H055-3: the batters of the dry banks are other segments, and go on.
+    [Fact]
+    public void OnTheFirstDay_ACutUnderTheSettledRiverWaitsUnderWater()
+    {
+        var session = WithASettledRiver();
+        var bed = session.Terrain.Surface(Cell(16, RiverRow));
+        session.Commands.SinkForSystem(SessionFixture.Creation).Emit(
+            new ConfirmWorkOrderCommand([new TargetCell(Cell(16, RiverRow), new Elevation(bed.Units - 3_000))]));
+
+        SessionFixture.Run(session, StepsBeforeAnySheet);
+
+        Assert.Equal(SegmentState.Underwater, SegmentAt(session, Cell(16, RiverRow)).State);
+        Assert.Equal(bed, session.Terrain.Surface(Cell(16, RiverRow)));
+    }
+
+    // CA-H055-3
+    [Fact]
+    public void OnTheFirstDay_AStockpilePlacedInTheSettledRiverIsWet()
+    {
+        var session = WithASettledRiver();
+        Place(session, Cell(16, RiverRow));
+
+        SessionFixture.Run(session, StepsBeforeAnySheet);
+
+        Assert.True(Pile(session.Terraforming, new StockpileId(1)).IsWet);
+    }
+
+    // CA-H055-4: saved before the first sheet asked for arrives, so what the works see is the one of the start.
+    [Fact]
+    public void ASettledGame_SavedLoadedAndContinued_KeepsItsFirstSheetAndTheHash()
+    {
+        var played = WithASettledRiver();
+
+        var loaded = Loaded(played, WithARiver());
+
+        var sheet = Assert.IsType<WaterSheet>(loaded.Water.Publication.Sheet);
+        Assert.Equal(0, sheet.Step);
+        Assert.Equal(played.Water.Publication.Sheet!.Water.ToArray(), sheet.Water.ToArray());
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+        SessionFixture.Run(played, StepsBeforeAnySheet);
+        SessionFixture.Run(loaded, StepsBeforeAnySheet);
+        Assert.Equal(played.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
+    }
+
     // CA-MON020b-8: the photo of the day close must not be held back by a sheet asked for a stockpile, whatever
     // the step the water came at.
     [Theory]
@@ -403,6 +532,49 @@ public sealed class SessionTerraformingTests
                 TopLayerSubstrate = rock,
                 BottomSubstrate = rock,
                 Outcrops = [Outcrop("outcrop-0", cell, baseUnits, cubicCentimetres)],
+            },
+        };
+    }
+
+    private static Segment SegmentAt(GameSession session, CellIndex cell)
+    {
+        var segments = session.Terraforming.Orders.Segments;
+        var id = Assert.Single(segments.All(), id => segments.CellsOf(id).ToArray().Any(target => target.Cell == cell));
+        Assert.True(segments.TryGet(id, out var segment));
+        return segment;
+    }
+
+    private static GameSession WithASettledRiver()
+    {
+        var session = GameSession.Build(WithARiver());
+        session.SettleWater();
+        return session;
+    }
+
+    // A channel across the map, half a metre deep but for its two ends: settled, it is full and still.
+    private static SessionRequest WithARiver()
+    {
+        const int Depth = 5_000;
+        var request = SessionFixture.Request();
+        var channel = Enumerable.Range(0, Side).Select(x => Cell(x, RiverRow)).ToArray();
+        var surface = request.Terrain.Surface.ToArray();
+        foreach (var cell in channel[1..^1])
+        {
+            surface[cell.Value] -= Depth;
+        }
+
+        return request with
+        {
+            Terrain = request.Terrain with
+            {
+                Surface = surface,
+                BottomTop = surface,
+                StaticWater = new InitialStaticWater
+                {
+                    Channel = channel,
+                    Entries = [channel[0]],
+                    Exits = [channel[^1]],
+                },
             },
         };
     }
@@ -493,8 +665,13 @@ public sealed class SessionTerraformingTests
     /// </summary>
     private sealed class FloodedSolver
     {
-        // A sheet counts 40 units to the millimetre over a cell of 2 x 2 m: 500 mm.
-        private const int FloodUnits = 500 * 40;
+        // A sheet counts 40 units to the millimetre over a cell of 2 x 2 m.
+        private const int WaterUnitsPerMm = 40;
+
+        /// <summary>In the chunk of the first one, and out of its reach.</summary>
+        public static CellIndex OtherWetCell { get; } = Cell(10, 10);
+
+        public Func<long, int> DepthMmAt { get; init; } = _ => 500;
 
         public long FloodsFrom { get; init; }
 
@@ -535,7 +712,8 @@ public sealed class SessionTerraformingTests
             }
 
             var water = new int[shape.CellCount];
-            water[Cell(4, 4).Value] = FloodUnits;
+            water[Cell(4, 4).Value] = DepthMmAt(sheet.Step) * WaterUnitsPerMm;
+            water[OtherWetCell.Value] = water[Cell(4, 4).Value];
             return sheet with { Water = water };
         }
 

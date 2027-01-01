@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -12,24 +11,54 @@ namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// Applies <see cref="MoveNodeCommand"/>: a new node and, for each section of the old one, a section that ends
-/// at the new node. A finished section is replaced by its new one; one whose works are not over is cancelled.
+/// at the new node. A finished section is replaced by its new one; one whose works are not over is cancelled, and the
+/// order of the new one takes the place of its own. Those not begun that share a junction with them ask again for theirs.
 /// </summary>
 public sealed class MoveNodeHandler(
-    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules,
+    IRoadObstacleReader? obstacles = null)
     : ICommandHandler<MoveNodeCommand>
 {
+    // Technical value: past every node of the network, for the one of a move that is not applied yet.
+    private static readonly RoadNodeId ProvisionalNode = new(1L << 62);
+
+    private readonly RoadSectionsAgain _again = new(network, orders, terrain, rules, obstacles: obstacles);
+
     /// <summary>What the player is shown of the move: one part per section of the node, in id order.</summary>
     public PlanEvaluation Preview(RoadNodeId node, Mm2 to)
     {
         var sections = SectionsAt(node);
+        var evaluator = new RoadPlanEvaluator(rules);
         var evaluation = new PlanEvaluation();
-        if (PlanOf(sections, node, to) is { } plan)
+        var move = new NodeMove(node, to);
+        if (_again.Of(sections, move) is { } again)
         {
-            new RoadPlanEvaluator(rules).Evaluate(plan, ReadersWithout(sections), evaluation);
+            evaluator.EvaluateFirst(sections.Count, again.Plan, again.Readers, evaluation, null);
+
+            // Each part that cannot be built says why. Only if all can is the move rehearsed as a whole, with the
+            // roads beside them that give up their orders, which are not in the way of the new ones.
+            if (RoadPlanLimits.IsConfirmable(evaluation) && RejectionOf(again) is var rejection
+                && rejection != ReasonCode.None)
+            {
+                evaluation = new PlanEvaluation();
+                evaluator.EvaluateFirst(
+                    sections.Count, again.Plan, again.Readers, evaluation,
+                    ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
+            }
+        }
+        else if (RoadSectionsAgain.PlanOf(sections, move) is { } plan)
+        {
+            // A move keeps its sections whole: it neither joins nor cuts another road.
+            evaluator.EvaluateFirst(
+                sections.Count, plan, _again.ReadersWithout(sections), evaluation,
+                ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
         }
 
         return evaluation;
     }
+
+    private ReasonCode RejectionOf(PlannedAgain again) => orders.RejectionToReplace(
+        [.. _again.RequestsOf(again, ProvisionalNode).Where(request => !request.Surface.IsEmpty)]);
 
     public CommandResult Validate(in MoveNodeCommand command, in CommandContext context)
     {
@@ -45,20 +74,18 @@ public sealed class MoveNodeHandler(
         }
 
         if (network.Node(command.Node).Position == command.To
-            || PlanOf(sections, command.Node, command.To) is not { } plan)
+            || RoadSectionsAgain.PlanOf(sections, new(command.Node, command.To)) is null)
         {
             return Rejected(EditRoadRejections.NotBuildable);
         }
 
-        var evaluation = new PlanEvaluation();
-        var readers = ReadersWithout(sections);
-        new RoadPlanEvaluator(rules).Evaluate(plan, readers, evaluation);
+        var evaluation = Preview(command.Node, command.To);
         if (!command.Fingerprint.Matches(evaluation.Fingerprint()))
         {
             return Rejected(RejectionReasons.ResultChanged);
         }
 
-        return RoadPlanLimits.IsConfirmable(evaluation) && PiecesOf(plan, readers, sections, command) is not null
+        return RoadPlanLimits.IsConfirmable(evaluation)
             ? new CommandResult(true, ReasonCode.None)
             : Rejected(EditRoadRejections.NotBuildable);
     }
@@ -66,27 +93,37 @@ public sealed class MoveNodeHandler(
     public long Apply(in MoveNodeCommand command, in CommandContext context)
     {
         var sections = SectionsAt(command.Node);
-        var plan = PlanOf(sections, command.Node, command.To)!;
-        var readers = ReadersWithout(sections);
 
         // Worked out whole before the network changes, which the checks read.
-        var checks = new RoadPlanChecks(plan, readers, rules);
-        var pieces = PiecesOf(plan, readers, sections, command)!;
+        var again = _again.Of(sections, new(command.Node, command.To))!;
+        var leaving = _again.Leaving(sections);
+        var checks = new RoadPlanChecks(again.Plan, again.Readers, rules);
+        var piers = Enumerable.Range(0, sections.Count).Select(checks.PiersOf).ToList();
 
-        var first = pieces[0];
+        var first = again.Pieces[0];
         var movesItsStart = sections[0].Start == command.Node;
         var node = network.AddNode(command.To, movesItsStart ? first.FromHeightTenthMm : first.ToHeightTenthMm);
+        var requests = _again.RequestsOf(again, node);
+        var laid = again.Sections.Skip(sections.Count).Select(section => section.Id).ToHashSet();
         for (var i = 0; i < sections.Count; i++)
         {
             var old = sections[i];
             var (start, end) = old.Start == command.Node ? (node, old.End) : (old.Start, node);
             var id = network.AddSection(new(
                 old.Road, start, end, old.TypeId, checks.WidthOf(i), old.PlanMode, old.ProfileMode,
-                Unanchored(plan.Sections[i].Stroke)));
+                Unanchored(again.Plan.Sections[i].Stroke)));
+            network.RememberPiers(id, piers[i].AsSpan());
             Retire(old, id);
-            Order(id, old.Road, pieces[i].Surface);
+            _again.Ask(orders, id, requests[i]);
+            laid.Add(id);
         }
 
+        for (var i = sections.Count; i < again.Sections.Count; i++)
+        {
+            _again.AskAgain(orders, again.Sections[i].Id, requests[i]);
+        }
+
+        _again.LayNeighbours(orders, leaving, laid);
         return node.Value;
     }
 
@@ -105,77 +142,13 @@ public sealed class MoveNodeHandler(
 
     private bool CanPlanAgain(RoadSection section) =>
         section.Condition.State is not (RoadSectionState.BeingReplaced or RoadSectionState.Dismantling)
+        && !IsFinishedFootbridge(section)
         && RoadEliminations.CanPlanAgain(network, orders, section.Id);
 
-    // The strokes of the sections with the node elsewhere, held to their other node. None if a stroke cannot
-    // reach the new place.
-    private static RoadPlan? PlanOf(List<RoadSection> sections, RoadNodeId node, Mm2 to)
-    {
-        var planned = ImmutableArray.CreateBuilder<RoadPlanSection>(sections.Count);
-        foreach (var section in sections)
-        {
-            var points = section.Stroke.Points.ToArray();
-            var (moved, held, far) = section.Start == node
-                ? (0, points.Length - 1, section.End)
-                : (points.Length - 1, 0, section.Start);
-            points[moved] = new(to, default, points[moved].HeightTenthMm);
-            points[held] = new(points[held].Position, new Anchor(AnchorKind.Node, far.Value), points[held].HeightTenthMm);
-            try
-            {
-                planned.Add(new(
-                    new Stroke(points, section.Stroke.Primitives), section.WidthMm, section.TypeId,
-                    section.ProfileMode));
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-        }
-
-        return new(planned.ToImmutable());
-    }
-
-    // Nor the sections they were going to replace, which leave the network with them.
-    private RoadStateReaders ReadersWithout(List<RoadSection> sections)
-    {
-        var hidden = sections.Select(section => section.Id).ToHashSet();
-        hidden.UnionWith(network.SectionIds
-            .Where(id => network.ReplacementOf(id) is { } works && hidden.Contains(works))
-            .ToList());
-
-        return new(new NetworkWithout(network, hidden), terrain, orders);
-    }
-
-    // [PREGUNTA: aplicada la recomendada] One section for each section of the node, between the new node and
-    // the other one: a move that would join, reuse or cut another road is not buildable.
-    private List<PlannedPiece>? PiecesOf(
-        RoadPlan plan, IWorldReaders readers, List<RoadSection> sections, in MoveNodeCommand command)
-    {
-        var checks = new RoadPlanChecks(plan, readers, rules);
-        var pieces = new List<PlannedPiece>(sections.Count);
-        for (var i = 0; i < sections.Count; i++)
-        {
-            var found = checks.PiecesOf(i).ToList();
-            var movesItsStart = sections[i].Start == command.Node;
-            if (found.Count != 1 || !Joins(found[0], sections[i], movesItsStart, command.To))
-            {
-                return null;
-            }
-
-            pieces.Add(found[0]);
-        }
-
-        return pieces;
-    }
-
-    private static bool Joins(PlannedPiece piece, RoadSection section, bool movesItsStart, Mm2 to)
-    {
-        var (moved, held) = movesItsStart ? (piece.From, piece.To) : (piece.To, piece.From);
-        var far = movesItsStart ? section.End : section.Start;
-
-        return moved.Kind == RoadStopKind.NewNode && moved.Position == to
-            && held.Kind == RoadStopKind.ExistingNode && held.EntityId == far.Value;
-    }
+    // [PREGUNTA: aplicada la recomendada] Its deck is not swapped for another one, as it is not split.
+    private bool IsFinishedFootbridge(RoadSection section) =>
+        section.Condition.State is RoadSectionState.Built or RoadSectionState.Cut
+        && section.TypeId == rules.Footbridge?.TypeId;
 
     private void Retire(RoadSection old, RoadSectionId replacement)
     {
@@ -188,43 +161,6 @@ public sealed class MoveNodeHandler(
         // Handed over first: cancelling would give back the sections it was going to replace.
         network.HandOverReplacements(old.Id, replacement);
         RoadEliminations.End(network, orders, old.Id);
-    }
-
-    // A section that leaves the ground as it is asks for no order.
-    private void Order(RoadSectionId id, RoadId road, RoadSectionSurface surface)
-    {
-        if (surface.Strip.IsEmpty)
-        {
-            return;
-        }
-
-        var section = network.Section(id);
-        var group = new RoadGroupId(road.Value);
-        ImmutableArray<RoadNodeCells> cells = [NodeCellsOf(section.Start), NodeCellsOf(section.End)];
-        var evaluation = orders.Evaluate(group, surface.Strip.AsSpan(), surface.Platforms, cells);
-        if (evaluation.IsBuildable && evaluation.Segments.Count == 0)
-        {
-            return;
-        }
-
-        network.RememberWorkOrder(id, orders.Create(group, surface.Strip, surface.Platforms, cells));
-    }
-
-    private RoadNodeCells NodeCellsOf(RoadNodeId id) => RoadTerraformingRequest.NodeCells(
-        terrain.Shape, rules.MaxRoadWidthMm / 2, id.Value, network.Node(id).Position);
-
-    /// <summary>The network as the move will leave it for the plan: without the sections being planned again.
-    /// </summary>
-    private sealed class NetworkWithout(RoadNetwork network, HashSet<RoadSectionId> hidden) : IRoadNetworkReader
-    {
-        public RoadNode Node(RoadNodeId id) => network.Node(id);
-
-        public RoadSection Section(RoadSectionId id) => network.Section(id);
-
-        public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => network.Axis(id);
-
-        public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>
-            [.. network.SectionsNear(min, max).Where(id => !hidden.Contains(id))];
     }
 }
 
@@ -240,8 +176,8 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        // The order of a section whose works are not over cannot be split in two (D78), and nothing joins a
-        // footbridge on its deck (rule 9).
+        // This command does not ask the parts for orders of their own, as building a road across does, so it takes no
+        // section whose works are not over (D78); and nothing joins a footbridge on its deck (rule 9).
         var section = network.Section(command.Section);
         if (section.Condition.State is not (RoadSectionState.Built or RoadSectionState.Cut)
             || section.TypeId == rules.Footbridge?.TypeId)
@@ -306,8 +242,10 @@ public sealed class SplitSectionHandler(RoadNetwork network, ITerrainReader terr
     }
 }
 
-/// <summary>Applies <see cref="DeleteSegmentCommand"/>.</summary>
-public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules)
+/// <summary>Applies <see cref="DeleteSegmentCommand"/>. Those that shared banks or a junction with the section
+/// are laid without it.</summary>
+public sealed class DeleteSegmentHandler(
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
     : ICommandHandler<DeleteSegmentCommand>
 {
     public CommandResult Validate(in DeleteSegmentCommand command, in CommandContext context)
@@ -317,21 +255,22 @@ public sealed class DeleteSegmentHandler(RoadNetwork network, IRoadWorkOrders or
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        return RoadEliminations.CanEnd(network, orders, rules, command.Section)
+        return RoadEliminations.CanEnd(network, orders, command.Section)
             ? new(true, ReasonCode.None)
             : new(false, EditRoadRejections.NotEditable);
     }
 
     public long Apply(in DeleteSegmentCommand command, in CommandContext context)
     {
-        RoadEliminations.End(network, orders, command.Section);
-
+        new SectionRemoval(network, terrain, rules).EndAll(orders, [command.Section]);
         return 0;
     }
 }
 
-/// <summary>Applies <see cref="DismantleRoadCommand"/>: every section of the road, or none.</summary>
-public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules)
+/// <summary>Applies <see cref="DismantleRoadCommand"/>: every section of the road, or none. The other roads
+/// that shared banks or a junction with it are laid without it.</summary>
+public sealed class DismantleRoadHandler(
+    RoadNetwork network, IRoadWorkOrders orders, ITerrainReader terrain, IRoadRulesReader rules)
     : ICommandHandler<DismantleRoadCommand>
 {
     public CommandResult Validate(in DismantleRoadCommand command, in CommandContext context)
@@ -342,22 +281,14 @@ public sealed class DismantleRoadHandler(RoadNetwork network, IRoadWorkOrders or
             return new(false, EditRoadRejections.NoSuchTarget);
         }
 
-        return sections.All(id => RoadEliminations.CanEnd(network, orders, rules, id))
+        return sections.All(id => RoadEliminations.CanEnd(network, orders, id))
             ? new(true, ReasonCode.None)
             : new(false, EditRoadRejections.NotEditable);
     }
 
     public long Apply(in DismantleRoadCommand command, in CommandContext context)
     {
-        foreach (var id in LiveSectionsOf(command.Road))
-        {
-            // Ending one may already have ended another: the works that were replacing it.
-            if (network.HasLiveSection(id))
-            {
-                RoadEliminations.End(network, orders, id);
-            }
-        }
-
+        new SectionRemoval(network, terrain, rules).EndAll(orders, LiveSectionsOf(command.Road));
         return 0;
     }
 
@@ -378,23 +309,16 @@ internal static class RoadEliminations
             _ => CanGiveUpOrder(network, orders, id),
         };
 
-    public static bool CanEnd(
-        RoadNetwork network, IRoadWorkOrders orders, IRoadRulesReader rules, RoadSectionId id)
-    {
-        var section = network.Section(id);
-
-        // A finished footbridge is dismantled with works of its own, which do not exist yet.
-        var isFootbridge = section.TypeId == rules.Footbridge?.TypeId;
-
-        return section.Condition.State switch
+    // A finished footbridge goes at once too: in the MVP taking it down is no works and gives no wood back.
+    public static bool CanEnd(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id) =>
+        network.Section(id).Condition.State switch
         {
-            RoadSectionState.Built or RoadSectionState.Cut => !isFootbridge,
-            RoadSectionState.BeingReplaced => !isFootbridge
-                && (network.ReplacementOf(id) is not { } works || CanGiveUpOrder(network, orders, works)),
+            RoadSectionState.Built or RoadSectionState.Cut => true,
+            RoadSectionState.BeingReplaced =>
+                network.ReplacementOf(id) is not { } works || CanGiveUpOrder(network, orders, works),
             RoadSectionState.Dismantling => false,
             _ => CanGiveUpOrder(network, orders, id),
         };
-    }
 
     /// <summary>Only after <see cref="CanEnd"/>.</summary>
     public static void End(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id)
@@ -428,8 +352,8 @@ internal static class RoadEliminations
         network.Transition(id, RoadSectionState.Cancelled);
     }
 
-    // An order that is over stays as it is; one that is neither over nor cancellable is blocked.
-    private static bool CanGiveUpOrder(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id) =>
+    /// <summary>An order that is over stays as it is; one that is neither over nor cancellable is blocked.</summary>
+    public static bool CanGiveUpOrder(RoadNetwork network, IRoadWorkOrders orders, RoadSectionId id) =>
         network.WorkOrderOf(id) is not { } order
         || orders.CanCancel(order)
         || (orders.TryGetState(order, out var state) && state is WorkOrderState.Finished or WorkOrderState.Cancelled);

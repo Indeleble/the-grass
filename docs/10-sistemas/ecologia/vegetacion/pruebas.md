@@ -2,13 +2,15 @@
 titulo: Pruebas — Vegetación
 sistema: ecologia/vegetacion
 estado: borrador
-fecha: 2026-11-27
+fecha: 2026-12-31
 relacionados: [./especificacion.md]
 ---
 
 # Pruebas — Vegetación
 
 Las preguntas 1 a 21 y 22 a 28 de la especificación están resueltas (usuario, 2026-11-27, opción recomendada; 22 a 28, tras la primera revisión): los criterios valen tal cual y los que dependían de una pregunta quedan decididos. **Paradigma de la viabilidad continua (pregunta 22):** la viabilidad es el mínimo de los factores (F3) y escala la tasa y el tamaño potencial (F6), no es un umbral; los criterios afectados (CA-04, CA-07, CA-08, CA-15, CA-19, CA-29, CA-30, CA-36 a CA-39, CA-43, CA-44, CA-47) se han recalculado y los nuevos son CA-53 a CA-60. La 20 (fertilidad de las especies) la comprueban CA-36 y CA-53; la 21 (tolerancia al pH y a la sal) queda aplazada a cultivos o estado ecológico. Las 29 a 31 se resolvieron el 2026-11-27 (opción recomendada): 29, la planta generada no encoge (V16 y V21 de generación se cumplen); 30, recuperación lenta del vigor tras una tala (`recuperacion_vigor_tala_dia` 0,001; CA-57 y CA-61 recalculados); 31, sin tope de plantas, rol de especie de la lista de generación y leña de colonos de necesidades. No queda ninguna pregunta abierta. Lo que depende de `colonos/ciclo-de-vida`, `ecologia/reforestacion`, `agricultura/cultivos` y `produccion/recoleccion` sigue como contrato provisional.
+
+**Alcance del MVP (cambio admin 2026-12-24, «Para MVP solo hierba»):** en el MVP solo se exigen los criterios de la herbácea espontánea y las partes de la herbácea en los criterios mixtos (especificación, pregunta 32). Los de plantas individuales (árboles, arbustos y matas) quedan para después, sin borrarse.
 
 **Condiciones comunes** (salvo que el criterio diga otra cosa): datos propuestos de la especificación, `dias_por_estacion` = 15 (`factor_calendario` ≈ 6,0875), semilla fija `veg-01`, tiradas por clave de vegetación inyectables en las pruebas automáticas, fertilidad = salud del suelo de suelo (sus valores iniciales por sustrato: grava 2,5; arena 7,5; limo 20; arcilla 25; en las pruebas de vegetación aisladas, un doble de prueba de suelo que publica la salud y lee el aporte), sin cultivos (c_cult = 0, T_cultivos = 0). Las comparaciones de números reales llevan tolerancia (± 1e-3 salvo que se diga otra); las de conservación, relativa (1e-9 del total). Los criterios de soak se ejecutan con SimCli y semilla fija.
 
@@ -82,9 +84,26 @@ Las preguntas 1 a 21 y 22 a 28 de la especificación están resueltas (usuario, 
 | CA-66 | GIVEN un doble de cultivos que publica para el día d − 1 un campo anual con c_cult = 0,5 y T_cultivos = 2 mm en una celda, y un nopal **plantado** (perenne, planta de esta especificación) adulto con su cobertura propia en la misma celda WHEN vegetación publica el día d THEN lee c_cult y T_cultivos del cierre de ayer (no del cierre de hoy, aunque el doble cambie a media fase 3); la cobertura es la unión de F7 (`cob = 1 − (1 − c_leñ) × (1 − c_herb) × (1 − c_cult)`) con la del nopal contada **una sola vez** como planta de vegetación; T_plantas = ET0 × (kc_leñ × c_leñ + kc_herb × h × (1 − c_leñ)) + 2 (F9: el consumo del nopal es el de su especie y no se suma otra vez en T_cultivos); sin cultivo en la celda (c_cult = 0, T_cultivos = 0), el valor es el de CA-32 | F7, F9 (c_cult, T_cultivos); regla 20; cultivos, propuesta 1 y 1b; CA-52, CA-31 | automático |
 | CA-67 | GIVEN un nopal adulto (S ≥ 0,9, σ = 1, `comida_kg_adulta` = 6, `estacion_fruto` = verano, `dia_inicio_fruto` = 1, `dias_ventana` = 15, `dias_maduracion` = 8) WHEN se consulta `disponible(d)` (d = día de la estación) THEN el día 1 hay 0,75 kg, el 4 hay 3 kg, del 8 al 15 hay 6 kg y fuera de la ventana 0; tras cosechar 2 kg el día 4, `disponible` = 1 kg ese día; un nopal con S = 0,45 (< `s_fructifica_min` = 0,5) o muerto da 0; lo no cosechado al acabar el día 15 se pierde | F13; regla 28 (E-B1, revisión cruzada 2026-11-30) | automático |
 | CA-68 | GIVEN un comando `plantar` de nopal en una celda libre emitido por el jugador (plantación mínima) WHEN se aplica en la fase 1 del paso siguiente THEN nace una plántula; si la celda no está libre o está a menos de `distancia_min_m` de otra planta, se rechaza y no crea nada; no se comprueba la viabilidad | Reglas 17 y 29 (D-A3, revisión cruzada 2026-11-30) | automático |
+| CA-70 | GIVEN dos celdas de limo libres iguales (F = 25, H_ef = 30, sin copas), una bajo el tablero de una pasarela terminada y otra al raso, con `sombra_pasarela` = 0,6 como valor de prueba (no es el de `data/`) WHEN corre la herbácea mucho tiempo THEN la del raso tiende a 1 y la de bajo el tablero a 0,7 (crece, pero menos); con `sombra_pasarela` = 1 tiende a 0,5; con 0, igual que al raso; con 0,6 de tablero y además una copa c_leñ = 0,6, a 0,58 (`sombra_herb` = 1 − 0,4 × 0,4 = 0,84; 1 − 0,84 × 0,5 = 0,58); y en grava (F = 2,5) las dos tienden a 0,125 (manda el suelo) | F8, regla 18; pregunta 33 | automático |
 
 ## Cambio admin (2026-12-03): ADR-0023
 
 | ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
 |---|---|---|---|
 | CA-69 | GIVEN dos plantas en celdas de terreno distintas de la misma celda de microclima y una tercera en la celda de microclima vecina, con fotos distintas WHEN corre el paso diario THEN las dos primeras leen la misma T_min_loc y T_max_loc, y la tercera, las de la suya, sin interpolar | Clima, regla 10; ADR-0023 D1 | automático |
+
+## Cambio admin (2026-12-31): la hierba ralea al alejarse del agua
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-71 | GIVEN la humedad provisional y la herbácea con los valores de `data/`, una sola celda de agua y celdas libres sin copas a 0, 2, 4, 6, 8, 10, 12 y 14 m, con la salud inicial de suelo (grava 2,5; arena 7,5; limo 20; arcilla 25) WHEN se calcula h_obj con H_ef = H THEN en limo y arcilla vale 1; 1; 1; 0,75; 0,5; 0,25; 0; 0; en arena 0,375 hasta 8 m, 0,25 a 10 m y 0 desde 12 m; en grava 0,125 hasta 10 m y 0 desde 12 m (tolerancia 1e-9) | F1 («Provisional para el MVP»), F8 | automático |
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-NOP-01 | GIVEN un nopal con 6 kg sin cosechar WHEN se cierra la ventana THEN lanza un propágulo a ≤ 60 m, que germina con probabilidad 0,1 × v en celda libre; cosechado del todo, ninguno; la misma semilla da el mismo resultado | Reglas 16 y 28 | automático |
+| CA-NOP-02 | GIVEN un nopal con 29 nopales adultos a 20 m, o con menos de 8 de cada 10 leñosas nopales WHEN pasan 100 años THEN no se infesta; con 30 y 8 de cada 10, puede | Regla 30 | automático |
+| CA-NOP-03 | GIVEN un nopal infestado WHEN pasan 3 años THEN muere, y antes pasa la plaga a los nopales a ≤ 10 m; retirarlo a tiempo la elimina; el estado sobrevive a guardar y cargar | Regla 30 | automático |
+| CA-NOP-04 | GIVEN la nopalera de arranque de 1.200 con `densidad_nopalera_max_por_ha` 60 WHEN se evalúa la condición THEN ningún nopal la cumple | Regla 30 | automático |

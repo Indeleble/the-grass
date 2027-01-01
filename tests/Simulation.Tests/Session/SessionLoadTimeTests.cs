@@ -32,6 +32,19 @@ public sealed class SessionLoadTimeTests
     public void Load_WithAnotherStartHourInData_GoesOnWithTheSavedOne() =>
         GoesOnAsIfNeverSaved(time => time with { StartSecondOfDay = time.StartSecondOfDay + SecondsPerHour });
 
+    // TD-446: whoever writes the next header or paces the steps must not take the one of data/.
+    [Fact]
+    public void Load_WithAnotherWorldStepInData_GivesTheStepOfTheSave()
+    {
+        var saved = GameSession.Build(SessionFixture.Request());
+
+        var load = Load(
+            SessionContinuityTests.SaveFile(saved),
+            WithTime(time => time with { WorldStepSeconds = time.WorldStepSeconds * 2 }));
+
+        Assert.Equal(saved.WorldStepSeconds, load.Session!.WorldStepSeconds);
+    }
+
     // CA-MON028-3: a clock that cannot be read is refused before the world is mounted on it.
     [Theory]
     [InlineData(0, 0)]

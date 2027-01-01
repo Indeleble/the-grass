@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using TheGrass.Simulation.Entities;
+using TheGrass.Simulation.Tests.Support;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Entities;
@@ -289,15 +290,8 @@ public sealed class AttachedColumnTests
         var table = TableWith(ManyRows);
         table.AddColumn<int>(Needs);
         table.AddWideColumn<int>(Attributes, Width);
-        ReplaceEveryOtherRow(table);
-        var before = GC.GetAllocatedBytesForCurrentThread();
 
-        for (var round = 0; round < 10; round++)
-        {
-            ReplaceEveryOtherRow(table);
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, AllocationProbe.SteadyStateBytes(10, _ => ReplaceEveryOtherRow(table)));
     }
 
     // Not inlined, so no local of the test keeps the objects alive.

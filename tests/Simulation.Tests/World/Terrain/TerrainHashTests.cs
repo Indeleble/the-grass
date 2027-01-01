@@ -149,6 +149,22 @@ public class TerrainHashTests
     }
 
     [Fact]
+    public void Hash_TwoGridsThatOnlyDifferInTheIntakeMark_Differs()
+    {
+        // A step between the two cells of the face, which an intake needs.
+        static TerrainGrid With(bool isIntake)
+        {
+            var grid = new TerrainGrid(Flat());
+            Apply(grid, TerrainEdit.Excavation(On(1, 100)));
+            Apply(grid, TerrainEdit.ChannelPlacement(new[] { Channel(100) with { IsIntake = isIntake } }));
+
+            return grid;
+        }
+
+        Assert.NotEqual(HashOf(With(false)), HashOf(With(true)));
+    }
+
+    [Fact]
     public void Write_WhatIsDerivedOrRegenerated_DoesNotEnter()
     {
         var plain = new TerrainGrid(Flat());

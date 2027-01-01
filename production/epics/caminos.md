@@ -81,11 +81,35 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 026 | Retirar la lista de factores y ajustes de desplazamiento | Datos | Hecha | 0007 | — |
 | 027 | Pendiente del camino de tierra con un solo dueño | Datos | Hecha | 0007, 0009 | — |
 | 028 | Datos de las uniones (previa de la 005) | Datos | Hecha | 0016, 0007 | — |
-| 030 | [Una unión sobre un tramo en reemplazo se rechaza (M1 de la revisión r357)](../stories/caminos/historia-030-union-sobre-un-tramo-en-reemplazo.md) | Lógica | Implementada | 0001 | — |
-| 031 | [Dividir un tramo usa la cota del perfil (M2 de r357; TD-480)](../stories/caminos/historia-031-dividir-con-la-cota-del-perfil.md) | Lógica | Implementada | 0001 | — |
+| 030 | [Una unión sobre un tramo en reemplazo se rechaza (M1 de la revisión r357)](../stories/caminos/historia-030-union-sobre-un-tramo-en-reemplazo.md) | Lógica | Hecha | 0001 | — |
+| 031 | [Dividir un tramo usa la cota del perfil (M2 de r357; TD-480)](../stories/caminos/historia-031-dividir-con-la-cota-del-perfil.md) | Lógica | Hecha | 0001 | — |
 | 032 | [Limpieza de la red de caminos (m5, m6 y m8 de r357)](../stories/caminos/historia-032-limpieza-de-la-red-de-caminos.md) | Lógica | Lista | 0001 | — |
+| 033 | [La rampa de unión se mide por el borde, y el giro por su tipo](../stories/caminos/historia-033-medidas-de-union-y-giro.md) | Lógica | Hecha | 0001 | — |
+| 036 | [El giro suave usa el radio mínimo de su tipo](../stories/caminos/historia-036-giro-suave-con-el-radio-de-su-tipo.md) | Lógica | Hecha | 0001 | — |
+| 039 | [Partir un arco conserva el arco](../stories/caminos/historia-039-partir-un-arco-conserva-el-arco.md) | Lógica | Lista | 0029 | — |
+| 040 | [Una pasarela puesta se borra al instante](../stories/caminos/historia-040-pasarela-se-borra-al-instante.md) | Integración | Hecha | 0016, 0029 | 038 |
+| 041 | [Un camino no se traza sobre una acequia](../stories/caminos/historia-041-un-camino-no-se-traza-sobre-una-acequia.md) | Lógica | Hecha | normal | obras-hidraulicas 006 |
+| 042 | [Rampa desde una pasarela](../stories/caminos/historia-042-rampa-automatica-desde-una-pasarela.md) | Lógica | Hecha | 0016 | 010d-1 |
+| 042b | [El extremo se apoya en la rampa](../stories/caminos/historia-042b-el-extremo-de-la-pasarela-se-apoya-en-la-rampa.md) | Integración | Implementada | 0016 | 042 |
+| 042c | [Motivo del camino corto](../stories/caminos/historia-042c-motivo-del-camino-corto-para-bajar.md) | Lógica | Implementada | 0016 | 042 |
+| 043 | [Pasarela en ladera sin escalón](../stories/caminos/historia-043-sin-escalon-en-la-pasarela-en-ladera.md) | Integración | Lista | 0016 | 042b |
+| 042d | [Varios caminos en un extremo](../stories/caminos/historia-042d-varios-caminos-en-un-extremo-de-pasarela.md) | Lógica | Bloqueada (042b) | 0016 | 042b |
+| 042e | [Los rótulos no se pisan](../stories/caminos/historia-042e-los-rotulos-del-plano-y-del-iman-no-se-pisan.md) | Visual | Bloqueada (herramientas 157-4) | normal | herramientas 157-4 |
+| 010d-1 | [Pasarela: se construye en rasante fija](../stories/caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) | Integración | Hecha | 0003, 0016 | P-R |
+| 010d-2 | [Pasarela: reservar la madera y editarla](../stories/caminos/historia-010d-2-pasarela-madera-y-edicion.md) | Integración | Bloqueada (después del MVP) | 0003, 0014 | P-R |
+| 029c-1 | [Pasarela: la red guarda los pilares](../stories/caminos/historia-029c-1-pasarela-la-red-guarda-los-pilares.md) | Lógica | Hecha | 0016, 0012 | P-R |
+| 029c-2 | [Pasarela: publicar los pilares](../stories/caminos/historia-029c-2-pasarela-publicar-los-pilares.md) | Lógica | Hecha | 0016 | P-R |
+| 029c-3 | [Pasarela: construir fija los pilares](../stories/caminos/historia-029c-3-pasarela-construir-fija-los-pilares.md) | Integración | Hecha | 0016 | P-R |
+| 029d-1 | [Pasarela: su tipo de camino en `data/`](../stories/caminos/historia-029d-1-pasarela-el-tipo-de-camino-en-datos.md) | Lógica | Hecha | 0016, 0007 | P-R |
+| 029d-2 | [Pasarela: obstáculos del plano](../stories/caminos/historia-029d-2-pasarela-obstaculos-del-plano.md) | Integración | Hecha | 0016, 0029 | P-R |
 
 **Recorte del 2026-12-16 (decisión del usuario, tras el `/scope-check`):** la pasarela (018, 029a a 029g y 010d) pasa a la épica [pasarelas](pasarelas.md), aplazada; sus fichas siguen en `production/stories/caminos/`. Incluye la 029c (pilares en el tramo), movida el mismo día: el guardado (021a) se hace sin pilares. Esta épica queda **congelada**; la 021 se partió en 021a y 021b sin añadir alcance. El primer camino no cruza el río (sin vados). Montaje 019 ya no depende de la pasarela.
+
+## Pendiente
+
+| Pendiente | Criterios que debe llevar | Enlace |
+|---|---|---|
+| Malla de caminos (sin historia) | Los de CA-H026-1 a 3 (cotas de las tiras de unión: TD-304, TD-306, TD-441). Disparador: el primer consumidor de `HeightOnStrip` o `VertexHeights` fuera de `Geometry/JunctionElevation.cs`. | [geometria-compartida 026](../stories/geometria-compartida/historia-026-cotas-de-las-tiras-de-union.md) |
 
 ## Dependencias y avisos
 - Geometría compartida (015 y la acequia 014 no hacen falta), entidades, comandos, rejilla del terreno, guardado (todo hecho salvo geometría 015).

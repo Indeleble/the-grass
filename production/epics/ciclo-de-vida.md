@@ -81,6 +81,8 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 030 | [La cadencia de publicación se lee de `data/` y se usa (hallazgo 1 de r397)](../stories/ciclo-de-vida/historia-030-cadencia-de-publicacion-conectada.md) | Integración | Lista | 0007, 0029 |
 | 031 | [`funerary_species` validada con `x-ref` (hallazgo 2 de r397)](../stories/ciclo-de-vida/historia-031-especies-del-difunto-validadas-con-x-ref.md) | Datos | Lista | 0007 |
 | 032 | [La carga comprueba la coherencia entre fichas (menor 5 de r397)](../stories/ciclo-de-vida/historia-032-carga-coherente-entre-fichas.md) | Lógica | Lista | 0012, 0029 |
+| 040 | [Las probabilidades diarias no desbordan](../stories/ciclo-de-vida/historia-040-probabilidades-sin-desbordamiento.md) | Lógica | Lista | 0005, 0012 |
+| 041 | [Las tiradas y fracciones del ciclo de vida, cada cosa en un sitio](../stories/ciclo-de-vida/historia-041-orden-en-las-tiradas.md) | Lógica | Bloqueada (por la 040) | 0005 |
 
 Orden recomendado: 001 → 003 (002 en paralelo; la 003 carga las dos) → 004 → 005 → 006 → 007 → 008 → 009 → 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 023 → 024 → 025 → 026; 018 a 022 cuando se levanten sus bloqueos. Añadidas el 2026-12-08: 027 → 028 (antes de 011 y de 023) y 029 (desacoplada de la 023 por decisión del usuario el 2026-12-08; hecha); 027 y 028 van antes de la 026. Las historias que dependen de épicas de Núcleo sin crear (atributos, necesidades, trabajo, vegetación, zonas, avisos) usan puertos mínimos de esta épica con dobles; la 018 a 022 sí esperan, porque el sitio y el plantado no se pueden probar sin la vegetación y las zonas reales.
 

@@ -47,6 +47,7 @@ public partial class CameraNode : Camera3D
             ground, layout, water, side, new CameraViewport(settings.FieldOfViewDeg, (int)size.X, (int)size.Y));
 
         _controller = new CameraController(settings, controls, world, new EngineRealTime());
+        _marker.Attach(BaseGameContent.DrawingTool(game.Content).PlanView);
         _controller.Rig.FlyTo(side / 2, side / 2, reduceMotion: true);
 
         _resolver = new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys);
@@ -61,11 +62,23 @@ public partial class CameraNode : Camera3D
     /// </summary>
     public event Action<BackTrigger>? BackRequested;
 
-    /// <summary>The profile of the active tool, to resolve "back" with; without one, the profile with no tool.</summary>
+    /// <summary>
+    /// The profile of the active tool, to resolve "back" with and to know which keys it takes from the movement;
+    /// without one, the profile with no tool.
+    /// </summary>
     public Func<InputProfile>? ActiveProfile { get; set; }
+
+    /// <summary>While its dialog is open, neither the camera nor the clock takes a key (rule 15).</summary>
+    public DialogInputGuard? DialogGuard { get; set; }
 
     /// <summary>What the render uploads first: the pivot and the ground in view (valid once <see cref="Attach"/> has run).</summary>
     public UploadFocus UploadFocus => _controller!.UploadFocus;
+
+    /// <summary>
+    /// Flies to a point of the map, in metres (rule 7 of the camera). No setting of reduced motion exists in the game
+    /// yet, so it always flies.
+    /// </summary>
+    public void FlyTo(double x, double z) => _controller!.FlyTo(x, z, reduceMotion: false);
 
     /// <summary>
     /// Presses or releases a physical key of the camera straight into the controller, as the player's keyboard would but
@@ -81,7 +94,17 @@ public partial class CameraNode : Camera3D
             return;
         }
 
-        controller.Tick(TimeSpan.FromSeconds(delta));
+        // With a dialog open the camera does not move, neither by the edge of the screen nor by a key already held,
+        // and a drag under way ends there.
+        if (DialogGuard?.Blocks == true)
+        {
+            controller.CancelGesture();
+        }
+        else
+        {
+            controller.Tick(TimeSpan.FromSeconds(delta));
+        }
+
         CopyToEngine(controller);
         ShowMarker(controller);
     }
@@ -155,16 +178,20 @@ public partial class CameraNode : Camera3D
     private void OnKeyPressed(KeyPress press)
     {
         var textFieldFocused = _input.TextFieldHasFocus;
-        _controller!.KeyChanged(press, down: true, textFieldFocused);
-        if (_resolver.TryResolve(_profile, press, InputGesture.Press, AlwaysMet.Instance, out var action))
+        var profile = ActiveProfile?.Invoke() ?? _profile;
+        // Asked before "back", which closes the dialog: the key that closes it goes no further.
+        if (DialogGuard?.Delivers(down: true) != false)
         {
-            _timeActions.Handle(action, textFieldFocused);
+            _controller!.KeyChanged(press, down: true, textFieldFocused, profile);
+            if (_resolver.TryResolve(_profile, press, InputGesture.Press, Unconditioned.Instance, out var action))
+            {
+                _timeActions.Handle(action, textFieldFocused);
+            }
         }
 
         // With a text field active, Escape is the field's (CA-H081b-3).
-        var profile = ActiveProfile?.Invoke() ?? _profile;
         if (!textFieldFocused
-            && _resolver.TryResolve(profile, press, InputGesture.Press, AlwaysMet.Instance, out var back)
+            && _resolver.TryResolve(profile, press, InputGesture.Press, Unconditioned.Instance, out var back)
             && back == BackAction)
         {
             BackRequested?.Invoke(BackTrigger.Escape);
@@ -182,7 +209,17 @@ public partial class CameraNode : Camera3D
     private void OnButtonReleased(PointerButton button, ScreenPoint point) =>
         _controller!.ButtonChanged(button, point, KeyModifiers.None, down: false);
 
-    private void OnPointerMoved(ScreenPoint point) => _controller!.PointerMoved(point);
+    private void OnPointerMoved(ScreenPoint point)
+    {
+        // The movement may arrive before the frame that sees the dialog. The pointer is still followed, so the edges
+        // scroll from where it is once the dialog closes.
+        if (DialogGuard?.Blocks == true)
+        {
+            _controller!.CancelGesture();
+        }
+
+        _controller!.PointerMoved(point);
+    }
 
     private void OnWheelTurned(float steps, KeyModifiers modifiers, ScreenPoint point)
     {
@@ -198,13 +235,5 @@ public partial class CameraNode : Camera3D
     {
         var size = GetViewport().GetVisibleRect().Size;
         _controller!.Resize((int)size.X, (int)size.Y);
-    }
-
-    // Nothing in the MVP conditions the actions of the clock: the one that resolves can act.
-    private sealed class AlwaysMet : IActionConditions
-    {
-        public static readonly AlwaysMet Instance = new();
-
-        public bool IsMet(string action) => true;
     }
 }
