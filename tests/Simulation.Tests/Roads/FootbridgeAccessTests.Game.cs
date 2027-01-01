@@ -102,9 +102,13 @@ public sealed partial class FootbridgeAccessTests
 
         // From the west; from the east with a length less than zero.
         public static RoadPlan Access(
-            RoadNodeId node, Mm2 end, int endTenthMm, int lengthMm = 12_000, int widthMm = Width) => Plan(new RoadPlanSection(
+            RoadNodeId node, Mm2 end, int endTenthMm, int lengthMm = 12_000, int widthMm = Width) =>
+            Access(node, new(end.X - lengthMm, end.Z), end, endTenthMm, widthMm);
+
+        public static RoadPlan Access(
+            RoadNodeId node, Mm2 from, Mm2 end, int endTenthMm, int widthMm = Width) => Plan(new RoadPlanSection(
             new Stroke(
-                [new StrokePoint(new(end.X - lengthMm, end.Z)),
+                [new StrokePoint(from),
                     new StrokePoint(end, new Anchor(AnchorKind.Node, node.Value), endTenthMm)],
                 [default(Primitive)]),
             widthMm,
