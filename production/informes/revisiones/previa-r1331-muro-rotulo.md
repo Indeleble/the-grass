@@ -1,51 +1,54 @@
 # Revisión previa: r1331-muro-rotulo (herramientas-de-trazado 161)
 
-> Sesión `r1332-revision-161`, independiente, solo lectura · 2027-01-01 · diff `main...sesion/r1331-muro-rotulo`
+> Primera pasada: `r1332-revision-161`, hasta `e6dd91988` · Repaso: `r1336-repaso-161`, independiente, `e6dd91988...33fe4f353` · 2027-01-01
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 5
+Hallazgos abiertos: 2
 Deuda solucionable pendiente: 1
-Commit revisado: e6dd91988b9fcdff14c5ba315cb49efd0e30fc83
+Commit revisado: 33fe4f353a97a270827f90401eec9ab7d065c545
 
-Apuntar a la cara funciona y el orden de commits es correcto. Falla lo que se le dice al jugador: el resaltado no siempre es lo que se marca, una pasarela visible pierde ante el muro de debajo y «En cola» no se quita.
+Los hallazgos 1, 3, 4 y 5 están cerrados. El 2 solo lo está a medias: una pasarela visible sigue perdiendo ante el muro según desde dónde se mire. Y el nuevo resaltado se aparta de la especificación aprobada sin el sí del usuario.
 
 ## Filtro
-- `comprobar-antes-de-revisar` (0 avisos, 0 `using`, sin tests aflojados), `comprobar-historia`: limpios. `comprobar-deuda`: solo TD-513 (CARPETA), disparador no cumplido.
-- Rápidas de `Presentation.Tests`: 4179 superados. Las de `Simulation` no se repiten (la rama no la toca).
-- Los hallazgos 1 a 3 se han reproducido con tests temporales sobre `RoadEditScene`, ya borrados. No se ha abierto el juego.
+- `comprobar-antes-de-revisar`, `comprobar-historia` y `comprobar-tests-aflojados`: sin avisos. `comprobar-deuda`: solo TD-513 (CARPETA), disparador no cumplido.
+- `Presentation.Tests`: 4194 rápidas y 5 lentas de `Tools` (Release), todas en verde. Las de `Simulation` no se repiten: la rama no la toca.
+- Orden correcto: `a00720f5b` (test) antes que `9cb4ce31d` (arreglo). No se ha abierto el juego.
 
-## ¿Puede ver resaltado una cosa y borrar otra?
-**Sí, sin nada seleccionado** (hallazgos 1 y 2). No se borra al momento: Supr solo marca, el muro marcado se dibuja distinto y falta confirmar. Por eso es medio y no serio.
-**Con algo seleccionado, no**: el clic puede elegir el camino tapado, pero Supr actúa sobre esa selección, que se ve, y gana al muro.
+## Hallazgos abiertos
+1. **[MEDIO] Supr sobre una pasarela visible marca el muro de debajo** (resto del hallazgo 2). `RoadEditInput.cs`, `AimAt`, `WallFaceAt` y `Aim.Wall`.
+   - Causa: cuando el tablero tapa la cara, `Face` queda vacío, pero `Aim.Wall` recurre al suelo que hay detrás del tablero. El camino también se busca en ese suelo, no en el tablero. Solo acierta si el suelo de detrás cae bajo la misma pasarela, que es el único caso de los tests nuevos (cámara alineada con ella).
+   - Escenario A, mirando a lo largo del muro: pasarela en x = 40 a 3,5 m, muro de 3 m en z = 70, cámara en (65, 30, 70,1), cursor cuyo suelo es (36,7, 70). El rayo toca antes el tablero. No se resalta nada y Supr marca el muro.
+   - Escenario B, pasarela paralela al muro, en z = 73 a 3,5 m, con la cámara de los tests: con el suelo del cursor en z = 69,7 o 70,2 pasa lo mismo; también en 68,42 con 0,25 m por píxel.
+   - Reproducido con 6 casos temporales, ya borrados. Antes de la rama el suelo ya decidía así; no es una regresión, pero es lo que pedía cerrar el hallazgo 2.
+   - Arreglo, en el mismo archivo: si el rayo toca un tablero antes que el suelo y la cara, apuntar a ese punto del tablero (`MeetsRamp` ya da la distancia) para buscar el camino, y no buscar muro. Test antes, con A y B.
+2. **[MEDIO] El resaltado contradice la regla 15 de la especificación aprobada.** `RoadEditInput.cs`, `Hover`. Detalle y salidas en la pregunta 1.
 
-## Hallazgos
-1. **[MEDIO] Se resalta el camino tapado y Supr marca el muro.** `RoadEditInput.cs:115-133` (`Hover`) y `:150`.
-   - Escenario: camino en z = 50, muro de 3 m en z = 51, cámara a 30 m de altura en z = 100, cursor en (40, 50). Resaltado: `Road 1`; tras Supr: muro marcado, ningún camino.
-   - Arreglo: decidir el objetivo en un solo sitio, para el resaltado y para Supr. Mínimo: con una cara de muro bajo el cursor y nada seleccionado, `Hover` no resalta el camino. Que el clic también deje de elegir lo tapado es decisión del usuario; si no cambia, el resaltado deja de anunciar el clic y hay que corregir su comentario.
-2. **[MEDIO] Una pasarela que pasa por encima de un muro pierde ante él, aunque sea lo que se ve.** `WallDemolitionController.cs:104` (`FaceUnder`) solo compara con el terreno, no con los tableros.
-   - Escenario: tablero a 3,5 m a lo largo de x = 40 sobre un muro de 3 m en z = 70, misma cámara, cursor en (40, 68,42). El rayo toca antes el tablero (z ≈ 72,1). Resaltado: la pasarela; Supr marca el muro de debajo. En `main` marcaba la pasarela: es una regresión, y cruzar un muro o una presa con pasarela es un caso normal.
-   - Arreglo: un tablero que el rayo corta antes que la cara la tapa (alturas de los nodos, como `RoadEditSight.DeckOf`). Test antes.
-3. **[MEDIO] «En cola» sigue junto al cursor cuando ya no es verdad.** `RoadEditReason.cs:20-21`: `Circumstances` no mira la cola ni el muro apuntado.
-   - Escenario: Supr sobre un muro en cola, se reanuda, el muro cae y el cursor pasa a suelo vacío en (10, 10). `Frame()` sigue dando `tools.mark.queued`. Dura hasta que cambien el objetivo de camino, las marcas, el plano o la subherramienta.
-   - Arreglo: que el motivo caduque al dejar de apuntar a ese muro o al salir este de la cola. Test antes. Toca un archivo más (ver «Alcance»).
-4. **[MENOR] Un suelo rasante cuenta como «sin suelo» y deja ver muros detrás.** `WallDemolitionController.cs:106-108`; `TerrainPicker.Accepted` devuelve `null` si el rayo toca el suelo a menos de 2° (`min_grazing_angle_deg`).
-   - Escenario (leído en el código, no reproducido): mirando casi a ras de una loma, el corte se descarta, la distancia queda infinita y se marca un muro oculto tras ella. Tampoco se aplica el alcance de la cámara.
-   - Arreglo: para tapar, usar el primer corte sin el filtro de ángulo (`TerrainPicker` ya tiene un constructor para eso).
-5. **[MENOR] La 162 está `Lista` sin los archivos contados** (práctica 1 de épica). Su propia ficha dice «Sin verificar».
-   - Comprobado: `PlanDrawing` ya tiene `_Process` en cada fotograma. Lo montan `RoadToolNode`, `TerrainToolNode`, `DitchToolNode` y `TrenchOverlay`, y ninguno aparece en la lista, así que 5 archivos puede quedarse corto.
-   - Arreglo: contar y partir, o dejarla en borrador.
+## Deuda solucionable (1)
+- `RoadEditSight.cs:65`: «What a click would select» ya no es cierto sin selección. Ver la pregunta 3.
 
-## Los dos criterios de la 162
-- **Rótulo bajo el panel**: el diagnóstico es correcto. En la captura de 042c el texto cortado es el `Label3D` de `PlanLabels`; el del cursor (`RoadEditNode`, `ReasonLayer = 2`) ya va por encima. El criterio nuevo es comprobable, pero solo habla de «el panel»: que diga si incluye la barra inferior de herramientas.
-- **Captura del usuario**: correcto que la tenga, pero no sustituye a la de la 161, que sigue pendiente en su ficha.
-- **Es la deuda que cuento**: era un criterio de la 161 y se puede solucionar. «Antes de integrar, todo lo solucionable», punto 3, pide hacer la 162 en esta misma rama o que la rama espere. Integrar la 161 sin ella necesita el sí del usuario.
+## Las tres preguntas
+1. **¿Contradice la regla 15? Sí, cuando no hay nada seleccionado.** La regla dice que lo que hay bajo el cursor «se resuelve en este orden» (nodo, tramo del camino seleccionado, otro camino, pasarela) y que «se resalta antes del clic». Ahora:
+   - sobre un camino se resalta un tramo, y el clic elige el camino entero;
+   - junto a un nodo se resalta un tramo, y el clic elige el nodo.
 
-## Alcance
-La rama ya usa 5 archivos de producción. Los hallazgos 1, 2 y 4 caben en ellos; el 3 añade `RoadEditReason.cs` (6, dentro del máximo de `CLAUDE.md`, por encima del objetivo de 5).
+   Es compatible con algo seleccionado, sobre una pasarela sola y en vacío. También cambia CA-H140-2, de una historia cerrada. La indicación de la principal no basta: un documento aprobado solo cambia con el sí explícito del usuario. Dos salidas:
+   - **A (recomendada):** volver a resaltar lo que elegiría el clic, y no resaltar nada si hay una cara de muro delante. Cierra el hallazgo 1 original, cumple la regla y deja correcto el comentario de `RoadEditSight.cs`. Supr seguiría marcando solo el tramo, como antes de la rama.
+   - **B:** dejarlo como está, si el usuario aprueba cambiar la regla 15 con `/propagate-design-change` antes de integrar.
+2. **¿Son aceptables los tres límites de la ficha? Sí, los tres.**
+   - *El tablero tapa solo con su cara superior, sin canto ni pilares:* el canto mide 15 cm y los pilares son estrechos. El error es marcar el muro al apuntar a ellos; se ve y se deshace antes de confirmar. No cubre el hallazgo 1, que ocurre sobre la cara superior.
+   - *Un tramo de muro guardado sin línea no tiene cara:* se sigue borrando por el suelo, como antes.
+   - *El clic puede elegir el camino tapado por un muro:* queda seleccionado a la vista y Supr actúa sobre él. Sigue como `[PREGUNTA]` para el usuario.
+3. **¿Cuenta el comentario de `Highlighted`? Sí, como deuda solucionable.** Es una línea, y la deja falsa esta rama. Ser el séptimo archivo obliga a consultar, no la convierte en aceptable. Con la salida A desaparece sin tocar el archivo; con la B hay que corregirlo, y la principal autoriza el séptimo archivo.
 
-## Sin defecto
-- Los cortes del rayo con la línea y la corona; muro sin suelo detrás; `Mark` e `IsQueued` eligen el mismo muro; texto en `en` y `es`; sin Godot en `Presentation` ni valores de diseño en el código.
-- Tramo antiguo sin línea: se sigue apuntando por el suelo, decisión anotada en la ficha.
+## Cerrados de la primera pasada
+- **1**: con una cara de muro delante ya no se resalta el camino tapado.
+- **3**: «En cola» caduca al dejar de apuntar al muro y cuando este cae.
+- **4**: el suelo rasante tapa (`TerrainPicker` sin filtro de ángulo) y se respeta el alcance de la cámara.
+- **5**: 162 (5 archivos, terreno) y 162-2 (3, caminos y acequias), contados y con criterios que excluyen la barra inferior.
+
+## Apuntado, no cuenta como pendiente
+- 162 y 162-2 no caben en la rama (13 archivos en total) y quedan como historias `Lista`, por indicación de la principal. El defecto visto en la captura es de caminos: no se cierra hasta la 162-2.
+- Captura de la 161, pendiente del usuario. Conviene añadir una pasarela sobre un muro vista de lado.
 
 ## Para la principal
-Falta la fila de la 162 en la épica, y la de la 161 sigue en `Lista`. «Revisión de código» de la 161 dice «Pendiente»: rellenarla tras el repaso.
+Faltan en la épica las filas de la 162 y la 162-2. «Revisión de código» de la 161 sigue en «Pendiente»: rellenarla al aprobar.
