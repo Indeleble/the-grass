@@ -36,9 +36,28 @@ public class ForbiddenReferencesTests
     // The «may reference» column of the same table, by exact name, for the assemblies that hold it whole.
     private static readonly Dictionary<string, string[]> AllowedByAssembly = new()
     {
-        [Content] = [],
-        [WaterGpu] = [],
-        [SimCli] = [],
+        // JsonPointer.Net comes with JsonSchema.Net, the one approved package (ADR-0007).
+        [Content] =
+        [
+            "TheGrass.Simulation", "TheGrass.ModApi", "JsonSchema.Net", "JsonPointer.Net", "System.Runtime",
+            "System.Collections", "System.Collections.Immutable", "System.Linq", "System.Memory",
+            "System.Runtime.InteropServices", "System.Runtime.Numerics", "System.Security.Cryptography",
+            "System.Text.Encoding.Extensions", "System.Text.Json", "System.Text.RegularExpressions",
+            "System.Threading",
+        ],
+        [WaterGpu] =
+        [
+            "TheGrass.Simulation", "GodotSharp", "System.Runtime", "System.Collections", "System.Linq",
+            "System.Memory", "System.Threading",
+        ],
+
+        // Presentation only to prepare the seed (ADR-0009 D7); the assembly list cannot tell what it is used for.
+        [SimCli] =
+        [
+            "TheGrass.Simulation", "TheGrass.Content", "TheGrass.Presentation", "TheGrass.ModApi", "System.Runtime",
+            "System.Collections", "System.Collections.Immutable", "System.Console", "System.Linq",
+            "System.Text.Encoding.Extensions",
+        ],
     };
 
     [Theory]

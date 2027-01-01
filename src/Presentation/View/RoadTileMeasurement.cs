@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using TheGrass.Presentation.Time;
 
 namespace TheGrass.Presentation.View;
@@ -15,7 +14,6 @@ namespace TheGrass.Presentation.View;
 public sealed class RoadTileMeasurement(
     RoadFieldSettings settings, (int X, int Z) chunks, int tilesPerFrameMax, IRealTimeSource clock)
 {
-    private readonly IRealTimeSource _clock = clock;
     // Technical values of the measurement protocol, not of the design: the story fixes the length, and the width is
     // that of a dirt road, which only changes how many cells of a tile are near it.
     private const int SampleLengthMm = 1_000_000;
@@ -48,22 +46,22 @@ public sealed class RoadTileMeasurement(
     {
         ArgumentNullException.ThrowIfNull(target);
         var arriving = !_inLap;
-        var arrival = Stopwatch.GetTimestamp();
+        var arrival = clock.Now;
         if (arriving)
         {
             _pump.Mark(_tracker.Update([Sample]));
             _inLap = true;
         }
 
-        var start = Stopwatch.GetTimestamp();
+        var start = clock.Now;
         var uploaded = _pump.UploadFrame([Sample], target);
-        var end = Stopwatch.GetTimestamp();
+        var end = clock.Now;
         if (uploaded == 0)
         {
             return EndLap(target);
         }
 
-        var uploadMs = Stopwatch.GetElapsedTime(start, end).TotalMilliseconds;
+        var uploadMs = (end - start).TotalMilliseconds;
         if (_coldLapDone)
         {
             _uploadMs.Add(uploadMs);
@@ -71,7 +69,7 @@ public sealed class RoadTileMeasurement(
         else if (arriving)
         {
             ColdFirstUploadMs = uploadMs;
-            ArrivalMs = Stopwatch.GetElapsedTime(arrival, end).TotalMilliseconds;
+            ArrivalMs = (end - arrival).TotalMilliseconds;
         }
 
         return false;

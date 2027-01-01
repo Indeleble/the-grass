@@ -32,21 +32,29 @@ internal static class ForbiddenApiScanner
     public static IReadOnlyList<string> ProductionFloatStorageExemptions { get; } =
         ["TheGrass.Simulation.Water.WaterState"];
 
-    public static IReadOnlyList<ForbiddenUse> ScanClockAndRandom(Assembly assembly) => [];
+    public static IReadOnlyList<ForbiddenUse> ScanClockAndRandom(Assembly assembly) =>
+        Walk(assembly, [], ForbiddenApis.IsClockOrRandom);
 
-    public static IReadOnlyList<ForbiddenUse> ScanThreads(Assembly assembly) => [];
+    public static IReadOnlyList<ForbiddenUse> ScanThreads(Assembly assembly) =>
+        Walk(assembly, [], ForbiddenApis.IsThread);
 
-    public static IReadOnlyList<ForbiddenUse> ScanFiles(Assembly assembly) => [];
+    public static IReadOnlyList<ForbiddenUse> ScanFiles(Assembly assembly) => Walk(assembly, [], ForbiddenApis.IsFile);
 
-    public static IReadOnlyList<ForbiddenUse> Scan(Assembly assembly, IReadOnlyCollection<string> floatStorageExemptions)
+    public static IReadOnlyList<ForbiddenUse> Scan(Assembly assembly, IReadOnlyCollection<string> floatStorageExemptions) =>
+        Walk(assembly, floatStorageExemptions, ForbiddenApis.IsForbidden)
+            .Concat(TextHashCalls.Find(assembly))
+            .Distinct()
+            .ToList();
+
+    private static List<ForbiddenUse> Walk(
+        Assembly assembly, IReadOnlyCollection<string> floatStorageExemptions, Func<string, bool> isReported)
     {
         using var stream = File.OpenRead(assembly.Location);
         using var peReader = new PEReader(stream);
         var metadata = peReader.GetMetadataReader();
 
         return metadata.TypeDefinitions
-            .SelectMany(type => new TypeScan(peReader, metadata, type, floatStorageExemptions).Run())
-            .Concat(TextHashCalls.Find(assembly))
+            .SelectMany(type => new TypeScan(peReader, metadata, type, floatStorageExemptions, isReported).Run())
             .Distinct()
             .ToList();
     }
@@ -67,17 +75,42 @@ file static class ForbiddenApis
         "System.Numerics.Matrix3x2", "System.Numerics.Matrix4x4",
         // Other numeric types whose functions are no more reproducible than those of double.
         "System.Half", "System.Numerics.Complex", "System.Runtime.InteropServices.NFloat",
-        // Randomness and clocks. HashCode is seeded anew in every process, whatever it hashes.
-        "System.Random", "System.Security.Cryptography.RandomNumberGenerator", "System.DateTime",
-        "System.DateTimeOffset", "System.Diagnostics.Stopwatch", "System.TimeProvider", "System.HashCode",
+        // HashCode is seeded anew in every process, whatever it hashes.
+        "System.HashCode",
     ]);
 
     // Banned members of types that are otherwise allowed.
     private static readonly FrozenSet<string> QualifiedMembers = FrozenSet.ToFrozenSet(
     [
-        "System.Guid.NewGuid", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
         "System.Numerics.BigInteger.Log", "System.Numerics.BigInteger.Log10",
         TextHashCalls.StringHashCode, "System.StringComparer.GetHashCode",
+    ]);
+
+    // Types and members alike: a clock and a draw are banned outside Simulation too.
+    private static readonly FrozenSet<string> ClocksAndRandom = FrozenSet.ToFrozenSet(
+    [
+        "System.Random", "System.Security.Cryptography.RandomNumberGenerator", "System.DateTime",
+        "System.DateTimeOffset", "System.Diagnostics.Stopwatch", "System.TimeProvider",
+        "System.Guid.NewGuid", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
+    ]);
+
+    // Locks, atomics and cancellation are not here: they start nothing.
+    private static readonly FrozenSet<string> Threads = FrozenSet.ToFrozenSet(
+    [
+        "System.Threading.Thread", "System.Threading.ThreadPool", "System.Threading.Timer",
+        "System.Threading.PeriodicTimer", "System.Timers.Timer", "System.ComponentModel.BackgroundWorker",
+        "System.Threading.Tasks.Task", "System.Threading.Tasks.Task`1", "System.Threading.Tasks.TaskFactory",
+        "System.Threading.Tasks.TaskFactory`1", "System.Threading.Tasks.ValueTask",
+        "System.Threading.Tasks.ValueTask`1", "System.Threading.Tasks.Parallel", "System.Linq.ParallelEnumerable",
+    ]);
+
+    // Streams and readers over memory reach no disk; these open it by themselves or may take a path.
+    private static readonly FrozenSet<string> Files = FrozenSet.ToFrozenSet(
+    [
+        "System.IO.File", "System.IO.FileInfo", "System.IO.FileStream", "System.IO.Directory",
+        "System.IO.DirectoryInfo", "System.IO.DriveInfo", "System.IO.FileSystemWatcher", "System.IO.RandomAccess",
+        "System.IO.StreamReader", "System.IO.StreamWriter", "System.IO.MemoryMappedFiles.MemoryMappedFile",
+        "System.IO.Path.GetTempFileName", "System.IO.Path.GetTempPath",
     ]);
 
     // Every door to the same operations: Math, double itself and the generic math interfaces declaring them.
@@ -100,10 +133,20 @@ file static class ForbiddenApis
         "Cbrt", "Hypot", "RootN", "FusedMultiplyAdd", "ReciprocalEstimate", "ReciprocalSqrtEstimate",
     ]);
 
-    public static bool IsForbiddenType(string typeName) =>
+    // What Simulation and ModApi may not touch.
+    public static bool IsForbidden(string name) =>
+        IsForbiddenType(name) || IsForbiddenMember(name) || IsClockOrRandom(name);
+
+    public static bool IsClockOrRandom(string name) => ClocksAndRandom.Contains(name);
+
+    public static bool IsThread(string name) => Threads.Contains(name);
+
+    public static bool IsFile(string name) => Files.Contains(name);
+
+    private static bool IsForbiddenType(string typeName) =>
         Types.Contains(typeName) || typeName.StartsWith(IntrinsicsNamespace, StringComparison.Ordinal);
 
-    public static bool IsForbiddenMember(string qualifiedName)
+    private static bool IsForbiddenMember(string qualifiedName)
     {
         var dot = qualifiedName.LastIndexOf('.');
 
@@ -120,6 +163,7 @@ file sealed class TypeScan
     private readonly TypeDefinition _type;
     private readonly string _typeName;
     private readonly bool _mayStoreFloat;
+    private readonly Func<string, bool> _isReported;
     private readonly TypeNameProvider _names = new();
     private readonly List<ForbiddenUse> _found = [];
 
@@ -127,8 +171,10 @@ file sealed class TypeScan
         PEReader peReader,
         MetadataReader metadata,
         TypeDefinitionHandle handle,
-        IReadOnlyCollection<string> floatStorageExemptions)
+        IReadOnlyCollection<string> floatStorageExemptions,
+        Func<string, bool> isReported)
     {
+        _isReported = isReported;
         _peReader = peReader;
         _metadata = metadata;
         _handle = handle;
@@ -234,7 +280,7 @@ file sealed class TypeScan
     private void Report(string memberName, ForbiddenUseKind kind, IEnumerable<string> names)
     {
         // Referenced members arrive already qualified, so they are not types and need their own check.
-        var forbidden = names.Where(name => ForbiddenApis.IsForbiddenType(name) || ForbiddenApis.IsForbiddenMember(name));
+        var forbidden = names.Where(_isReported);
 
         _found.AddRange(forbidden.Select(api => new ForbiddenUse(_typeName, memberName, kind, api)));
     }

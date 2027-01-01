@@ -23,6 +23,11 @@ public class NoLiteralsInCodeTests
         // 'TextKey' itself and the catalogue's dump of its own keys: the string comes from the PO files.
         ("src/Presentation/Text/TextKey.cs", "value"),
         ("src/Presentation/Text/TextCatalogue.cs", "key"),
+
+        // The warnings of a failed start are in English until row P2 of the epic 'calidad-de-codigo' translates them.
+        ("src/Game/SessionHost.cs", "warning"),
+        ("src/Game/SessionHost.cs", "string.Join(' ', lines)"),
+        ("src/Game/Text/GameTexts.cs", "string.Join(' ', errors)"),
     ];
 
     [Fact]
@@ -166,7 +171,7 @@ public class NoLiteralsInCodeTests
     [InlineData("""// OS.Alert("old");""")]
     public void AnAlertFromTheCatalogue_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
 
-    private static SourceScan Scan(string source) =>SourceLiteralScanner.Scan(SampleFile, source, Keys);
+    private static SourceScan Scan(string source) => SourceLiteralScanner.Scan(SampleFile, source, Keys);
 
     private static List<SourceScan> ScanSources()
     {

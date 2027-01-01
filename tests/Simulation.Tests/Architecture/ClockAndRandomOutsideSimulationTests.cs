@@ -15,7 +15,11 @@ public class ClockAndRandomOutsideSimulationTests
     private static readonly string[] Guarded = ["TheGrass.Presentation", "TheGrass.Content"];
 
     // One by one and with the reason. An entry that stops matching fails, so the list can only shrink.
-    private static readonly (string Type, string Api, string Reason)[] Accepted = [];
+    private static readonly (string Type, string Api, string Reason)[] Accepted =
+    [
+        ("TheGrass.Content.Saves.TemporaryFileName", "System.Guid.NewGuid",
+            "the temporary of an atomic write needs a name no other has; it never reaches the state (ADR-0025 D3)"),
+    ];
 
     [Theory]
     [InlineData("TheGrass.Presentation")]

@@ -15,7 +15,14 @@ namespace TheGrass.Simulation.Tests.Architecture;
 public class SimulationThreadsAndFilesTests
 {
     // An entry that stops matching fails, so the lists can only shrink.
-    private static readonly (string Type, string Reason)[] AcceptedThreads = [];
+    private static readonly (string Type, string Reason)[] AcceptedThreads =
+    [
+        ("TheGrass.Simulation.Loop.PartitionRunner", "the partitions of a phase run on its own threads (ADR-0002 D6)"),
+        ("TheGrass.Simulation.Water.PooledPartitionRunner", "the partitions of the water run on the pool (ADR-0002 D6)"),
+        ("TheGrass.Simulation.Loop.ThreadedSimulationRunner", "the steps run on a thread of their own (ADR-0002 D7)"),
+        ("TheGrass.Simulation.MapGeneration.ReliefStep", "each chunk of relief is a pure function (ADR-0009 D6)"),
+        ("TheGrass.Simulation.Publication.BetweenStepsView", "publishes between steps, off the caller (ADR-0024 D5)"),
+    ];
 
     private static readonly (string Type, string Reason)[] AcceptedFiles = [];
 
