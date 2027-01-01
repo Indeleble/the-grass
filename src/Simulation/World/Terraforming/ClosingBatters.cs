@@ -12,7 +12,8 @@ internal interface IClosingSurroundings
 {
     bool IsRoad(CellIndex cell);
 
-    /// <summary>A building, a road or the footprint of another order, which a batter may not tread.</summary>
+    /// <summary>A building, a road, the footprint of another order or a column a ditch locks, which a batter may not
+    /// tread.</summary>
     bool IsOccupied(CellIndex cell);
 
     /// <summary>Water at the level of entry of rule 14: a cut may not be done there.</summary>
