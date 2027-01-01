@@ -2,12 +2,12 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (codigo, sección 4)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica (solo tests)
 > **Estimación**: M
-> **Rama**: por asignar
-> **Versión del manifiesto**: 2026-12-12b
+> **Rama**: sesion/r1357-calidad-001
+> **Versión del manifiesto**: 2027-01-01
 > **Última actualización**: 2027-01-01
 
 ## Contexto
@@ -44,7 +44,10 @@ Ninguna de esta épica. Espera a que se integre `r1330-escalon`, que reclama `te
 
 ## Evidencias
 **Exigido**: test, con fallo inicial por aserción.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (lo rellena /dev-story): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~CodeSizeTests"`, con el escáner devolviendo vacío:
+- `Class_OfThreeHundredAndOneLines_Fails`, `Signature_OfFourParameters_PassesAndOfFiveFails`, `PartialClass_InTwoTexts_AddsUp`: `Assert.Single() Failure: The collection was empty`
+- `BuildOutputAndGeneratedCode_AreNotScanned`: `Assert.False() Failure`
+- `RoslynPackage_IsReferencedOnlyByTestProjects`: `Assert.NotEmpty() Failure: Collection was empty`
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
