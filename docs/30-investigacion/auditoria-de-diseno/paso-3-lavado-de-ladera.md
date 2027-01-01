@@ -88,7 +88,7 @@ La cuenta cuadra. Supone que el 30 % acaba en el río [supuesto].
 3. **Decidido por el usuario, 2027-01-01: A.** ¿Dejar las ramas y la hierba seca en el suelo lo protege?
    - **A (recomendada):** sí, igual que la planta viva. El jugador elige entre llevarse la leña menuda o proteger la ladera.
    - B: no, solo protege lo verde. Más simple, pero cada verano dejaría el valle entero sin protección.
-4. **[PREGUNTA] ¿Qué pasa con la tierra fértil que llega al río?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿Qué pasa con la tierra fértil que llega al río?
    - **A (recomendada):** se va del valle con el agua, salvo la que se posa detrás de una presa o en una charca, que se puede recuperar excavando.
    - B: se reparte por las orillas cuando el río se desborda. Más bonito y más caro; puede añadirse después.
 
