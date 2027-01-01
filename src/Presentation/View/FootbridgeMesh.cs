@@ -20,7 +20,8 @@ public readonly record struct FootbridgeShape(int DeckThicknessMm, int PierSideM
 public sealed record FootbridgeSectionMesh(long SectionId, ImmutableArray<Vector3> Vertices, ImmutableArray<int> Triangles);
 
 /// <summary>The decks and pillars of the built footbridges of a published network (roads rule 9). The top of a deck
-/// is the straight ramp between the heights of its two nodes, by the distance along its axis.</summary>
+/// is the straight ramp between the heights of its two nodes, by the distance along its axis, raised by the lift of the
+/// shape.</summary>
 public static class FootbridgeMesh
 {
     private const float MillimetresPerMetre = 1_000f;
@@ -53,8 +54,8 @@ public static class FootbridgeMesh
         var axis = new DeckAxis(
             network.Axis(section.Id).Span.ToArray()
                 .Select(point => new Vector2(point.X / MillimetresPerMetre, point.Z / MillimetresPerMetre)),
-            network.Node(section.Start).HeightTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre,
-            network.Node(section.End).HeightTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre);
+            DeckTopM(network.Node(section.Start), shape),
+            DeckTopM(network.Node(section.End), shape));
         var thickness = shape.DeckThicknessMm / MillimetresPerMetre;
         var solids = new Solids();
         solids.Add(
@@ -68,6 +69,10 @@ public static class FootbridgeMesh
 
         return new(section.Id, [.. solids.Vertices], [.. solids.Triangles]);
     }
+
+    // The ground reaches the height of the node, and in the same plane the graphics card would choose either of the two.
+    private static float DeckTopM(PublishedRoadNode node, FootbridgeShape shape) =>
+        (node.HeightTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre) + (shape.DeckLiftMm / MillimetresPerMetre);
 
     // A square prism under the deck: its head follows the ramp and its foot is level, on its lowest corner.
     private static void AddPier(
