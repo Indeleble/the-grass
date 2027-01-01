@@ -21,8 +21,10 @@
 - TD-284: se rechaza en la carga, en vez de añadir una causa de muerte genérica (ampliaría el conjunto cerrado de ciclo de vida).
 - [PREGUNTA: aplicada la recomendada] Fuente `activity` (hallazgo 2 de la revisión previa): se rechaza en la carga cualquier actividad distinta de `sleep` y una segunda necesidad servida por una actividad, en vez de recuperar varias (hoy solo dormir recupera, y solo la primera declarada).
 
-## Archivos (5, recontados)
-`src/Content/NeedsTyping.cs`, `src/Content/NeedsRules.cs`, `src/Simulation/Settlers/Needs/DeprivationDeath.cs`, `ExhaustedRest.cs`, `NeedsStepProcess.cs`. `NeedsDefinition.cs` (citado por el triaje) no hace falta.
+- [PREGUNTA: aplicada la recomendada] Hallazgo 3: una `condition` con cualquier fuente (no solo `activity`) se rechaza en la carga. La especificación (reglas 61 y 62) solo da fuente a las necesidades con nivel, y con `resource_tag` la simulación podía tomarla por la del calor.
+
+## Archivos (6, recontados)
+`src/Content/NeedsScheduleRules.cs`, `src/Content/NeedsTyping.cs`, `src/Content/NeedsRules.cs`, `src/Simulation/Settlers/Needs/DeprivationDeath.cs`, `ExhaustedRest.cs`, `NeedsStepProcess.cs`. `NeedsDefinition.cs` (citado por el triaje) no hace falta.
 
 ## Dependencias
 Ninguna. La tanda A6 toca `NeedsRules.cs`: va después.
@@ -46,6 +48,10 @@ Ninguna. La tanda A6 toca `NeedsRules.cs`: va después.
 - **Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedsDefinitionTests" -m:1`): 2 fallan, 38 pasan. `Load_ANeedServedByAnActivityOtherThanSleep_IsRejectedWithItsLineAndId` y `Load_ASecondNeedServedBySleeping_IsRejectedWithItsLineAndId`: `Assert.Throws() Failure: No exception was thrown`.
 - Quitados la rama inalcanzable de `ExhaustedRest.Import` y su test `Import_ARestingSettlerIntoDataWithoutSleep_DoesNotHoldIt` (citado arriba): `SavedNeedsRules` rechaza antes ese guardado.
 - **Verde final**: rápidas, Presentation 4199 y Simulation 12471 pasan (1 omitida); lentas de `Content` en Release, 382 pasan; SimCli con río, semilla 1, 1 día: mismos hashes y `data_hash` de arriba.
+
+**Hallazgo 3 del repaso** (2027-01-01):
+- **Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedsDefinitionTests" -m:1`): 7 fallan, 40 pasan. `Load_AConditionWithASource_IsRejectedWithItsLineAndId`: `Expected: typeof(ContentLoadException) Actual: typeof(NullReferenceException)` (`NeedsScheduleRules.Sleep`), `No exception was thrown` (fuente de agua o de recurso) o `Not found: "no source"`. `Load_EveryCombinationOfKindAndSource_LoadsOrGivesContentErrors`: `Assert.Empty() Failure` (condiciones con fuente `activity`).
+- **Verde final**: rápidas, Presentation 4199 y Simulation 12478 pasan (1 omitida); lentas de `Content` en Release, 382 pasan; SimCli con río, semilla 1, 1 día: mismos hashes y `data_hash` de arriba.
 
 **Decisión propia**: una necesidad `condition` letal se rechaza aunque su ID tenga causa de muerte: no tiene nivel que agotar y nunca mataría. Amplía CA-H018-2.
 
