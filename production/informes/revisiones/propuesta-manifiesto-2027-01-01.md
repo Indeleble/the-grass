@@ -8,7 +8,7 @@ relacionados:
   - docs/20-arquitectura/capas.md
   - production/epics/calidad-de-codigo.md
 ---
-# Propuesta (fila P3). No se ha editado ningún documento. «A-n» = ADR-n; «L» = línea actual.
+# Propuesta (fila P3). Aprobada por el usuario (opción B) y aplicada entera el 2027-01-01. «A-n» = ADR-n; «L» = línea actual.
 El manifiesto se regenera con `/create-control-manifest actualizar`: esto es lo que debe salir. «+» = regla que se añade.
 
 ## A. Manifiesto: texto que cambia (antes → después)

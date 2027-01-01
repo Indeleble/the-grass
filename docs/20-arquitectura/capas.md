@@ -2,7 +2,7 @@
 titulo: Arquitectura — ensamblados, capas y dueños
 sistema: arquitectura
 estado: borrador
-fecha: 2026-12-07
+fecha: 2027-01-01
 relacionados:
   - docs/40-decisiones/adr-0025-archivos-de-guardado.md
   - docs/40-decisiones/adr-0026-identificadores-en-ingles.md
@@ -49,6 +49,8 @@ relacionados:
 
 > **Actualizado 2026-12-07 con ADR-0014, 0015, 0017, 0018, 0019 y 0028 (aprobados):** ningún ensamblado nuevo. Una dependencia de terceros nueva, **Terrain3D 1.1.0** (complemento de Godot, solo en `Game`, detrás de `ITerrainView`; ADR-0017 D1). Rutas, índices y asignación van en `Simulation`; el render se reparte entre `Presentation` (qué se dibuja: listas, niveles, luz, degradación) y `Game` (dibujo). Estado nuevo de caminos y de colonos/transporte en la tabla de dueños.
 
+> **Actualizado 2027-01-01 (decisión del usuario, opción B):** los **caminos pasan de Núcleo a Funcionalidad**, por encima de la terraformación (ver la nota de «Capas lógicas de la simulación»). Además, `tools/SimCli` y `tests/Presentation.Tests` ya existen, y se pone al día lo que comprueba el test de arquitectura. Detalle: `production/informes/revisiones/propuesta-manifiesto-2027-01-01.md`.
+
 Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR citados. Mods en el MVP (decisión 13 de `vision-general.md`, cerrada el 2026-12-02): solo el registro de contenido con parches y la frontera de `ModApi`, sin cargador.
 
 ## Ensamblados (premisa)
@@ -60,12 +62,12 @@ Fase 3 de `/create-architecture`. Los ensamblados están decididos por los ADR c
 | `TheGrass.WaterGpu` (`src/WaterGpu`, ADR-0001 D13; se crea con la primera historia del agua) | Solo `GpuWaterSolver : IWaterSolver` y sus sombreadores | `Simulation` (el contrato), GodotSharp | `data/`, reglas, decisiones de subpasos |
 | `TheGrass.Presentation` (`src/Presentation`, ADR-0011; la crea la primera historia que la use, con permiso del usuario) | Lógica de presentación probable sin Godot: estado de las herramientas, historial e imán; cámara, selección y gestos con tiempo inyectado; curva de luz y filtro; modelo de vista del panel y la lista; estado del menú de opciones; recorte y normalización NFC de la semilla (ADR-0009 D7, la usa también SimCli); punto bajo el cursor, guías de alineación, cola de consultas de vista previa y su **hilo de trabajo** (`IPreviewExecutor`, con versión en línea para tests; ADR-0016 D7): es el único hilo propio de `Presentation`, solo toca capturas inmutables de lo publicado y ejecuta evaluadores puros de `Simulation`; el resto sigue en el hilo principal; **textos** (`src/Presentation/Text/`: recibe las entradas de `Content`, valida patrones, plurales, géneros y metadatos y compone con `ITextCatalogue`; es el único ensamblado que referencia la librería ICU, que añade la primera historia que la use; no lee archivos; ADR-0027) | `Simulation` (lectura, comandos, `Simulation.Geometry` y evaluadores), `ModApi`, la librería ICU | Godot, `Content`, `Game` |
 | `TheGrass.Game` (`src/Game`) | Escenas, nodos, render, entrada, audio, archivo de ajustes, ruta `user://mods`, validación y montaje de los `.pck`, gestor de mods, confirmación de código y diagnósticos (no carga ensamblados por su cuenta); enlaza `Content` con `Simulation` al arrancar; enlaza también `Content` (PO) con `Presentation` (textos) y pinta (ADR-0027); adaptador de terreno con Terrain3D 1.1.0, único que lo nombra (ADR-0017 D1) | Todo lo anterior, GodotSharp y el complemento Terrain3D | — |
-| `tools/SimCli` (por crear) | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `Content`, `Presentation` (solo para la normalización de la semilla) | Godot, `WaterGpu` |
-| `tests/Simulation.Tests` (existe) y `tests/Presentation.Tests` (ADR-0011, por crear) | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
+| `tools/SimCli` | Simulación sin ventana: semilla, días, hash (total y por sistema), coste por paso; ejecutor en línea con `CpuWaterSolver` | `Simulation`, `ModApi`, `Content`, `Presentation` (solo para la normalización de la semilla) | Godot, `WaterGpu` |
+| `tests/Simulation.Tests` (existe) y `tests/Presentation.Tests` (ADR-0011) | xUnit; el test de arquitectura impide referenciar Godot desde `Simulation`, `ModApi` y `Presentation` | Lo que prueban | — |
 
 **Carpetas de código autorizadas el 2026-12-07** (permiso del usuario, R15; `production/informes/decisiones-2026-12-07.md`): `src/Simulation/Indexing/`, `src/Simulation/Routing/`, `src/Presentation/Instances/` y `src/Game/Instances/`, cada una con su carpeta de tests. Las crea la historia que las use, no antes.
 
-Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`, hoy solo `Simulation` y `ModApi` sin Godot) se amplía a `Presentation` sin Godot y a `ModApi` sin `Simulation`. Los `.csproj` actuales no tienen `TreatWarningsAsErrors` ni `Nullable` (`.claude/rules/codigo.md`): lo arregla la primera historia. Reglas que el test de arquitectura suma desde el 2026-12-02: sin `float` ni `MathF` en `Simulation` y `ModApi`, salvo la lista nominal y cerrada de tipos de estado del agua que guardan el caudal por cara (ADR-0004, nota posterior); sin `float` ni trascendentes en `Simulation.Geometry`; y un evaluador de plano solo recibe interfaces de lectura (ADR-0016, criterio 6 y D8).
+Fronteras de prueba (revisión del lead-programmer): `ISimulationView` (lo que lee la presentación) y la fuente de tiempo real inyectable se definen en `Simulation` o en `Presentation`, nunca en `Game`. El test de arquitectura (`tests/Simulation.Tests`) impide Godot en `Simulation`, `ModApi` y `Presentation`, y `Presentation` y `Simulation` en `ModApi`. `Directory.Build.props` activa `TreatWarningsAsErrors` y `Nullable` (`.claude/rules/codigo.md`). Reglas que el test de arquitectura suma desde el 2026-12-02: sin `float` ni `MathF` en `Simulation` y `ModApi`, salvo la lista nominal y cerrada de tipos de estado del agua que guardan el caudal por cara (ADR-0004, nota posterior); sin `float` ni trascendentes en `Simulation.Geometry`; y un evaluador de plano solo recibe interfaces de lectura (ADR-0016, criterio 6 y D8).
 
 Mods de código: solo `ModApi` (CLAUDE.md). Se ejecutan dentro de la simulación: el punto de entrada (`Game`, SimCli o un test) los carga con `Content` y entrega las instancias al anfitrión, que los llama con aislamiento (`mods.md`, ADR-0021 D2). Un `AssemblyLoadContext` coleccionable por mod comparte solo `ModApi`.
 
@@ -73,10 +75,12 @@ Mods de código: solo `ModApi` (CLAUDE.md). Se ejecutan dentro de la simulación
 Las capas fijan el sentido de las dependencias en tiempo de compilación: una capa solo conoce las de abajo. Dentro del paso las lecturas cruzadas se resuelven por el orden de fases y por lo publicado el paso o el día anterior (mapa de sistemas, «Ciclos y cómo se rompen»), no por referencias hacia arriba: un sistema de abajo que necesita algo de uno de arriba lo recibe como dato publicado detrás de una interfaz definida abajo.
 
 - **Base:** bucle y calendario (`partida/tiempo`), cola de comandos, azar por clave, números exactos, geometría del dominio (`Simulation.Geometry`: primitivas en enteros de milímetro, sin estado; ADR-0016 la sitúa en «Núcleo y Presentación» y aquí va abajo porque la usan caminos, terraformación, obras hidráulicas, zonas y edificios), registro de contenido y validación de `data/`, publicación, guardado y hash, estado de la partida (`partida/inicio-y-fin`, parte de estado), recursos y materiales (catálogo y traspasos).
-- **Núcleo — mundo:** rejilla del terreno, generación del mapa, agua (contrato, planificador, gemela, publicación), clima, suelo, vegetación, caminos, avisos (núcleo: registro en la simulación; los emisores publican por `IAlertSink`, definido abajo; ADR-0022).
+- **Núcleo — mundo:** rejilla del terreno, generación del mapa, agua (contrato, planificador, gemela, publicación), clima, suelo, vegetación, avisos (núcleo: registro en la simulación; los emisores publican por `IAlertSink`, definido abajo; ADR-0022).
 - **Núcleo — economía y colonia:** almacenamiento, zonas, obras, edificios, recolección, minería, logística/transporte; atributos, necesidades, trabajo, ciclo de vida, colonos/transporte.
-- **Funcionalidad:** terraformación (sus reglas de plano y tramo; la altura es de la rejilla), procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin (secuencia de creación y final).
+- **Funcionalidad:** terraformación (sus reglas de plano y tramo; la altura es de la rejilla), caminos (por encima de terraformación: le encargan sus obras), procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin (secuencia de creación y final).
 - **Presentación** (`Presentation` y `Game`): cámara y controles, herramientas de trazado (base y extensión), capas de información y panel del colono, avisos (en `Presentation`: lista, orden, agrupación, nuevo/visitado/descartado, historial, F1; el planificador decide la pausa; en `Game`: panel y sonido), ciclo de luz, opciones y mods, pantallas de creación y final.
+
+**Decisión del usuario, 2027-01-01 (opción B): los caminos van por encima de la terraformación.** Caminos conoce la terraformación y le encarga sus obras; la terraformación no conoce los caminos. Lo que está en Núcleo y necesita algo de los caminos (vegetación, avisos, colonos/transporte, logística) lo recibe por una interfaz definida abajo, nunca por una referencia a `Simulation.Roads`. Hoy solo lo incumple la vegetación, por `IRoadSurfaceReader`: lo arregla calidad-de-codigo 058. El campo «Capa: Núcleo» de ADR-0014, que cubre también la rejilla de rutas de caminos, es anterior a esta decisión y no se ha cambiado.
 
 Nota: el mapa de sistemas pone terraformación en Funcionalidad y obras en Núcleo; obras ejecuta tramos de terraformación a través de un contrato (`ITramoEmitter`, interno), no al revés. La altura y la columna de estratos son estado de la rejilla (Núcleo), que terraformación y minería cambian por comando.
 
@@ -129,12 +133,12 @@ Espacios de nombres compartidos dentro de `Simulation` (ADR-0014 D1, ADR-0015, A
                  ┌───────────────────────── Presentación (Game, Presentation) ──────────────────────────┐
                  │ cámara · trazado · capas/panel · avisos(vista) · ciclo de luz · opciones/mods · pantallas │
                  └───────────────▲─────────────── lee publicación · envía comandos ──────────────────────┘
-Funcionalidad:  terraformación · procesos · obras hidráulicas · riego · cultivos · ocio · inicio y fin
+Funcionalidad:  terraformación ◀─ caminos · procesos · obras hidráulicas · riego · cultivos · ocio · inicio y fin
                  ▲
 Núcleo/colonia: almacenamiento · zonas · obras · edificios · recolección · minería · logística
                 atributos · necesidades · trabajo · ciclo de vida · colonos/transporte
                  ▲
-Núcleo/mundo:   rejilla del terreno · generación · agua ◀─ IWaterSolver (gemela | WaterGpu) · clima · suelo · vegetación · caminos · avisos (registro)
+Núcleo/mundo:   rejilla del terreno · generación · agua ◀─ IWaterSolver (gemela | WaterGpu) · clima · suelo · vegetación · avisos (registro)
                  ▲
 Base:           tiempo/bucle · comandos · azar · números exactos · geometría · registro de contenido · publicación · guardado/hash · recursos
 
@@ -144,7 +148,7 @@ Ensamblados (compilación; A ──▶ B = «A referencia a B»):
   Presentation ──▶ Simulation (lectura, comandos, Simulation.Geometry, evaluadores), ModApi, librería ICU/MessageFormat (solo Presentation; ADR-0027)
   WaterGpu     ──▶ Simulation (contrato IWaterSolver), GodotSharp
   Game         ──▶ Presentation, Content, WaterGpu, Simulation, ModApi, GodotSharp, Terrain3D 1.1.0 (complemento; ADR-0017)
-  SimCli       ──▶ Simulation, Content, Presentation (solo la normalización de la semilla, ADR-0009 D7)
+  SimCli       ──▶ Simulation, ModApi, Content, Presentation (solo la normalización de la semilla, ADR-0009 D7)
   Game y SimCli enlazan Content con Simulation al arrancar
 
 Hilos (ejecución):

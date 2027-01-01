@@ -1,5 +1,5 @@
 # Épica: Calidad de código
-> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 57
+> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 58
 > **Especificaciones**: ninguna (no cambia lo que hace el juego) · **Reglas**: `.claude/rules/codigo.md` · **ADR**: los que cita cada ficha, todos aprobados
 > Creada el 2027-01-01 con permiso del usuario. Decisiones: `production/informes/revisiones/medidas-calidad-2027-01-01.md`. Detalle: `auditoria-calidad-2027-01-01-arquitectura.md`, `-codigo.md` y `-tdd-flujo.md`, en la misma carpeta.
 
@@ -9,6 +9,7 @@ La auditoría vio que lo que un script o un test vigila se cumple, y lo que solo
 Ninguna historia cambia lo que hace el juego. En las que mueven o dividen código, los tests pasan antes y después y el hash es el mismo.
 
 ## Decisiones del usuario
+- 2027-01-01, **capa de los caminos (opción B)**: los caminos van por encima de la terraformación, en Funcionalidad (`docs/20-arquitectura/capas.md`).
 - 2027-01-01, **medida 2**: nada nuevo pasa de los límites y lo existente no crece; además, se divide ya lo más grande: las herramientas de dibujo copiadas, `ValleyView.Start` y `WorkOrders`.
 - 2027-01-01, **medida 3**: un test impide círculos nuevos entre carpetas, o que crezcan; además, historias para deshacer los de hoy.
 - 2027-01-01, **medida 4**: cobertura como informe junto a la batería completa. No bloquea.
@@ -22,7 +23,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 |---|---|---|---|---|
 | P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | por escribir en la 036 |
 | P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decisión del usuario. Recomendado: frase traducida y detalle técnico en inglés | montaje 049 |
-| P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f) | Q-A11 | Visto bueno del usuario | — (documentos, la principal) |
+| P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f). **Cerrado el 2027-01-01:** propuesta aplicada entera (`propuesta-manifiesto-2027-01-01.md`), manifiesto en la versión 2027-01-01 | Q-A11 | — (el usuario la aprobó el 2027-01-01, opción B) | documentos, hecho; el código que obliga a mover, 058 |
 | P4 | Ampliar las reglas de comandos a campos y propiedades (M6) | arquitectura, M6 | Decidir si un auxiliar de un manejador puede recibir el permiso de escritura | — |
 | P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
 | P6 | Scripts en `tools/`: avisar con más de 6 archivos sin permiso escrito, del manifiesto atrasado (M9) y de recorridos de diccionarios (M8); mirar test antes que código por historia y no por rama | Q-T; M8 y M9 | — | — (la principal) |
@@ -88,8 +89,9 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | decisión del usuario | Bloqueada (decisión del usuario: proyecto o carpeta nueva) |
 | 056 | [Los tests de tiempo van aparte y los omitidos se vigilan](../stories/calidad-de-codigo/historia-056-tests-de-tiempo-aparte-y-omitidos-vigilados.md) | Lógica | M | 0 | — | Lista |
 | 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
+| 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Bloqueada (002) |
 
-Los cruces A1b (`StandingWall`), A1c (`Substrate`) y A1f (caminos usan terraformación) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
+Los cruces A1b (`StandingWall`) y A1c (`Substrate`) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. A1f (caminos usan terraformación) queda cerrado: el usuario decidió el 2027-01-01 que los caminos van por encima de la terraformación, así que ese uso es correcto; lo que obliga a mover es la 058. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
 
 ### Orden de trabajo
 Nada que toque `tests/Simulation.Tests`, `Roads` o `World/Terraforming` empieza hasta integrar `r1330-escalon`, que los reclama.
@@ -99,7 +101,7 @@ Nada que toque `tests/Simulation.Tests`, `Roads` o `World/Terraforming` empieza 
    - Herramientas: 007 → 008 → 009 → 010; y, tras las 162 y 162-2 de herramientas, 011 → 012 y 014. La 013, tras la 162 y antes de acequias 014.
    - Valle: 015 → 016 → 017 → 018.
    - Obras: 019 → 020 → 021 → 022 → 053.
-3. **Círculos:** 023, 024 → 025, 026, 027 → 028 y 029 → 030, 031, 032 y 033. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
+3. **Círculos:** 023, 024 → 025, 026, 027 → 028 y 029 → 030, 031, 032, 033 y 058. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
 4. **Archivos grandes y copias,** sueltas, cuando nadie tenga abierto el archivo: 037 a 042, 044, 046, 047 y 054; después, 043, 045, 048, 057 → 050, 051, 052 y 049. La 055, cuando el usuario decida.
 5. La 006, tras la 162-2 de herramientas.
 

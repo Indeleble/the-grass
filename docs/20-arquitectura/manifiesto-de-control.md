@@ -2,7 +2,7 @@
 titulo: Manifiesto de control
 sistema: transversal
 estado: borrador
-fecha: 2026-12-12
+fecha: 2027-01-01
 relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
@@ -43,7 +43,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2026-12-12b (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2027-01-01 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (29, todos aprobados):** 0001 a 0029 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -123,13 +123,13 @@ Qué va en `data/locale/` y los idiomas de referencia y respaldo, en `CLAUDE.md`
 | `TheGrass.Presentation` (textos en `src/Presentation/Text/`) | `Simulation`, `ModApi`, MessageFormat (la librería ICU, solo aquí) | Godot, `Content`, `Game`, JsonSchema.Net |
 | `TheGrass.WaterGpu` | `Simulation` (contrato), GodotSharp | `data/`, reglas de juego |
 | `TheGrass.Game` | todos los anteriores, GodotSharp | — |
-| `tools/SimCli` | `Simulation`, `Content` (incluido `AtomicFileWrite`), `Presentation` (solo normalizar la semilla) | Godot, `WaterGpu` |
+| `tools/SimCli` | `Simulation`, `ModApi`, `Content` (incluido `AtomicFileWrite`), `Presentation` (solo normalizar la semilla) | Godot, `WaterGpu` |
 | Mod de código | `TheGrass.ModApi`, BCL, sus dependencias privadas | Godot, cualquier otro `TheGrass.*` |
 | `tests/Presentation.Tests` | `Presentation`, `Simulation`, `ModApi`; `Content` solo para probar el recorrido entero de los textos | Godot |
 
 Carpetas nuevas **autorizadas** por el usuario (las crea la historia que las use, no antes): `src/Content/Saves/` (A-0025 D5, A1), `src/Content/Locale/` y `src/Presentation/Text/` (A-0027 D7, N11). Las carpetas de índices, rutas e instancias autorizadas el 2026-12-07 (R15) están en `capas.md`. Cualquier otra carpeta, proyecto o referencia nueva, se pregunta (`CLAUDE.md`).
 
-Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3, A-0025 D5, A-0027 D7. `src/Presentation` y `tests/Presentation.Tests` existen desde el 2026-12-05 (bucle-y-hash 014). `src/WaterGpu` y `tools/SimCli` no existen todavía: los crea la primera historia que los use, con permiso del usuario.
+Fuentes: `capas.md`; A-0001 D13, A-0007, A-0009 D7, A-0011 y sus notas, A-0021 D2 y D3, A-0025 D5, A-0027 D7. `src/Presentation` y `tests/Presentation.Tests` existen desde el 2026-12-05 (bucle-y-hash 014). `src/WaterGpu` y `tools/SimCli` existen.
 
 ### Presupuestos de rendimiento
 Todos medidos o fijados en una sola máquina (portátil i7-13700HX, RTX 4070 Laptop). **Fotograma:** 60 fps en esa máquina (referencia provisional) y ≥ 30 fps en la GPU mínima, nivel GTX 1660 (decisiones R3, R6 y R10). **Objetivo de fotogramas:** opción del jugador, 30 o 60 (A-0019, nota 2026-12-07, R18). **CPU mínima provisional:** 6 núcleos / 12 hilos de hace unos 4 años (nivel Ryzen 5 3600 / i5-10400), sin medir nada en ella (A-0002 y A-0014, notas 2026-12-07, R20). **Sin presupuesto aprobado** para la memoria total y de GPU (R-04, `rendimiento.md`). Las cifras por sistema están en su sección.
@@ -257,6 +257,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Marco de cabecera, igual en todas las versiones:** marca, `version_formato`, longitud, cabecera y xxHash64 de todo lo anterior; íntegra y con número menor, «versión anterior no admitida»; hash que no cuadra, «dañado» — fuente: A-0012 (nota 2026-12-03)
 - **Marco de `metadatos`:** `version_metadatos`, longitud, contenido y xxHash64; si falla o la versión no se conoce, «sin datos» y la carga sigue — fuente: A-0012 (nota 2026-12-03)
 - **Secciones y campos con nombre en inglés** (`command-log`, `terrain-snapshot`, `format_version`, `metadata_version`, `standalone_terrain`, `game_id`; hoy `registro-ordenes`, `terreno-instantanea`, `version_formato`, `version_metadatos`, `terreno_autonomo`, `partida_id`); los demás nombres de sección se derivan con la convención y el glosario al implementarlos; `mod:<id>` no cambia — fuente: A-0012 (nota 2026-12-06), A-0026 R6
+- **La forma dibujada de cada excavación** (línea, ancho y cota del fondo, en enteros de mm) **se publica, se guarda y entra en el hash**; se conserva al terminar el encargo — fuente: A-0010 y A-0012 (notas 2026-12-28)
 - **`Simulation` solo recibe y entrega un `Stream`**: la carpeta, el nombre y el escritor de archivos son de `Content` (`AtomicFileWrite`), `Game` y SimCli; la coordinación de guardado no abre archivos — fuente: A-0025 (pautas), A-0012
 - **Mandan sobre `data/`:** calendario, `paso_mundo_s` (`world_step_s`), `subpasos_por_dia_natural` (`substeps_per_natural_day`) y R — fuente: A-0012 D3
 - **ID ausente:** alias de migración o rechazo con la lista — fuente: A-0012 D11
@@ -273,6 +274,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Posiciones horizontales públicas en `Mm2`, alturas `int32` en 0,1 mm; decisiones discretas en enteros exactos** (`long`/`Int128`); derivados con `+ − × ÷` y `Sqrt`, redondeados con `GeoRound` — fuente: A-0016 D2
 - **Trazos = rectas y arcos (flecha entera)**; solo nodos y tramos con sus primitivas son estado; lo demás de la red es derivado — fuente: A-0016 D3
 - **Uniones en forma canónica con lista de vértices compartida** — fuente: A-0016 D4
+- **Nodos al empezar y al acabar cada curva generada o ajustada, como puntos del `Stroke`** (el manejador no los deduce; las excepciones por distancia, en las notas); los extremos cuya superficie toca otro camino se unen, también sin imán; borrar una curva la quita entera. Solo caminos: acequias, `[PREGUNTA]` (13) — fuente: A-0016 (notas 2026-12-21 y 2026-12-22)
 - **Formas a celdas o caras solo con `GridResolve`** (E1 semiabierta, supercubierta, E2 4-conexa; **la diagonal de E2 sigue apagada**) — fuente: A-0016 D5
 - **Un evaluador puro por dueño de plano**, que solo recibe interfaces de lectura; lo llaman el manejador (`CanApply`) y la vista previa; huella solo de la parte estructural; todo lo que lee está publicado — fuente: A-0016 D8
 - **Trazo de acequia a caras:** E2 sobre la polilínea del trazo canónico (arcos hasta 10 mm), cadena 4-conexa con la regla de ida y vuelta, largo por cara `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm, sin largo mínimo ni fusión; solo en `GridResolve` — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
@@ -284,12 +286,15 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Los índices se refrescan en el punto declarado** (`storage.indexes` y `resources.indexes` para los de otro sistema) **y solo cuando algo cambia; cachés exactas, con invalidación declarada; memoria de trabajo reutilizada (0 asignaciones por paso)** — fuente: A-0015
 - **Reservas en la tabla de su dueño, con hash y guardado y causas de liberación cerradas; las de otro sistema se piden por comando, en orden de prioridad** — fuente: A-0015
 - **Un solo montaje de la partida:** la raíz (`TheGrass.Simulation.Session`, `src/Simulation/Session/`, nombre orientativo `GameSession`) es el único sitio de `src` que construye `CommandTypeRegistry`, `CommandQueue`, `SimulationStep` y `SimulationWorld`; devuelve un mundo vacío y parado en el paso 0, que se llena creando (A-0024) o cargando (A-0012); SimCli, `Game` y los tests de integración la usan, y un test puede sustituir un puerto pero no escribir otro montaje — fuente: A-0029 D1, D2
+- **La raíz recibe el terreno ya hecho y el paso de arranque de los mods;** no genera terreno — fuente: A-0029 D2 y nota 2026-12-12 (D15)
+- **El anfitrión (`Game` o SimCli) solo aporta a la raíz adaptadores del motor;** hoy, uno: el solver de GPU, por su entrada — fuente: A-0029 D1 y nota 2026-12-14 (D91)
 - **Orden de montaje fijo:** contenido, azar, comandos, estado (siempre por su envoltorio de guardado), eventos entre sistemas, mods, procesos, publicación, mundo y E/S — fuente: A-0029 D3
 - **Fallar al montar, nombrando la pieza:** comando con manejador sin códec, estado del hash que no se puede guardar, falta de la auditoría de conservación u orden de procesos no válido; el orden resultante se fija en un test de lista dorada sobre la raíz real — fuente: A-0029 D3
 - **Todo lo que corre en un paso es un `IStepProcess` registrado por la raíz;** muertes y nacimientos llegan a todos sus suscriptores en orden ordinal del identificador del sistema suscrito; los sistemas sin código entran con su épica — fuente: A-0029 D4
 - **Una arista hacia un sistema sin código se cubre con un proceso neutro con el identificador real** (`attributes.daily`) — fuente: A-0029 D5
 - **Fase 4: la única vía de los mods es `ModHost` (`mods.host`),** registrado siempre (también con cero mods) e iniciado antes de construir el mundo (al cargar, con el contador de pasos de la cabecera); sus fallos no se descartan nunca: hasta que existan los avisos, a un destino que llega al resultado del paso y al informe de SimCli — fuente: A-0029 D6
-- **Un neutro `Absent…` por puerto sin sistema, junto a la raíz:** dice «no hay nada», no tiene estado ni lee `data/`, y la raíz publica la lista de sistemas ausentes; el paso `fundadores` no se monta hasta que fuentes, agua y movimiento sean reales, y el frío en casa y el declive no se montan hasta que existan sus sistemas — fuente: A-0029 D7
+- **Un neutro `Absent…` por puerto sin sistema, junto a la raíz:** dice «no hay nada», no tiene estado ni lee `data/` (salvo `AbsentEffectiveHealth`, que recibe de la raíz los puntos de referencia de `lifecycle.jsonc`), y la raíz publica la lista de sistemas ausentes; el paso `fundadores` no se monta hasta que fuentes, agua y movimiento sean reales, y el frío en casa y el declive no se montan hasta que existan sus sistemas — fuente: A-0029 D7 y nota 2026-12-12 (D23)
+- **Puertos `IExtraDeathRisk` e `INeedSupply`, con sus neutros** (`AbsentExtraDeathRisk`, riesgo 0, en la lista como `health`; `AbsentNeedSupply`, en la lista como `needs_resources_bridge`) — fuente: A-0029 D7 y nota 2026-12-12 (D24)
 - **Lo que el hilo principal pide a la simulación entre pasos** (`RequestSave`, `PublishBetweenSteps`, `StandAt`) **va por la operación del ejecutor** (`RunBetweenSteps`, orientativo), que el ejecutor con hilo atiende también en pausa — fuente: A-0029 D9
 
 ### Prohibido
@@ -358,6 +363,8 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Sustrato en exportación y hash como ordinal de su ID de texto** — fuente: A-0008 D3, D11
 - **Una capa por celda nueva declara dueño, forma, tipo y MB** en la tabla de D9 o en su ADR — fuente: A-0008
 - **Guardado: semilla + trozos editados enteros** (filtro F en altura) + capas dispersas; instantánea opcional solo ante cambio de generador — fuente: A-0008 D10, A-0012 D5, D6
+- **Las versiones por trozo distintas de 0 se guardan, fuera del hash** — fuente: A-0008 D7, D10 y nota 2026-12-12
+- **Con la hierba, la rejilla densa llena el tope** (128 MB a 4 km, 512 MB a 8 km): **ninguna capa densa nueva** sin estudiar antes si se puede subir — fuente: A-0008 D9 y nota 2026-12-24
 
 **Generación**
 - **Función pura de (semilla, tamaño, datos)**, mismo resultado con cualquier orden de trozos e hilos; fases por trozo sin leer otros trozos — fuente: A-0009 D1, D6
@@ -383,13 +390,19 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 
 **Canales**
 - **Tabla dispersa por índice de cara, estado de la rejilla:** ancho nominal (cm), solera (0,1 mm), largo (mm), apertura (milésimas) y marca de conducto; **hay canal mientras existe la fila** — fuente: A-0020 D1, A-0008 (nota 2026-12-03)
-- **Entradas del paso: `ChannelEdits`, `Withdrawals`, `Transfers`, `Deposits` y lluvia**, cerradas en 2a en orden canónico; `CellDeltas` ya no existe — fuente: A-0020 D7, A-0002 (nota 2026-12-03)
+- **Entradas del paso: `ChannelEdits`, `Withdrawals`, `Transfers`, `Deposits` y lluvia**, cerradas en 2a en orden canónico; `CellDeltas` ya no existe; el ancho (20–100 cm) y el hondo los elige el jugador por trazo, y la fila lleva la solera con signo y una marca de boca — fuente: A-0020 D7 y notas 2026-12-29, A-0002 (nota 2026-12-03), A-0008 (nota 2026-12-29)
 - **Extracciones por entrada con traslados:** servido = mín(pedido, agua de la celda al empezar el paso), reparto a igual fracción en enteros con producto de 64 bits, lo servido de un traslado va a su descarga en el mismo `apply_sources`; lo servido vuelve con el resumen; lotes cortando solo entre celdas; peticiones sin respuesta, guardadas — fuente: A-0020 D7
-- **Planificador:** N = máx(N₁, N₂), con la cara de canal más corta y `maxChannelDepth` del resumen k − R; solo resumen, tabla de caras y parámetros — fuente: A-0020 D4
+- **Planificador:** N = máx(N₁, N₂), con la cara de canal más corta y `maxChannelDepth` del resumen k − R, con α × `cfl_channel_factor` (0,8) y un largo mínimo de cara `min_channel_face_length_m` (1 m; solo para el cálculo del agua: ni la fila ni el trazo cambian); desde el paso de la edición cuenta las caras nuevas hasta que las trae el resumen; solo resumen, tabla de caras y parámetros — fuente: A-0020 D4 y notas 2026-12-29 y 2026-12-30
 - **Toda geometría de canal pasa por una única cuantización** (gemela y GPU); un trozo sin marca ejecuta el núcleo sin canales; la marca cubre toda celda con registro a ≤ 2 celdas; el formato del búfer no cambia el resultado — fuente: A-0020 D3
 - **Conducto (C3KF):** enlace de A a B que salta la celda de muro, solo cruce recto de un muro de una celda; una compuerta sobre una cara de conducto está **solo abierta o cerrada** (en el MVP no se ofrece la posición media): abierta, el enlace de D5; cerrada, no lleva agua — fuente: A-0020 D5 y nota 2026-12-03
-- **Compuerta de fondo GR:** la apertura limita la lámina que conduce la cara a `apertura × profundidad_acequia_m`, con pérdida local `perdida_compuerta` (`gate_loss`; dato, 2,7; rango 2,0–4,0) y salida libre, solo mientras la hoja toca el agua (si no, canal abierto); el ancho de la cara no cambia; cerrada (0) no pasa agua, la fila sigue contando como cara con canal y `apply_edits` pone a 0 su caudal; va en el registro extendido sin cambiar el formato — fuente: A-0020 D6 (nota S-7e)
+- **Compuerta de fondo GR:** la apertura limita la lámina que conduce la cara a `apertura × hondo de la acequia`, con pérdida local `perdida_compuerta` (`gate_loss`; dato, 2,7; rango 2,0–4,0) y salida libre, solo mientras la hoja toca el agua (si no, canal abierto); el ancho de la cara no cambia; cerrada (0) no pasa agua, la fila sigue contando como cara con canal y `apply_edits` pone a 0 su caudal; va en el registro extendido sin cambiar el formato — fuente: A-0020 D6 (notas S-7e y 2026-12-29)
 - **Núcleo TFx:** la marca por trozo lleva el bit «extendida» (alguna celda extendida a ≤ 2 celdas del trozo), calculado también en cada `ChannelEdit` que cree o quite una; un trozo marcado sin él recorre solo los enlaces E y S (y sus entrantes) — fuente: A-0020 D3 (nota S-7d)
+- **Bocas y desagüe:** las bocas tienen salida libre, y los extremos y esquinas desaguan por una **cara abierta derivada** (no es estado) si la celda de al lado queda por debajo del fondo de la zanja — fuente: A-0020 (notas 2026-12-29)
+- **Roce con radio hidráulico** en las caras con canal, igual en gemela y GPU — fuente: A-0020 (nota 2026-12-29)
+- **Tope del donante:** una cara con canal saca en un subpaso como mucho 1/n del agua de la zanja de su celda (n, sus caras con canal por las que pasa agua), más un cuarto de la que está sobre el terreno; la superficie de la zanja nunca pasa de la de la celda — fuente: A-0020 (notas 2026-12-31)
+- **La primera cara de `ditches.build` es la del lado alto del trazo**; quien arma la orden le da la vuelta si hace falta — fuente: A-0020 D2 (nota 2026-12-31)
+- **Con conductos, `cadencia_activacion_subpasos` × 2 ≤ `lado_trozo_celdas`**, validado al montar el solver — fuente: A-0020 (nota 2026-12-12)
+- **Pared, compuerta de borde, hueco en el muro, acequia sobre un muro y muro sobre una acequia**, según las notas; la apertura de la compuerta de borde es estado. **No programar la pared (ni la acequia sobre un muro) sin la prueba con agua** — fuente: A-0020 y A-0008 (notas 2026-12-31)
 
 **Humedad y acuífero**
 - **Núcleo de humedad solo con aritmética entera, igual rama a rama en C# y GLSL; GPU y gemela, mismo hash** — fuente: A-0013 D1
@@ -397,6 +410,7 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 - **Un subpaso como mucho por paso, calendario función del número de paso**; `subpasos_por_dia_natural` (`substeps_per_natural_day`, 4) y `R_h` (20) en `data/` — fuente: A-0013 D2, D5
 - **El cierre usa la foto de H pedida en p − R_h**; si no ha llegado, espera la lectura asíncrona — fuente: A-0013 D2, D8
 - **Infiltración en dos clases** (tormenta como evento; lámina como tasa); el vertido del exceso va fundido en la entrada de lluvia — fuente: A-0013 D4
+- **En una celda con acequia sin rebosar**, infiltración × superficie mojada / superficie de la celda × `bed_infiltration_factor` del tipo; si rebosa, infiltra la celda entera sin el factor — fuente: A-0013 D4 y notas 2026-12-29 y 2026-12-31
 - **Tablas φ y ψ Q16 generadas con `DetMath.Exp`**, con vector dorado — fuente: A-0013 D5
 - **Acuífero en CPU, `long`, balance exacto; descarga repartida en los pasos del día siguiente** — fuente: A-0013 D6
 - **F7 por recolección** con límite de un cuarto — fuente: A-0013 D7
@@ -481,14 +495,15 @@ Rejilla, generación, agua y humedad, clima y microclima, avisos (parte de simul
 ---
 
 ## TheGrass.Simulation — Funcionalidad
-Terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin. Valen además todas las reglas de la Base y del Núcleo.
+Terraformación, caminos, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin. Valen además todas las reglas de la Base y del Núcleo.
 
 ### Obligatorio
+- **Los caminos van por encima de la terraformación:** le encargan sus obras, y ella no los conoce; lo que está en Núcleo y necesita algo de los caminos lo recibe por una interfaz definida abajo, nunca por una referencia a `Simulation.Roads` — fuente: `capas.md` (decisión del usuario, 2027-01-01)
 - **Los planos de terraformación y obras hidráulicas usan su evaluador puro compartido** — fuente: A-0016 D8
 - **Ocio, elección cercana:** el ocio general de un adulto se elige entre los **4** puntos de paseo más cercanos a donde está al empezar el paseo (`leisure_nearest_candidates`; el radio es solo un tope), no alrededor de su casa; el ocio laboral y el de los niños, alrededor de su ancla; cada tramo pide su ruta a la cola, con tope de distancia y `leisure_retries_max` reintentos. **El ocio no tiene salida desfasada** (`leisure_stagger_steps`, retirado). Valores en `data/` — fuente: `colonos/ocio` reglas 8 y 10, A-0014 (nota 2026-12-07, R25, R32 y R33)
 - **El comando de acequias lleva trazo canónico, tipo, pendiente, soleras fijadas y lista de caras; el manejador resuelve el trazo con la misma función y rechaza si no coincide**; el largo por cara no viaja — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
 - **Estado de una acequia:** trazo, tipo, pendiente, soleras fijadas y obra de sus tramos; la cadena de caras es derivada, con test «reconstruido = incremental», y si al cargar no cuadra con la tabla de caras el guardado es corrupto; un trazo se reparte entero y solo un cambio de tipo lo parte — fuente: A-0020 D2, A-0012 (nota 2026-12-03)
-- **Radio mínimo, pérdida y altura del conducto y aperturas, por tipo en `data/agua/obras-hidraulicas/`** (`radio_curva_min_acequia_m` = `min_ditch_curve_radius_m` = 2, rango 2–50) — fuente: A-0020 D2, D5, D10
+- **Radio mínimo, pérdida y altura del conducto y aperturas, por tipo en `data/`** (dos tipos: `earth` y uno de piedra); el ancho y el hondo no son del tipo (`radio_curva_min_acequia_m` = `min_ditch_curve_radius_m` = 2, rango 2–50) — fuente: A-0020 D2, D5, D10 y notas 2026-12-29 y 2026-12-31
 - **Pozos fuera del solver** (acuífero en CPU, cierre del día); shaduf = traslado; riego y colonos extraen con entradas corrientes — fuente: A-0020 D7, D8
 - **El cálculo del plano de terreno es incremental por tramo y da lo mismo que el completo** — fuente: A-0016 D9
 - **Planos de acequias y zonas: un comando atómico; edificios: lote de comandos independientes** — fuente: A-0003 D6
@@ -589,6 +604,8 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Capas Profundidad y Flujo y su cursor salen de la misma lámina**, pedida como mucho a `capa_agua_refresco_hz` (`water_layer_refresh_hz`) — fuente: A-0010 D9
 - **El punto resuelto se cuantiza a `Mm2` una sola vez; el fantasma se calcula en el hilo principal con `Simulation.Geometry`, incremental** — fuente: A-0016 D2, D6
 - **La vista previa corre en su hilo (`IPreviewExecutor`, con versión en línea) sobre una `WorldCapture`**: una en vuelo y una pendiente; el resultado se recoge en `OnFrame` — fuente: A-0016 D7, A-0011 (nota)
+- **El corte y la triangulación del plano ya colocado van en ese mismo y único hilo de trabajo**; solo el tramo fantasma es síncrono en el principal — fuente: A-0016 D6, D7 y nota 2026-12-20
+- **Las fichas de un sitio consultan funciones puras de cada dueño**, sobre la captura y en el hilo de trabajo; el resultado se recoge en `OnFrame` — fuente: A-0016 (nota 2026-12-14, D117)
 - **Al confirmar se consulta la publicación más reciente**; si cambia lo estructural, no se envía — fuente: A-0016 D7
 - **Guías, imán y su ancla son de aquí**; el comando lleva ids y milímetros — fuente: A-0016 D10
 - **Lista, historial (con su tope), nuevo/visitado/descartado y F1 de avisos, a partir de los sucesos; se guardan en la sección `presentacion`** — fuente: A-0022 D6
@@ -596,6 +613,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 
 **Terreno, instancias, luz y clima (la lógica, aquí; `Game` solo la aplica)**
 - **Las alturas salen de `TerrainHeightSampler`; lo visible se construye solo desde `ViewMirror`, publicaciones inmutables e `IPresentationView`** — fuente: A-0017
+- **Los campos por teselas de excavaciones y acequias** se sacan de la forma y el trazo publicados; en lo excavado, lo que se apoya en el suelo lee la altura de la forma — fuente: A-0017 (notas 2026-12-28, 2026-12-29 y 2027-01-01)
 - **Las listas de instancias se arman aquí; la variación sale del hash del id; reconstruir un bloque da lo mismo que construirlo entero; el cursor y el relleno salen del mismo `LayerRaster`** — fuente: A-0018
 - **Posición interpolada, clip y fase del colono, y contorno de la isla desde la huella publicada, se deciden aquí** — fuente: A-0018
 - **`LightCycleModel` con TDD y reloj inyectado; el filtro y el seguidor se congelan fuera de la partida en marcha** — fuente: A-0019
@@ -664,6 +682,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 ### Obligatorio
 - **Capa fina:** traduce eventos del motor a `IPresentationInput` y `IPresentationView` a nodos, render, audio y archivos — fuente: A-0011
 - **Crea el solver de GPU y lo inyecta; enlaza `Content` con `Simulation` al arrancar** — fuente: A-0001 D13, A-0007
+- **Sin GPU capaz, el juego arranca, avisa y calcula el agua con la gemela en CPU**; requisito mínimo de GPU, `[PREGUNTA]` (12) — fuente: A-0001 (notas 2026-12-14, D71 y D80)
 - **Todas las llamadas al solver de GPU desde el hilo principal**, atendiendo la cola del agua; el principal nunca espera bloqueado a la simulación sin atenderla — fuente: A-0002 D7
 - **Toma y devuelve las publicaciones; sube trozos al render con tope por fotograma** (`terrain_upload_regions_per_frame_max` = 2 y `terrain_uploads_per_frame_max` = 32), sin descartar trozos sucios — fuente: A-0010, A-0017
 - **El agua visible se dibuja desde las texturas del solver** — fuente: A-0010 D9
@@ -682,6 +701,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Todo lo visible se verifica con captura revisada por el usuario** — fuente: A-0011, `game.md`
 - **Todo acceso al terreno va por `ITerrainView`; solo el adaptador nombra Terrain3D**, y él crea el `Terrain3DTextureAsset` plano — fuente: A-0017
 - **Subida del terreno:** escribir en la imagen de la región, marcar `Edited`, ordenar por visibilidad y un solo `UpdateMaps` por mapa; al regenerar se reconstruye entero; mm a `float` respecto de un origen local — fuente: A-0017
+- **Las excavaciones y las acequias de 0,2–1 m las talla el sombreador del terreno** con campos por teselas (acequias: cuatro enteros de 16 bits cada 0,25 m); no hay malla aparte — fuente: A-0017 (notas 2026-12-28, 2026-12-29 y 2027-01-01)
 - **Instancias por `RenderingServer`, en bloques de `instance_block_size_m` (128), con tope `instance_block_rebuilds_per_frame_max`;** `Game` solo sube los lotes: formato del `MultiMesh` antes que la cuenta, AABB propio y rango de visibilidad con umbrales en píxeles; la degradación solo cambia los rangos — fuente: A-0018; decisión R4
 - **Marcas sin sombreado ni niebla** — fuente: A-0018
 - **Aplica `LightState` tal cual; exposición fija, tono como color de la luz y sombras apagadas sin luz directa** — fuente: A-0019
@@ -705,7 +725,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Coste de la simulación en el hilo principal** ≤ 0,5 ms por fotograma — fuente: A-0002 P9
 - **En tormenta**, el agua hasta 10 ms; el resto (≥ 6 ms) para render e interfaz, sin medir. Las cifras del agua escalan con el fps objetivo (Núcleo) — fuente: A-0002, A-0001 D14 y nota 2026-12-07
 - **Fotogramas:** 60 fps en el equipo de referencia (portátil, provisional) y ≥ 30 fps en la GPU mínima (nivel GTX 1660); el objetivo lo elige el jugador (30 o 60) — fuente: decisiones R3, R6 y R10; A-0019 (nota 2026-12-07)
-- **Terreno:** subidas ≤ 2 ms de CPU, ≤ 2 ms de GPU, VRAM ≤ 512 MB y construcción de la vista ≤ 5 s. Sin medir: 32 trozos repartidos en 2 regiones, y hasta +1,6 ms de GPU por fotograma durante una terraformación grande, fuera de la suma de D11 — fuente: A-0017 y nota 2026-12-07
+- **Terreno:** subidas ≤ 2 ms de CPU; terreno en el valle, con caminos y zanjas, ≤ 2,5 ms de GPU; VRAM ≤ 512 MB y construcción de la vista ≤ 5 s. Sin medir: 32 trozos repartidos en 2 regiones, y hasta +1,6 ms de GPU por fotograma durante una terraformación grande, fuera de la suma de D11 — fuente: A-0017 y notas 2026-12-07 y 2026-12-29
 - **Instancias:** CPU del motor ≤ 1,5 ms p99. Con bloques de 128 m solo hay medianas: el p99 se mide en la primera historia de vegetación — fuente: A-0018 y nota 2026-12-07
 - **Luz y clima:** sombras ≤ 2,5 ms, cielo ≤ 1 ms, clima ≤ 1 ms — fuente: A-0019
 
@@ -721,7 +741,7 @@ C# sin Godot, probado en `tests/Presentation.Tests`.
 - **Carga mods por `Content` con carpeta y lista ordenada por parámetro** (con el cargador) e imprime los diagnósticos de tiempo de mods; crea la partida en línea — fuente: A-0021 D2, D4, D8, A-0024 D3
 - **Guarda con `AtomicFileWrite`** (de `Content`) en la ruta que recibe por parámetro; no tiene carpeta por defecto ni barre temporales; hasta que exista, la historia 015 puede escribir directamente y cambia después a `AtomicFileWrite` — fuente: A-0025 D1, D4, «Migración»
 - **Opciones, salida, métricas y registros en inglés británico**, sin traducción; los errores, en inglés — fuente: A-0026 R7, R8
-- **Monta con la lista del juego base y la raíz** (sin lista ni límites de franja propios) y escribe en su cabecera los sistemas ausentes — fuente: A-0029 D1, D7, D8
+- **Monta con la lista del juego base y la raíz** (sin lista ni límites de franja propios) y escribe en su cabecera los sistemas ausentes; a la raíz solo le aporta adaptadores del motor — fuente: A-0029 D1, D7, D8 y nota 2026-12-14 (D91)
 
 ### Prohibido
 - **Nunca Godot ni `WaterGpu`** — fuente: `capas.md`
@@ -797,8 +817,11 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 9. [PREGUNTA] **Sin valor o sin identificador:** `routes_max_per_step`, `path_cost_requests_per_step_max` y los valores de ronda de necesidades (A-0014 y A-0028, notas 2026-12-07).
 10. [PREGUNTA] **Medida del tiempo de fotograma** (la señal es el fotograma entero, R22): con sincronía vertical o límite de fotogramas, la duración se queda en el intervalo del objetivo y los umbrales provisionales no sirven. Historia de `DegradationPolicy` (A-0019, nota 2026-12-07).
 11. [PREGUNTA] **Carpeta de `data/` del catálogo de aspectos** (A-0018 D9) y **`delta_fotograma_max_s` con 30 fps** (A-0019): se preguntan en la primera historia que los toque.
+12. [PREGUNTA] **Requisito mínimo de tarjeta gráfica** para calcular el agua en la GPU (A-0001, nota 2026-12-14, D71).
+13. [PREGUNTA] **Nodos de curva en las acequias:** ¿valen también para ellas? Hasta decidirlo, solo caminos (A-0016, pregunta 11).
 
 ## Cambios por versión
+- **2027-01-01 (actualización por partes, aprobada por el usuario, opción B):** aplica `production/informes/revisiones/propuesta-manifiesto-2027-01-01.md`, con las notas del 2026-12-12 al 2027-01-01 de ADR-0001, 0008, 0010, 0012, 0013, 0016, 0017, 0020 y 0029. **Decisión nueva del usuario:** los caminos pasan a Funcionalidad, por encima de la terraformación (`capas.md`). **Nuevo:** reglas de la raíz (terreno ya hecho, adaptadores del motor, dos puertos), versiones por trozo y tope de memoria, forma de las excavaciones, nodos de curva, bocas, desagüe, roce y tope de las acequias, pared pendiente de prueba, infiltración en la zanja, fichas y corte del plano en el hilo de trabajo, excavaciones y acequias talladas por el sombreador, y juego sin GPU capaz; preguntas 12 y 13. **Cambia:** terreno ≤ 2,5 ms de GPU (antes 2); ancho y hondo de la acequia, elegidos por el jugador; subpasos N₂ con factor y largo mínimo; `src/WaterGpu` y SimCli existen, y SimCli referencia también `ModApi`. **Quitadas:** ninguna regla. Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
 - **2026-12-12b (actualización por partes):** nota del 2026-12-12 de ADR-0001 (D12): `factor_cfl_2d` de 0,8 a 0,7. Nota del 2026-12-12 de ADR-0007 (D7): los datos por día de juego, sin `factor_calendario`, llevan `"x-clock": "game_day"` en el esquema y se leen como tales.
 - **2026-12-12 (actualización por partes):** entra ADR-0029 (raíz de composición). Reglas nuevas en `Simulation` Base, `Content`, `Game` y SimCli: un solo montaje, comprobaciones al montar, neutros `Absent…`, `ModHost` como única vía de mods, franjas en `data/` y operación entre pasos. No cambian las reglas de los demás ADR (sin cambios desde la versión anterior).
 - **2026-12-08b (actualización por partes; TD-224):** nota del 2026-12-08 de ADR-0003. **Nuevo:** regla de comandos «la secuencia del jugador se asigna al sellar» (tique propio del buzón; guardado de las órdenes en cola). Las historias con una versión anterior se actualizan al ejecutarse `/dev-story`.
