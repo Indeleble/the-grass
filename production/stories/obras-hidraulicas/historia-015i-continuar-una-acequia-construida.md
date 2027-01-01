@@ -100,7 +100,7 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 5. [PREGUNTA: aplicada la recomendada] Mientras se calcula, el panel conserva la última toma de la unión. Si la unión pide más que el máximo, la enseña, no deja bajar más el fondo, y «menos honda» vuelve al máximo.
 
 ## Revisión de código
-Revisión independiente en `production/informes/revisiones/previa-r1281-015i.md` (r1286): 3 hallazgos, arreglados en la rama (1: `56fe44c7a`; 2: `0419f3d01`; 3: `16e9f217e`). El repaso (r1293) los da por cerrados y abre el 4, arreglado en `04c981a43`. Pendiente el repaso de ese arreglo.
+Revisión independiente en `production/informes/revisiones/previa-r1281-015i.md` (r1286): 3 hallazgos, arreglados en la rama (1: `56fe44c7a`; 2: `0419f3d01`; 3: `16e9f217e`). El repaso (r1293) los da por cerrados y abre el 4, arreglado en `04c981a43`. Repaso r1296: aprobada, 0 hallazgos.
 
 Para el revisor:
 - `DitchDirection.RunOf`, `Told` y `ToldAsTooDeep`: lo que fija la vista previa se cuenta como `ditch_too_deep`; la toma del jugador conserva su motivo.
