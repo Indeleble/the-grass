@@ -82,6 +82,4 @@ Propuesta para preparar las imágenes [supuesto]; no son umbrales del juego ni s
 
 ## Preguntas abiertas
 1. **Decidido (2027-01-01):** el color del terreno distingue pradera y arboleda con dos verdes (el de arboleda más oscuro).
-2. [PREGUNTA] ¿Cuándo se hacen las imágenes?
-   - **A (recomendada):** dentro de la prueba técnica de la ecología, con plantas puestas a mano. Así no retrasa el agua ni las acequias.
-   - B: antes, en un prototipo de aspecto aparte. Se sabe antes, pero es otro trabajo que abrir.
+2. **Decidido (2027-01-01):** las imágenes se hacen cuando el juego dibuje plantas, dentro de la prueba de la ecología.
