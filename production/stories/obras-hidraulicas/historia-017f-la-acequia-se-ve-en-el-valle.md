@@ -68,7 +68,7 @@ Qué mirar: la acequia seca en curva, junto a un camino y a una zanja de 2 m; el
 - Desde ahora el valle reserva las capas de las teselas de acequia (unos 68 MB, 017d); lo mide la 017i.
 
 ## Revisión de código
-Pendiente de la principal.
+Revisión de la principal (2027-01-01): `production/informes/revisiones/previa-r1292-017f.md`, aprobada. Probada en el juego; la medida de GPU, los cruces y las sombras quedan por mirar.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
