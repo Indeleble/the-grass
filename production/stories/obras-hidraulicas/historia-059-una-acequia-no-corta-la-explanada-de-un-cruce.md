@@ -51,7 +51,7 @@ Puede cambiar el hash: hash con río; soak si cambia.
 - Lentas en Release (Roads, HydraulicWorks, Preview, Session y SimCli juntas): 232 superados, 0 fallan.
 - `dotnet format --verify-no-changes` limpio.
 - SimCli Release con río, semilla 1, día 1: 12:00 `535b9d6f9013378b` (el esperado, sin cambio); 24:00 `4196cf8193ad2ac0`. Soak: no se pasa, el hash no cambia.
-- `comprobar-deuda.ps1`: ninguna deuda EXACTA; las 10 de CARPETA (`src/Simulation/Roads`) no cumplen su disparador con este cambio.
+- `comprobar-deuda.ps1`: una EXACTA, TD-497 (tamaño de `RoadPlanEvaluator.cs`, esfuerzo M), que ya tiene la historia 090 de herramientas-de-trazado; las 9 de CARPETA (`src/Simulation/Roads`) no cumplen su disparador con este cambio.
 
 ## Decisiones
 - `[PREGUNTA: aplicada la recomendada]` La captura no publica las piezas (052b sin hacer): la vista previa las calcula de los tramos publicados con `RoadPlanPieces.OfNetwork`, lo mismo que usa la red. Las guarda por red publicada, así que se paga una vez por cambio de la red y no en cada evaluación. La 052b quita también esa vez al publicarlas.
