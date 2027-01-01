@@ -1,7 +1,7 @@
 # Historia 016d: Botones de ancho, hondo, toma y pendiente
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28, 31 y 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
@@ -60,7 +60,9 @@ Nada (de `data/` solo cambian textos).
 
 ## Evidencias
 **Tipo**: UI · **Exigido**: las dos capturas.
-**Fallo inicial**: N/A (UI; la lógica, en la 015d).
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchSightTests|FullyQualifiedName~DitchOptionsButtons" -m:1`: 13 fallan, 18 pasan.
+- `DitchSightTests.NextToTheCursor_…`: `Expected: "0.5 × 0.5 m · 0.1 % · intake 0.55 m"` / `Actual: "0.5 × 0.5 m · 0.1 % · ↓ 0.55 m"`.
+- `DitchSightTests.TheOptionRows_*` y `AfterUndo_TheRowGivesTheValueBack`, y los 8 casos de `DitchOptionsButtonsTests`: `System.NotImplementedException` (firmas sin comportamiento).
 **Verde final**:
 **Capturas**:
 

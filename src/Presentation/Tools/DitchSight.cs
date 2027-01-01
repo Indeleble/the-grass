@@ -13,14 +13,23 @@ namespace TheGrass.Presentation.Tools;
 /// <param name="IsPending">The plan is that of another tool than the open one.</param>
 public sealed record DitchDrawing(IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, bool IsPending);
 
+/// <summary>One row of the options of the ditch in the panel: its name, its value as written and whether each of
+/// its two buttons can move it.</summary>
+public sealed record DitchOptionRow(DitchOption Option, TextKey Name, string Value, bool CanLower, bool CanRaise);
+
 /// <summary>
 /// What is shown of a plan of ditches (story obras-hidraulicas 016b): one mark per ditch of the answer, with its class
 /// and the text of each reason, the band of each one by its stroke and, while the tool is open, the size and slope of
 /// the next ditch written next to the cursor. While the answer is not here, the strokes drawn with no class. It says
 /// nothing of the water (rule 29 of the extension). It gives each only when it changes.
 /// </summary>
-public sealed class DitchSight(DitchToolFeed feed, DitchOptions options, GridShape shape, QuantityFormatter quantities)
+public sealed class DitchSight(
+    DitchToolFeed feed, DitchOptions options, GridShape shape, ITextCatalogue catalogue, QuantityFormatter quantities)
 {
+    // The buttons of a row.
+    public const string LowerSign = "−";
+    public const string RaiseSign = "+";
+
     // Universal unit conversions, and the decimals the label shows of each quantity.
     private const int MillimetresPerMetre = 1000;
     private const int MillimetresPerCentimetre = 10;
@@ -69,6 +78,12 @@ public sealed class DitchSight(DitchToolFeed feed, DitchOptions options, GridSha
             return _cursor.Value.Text;
         }
     }
+
+    /// <summary>Changes when the values of the options may have.</summary>
+    public int OptionsVersion => feed.PlanVersion;
+
+    /// <summary>The rows of the options, in the order of the panel.</summary>
+    public IReadOnlyList<DitchOptionRow> OptionRows() => throw new NotImplementedException(catalogue.Language);
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _cursor) = (true, null);

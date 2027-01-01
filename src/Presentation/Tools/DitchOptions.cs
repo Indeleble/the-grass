@@ -25,6 +25,15 @@ public sealed record DitchLimits(
 public sealed record DitchSteps(
     double WidthStepM, double DepthStepM, double IntakeStepM, double SlopeStepMPerM, double MaxSlopeMPerM);
 
+/// <summary>A value of the ditch the player moves with a pair of buttons.</summary>
+public enum DitchOption
+{
+    Width,
+    Depth,
+    Intake,
+    Slope,
+}
+
 /// <summary>
 /// The width, depth, intake and slope of the next ditch (rules 31 and 32 of the extension of the trace tools). Each
 /// change is a step of the plan, and the values outlast it. A new width or depth cuts the stroke in progress; a new
@@ -94,6 +103,14 @@ public sealed class DitchOptions
     public void Steepen() => SetSlope(Up(SlopeUnits, _slopeRange));
 
     public void Flatten() => SetSlope(Down(SlopeUnits, _slopeRange));
+
+    public bool CanLower(DitchOption option) => throw new NotImplementedException();
+
+    public bool CanRaise(DitchOption option) => throw new NotImplementedException();
+
+    public void Lower(DitchOption option) => throw new NotImplementedException();
+
+    public void Raise(DitchOption option) => throw new NotImplementedException();
 
     /// <summary>Puts or takes off "at one height" on the whole stroke in progress, without cutting it.</summary>
     public void SetLevel(bool isLevel)

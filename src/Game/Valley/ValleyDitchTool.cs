@@ -71,6 +71,6 @@ internal sealed class ValleyDitchTool(
         return new DitchToolSetup(
             camera, new TerrainPicker(ground, layout, settings.MinGrazingAngleDeg), settings.ViewDistanceM, selector,
             _plan, _feed!, toolBar.Panel, ground, (float)layout.CellSideMetres, worker, drawing.PlanView,
-            new DitchSight(_feed!, _options!, game.RoadWorld.Shape, quantities), drawing.TrenchView, camera.FlyTo);
+            new DitchSight(_feed!, _options!, game.RoadWorld.Shape, texts.Catalogue, quantities), drawing.TrenchView, camera.FlyTo);
     }
 }
