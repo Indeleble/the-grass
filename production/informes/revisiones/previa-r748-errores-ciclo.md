@@ -4,10 +4,10 @@ Primera revisión: 2026-12-24, sesión `r753-previa-r748`, hasta `1e2c4ff8` · R
 
 Veredicto: APROBADA
 Hallazgos abiertos: 0
-Deuda solucionable pendiente: 4
-Commit revisado: e467c971ebb2d4ec68b63c442810dbd04afa78c6
+Deuda solucionable pendiente: 0
+Commit revisado: fa8e78bc5
 
-**Todavía no se puede integrar:** faltan los 4 `using` de abajo. Al quitarlos cambia `tests/`, así que hará falta un repaso corto que ponga la deuda a 0 y actualice el commit revisado.
+Repaso corto de la principal (2027-01-01, `e467c971..fa8e78bc5`): solo quita los 4 `using` sin uso de abajo; 120 pruebas de las clases tocadas en verde.
 
 ## Repaso del 2027-01-01 (`1e2c4ff8..e467c971`)
 - **Hallazgos 1 y 2: cerrados** en `244863b5d`. CA-H032-3 queda acotado a la carga y la ficha explica el soak; el comentario de `SessionStates.cs:131` son dos frases. La dependencia de la 026 también está corregida en las tres fichas.
