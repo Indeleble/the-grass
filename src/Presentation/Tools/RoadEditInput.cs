@@ -127,7 +127,7 @@ public sealed class RoadEditInput(
             return false;
         }
 
-        if (QueryAt(picking.GroundUnder(point)) is { } query)
+        if (AimAt(point).Roads is { } query)
         {
             sight.Select(Answer(query));
         }
@@ -135,13 +135,13 @@ public sealed class RoadEditInput(
         return true;
     }
 
-    /// <summary>Highlights the road the delete key would mark; with something selected, which is what the key acts on,
-    /// what a click would select. Called every frame, so it only asks again when what it asks with changes.</summary>
+    /// <summary>Highlights what a click would select, or nothing with a wall seen in front. Called every frame, so it
+    /// only asks again when what it asks with changes.</summary>
     /// <param name="cursor">Null when the cursor is over the interface or out of the window.</param>
     public void Hover(ScreenPoint? cursor)
     {
         _aim = IsEditing ? AimAt(cursor) : default;
-        sight.Highlight(sight.Selected.Kind == RoadSelectionKind.None ? Target : ClickedAt(_aim.Roads));
+        sight.Highlight(_aim.Face is null ? ClickedAt(_aim.Roads) : default);
     }
 
     /// <summary>Marks what is selected to be erased; with nothing selected, the section under the cursor.</summary>
@@ -188,39 +188,42 @@ public sealed class RoadEditInput(
         }
 
         var ground = picking.GroundUnder(point);
-        return new(QueryAt(ground), WallFaceAt(point), ground);
-    }
-
-    // The point of a wall seen under the cursor, above the ground it stands on; null with none, or with ground or the
-    // deck of a footbridge before it.
-    private Vector3? WallFaceAt(ScreenPoint point)
-    {
-        if (Walls is not { RayUnder: { } rayUnder } walls
-            || rayUnder(point) is not { } ray
-            || walls.Controller.FaceOn(ray, walls.ReachM) is not { } distance)
+        if (Walls is not { RayUnder: { } rayUnder } walls || rayUnder(point) is not { } ray)
         {
-            return null;
+            return new(QueryAt(ground), null, ground);
         }
 
-        var isHidden = walls.GroundOn?.Invoke(ray) is { } ground && Vector3.Distance(ray.Origin, ground) < distance;
-        return isHidden || IsBehindADeck(ray, distance) ? null : ray.Origin + (ray.Direction * distance);
+        var groundM = walls.GroundOn?.Invoke(ray) is { } first ? Vector3.Distance(ray.Origin, first) : walls.ReachM;
+        var faceM = walls.Controller.FaceOn(ray, Math.Min(groundM, walls.ReachM));
+
+        // The ground and the walls beyond a deck are not what is seen.
+        return DeckOn(ray, faceM ?? Math.Min(groundM, walls.ReachM)) is { } deckM
+            ? new(QueryAt(PointOn(ray, deckM)), null, null)
+            : new(QueryAt(ground), faceM is { } seenM ? PointOn(ray, seenM) : null, ground);
     }
 
-    private bool IsBehindADeck(CameraRay ray, float distance) =>
-        sight.Network is { } network
-        && network.Sections.Any(section => section.TypeId == picking.FootbridgeTypeId
-            && RoadFieldSection.KindOf(section.State, section.HasStarted) == RoadFieldKind.Built
-            && MeetsDeck(ray, distance, network, section));
+    private static Vector3 PointOn(CameraRay ray, float distance) => ray.Origin + (ray.Direction * distance);
 
-    // Whether the ray meets the top of the deck, a straight ramp between its two nodes, before that distance.
-    private static bool MeetsDeck(
-        CameraRay ray, float distance, PublishedRoadNetwork network, PublishedRoadSection section)
+    // How far along the ray the nearest deck of a footbridge is; null with none before that distance.
+    private float? DeckOn(CameraRay ray, double reachM) =>
+        sight.Network is { } network
+            ? network.Sections
+                .Where(section => section.TypeId == picking.FootbridgeTypeId
+                    && RoadFieldSection.KindOf(section.State, section.HasStarted) == RoadFieldKind.Built)
+                .Select(section => MeetsDeck(ray, network, section))
+                .Where(met => met < reachM)
+                .Min()
+            : null;
+
+    // How far along the ray it meets the top of the deck, a straight ramp between its two nodes; null if it does not.
+    private static float? MeetsDeck(CameraRay ray, PublishedRoadNetwork network, PublishedRoadSection section)
     {
         var axis = network.Axis(section.Id).ToArray().Select(PlanCut.MetresOf).ToArray();
         var lengthM = axis.Zip(axis.Skip(1), Vector2.Distance).Sum();
         var (startM, endM) = (HeightM(network.Node(section.Start)), HeightM(network.Node(section.End)));
         var halfWidthM = section.WidthMm / (float)MillimetresPerMetre / 2;
         var passedM = 0f;
+        float? nearest = null;
         for (var index = 1; index < axis.Length; index++)
         {
             var sideM = Vector2.Distance(axis[index - 1], axis[index]);
@@ -231,16 +234,16 @@ public sealed class RoadEditInput(
                 var risePerM = (endM - startM) / lengthM;
                 var from = new Vector3(axis[index - 1].X, startM + (risePerM * passedM), axis[index - 1].Y);
                 var along = (axis[index] - axis[index - 1]) / sideM;
-                if (MeetsRamp(ray, from, along, risePerM, new(sideM, halfWidthM)) is { } met && met < distance)
+                if (MeetsRamp(ray, from, along, risePerM, new(sideM, halfWidthM)) is { } met && !(met >= nearest))
                 {
-                    return true;
+                    nearest = met;
                 }
 
                 passedM += sideM;
             }
         }
 
-        return false;
+        return nearest;
     }
 
     // How far along the ray it meets a flat ramp; null if it does not. The size is its length and half its width.
@@ -326,7 +329,8 @@ public sealed class RoadEditInput(
         _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, "Unknown refusal."),
     };
 
-    // What is under the cursor: what the roads are asked with, the face of a wall seen there and the ground.
+    // What is under the cursor: what the roads are asked with, the face of a wall seen there and the ground, which is
+    // none with the deck of a footbridge before it.
     private readonly record struct Aim(Query? Roads, Vector3? Face, Vector3? Ground)
     {
         // Where a wall is looked for.
