@@ -26,6 +26,8 @@ Trozo de 64 m; camino de 1,5 m.
   - Además, `PiecesInChunk` monta la partición en cada llamada: la publicación no lo hace para todos los trozos en cada edición, sino solo para los que han cambiado.
   - `[PREGUNTA: aplicada la recomendada: si (b) o (c) no caben, la 052b no se da por Implementada con el exceso sin destino: se anotan las cifras y la principal lleva al usuario la elección entre aceptar un pico solo en el paso de una edición y al cargar, o una historia que reparta o adelante el cálculo (al cargar, antes del primer paso)]`
 
+- [ ] CA-H052b-3 (obras 059): la vista previa de acequias usa las piezas publicadas y deja de calcularlas. Test antes. Suma archivos de `Preview`: recontar antes de empezar.
+
 ## Archivos
 Producción: 3, recontados contra `main` (r494 y r507).
 - src/Simulation/Publication/PublishedRoadPieces.cs (nuevo: tipo publicado e índice por trozo, inmutable)
