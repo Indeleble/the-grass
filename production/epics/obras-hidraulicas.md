@@ -105,6 +105,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 058 | [No hay acopio sobre una acequia](../stories/obras-hidraulicas/historia-058-no-hay-acopio-sobre-una-acequia.md) | Lógica | S | 4 | — | Lista |
 | 058a | [No se traza sobre un acopio](../stories/obras-hidraulicas/historia-058a-no-se-traza-una-acequia-sobre-un-acopio.md) | Lógica | S | 4 | 057 | Bloqueada (057) |
 | 059 | [La acequia no corta un cruce](../stories/obras-hidraulicas/historia-059-una-acequia-no-corta-la-explanada-de-un-cruce.md) | Lógica | S | 3 | 057, 058a | Lista |
+| 060 | [El soak construye obras](../stories/obras-hidraulicas/historia-060-el-soak-construye-zanjas-muros-y-acequias.md) | Integración | M | por contar | 056, 057, 058, 058a, 059 | Bloqueada (059) |
 | 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Hecha |
 | 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Hecha |
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |

@@ -49,6 +49,11 @@ if ($Admin) {
     $env:GRASS_ADMIN = ''
 }
 if (-not (Test-Path -LiteralPath $dir)) { throw "No existe el directorio de la sesión: $dir" }
+# En una carpeta sobrante git sube hasta main: la sesión escribiría allí (AI-05).
+if (-not $Admin) {
+    . (Join-Path $PSScriptRoot 'reclamos-comun.ps1')
+    if ((Get-RaizDelWorktree $dir) -ne (ConvertTo-RutaNormalizada $dir)) { throw "No es un worktree válido: $dir" }
+}
 $env:CLAUDE_CONFIG_DIR = 'C:\GameDev\.claude-grass'
 # Siempre se asigna, para que no se herede de la sesión que lanza.
 $env:GRASS_HOOK_SOLO_FORMATO = if ($SoloFormato) { '1' } else { '' }
