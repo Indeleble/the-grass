@@ -92,8 +92,8 @@ tests/*      ──▶        ▲   ▲
                         └──── TheGrass.Game (Godot 4.7.2 mono: escenas, render, entrada, audio)
 ```
 - **Base** (Simulation): tiempo y bucle de pasos, cola de comandos, azar por clave, números exactos, registro de contenido y validación de `data/`, guardado y hash, estado de la partida.
-- **Núcleo** (Simulation): rejilla del terreno, generación, agua (contrato, planificador, gemela), clima, suelo, vegetación, recursos, almacenamiento, caminos, colonos (atributos, necesidades, trabajo, ciclo de vida, transporte), zonas, obras, edificios, recolección, minería, logística.
-- **Funcionalidad** (Simulation): terraformación, procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin.
+- **Núcleo** (Simulation): rejilla del terreno, generación, agua (contrato, planificador, gemela), clima, suelo, vegetación, recursos, almacenamiento, colonos (atributos, necesidades, trabajo, ciclo de vida, transporte), zonas, obras, edificios, recolección, minería, logística.
+- **Funcionalidad** (Simulation): terraformación, caminos (por encima de la terraformación; decisión del usuario, 2027-01-01), procesos, obras hidráulicas, riego, cultivos, ocio, inicio y fin.
 - **Presentación** (Game y Presentation): cámara y controles, herramientas de trazado, capas de información y panel del colono, avisos (parte de presentación), ciclo de luz, opciones y mods.
 
 `TheGrass.Presentation` (decidido por ADR-0011) y `tools/SimCli` (lo pide CLAUDE.md) no existen todavía; el primero lo crea la primera historia que lo use, con permiso del usuario. `TheGrass.Content` (ADR-0007) igual.
