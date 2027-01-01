@@ -5,7 +5,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Randomness;
-using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Time;
