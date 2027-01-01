@@ -93,6 +93,32 @@ public sealed class FullSnapshotTests
         Assert.Equal(2, _terrain.WholeCalls);
     }
 
+    // CA-H059-1: a view that leaves and the one that replaces it declare their interests with nothing published between.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ARequestReleasedAndMadeAgain_IsMetAgain(bool aStepRunsBetween)
+    {
+        var step = PublicationFakes.Step(_registry, 0);
+        step.Run();
+        _registry.View.SetInterest(Everything);
+        _registry.PublishBetweenSteps();
+        Discard();
+
+        _registry.View.SetInterest(ViewInterest.None);
+        if (aStepRunsBetween)
+        {
+            step.Run();
+            Discard();
+        }
+
+        _registry.View.SetInterest(Everything);
+        _registry.PublishBetweenSteps();
+
+        Assert.Equal(1, Assert.Single(TakeAll()).Shared<FullSnapshot>().Length);
+        Assert.Equal(2, _terrain.WholeCalls);
+    }
+
     [Fact]
     public void AChunkEditedLaterCarriesAVersionAfterTheOrigin()
     {

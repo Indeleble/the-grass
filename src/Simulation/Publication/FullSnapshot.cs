@@ -36,7 +36,7 @@ public sealed class FullSnapshot : SharedSnapshot
 /// </summary>
 internal sealed class FullSnapshotRequest
 {
-    // True from the moment a request is met until the view stops asking.
+    // True from the moment a request is met until the view releases it.
     private bool _met;
 
     // Whether the pending one is in a buffer that has not left for the view.
@@ -45,9 +45,11 @@ internal sealed class FullSnapshotRequest
     public FullSnapshot? Pending { get; private set; }
 
     /// <summary>True if a snapshot has to be built for <paramref name="interest"/>.</summary>
-    public bool IsUnmet(ViewInterest interest)
+    /// <param name="interest">What the view asks for now.</param>
+    /// <param name="wasReleased">Whether it stopped asking since the last call, even if it asks again by now.</param>
+    public bool IsUnmet(ViewInterest interest, bool wasReleased)
     {
-        _met &= interest.NeedsFullSnapshot;
+        _met &= interest.NeedsFullSnapshot && !wasReleased;
         return interest.NeedsFullSnapshot && !_met;
     }
 

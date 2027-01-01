@@ -8,6 +8,7 @@ using TheGrass.Game.Tools;
 using TheGrass.Game.Water;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
+using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 
@@ -132,6 +133,7 @@ public partial class ValleyView : Node3D
         if (_mirror is not null)
         {
             _mirror.ChunkApplied -= _skirtStaleness!.Mark;
+            _host.Game!.Session.View.SetInterest(ViewInterest.None); // So that the next valley gets the whole replica.
         }
 
         _uploader?.Dispose();
@@ -199,9 +201,8 @@ public partial class ValleyView : Node3D
         _previewWorker = new PreviewWorker();
         var tools = new ValleyTools(game, _camera, _texts, _toolBar, _previewWorker);
         var selector = tools.Selector;
-        var footbridgeTypeId = game.Session.RoadPlanning.Rules.Footbridge?.TypeId;
         var roadField = new ValleyRoadField(
-            roads.Field, layout, view.RoadTilesPerFrameMax, _terrain, footbridgeTypeId);
+            roads.Field, layout, view.RoadTilesPerFrameMax, _terrain, game.Session.RoadPlanning.Rules.Footbridge?.TypeId);
         var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
         // The grass has a quota of its own, apart from that of relief and colour (ADR-0017 D3).
         var grassLimits = limits with
@@ -237,11 +238,10 @@ public partial class ValleyView : Node3D
         _camera.BackRequested += dialogGuard.Back;
         _camera.DialogGuard = dialogGuard;
         tools.OpenByKey(GetNode<GodotInputAdapter>("Input"), dialogGuard);
-        var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
         var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
-        _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
+        _skirtSource = () => MapSkirt.Create(ground, substrate, colours.Palette, layout, drawn, viewDistance);
         _water.Mount(_terrain, ground, BaseGameContent.WaterView(game.Content));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);

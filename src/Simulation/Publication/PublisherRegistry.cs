@@ -78,7 +78,7 @@ public sealed class PublisherRegistry : IStepPublisher
         }
 
         var interest = _pool.Interest;
-        if (_full.IsUnmet(interest))
+        if (_full.IsUnmet(interest, _pool.TakeFullSnapshotRelease()))
         {
             _full.Meet(BuildFullSnapshot(in last));
         }
