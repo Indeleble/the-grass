@@ -34,6 +34,8 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
     [InlineData("ditch_ray_advance_max_mm")]
     [InlineData("ditch_tiles_per_frame_max")]
     [InlineData("ditch_tiles_resident_max")]
+    [InlineData("ditch_toe_inset_width_fraction")]
+    [InlineData("ditch_ray_advance_width_fraction")]
     public void Load_DitchValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         Rewrite(name, string.Empty);
@@ -53,6 +55,10 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
     [InlineData("ditch_tiles_per_frame_max", "0")]
     [InlineData("ditch_tiles_resident_max", "0")]
     [InlineData("ditch_tiles_resident_max", "2048")]
+    [InlineData("ditch_toe_inset_width_fraction", "0")]
+    [InlineData("ditch_toe_inset_width_fraction", "0.51")]
+    [InlineData("ditch_ray_advance_width_fraction", "0")]
+    [InlineData("ditch_ray_advance_width_fraction", "1.01")]
     public void Load_DitchValueOutOfRange_IsRejectedNamingIt(string name, string value)
     {
         Rewrite(name, $"\"{name}\": {value},");
@@ -68,11 +74,23 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
     [InlineData("ditch_ray_steps_max", "1")]
     [InlineData("ditch_ray_advance_max_mm", "1")]
     [InlineData("ditch_tiles_resident_max", "2047")]
+    [InlineData("ditch_toe_inset_width_fraction", "0.5")]
+    [InlineData("ditch_ray_advance_width_fraction", "1")]
     public void Load_DitchValueAtTheBoundOfItsRange_IsAccepted(string name, string value)
     {
         Rewrite(name, $"\"{name}\": {value},");
 
         Assert.Null(Record.Exception(() => View()));
+    }
+
+    // Story 045a: the two measures that follow the width of a narrow ditch.
+    [Fact]
+    public void Load_DitchWidthFractionsChangedInData_AreWhatTheViewReads()
+    {
+        Rewrite("ditch_toe_inset_width_fraction", "\"ditch_toe_inset_width_fraction\": 0.4,");
+        Rewrite("ditch_ray_advance_width_fraction", "\"ditch_ray_advance_width_fraction\": 0.5,");
+
+        Assert.Equal(BaseDitch() with { ToeInsetWidthFraction = 0.4, RayAdvanceWidthFraction = 0.5 }, View().Ditch);
     }
 
     // A chunk is 32 m: every field of the drawn terrain has a whole number of samples in it, or its tiles cannot be
@@ -129,6 +147,17 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
         Assert.Equal(BaseDitch(), View().Ditch);
     }
 
+    // A file of version 7, as the base game shipped it before 045a, had every ditch value but the two of the width.
+    [Fact]
+    public void Load_VersionSeven_IsMigratedWithTheWidthFractionsOfTheBaseGame()
+    {
+        Rewrite("ditch_toe_inset_width_fraction", string.Empty);
+        Rewrite("ditch_ray_advance_width_fraction", string.Empty);
+        Rewrite("schema_version", "\"schema_version\": 7,");
+
+        Assert.Equal(BaseDitch(), View().Ditch);
+    }
+
     [Fact]
     public void Load_DitchValueChangedInData_DoesNotChangeTheHashOfTheContent()
     {
@@ -148,5 +177,7 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
         RayStepsMax: 64,
         RayAdvanceMaxMm: 100,
         TilesPerFrameMax: 2,
-        TilesResidentMax: 512);
+        TilesResidentMax: 512,
+        ToeInsetWidthFraction: 0.3,
+        RayAdvanceWidthFraction: 0.25);
 }

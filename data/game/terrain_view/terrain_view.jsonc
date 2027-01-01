@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 7,
+  "schema_version": 8,
   "terrain_view": [
     {
       "id": "default",
@@ -96,6 +96,10 @@
       // Most steps one pixel takes down to the bank or the bottom, and most that one step advances.
       "ditch_ray_steps_max": 64,
       "ditch_ray_advance_max_mm": 100,
+      // What the two measures above become in a narrow ditch, as a fraction of its width: how far inside the edge the
+      // bank starts at most, and most that one step advances (prototype ancho-minimo-acequia, AM5).
+      "ditch_toe_inset_width_fraction": 0.3,
+      "ditch_ray_advance_width_fraction": 0.25,
       // Most tiles of the field one frame uploads, and most that stay resident on the graphics card (below 2048). About
       // 0.13 MB a tile, so about 68 MB when full; the measure of 017i confirms it.
       "ditch_tiles_per_frame_max": 2,

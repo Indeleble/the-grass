@@ -40,7 +40,8 @@ public class TerrainBuildSourceTests
     {
         var view = new DitchView(
             FieldCellMm: 250, FieldMarginMm: 1_000, BankSlopeRatio: 2, ToeInsetMm: 150,
-            RayStepsMax: 64, RayAdvanceMaxMm: 100, TilesPerFrameMax: 2, TilesResidentMax: 512);
+            RayStepsMax: 64, RayAdvanceMaxMm: 100, TilesPerFrameMax: 2, TilesResidentMax: 512,
+            ToeInsetWidthFraction: 0.3, RayAdvanceWidthFraction: 0.25);
 
         var ditches = TerrainDitchSource.From(view);
 
