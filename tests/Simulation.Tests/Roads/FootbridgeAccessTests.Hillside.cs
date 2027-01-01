@@ -108,11 +108,7 @@ public sealed partial class FootbridgeAccessTests
             hill.Game.Run(StepsToShape);
 
             hill.AssertEndMeetsTheGround();
-            // At 30 degrees the ground passes the border of the deck by millimetres: story caminos 042d, CA-H042d-7.
-            if (way != At30Degrees)
-            {
-                hill.AssertUnderItsDeck();
-            }
+            hill.AssertUnderItsDeck();
         }
     }
 
