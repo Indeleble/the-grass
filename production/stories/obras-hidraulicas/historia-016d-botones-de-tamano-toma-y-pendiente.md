@@ -1,7 +1,7 @@
 # Historia 016d: Botones de ancho, hondo, toma y pendiente
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28, 31 y 32
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
@@ -79,3 +79,6 @@ Nada (de `data/` solo cambian textos).
 
 ## Revisión de código
 Revisión de la principal en `production/informes/revisiones/previa-r1284-016d.md`: aprobada, 0 hallazgos. Probado en el juego (2027-01-01). Las capturas de esa prueba se perdieron al retirar la sesión: se repiten con las de la 016g.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-d.md (commit c9ee8d331), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buenas las capturas. Panel en ingles solo probado por tests.

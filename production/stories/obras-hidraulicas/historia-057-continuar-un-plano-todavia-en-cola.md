@@ -2,7 +2,7 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M2 (medio) y M5 (menor)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -71,3 +71,6 @@ Pendiente de la revisión independiente.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-d.md (commit c9ee8d331), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buenas las capturas. Panel en ingles solo probado por tests.

@@ -1,7 +1,7 @@
 # Historia 016c: El fantasma de la acequia, ya recortado en la orilla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: Visual (con lógica en Presentation)
 > **Estimación**: M
@@ -88,3 +88,6 @@ Actual:   51000
 
 ## Revisión de código
 Pendiente de la principal.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-d.md (commit c9ee8d331), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buenas las capturas. Panel en ingles solo probado por tests.

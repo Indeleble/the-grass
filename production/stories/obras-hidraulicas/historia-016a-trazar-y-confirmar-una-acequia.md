@@ -1,7 +1,7 @@
 # Historia 016a: Trazar una acequia recta en el valle y confirmarla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27 y 31
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: Integración (con captura)
 > **Estimación**: M
@@ -119,3 +119,6 @@ Revisión independiente en `production/informes/revisiones/previa-r1264-016a.md`
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-d.md (commit c9ee8d331), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buenas las capturas. Panel en ingles solo probado por tests.

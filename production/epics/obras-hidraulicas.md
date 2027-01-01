@@ -54,7 +54,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 014 | [Evaluador del plano](../stories/obras-hidraulicas/historia-014-evaluador-del-plano-de-acequias.md) | Lógica | M | 4 | 003, 005, 040 | Hecha |
 | 015a | [Pasos de los botones](../stories/obras-hidraulicas/historia-015a-paso-de-pendiente-de-la-acequia.md) | Datos | S | 3 | — | Hecha |
 | 015b | [Datos de la herramienta](../stories/obras-hidraulicas/historia-015b-datos-de-la-herramienta-de-acequias.md) | Datos | S | 4 | — | Hecha |
-| 015c | [Selector y textos](../stories/obras-hidraulicas/historia-015c-selector-y-textos-de-acequias.md) | Lógica | S | 5 | 015b | Implementada |
+| 015c | [Selector y textos](../stories/obras-hidraulicas/historia-015c-selector-y-textos-de-acequias.md) | Lógica | S | 5 | 015b | Hecha |
 | 015d | [Opciones por trazo](../stories/obras-hidraulicas/historia-015d-opciones-de-la-acequia-por-trazo.md) | Lógica | M | 5 | 015b, 015c | Hecha |
 | 015f | [El ancho nuevo antes de la primera cara](../stories/obras-hidraulicas/historia-015f-el-ancho-nuevo-antes-de-la-primera-cara.md) | Lógica | S | — | 015 | Hecha |
 | 015g | [El fondo lo decide el terreno](../stories/obras-hidraulicas/historia-015g-el-fondo-lo-decide-el-terreno.md) | Lógica | S | 4 | 015 | Hecha |
@@ -63,13 +63,13 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 015e | [El tramo nuevo no queda más alto](../stories/obras-hidraulicas/historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) | Lógica | S | 5 | 015g, 015h, 015i | Hecha |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 4 | 015b, 015c, 015d | Hecha |
 | 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | — | — | — | Partida (2026-12-31) en 016a a 016g; no se ejecuta |
-| 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Implementada |
+| 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Hecha |
 | 054 | [Los subpasos y la velocidad del agua](../stories/obras-hidraulicas/historia-054-los-subpasos-y-la-velocidad-del-agua.md) | Lógica | M | 9 (aprobado) | 031 | Hecha |
 | 055 | [Una acequia no es mayor que su celda](../stories/obras-hidraulicas/historia-055-una-acequia-no-es-mayor-que-su-celda.md) | Lógica | S | 1 | 032 | Hecha |
 | 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Implementada |
-| 016c | [Fantasma recortado](../stories/obras-hidraulicas/historia-016c-fantasma-de-la-acequia-recortado.md) | Visual | M | 5 | 016b | Implementada |
-| 016d | [Botones de tamaño, toma y pendiente](../stories/obras-hidraulicas/historia-016d-botones-de-tamano-toma-y-pendiente.md) | UI | S | 5 | 016a | Implementada |
-| 016e | [Botón «A nivel»](../stories/obras-hidraulicas/historia-016e-boton-a-nivel.md) | UI | S | 5 | 015h, 016d | Implementada |
+| 016c | [Fantasma recortado](../stories/obras-hidraulicas/historia-016c-fantasma-de-la-acequia-recortado.md) | Visual | M | 5 | 016b | Hecha |
+| 016d | [Botones de tamaño, toma y pendiente](../stories/obras-hidraulicas/historia-016d-botones-de-tamano-toma-y-pendiente.md) | UI | S | 5 | 016a | Hecha |
+| 016e | [Botón «A nivel»](../stories/obras-hidraulicas/historia-016e-boton-a-nivel.md) | UI | S | 5 | 015h, 016d | Hecha |
 | 016f | [Acequias en curva](../stories/obras-hidraulicas/historia-016f-acequias-en-curva.md) | Integración | M | 5 | 016c | Implementada |
 | 016g | [Jugar las acequias y medir](../stories/obras-hidraulicas/historia-016g-jugar-las-acequias-en-el-valle.md) | Visual | M | 0 | 015e, 015g, 015h, 015i, 016b a 016f, 017i | Bloqueada (015e, 015g, 015h, 015i, 016b a 016f y 017i) |
 | 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
@@ -101,10 +101,10 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
 | 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Hecha |
 | 056 | [Cancelar junto a una acequia termina](../stories/obras-hidraulicas/historia-056-cancelar-una-obra-junto-a-una-acequia-termina.md) | Integración | S | 2 | — | Hecha |
-| 057 | [Continuar un plano en cola](../stories/obras-hidraulicas/historia-057-continuar-un-plano-todavia-en-cola.md) | Lógica | M | 4 | — | Implementada |
+| 057 | [Continuar un plano en cola](../stories/obras-hidraulicas/historia-057-continuar-un-plano-todavia-en-cola.md) | Lógica | M | 4 | — | Hecha |
 | 058 | [No hay acopio sobre una acequia](../stories/obras-hidraulicas/historia-058-no-hay-acopio-sobre-una-acequia.md) | Lógica | S | 4 | — | Hecha |
 | 058a | [No se traza sobre un acopio](../stories/obras-hidraulicas/historia-058a-no-se-traza-una-acequia-sobre-un-acopio.md) | Lógica | S | 4 | 057 | Hecha |
-| 058b | [El motivo del acopio, aparte](../stories/obras-hidraulicas/historia-058b-el-motivo-del-acopio-se-dice-aparte.md) | Lógica | S | 5 | 058a | Implementada |
+| 058b | [El motivo del acopio, aparte](../stories/obras-hidraulicas/historia-058b-el-motivo-del-acopio-se-dice-aparte.md) | Lógica | S | 5 | 058a | Hecha |
 | 059 | [La acequia no corta un cruce](../stories/obras-hidraulicas/historia-059-una-acequia-no-corta-la-explanada-de-un-cruce.md) | Lógica | S | 3 | 057, 058a | Hecha |
 | 060 | [El soak construye obras](../stories/obras-hidraulicas/historia-060-el-soak-construye-zanjas-muros-y-acequias.md) | Integración | M | por contar | 056, 057, 058, 058a, 059 | Bloqueada (059) |
 | 061 | [El plano señala la cara que falla](../stories/obras-hidraulicas/historia-061-el-plano-senala-la-cara-que-falla.md) | Visual | por estimar | por contar | — | Bloqueada (por detallar) |
