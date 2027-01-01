@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
@@ -218,6 +219,33 @@ public class RoadEditWallAimTests
         _scene.Walls.Take([]);
 
         Assert.Null(FrameAt(reason, 40, 68.42f));
+    }
+
+    // Hover runs every frame: with the cursor still, looking for decks must not make garbage for each footbridge.
+    [Fact]
+    public void Hover_WithTheCursorStill_AllocatesNothingMoreForEachFootbridge()
+    {
+        Deck(10, 35_000, 35_000);
+        var withOne = BytesOfHoveringStill();
+        for (var x = 11; x < 30; x++)
+        {
+            Deck(x, 35_000, 35_000);
+        }
+
+        Assert.Equal(withOne, BytesOfHoveringStill());
+    }
+
+    private long BytesOfHoveringStill()
+    {
+        var cursor = new ScreenPoint(40, 68.42f);
+        _scene.Input.Hover(cursor);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 100; frame++)
+        {
+            _scene.Input.Hover(cursor);
+        }
+
+        return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
     private RoadEditReason SayQueued()
