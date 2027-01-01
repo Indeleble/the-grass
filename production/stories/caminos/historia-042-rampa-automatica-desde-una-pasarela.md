@@ -1,7 +1,7 @@
 # Historia 042: Un camino que sale de una pasarela baja en rampa hasta el suelo
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: el usuario, jugando (2026-12-30): desde un extremo de pasarela no le deja trazar un camino («Demasiado lejos del suelo»). Hallazgo J7 de `hallazgos-abiertos.md`. Partida en 042, 042b, 042c, 042d y 042e.
@@ -88,3 +88,6 @@ Solo autorrevisión de la sesión sobre su diff (casos límite: extremo a ras, a
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buena la captura de la rampa; el monticulo rojizo del relleno se ajusta mas adelante.
