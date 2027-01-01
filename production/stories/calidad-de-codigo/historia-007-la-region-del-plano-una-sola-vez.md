@@ -2,11 +2,11 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H1)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica (refactor)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1351-calidad-007
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -36,7 +36,7 @@ Ninguna de esta épica. No comparte archivos con las 162, 162-2 ni 090 de herram
 
 ## Evidencias
 **Exigido**: test de `PlanRegion` y los existentes en verde antes y después.
-**Fallo inicial** (lo rellena /dev-story; el de `PlanRegion`, con aserción):
+**Fallo inicial** (`dotnet test tests/Presentation.Tests -m:1`, con `PlanRegion` de firmas vacías): los 7 tests de `PlanRegionTests` que esperan que la región llegue fallan con `Assert.True() Failure / Expected: True / Actual: False` (y `AFrameWithNothingNew_AllocatesNothing` con `Expected: 100 / Actual: 0`). Los demás tests del proyecto pasaban (4222), salvo `DitchFieldTimeTests` y `DitchAxisFieldTimeTests`, dos medidas de tiempo que ya fallaban sin tocar código (medianas 8,18 y 4,42 ms).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
