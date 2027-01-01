@@ -455,11 +455,32 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
-El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
+El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. El usuario decidió las medidas el 2027-01-01 (`medidas-calidad-2027-01-01.md`). «Calidad NNN» es una historia de [la épica calidad-de-codigo](../../epics/calidad-de-codigo.md); P1 a P7 son filas de su tabla Pendiente.
 
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
-| Q-A1, Q-A2 | media | Carpetas de `Simulation` en círculo contra `capas.md`; `Game` llega al estado de trabajo por `GameSession.World` | medidas de la auditoría | Por decidir |
-| Q-A3 a Q-A11 | menor | Resto de arquitectura | medidas de la auditoría | Por decidir |
-| Q-H1 a Q-H9 | media (5) y menor (4) | Tamaños, firmas largas, herramientas copiadas, build que no vigila | medidas de la auditoría | Por decidir |
-| Q-T | media | Tope de sin cerrar y revisión por módulo incumplidos; `integrar.ps1` no los vigila | medidas de la auditoría | Por decidir |
+| Q-A1 | media | 21 carpetas de `Simulation` en círculo contra `capas.md` | calidad 002 (test), 023 a 029 y 031 a 035; 036 y P1 (vista previa) | Con historia; la 036 espera decisión del usuario |
+| Q-A2 | media | `Game` llega al estado de trabajo por `GameSession.World` | calidad 006 | Lista |
+| Q-A3 | menor | `Stopwatch` en Presentation y guardas que faltan | calidad 004 | Lista |
+| Q-A4 | menor | Círculos pequeños en Presentation y en Game | calidad 049 y 050 | Con historia (bloqueadas por 002 y 057) |
+| Q-A5 | menor | Valores de aspecto fuera de `data/` | calidad 051 y 052 | Con historia (bloqueadas por 017 y 054) |
+| Q-A6 | menor | Lado de trozo y de celda repetidos | calidad 057 y 050 (trozo); geometria-compartida 024 (celda) | Con historia |
+| Q-A7 | menor | Avisos de fallo al arrancar escritos en inglés | P2; montaje 049 | Espera decisión del usuario |
+| Q-A8 | menor | `SubscriberPhase` sigue en el código | montaje 014 (reapuntar TD-310) | Lista |
+| Q-A9 | menor | Carpeta `GameStatus/` con otro `namespace` | calidad 027, 029 y 030 | Con historia (bloqueadas por 002) |
+| Q-A10 | menor | `MaxTries = 200` sin su motivo | calidad 031 | Con historia (bloqueada por 002) |
+| Q-A11 | menor | Manifiesto y `capas.md` desfasados | P3 (la principal, con visto bueno del usuario) | Abierto |
+| Q-H1 | media | Herramientas de terreno y acequias copiadas | calidad 007 a 011 | 007 Lista; resto, en cadena |
+| Q-H2 | media | Una herramienta nueva obliga a tocar varios `switch`; panel sin árbitro único | calidad 012 y 013 | Con historia (bloqueadas por 011 y herramientas 162) |
+| Q-H3 | media | `ValleyView.Start` monta todo el valle | calidad 015 a 018 | 015 Lista; resto, en cadena |
+| Q-H4 | media | Archivos con varias clases grandes | calidad 037 a 040; herramientas 090 y, después, calidad 048 | Lista (048, bloqueada por la 090) |
+| Q-H5 | media | `WorkOrders` en 7 partes | calidad 019 a 022 | 019 Lista; resto, en cadena |
+| Q-H6 | menor | Copias literales | calidad 041 a 048 | 041, 042, 044, 046 y 047 Lista; resto, en cadena |
+| Q-H7 | menor | Nombres que engañan | calidad 010, 014 y 038; P7 (archivos sin un tipo con su nombre) | Con historia |
+| Q-H8 | menor | `IStorageSites` mezcla consulta y escritura; puertos sin lista | calidad 053; P7 (puertos) | Con historia (bloqueada por 022) |
+| Q-H9 | menor | Métodos largos, registros por posición y bancos de prueba en `src/` | calidad 053, 054 y 055 | 054 Lista; 055 espera decisión del usuario |
+| Q-H10 | media | El build no vigila tamaños ni estilo (sección 4 del informe de código) | calidad 001 y 005 | Lista |
+| Q-T1 | media | Tope de sin cerrar, revisión de módulo, revisión solo de la principal y fallo inicial falso, sin vigilar | `integrar.ps1` y `comprobar-historia.ps1` (medida 1) | Cerrado (2027-01-01) |
+| Q-T2 | menor | Sin cobertura, duraciones ni recuento de omitidos; tests de tiempo inestables | calidad 003 y 056 | Lista |
+| Q-T3 | menor | Más de 6 archivos sin avisar; orden de los tests mirado por rama | P6 (la principal, en `tools/`) | Abierto |
+| Q-T4 | menor | Herramientas 083 sigue `Bloqueada` por una rama ya integrada | P5 (la principal) | Abierto |

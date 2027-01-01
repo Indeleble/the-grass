@@ -1,0 +1,45 @@
+# Historia 015: Los muros y las pasarelas salen de ValleyView
+
+> **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
+> **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H3)
+> **Estado**: Lista
+> **Capa**: Presentación
+> **Tipo**: UI (refactor)
+> **Estimación**: M
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2027-01-01
+
+## Contexto
+**Origen**: `ValleyView.Start` (`src/Game/Valley/ValleyView.cs:155-290`) monta todo el valle en 136 líneas. Es el archivo más tocado (69 commits) y el que más choques da entre sesiones.
+**Qué hace**: `ValleyStructures` monta y refresca los muros construidos y las pasarelas, con `Mount` y `Frame`, como ya hace `ValleyTools`.
+**Especificación**: N/A (sin comportamiento nuevo) · **ADR**: ADR-0010, ADR-0011 y ADR-0018 (aprobados) · **Ensamblado**: Game · **APIs de Godot**: las que ya usa
+
+## Criterios de aceptación
+- [ ] CA-H015-1: `ValleyView` no guarda `_showFootbridges` ni `_layOnNewGround`, y no tiene `FootbridgesOf`, `ShowTheFootbridges` ni `ShowWhatStands`.
+- [ ] CA-H015-2: `ValleyStructures` se suscribe a `ChunkApplied` y se da de baja al salir del árbol. Comprobado: salir de la partida y volver a entrar no da errores ni avisos doblados.
+- [ ] CA-H015-3: ninguna regla nueva en Game (medida 5): si al mover aparece una decisión, va a Presentation con su test.
+- [ ] CA-H015-4: sin cambio de comportamiento: batería rápida en verde sin tocar tests; dos capturas del mismo sitio, antes y después, con un muro y una pasarela, sin diferencias a la vista.
+- [ ] CA-H015-5: `Start` baja de líneas y su entrada de `size-baseline.txt` baja con ella (si la 001 está integrada).
+
+## Archivos
+Contados sobre el código (2027-01-01), 2 de producción:
+- src/Game/Valley/ValleyStructures.cs (nuevo)
+- src/Game/Valley/ValleyView.cs
+
+## Fuera de alcance
+El agua (016), el terreno (017) y lo de `TOOLS` (018).
+
+## Dependencias
+Ninguna de esta épica. 015 a 018 van en serie entre sí. También tocan `ValleyView.cs`: herramientas 154, obras 017i y 053-2 y acequias 016, 017 y 032. Conviene hacerla antes que ellas.
+
+## Evidencias
+**Exigido**: los tests existentes en verde y las dos capturas.
+**Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Refactor: sin test nuevo.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (No cambia; capturas de CA-H015-4.)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

@@ -11,6 +11,7 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 30 | 27 | 0 | 3 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 22 | 20 | 0 | 1 | 1 | Lista |
 | [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 19 | 16 | 0 | 2 | 1 | Lista |
+| [Calidad del código](calidad-de-codigo.md) | Base | transversal | 57 | 0 | 0 | 19 | 38 | Lista |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 16 | 0 | 0 | 1 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 32 | 24 | 1 | 5 | 2 | Lista |
 | [Recursos y materiales](recursos-y-materiales.md) | Base | produccion/recursos-y-materiales | 22 | 13 | 0 | 4 | 5 | Lista |
