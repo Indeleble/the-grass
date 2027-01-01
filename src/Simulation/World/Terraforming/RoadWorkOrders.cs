@@ -18,7 +18,13 @@ public readonly record struct RoadGroupId(long Value);
 /// <param name="CutGroup">For a node that splits a road whose works have not begun, that road: its orders go with those
 /// of the node in its cells, although they were confirmed without it. The default value for any other node.</param>
 public readonly record struct RoadNodeCells(
-    long NodeId, ImmutableArray<CellIndex> Cells, RoadGroupId CutGroup = default);
+    long NodeId, ImmutableArray<CellIndex> Cells, RoadGroupId CutGroup = default)
+{
+    /// <summary>Whether the order only lies there beside those of the node and makes all its own works, as the roads at
+    /// the two ends of a footbridge do: a cell both change ends at the higher of their fills or the lower of their cuts,
+    /// whichever comes first. It is not recorded with the order.</summary>
+    public bool IsOnlyBeside { get; init; }
+}
 
 /// <summary>What terraforming needs to know of how far a road segment is. A blocked one keeps what it
 /// was.</summary>

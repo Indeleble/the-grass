@@ -38,6 +38,11 @@ public sealed record WorkOrderEvaluation(
     /// room in the stockpiles, so what was seen is compared without it (trace tools, rule 4).</summary>
     public Duration StockpilePreparation { get; init; }
 
+    /// <summary>The part of <see cref="Work"/> in the cells where the order lies beside those of another one, which may do
+    /// it first (<see cref="RoadNodeCells.IsOnlyBeside"/>), without that preparation: also left out of what is compared.
+    /// </summary>
+    public Duration WorkBeside { get; init; }
+
     public bool IsBuildable => Reason == ReasonCode.None;
 
     public Duration Work => new(Segments.Sum(segment => segment.Work.Milliseconds));
