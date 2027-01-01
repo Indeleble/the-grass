@@ -1,4 +1,3 @@
-using System.Linq;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
