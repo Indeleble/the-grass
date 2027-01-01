@@ -1,7 +1,7 @@
 # Historia 016c: El fantasma de la acequia, ya recortado en la orilla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Bloqueada (016b)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Visual (con lógica en Presentation)
 > **Estimación**: M

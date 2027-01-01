@@ -1,7 +1,7 @@
 # Historia 016d: Botones de ancho, hondo, toma y pendiente
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28, 31 y 32
-> **Estado**: Bloqueada (016a)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
