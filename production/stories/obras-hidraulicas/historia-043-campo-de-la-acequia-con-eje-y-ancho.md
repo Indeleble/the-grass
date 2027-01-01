@@ -1,7 +1,7 @@
 # Historia 043: El campo de la acequia lleva el eje, el ancho y el hondo (cálculo)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (nota a ADR-0017 D5 con la forma del campo, pendiente de que la apruebe el usuario)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
