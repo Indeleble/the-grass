@@ -6,7 +6,7 @@
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2027-01-01 (r1299: implementada; antes, r1240: reescrita con el punto compartido, porque el fondo ya no sigue el sentido del trazo; r1232: excepción aprobada; creada al cerrar la revisión previa de la 015d)
+> **Última actualización**: 2027-01-01 (r1299: implementada y corregida tras la revisión previa; antes, r1240: reescrita con el punto compartido, porque el fondo ya no sigue el sentido del trazo; r1232: excepción aprobada; creada al cerrar la revisión previa de la 015d)
 
 ## Contexto
 **Origen**: criterio de la 015d que no se pudo hacer (hallazgo 4 de `previa-r1221-015d.md`). El usuario lo decidió el 2026-12-31. Ese mismo día decidió que el fondo lo decide el terreno (`production/informes/sentido-del-agua-2026-12-31.md`): «arranque» y «final» dejan de servir y se habla del **punto compartido**.
@@ -35,16 +35,25 @@
 - [x] Reabrir la anterior o la nueva por cualquier punta y dejarlas igual no cambia el resultado. — ReopeningTheOneThatWasCut_…, ReopeningTheOneBornFromTheCut_…, Evaluate_WithTheOneThatWasCutLaterInThePlan_…
 - [x] Deshacer el corte sigue siendo un solo paso, y rehacerlo devuelve el límite. — UndoingTheCutAndRedoingIt_BringsTheLimitBack
 
+Añadidos tras la revisión previa (`previa-r1299-015e.md`):
+- [x] Si se reabre la cortada y se alarga por el corte, el límite es su cara más baja en la casilla del punto compartido, no el de una punta. También si es un anillo. — Evaluate_WithTheOneThatWasCutDrawnOn_…; DrawingOnTheOneThatWasCut_…
+- [x] Si se reabre la nueva y se alarga por el corte, el límite se aplica donde pasa por el punto compartido. — Evaluate_WithTheOneBornFromTheCutDrawnOn_…
+- [x] Con el corte en el agua, la nueva sigue saliendo «a nivel» por sí sola (CE-103), y el límite se aplica después. — Evaluate_ACutInTheRiver_…
+- [x] Un corte en una raya entre casillas, o en una esquina, no deja ninguna cara sin acequia. — ACutOnALineBetweenCells_…; ACurveToALineBetweenCells_…; APointOnALineBetweenCells_…
+
 ## Archivos
-Producción: 6 (previstos 5; `DitchDirection.cs`, ya reclamado, es donde se fija el fondo).
+Producción: 9 (previstos 5). `DitchDirection.cs` es donde se fija el fondo; los tres últimos son del arreglo de la raya, hecho en esta rama por orden de la principal.
 - src/Presentation/Tools/PlanStroke.cs (identidad del trazo y de qué corte nace)
 - src/Presentation/Tools/PlanHistory.cs (el corte lo marca)
 - src/Presentation/Tools/DitchPlanController.cs (`PlanOf` lo pasa a `DitchTrace.CutFrom`)
 - src/Simulation/Preview/DitchPlanEvaluator.cs (la cortada se calcula antes; de ella sale el límite)
 - src/Simulation/Preview/DitchJoint.cs («no más alta que»)
 - src/Simulation/Preview/DitchDirection.cs (baja el fondo hasta el límite)
+- src/Presentation/Tools/ToolPlan.cs (`Placed`: el punto de una acequia nunca cae en una raya)
+- src/Presentation/Tools/RoadToolInput.cs (la curva se ajusta a ese punto)
+- src/Presentation/Tools/DitchToolFeed.cs (el fantasma, también)
 
-Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests.Limit.cs` y `tests/Presentation.Tests/Tools/DitchPlanControllerCutTests.cs`.
+Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests.Limit.cs` y `tests/Presentation.Tests/Tools/DitchPlanControllerCutTests.cs`; para la raya, `DitchCurveTests.cs` y los valores de otros cuatro archivos `Ditch*Tests.cs` que ponían puntos en rayas.
 
 ## Fuera de alcance
 - Unir las dos acequias en una sola.
@@ -86,14 +95,28 @@ El primer criterio (0,5 y corte a 0,3 sin «a nivel») ya pasaba antes de esta h
 - `dotnet build TheGrass.sln`: 0 advertencias. `dotnet format --verify-no-changes`: sin cambios. Sin pruebas lentas en `Preview`.
 - SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, el esperado.
 
-**Decisiones propias**:
-- El límite sale del extremo de la cortada más cercano al punto del corte, y lo recibe el tramo de la nueva que llega más cerca de él (bocas y huecos).
-- «A nivel» ignora la toma, así que el límite vale aunque la toma se hubiera tocado antes.
+**Arreglos de la revisión previa** (2027-01-01). Fallo inicial, 6 en Simulation y 8 en Presentation:
+```
+Evaluate_WithTheOneThatWasCutDrawnOn_...(isRing: False)     Expected: 93400  Actual: 95000
+Evaluate_WithTheOneThatWasCutDrawnOn_...(isRing: True)      Expected: 88200  Actual: 95000
+Evaluate_WithTheOneBornFromTheCutDrawnOn_...                Expected: 95000  Actual: 95400
+Evaluate_ACutInTheRiver_StillComesOutLevelByItself          Expected: True   Actual: False
+ACutOnALineBetweenCells_LeavesNoFaceWithoutADitch           Assert.NotEmpty() Failure: Collection was empty
+DrawingOnTheOneThatWasCut_...                               Expected: 995000 Actual: 994900
+```
+Verde final:
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 4115/4115; Simulation 12402 pasan, 0 fallan, 1 omitido.
+- `dotnet format --verify-no-changes` en las carpetas tocadas: sin cambios. Sin pruebas lentas en `Preview`.
+- SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, el esperado.
 
-**Observado, no es de esta historia**: un corte con el punto justo en una raya entre casillas (x = 50,00 m con casillas de 2 m) deja sin excavar la cara entre las dos acequias (24 | 25). Con el punto en mitad de casilla se tocan.
+**Decisiones propias**:
+- El límite es la cara más baja de la cortada en la casilla del punto compartido; si no llega a esa casilla (corte aguas adentro), el de su extremo más cercano. Lo recibe el tramo de la nueva que pasa por esa casilla, en su cara más alta de allí.
+- «A nivel» ignora la toma, así que el límite vale aunque la toma se hubiera tocado antes.
+- Si el corte queda a mitad de la nueva, no cuenta como continuación: «a nivel» se decide por sus puntas, como en un ramal.
+- Un punto de acequia en una raya entre casillas pasa 1 mm a la de índice mayor, su casilla según ADR-0020; en el borde lejano del mapa, 1 mm hacia dentro. Cambia un caso de la 015 (CE-21): un trazo de la raya hacia la casilla de índice menor cruza una cara y ya no se descarta. Dos clics a 1,000 m justos pueden quedar a 0,999 m, y el segundo no se coloca.
 
 ## Revisión de código
-Pendiente de revisión independiente.
+Revisión independiente `r1302-revision-015e` (`production/informes/revisiones/previa-r1299-015e.md`), 2027-01-01: CON DEFECTOS, 3 hallazgos medios y 1 deuda. Los tres, y con ellos la deuda, están corregidos en la rama; pendiente el repaso del revisor.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
