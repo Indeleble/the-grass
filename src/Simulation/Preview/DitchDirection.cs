@@ -53,6 +53,7 @@ internal static class DitchDirection
     /// <summary>The ditch of a trace, the way the ground gives it (rule 3).</summary>
     // The bed only falls from the first face, so a ditch starts at its higher end; with both as high, at the one that
     // leaves no step at a joint, then at the one that digs less, and then at the one in the cell of lower index.
+    // An intake chosen at a joint does not turn it: the player changes the one that was told.
     public static Run Downhill(DitchTrace trace, DitchSurvey survey, DitchJoints joints)
     {
         var ahead = RunOf(trace, survey, joints);
@@ -62,9 +63,18 @@ internal static class DitchDirection
             return ahead;
         }
 
+        var areAsHigh = grounds[0].Units == grounds[^1].Units;
+        if (areAsHigh && !ahead.IsLevel && trace.IntakeDepthUnits is not null && joints.Of(trace).Continues)
+        {
+            var walked = Downhill(Untouched(trace), survey, joints).Trace;
+
+            return RunOf(
+                walked with { IntakeDepthUnits = trace.IntakeDepthUnits, AtLevel = trace.AtLevel }, survey, joints);
+        }
+
         var back = RunOf(Reversed(trace), survey, joints);
 
-        return grounds[0].Units < grounds[^1].Units || CostOf(back).CompareTo(CostOf(ahead)) < 0 ? back : ahead;
+        return !areAsHigh || CostOf(back).CompareTo(CostOf(ahead)) < 0 ? back : ahead;
     }
 
     /// <summary>The intake that meets the ditch a trace carries on from, whatever was chosen for it; null if there is
@@ -81,10 +91,13 @@ internal static class DitchDirection
         var isUntouched = trace.IntakeDepthUnits is null && !built.IsLevel;
         var untouched = isUntouched
             ? built
-            : Downhill(trace with { IntakeDepthUnits = null, AtLevel = false }, survey, joints);
+            : Downhill(Untouched(trace), survey, joints);
 
         return untouched.JointIntakeUnits;
     }
+
+    // As it comes out with nothing chosen where it carries on from another: never level by itself.
+    private static DitchTrace Untouched(DitchTrace trace) => trace with { IntakeDepthUnits = null, AtLevel = false };
 
     // A way that cannot be built costs more than any that can, and among those one that leaves a step at a joint.
     private static (bool IsRefused, bool MissesJoint, long ExcavatedCm3, bool IsBackwards) CostOf(Run run) =>
