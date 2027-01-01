@@ -27,7 +27,7 @@ public sealed class CodeSizeTests
         var sources = Measured
             .SelectMany(folder => Directory.EnumerateFiles(
                 Path.Combine(root, folder), "*.cs", SearchOption.AllDirectories))
-            .Select(file => new SourceText(Relative(root, file), File.ReadAllText(file)))
+            .Select(file => new CodeFile(Relative(root, file), File.ReadAllText(file)))
             .Where(CodeSizeScanner.IsScanned)
             .ToList();
         var baseline = File.ReadAllLines(

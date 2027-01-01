@@ -1,0 +1,391 @@
+class-lines TheGrass.Content.Locale.PoFileParser 311
+class-lines TheGrass.Content.QuantityConverter 306
+class-lines TheGrass.Game.Terrain.Terrain3DView 447
+class-lines TheGrass.Game.Terrain.Trial.DitchWaterTrial 468
+class-lines TheGrass.Game.Terrain.Trial.DugTrial 413
+class-lines TheGrass.Game.Tools.RoadEditMarksDrawing 399
+class-lines TheGrass.Game.Tools.ToolPanel 341
+class-lines TheGrass.Game.Valley.RoadScenarioRunner 324
+class-lines TheGrass.Game.Valley.ValleyFrameProbe 343
+class-lines TheGrass.Game.Valley.ValleyView 326
+class-lines TheGrass.Presentation.Text.LanguageMetadataValidator 325
+class-lines TheGrass.Presentation.Time.StepClock 413
+class-lines TheGrass.Presentation.Tools.DitchSight 313
+class-lines TheGrass.Presentation.Tools.RoadToolFeed 416
+class-lines TheGrass.Presentation.Tools.RoadToolInput 332
+class-lines TheGrass.Presentation.Tools.ToolPlan 375
+class-lines TheGrass.Presentation.View.UploadScheduler 426
+class-lines TheGrass.Simulation.Commands.CommandQueue 543
+class-lines TheGrass.Simulation.Geometry.BranchAxis 381
+class-lines TheGrass.Simulation.Geometry.CompoundJunction 408
+class-lines TheGrass.Simulation.Geometry.StraightStroke 342
+class-lines TheGrass.Simulation.Geometry.StrokeBand 329
+class-lines TheGrass.Simulation.Geometry.StrokeFitting 371
+class-lines TheGrass.Simulation.Geometry.StrokeFitting.Fitting 321
+class-lines TheGrass.Simulation.HydraulicWorks.Ditches 322
+class-lines TheGrass.Simulation.Loop.ThreadedSimulationRunner 320
+class-lines TheGrass.Simulation.Preview.DitchPlanEvaluator 312
+class-lines TheGrass.Simulation.Resources.ResourceSites 358
+class-lines TheGrass.Simulation.Roads.PlanJunctionSet 373
+class-lines TheGrass.Simulation.Roads.RoadNetwork 627
+class-lines TheGrass.Simulation.Roads.RoadPlanChecks 780
+class-lines TheGrass.Simulation.Roads.SectionResolver 308
+class-lines TheGrass.Simulation.Water.CpuWaterSolver 575
+class-lines TheGrass.Simulation.Water.GpuChannelRecords 337
+class-lines TheGrass.Simulation.Water.WaterRequests 326
+class-lines TheGrass.Simulation.Water.WaterState 356
+class-lines TheGrass.Simulation.Water.WaterStateHashing 361
+class-lines TheGrass.Simulation.World.Terraforming.ApplySegmentHandler 306
+class-lines TheGrass.Simulation.World.Terraforming.EarthReservations 349
+class-lines TheGrass.Simulation.World.Terraforming.Stockpiles 316
+class-lines TheGrass.Simulation.World.Terraforming.WorkOrderValidation 358
+class-lines TheGrass.Simulation.World.Terraforming.WorkOrders 1226
+class-lines TheGrass.Simulation.World.Terrain.TerrainGrid 543
+class-lines TheGrass.WaterGpu.GpuWaterChannels 305
+class-lines TheGrass.WaterGpu.GpuWaterSolver 394
+method-lines TheGrass.Content.CameraBinding.Typed(SourceEntry, ICollection<ContentError>) 31
+method-lines TheGrass.Content.DrawingToolBinding.DrawingRules.TrenchErrors(FileReport, JsonNode) 36
+method-lines TheGrass.Content.DrawingToolBinding.Typed(SourceEntry, ICollection<ContentError>) 33
+method-lines TheGrass.Content.JsoncReader.NodeIndex.Add(ref Utf8JsonReader, int) 32
+method-lines TheGrass.Content.LayerComposer.ChangeField(JsonObject, string, JsonNode?, LayerOperation) 34
+method-lines TheGrass.Content.LayerValidator.TryBuild(IReadOnlyList<LayeredTable>, IReadOnlyList<SourcedLayer>, out ContentSet?, out IReadOnlyList<LayerWithError>) 46
+method-lines TheGrass.Content.LifecycleBinding.TypedParameters(SourceEntry, ICollection<ContentError>) 34
+method-lines TheGrass.Content.Locale.LocaleMerger.MergeLayer(string, Dictionary<string, List<PoEntry>>, Dictionary<string, Dictionary<string, List<PoEntry>>>, List<LocaleNotice>) 31
+method-lines TheGrass.Content.Locale.PoFileParser.ReadComment(int, string) 35
+method-lines TheGrass.Content.Locale.PoFileParser.ReadKeyword(int, string) 32
+method-lines TheGrass.Content.Locale.PoFileParser.TryUnquote(string, out string) 35
+method-lines TheGrass.Content.Locale.PoReader.Read(string, string) 32
+method-lines TheGrass.Content.MapGenerationRules.Valley(Values) 43
+method-lines TheGrass.Content.NeedsRules.NeedErrors(FileReport, JsonObject, string, int) 41
+method-lines TheGrass.Content.QuantityConverter.DecimalText.TryParse(string, out BigInteger, out BigInteger) 33
+method-lines TheGrass.Content.RoadTypeValidator.Validate(IReadOnlyDictionary<string, ContentFile>) 33
+method-lines TheGrass.Content.SchemaConventions.MarksAt(ContentFile, JsoncDocument, string, string) 31
+method-lines TheGrass.Content.SchemaLinker.TryFollow(SchemaTree, Subschema, string) 34
+method-lines TheGrass.Content.SchemaMigrations.TryMigrate(string, JsoncDocument, out JsoncDocument?, out ContentError?) 39
+method-lines TheGrass.Content.StarterPlantRules.StartingWood(MapChecks, ContentFile, IReadOnlyList<Plant>, (long Numerator, long Denominator)) 33
+method-lines TheGrass.Content.TerrainViewBinding.Migrations() 64
+method-lines TheGrass.Content.TerrainViewBinding.Typed(SourceEntry, ICollection<ContentError>) 40
+method-lines TheGrass.Content.ValidationPipeline.CheckSchema(TableSource, ReferenceScope) 31
+method-lines TheGrass.Content.ValidationPipeline.Validate(IReadOnlyList<TableSource>, IReadOnlyList<ICrossValidator>) 40
+method-lines TheGrass.Content.VegetationBinding.Typed(SourceEntry, ICollection<ContentError>) 44
+method-lines TheGrass.Game.Terrain.GreeneryTextures.CreateLayers(GreeneryReplica) 32
+method-lines TheGrass.Game.Terrain.MapSkirt.Create(TerrainHeightSampler, MirrorLayer<byte>, SubstratePalette, TerrainHeightLayout, DrawnCells, float) 36
+method-lines TheGrass.Game.Terrain.Terrain3DView.Build(TerrainBuildSource) 39
+method-lines TheGrass.Game.Terrain.Trial.DitchWaterTrial.Build() 31
+method-lines TheGrass.Game.Terrain.Trial.DitchWaterTrial.CountOutside() 39
+method-lines TheGrass.Game.Terrain.Trial.DitchWaterTrial.Run() 32
+method-lines TheGrass.Game.Terrain.Trial.DugTrial.MeasureGpu() 51
+method-lines TheGrass.Game.Tools.DitchToolNode.Attach(DitchToolSetup) 35
+method-lines TheGrass.Game.Tools.DitchToolNode._Process(double) 33
+method-lines TheGrass.Game.Tools.MagnetMarker.Shape(MagnetJoin) 35
+method-lines TheGrass.Game.Tools.RoadEditMarksDrawing.Attach(RoadEditDrawingSetup) 35
+method-lines TheGrass.Game.Tools.RoadToolNode._Process(double) 36
+method-lines TheGrass.Game.Tools.TerrainToolNode.Attach(TerrainToolSetup) 33
+method-lines TheGrass.Game.Tools.TerrainToolNode.Frame() 34
+method-lines TheGrass.Game.Valley.RoadScenarioRunner.Play(RoadScenarioSet, RoadScenarioSetup, RoadScenario) 38
+method-lines TheGrass.Game.Valley.ValleyFrameProbe.Frame(int) 36
+method-lines TheGrass.Game.Valley.ValleyTools..ctor(HostedGame, CameraNode, GameTexts, ToolSelectorBar, PreviewWorker) 40
+method-lines TheGrass.Game.Valley.ValleyView.Start(HostedGame) 113
+method-lines TheGrass.Game.Valley.ValleyView._Process(double) 36
+method-lines TheGrass.Game.Valley.ValleyView._Ready() 38
+method-lines TheGrass.Game.Water.DitchWaterView.MeshOf(DitchWaterRibbon) 34
+method-lines TheGrass.Presentation.Camera.CameraGestures.Handle(GestureEvent, CameraViewport) 35
+method-lines TheGrass.Presentation.Camera.LineOfSight.ClearPitchDeg(CameraState, double, double) 34
+method-lines TheGrass.Presentation.Time.StepClock.Frame(TimeInput[]) 37
+method-lines TheGrass.Presentation.Time.StepClock.Take(TimeInput, TimeSpan) 31
+method-lines TheGrass.Presentation.Tools.CaptureBuilder.Build(ReadOnlySpan<int>) 31
+method-lines TheGrass.Presentation.Tools.ChunkBoxes.AddJoined(SortedSet<int>, GridShape, PublishedRoadNetwork?, IReadOnlyList<Mm2[]>, JoinReach) 42
+method-lines TheGrass.Presentation.Tools.EarCutter.Cut() 32
+method-lines TheGrass.Presentation.Tools.PlanConfirmation.Confirm() 33
+method-lines TheGrass.Presentation.Tools.PlanRefinement.Refine(IReadOnlyList<int>, List<int>, int?, CancellationToken) 45
+method-lines TheGrass.Presentation.Tools.PreviewLane`1.TryCollect(out T?) 31
+method-lines TheGrass.Presentation.Tools.RoadEditInput.MeetsDeck(CameraRay, PublishedRoadNetwork, PublishedRoadSection) 35
+method-lines TheGrass.Presentation.Tools.RoadMagnet.Resolve(double, double, IMagnetScreen, bool) 32
+method-lines TheGrass.Presentation.Tools.TerrainConfirmation.Confirm() 34
+method-lines TheGrass.Presentation.Tools.TerrainConfirmation.Poll() 31
+method-lines TheGrass.Presentation.View.DitchAxisField.GiveTurns(List<DitchAxisShape>) 35
+method-lines TheGrass.Presentation.View.DitchAxisRuling.OfferChord(DitchAxisShape, int, in DugChunk) 34
+method-lines TheGrass.Presentation.View.DitchNearest.Measure(DitchShape, int, in DugChunk) 31
+method-lines TheGrass.Presentation.View.DitchRibbonLine.BordersOf(DitchRibbonLine) 34
+method-lines TheGrass.Presentation.View.DugField.Take(ImmutableArray<PublishedExcavation>) 35
+method-lines TheGrass.Presentation.View.DugShape.SignedDistanceMm(int, double, double) 38
+method-lines TheGrass.Presentation.View.DugTrialShapes.Ditches(Func<int, int, int>) 40
+method-lines TheGrass.Presentation.View.DugTrialShapes.Excavations(GridShape, int[]) 44
+method-lines TheGrass.Presentation.View.RoadTileMeasurement.Step(IRoadFieldTarget) 32
+method-lines TheGrass.Presentation.View.UploadScheduler.ScanRing(ref RingSearch, Area, Area, bool, (int Column, int Row, int Ring)) 33
+method-lines TheGrass.Presentation.View.ValleyDitches.StretchesByChunk(HashSet<int>) 34
+method-lines TheGrass.Presentation.View.ValleyDug.Regrass(int, ref ReadOnlySpan<byte>, ref ReadOnlySpan<byte>) 31
+method-lines TheGrass.SimCli.Program.Main(string[]) 35
+method-lines TheGrass.Simulation.Commands.CommandQueue.ReadPending(ICanonicalReader, CommandCodecs, Dictionary<(CommandOrigin, EmitterId), SavedCounter>) 31
+method-lines TheGrass.Simulation.Geometry.ArcSampling.WalkAtSpacing(ReadOnlySpan<Mm2>, int, Span<Mm2>) 38
+method-lines TheGrass.Simulation.Geometry.Biarc.Join((Mm2 Point, Tangent Tangent), (Mm2 Point, Tangent Tangent), int) 33
+method-lines TheGrass.Simulation.Geometry.CurveModes.Chain(Mm2, ReadOnlySpan<RequestedArc>, CurveLimits) 32
+method-lines TheGrass.Simulation.Geometry.JunctionOverlap.IsOneLoop(List<(int From, int To)>) 39
+method-lines TheGrass.Simulation.Geometry.PlatformOutline.OuterWalk(List<(Mm2 From, Mm2 To)>) 37
+method-lines TheGrass.Simulation.Geometry.SharedVertexList.Border(IReadOnlyList<int[]>) 31
+method-lines TheGrass.Simulation.Geometry.Simplification.Simplify(ReadOnlySpan<Mm2>, int) 32
+method-lines TheGrass.Simulation.Geometry.Stroke..ctor(ReadOnlySpan<StrokePoint>, ReadOnlySpan<Primitive>) 31
+method-lines TheGrass.Simulation.Geometry.StrokeNodes.Candidates(Stroke, StrokeNodeLimits, Dictionary<int, ArcHalves>) 32
+method-lines TheGrass.Simulation.Hashing.CanonicalBlock.TryCover(Type, ref int, List<int>) 33
+method-lines TheGrass.Simulation.HydraulicWorks.DitchBed.Resolve(ChannelChain, IReadOnlyList<Elevation>, IReadOnlyList<Elevation>, DitchType, Ratio, IReadOnlyList<PinnedBed>) 45
+method-lines TheGrass.Simulation.HydraulicWorks.DitchSurvey.Examine(in DitchTraceOrder, bool, IReadOnlySet<FaceIndex>?) 49
+method-lines TheGrass.Simulation.HydraulicWorks.Ditches.Add(Stroke, int, DitchProfile, Ratio, IReadOnlyList<PinnedBed>, ChannelChain) 42
+method-lines TheGrass.Simulation.MapGeneration.ChunkRelief.Compute(int) 34
+method-lines TheGrass.Simulation.MapGeneration.DryStreams.Carve(in ProfileSample, MapPoint, double) 36
+method-lines TheGrass.Simulation.MapGeneration.FinishingStep.Run(MapDraft, CancellationToken) 33
+method-lines TheGrass.Simulation.MapGeneration.MapFinishing.Pieces(MapSkeleton, MapGenerationData, MapRelief, double) 35
+method-lines TheGrass.Simulation.MapGeneration.PricklyPearStand.Place(PlantingGround, Rolls) 33
+method-lines TheGrass.Simulation.MapGeneration.RiparianVegetation.Place(PlantingGround, Rolls) 35
+method-lines TheGrass.Simulation.MapGeneration.RiverChannel.Offsets(ValleyAxis, MapGenerationData, Limits, Rolls) 34
+method-lines TheGrass.Simulation.MapGeneration.ScatteredVegetation.Place(PlantingGround, Rolls) 38
+method-lines TheGrass.Simulation.MapGeneration.SquaredDistances.Row(ReadOnlySpan<long>, Span<long>, int[], int[]) 35
+method-lines TheGrass.Simulation.MapGeneration.StartPoint.Cell(ValleyAxis, ValleyProfile, MapGenerationData) 40
+method-lines TheGrass.Simulation.MapGeneration.StarterVegetation.Place(MapGenerationData, MapSkeleton, PlantViability, VegetationCatalogue, Rolls) 33
+method-lines TheGrass.Simulation.MapGeneration.StrataAssignment.Lay(MapGenerationData, MapSkeleton, MapRelief, bool[], ColumnBase, CancellationToken) 36
+method-lines TheGrass.Simulation.MapGeneration.ValleyProjection.Window.Of(MapPoint) 37
+method-lines TheGrass.Simulation.Numerics.Apportion.Split(long, ReadOnlySpan<long>, Span<long>) 32
+method-lines TheGrass.Simulation.Preview.DitchDirection.RunOf(DitchTrace, DitchSurvey, DitchJoints) 36
+method-lines TheGrass.Simulation.Preview.DitchMouths.Split(IReadOnlyList<CellIndex>, Func<CellIndex, bool>) 31
+method-lines TheGrass.Simulation.Preview.DitchPlanEvaluator.Evaluate(DitchPlan, WorldCapture) 33
+method-lines TheGrass.Simulation.Preview.DitchPlanEvaluator.Opened(Stroke, CurveLimits) 35
+method-lines TheGrass.Simulation.Preview.DitchPlanEvaluator.PartsOf(DitchTrace, DitchHoles, CaptureTerrainReader) 32
+method-lines TheGrass.Simulation.Resources.Lot.TryFromVariant(IContentTable<ResourceDefinition>, LotVariant, long, ImmutableArray<Int128>) 32
+method-lines TheGrass.Simulation.Roads.AccessRamp.Lay(Span<long>, ReadOnlySpan<long>, RampStart, int) 33
+method-lines TheGrass.Simulation.Roads.BranchStretches.UpTo(Mm2, JunctionStretch, long, bool) 34
+method-lines TheGrass.Simulation.Roads.BuildRoadHandler.WhatTheRoadsAllow(in BuildRoadCommand) 32
+method-lines TheGrass.Simulation.Roads.MoveNodeHandler.Apply(in MoveNodeCommand, in CommandContext) 36
+method-lines TheGrass.Simulation.Roads.MoveNodeHandler.Preview(RoadNodeId, Mm2) 31
+method-lines TheGrass.Simulation.Roads.PlanEndGroups.Grouping.Candidates(int[]) 40
+method-lines TheGrass.Simulation.Roads.PlanJunctionSet..ctor(IRoadNetworkReader, IRoadRulesReader, IReadOnlyList<RoadStop>, IReadOnlyList<PlanEdge>) 32
+method-lines TheGrass.Simulation.Roads.RoadPlanChecks.CrossingReasonsOf(int) 36
+method-lines TheGrass.Simulation.Roads.RoadPlanChecks.FootbridgeReasonsOf(int) 36
+method-lines TheGrass.Simulation.Roads.RoadPlanChecks.PiecesOf(int) 39
+method-lines TheGrass.Simulation.Roads.RoadPlanEvaluator.EvaluateFirst(int, RoadPlan, IWorldReaders, PlanEvaluation, ClassedReason?) 43
+method-lines TheGrass.Simulation.Roads.RoadPlanJunctions.LayPlatform(CompoundJunction, List<RoadStop>, IReadOnlyList<RoadStop>, List<int>, PlatformCheck) 37
+method-lines TheGrass.Simulation.Roads.RoadPlanLimits.ReasonsOf(RoadPlan, RoadPlan, int, IRoadRulesReader) 38
+method-lines TheGrass.Simulation.Roads.RoadPlanPieces.Partition(PiecePartition, Func<JunctionEdge, bool>, IReadOnlyList<PlanEdge>) 34
+method-lines TheGrass.Simulation.Roads.SectionResolver.Build(RoadStop, List<InteriorStop>, RoadStop) 37
+method-lines TheGrass.Simulation.Saving.SaveFileReader.Read(Stream) 47
+method-lines TheGrass.Simulation.Saving.SaveHeaderCodec.ReadBody(ReadOnlyMemory<byte>) 34
+method-lines TheGrass.Simulation.Saving.WorldLoader.Import(SaveFile, SimulationWorld, ContentIdResolver) 31
+method-lines TheGrass.Simulation.Session.GameSession..ctor(SessionRequest, IRegistrationOrder) 76
+method-lines TheGrass.Simulation.Session.SessionLoad.ClockRefusal(SaveFile, ref SessionRequest) 33
+method-lines TheGrass.Simulation.Session.SessionLoad.Load(Stream, Func<SaveHeader, SessionRequest>, ContentAliasTable, ILoadDecisions?) 32
+method-lines TheGrass.Simulation.Session.SessionTerraforming..ctor(SessionBase, SessionWorldStates, WaterPublication, IRoadFootprintReader) 31
+method-lines TheGrass.Simulation.Settlers.Lifecycle.LifecycleDailyProcess.Run(long, ICommandSink) 31
+method-lines TheGrass.Simulation.Water.ChannelFlux.Move(SurfaceFlux, in FaceSide, in FaceSide, in ChannelFace, in FaceMemory, in FaceMemory) 35
+method-lines TheGrass.Simulation.Water.ChannelSteadyDepth.PathMetres(SettlingValley) 36
+method-lines TheGrass.Simulation.Water.CpuWaterSolver..ctor(GridShape, IReadOnlyList<Elevation>, WaterSolverParameters, IPartitionRunner) 31
+method-lines TheGrass.Simulation.Water.CpuWaterSolver.Load(WaterState) 31
+method-lines TheGrass.Simulation.Water.DepressionFill.Depressions(GridShape, IReadOnlyList<Elevation>, int[], IEnumerable<CellIndex>) 31
+method-lines TheGrass.Simulation.Water.FaceMoves.MoveDitchedFace(int, int, int, in FaceSide, SurfaceFlux, WaterState, WaterState) 31
+method-lines TheGrass.Simulation.Water.FloodStates.ConnectToTheChannel(ReadOnlySpan<int>, int) 33
+method-lines TheGrass.Simulation.Water.GpuChannelRecords.Lay(SortedSet<int>, SortedSet<int>) 31
+method-lines TheGrass.Simulation.Water.WaterDiagnostics.Follow(WaterChunkSummary) 31
+method-lines TheGrass.Simulation.Water.WaterRequests.ReadState(ICanonicalReader, GridShape) 36
+method-lines TheGrass.Simulation.Water.WaterRequests.WriteState(ICanonicalWriter) 47
+method-lines TheGrass.Simulation.Water.WaterSources.ArrivalsByCell(WaterStepInput) 32
+method-lines TheGrass.Simulation.Water.WaterStateHashing.ImportState(ICanonicalReader, int, ILoadContext) 41
+method-lines TheGrass.Simulation.World.Terraforming.ApplySegmentHandler.Apply(in ApplySegmentCommand, in CommandContext) 50
+method-lines TheGrass.Simulation.World.Terraforming.Batters.LevelAt(GridCell, GridCell, int, bool) 38
+method-lines TheGrass.Simulation.World.Terraforming.CancelWorkOrderHandler.Close(WorkOrderId) 34
+method-lines TheGrass.Simulation.World.Terraforming.ClosingBatters.CauseOf(ClosingRequest, Run, ClosingBatter, Border) 31
+method-lines TheGrass.Simulation.World.Terraforming.ColumnGround.TryLayerAbove(StrataColumnView, double, out byte, out int) 32
+method-lines TheGrass.Simulation.World.Terraforming.CommittedEarth.Take(Segments, in EarthReservation) 41
+method-lines TheGrass.Simulation.World.Terraforming.ConfirmWorkOrderCodec.Codec.ReadWalls(ICanonicalReader, int) 33
+method-lines TheGrass.Simulation.World.Terraforming.EarthReservations.KeptCandidates(IReadOnlyList<EarthSource>, List<(IReadOnlyList<Lot> Lots, SiteId Site)>, int, IStorageSites) 64
+method-lines TheGrass.Simulation.World.Terraforming.FreeWallLines.OwnParts(WallStretch, GridShape, HashSet<CellIndex>) 36
+method-lines TheGrass.Simulation.World.Terraforming.ReserveEarthHandler.Apply(in ReserveEarthCommand, in CommandContext) 31
+method-lines TheGrass.Simulation.World.Terraforming.ResolvedPlan.Dig(TerraformingStroke, ITerrainReader, SortedDictionary<int, int>) 32
+method-lines TheGrass.Simulation.World.Terraforming.ResolvedPlan.FaultOfFreeWall(TerraformingPlan, ImmutableArray<TerraformingStroke>, ITerrainReader, out Elevation) 31
+method-lines TheGrass.Simulation.World.Terraforming.StandingWalls.Finished(WorkOrders) 34
+method-lines TheGrass.Simulation.World.Terraforming.StandingWalls.TryBank(ITerrainReader, Dictionary<CellIndex, Elevation>, StandingWall, BankShape, Dictionary<CellIndex, int>) 31
+method-lines TheGrass.Simulation.World.Terraforming.TargetSurface.Of(ITerrainReader, IReadOnlyList<Substrate>, double, ReadOnlySpan<TargetCell>, StandingWalls?) 33
+method-lines TheGrass.Simulation.World.Terraforming.WallDemolition.Batter(Wall, WallSection[]) 37
+method-lines TheGrass.Simulation.World.Terraforming.Walls.ReadRows(ICanonicalReader, WorkOrderContentReader, int) 31
+method-lines TheGrass.Simulation.World.Terraforming.WorkOrderFingerprint.WriteVolumes(CanonicalWriter, IReadOnlyList<SegmentDefinition>, ITerrainReader, IReadOnlyList<Substrate>) 32
+method-lines TheGrass.Simulation.World.Terraforming.WorkOrderValidation.Evaluate(ReadOnlySpan<TargetCell>, ImmutableArray<WallLine>, in RoadSite, IReadOnlyList<StandingWall>) 52
+method-lines TheGrass.Simulation.World.Terraforming.WorkOrderValidation.WhyNot(TargetSurface, StandingWalls, RoadSite, ReadOnlySpan<TargetCell>) 32
+method-lines TheGrass.Simulation.World.Terraforming.WorkOrders.Create(ReadOnlySpan<SegmentDefinition>, ReadOnlySpan<CellIndex>, ReadOnlySpan<PlannedWall>, RoadGroupId, ImmutableArray<ExcavationShape>) 36
+method-lines TheGrass.Simulation.World.Terraforming.WorkOrders.StillPublishesExcavations(ImmutableArray<PublishedExcavation>) 31
+method-lines TheGrass.WaterGpu.GpuWaterChannels.UploadLoadedFlows() 31
+method-lines TheGrass.WaterGpu.GpuWaterSolver..ctor(GridShape, IReadOnlyList<Elevation>, WaterSolverParameters) 34
+method-lines TheGrass.WaterGpu.GpuWaterSolver.BeginStep(long, WaterStepInput, int) 33
+parameters TheGrass.Content.ContentLoader..ctor(string, IReadOnlyList<TableBinding>, IReadOnlyList<ICrossValidator>, IReadOnlyList<SourcedLayer>?, IReadOnlyList<ParameterBinding>?) 5
+parameters TheGrass.Content.LinkedSchema..ctor(ContentFile, bool, IReadOnlyList<ContentError>, IReadOnlyList<string>, IReadOnlyList<(string File, int Line)>, IReadOnlyList<string>) 6
+parameters TheGrass.Content.MapGenerationRules.Values.Below(string, string, double, string, string[]) 5
+parameters TheGrass.Content.NeedsRules.SourceErrors(FileReport, JsonObject, string, string, int) 5
+parameters TheGrass.Content.ParameterBinding..ctor(string, string, SchemaMigrations, Func<ContentFile, ICollection<ContentError>, object>, IReadOnlyList<ICrossValidator>) 5
+parameters TheGrass.Content.ResourceCrossValidator.Attributes(FileReport, JsonObject, string, Dictionary<string, JsonObject>, HashSet<string>) 5
+parameters TheGrass.Content.TableBinding.Typing`1(string, string, SchemaMigrations, Func<SourceEntry, ICollection<ContentError>, T>, bool) 5
+parameters TheGrass.Game.HostedGame..ctor(GameSession, LoadedContent, TerrainHeightLayout, StepPlanner, HostServices) 5
+parameters TheGrass.Game.Terrain.DugTileTextures..ctor(TerrainHeightLayout, string, int, DugFieldSettings, int, (string, Variant)) 6
+parameters TheGrass.Game.Terrain.MapSkirt.Create(TerrainHeightSampler, MirrorLayer<byte>, SubstratePalette, TerrainHeightLayout, DrawnCells, float) 6
+parameters TheGrass.Game.Terrain.MapSkirt.Ribbon.AddStrip(float[], float, float, bool, float) 5
+parameters TheGrass.Game.Terrain.Terrain3DView.BindParts(TerrainBuildSource, RoadTileTextures?, GreeneryTextures?, DugTileTextures?, DugTileTextures?) 5
+parameters TheGrass.Game.Terrain.TerrainUploader..ctor(ITerrainView, ViewMirror, TerrainBuildSource, UploadLimits, IDrawnGround?) 5
+parameters TheGrass.Game.Terrain.Trial.DitchWaterTrial.Straight(long, int, int, int, int, int) 6
+parameters TheGrass.Game.Terrain.Trial.DitchWaterTrial.Upload(int, TerrainDugSource, int, TerrainDitchSource, int) 5
+parameters TheGrass.Game.Tools.PlanLabels..ctor(Node3D, ITextCatalogue, TerrainHeightSampler, PlanViewParameters, PlanMaterials) 5
+parameters TheGrass.Game.Tools.QueuedPlanMarks.Attach(TerrainHeightSampler, ITextCatalogue, PlanViewParameters, TrenchViewParameters, float) 5
+parameters TheGrass.Game.Tools.RoadToolSession..ctor(RoadToolFeed, ToolSelector, RoadToolNode, RoadEditNode, ToolPanel) 5
+parameters TheGrass.Game.Valley.CameraController.ButtonChanged(PointerButton, ScreenPoint, KeyModifiers, bool, bool) 5
+parameters TheGrass.Game.Valley.RoadFieldSampleTiles.Write(IRoadFieldTarget, TerrainRoadSource, TerrainHeightLayout, TerrainColourFeed, IReadOnlyList<string>) 5
+parameters TheGrass.Game.Valley.RoadScenarioRunner.Record(RoadScenarioSet, RoadScenarioSetup, RoadScenario, bool, (ScenarioVerdict Verdict, string Detail)[]) 5
+parameters TheGrass.Game.Valley.ValleyDitchTool..ctor(HostedGame, CameraNode, GameTexts, ToolSelectorBar, PreviewWorker) 5
+parameters TheGrass.Game.Valley.ValleyDitchTool.Mount(TerrainHeightSampler, ToolSelector, DialogInputGuard, TerrainToolNode, ActionResolver) 5
+parameters TheGrass.Game.Valley.ValleyTools..ctor(HostedGame, CameraNode, GameTexts, ToolSelectorBar, PreviewWorker) 5
+parameters TheGrass.Game.Valley.ValleyTools.Mount(TerrainHeightSampler, DialogInputGuard, RoadToolNode, RoadEditNode, TerrainToolNode) 5
+parameters TheGrass.ModApi.IModRandom.Below(ModRollPurpose, ulong, ulong, ulong, ulong, uint) 6
+parameters TheGrass.ModApi.IModRandom.Bits(ModRollPurpose, ulong, ulong, ulong, uint) 5
+parameters TheGrass.ModApi.IModRandom.Chance(ModRollPurpose, ulong, ulong, ulong, ulong, ulong, uint) 7
+parameters TheGrass.Presentation.Camera.TerrainPicker.ClipToSide(double, double, double, ref double, ref double) 5
+parameters TheGrass.Presentation.Camera.TerrainPicker.NextLine(double, double, double, double, out double) 5
+parameters TheGrass.Presentation.Input.ActionResolver.TryResolve(InputProfile, KeyPress, InputGesture, IActionConditions, out string) 5
+parameters TheGrass.Presentation.Input.ActionResolver.TryResolveExact(InputProfile, KeyPress, InputGesture, IActionConditions, int, out string, out bool) 7
+parameters TheGrass.Presentation.Input.ActionResolver.TryResolveMovement(InputProfile, KeyPress, InputGesture, IActionConditions, int, out string) 6
+parameters TheGrass.Presentation.Input.BindingValidator.ReportConflicts(ActionCatalogue, List<InputBinding>, Func<InputBinding, string>, bool, string, List<string>) 6
+parameters TheGrass.Presentation.Text.EntryValidator.Run.CheckAllowed(LanguageMetadata, TextEntry, BranchSet, IEnumerable<string>, TextDiagnosticKind) 5
+parameters TheGrass.Presentation.Text.EntryValidator.Run.Report(LanguageMetadata, TextEntry, TextDiagnosticKind, string, bool) 5
+parameters TheGrass.Presentation.Text.MessageComposer.TryCompose(string, TextArguments, CultureInfo, out string, out string) 5
+parameters TheGrass.Presentation.Text.TextCatalogue.Report(TextDiagnosticKind, string, string, string, TextSeverity) 5
+parameters TheGrass.Presentation.Text.TextCatalogue.TryCompose(string, string, TextArguments, out string, out string) 5
+parameters TheGrass.Presentation.Text.WorldDate..ctor(int, SeasonId, int, int, int) 5
+parameters TheGrass.Presentation.Time.StepClock..ctor(StepPlanner, ISimulationRunner, IRealTimeSource, Calendar, int?, AutoPause?, ResumeGuard?) 7
+parameters TheGrass.Presentation.Time.TimeSettingsValidator.CheckRange(List<TimeSettingsError>, string, Ratio, Ratio, Ratio) 5
+parameters TheGrass.Presentation.Tools.ChunkBoxes.Add(SortedSet<int>, GridShape, Mm2, Mm2, int) 5
+parameters TheGrass.Presentation.Tools.ChunkBoxes.AddAlong(SortedSet<int>, GridShape, Mm2, Mm2, int) 5
+parameters TheGrass.Presentation.Tools.ChunkBoxes.AddFusable(SortedSet<long>, PublishedRoadNetwork, Mm2, int, int) 5
+parameters TheGrass.Presentation.Tools.ChunkBoxes.AddFused(SortedSet<int>, GridShape, PublishedRoadNetwork?, SortedSet<long>, (JoinReach Reach, List<Mm2> Places)) 5
+parameters TheGrass.Presentation.Tools.ChunkBoxes.AddJoined(SortedSet<int>, GridShape, PublishedRoadNetwork?, IReadOnlyList<Mm2[]>, JoinReach) 5
+parameters TheGrass.Presentation.Tools.CursorTextPlacement.ClearOfTheMagnet(ScreenPoint, ScreenPoint, ScreenPoint, float, ScreenRect?) 5
+parameters TheGrass.Presentation.Tools.DitchSight..ctor(DitchToolFeed, DitchOptions, GridShape, ITextCatalogue, QuantityFormatter) 5
+parameters TheGrass.Presentation.Tools.MagnetAnnouncement.Crosses(Mm2, Mm2, PlanStroke?, ToolPlan, PublishedRoadNetwork?) 5
+parameters TheGrass.Presentation.Tools.MagnetAnnouncement.Of(MagnetResult, ToolPlan, PublishedRoadNetwork?, MagnetJoinRules, RoadPlan?, PlanStroke?) 6
+parameters TheGrass.Presentation.Tools.PreviewResult..ctor(string, long, long, PlanEvaluation?, PlanFingerprint, string?) 6
+parameters TheGrass.Presentation.Tools.RoadEditInput.MeetsRamp(CameraRay, Vector3, Vector2, float, Vector2) 5
+parameters TheGrass.Presentation.Tools.RoadToolFeed..ctor(ISimulationView, CaptureBuilder, RoadPlanController, RoadEditController?, Func<SubTool?>?) 5
+parameters TheGrass.Presentation.Tools.RoadToolInput..ctor(ToolSelector, ToolPlan, Func<ScreenPoint, Vector3?>, Func<ScreenPoint, Vector3, MagnetResult>?, DrawingTarget?, CurveLimits?) 6
+parameters TheGrass.Presentation.Tools.TrenchSight..ctor(ToolSelector, GridShape, TerrainTool, ITextCatalogue, QuantityFormatter) 5
+parameters TheGrass.Presentation.View.DitchShape.IsNearer(int, double, double, ref double, ref double) 5
+parameters TheGrass.Presentation.View.DugCells.HoldsInNearestAround(DugShape, int, int, long, long) 5
+parameters TheGrass.Presentation.View.DugFieldTile.Offer(DugRuling, DugShape, int, in DugChunk, DugCells) 5
+parameters TheGrass.Presentation.View.DugTrialShapes.Arc(int, int, int, int, int) 5
+parameters TheGrass.Presentation.View.FieldTileSlots.ForView(TerrainHeightLayout, int, int, string, Action<string>) 5
+parameters TheGrass.Presentation.View.FootbridgeMesh.AddPier(Solids, DeckAxis, float, FootbridgeShape, Func<WorldPoint, float>) 5
+parameters TheGrass.Presentation.View.RoadFieldSection.Straight(long, int, RoadFieldKind, (int X, int Z), (int X, int Z)) 5
+parameters TheGrass.Presentation.View.RoadFieldTile.AddSegment(ref RoadFieldTile?, RoadFieldSection, (Mm2 Start, Mm2 End), int, in ChunkSamples) 5
+parameters TheGrass.Presentation.View.UndugGround..ctor(DugField, UndugSources, TerrainHeightLayout, int, int) 5
+parameters TheGrass.Presentation.View.UploadScheduler.KeepIfAmongBest(int, Rank, int, int, int) 5
+parameters TheGrass.Presentation.View.UploadScheduler.RingSearch..ctor(int, int, int, WorldPoint, float) 5
+parameters TheGrass.Presentation.View.UploadScheduler.ScanColumn(ref RingSearch, Area, bool, int, int, int) 6
+parameters TheGrass.Presentation.View.UploadScheduler.ScanRing(ref RingSearch, Area, Area, bool, (int Column, int Row, int Ring)) 5
+parameters TheGrass.Presentation.View.UploadScheduler.ScanRow(ref RingSearch, Area, bool, int, int, int) 6
+parameters TheGrass.Presentation.View.UploadScheduler.Visit(ref RingSearch, Area, bool, int, int) 5
+parameters TheGrass.Presentation.View.ValleyRoadField..ctor(RoadFieldSettings, TerrainHeightLayout, int, IRoadFieldTarget, int?) 5
+parameters TheGrass.Simulation.Geometry.CurveModes.TwoArcs(Mm2, Mm2, Tangent, SubMmVector, CurveLimits) 5
+parameters TheGrass.Simulation.HydraulicWorks.BuildDitchHandler..ctor(Ditches, IContentTable<DitchType>, ITerrainReader, ITerrainEditor, DitchFaceUse) 5
+parameters TheGrass.Simulation.HydraulicWorks.BuildDitches.TraceOf(Stroke, int, DitchProfile, Ratio, ImmutableArray<PinnedBed>, ImmutableArray<FaceIndex>) 6
+parameters TheGrass.Simulation.HydraulicWorks.DitchBed.Resolve(ChannelChain, IReadOnlyList<Elevation>, DitchType, Ratio, IReadOnlyList<PinnedBed>) 5
+parameters TheGrass.Simulation.HydraulicWorks.DitchBed.Resolve(ChannelChain, IReadOnlyList<Elevation>, IReadOnlyList<Elevation>, DitchType, Ratio, IReadOnlyList<PinnedBed>) 6
+parameters TheGrass.Simulation.HydraulicWorks.DitchFaceUse..ctor(ITerrainReader, IRoadFootprintReader, RoadNetwork, IRoadDecks, IWorkOrderSites, Func<CellIndex, bool>) 6
+parameters TheGrass.Simulation.HydraulicWorks.DitchSurvey.CheckMouth(ChannelChain, int, CellIndex, Elevation[], List<DitchFinding>) 5
+parameters TheGrass.Simulation.HydraulicWorks.DitchSurvey.CheckMouths(Stroke, ChannelChain, DitchProfile, Elevation[], List<DitchFinding>) 5
+parameters TheGrass.Simulation.HydraulicWorks.Ditches.Add(Stroke, int, DitchProfile, Ratio, IReadOnlyList<PinnedBed>, ChannelChain) 6
+parameters TheGrass.Simulation.Loop.ProcessDescriptor..ctor(string, StepPhase, Cadence, IReadOnlyList<string>, IReadOnlyList<string>, Anchor) 6
+parameters TheGrass.Simulation.Loop.SimulationStep..ctor(WorldTimeParameters, CommandQueue, IEnumerable<IStepProcess>, IStepPublisher?, DeferredDayState?) 5
+parameters TheGrass.Simulation.MapGeneration.Drainage.Reach(int, int[], bool[], bool[], PriorityQueue<int, long>) 5
+parameters TheGrass.Simulation.MapGeneration.DryStreams.Trace.Beds(double, int, double, double, int) 5
+parameters TheGrass.Simulation.MapGeneration.StarterVegetation.Place(MapGenerationData, MapSkeleton, PlantViability, VegetationCatalogue, Rolls) 5
+parameters TheGrass.Simulation.MapGeneration.StrataAssignment.Lay(MapGenerationData, MapSkeleton, MapRelief, bool[], ColumnBase, CancellationToken) 6
+parameters TheGrass.Simulation.Mods.ModContext..ctor(string, CommandSink, ModClock, ModRandom, ModCommandBridge) 5
+parameters TheGrass.Simulation.Mods.ModContext.Below(ModRollPurpose, ulong, ulong, ulong, ulong, uint) 6
+parameters TheGrass.Simulation.Mods.ModContext.Bits(ModRollPurpose, ulong, ulong, ulong, uint) 5
+parameters TheGrass.Simulation.Mods.ModContext.Chance(ModRollPurpose, ulong, ulong, ulong, ulong, ulong, uint) 7
+parameters TheGrass.Simulation.Mods.ModRandom.Below(ModRollPurpose, ulong, ulong, ulong, ulong, uint) 6
+parameters TheGrass.Simulation.Mods.ModRandom.Bits(ModRollPurpose, ulong, ulong, ulong, uint) 5
+parameters TheGrass.Simulation.Mods.ModRandom.Chance(ModRollPurpose, ulong, ulong, ulong, ulong, ulong, uint) 7
+parameters TheGrass.Simulation.Preview.DitchMouths.Cut(Stroke, IReadOnlyList<FaceIndex>, IEnumerable<DitchStretch>, GridShape, int, Func<CellIndex, bool>) 6
+parameters TheGrass.Simulation.Publication.PublishedEarthworks..ctor(ImmutableArray<PublishedWorkOrder>, ImmutableArray<StandingWall>, ImmutableArray<PublishedStockpile>, ImmutableArray<ClearingStore>, long) 5
+parameters TheGrass.Simulation.Publication.PublishedRoadNetwork..ctor(PublishedRoadNode[], PublishedRoadSection[], Mm2[][], IReadOnlySet<Mm2>[], (int X, int Z, int SideMm, long[][] Sections), FootbridgePier[][]?) 6
+parameters TheGrass.Simulation.Publication.PublishedWorkOrder..ctor(WorkOrderId, bool, WorkOrders.RoadTie, ImmutableArray<int>, ImmutableArray<SegmentId>, ImmutableArray<TargetCell>) 6
+parameters TheGrass.Simulation.Randomness.KeyedDistributions.Weibull(KeyedRandom, in RollKey, double, double, uint) 5
+parameters TheGrass.Simulation.Resources.Lot.Create(IContentTable<ResourceDefinition>, string, long, IReadOnlyList<(string Attribute, string Value)>?, IReadOnlyList<(string Attribute, long Thousandths)>?) 5
+parameters TheGrass.Simulation.Resources.Lot.FromSums(IContentTable<ResourceDefinition>, int, long, IReadOnlyList<(string Attribute, string Value)>, IReadOnlyList<(string Attribute, Int128 Sum)>) 5
+parameters TheGrass.Simulation.Resources.ReservationCommandCodecs.WriteAmount(LotVariantCodec, SiteId, LotVariant, long, ICanonicalWriter) 5
+parameters TheGrass.Simulation.Resources.ResourceSites.Reserve(SiteId, LotVariant, long, ReservationMode, CommitGroupId) 5
+parameters TheGrass.Simulation.Roads.AccessRamp.LayBetween(long[], ReadOnlySpan<long>, (RampStart First, RampStart Second), int, bool[]) 5
+parameters TheGrass.Simulation.Roads.AxisWalk.Between(ReadOnlySpan<Mm2>, Mm2, long, Mm2, long) 5
+parameters TheGrass.Simulation.Roads.BuildRequests..ctor(RoadNetwork, IRoadWorkOrderReader, GridShape, IRoadRulesReader, IReadOnlyList<PlannedPiece>, IReadOnlyDictionary<(RoadStopKind Kind, long EntityId, Mm2 Position), PlannedNode>) 6
+parameters TheGrass.Simulation.Roads.BuildRequests.JoinedBy(RoadNetwork, IRoadWorkOrderReader, GridShape, IRoadRulesReader, IReadOnlyList<PlannedPiece>) 5
+parameters TheGrass.Simulation.Roads.BuildRequests.NodesOf(PlannedNode, PlannedNode, ImmutableArray<JunctionPlatform>, ImmutableArray<RoadNodeCells>, IEnumerable<TargetCell>) 5
+parameters TheGrass.Simulation.Roads.BuildRoadHandler..ctor(RoadNetwork, IRoadWorkOrders, ITerrainReader, IRoadRulesReader, IRoadObstacleReader?) 5
+parameters TheGrass.Simulation.Roads.BuildRoadHandler.BuiltBy(in BuildRoadCommand, PlannedRoad, BuildRequests, IReadOnlyList<RoadNode>, RoadId) 5
+parameters TheGrass.Simulation.Roads.FootbridgePiers.AddBordersOf(SortedSet<long>, int, int, long, long) 5
+parameters TheGrass.Simulation.Roads.LevelledStrip.Probes(Mm2, Mm2, long, long, int) 5
+parameters TheGrass.Simulation.Roads.MoveNodeHandler..ctor(RoadNetwork, IRoadWorkOrders, ITerrainReader, IRoadRulesReader, IRoadObstacleReader?) 5
+parameters TheGrass.Simulation.Roads.PlanNodeHeights..ctor(RoadPlan, ImmutableArray<RoadSectionTopology>, RoadElevationRules, GroundSurface, Func<RoadStop, int?>) 5
+parameters TheGrass.Simulation.Roads.RoadNetwork.Create`1(int, int, int, IContentTable<TContent>, IRoadRulesReader) 5
+parameters TheGrass.Simulation.Roads.RoadPlanElevation..ctor(RoadPlan, ImmutableArray<RoadSectionTopology>, IRoadNetworkReader, IRoadRulesReader, GroundSurface) 5
+parameters TheGrass.Simulation.Roads.RoadPlanElevation.EndOfDeck(ReadOnlyMemory<Mm2>, int, int, int, bool) 5
+parameters TheGrass.Simulation.Roads.RoadPlanElevation.HeightOnSection(IRoadNetworkReader, IRoadRulesReader, GroundSurface, RoadSectionId, Mm2) 5
+parameters TheGrass.Simulation.Roads.RoadPlanEvaluator.EvaluateFirst(int, RoadPlan, IWorldReaders, PlanEvaluation, ClassedReason?) 5
+parameters TheGrass.Simulation.Roads.RoadPlanJunctions.LayPlatform(CompoundJunction, List<RoadStop>, IReadOnlyList<RoadStop>, List<int>, PlatformCheck) 5
+parameters TheGrass.Simulation.Roads.RoadPlanRamps.StepsOffDecks(ReadOnlyMemory<Mm2>, IReadOnlyList<RampedPiece>, RampLimits, SectionHeights, int) 5
+parameters TheGrass.Simulation.Roads.RoadPlanRamps.Towards(int, PlatformEnd?, long, long, Mm2) 5
+parameters TheGrass.Simulation.Roads.RoadPlanRules..ctor(int, JunctionShape, JunctionLimits, RoadElevationRules, ImmutableArray<RoadTypeLimits>, ImmutableArray<Duration>) 6
+parameters TheGrass.Simulation.Roads.RoadSectionsAgain..ctor(RoadNetwork, IRoadWorkOrderReader, ITerrainReader, IRoadRulesReader, NetworkAsBuilt?, IRoadObstacleReader?) 6
+parameters TheGrass.Simulation.Roads.RoadSectionsAgain.NodeCellsOf(RoadStop, int, List<PlannedPiece>, RoadStateReaders, RoadNodeId) 5
+parameters TheGrass.Simulation.Roads.RouteGrid..ctor(int, int, RouteGridRule, IRouteCellSource, UnderDeckRule?) 5
+parameters TheGrass.Simulation.Roads.SectionContext..ctor(IRoadNetworkReader, IRoadRulesReader, RoadPlan, SampledPlan, int) 5
+parameters TheGrass.Simulation.Roads.SiteWaterProcess..ctor(SiteWaterState, IWaterDepthPort, RoadWadingRule, int, int) 5
+parameters TheGrass.Simulation.Roads.SplitSectionHandler.HeightAt(RoadSection, int, int, long, long) 5
+parameters TheGrass.Simulation.Roads.SplitSectionHandler.HeightAt(RoadSectionId, RoadSection, ReadOnlyMemory<Mm2>, Mm2, long) 5
+parameters TheGrass.Simulation.Roads.StripRings.Of(ReadOnlySpan<Mm2>, int, StripEnd?, StripEnd?, double) 5
+parameters TheGrass.Simulation.Roads.StripRings.VerticesBetweenCuts(ReadOnlySpan<Mm2>, double, StripEnd, StripEnd, double) 5
+parameters TheGrass.Simulation.Session.SessionProcesses.Publishers(SessionBase, SessionWorldStates, SessionTerraforming, CommandQueue, GameStateChannel, IRegistrationOrder) 6
+parameters TheGrass.Simulation.Session.SessionStates.Handle(CommandQueue, SessionBase, SessionWorldStates, ResourceCommandContent, SessionTerraforming) 5
+parameters TheGrass.Simulation.Session.StockpileSheetRequests..ctor(Stockpiles, GridShape, WaterPublication, Calendar, int) 5
+parameters TheGrass.Simulation.Settlers.Lifecycle.ConceptionStep..ctor(SettlerTable, PregnancyTable, Calendar, LifecycleDefinition, ConceptionConditions, ConceptionRoll) 6
+parameters TheGrass.Simulation.Settlers.Lifecycle.LifecycleDailyChain..ctor(LifecycleDailyProcess, PartnerFormation, ConceptionStep, BirthEmitter, ICommandSink) 5
+parameters TheGrass.Simulation.Vegetation.HerbaceousDayStep.RunRowOfCells(TerrainChunk, int, ref (CellIndex Cell, int Units)[], ref int, in Day) 5
+parameters TheGrass.Simulation.Water.ChannelFlux.AlongFlow(SurfaceFlux, long, in ChannelFace, in FaceMemory, long) 5
+parameters TheGrass.Simulation.Water.ChannelFlux.Move(SurfaceFlux, in FaceSide, in FaceSide, in ChannelFace, in FaceMemory, in FaceMemory) 6
+parameters TheGrass.Simulation.Water.DitchCells..ctor(GridShape, long[], IReadOnlyDictionary<int, ChannelFace>, Action<int>?, Action<int>?) 5
+parameters TheGrass.Simulation.Water.FaceMoves..ctor(GridShape, long[], int[], DitchCells, IReadOnlyDictionary<int, ChannelFace>) 5
+parameters TheGrass.Simulation.Water.FaceMoves.Memory(int, int, int, in FaceSide, in FaceSide, WaterState) 6
+parameters TheGrass.Simulation.Water.FaceMoves.MoveDitchedFace(int, int, int, in FaceSide, SurfaceFlux, WaterState, WaterState) 7
+parameters TheGrass.Simulation.Water.FaceMoves.MoveFace(int, int, int, in FaceSide, in FaceSide, SurfaceFlux, WaterState) 7
+parameters TheGrass.Simulation.Water.FaceMoves.NeighbourFlow(int, int, int, in FaceSide, in FaceSide, WaterState) 6
+parameters TheGrass.Simulation.Water.OpenWaterEvaporation.EvaporateRow(int, WaterState, int, in EvaporationConditions, bool) 5
+parameters TheGrass.Simulation.Water.ShoreCover.At(GridShape, CellIndex, int, ReadOnlySpan<int>, WaterState, int) 6
+parameters TheGrass.Simulation.Water.SurfaceFlux.Inertial(double, double, long, double, double) 5
+parameters TheGrass.Simulation.Water.WaterChunkSummarizer.Of(GridShape, long[], DitchCells?, int, WaterState) 5
+parameters TheGrass.Simulation.Water.WaterInputSources..ctor(ITerrainReader, TerrainChangeSet, IRainSource, RiverInflow, RiverBoundary, IReadOnlyList<Elevation>) 6
+parameters TheGrass.Simulation.Water.WaterRequests.Merged`2(List<T>, Func<T, TKey>, Func<T, int>, Func<T, int, T>, Action<T>) 5
+parameters TheGrass.Simulation.Water.WaterStateHashing..ctor(WaterSimulation, WaterInputSources, WaterRequests, WaterPublication, CellWaterStates) 5
+parameters TheGrass.Simulation.World.Terraforming.ApplySegmentHandler..ctor(ITerrainReader, ITerrainEditor, WorkOrders, StockpileSurplus, IStorageSites, TerraformingParameters, ClearingOfStores?, LiveOutcrops?, IReadOnlyList<Substrate>?) 9
+parameters TheGrass.Simulation.World.Terraforming.ApplySegmentHandler.TakeRock(CellIndex, byte, int, int, out int) 5
+parameters TheGrass.Simulation.World.Terraforming.Batters..ctor(ITerrainReader, ColumnGround, double, IReadOnlyDictionary<CellIndex, PlannedCell>, StandingWalls) 5
+parameters TheGrass.Simulation.World.Terraforming.CancelWorkOrderHandler..ctor(WorkOrders, IStorageSites, EarthReservations, ClosingBatters, ClearingOfStores?) 5
+parameters TheGrass.Simulation.World.Terraforming.ClosingSurroundings..ctor(ITerrainReader, IRoadFootprintReader, IStockpileObstacles, WorkOrders, Stockpiles, IStockpileWater, TerraformingParameters) 7
+parameters TheGrass.Simulation.World.Terraforming.CommittedEarth.ReleaseIfUnwanted(WorkOrders, TerraformingParameters, WorkOrderId, IStorageSites, ExcavatedMaterials) 5
+parameters TheGrass.Simulation.World.Terraforming.EarthReservations.Lay(IReadOnlyList<CellThickness>, Heap, Heap, long, long) 5
+parameters TheGrass.Simulation.World.Terraforming.FreeWallLines.Of(ImmutableArray<Mm2>, GridShape, byte, Elevation, HashSet<CellIndex>) 5
+parameters TheGrass.Simulation.World.Terraforming.RoadWorkOrders.EvaluateAt(WorkOrderValidation, in RoadSite, ReadOnlySpan<TargetCell>, ImmutableArray<JunctionPlatform>, out RoadSite) 5
+parameters TheGrass.Simulation.World.Terraforming.RoadWorkOrders.EvaluateWith(WorkOrderValidation, RoadGroupId, ReadOnlySpan<TargetCell>, ImmutableArray<JunctionPlatform>, ImmutableArray<RoadNodeCells>) 5
+parameters TheGrass.Simulation.World.Terraforming.RockWork.Part(TerraformingParameters, RockCut, int, int, Ratio) 5
+parameters TheGrass.Simulation.World.Terraforming.StandingWalls.HasRoomBeyond(ITerrainReader, Dictionary<CellIndex, Elevation>, StandingWall, BankShape, GridCell) 5
+parameters TheGrass.Simulation.World.Terraforming.StandingWalls.IsOver(ITerrainReader, StandingWall, BankShape, GridCell, Elevation) 5
+parameters TheGrass.Simulation.World.Terraforming.StandingWalls.TryBank(ITerrainReader, Dictionary<CellIndex, Elevation>, StandingWall, BankShape, Dictionary<CellIndex, int>) 5
+parameters TheGrass.Simulation.World.Terraforming.StockpileHandler..ctor(Stockpiles, StockpilePlacement, IStorageSites, ITerrainEditor, IStockpileWater, IStockpileHaulage) 6
+parameters TheGrass.Simulation.World.Terraforming.TargetSurface.Of(ITerrainReader, IReadOnlyList<Substrate>, double, ReadOnlySpan<TargetCell>, StandingWalls?) 5
+parameters TheGrass.Simulation.World.Terraforming.UnderwaterProcess..ctor(WorkOrders, ITerrainReader, Stockpiles, IStockpileWater, TerraformingParameters, ICommandSink) 6
+parameters TheGrass.Simulation.World.Terraforming.WorkOrderValidation..ctor(ITerrainReader, IReadOnlyList<Substrate>, TerraformingParameters, IWorkOrderSites, ISurplusForecast, IStoreSites?) 6
+parameters TheGrass.Simulation.World.Terraforming.WorkOrders.AppendFirstOfGroup(IReadOnlyList<int>, bool, Func<SegmentId, bool>, Func<SegmentId, bool>, List<SegmentId>) 5
+parameters TheGrass.Simulation.World.Terraforming.WorkOrders.Create(ReadOnlySpan<SegmentDefinition>, ReadOnlySpan<CellIndex>, ReadOnlySpan<PlannedWall>, RoadGroupId, ImmutableArray<ExcavationShape>) 5
+parameters TheGrass.WaterGpu.GpuWaterChannels.Copy(Rid, Rid, int, int, int) 5
+parameters TheGrass.WaterGpu.GpuWaterCore..ctor(RenderingDevice, GpuWaterBuffers, GpuWaterChannels, GridShape, WaterSolverParameters) 5
+parameters TheGrass.WaterGpu.GpuWaterCore.Pass(long, uint, int, int, bool) 5
+parameters TheGrass.WaterGpu.GpuWaterSummary.Copy(Rid, int, Rid, int, int) 5
+parameters TheGrass.WaterGpu.GpuWaterSummary.Record(long, GpuWaterReadback, GpuWaterSources, GpuWaterCore, long) 5
