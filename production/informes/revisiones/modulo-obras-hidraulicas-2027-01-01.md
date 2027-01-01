@@ -72,6 +72,11 @@ Sesión `r1311-modulo-acequias`, solo lectura, sobre `44c4fea57`. **No se ha com
 
 Las historias con M1-M4 en su terreno son 005 (ya `Hecha`), 014, 015 y 015i. Las visuales siguen necesitando capturas aceptadas por el usuario antes de cerrarse.
 
+## Para el bloqueo de `integrar.ps1` (añadido por la principal)
+Cuentan las revisadas, las que tienen el código leído y solo les faltan capturas, y la 045a (revisión independiente propia). Faltan: 012a, 012b, 038, 015c, 016d, 016e, 035, 015a, 015b, 017a, 031, 032 y 042.
+
+Historias revisadas: 012a2, 014, 015, 015d, 015e, 015f, 015g, 015h, 015i, 016a, 017g, 036, 037, 039, 040, 041, 043, 044, 046, 050, 051, 052, 054, 055, 016b, 016c, 016f, 017f, 017h, 045a
+
 ## No mirado
 - Los sombreadores del terreno (`terrain_surface.gdshader`, `dug_field.gdshaderinc`) y `water_look.gdshaderinc`; `Terrain3DView` y `DugTileTextures`.
 - El C# de `src/WaterGpu`, `DrawingToolBinding`, `DitchView`, el panel y el selector de herramientas, y los textos de `data/locale/`.

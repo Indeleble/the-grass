@@ -396,6 +396,17 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | M1, M2 | menor | Se pierde qué cintas se rehacen al cambiar el relieve; la cinta reserva de más (`especialista-godot-acequias-2027-01-01.md`) | criterios de obras 017i | Apuntado |
 | M3 | menor | El terreno no libera sus texturas al salir del árbol (`Terrain3DView.cs:114`) | criterios de obras 045 | Apuntado |
 
+## Revisión de módulo de obras-hidraulicas (r1311, 2027-01-01)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| OM1 | serio | Cancelar una obra junto a una acequia deja el encargo en «Cerrando» para siempre | obras 056 | Lista |
+| OM2 | medio | Continuar un plano en cola deja un escalón sin avisar | obras 057 | Lista |
+| OM3 | medio | Una acequia puede cortar la plataforma de un cruce llano | decisión del usuario: calcular ya o esperar a 052a/052b | Por decidir |
+| OM4 | medio | Acopios y acequias no se ven entre sí | decisión del usuario; luego historia | Por decidir |
+| OM5 | menor | Al confirmar no se compara el fondo visto | obras 057 | Lista |
+| OM6 | menor | La cinta rehecha no avisa a quien la dibuja (igual que M1 de Godot) | criterios de obras 017i | Apuntado |
+
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
 El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
