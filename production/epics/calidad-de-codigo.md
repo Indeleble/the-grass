@@ -37,8 +37,8 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 004 | [Los tests de arquitectura vigilan los ensamblados que faltan](../stories/calidad-de-codigo/historia-004-guardas-de-arquitectura-que-faltan.md) | Lógica | M | 2 | — | Lista |
 | 005 | [El build para de verdad las faltas de estilo](../stories/calidad-de-codigo/historia-005-el-build-vigila-el-estilo.md) | Datos | S | 2 | — | Lista |
 | 006 | [Game no puede llegar al estado de trabajo de la simulación](../stories/calidad-de-codigo/historia-006-game-no-llega-al-estado-de-trabajo.md) | Lógica | S | 4 | herramientas 162-2 (mismo archivo) | Lista |
-| 007 | [La región del plano se declara y se espera en un solo sitio](../stories/calidad-de-codigo/historia-007-la-region-del-plano-una-sola-vez.md) | Lógica | S | 4 | — | Lista |
-| 008 | [Preguntar por el plano y caducar la respuesta, en un solo sitio](../stories/calidad-de-codigo/historia-008-la-pregunta-del-plano-una-sola-vez.md) | Lógica | M | 4 | 007 | Bloqueada (007) |
+| 007 | [La región del plano se declara y se espera en un solo sitio](../stories/calidad-de-codigo/historia-007-la-region-del-plano-una-sola-vez.md) | Lógica | S | 4 | — | Implementada |
+| 008 | [Preguntar por el plano y caducar la respuesta, en un solo sitio](../stories/calidad-de-codigo/historia-008-la-pregunta-del-plano-una-sola-vez.md) | Lógica | M | 4 | 007 | Implementada |
 | 009 | [Terreno y acequias confirman con el mismo código](../stories/calidad-de-codigo/historia-009-confirmar-terreno-y-acequias-igual.md) | Lógica | M | 3 | 008 | Bloqueada (008) |
 | 010 | [Caminos confirma con el mismo código que las demás](../stories/calidad-de-codigo/historia-010-caminos-confirma-con-el-mismo-codigo.md) | Lógica | M | 4 | 009 | Bloqueada (009) |
 | 011 | [El ratón y Enter de las herramientas, en un solo sitio](../stories/calidad-de-codigo/historia-011-el-raton-de-las-herramientas-una-sola-vez.md) | UI | M | 4 | herramientas 162 y 162-2 | Bloqueada (162 y 162-2 de herramientas) |
