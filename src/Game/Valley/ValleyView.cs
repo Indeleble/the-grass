@@ -8,7 +8,6 @@ using TheGrass.Game.Tools;
 using TheGrass.Game.Water;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 
@@ -38,19 +37,15 @@ public partial class ValleyView : Node3D
     private RoadEditNode _roadEdit = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
-    private BuiltWallsNode _builtWalls = null!;
-    private Terrain.FootbridgeView _footbridges = null!;
-    private Action? _showFootbridges;
+    private ValleyStructures _structures = null!;
     private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
-    private WaterSurfaceView _water = null!;
-    private Action? _attachWater;
+    private ValleyWater _water = null!;
     private Func<MapSkirt>? _skirtSource;
     private MapSkirt? _skirt;
     private SkirtStaleness? _skirtStaleness;
     private ViewMirror? _mirror;
-    private Action<LayerId, int>? _layOnNewGround;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
     private Action? _writeRoadSample;
@@ -60,7 +55,6 @@ public partial class ValleyView : Node3D
     {
         _terrain = GetNode<Terrain3DView>("Terrain");
         _camera = GetNode<CameraNode>("Camera");
-        _water = GetNode<WaterSurfaceView>("Water");
         _host = GetNode<SessionHost>("/root/SessionHost");
         _texts = GetNode<GameTexts>("/root/Texts");
         _clockLabel = new ClockLabel();
@@ -73,10 +67,8 @@ public partial class ValleyView : Node3D
         AddChild(_roadEdit);
         _terrainTool = new TerrainToolNode();
         AddChild(_terrainTool);
-        _builtWalls = new BuiltWallsNode();
-        AddChild(_builtWalls);
-        _footbridges = new Terrain.FootbridgeView();
-        AddChild(_footbridges);
+        _structures = new ValleyStructures();
+        AddChild(_structures);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
         var ui = new CanvasLayer();
         ui.AddChild(_toolBar);
@@ -116,8 +108,8 @@ public partial class ValleyView : Node3D
         _focus = _camera.UploadFocus;
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
-        ShowTheWater();
-        ShowWhatStands();
+        _water.Frame(_feed.Built, _host.WaterSurface);
+        _structures.Frame(_feed.Built);
 #if TOOLS
         // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
         if (_writeRoadSample is not null && _feed.Built)
@@ -140,7 +132,6 @@ public partial class ValleyView : Node3D
         if (_mirror is not null)
         {
             _mirror.ChunkApplied -= _skirtStaleness!.Mark;
-            _mirror.ChunkApplied -= _layOnNewGround;
         }
 
         _uploader?.Dispose();
@@ -204,7 +195,7 @@ public partial class ValleyView : Node3D
         _mirror = mirror;
         _skirtStaleness = new SkirtStaleness(layout);
         mirror.ChunkApplied += _skirtStaleness.Mark;
-        var water = new WaterCeilingMirror(layout);
+        _water = new ValleyWater(GetNode<WaterSurfaceView>("Water"), layout);
         _previewWorker = new PreviewWorker();
         var tools = new ValleyTools(game, _camera, _texts, _toolBar, _previewWorker);
         var selector = tools.Selector;
@@ -224,7 +215,7 @@ public partial class ValleyView : Node3D
         var ditches = new ValleyDitches(ditchSource.Field, ground, _terrain.Ditches, view.Ditch.TilesPerFrameMax);
         var consumers = new ValleyConsumers
         {
-            Water = water,
+            Water = _water.Ceiling,
             Roads = roadField,
             Walls = builtWalls,
             Greenery = grass,
@@ -235,7 +226,7 @@ public partial class ValleyView : Node3D
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
-        _camera.Attach(new TerrainHeightSampler(relief, layout), water, layout, game);
+        _camera.Attach(new TerrainHeightSampler(relief, layout), _water.Ceiling, layout, game);
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(selector, _texts.Catalogue);
         _camera.ActiveProfile = () => selector.ActiveProfile;
@@ -251,33 +242,10 @@ public partial class ValleyView : Node3D
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
-        // The sheet is cut by what is dug and by the ditches: else the river would show inside a dry one beside it.
-        _attachWater = () =>
-        {
-            var sheet = _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
-            _terrain.ShareDug(sheet);
-            _terrain.ShareDitches(sheet);
-        };
+        _water.Mount(_terrain, ground, BaseGameContent.WaterView(game.Content));
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
-        // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
-        // it (story 088d3b2), and so are the built walls, which only mind the chunks around them (story 088d4b).
-        var (sight, walls) = (mounted.Sight, mounted.Walls);
-        var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround) { Demolition = mounted.Demolition };
-        _builtWalls.Attach(built, BaseGameContent.DrawingTool(game.Content).PlanView);
-        var footbridges = FootbridgesOf(view.Footbridge, footbridgeTypeId, ground);
-        _showFootbridges = () => ShowTheFootbridges(footbridges, roadField);
-        _layOnNewGround = (layer, chunk) =>
-        {
-            built.OnChunkApplied(layer, chunk);
-            footbridges.OnChunkApplied(layer, chunk);
-            if (layer == relief.Id)
-            {
-                sight.GroundChanged();
-                walls.Refresh();
-            }
-        };
-        mirror.ChunkApplied += _layOnNewGround;
+        _structures.Mount(game, mounted, new StructureSources(builtWalls, roadField, mirror, ground));
         _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
         _showProblems = ProblemsOf(tools.RoadsFeed, mounted.Terrain);
@@ -314,47 +282,6 @@ public partial class ValleyView : Node3D
             ofRoads.Frame(roads.Outcome);
             ofTerrain.Frame(terrain.Outcome);
         };
-    }
-
-    // The blocks of the water are bounded by the ground, so they wait for it; the texture is asked for every frame, so
-    // the water is drawn without a step and follows another game or a load (CA-H026-9).
-    private void ShowTheWater()
-    {
-        if (_attachWater is not null && _feed!.Built)
-        {
-            _attachWater();
-            _attachWater = null;
-        }
-
-        _water.Show(_host.WaterSurface);
-    }
-
-    // The walls and the footbridges stand on the ground, so they wait for it; asked after the publications, which bring
-    // the ground and what stands on it.
-    private void ShowWhatStands()
-    {
-        if (_feed!.Built)
-        {
-            _builtWalls.Frame();
-            _showFootbridges?.Invoke();
-        }
-    }
-
-    private FootbridgeSight FootbridgesOf(
-        Content.FootbridgeView look, int? footbridgeTypeId, TerrainHeightSampler ground)
-    {
-        _footbridges.Attach(Color.Color8(look.Colour.Red, look.Colour.Green, look.Colour.Blue));
-        var shape = new FootbridgeShape(look.DeckThicknessMm, look.PierSideMm);
-
-        return new FootbridgeSight(footbridgeTypeId, shape, ground.HeightAt);
-    }
-
-    private void ShowTheFootbridges(FootbridgeSight sight, ValleyRoadField roads)
-    {
-        if (sight.TakeDrawing(roads.Network) is { } meshes)
-        {
-            _footbridges.Show(meshes);
-        }
     }
 
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
