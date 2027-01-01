@@ -53,6 +53,9 @@ public sealed class DitchOptions
     private readonly (int Min, int Max, int Step) _intakeRange;
     private readonly (int Min, int Max, int Step) _slopeRange;
 
+    // Only the preview of the plan knows it.
+    private Func<int?> _jointIntake = () => null;
+
     public DitchOptions(ToolPlan plan, DitchLimits limits, DitchSteps steps)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -83,7 +86,14 @@ public sealed class DitchOptions
     public int Depth { get; private set; }
 
     /// <summary>Under the shore at the face of the high side, in units of elevation.</summary>
-    public int IntakeDepth => Bed.IntakeDepth ?? DepthOfTheIntake;
+    public int IntakeDepth => Bed.IntakeDepth ?? UntouchedIntake;
+
+    /// <summary>The intake that meets the ditch the stroke in progress carries on from, which it has while the player
+    /// does not touch it, in units of elevation; null if none.</summary>
+    public int? JointIntake => _jointIntake();
+
+    /// <summary>Says where <see cref="JointIntake"/> comes from; until then there is none.</summary>
+    internal void TakeJointIntakeFrom(Func<int?> source) => _jointIntake = source;
 
     /// <summary>Fall of the bed per metre of ditch.</summary>
     public Ratio Slope => Bed.Slope;
@@ -120,6 +130,9 @@ public sealed class DitchOptions
             ChangeBed(Bed.LevelChoice != isLevel, Bed with { LevelChoice = isLevel });
         }
     }
+
+    // What no touch means: the bed of the ditch it carries on from, or else its own depth.
+    private int UntouchedIntake => JointIntake ?? DepthOfTheIntake;
 
     // The plan has one since the constructor registered it.
     private StrokeBed Bed => _plan.Bed!.Value;
@@ -182,11 +195,11 @@ public sealed class DitchOptions
         Change(next != previous, () => Depth = next, () => Depth = previous);
     }
 
-    // [PREGUNTA: aplicada la recomendada] Only the buttons of the intake make it equal to the depth again; a depth
-    // that passes over a touched intake leaves it touched.
+    // [PREGUNTA: aplicada la recomendada] Only the buttons of the intake leave it untouched again, back at the value it
+    // had; a depth that passes over a touched intake leaves it touched.
     private void SetIntake(int next)
     {
-        int? chosen = next == DepthOfTheIntake ? null : next;
+        int? chosen = next == UntouchedIntake ? null : next;
         ChangeBed(next != IntakeDepth, TakenOffLevel with { IntakeDepth = chosen });
     }
 
@@ -214,9 +227,12 @@ public sealed class DitchOptions
 
     private static Ratio SlopeOf(int units) => new(units, SlopeUnitsPerMetrePerMetre);
 
-    private static int Up(int value, (int Min, int Max, int Step) range) => Math.Min(range.Max, value + range.Step);
+    // A joint may ask for an intake past the deepest: that is not raised, and lowered it comes back in range.
+    private static int Up(int value, (int Min, int Max, int Step) range) =>
+        Math.Max(value, Math.Min(range.Max, value + range.Step));
 
-    private static int Down(int value, (int Min, int Max, int Step) range) => Math.Max(range.Min, value - range.Step);
+    private static int Down(int value, (int Min, int Max, int Step) range) =>
+        Math.Clamp(value - range.Step, range.Min, range.Max);
 
     private static int Millimetres(double metres) => Rounded(metres, MillimetresPerMetre);
 

@@ -13,7 +13,7 @@ namespace TheGrass.Simulation.Preview;
 
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
 /// <param name="IntakeDepthUnits">The depth of the bed under the shore at the high side of the trace; null to dig it at
-/// the depth of the ditch.</param>
+/// the depth of the ditch, or at what meets the bed of one it carries on from.</param>
 /// <param name="AtLevel">Whether the player wants its whole bed at one height, its depth under the lowest ground it
 /// runs on, with neither intake nor slope; null to leave it to its ends.</param>
 public sealed record DitchTrace(
@@ -40,6 +40,10 @@ public sealed record DitchTracePreview(
     /// <summary>The place in the plan of the trace it comes from.</summary>
     public int Source { get; init; }
 
+    /// <summary>The intake that meets the ditch it carries on from, which it has while the player chooses none; also
+    /// told when one is chosen. Null if there is none to meet, and in a ditch no chosen intake goes to.</summary>
+    public int? JointIntakeUnits { get; init; }
+
     /// <summary>Whether its bed was taken at one height, chosen or not (rule 32).</summary>
     public bool IsLevel { get; init; }
 }
@@ -63,13 +67,15 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks));
         var survey = new DitchSurvey(types, terrain, faces);
         var holes = new DitchHoles(capture, terrain);
+        var joints = new DitchJoints(types, capture, holes);
         var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
         for (var source = 0; source < plan.Traces.Length; source++)
         {
             foreach (var part in PartsOf(plan.Traces[source], holes, terrain))
             {
-                var preview = PreviewOf(part, survey) with { Source = source };
+                var preview = PreviewOf(part, survey, joints) with { Source = source };
                 planned.UnionWith(preview.Order?.Faces ?? []);
+                joints.Plan(preview.Order is null ? [] : preview.Levels);
                 previews.Add(preview);
             }
         }
@@ -116,20 +122,26 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
 
         var ditches = DitchesOf(trace, cuts, surfaces);
 
-        return [.. cuts.Select((cut, i) => PartOf(ditches[i], cut, faces, opened))];
+        return [.. cuts.Select((cut, i) =>
+            PartOf(ditches[i].Trace, cut, faces, opened) with { TakesIntake = ditches[i].TakesIntake })];
     }
 
     // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth; but
     // having chosen one leaves none of them to its ends.
-    private static DitchTrace[] DitchesOf(DitchTrace drawn, IReadOnlyList<DitchCut> cuts, int[] surfaces)
+    private static (DitchTrace Trace, bool TakesIntake)[] DitchesOf(
+        DitchTrace drawn, IReadOnlyList<DitchCut> cuts, int[] surfaces)
     {
         DitchTrace[] ditches = [.. cuts.Select(cut => StretchOf(drawn, cut.Stretch, surfaces))];
         var high = HighEndOf(cuts, ditches, surfaces);
-        var atLevel = drawn.AtLevel ?? (drawn.IntakeDepthUnits is null ? null : false);
 
-        return [.. ditches.Select((ditch, i) =>
-            i == high ? ditch : ditch with { IntakeDepthUnits = null, AtLevel = atLevel })];
+        return [.. ditches.Select((ditch, i) => i == high ? (ditch, true) : (WithoutIntake(ditch), false))];
     }
+
+    private static DitchTrace WithoutIntake(DitchTrace ditch) => ditch with
+    {
+        IntakeDepthUnits = null,
+        AtLevel = ditch.AtLevel ?? (ditch.IntakeDepthUnits is null ? null : false),
+    };
 
     // The ditch with the higher end of the whole trace, told by the ground its end face runs on: the shore in a mouth.
     private static int HighEndOf(IReadOnlyList<DitchCut> cuts, DitchTrace[] ditches, int[] surfaces)
@@ -181,7 +193,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return drawn with { Profile = profile };
     }
 
-    private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey)
+    private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey, DitchJoints joints)
     {
         var (trace, opened) = part;
         if (part.Refusal is { } refusal)
@@ -189,7 +201,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var (built, order, result, isLevel) = DitchDirection.Downhill(trace, survey);
+        var run = DitchDirection.Downhill(trace, survey, joints);
+        var (built, order, result, isLevel) = run;
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
@@ -202,6 +215,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             [.. result.Levels])
         {
             IsLevel = isLevel,
+            JointIntakeUnits = part.TakesIntake ? DitchDirection.JointIntakeOf(trace, run, survey, joints) : null,
         };
     }
 
@@ -279,5 +293,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
     {
         // Why it cannot even be cut from the drawn trace.
         public DitchFinding? Refusal { get; init; }
+
+        // Whether the intake chosen for the drawn trace is that of this ditch.
+        public bool TakesIntake { get; init; } = true;
     }
 }

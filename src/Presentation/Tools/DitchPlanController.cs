@@ -59,6 +59,11 @@ public sealed class DitchPlanController
     private ImmutableArray<PlanStroke> _strokes = [];
     private ImmutableArray<int> _chunks = [];
 
+    // The intake of the joint of the stroke in progress, and the plan and answer it was last looked up for.
+    private int _jointVersion = -1;
+    private PreviewResult? _jointAnswer;
+    private int? _jointIntake;
+
     public DitchPlanController(DitchTool tool, CaptureBuilder capture, OrderTracker orders, DitchToolWorld world)
     {
         ArgumentNullException.ThrowIfNull(tool);
@@ -72,6 +77,7 @@ public sealed class DitchPlanController
         _seen = new PreviewQuery<DitchPlan>(_preview, newExecutor());
         _confirmation = new DitchConfirmation(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()), orders);
         Ghost = new DitchGhost(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()));
+        tool.Options.TakeJointIntakeFrom(JointIntake);
     }
 
     public ToolPlan Plan => _tool.Plan;
@@ -256,6 +262,40 @@ public sealed class DitchPlanController
         var parts = detail.Traces.Where(trace => trace.Source == strokes.Length - 1).ToArray();
 
         return parts.Length == 0 ? null : parts.All(trace => trace.IsLevel);
+    }
+
+    // Asked every frame. While the answer is not here the last one stays, so that pressing a button twice goes on from
+    // what it showed.
+    private int? JointIntake()
+    {
+        var answer = View;
+        if (_jointVersion == Plan.Version && ReferenceEquals(_jointAnswer, answer))
+        {
+            return _jointIntake;
+        }
+
+        (_jointVersion, _jointAnswer) = (Plan.Version, answer);
+        if (Plan.CurrentPlanStroke is not { } stroke || !Plan.WouldKeep(stroke))
+        {
+            _jointIntake = null;
+        }
+        else if (answer is not null)
+        {
+            _jointIntake = JointIntakeIn(answer);
+        }
+
+        return _jointIntake;
+    }
+
+    // Of the ditches a hole parts the last stroke into, only the one the intake goes to tells it.
+    private int? JointIntakeIn(PreviewResult answer)
+    {
+        var inProgress = Strokes().Length - 1;
+
+        return _preview.DetailOf(answer)?.Traces
+            .Where(trace => trace.Source == inProgress)
+            .Select(trace => trace.JointIntakeUnits)
+            .FirstOrDefault(intake => intake is not null);
     }
 
     private void Ask()

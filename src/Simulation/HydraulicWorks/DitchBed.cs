@@ -136,7 +136,7 @@ public static class DitchBed
         return depth >= type.MinIntakeDepthUnits && depth <= type.MaxDepthUnits;
     }
 
-    // The slope times the length, rounded once.
-    private static Int128 DropOf(Ratio slope, int lengthMm) =>
+    // The slope times the length, rounded once. Internal so that the preview meets a joint with the fall of F1.
+    internal static Int128 DropOf(Ratio slope, int lengthMm) =>
         Exact.Rounded((Int128)slope.Numerator * lengthMm * UnitsPerMm, slope.Denominator);
 }
