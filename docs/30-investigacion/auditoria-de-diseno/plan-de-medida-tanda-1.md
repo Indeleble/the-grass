@@ -78,3 +78,9 @@ Total: de 3 a 5 horas, 2,5 a 4 de ellas sin compilar ni jugar a la vez. Se dan l
 1. **Decidido (2027-01-01):** valen los umbrales de la tabla.
 2. **Decidido (2027-01-01):** se crea `prototypes/spike-sellado-del-suelo/`, con P1 a P7.
 3. **Decidido (2027-01-01):** la lluvia puede sacar el río a la vega en un año normal, sin llegar nunca al rellano de inicio.
+
+## Decisiones tras la primera pasada (2027-01-01)
+- El agua que ya corre puede infiltrarse (variante S): el sellado solo frena la lluvia que cae.
+- Se acepta que la arcilla cubierta en pendiente escurra un 5,5 %.
+- La cubierta seca solo protege del sellado; no hace que el suelo trague como con planta viva.
+- El suelo rico tiene que notarse en todos los sustratos. Antes, investigar con datos reales cuánta materia orgánica puede tener un suelo y cómo cambia lo que retiene (la grava es difícil de mejorar).
