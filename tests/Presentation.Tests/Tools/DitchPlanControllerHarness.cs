@@ -22,7 +22,7 @@ internal sealed class DitchHarness
     public DitchHarness(bool holdTheView = false, bool holdTheGhost = false)
     {
         _ground = new TerrainHarness { Occupancy = (byte)CellOccupancy.None };
-        _ground.Register(new NoDitches());
+        _ground.Register(new BuiltDitches(this));
         Plan = new ToolPlan(1_000);
         Options = new DitchOptions(
             Plan,
@@ -54,6 +54,9 @@ internal sealed class DitchHarness
     public static IContentTable<DitchType> Types { get; } = new EarthDitches();
 
     public ToolPlan Plan { get; }
+
+    /// <summary>The ditches already built, as published.</summary>
+    public PublishedDitches Built { get; private set; } = new([]);
 
     public DitchOptions Options { get; }
 
@@ -102,6 +105,22 @@ internal sealed class DitchHarness
         Plan.FinishStroke();
     }
 
+    /// <summary>A level ditch already built along a row, between the centres of two cells.</summary>
+    public void Build(int row, int fromColumn, int toColumn, int depth)
+    {
+        var columns = Enumerable.Range(fromColumn, toColumn - fromColumn + 1).ToArray();
+        var z = CentreOf(row);
+        Built = new([
+            new PublishedDitch(
+                Id: 1, TypeId: 0, WidthMm: 500, [new(CentreOf(fromColumn), z), new(CentreOf(toColumn), z)],
+                [.. columns.Skip(1).Select(_ => new PublishedDitchFace(
+                    GridResolve.CellSizeMm, TerrainHarness.Ground - depth))],
+                [.. columns.Select(column => new CellIndex((row * TerrainHarness.Shape.WidthCells) + column))]),
+        ]);
+    }
+
+    private static int CentreOf(int cell) => (cell * GridResolve.CellSizeMm) + (GridResolve.CellSizeMm / 2);
+
     /// <summary>A finished trench over the cells of a column, which a ditch stops at.</summary>
     public void DigTrench(int column, int fromRow = 18, int toRow = 22)
     {
@@ -143,13 +162,11 @@ internal sealed class DitchHarness
     }
 
     // The game publishes the ditches even with none, and the evaluator asks for them.
-    private sealed class NoDitches : IStatePublisher
+    private sealed class BuiltDitches(DitchHarness harness) : IStatePublisher
     {
-        private readonly PublishedDitches _none = new([]);
-
         public string PublisherId => "ditches.traces";
 
-        public void Publish(in PublishContext context, PublicationWriter writer) => writer.Share(_none);
+        public void Publish(in PublishContext context, PublicationWriter writer) => writer.Share(harness.Built);
     }
 
     private sealed class EarthDitches : IContentTable<DitchType>

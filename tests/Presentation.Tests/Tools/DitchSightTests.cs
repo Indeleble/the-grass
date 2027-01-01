@@ -329,6 +329,43 @@ public class DitchSightTests
         Assert.Equal($"0.5{Nbsp}m", _sight.OptionRows()[0].Value);
     }
 
+    // Story 015i: the answer comes after the click, with no step of the plan.
+    [Fact]
+    public void WhenTheAnswerTellsTheIntakeOfAJoint_ThePanelAndTheCursorWriteIt()
+    {
+        _ditch.Options.Shallow();
+        _ditch.Options.Shallow();
+        _ditch.Build(row: 20, fromColumn: 20, toColumn: 25, depth: 5_000);
+        _ditch.Draw((51, Z), (61, Z));
+        Frame(ToolKind.Ditches);
+        var version = _sight.OptionsVersion;
+        Assert.Equal($"0.5 × 0.3{Nbsp}m · 0{Nbsp}%", _sight.CursorText);
+
+        Answer();
+
+        Assert.NotEqual(version, _sight.OptionsVersion);
+        Assert.Equal(_sight.OptionsVersion, _sight.OptionsVersion);
+        Assert.Equal($"0.50{Nbsp}m", _sight.OptionRows()[2].Value);
+        Assert.Equal($"0.5 × 0.3{Nbsp}m · 0{Nbsp}% · intake 0.50{Nbsp}m", _sight.CursorText);
+    }
+
+    [Fact]
+    public void AFrameWithAStrokeInProgress_AllocatesNothingForItsOptions()
+    {
+        _ditch.Draw((40, Z), (50, Z));
+        Answer();
+        _ = (_sight.CursorText, _sight.OptionsVersion);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 100; frame++)
+        {
+            _ = _sight.CursorText;
+            _ = _sight.OptionsVersion;
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     [Theory]
     [InlineData(ToolKind.Terrain)]
     [InlineData(null)]

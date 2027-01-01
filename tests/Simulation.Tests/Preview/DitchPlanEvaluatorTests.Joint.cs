@@ -237,6 +237,78 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.True(world.Send(plan.Command!.Value).Applied);
     }
 
+    // What the buttons of the intake start from: it does not depend on what the player has chosen since.
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(Intake, null)]
+    [InlineData(Intake, false)]
+    [InlineData(null, true)]
+    public void Evaluate_ContinuingADitch_TellsTheIntakeThatMeetsIt(int? chosen, bool? atLevel)
+    {
+        var world = new World();
+        BuildFlat(world, Middle(), LevelDepth);
+
+        var preview = Assert.Single(world.Evaluate(
+            FlatTrace(EastOfTheMiddle(), DepthUnits) with { IntakeDepthUnits = chosen, AtLevel = atLevel }));
+
+        Assert.Equal(LevelDepth, preview.JointIntakeUnits);
+    }
+
+    // The joint is at the low side, and the fall of seven faces is on the way.
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Intake)]
+    public void Evaluate_JoinedAtItsLowSide_TellsTheIntakeAtTheHighSide(int? chosen)
+    {
+        var world = new World(height: cell => cell.Value % Side >= 10 ? Ground + 3_000 : Ground);
+        BuildFlat(world, WestOfTheMiddle(), LevelDepth);
+
+        var preview = Assert.Single(world.Evaluate(FlatTrace(LongEast(), DepthUnits) with
+        {
+            Slope = new Ratio(2_000, 1_000_000),
+            IntakeDepthUnits = chosen,
+        }));
+
+        Assert.Equal(3_000 + LevelDepth - (40 * 7), preview.JointIntakeUnits);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Intake)]
+    public void Evaluate_WithNothingToContinue_TellsNoIntakeOfAJoint(int? chosen)
+    {
+        var world = new World();
+        BuildFlat(world, LongEast(), LevelDepth);
+        var branch = Line(new(17_000, 11_000), new(17_000, 21_000));
+
+        var preview = Assert.Single(world.Evaluate(
+            FlatTrace(branch, DepthUnits) with { IntakeDepthUnits = chosen }));
+
+        Assert.Null(preview.JointIntakeUnits);
+    }
+
+    // The chosen intake goes to the ditch with the high end of the trace, and the joint is that of the other.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Evaluate_AcrossAHole_TellsTheIntakeOnlyOfTheDitchThatTakesTheChosenOne(bool isJoinedAtTheHighEnd)
+    {
+        var westRise = isJoinedAtTheHighEnd ? 1_000 : -1_000;
+        var world = new World(height: cell => (cell.Value % Side) switch
+        {
+            8 => Ground - HoleDepth,
+            <= 6 => Ground + westRise,
+            _ => Ground,
+        });
+        world.Water.Add(Cell(8, 5));
+        BuildFlat(world, WestOfTheMiddle(), LevelDepth);
+
+        var previews = world.Evaluate(FlatTrace(LongEast(), DepthUnits));
+
+        Assert.Equal(2, previews.Length);
+        Assert.Equal(isJoinedAtTheHighEnd ? 1 : 0, previews.Count(preview => preview.JointIntakeUnits is not null));
+    }
+
     private static DitchTrace FlatTrace(Stroke stroke, int depth) =>
         Trace(stroke, Standard with { DepthUnits = depth }) with { Slope = new Ratio(0, 1) };
 

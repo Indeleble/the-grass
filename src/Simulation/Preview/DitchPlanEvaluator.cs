@@ -40,6 +40,10 @@ public sealed record DitchTracePreview(
     /// <summary>The place in the plan of the trace it comes from.</summary>
     public int Source { get; init; }
 
+    /// <summary>The intake that meets the ditch it carries on from, which it has while the player chooses none; also
+    /// told when one is chosen. Null if there is none to meet, and in a ditch no chosen intake goes to.</summary>
+    public int? JointIntakeUnits { get; init; }
+
     /// <summary>Whether its bed was taken at one height, chosen or not (rule 32).</summary>
     public bool IsLevel { get; init; }
 }
