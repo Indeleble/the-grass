@@ -438,6 +438,11 @@ public sealed partial class DitchPlanEvaluatorTests
         public DitchPlanPreview EvaluatePlan(params DitchTrace[] traces) =>
             EvaluateIn(Enumerable.Range(0, Shape.ChunkCount).Select(chunk => new TerrainChunk(chunk)), traces);
 
+        public DitchPlanPreview EvaluateAfter(DitchPlanPreview queued, params DitchTrace[] traces) =>
+            new DitchPlanEvaluator(_types, _rules).Evaluate(
+                new DitchPlan([.. traces]) { Queued = [.. queued.Traces.SelectMany(ditch => ditch.Levels)] },
+                Capture(Enumerable.Range(0, Shape.ChunkCount).Select(chunk => new TerrainChunk(chunk))));
+
         public DitchPlanPreview EvaluateIn(IEnumerable<TerrainChunk> captured, params DitchTrace[] traces) =>
             new DitchPlanEvaluator(_types, _rules).Evaluate(new DitchPlan([.. traces]), Capture(captured));
 

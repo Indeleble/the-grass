@@ -2,11 +2,11 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M2 (medio) y M5 (menor)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1315-057
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -38,7 +38,16 @@ La vista previa no entra en el hash; se comprueba con el punto del día 1.
 - Depende de: —.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (antes de implementar; solo estaba la propiedad `DitchPlan.Queued`, sin efecto):
+`dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~DitchPlanEvaluatorTests"` (2 fallan, 190 pasan)
+- `Evaluate_ContinuingAQueuedDitch_IsAsIfBothWereOnePlan`: `Assert.Equal() Failure: Collections differ` (esperado Bed 95000, actual 97000: el escalón).
+- `Evaluate_OverAFaceOfAQueuedDitch_SaysItHasOne`: `Assert.Single() Failure: The collection was empty` (sin motivo de cara ocupada).
+
+`dotnet test tests/Presentation.Tests -m:1 --filter "FullyQualifiedName~DitchPlanControllerQueuedTests"` (5 fallan de 5)
+- `ContinuingAQueuedDitch_SendsTheSameAsBothAtOnce` y `OverAFaceOfAQueuedDitch_ThePreviewSaysSoAndNothingIsSent`: `Assert.Single() Failure: The collection was empty`.
+- `TheGhost_FromAQueuedDitch_TakesItsBed`: `Assert.Equal() Failure` (esperado 995000, actual 997000).
+- `Confirm_IfTheBedChanged_SendsNothing` y `Confirm_IfTheMouthsChanged_SendsNothing`: `Assert.Empty() Failure: Collection was not empty` (se manda sin avisar).
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
