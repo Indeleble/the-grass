@@ -98,7 +98,7 @@ Los plazos son una hipótesis para probar.
 Podar y dejar la poda en el sitio; plantar varias especies de una vez; que las terrazas abandonadas se caigan. Las tres son reales y ninguna queda cerrada por lo que se propone aquí.
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿El arbusto protege al arbolito con una regla propia?**
+1. **Decidido por el usuario, 2027-01-01: A.** ¿El arbusto protege al arbolito con una regla propia?
    - **A (recomendada):** sí: la planta recién nacida sufre más la sed a pleno sol. Convierte el matorral en aliado.
    - B: no; que baste con la sombra y la humedad actuales. Sobre papel, casi no se notaría.
 2. **[PREGUNTA] ¿Acolchar es un trabajo que el jugador puede pedir?**
