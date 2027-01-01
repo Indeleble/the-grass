@@ -279,6 +279,10 @@ msgstr "A footbridge cannot cross over a building"
 msgid "tools.reason.deck_over_stockpile"
 msgstr "A footbridge cannot cross over a stockpile"
 
+#. Why a stockpile cannot be placed: a ditch runs along one of its cells.
+msgid "tools.stockpile_reason.ditch_in_footprint"
+msgstr "There is a ditch here: nothing can be stockpiled on it"
+
 #. A road or a footbridge that meets a footbridge away from its ends.
 msgid "tools.reason.junction_on_crossing"
 msgstr "A footbridge can only be met at its ends"

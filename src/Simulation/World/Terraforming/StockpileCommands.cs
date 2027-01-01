@@ -73,6 +73,8 @@ public static class StockpileRejections
     public static ReasonCode NotEmpty => new(13);
 
     public static ReasonCode NoSuchSite => new(14);
+
+    public static ReasonCode DitchInFootprint => new(15);
 }
 
 public static class StockpileCommands
