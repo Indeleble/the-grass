@@ -2,7 +2,7 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M3 (medio)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -69,3 +69,6 @@ Revisión independiente: `production/informes/revisiones/previa-r1325-059.md` (e
 1. La vista previa rehacía las plataformas de toda la red en cada evaluación: se guardan por red publicada.
 2. Una pasarela no miraba la plataforma del cruce que forma: ahora sí, sin su franja.
 3. Tests de la rama de pasarela y del quiebro.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: solo logica; el usuario pide cerrar lo que se pueda.
