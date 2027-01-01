@@ -45,7 +45,7 @@ internal static class DitchDirection
 
     /// <summary>The ditch of a trace, the way the ground gives it (rule 3).</summary>
     // The bed only falls from the first face, so a ditch starts at its higher end; with both as high, at the one that
-    // digs less, and then at the one in the cell of lower index.
+    // leaves no step at a joint, then at the one that digs less, and then at the one in the cell of lower index.
     public static Run Downhill(DitchTrace trace, DitchSurvey survey, DitchJoints joints)
     {
         var ahead = RunOf(trace, survey, joints);
