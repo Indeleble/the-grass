@@ -107,7 +107,7 @@ Podar y dejar la poda en el sitio; plantar varias especies de una vez; que las t
 3. **Decidido por el usuario, 2027-01-01: A.** ¿Las medias lunas entran como patrón que se pinta en una ladera?
    - **A (recomendada):** primero solo la zanja a nivel, que casi está hecha y rinde igual o más; las medias lunas, después, si se echan en falta.
    - B: las dos desde el principio.
-4. **[PREGUNTA] ¿Aceptas que ninguna obra de ladera dé verde en pleno verano?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿Aceptas que ninguna obra de ladera dé verde en pleno verano?
    - **A (recomendada):** sí; para agosto hacen falta río, agua guardada o árboles de raíz honda.
    - B: no; hacer que las obras de ladera basten también en verano.
 
