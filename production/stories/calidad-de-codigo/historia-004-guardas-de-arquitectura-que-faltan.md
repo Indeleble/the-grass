@@ -49,7 +49,14 @@ Ninguna de esta épica. Espera a `r1330-escalon` (reclama `tests/Simulation.Test
 - `AnAlertThatDoesNotComeFromTheCatalogue_Fails` (5 casos): `Assert.Single() Failure: The collection was empty`
 
 Deuda TD-198 (commit aparte): `ALiteralGivenToATextMethod_Fails` daba `Assert.Single() Failure: The collection was empty`.
+
+Arreglos de la revisión `previa-r1373-calidad-004` (commits de test aparte y antes):
+- H1 y H4, `NoLiteralsInCodeTests` (Con error: 21, Superado: 64): `Assert.Single() Failure: The collection was empty` en las 4 alertas con texto unido y en los 17 casos de método de texto.
+- H2 y H3, `ClockAndRandomOutsideSimulationTests` y `SimulationThreadsAndFilesTests` (Con error: 14, Superado: 28): `Assert.Contains() Failure: Filter not matched in collection`.
+- TD-199, `NoLiteralsInCodeTests` (Con error: 2, Superado: 85): `ADebugExceptionOutsideTheReviewedList_IsReported`, `Assert.Single() Failure: The collection was empty`.
+
 **Verde final** (lo rellena /dev-story):
+- Tras los arreglos de la revisión, `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 4269 de 4269; Simulation 12850 pasan y 1 omitido. `dotnet format --verify-no-changes` limpio.
 - `dotnet test TheGrass.sln --filter "Category!=Slow"`: Presentation 4236 de 4236; Simulation 12835 pasan, 1 omitido y 1 falla, `TerrainPublisherTests.Publish_AStepOnItsWarmPath_AllocatesNothingPerChunk`, que mide reservas con otra sesión compilando y no toca nada de esta rama; solo, su clase pasa 10 de 10.
 - Tras TD-198: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~Architecture"`, 110 de 110.
 - Lentas en Release: Presentation `View` 3 de 3 y Simulation `Architecture` 6 de 6.
@@ -61,6 +68,10 @@ Deuda TD-198 (commit aparte): `ALiteralGivenToATextMethod_Fails` daba `Assert.Si
 - La única excepción de reloj y azar es `TemporaryFileName` (`Guid.NewGuid`, ADR-0025 D3).
 - La lista de Content incluye `JsonPointer.Net`, que llega con JsonSchema.Net.
 - Un `OS.Alert` solo pasa si cada argumento sale del catálogo; entran como excepción los tres de hoy, también `GameTexts.cs` (está en la fila P2).
+- Una alerta es solo la llamada al catálogo, sin nada unido; si P2 necesita un detalle, entra por `Format`.
+- `Process` cuenta como hilo (arranca otra ejecución). De XML y ensamblados solo se vigilan las puertas que aceptan una ruta (`Load`, `Create`, `LoadFrom`, `LoadFile`), aunque también avisen al leer de memoria.
+- TD-199, pagada: los textos de depuración marcados van en la lista `ReviewedDebugTexts` (hoy vacía). Uno sin revisar, o uno revisado que ya no existe, hace fallar el test en cualquier ejecución.
+- TD-197 no cabe aquí (M): necesita historia propia.
 - `RoadTileMeasurement` recibe los trozos como `(X, Z)` para no pasar de 4 parámetros; `ValleyView` le da un `EngineRealTime`.
 - `Simulation.Tests.csproj` referencia WaterGpu y SimCli para leer sus referencias (reclamado por la sesión).
 
@@ -68,7 +79,7 @@ Deuda TD-198 (commit aparte): `ALiteralGivenToATextMethod_Fails` daba `Assert.Si
 De producción (2): `src/Presentation/View/RoadTileMeasurement.cs`, `src/Game/Valley/ValleyView.cs`. El resto, tests.
 
 ## Revisión de código
-Autorrevisión de la sesión, 2027-01-01, commit `6329075ae`. Veredicto: APPROVED WITH SUGGESTIONS. Falta la revisión independiente antes de integrar.
+Autorrevisión de la sesión, 2027-01-01, commit `6329075ae`. Veredicto: APPROVED WITH SUGGESTIONS. La revisión independiente (`previa-r1373-calidad-004.md`) dio 4 hallazgos y TD-199, arreglados en la rama; falta su repaso.
 - `src/Game`: solo cambia qué reloj se pasa a la sonda; ninguna decisión nueva.
 - La lista de SimCli no puede comprobar que Presentation se use solo para normalizar la semilla: lee ensamblados, no usos.
 - El escáner de textos lee el archivo como texto: no sigue variables en un método de texto (sí las rechaza en `OS.Alert`).
