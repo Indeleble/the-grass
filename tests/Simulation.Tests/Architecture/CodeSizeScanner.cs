@@ -334,7 +334,7 @@ internal static class SizeBaseline
         IEnumerable<string> baseline, IReadOnlyList<SizeOffence> offences)
     {
         var failures = new List<string>();
-        var recorded = Read(baseline, failures);
+        var recorded = BaselineLines.Read(BaselinePath, baseline, failures);
 
         foreach (var offence in offences)
         {
@@ -366,34 +366,6 @@ internal static class SizeBaseline
             ? $"{found}, up from {figure} in {BaselinePath}; the limit is {limit}. Make it smaller."
             : $"{found}, down from {figure}. Keep what was gained: its line in {BaselinePath} is now "
                 + $"\"{Line(offence)}\".";
-    }
-
-    private static Dictionary<string, int> Read(IEnumerable<string> baseline, List<string> failures)
-    {
-        var recorded = new Dictionary<string, int>(StringComparer.Ordinal);
-        var previous = string.Empty;
-
-        foreach (var line in baseline)
-        {
-            // The key holds spaces, so the figure is whatever follows the last one.
-            var cut = line.LastIndexOf(' ');
-
-            if (cut < 0 || !int.TryParse(line[(cut + 1)..], CultureInfo.InvariantCulture, out var figure)
-                || !recorded.TryAdd(line[..cut], figure))
-            {
-                failures.Add($"{BaselinePath}: \"{line}\" is malformed or repeated.");
-                continue;
-            }
-
-            if (string.CompareOrdinal(line[..cut], previous) < 0)
-            {
-                failures.Add($"{BaselinePath}: \"{line}\" is out of order: it goes before \"{previous}\".");
-            }
-
-            previous = line[..cut];
-        }
-
-        return recorded;
     }
 
     private static string Line(SizeOffence offence) =>

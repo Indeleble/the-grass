@@ -33,7 +33,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
 | 001 | [Un test vigila el tamaño de métodos, clases y firmas](../stories/calidad-de-codigo/historia-001-test-de-tamanos.md) | Lógica | M | 0 | — | Implementada |
-| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Lista |
+| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Implementada |
 | 003 | [Informe de cobertura junto a la batería completa](../stories/calidad-de-codigo/historia-003-informe-de-cobertura.md) | Integración | S | 0 | 001 (mismo archivo) | Lista |
 | 004 | [Los tests de arquitectura vigilan los ensamblados que faltan](../stories/calidad-de-codigo/historia-004-guardas-de-arquitectura-que-faltan.md) | Lógica | M | 2 | — | Lista |
 | 005 | [El build para de verdad las faltas de estilo](../stories/calidad-de-codigo/historia-005-el-build-vigila-el-estilo.md) | Datos | S | 2 | — | Lista |
@@ -54,20 +54,20 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 020 | [Lo que se publica de las obras sale de WorkOrders](../stories/calidad-de-codigo/historia-020-lo-que-se-publica-fuera-de-workorders.md) | Lógica | M | 5 | 019 | Bloqueada (019) |
 | 021 | [Las preguntas sobre obras de camino salen de WorkOrders](../stories/calidad-de-codigo/historia-021-las-obras-de-camino-fuera-de-workorders.md) | Lógica | M | 5 | 020 | Bloqueada (020) |
 | 022 | [El formato de guardado sale de WorkOrders](../stories/calidad-de-codigo/historia-022-el-guardado-fuera-de-workorders.md) | Lógica | M | 2 | 021 | Bloqueada (021) |
-| 023 | [El terreno no usa el agua, ni el ciclo de vida las necesidades](../stories/calidad-de-codigo/historia-023-terreno-sin-agua-y-vida-sin-necesidades.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
-| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 023 | [El terreno no usa el agua, ni el ciclo de vida las necesidades](../stories/calidad-de-codigo/historia-023-terreno-sin-agua-y-vida-sin-necesidades.md) | Lógica | S | 5 | 002 | Lista |
+| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) | Lógica | S | 5 | 002 | Lista |
 | 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024 | Bloqueada (024) |
-| 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Bloqueada (002) |
-| 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Bloqueada (002) |
+| 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Lista |
+| 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Lista |
 | 028 | [Quien carga el mundo va con la sesión](../stories/calidad-de-codigo/historia-028-quien-carga-el-mundo-va-con-la-sesion.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
 | 029 | [El estado de la partida que se publica es de la publicación](../stories/calidad-de-codigo/historia-029-el-estado-publicado-de-la-partida.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
 | 030 | [La creación de la partida, en la carpeta que dice su nombre](../stories/calidad-de-codigo/historia-030-la-creacion-de-partida-en-su-carpeta.md) | Lógica | S | 5 | 029 | Bloqueada (029) |
-| 031 | [Los pilares publicados tienen su propio tipo](../stories/calidad-de-codigo/historia-031-los-pilares-publicados-tienen-su-tipo.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
-| 032 | [El colono publicado lleva su número, no un tipo de colonos](../stories/calidad-de-codigo/historia-032-el-colono-publicado-con-su-numero.md) | Lógica | S | 3 | 002 | Bloqueada (002) |
-| 033 | [La acequia publicada lleva números de celda](../stories/calidad-de-codigo/historia-033-la-acequia-publicada-con-numeros.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
-| 034 | [Las obras publicadas van con su sistema](../stories/calidad-de-codigo/historia-034-las-obras-publicadas-con-su-sistema.md) | Lógica | M | 5 | 002 y 020 | Bloqueada (002 y 020) |
+| 031 | [Los pilares publicados tienen su propio tipo](../stories/calidad-de-codigo/historia-031-los-pilares-publicados-tienen-su-tipo.md) | Lógica | S | 5 | 002 | Lista |
+| 032 | [El colono publicado lleva su número, no un tipo de colonos](../stories/calidad-de-codigo/historia-032-el-colono-publicado-con-su-numero.md) | Lógica | S | 3 | 002 | Lista |
+| 033 | [La acequia publicada lleva números de celda](../stories/calidad-de-codigo/historia-033-la-acequia-publicada-con-numeros.md) | Lógica | S | 5 | 002 | Lista |
+| 034 | [Las obras publicadas van con su sistema](../stories/calidad-de-codigo/historia-034-las-obras-publicadas-con-su-sistema.md) | Lógica | M | 5 | 002 y 020 | Bloqueada (020) |
 | 035 | [Lo excavado que se publica va con su sistema](../stories/calidad-de-codigo/historia-035-lo-excavado-publicado-con-su-sistema.md) | Lógica | S | 5 | 034 | Bloqueada (034) |
-| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 y decisión del usuario | Bloqueada (002) |
+| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 | Lista |
 | 037 | [Partir WaterProcesses y separar su formato de guardado](../stories/calidad-de-codigo/historia-037-partir-waterprocesses.md) | Lógica | M | 4 | — | Lista |
 | 038 | [Partir PlanPieceMesh](../stories/calidad-de-codigo/historia-038-partir-planpiecemesh.md) | Lógica | S | 5 | — | Lista |
 | 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Lista |
@@ -80,7 +80,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 046 | [Si hay un acopio mojado en una celda lo dicen los acopios](../stories/calidad-de-codigo/historia-046-el-acopio-mojado-lo-dice-el-acopio.md) | Lógica | S | 3 | — | Lista |
 | 047 | [Barro y desgaste guardan sus celdas igual](../stories/calidad-de-codigo/historia-047-barro-y-desgaste-con-el-mismo-almacen.md) | Lógica | S | 3 | — | Lista |
 | 048 | [Quitar las copias del plano de caminos](../stories/calidad-de-codigo/historia-048-copias-en-el-plano-de-caminos.md) | Lógica | M | 5 | herramientas 090 | Bloqueada (090 de herramientas) |
-| 049 | [La vista no usa las herramientas ni la cámara](../stories/calidad-de-codigo/historia-049-vista-sin-herramientas-ni-camara.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 049 | [La vista no usa las herramientas ni la cámara](../stories/calidad-de-codigo/historia-049-vista-sin-herramientas-ni-camara.md) | Lógica | S | 5 | 002 | Lista |
 | 050 | [En Game, el terreno no usa el valle](../stories/calidad-de-codigo/historia-050-el-terreno-de-game-no-usa-el-valle.md) | Lógica | S | 4 | 002 y 057 | Bloqueada (057) |
 | 051 | [El color del cielo y la luz ambiente salen de los datos](../stories/calidad-de-codigo/historia-051-el-cielo-sale-de-los-datos.md) | Datos | S | 5 | 017 y 054 | Bloqueada (017 y 054) |
 | 052 | [El disco de un camino toma su tamaño de los datos](../stories/calidad-de-codigo/historia-052-el-disco-de-un-camino-sale-de-los-datos.md) | Datos | S | 5 | 054 | Bloqueada (054) |
@@ -89,7 +89,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | — | Lista |
 | 056 | [Los tests de tiempo van aparte y los omitidos se vigilan](../stories/calidad-de-codigo/historia-056-tests-de-tiempo-aparte-y-omitidos-vigilados.md) | Lógica | M | 0 | — | Lista |
 | 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
-| 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Bloqueada (002) |
+| 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Lista |
 | 059 | [Al recargar la escena del valle, el valle vuelve a dibujarse](../stories/calidad-de-codigo/historia-059-recargar-la-escena-del-valle-no-lo-recupera.md) | Lógica | S | 2 | — | Implementada |
 
 Los cruces A1b (`StandingWall`) y A1c (`Substrate`) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. A1f (caminos usan terraformación) queda cerrado: el usuario decidió el 2027-01-01 que los caminos van por encima de la terraformación, así que ese uso es correcto; lo que obliga a mover es la 058. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
