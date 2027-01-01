@@ -2,11 +2,11 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica (solo tests)
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1362-calidad-002
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -38,7 +38,14 @@ Desbloquea: 023 a 036, que borran líneas de la lista.
 
 ## Evidencias
 **Exigido**: test, con fallo inicial por aserción.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~FolderCyclesTests"`, con `FolderGraph` solo en firmas:
+```
+NewUse_InsideACircle_FailsNamingFoldersAndFiles [FAIL]  Assert.Equal() Failure: Values differ
+Use_OfATypeWithoutUsing_IsCounted(...) [FAIL]  Assert.Contains() Failure: Item not found in collection
+Folder_IsThatOfTheFileUpToTwoLevels(...) [FAIL]  Assert.Equal() Failure: Strings differ
+Baseline_UseThatIsNoLongerInACircle_FailsAskingToDeleteTheLine [FAIL]  Assert.Single() Failure: The collection was empty
+Cycles_AreTheFoldersThatReachEachOther(...) [FAIL]
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
