@@ -17,6 +17,10 @@ public sealed record DitchDrawing(IReadOnlyList<PlanMark> Marks, PlanPieceSet Pi
 /// its two buttons can move it.</summary>
 public sealed record DitchOptionRow(DitchOption Option, TextKey Name, string Value, bool CanLower, bool CanRaise);
 
+/// <summary>The button of "at one height" in the panel: whether it is shown pressed, whether it can be pressed and, if
+/// not, why.</summary>
+public sealed record DitchLevelButton(TextKey Name, bool IsOn, bool IsEnabled, TextKey? DisabledReason);
+
 /// <summary>
 /// What is shown of a plan of ditches (story obras-hidraulicas 016b): one mark per ditch of the answer, with its class
 /// and the text of each reason, the band of each one by its stroke, the rows of its options in the panel (016d) and,
@@ -114,6 +118,10 @@ public sealed class DitchSight(
         .. RowNames.Select(row => new DitchOptionRow(
             row.Option, row.Name, ValueText(row.Option), options.CanLower(row.Option), options.CanRaise(row.Option))),
     ];
+
+    public DitchLevelButton LevelButton() => new(new("tools.ditch_option.level"), false, options.Depth < 0, null);
+
+    public void PressLevel() => _ = options.Depth;
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _cursor) = (true, null);

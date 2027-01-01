@@ -1,13 +1,13 @@
 # Historia 016e: Botón «A nivel» en el panel
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 28 y 32
-> **Estado**: Bloqueada (015h y 016d)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1297-016e
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1242: creada al partir la 016)
+> **Última actualización**: 2027-01-01 (r1297-016e)
 
 ## Contexto
 **Origen**: partición de la [016](historia-016-trazar-una-acequia-en-el-valle.md). La lógica es de la 015h; aquí, el botón.
@@ -62,7 +62,7 @@ Nada (de `data/` solo cambian textos).
 
 ## Evidencias
 **Tipo**: UI · **Exigido**: el test del estado, antes, y las dos capturas.
-**Fallo inicial**:
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchLevelButton" -m:1`, con el botón en firmas vacías: 10 fallan, 1 pasa. La aserción pedida: `ATraceFromTheRiverToAField_UntouchedButton_ShowsOn` — `Expected: Tuple (True, True)` / `Actual: Tuple (False, False)`.
 **Verde final**:
 **Capturas**:
 
