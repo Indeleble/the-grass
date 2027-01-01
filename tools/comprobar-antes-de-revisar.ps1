@@ -1,5 +1,6 @@
 # Lo que un revisor no deberia tener que buscar (sin modelo). Se pasa en la rama, antes de pedir la revision:
-#   using sin uso, premisas, deuda, fichas, tests aflojados, documentos y evidencias anteriores al ultimo cambio de codigo.
+#   using sin uso, premisas, deuda, fichas, tests aflojados, archivos y test antes por historia,
+#   manifiesto atrasado, recorridos de diccionarios, documentos y evidencias anteriores al ultimo cambio de codigo.
 # Solo avisa (codigo 0); codigo 1 si no ha podido comprobar algo.
 # -SinCompilar salta los using. -Proyecto compila solo ese proyecto o solucion.
 param(
@@ -56,6 +57,17 @@ if ($rama -like 'sesion/*') {
 # Tests aflojados: el informe del revisor tiene que explicar cada linea (AI-09).
 & (Join-Path $PSScriptRoot 'comprobar-tests-aflojados.ps1') -Raiz $Raiz
 if ($LASTEXITCODE -eq 2) { $fallos++ } elseif ($LASTEXITCODE -ne 0) { $avisos++ }
+# Quality warnings that never block (calidad-de-codigo, P6): size and order per story, manifest, traversals.
+& (Join-Path $PSScriptRoot 'comprobar-archivos-y-orden.ps1') -Raiz $Raiz
+if ($LASTEXITCODE -ne 0) { $avisos++ }
+& (Join-Path $PSScriptRoot 'comprobar-manifiesto.ps1') -Raiz $Raiz
+if ($LASTEXITCODE -ne 0) { $avisos++ }
+# Only what the branch touches: the traversals that were already there are not its business.
+$simulacion = @($cambiados | Where-Object { $_ -match '^src/Simulation/.+\.cs$' })
+if ($simulacion.Count -gt 0) {
+    & (Join-Path $PSScriptRoot 'comprobar-recorridos.ps1') -Archivos $simulacion -Raiz $Raiz
+    if ($LASTEXITCODE -ne 0) { $avisos++ }
+}
 # validar-docs solo fija el codigo de salida si hay errores: sin esto se hereda el del comprobador anterior.
 $global:LASTEXITCODE = 0
 & (Join-Path $PSScriptRoot 'validar-docs.ps1')
