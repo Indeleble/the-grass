@@ -7,14 +7,16 @@ namespace TheGrass.Game.Tools;
 /// <summary>The ground under a point of the screen, seen by the camera of the engine: what the tools click on.</summary>
 internal static class CursorGround
 {
-    public static System.Numerics.Vector3? Under(Camera3D camera, TerrainPicker picker, double reachM, ScreenPoint point)
+    public static System.Numerics.Vector3? Under(Camera3D camera, TerrainPicker picker, double reachM, ScreenPoint point) =>
+        picker.PointUnder(RayThrough(camera, point), reachM);
+
+    public static CameraRay RayThrough(Camera3D camera, ScreenPoint point)
     {
         var screen = new Vector2(point.X, point.Y);
         var origin = camera.ProjectRayOrigin(screen);
         var direction = camera.ProjectRayNormal(screen);
-        var ray = new CameraRay(
+        return new CameraRay(
             new System.Numerics.Vector3(origin.X, origin.Y, origin.Z),
             new System.Numerics.Vector3(direction.X, direction.Y, direction.Z));
-        return picker.PointUnder(ray, reachM);
     }
 }

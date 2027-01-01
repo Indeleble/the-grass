@@ -42,7 +42,8 @@ internal sealed class RoadEditNetwork
 
     public static long[] Ids(params RoadSectionId[] sections) => [.. sections.Select(section => section.Value).Order()];
 
-    public RoadNodeId Node(int xM, int zM) => Network.AddNode(new(xM * 1_000, zM * 1_000), 0);
+    public RoadNodeId Node(int xM, int zM, int heightTenthMm = 0) =>
+        Network.AddNode(new(xM * 1_000, zM * 1_000), heightTenthMm);
 
     public RoadSectionId Planned(RoadNodeId start, RoadNodeId end, int type = Path)
     {
