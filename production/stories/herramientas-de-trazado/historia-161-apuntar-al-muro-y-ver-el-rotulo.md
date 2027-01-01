@@ -2,7 +2,7 @@
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
 > **Arreglo de**: prueba en el juego de 157-2 y caminos 042c (2027-01-01)
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -14,13 +14,21 @@
 Borrar apuntando al centro de un muro dice «Aquí no hay nada que borrar»; solo lo marca en su borde inferior (`production/informes/evidencias/herramientas-de-trazado-157-2/`). El rótulo de un motivo queda cortado por el panel (`evidencias/caminos-042c/`). Con la orden de demoler en pausa, no se puede volver a marcar ese muro y no se dice nada.
 
 ## Criterios de aceptación
-- [ ] Apuntar a cualquier parte visible del muro lo marca para borrar, con la cámara inclinada. Test antes.
-- [ ] El rótulo junto al cursor no queda debajo del panel. Test antes.
-- [ ] Apuntar a un muro con la demolición ya en cola dice que está en cola, en los dos idiomas. Test antes.
-- [ ] Captura en el juego revisada por el usuario.
+- [x] Apuntar a cualquier parte visible del muro lo marca para borrar, con la cámara inclinada. Test antes. (`RoadEditWallAimTests.Delete_OnTheFaceOfAWall_MarksIt`, `…BesideTheFaceOfAWall_MarksNothing`, `…WithNoGroundBehind_MarksIt`, `…ThatHidesARoad_MarksTheWall`.)
+- El rótulo cortado por el panel pasa a la historia 162 (límite de 5 archivos).
+- [x] Apuntar a un muro con la demolición ya en cola dice que está en cola, en los dos idiomas. Test antes. (`Delete_OnAWallAlreadyInTheQueue_SaysItIsQueued`; texto `tools.mark.queued`, ya en `en` y `es`.)
+- [ ] Captura en el juego revisada por el usuario. **Pendiente**: pulsar Supr sobre el centro de un muro con la cámara inclinada, y otra vez con la orden en pausa («En cola»).
 
 ## Archivos
-Por contar al investigar (≤ 5 de producción; si pasa, partir).
+5 de producción: `src/Presentation/Tools/WallDemolitionController.cs`, `src/Presentation/Tools/RoadEditInput.cs`, `src/Game/Tools/CursorGround.cs`, `src/Game/Tools/RoadEditNode.cs`, `src/Game/Valley/ValleyTools.cs`.
+
+## Decisiones propias
+- [PREGUNTA: aplicada la recomendada] Con la tecla de borrar, un muro visible bajo el cursor gana al camino que tapa; lo seleccionado con clic gana a los dos. El resaltado y el clic no cambian: pueden señalar el camino tapado.
+- [PREGUNTA: aplicada la recomendada] «En cola» reutiliza el texto de la marca (`tools.mark.queued`), sin texto nuevo.
+- Un tramo guardado sin línea no tiene cara: se sigue apuntando por el suelo.
+
+## Revisión de código
+Pendiente.
 
 ## Dependencias
 - Ninguna.
@@ -30,7 +38,9 @@ Por contar al investigar (≤ 5 de producción; si pasa, partir).
 - `Delete_OnTheFaceOfAWall_MarksIt` (66,8 y 68,42), `…WithNoGroundBehind_MarksIt`, `Delete_OnAWallThatHidesARoad_MarksTheWall`: `Assert.Equal() Failure: Collections differ — Expected: [WallId { Value = 5 }] Actual: []`.
 - `Delete_OnAWallAlreadyInTheQueue_SaysItIsQueued`: `Expected: "tools.mark.queued" Actual: "tools.edit.nothing_there"`.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final**: `dotnet build TheGrass.sln` sin warnings, `dotnet format --verify-no-changes` limpio y `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1` → Presentation 4179 pasan, Simulation 12441 pasan (1 omitido), 0 fallan.
+- La tanda entera de `Presentation.Tests` (con lentas) dio 2 fallos de tiempo, ajenos: `DitchAxisFieldTimeTests` y `DitchFieldTimeTests` (medianas de 7,9 y 7,4 ms sobre 2 ms, en Debug).
+- Deuda: TD-513 (CARPETA), disparador no cumplido (no se toca el guardado).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
