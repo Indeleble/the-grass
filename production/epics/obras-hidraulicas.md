@@ -109,6 +109,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 060 | [El soak construye obras](../stories/obras-hidraulicas/historia-060-el-soak-construye-zanjas-muros-y-acequias.md) | Integración | M | por contar | 056, 057, 058, 058a, 059 | Bloqueada (059) |
 | 061 | [El plano señala la cara que falla](../stories/obras-hidraulicas/historia-061-el-plano-senala-la-cara-que-falla.md) | Visual | por estimar | por contar | — | Bloqueada (por detallar) |
 | 062 | [Aviso del punto demasiado cercano](../stories/obras-hidraulicas/historia-062-avisar-del-punto-demasiado-cercano.md) | UI | S | por contar | 016a | Bloqueada (contar archivos) |
+| 063 | [Tests de que el agua se invierte](../stories/obras-hidraulicas/historia-063-tests-de-que-el-agua-se-invierte.md) | Lógica | S | 0 | — | Lista |
 | 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Hecha |
 | 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Hecha |
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |
