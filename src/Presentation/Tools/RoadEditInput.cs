@@ -1,9 +1,12 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
+using TheGrass.Presentation.View;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
+using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Presentation.Tools;
 
@@ -58,11 +61,11 @@ public sealed class RoadEditInput(
     // Universal: the ground is in metres and the network in the millimetres of ADR-0016 D2.
     private const double MillimetresPerMetre = 1000;
 
-    // What the highlight was asked with and what it gave.
+    // What a click was asked with and what it would select.
     private (Query? Query, RoadSelection Result) _hovered;
 
     // What was last under the cursor, and the section there, looked for only when the target is asked for.
-    private Query? _under;
+    private Aim _aim;
     private (Query? Query, RoadSelection Section) _pointed;
 
     /// <summary>What marks walls; none while the host does not offer it.</summary>
@@ -75,7 +78,7 @@ public sealed class RoadEditInput(
     public event Action? ConfirmRequested;
 
     /// <summary>What the delete key acts on: what is selected or, with nothing selected, the section under the last
-    /// cursor told. None outside Edit.</summary>
+    /// cursor told. None outside Edit, or when it acts on a wall.</summary>
     public RoadSelection Target
     {
         get
@@ -90,14 +93,28 @@ public sealed class RoadEditInput(
                 return sight.Selected;
             }
 
-            if (_under != _pointed.Query)
+            // [PREGUNTA: aplicada la recomendada] A wall seen under the cursor wins over the road it hides; what was
+            // selected with a click wins over both.
+            if (_aim.Face is not null)
             {
-                _pointed = (_under, SectionAt(_under));
+                return default;
+            }
+
+            if (_aim.Roads != _pointed.Query)
+            {
+                _pointed = (_aim.Roads, SectionAt(_aim.Roads));
             }
 
             return _pointed.Section;
         }
     }
+
+    /// <summary>The wall the delete key acts on, under the last cursor told; null when it acts on a road or on
+    /// nothing.</summary>
+    public WallId? TargetWall =>
+        IsEditing && Target.Kind == RoadSelectionKind.None && Walls is { } walls && _aim.Wall is { } at
+            ? walls.Controller.WallAt(ToMillimetres(at), RadiusMmAt(at))
+            : null;
 
     private bool IsEditing => selector.Active == ToolKind.Roads && selector.ActiveSubTool == SubTool.Edit;
 
@@ -110,7 +127,7 @@ public sealed class RoadEditInput(
             return false;
         }
 
-        if (QueryAt(point) is { } query)
+        if (QueryAt(picking.GroundUnder(point)) is { } query)
         {
             sight.Select(Answer(query));
         }
@@ -118,24 +135,13 @@ public sealed class RoadEditInput(
         return true;
     }
 
-    /// <summary>Highlights what a click would select. Called every frame, so it only asks again when what it asks
-    /// with changes.</summary>
+    /// <summary>Highlights the road the delete key would mark; with something selected, which is what the key acts on,
+    /// what a click would select. Called every frame, so it only asks again when what it asks with changes.</summary>
     /// <param name="cursor">Null when the cursor is over the interface or out of the window.</param>
     public void Hover(ScreenPoint? cursor)
     {
-        _under = IsEditing ? QueryAt(cursor) : null;
-        if (_under is not { } query)
-        {
-            sight.Highlight(default);
-            return;
-        }
-
-        // The highlight is compared too: the sight lets it go on its own.
-        if (query != _hovered.Query || sight.Highlighted != _hovered.Result)
-        {
-            _hovered = (query, Answer(query));
-            sight.Highlight(_hovered.Result);
-        }
+        _aim = IsEditing ? AimAt(cursor) : default;
+        sight.Highlight(sight.Selected.Kind == RoadSelectionKind.None ? Target : ClickedAt(_aim.Roads));
     }
 
     /// <summary>Marks what is selected to be erased; with nothing selected, the section under the cursor.</summary>
@@ -148,14 +154,10 @@ public sealed class RoadEditInput(
         }
 
         // The cursor may have moved since the last frame.
-        _under = QueryAt(cursor);
-        var face = WallFaceAt(cursor);
-
-        // [PREGUNTA: aplicada la recomendada] A wall seen under the cursor wins over the road it hides; what was
-        // selected with a click wins over both.
-        var target = face is not null && sight.Selected.Kind == RoadSelectionKind.None ? default : Target;
+        _aim = AimAt(cursor);
+        var target = Target;
         var reason = target.Kind != RoadSelectionKind.None ? ReasonOf(edit.Mark(target))
-            : Walls is { } walls ? MarkWall(walls, face ?? GroundAt(cursor))
+            : Walls is { } walls ? MarkWall(walls)
             : RoadEditReasons.NothingThere;
         if (reason is { } told)
         {
@@ -178,36 +180,121 @@ public sealed class RoadEditInput(
         return true;
     }
 
-    private Vector3? GroundAt(ScreenPoint? cursor) => cursor is { } point ? picking.GroundUnder(point) : null;
+    private Aim AimAt(ScreenPoint? cursor)
+    {
+        if (cursor is not { } point)
+        {
+            return default;
+        }
 
-    // The point of a wall seen under the cursor, above the ground it stands on; null with none.
-    private Vector3? WallFaceAt(ScreenPoint? cursor) =>
-        cursor is { } point && Walls is { RayUnder: { } rayUnder } walls && rayUnder(point) is { } ray
-            ? walls.Controller.FaceUnder(ray, picking.GroundUnder(point))
-            : null;
+        var ground = picking.GroundUnder(point);
+        return new(QueryAt(ground), WallFaceAt(point), ground);
+    }
+
+    // The point of a wall seen under the cursor, above the ground it stands on; null with none, or with ground or the
+    // deck of a footbridge before it.
+    private Vector3? WallFaceAt(ScreenPoint point)
+    {
+        if (Walls is not { RayUnder: { } rayUnder } walls
+            || rayUnder(point) is not { } ray
+            || walls.Controller.FaceOn(ray, walls.ReachM) is not { } distance)
+        {
+            return null;
+        }
+
+        var isHidden = walls.GroundOn?.Invoke(ray) is { } ground && Vector3.Distance(ray.Origin, ground) < distance;
+        return isHidden || IsBehindADeck(ray, distance) ? null : ray.Origin + (ray.Direction * distance);
+    }
+
+    private bool IsBehindADeck(CameraRay ray, float distance) =>
+        sight.Network is { } network
+        && network.Sections.Any(section => section.TypeId == picking.FootbridgeTypeId
+            && RoadFieldSection.KindOf(section.State, section.HasStarted) == RoadFieldKind.Built
+            && MeetsDeck(ray, distance, network, section));
+
+    // Whether the ray meets the top of the deck, a straight ramp between its two nodes, before that distance.
+    private static bool MeetsDeck(
+        CameraRay ray, float distance, PublishedRoadNetwork network, PublishedRoadSection section)
+    {
+        var axis = network.Axis(section.Id).ToArray().Select(PlanCut.MetresOf).ToArray();
+        var lengthM = axis.Zip(axis.Skip(1), Vector2.Distance).Sum();
+        var (startM, endM) = (HeightM(network.Node(section.Start)), HeightM(network.Node(section.End)));
+        var halfWidthM = section.WidthMm / (float)MillimetresPerMetre / 2;
+        var passedM = 0f;
+        for (var index = 1; index < axis.Length; index++)
+        {
+            var sideM = Vector2.Distance(axis[index - 1], axis[index]);
+
+            // A repeated point leaves a side with no direction.
+            if (sideM > 0)
+            {
+                var risePerM = (endM - startM) / lengthM;
+                var from = new Vector3(axis[index - 1].X, startM + (risePerM * passedM), axis[index - 1].Y);
+                var along = (axis[index] - axis[index - 1]) / sideM;
+                if (MeetsRamp(ray, from, along, risePerM, new(sideM, halfWidthM)) is { } met && met < distance)
+                {
+                    return true;
+                }
+
+                passedM += sideM;
+            }
+        }
+
+        return false;
+    }
+
+    // How far along the ray it meets a flat ramp; null if it does not. The size is its length and half its width.
+    private static float? MeetsRamp(CameraRay ray, Vector3 from, Vector2 along, float risePerM, Vector2 size)
+    {
+        var offset = ray.Origin - from;
+        var (offsetPlan, stepPlan) = (new Vector2(offset.X, offset.Z), new Vector2(ray.Direction.X, ray.Direction.Z));
+        var falling = ray.Direction.Y - (risePerM * Vector2.Dot(stepPlan, along));
+        if (falling == 0)
+        {
+            return null;
+        }
+
+        var met = ((risePerM * Vector2.Dot(offsetPlan, along)) - offset.Y) / falling;
+        var at = offsetPlan + (stepPlan * met);
+        var (alongM, acrossM) = (Vector2.Dot(at, along), (at.X * along.Y) - (at.Y * along.X));
+        return met >= 0 && alongM >= 0 && alongM <= size.X && Math.Abs(acrossM) <= size.Y ? met : null;
+    }
+
+    private static float HeightM(PublishedRoadNode node) =>
+        node.HeightTenthMm / TerrainHeightSampler.ElevationUnitsPerMetre;
 
     // Why no wall was marked there; null if one was. [PREGUNTA: aplicada la recomendada] As with roads, no wall is
     // marked over strokes not yet confirmed.
-    private string? MarkWall(RoadEditWalls walls, Vector3? aimed)
+    private string? MarkWall(RoadEditWalls walls)
     {
         if (walls.Plan.HasContent)
         {
             return RoadEditReasons.PendingStrokes;
         }
 
-        if (aimed is not { } at || !walls.Controller.Mark(ToMillimetres(at), RadiusMmAt(at)))
+        if (_aim.Wall is not { } at || !walls.Controller.Mark(ToMillimetres(at), RadiusMmAt(at)))
         {
             return RoadEditReasons.NothingThere;
         }
 
-        return walls.Controller.IsQueued(ToMillimetres(at), RadiusMmAt(at)) ? RoadEditReasons.WallQueued : null;
+        return TargetWall is { } wall && walls.Controller.IsQueued(wall) ? RoadEditReasons.WallQueued : null;
     }
 
-    // Null with no cursor, no network or no ground under it.
-    private Query? QueryAt(ScreenPoint? cursor) =>
-        cursor is { } point && sight.Network is { } network && picking.GroundUnder(point) is { } ground
+    // Null with no network or no ground.
+    private Query? QueryAt(Vector3? under) =>
+        sight.Network is { } network && under is { } ground
             ? new(network, ToMillimetres(ground), RadiusMmAt(ground), sight.Selected)
             : null;
+
+    private RoadSelection ClickedAt(Query? under)
+    {
+        if (under is { } query && query != _hovered.Query)
+        {
+            _hovered = (query, Answer(query));
+        }
+
+        return under is null ? default : _hovered.Result;
+    }
 
     private RoadSelection Answer(Query query) =>
         RoadEditSelection.Click(
@@ -238,6 +325,13 @@ public sealed class RoadEditInput(
         EraseRefusal.NotErasable => RoadEditReasons.NotErasable,
         _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, "Unknown refusal."),
     };
+
+    // What is under the cursor: what the roads are asked with, the face of a wall seen there and the ground.
+    private readonly record struct Aim(Query? Roads, Vector3? Face, Vector3? Ground)
+    {
+        // Where a wall is looked for.
+        public Vector3? Wall => Face ?? Ground;
+    }
 
     // What is asked about what is under the cursor; the network is compared by reference.
     private readonly record struct Query(

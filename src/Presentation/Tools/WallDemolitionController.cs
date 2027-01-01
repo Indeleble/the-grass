@@ -92,29 +92,30 @@ public sealed class WallDemolitionController(IPlayerCommandInbox inbox, GridShap
         return true;
     }
 
-    /// <returns>Whether the wall that <see cref="Mark"/> would take there is already on its way out.</returns>
-    public bool IsQueued(Mm2 ground, int radiusMm) =>
-        TryFindNearest(ground, radiusMm, out var wall) && _queued.Contains(wall);
+    /// <returns>The wall that <see cref="Mark"/> would take there; null with none within the radius.</returns>
+    public WallId? WallAt(Mm2 ground, int radiusMm) =>
+        TryFindNearest(ground, radiusMm, out var wall) ? wall : null;
+
+    /// <returns>Whether the wall is already on its way out.</returns>
+    public bool IsQueued(WallId wall) => _queued.Contains(wall);
 
     /// <summary>
     /// Where the ray of the camera first meets the face of a wall, which is flat and stands on its line up to its crown.
     /// </summary>
-    /// <param name="ground">The ground the ray meets, which hides what is beyond it; null with none.</param>
-    /// <returns>The point of the face, with the height on Y; null if no face is seen along the ray.</returns>
-    public Vector3? FaceUnder(CameraRay ray, Vector3? ground)
+    /// <param name="reachM">How far along the ray a face is looked for.</param>
+    /// <returns>How far along the ray the face is, whatever hides it; null if it meets none.</returns>
+    public float? FaceOn(CameraRay ray, double reachM)
     {
-        var nearest = ground is { } hit
-            ? Vector3.Dot(hit - ray.Origin, ray.Direction) / ray.Direction.LengthSquared()
-            : float.PositiveInfinity;
-        Vector3? face = null;
+        var nearest = (float)reachM;
+        float? face = null;
         foreach (var section in _walls)
         {
             if (section.Line is { } line && CrossingOf(ray, line) is { } distance && distance < nearest)
             {
-                var point = ray.Origin + (ray.Direction * distance);
-                if (point.Y <= section.Crown.Units / (float)Elevation.UnitsPerMetre)
+                var heightM = ray.Origin.Y + (ray.Direction.Y * distance);
+                if (heightM <= section.Crown.Units / (float)Elevation.UnitsPerMetre)
                 {
-                    (nearest, face) = (distance, point);
+                    (nearest, face) = (distance, distance);
                 }
             }
         }

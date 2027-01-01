@@ -268,9 +268,17 @@ internal sealed class ValleyTools
             BaseGameContent.DrawingTool(_game.Content).MinSelectionRadiusPx,
             _game.Session.RoadPlanning.Rules.MinNodeSpacingMm,
             _footbridgeTypeId);
+
+        // What hides a wall is the first ground on the ray, also at an angle too flat to click on.
+        var firstGround = new TerrainPicker(tool.Ground);
         var input = new RoadEditInput(tool.Selector, _editSight, _edit, picking)
         {
-            Walls = new(_walls, RoadsPlan) { RayUnder = point => CursorGround.RayThrough(tool.Camera, point) },
+            Walls = new(_walls, RoadsPlan)
+            {
+                RayUnder = point => CursorGround.RayThrough(tool.Camera, point),
+                GroundOn = ray => firstGround.PointUnder(ray, tool.ReachM),
+                ReachM = tool.ReachM,
+            },
         };
         return new RoadEditSetup(
             input, _editSight, new RoadEditReason(tool.Selector, tool.Plan, _edit, input), tool.Selector,
