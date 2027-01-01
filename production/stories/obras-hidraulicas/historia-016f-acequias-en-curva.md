@@ -82,7 +82,7 @@ Nada.
 - `DitchToolFeed.cs` se reclamó en la sesión; `RoadToolInput.cs` ya pasaba de 300 líneas y crece unas 40.
 
 ## Revisión de código
-Pendiente de la principal.
+Revisión de la principal (2027-01-01): `production/informes/revisiones/previa-r1290-016f.md`, aprobada. Probada en el juego; el arco cerrado y la S a 40 m se miran en la 016g.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
