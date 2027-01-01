@@ -248,7 +248,7 @@ internal sealed partial class RoadPlanChecks
         }
 
         var decks = DecksOfSection(section);
-        var strip = RoadPlanSurface.Bearing(_shape, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), decks);
+        var strip = RoadPlanSurface.Bearing(_terrain, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), decks);
 
         return new(RoadPlanSurface.Under(strip, UndersidesOf(decks)), _junctions.PlatformsOf(section));
     }
@@ -315,7 +315,7 @@ internal sealed partial class RoadPlanChecks
         var strip = IsFootbridge(section)
             ? []
             : RoadPlanSurface.Bearing(
-                _shape, RoadPlanSurface.Strip(_shape, source, (_, _) => 0), DecksOfSection(section));
+                _terrain, RoadPlanSurface.Strip(_shape, source, (_, _) => 0), DecksOfSection(section));
         var cells = strip.Select(target => target.Cell)
             .Concat(_junctions.PlatformsOf(section).SelectMany(platform => platform.Cells));
 

@@ -55,16 +55,14 @@ internal static class RoadPlanSurface
     /// <summary>The strip with the cells that bear the ends of the decks it leaves, which may lie beside its width.
     /// One that bears two takes the lower.</summary>
     public static ImmutableArray<TargetCell> Bearing(
-        GridShape shape, ImmutableArray<TargetCell> strip, IReadOnlyList<DeckEnd> decks)
+        ITerrainReader terrain, ImmutableArray<TargetCell> strip, IReadOnlyList<DeckEnd> decks)
     {
         if (decks.Count == 0)
         {
             return strip;
         }
 
-        var levels = strip.ToDictionary(cell => cell.Cell, cell => cell.Target.Units);
-        int? LevelOf(CellIndex cell) => levels.TryGetValue(cell, out var level) ? level : null;
-        var bearing = decks.SelectMany(deck => deck.Bearing(shape, LevelOf))
+        var bearing = decks.SelectMany(deck => deck.Bearing(terrain))
             .GroupBy(cell => cell.Cell)
             .ToDictionary(cells => cells.Key, cells => cells.MinBy(cell => cell.Target.Units));
 

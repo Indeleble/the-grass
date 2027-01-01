@@ -413,7 +413,7 @@ internal sealed partial class RoadPlanChecks
                 : RoadPlanSurface.Strip(_shape, source, levelAt);
             var decks = DecksOf(section, stop);
             var (road, undersides) = (strip, UndersidesOf(decks));
-            strip = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_shape, road, decks), undersides);
+            strip = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_terrain, road, decks), undersides);
             var cells = strip.Select(cell => cell.Cell).ToHashSet();
             var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
 

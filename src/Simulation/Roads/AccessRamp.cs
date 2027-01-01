@@ -27,8 +27,8 @@ internal readonly record struct DeckEnd(
 {
     private const int CellMm = GridResolve.CellSizeMm;
 
-    /// <summary>Whether the height of the ground under the deck is read from a cell centre, its ends left out: whether
-    /// the point of the deck nearest to it is less than a cell from it each way.</summary>
+    /// <summary>Whether the height of the ground under the deck is read from a cell centre: whether the point of
+    /// the deck nearest to it, its ends too, is less than a cell from it each way.</summary>
     public bool IsOver(Mm2 centre)
     {
         var closest = RoadPlanTopology.ClosestOn(Axis, centre);
@@ -36,8 +36,7 @@ internal readonly record struct DeckEnd(
         var each = Math.Max(
             Math.Abs((long)centre.X - closest.Position.X), Math.Abs((long)centre.Z - closest.Position.Z));
 
-        return closest.LengthAlongMm > 0
-            && (distance <= WidthMm / 2 || each * (distance - (WidthMm / 2)) < CellMm * distance);
+        return distance <= WidthMm / 2 || each * (distance - (WidthMm / 2)) < CellMm * distance;
     }
 
     /// <summary>How far past the other end a point is, along the way the deck goes there; less than zero before it.
@@ -67,11 +66,11 @@ internal readonly record struct DeckEnd(
         return HeightTenthMm - (int)(fall > 0 ? (fall + length - 1) / length : fall / length);
     }
 
-    private int BearingHeight(Mm2 centre, int? level)
+    private int BearingHeight(Mm2 centre, int ground)
     {
         var height = Math.Min(HeightTenthMm, HeightBeside(centre));
 
-        return level > height && LineBehind(centre) is { } line ? Math.Min(level.Value, line) : height;
+        return ground > height && LineBehind(centre) is { } line ? Math.Min(ground, line) : height;
     }
 
     // The height of the deck continued back past its end, rounded down; null unless the point is behind an end the
@@ -95,12 +94,13 @@ internal readonly record struct DeckEnd(
     /// <summary>
     /// The cells the height of the ground at the end is read from, those less than a cell from it each way, at the
     /// height of the end or of the deck over them if lower: the earth of the ramp reaches the deck and never passes it
-    /// (roads rule 9). Behind the higher end, a road that climbs away keeps its height, up to the line of the deck
-    /// continued: the cells ahead are that much lower, and the ground at the end is their mean.
+    /// (roads rule 9). Behind the higher end, ground that climbs away is left as it is, up to the line of the deck
+    /// continued: the cells ahead are that much lower, and the ground at the end is their mean. It does not depend on
+    /// the road, so that all those of an end ask the same of a cell.
     /// </summary>
-    /// <param name="levelOf">The height the road gives a cell, or null if it does not reach it.</param>
-    public IEnumerable<TargetCell> Bearing(GridShape shape, Func<CellIndex, int?> levelOf)
+    public IEnumerable<TargetCell> Bearing(ITerrainReader terrain)
     {
+        var shape = terrain.Shape;
         var end = Axis.Span[0];
         var (column, row) = ((end.X - (CellMm / 2)) / CellMm, (end.Z - (CellMm / 2)) / CellMm);
         for (var z = row; z <= row + 1; z++)
@@ -112,7 +112,7 @@ internal readonly record struct DeckEnd(
                     && Math.Abs(centre.X - end.X) < CellMm && Math.Abs(centre.Z - end.Z) < CellMm)
                 {
                     var cell = shape.IndexOf(new(x, z));
-                    yield return new(cell, new Elevation(BearingHeight(centre, levelOf(cell))));
+                    yield return new(cell, new Elevation(BearingHeight(centre, terrain.Surface(cell).Units)));
                 }
             }
         }
