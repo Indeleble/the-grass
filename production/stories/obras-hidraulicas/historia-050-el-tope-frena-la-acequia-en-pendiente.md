@@ -1,7 +1,7 @@
 # Historia 050: El tope de un cuarto no frena la acequia en pendiente
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH4
-> **Estado**: Implementada (límites aceptados por el usuario: «Tras la 054»)
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
@@ -53,3 +53,6 @@ Sin código propio: es el de la 054. Revisión independiente: `previa-r1238-031-
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2027-01-01: el usuario acepta las decisiones propias (trazado, huecos, plano que cambia, sentido, a nivel, escalon al continuar, cambio de ancho u hondo). El sentido del agua es reversible (regla 3). 017h aceptada por ahora.

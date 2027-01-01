@@ -1,7 +1,7 @@
 # Historia 045a: Datos del dibujo de las acequias estrechas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
@@ -64,3 +64,6 @@ Nada: datos de presentación (`data/game/terrain_view/**`).
 
 ## Revisión de código
 Pendiente de la principal.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2027-01-01: el usuario acepta las decisiones propias (trazado, huecos, plano que cambia, sentido, a nivel, escalon al continuar, cambio de ancho u hondo). El sentido del agua es reversible (regla 3). 017h aceptada por ahora.

@@ -1,7 +1,7 @@
 # Historia 017a: Hacer sitio en la GPU del terreno antes de tallar acequias
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Implementada (2026-12-29: el usuario sube el límite a 2,5 ms; 1,95 + 0,48 = 2,43 caben sin tocar las sombras)
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: Visual (rendimiento)
 > **Estimación**: M
@@ -118,3 +118,6 @@ Capturas: `evidencias/obras-hidraulicas-017a/suelo-sin-proyectar-sombra.png` (iz
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2027-01-01: el usuario acepta las decisiones propias (trazado, huecos, plano que cambia, sentido, a nivel, escalon al continuar, cambio de ancho u hondo). El sentido del agua es reversible (regla 3). 017h aceptada por ahora.
