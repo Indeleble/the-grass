@@ -82,9 +82,7 @@ En la hierba no lo propongo: serían datos para cada uno de los cuatro millones 
 | `mundo/suelo`, `agua/hidrologia` y `mundo/clima`, consulta de un sitio | Nada se quita: pasan al detalle plegado |
 
 ## Preguntas abiertas
-1. [PREGUNTA] ¿La ficha de una planta recuerda desde cuándo sufre y de qué murió?
-   - **A (recomendada):** sí, una fecha y una causa por planta. Es pasado, no pronóstico, y sin ello un árbol muerto no se explica.
-   - B: solo lo de hoy; de un árbol muerto solo se sabría que lo está.
+1. **Decidido (2027-01-01): sí,** una fecha y una causa por planta. **Pendiente de diseñar (idea del usuario):** esa información solo se obtiene si un colono con la especialización suficiente ha intervenido o investigado esa planta; el conocimiento se liga a la tecnología y a las capacidades de la colonia (con colonos/maestría y técnicas).
 2. [PREGUNTA] ¿Hasta dónde llega la explicación?
    - **A (recomendada):** hasta lo que le falta a la planta y dónde está el sitio más húmedo que alcanza. Quién se llevó el agua lo descubre el jugador mirando.
    - B: hasta el origen («la acequia se secó al abrir otra arriba»). Más claro, pero resuelve el misterio y obliga a seguir el agua hacia atrás.
