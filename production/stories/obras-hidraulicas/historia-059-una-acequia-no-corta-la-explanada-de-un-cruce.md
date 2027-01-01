@@ -2,11 +2,11 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M3 (medio)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1325-059
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -34,7 +34,10 @@ Puede cambiar el hash: hash con río; soak si cambia.
 - Depende de: 057 y 058a (comparten `DitchPlanEvaluator.cs`).
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2027-01-01): `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~SessionDitchOverJunctionTests" -m:1` → 2 con error, 1 superado (la guarda: sin cruce, la acequia se excava).
+- `Build_ADitchOverThePlatformOfAJunction_DigsNothing`: `Assert.Empty() Failure: Collection was not empty. Collection: [DitchId { Value = 1 }]`.
+- `Preview_ADitchOverThePlatformOfAJunction_SaysTheRoadIsThere`: `Assert.Contains() Failure: Filter not matched in collection. Collection: []`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
