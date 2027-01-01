@@ -1,9 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
+using System.IO.IsolatedStorage;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml;
+using System.Xml.Linq;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Architecture;
@@ -40,6 +46,11 @@ public class SimulationThreadsAndFilesTests
     [InlineData(nameof(ThreadFixture.InATask), "System.Threading.Tasks.Task")]
     [InlineData(nameof(ThreadFixture.Timed), "System.Threading.Timer")]
     [InlineData(nameof(ThreadFixture.Linq), "System.Linq.ParallelEnumerable")]
+    [InlineData(nameof(ThreadFixture.Completed), "System.Threading.Tasks.TaskCompletionSource")]
+    [InlineData(nameof(ThreadFixture.CompletedWithAValue), "System.Threading.Tasks.TaskCompletionSource`1")]
+    [InlineData(nameof(ThreadFixture.Scheduler), "System.Threading.Tasks.TaskScheduler")]
+    [InlineData(nameof(ThreadFixture.FireAndForget), "System.Runtime.CompilerServices.AsyncVoidMethodBuilder")]
+    [InlineData(nameof(ThreadFixture.AnotherProcess), "System.Diagnostics.Process")]
     public void ASampleThatRunsOnAnotherThread_IsReported(string method, string api)
     {
         var found = ForbiddenApiScanner.ScanThreads(typeof(ThreadFixture).Assembly);
@@ -54,6 +65,14 @@ public class SimulationThreadsAndFilesTests
     [InlineData(nameof(FileFixture.Open), "System.IO.FileStream")]
     [InlineData(nameof(FileFixture.Write), "System.IO.StreamWriter")]
     [InlineData(nameof(FileFixture.Temporary), "System.IO.Path.GetTempFileName")]
+    [InlineData(nameof(FileFixture.Zipped), "System.IO.Compression.ZipFile")]
+    [InlineData(nameof(FileFixture.Document), "System.Xml.Linq.XDocument.Load")]
+    [InlineData(nameof(FileFixture.Element), "System.Xml.Linq.XElement.Load")]
+    [InlineData(nameof(FileFixture.Xml), "System.Xml.XmlReader.Create")]
+    [InlineData(nameof(FileFixture.WriteXml), "System.Xml.XmlWriter.Create")]
+    [InlineData(nameof(FileFixture.Library), "System.Reflection.Assembly.LoadFrom")]
+    [InlineData(nameof(FileFixture.LibraryFile), "System.Reflection.Assembly.LoadFile")]
+    [InlineData(nameof(FileFixture.Isolated), "System.IO.IsolatedStorage.IsolatedStorageFile")]
     public void ASampleThatReachesTheDisk_IsReported(string method, string api)
     {
         var found = ForbiddenApiScanner.ScanFiles(typeof(FileFixture).Assembly);
@@ -106,6 +125,16 @@ internal static class ThreadFixture
     public static Timer Timed() => new(static _ => { });
 
     public static int[] Linq(int[] values) => [.. values.AsParallel()];
+
+    public static void Completed() => new TaskCompletionSource().SetResult();
+
+    public static void CompletedWithAValue() => new TaskCompletionSource<int>().SetResult(1);
+
+    public static int Scheduler() => TaskScheduler.Default.MaximumConcurrencyLevel;
+
+    public static async void FireAndForget() => await Task.Yield();
+
+    public static void AnotherProcess(string path) => Process.Start(path).Dispose();
 }
 
 internal static class FileFixture
@@ -119,6 +148,22 @@ internal static class FileFixture
     public static void Write(string path) => new StreamWriter(path).Dispose();
 
     public static string Temporary() => Path.GetTempFileName();
+
+    public static void Zipped(string path) => ZipFile.OpenRead(path).Dispose();
+
+    public static string Document(string path) => XDocument.Load(path).ToString();
+
+    public static string Element(string path) => XElement.Load(path).ToString();
+
+    public static void Xml(string path) => XmlReader.Create(path).Dispose();
+
+    public static void WriteXml(string path) => XmlWriter.Create(path).Dispose();
+
+    public static string? Library(string path) => Assembly.LoadFrom(path).FullName;
+
+    public static string? LibraryFile(string path) => Assembly.LoadFile(path).FullName;
+
+    public static void Isolated() => IsolatedStorageFile.GetUserStoreForAssembly().Dispose();
 }
 
 internal static class AllowedSynchronisationFixture

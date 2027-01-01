@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Xunit;
@@ -53,6 +54,7 @@ public class ClockAndRandomOutsideSimulationTests
     [InlineData(typeof(ClockAndRandomFixture), "System.TimeProvider")]
     [InlineData(typeof(ClockAndRandomFixture), "System.Security.Cryptography.RandomNumberGenerator")]
     [InlineData(typeof(ClockAndRandomFixture), "System.Guid.NewGuid")]
+    [InlineData(typeof(RandomFileNameFixture), "System.IO.Path.GetRandomFileName")]
     [InlineData(typeof(ClockAndRandomFixture), "System.Environment.get_TickCount")]
     [InlineData(typeof(ClockAndRandomFixture), "System.Environment.get_TickCount64")]
     public void ASampleThatReadsAClockOrDraws_IsReported(Type sample, string api)
@@ -74,6 +76,11 @@ public class ClockAndRandomOutsideSimulationTests
         ForbiddenApiScanner.ScanClockAndRandom(sample.Assembly)
             .Where(use => use.TypeName == sample.FullName)
             .ToList();
+}
+
+internal static class RandomFileNameFixture
+{
+    public static string Name() => Path.GetRandomFileName();
 }
 
 internal static class FloatingPointFixture
