@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terrain;
 
@@ -68,11 +70,16 @@ public sealed record DitchTracePreview(
 }
 
 /// <summary>
-/// The preview of a ditch plan over a capture, with the rules of the command handler. It keeps no state.
+/// The preview of a ditch plan over a capture, with the rules of the command handler. It keeps only the
+/// platforms of each published network, the same it would work out again.
 /// A plan is one <c>ditches.build</c> (rule 27 of the trace tools).
 /// </summary>
 public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRulesReader roadRules)
 {
+    // Every move of the cursor asks again over the same network, whose pieces are dear to work out; each goes when its
+    // network does. Only looked up, never walked.
+    private readonly ConditionalWeakTable<PublishedRoadNetwork, HashSet<CellIndex>> _platforms = new();
+
     /// <returns>One trace per ditch: a drawn one stops at the shore of the holes it ends in, gives one more for each
     /// it crosses and none if it is wholly in one. The faces of a ditch that can be built are taken for the later
     /// ones, as the command does.</returns>
@@ -354,21 +361,21 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
                 : RoadPlanSurface.StripCells(capture.Shape, network.Axis(id), section.WidthMm));
         }
 
-        cells.UnionWith(PlatformCells(capture.Shape, network, ids));
+        cells.UnionWith(_platforms.GetValue(capture.Roads, _ => PlatformCells(capture.Shape, network, ids)));
 
         return cells;
     }
 
     // [PREGUNTA: aplicada la recomendada — a capture does not publish the pieces of the network yet (roads 052b), so
     // they are worked out here from its sections, with what the network works its own out with]
-    private IEnumerable<CellIndex> PlatformCells(
+    private HashSet<CellIndex> PlatformCells(
         GridShape shape, CaptureRoadReader network, IReadOnlyList<RoadSectionId> ids)
     {
         RoadSectionId[] live = [.. ids.Where(id => !RoadSectionTransitions.IsFinal(network.Section(id).Condition.State))];
 
         return live.Length == 0
             ? []
-            : RoadFootprints.JunctionCells(shape, RoadPlanPieces.OfNetwork(network, live, roadRules));
+            : [.. RoadFootprints.JunctionCells(shape, RoadPlanPieces.OfNetwork(network, live, roadRules))];
     }
 
     private readonly record struct OpenedArc(DitchFinding Finding, int First, int Last);
