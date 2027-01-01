@@ -108,7 +108,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 158 | [Botones en el panel para las medidas](../stories/herramientas-de-trazado/historia-158-botones-de-medidas-en-el-panel.md) | Presentation | UI | Lista | — |
 | 159 | [Elegir el ancho de caminos y pasarelas](../stories/herramientas-de-trazado/historia-159-elegir-el-ancho-de-caminos-y-pasarelas.md) | Presentation | UI | Bloqueada (158) | 158 |
 | 160 | [Los muros enganchan (imán)](../stories/herramientas-de-trazado/historia-160-el-iman-de-los-muros.md) | Presentation | Integración | Lista | 088d4 |
-| 161 | [Apuntar al muro y ver el rótulo](../stories/herramientas-de-trazado/historia-161-apuntar-al-muro-y-ver-el-rotulo.md) | Presentation | UI | Lista | 157-4 |
+| 161 | [Apuntar al muro y ver el rótulo](../stories/herramientas-de-trazado/historia-161-apuntar-al-muro-y-ver-el-rotulo.md) | Presentation | UI | Implementada | 157-4 |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Hecha | 079b |
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
