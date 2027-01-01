@@ -549,3 +549,21 @@ msgstr "Stone"
 
 msgid "resources.wood.name"
 msgstr "Wood"
+
+#. Names of the rows of the options of the next ditch in the panel, each between a button that lowers its
+#. value and one that raises it. "Depth" is that of the ditch; "intake" is its depth at the end water enters by.
+msgid "tools.ditch_option.width"
+msgstr "Width"
+
+msgid "tools.ditch_option.depth"
+msgstr "Depth"
+
+msgid "tools.ditch_option.intake"
+msgstr "Intake"
+
+msgid "tools.ditch_option.slope"
+msgstr "Slope"
+
+#. Written next to the cursor when the intake differs from the depth. 'depth' is a length with its unit.
+msgid "tools.ditch_option.cursor_intake"
+msgstr "intake {depth}"

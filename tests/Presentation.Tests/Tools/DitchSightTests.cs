@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using TheGrass.Presentation.Tests.Text;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
@@ -35,7 +36,7 @@ public class DitchSightTests
         var roads = new RoadPlanController(new ToolPlan(1_000), _ditch.Ground.Capture, _ditch.Ground.Orders, world);
         _roads = new RoadToolFeed(_terrain, _ditch.Ground.Capture, roads);
         var quantities = new QuantityFormatter(_catalogue, Languages(), new HashSet<string> { "m", "%" });
-        _sight = new DitchSight(_feed, _ditch.Options, TerrainHarness.Shape, quantities);
+        _sight = new DitchSight(_feed, _ditch.Options, TerrainHarness.Shape, _catalogue, quantities);
 
         _roads.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
         _ditch.Ground.PublishFull();
@@ -279,11 +280,53 @@ public class DitchSightTests
 
         _ditch.Options.Steepen();
         _ditch.Options.DeepenIntake();
-        Assert.Equal($"0.5 × 0.5{Nbsp}m · 0.1{Nbsp}% · ↓ 0.55{Nbsp}m", _sight.CursorText);
+        Assert.Equal($"0.5 × 0.5{Nbsp}m · 0.1{Nbsp}% · intake 0.55{Nbsp}m", _sight.CursorText);
 
         _catalogue.SelectLanguage("es");
         _sight.Refresh();
-        Assert.Equal($"0,5 × 0,5{Nbsp}m · 0,1{Nbsp}% · ↓ 0,55{Nbsp}m", _sight.CursorText);
+        Assert.Equal($"0,5 × 0,5{Nbsp}m · 0,1{Nbsp}% · toma 0,55{Nbsp}m", _sight.CursorText);
+    }
+
+    // Story 016d: the four rows of the panel.
+    [Theory]
+    [InlineData("en", "Width|Depth|Intake|Slope", ".")]
+    [InlineData("es", "Ancho|Hondo|Toma|Pendiente", ",")]
+    public void TheOptionRows_HaveTheirNameAndValueInTheLanguage(string language, string names, string point)
+    {
+        _catalogue.SelectLanguage(language);
+
+        var rows = _sight.OptionRows();
+
+        Assert.Equal(
+            [DitchOption.Width, DitchOption.Depth, DitchOption.Intake, DitchOption.Slope],
+            rows.Select(row => row.Option));
+        Assert.Equal(names.Split('|'), rows.Select(row => _catalogue.Text(row.Name)));
+        Assert.Equal(
+            [$"0{point}5{Nbsp}m", $"0{point}5{Nbsp}m", $"0{point}50{Nbsp}m", $"0{Nbsp}%"],
+            rows.Select(row => row.Value));
+    }
+
+    [Fact]
+    public void TheOptionRows_SayWhichButtonsCanMove()
+    {
+        var rows = _sight.OptionRows();
+
+        Assert.Equal([true, true, true, false], rows.Select(row => row.CanLower));
+        Assert.Equal([true, true, true, true], rows.Select(row => row.CanRaise));
+    }
+
+    [Fact]
+    public void AfterUndo_TheRowGivesTheValueBack()
+    {
+        _ditch.DrawStroke((40, Z), (50, Z));
+        var version = _sight.OptionsVersion;
+
+        _ditch.Options.Raise(DitchOption.Width);
+        Assert.NotEqual(version, _sight.OptionsVersion);
+        Assert.Equal($"0.6{Nbsp}m", _sight.OptionRows()[0].Value);
+        _ditch.Plan.Undo();
+
+        Assert.Equal($"0.5{Nbsp}m", _sight.OptionRows()[0].Value);
     }
 
     [Theory]
@@ -351,8 +394,7 @@ public class DitchSightTests
 
     private static TextCatalogue Catalogue()
     {
-        var catalogue = new TextCatalogue(
-            new Dictionary<string, IReadOnlyList<TextEntry>> { ["en"] = [], ["es"] = [] }, Languages());
+        var catalogue = new TextCatalogue(LocaleData.Base().Translated, Languages());
         catalogue.SelectLanguage("en");
         return catalogue;
     }

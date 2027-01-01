@@ -57,8 +57,10 @@ internal sealed class ValleyDitchTool(
     {
         var node = new DitchToolNode { Name = "DitchTool" };
         terrainNode.AddSibling(node);
-        node.Attach(SetupOf(ground, selector));
+        var setup = SetupOf(ground, selector);
+        node.Attach(setup);
         node.DialogGuard = dialogGuard;
+        toolBar.Panel.AddDitchOptions(_options!, setup.Sight);
     }
 
     private DitchToolSetup SetupOf(TerrainHeightSampler ground, ToolSelector selector)
@@ -71,6 +73,6 @@ internal sealed class ValleyDitchTool(
         return new DitchToolSetup(
             camera, new TerrainPicker(ground, layout, settings.MinGrazingAngleDeg), settings.ViewDistanceM, selector,
             _plan, _feed!, toolBar.Panel, ground, (float)layout.CellSideMetres, worker, drawing.PlanView,
-            new DitchSight(_feed!, _options!, game.RoadWorld.Shape, quantities), drawing.TrenchView, camera.FlyTo);
+            new DitchSight(_feed!, _options!, game.RoadWorld.Shape, texts.Catalogue, quantities), drawing.TrenchView, camera.FlyTo);
     }
 }
