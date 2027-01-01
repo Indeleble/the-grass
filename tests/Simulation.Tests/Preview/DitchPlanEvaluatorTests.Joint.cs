@@ -254,6 +254,37 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Equal(LevelDepth, preview.JointIntakeUnits);
     }
 
+    // The first touch of the buttons, 5 cm up or down from the intake that meets the joint.
+    [Theory]
+    [InlineData(true, 0, 6_500)]
+    [InlineData(false, 0, 6_500)]
+    [InlineData(true, 10_000, 6_500)]
+    [InlineData(false, 10_000, 6_500)]
+    [InlineData(true, 10_000, DepthUnits)]
+    [InlineData(false, 10_000, DepthUnits)]
+    public void Evaluate_WithBothEndsAsHigh_TheChosenIntakeGoesWhereTheOneOfTheJointWas(
+        bool eastwards, int slopeMillionths, int depth)
+    {
+        var world = new World();
+        BuildFlat(world, Middle(), LevelDepth);
+        var trace = FlatTrace(eastwards ? EastOfTheMiddle() : WestOfTheMiddle(), depth) with
+        {
+            Slope = new Ratio(slopeMillionths, 1_000_000),
+        };
+        var untouched = Assert.Single(world.Evaluate(trace));
+
+        Assert.All(new[] { -500, 500 }, step =>
+        {
+            var chosen = untouched.JointIntakeUnits!.Value + step;
+            var preview = Assert.Single(world.Evaluate(trace with { IntakeDepthUnits = chosen }));
+
+            Assert.Equal(
+                (untouched.Levels[0].Face, Ground - chosen),
+                (preview.Levels[0].Face, preview.Levels[0].Bed.Units));
+            Assert.NotNull(preview.Order);
+        });
+    }
+
     // The joint is at the low side, and the fall of seven faces is on the way.
     [Theory]
     [InlineData(null)]
