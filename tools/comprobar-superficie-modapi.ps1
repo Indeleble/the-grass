@@ -35,15 +35,15 @@ $v0 = $antes.Version
 $v1 = $despues.Version
 
 if ($v1 -lt $v0) {
-    Write-Output "ERROR: la versión baja de $v0 a $v1."
+    Write-Output "ERROR: la version baja de $v0 a $v1."
     exit 1
 }
 if ($quitadas.Count -eq 0 -and $anadidas.Count -eq 0) {
-    Write-Output "Superficie sin cambios (versión $v0 -> $v1): correcto."
+    Write-Output "Superficie sin cambios (version $v0 -> $v1): correcto."
     exit 0
 }
 if ($v1 -eq $v0) {
-    Write-Output "ERROR: la superficie cambió ($($quitadas.Count) líneas quitadas o cambiadas, $($anadidas.Count) añadidas) y la versión sigue en $v0."
+    Write-Output "ERROR: la superficie cambio ($($quitadas.Count) lineas quitadas o cambiadas, $($anadidas.Count) anadidas) y la version sigue en $v0."
     exit 1
 }
 
@@ -54,13 +54,13 @@ if ($rompe) {
     $subeMayor = $v1.Major -gt $v0.Major
     $subeMenorEnCero = ($v0.Major -eq 0) -and ($v1.Major -eq 0) -and ($v1.Minor -gt $v0.Minor)
     if (-not ($subeMayor -or $subeMenorEnCero)) {
-        Write-Output "ERROR: se quitaron o cambiaron $($quitadas.Count) líneas de la superficie, lo que exige subir MAYOR (en 0.x, MENOR), y la versión pasó de $v0 a $v1."
+        Write-Output "ERROR: se quitaron o cambiaron $($quitadas.Count) lineas de la superficie, lo que exige subir MAYOR (en 0.x, MENOR), y la version paso de $v0 a $v1."
         exit 1
     }
 } elseif (($v1.Major -eq $v0.Major) -and ($v1.Minor -eq $v0.Minor)) {
-    Write-Output "ERROR: solo se añadió superficie ($($anadidas.Count) líneas), lo que exige subir al menos MENOR, y la versión pasó de $v0 a $v1."
+    Write-Output "ERROR: solo se anadio superficie ($($anadidas.Count) lineas), lo que exige subir al menos MENOR, y la version paso de $v0 a $v1."
     exit 1
 }
-$tipo = if ($rompe) { 'rompe compatibilidad' } else { 'solo añade' }
-Write-Output "Superficie cambiada ($tipo) y versión $v0 -> ${v1}: correcto."
+$tipo = if ($rompe) { 'rompe compatibilidad' } else { 'solo anade' }
+Write-Output "Superficie cambiada ($tipo) y version $v0 -> ${v1}: correcto."
 exit 0

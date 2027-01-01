@@ -14,6 +14,8 @@
 #                               A fix story ("> **Arreglo de**:" in its header) is exempt on its own.
 #       [-SinProbar]            does not build or test main after merging code; only to integrate several
 #                               branches in a row and test on the last one
+# It stops if the surface of ModApi changes without the version it needs (ADR-0021 D6); there is no way
+# around it: raise the version.
 # After merging code (src, tests, data, tools/*.cs) it builds main and runs the fast tests, so nothing
 # else may be compiling.
 # Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed
@@ -220,6 +222,24 @@ function Test-Topes {
     Write-Host "AVISO, permitido: $texto"
 }
 
+# A change of the public surface of ModApi needs a new version (ADR-0021 D6, AI-22). The golden list in
+# git is what counts: the architecture tests keep it equal to the code.
+function Test-SuperficieModApi {
+    param([string[]]$Archivos)
+    if (@($Archivos | Where-Object { $_ -match '^src/ModApi/|modapi-surface' }).Count -eq 0) { return }
+    $lista = 'tests/Simulation.Tests/Architecture/modapi-surface.txt'
+    $base = & git -C $Raiz merge-base main $rama
+    if ($Archivos -contains $lista) {
+        # Both sides could have taken the same new version for different surfaces.
+        & git -C $Raiz diff --quiet $base main -- $lista
+        if ($LASTEXITCODE -ne 0) { Stop-SinCambios "main tambien ha cambiado la superficie de ModApi: trae main a $rama y ajusta la version en $lista." }
+    }
+    $comprobador = Join-Path $Raiz 'tools\comprobar-superficie-modapi.ps1'
+    $salida = @(& powershell -NoProfile -File $comprobador -Desde $base -Hasta $rama 2>&1)
+    if ($LASTEXITCODE -ne 0) { Stop-SinCambios "superficie de ModApi:`n  $($salida -join "`n  ")" }
+    Write-Host "ModApi: $($salida -join ' ')"
+}
+
 function Get-Pie {
     if ([string]::IsNullOrEmpty($PieArchivo)) { return @() }
     $texto = [System.IO.File]::ReadAllText($PieArchivo).Trim()
@@ -338,6 +358,7 @@ Test-Reclamos $archivos
 Test-Evidencias
 Test-RevisionPrevia $archivos
 Test-Topes $archivos
+Test-SuperficieModApi $archivos
 $commits = @(& git -C $Raiz log --oneline "main..$rama").Count
 Write-Host "${rama}: $commits commits, $($archivos.Count) archivos."
 if ($Comprobar) { Write-Host 'Comprobacion superada; no se ha cambiado nada.'; exit 0 }
@@ -370,9 +391,6 @@ if ((Test-Path -LiteralPath $comprobadorDeuda) -and @($archivos | Where-Object {
     # The files are already merged, so name them instead of asking for the branch. Warn only: the principal decides which debts are due.
     $salidaDeuda = (& powershell -NoProfile -File $comprobadorDeuda -Archivos ($archivos -join ',') 2>&1) -join "`n"
     if ($salidaDeuda -notmatch 'no toca archivos|sin archivos') { Write-Host "AVISO: $salidaDeuda" }
-}
-if (@($archivos | Where-Object { $_ -match '^src/ModApi/|modapi-surface' }).Count -gt 0) {
-    Write-Host 'AVISO: toca ModApi; pasa tools/comprobar-superficie-modapi.ps1.'
 }
 Test-MainFusionado $archivos
 if ($script:fallos -gt 0) { exit 2 }
