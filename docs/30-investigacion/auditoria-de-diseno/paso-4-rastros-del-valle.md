@@ -77,9 +77,7 @@ Cuando el agua se retira de un sitio inundado, deja una línea fina de ramas y h
 | ADR-0018, D2 | El dato que recibe cada planta dibujada lleva hoy el vigor, no la causa de hoy: ver cómo cabe |
 
 ## Preguntas abiertas
-1. [PREGUNTA] ¿Cuándo amarillea una planta con sed?
-   - **A (recomendada):** en cuanto le falta agua; la copa rala queda para el daño acumulado. Da tiempo a reaccionar.
-   - B: como está escrito, con el daño. En el chopo apenas se vería el primer verano.
+1. **Decidido (2027-01-01): en cuanto le falta agua, pero muy sutil;** la copa rala queda para el daño acumulado. Lo deseable es además que las hojas se vean decaídas: hacerlo al dibujar las plantas (dato de falta de agua de hoy por planta y deformación en el sombreador, sin animación por hoja), y medir su coste.
 2. [PREGUNTA] ¿El daño de una helada o del calor se distingue del de la sed?
    - **A (recomendada):** sí, con brotes y hojas pardos, quemados. Si no, el jugador regará una planta helada.
    - B: no; copa rala para todo y la causa, en la ficha.
