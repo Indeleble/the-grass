@@ -191,15 +191,18 @@ internal static class SizeKeys
     {
         TypeDeclarationSyntax type => $"{Type(type)}..ctor{Parameters(type.ParameterList)}",
         LocalFunctionStatementSyntax function =>
-            $"{Member(Enclosing(function))}/{Generic(function.Identifier, function.TypeParameterList)}"
+            $"{Owner(function)}/{Generic(function.Identifier, function.TypeParameterList)}"
             + Parameters(function.ParameterList),
         AccessorDeclarationSyntax accessor =>
-            $"{Member(Enclosing(accessor))}.{accessor.Keyword.Text}",
+            $"{Member(Enclosing(accessor)!)}.{accessor.Keyword.Text}",
         _ => $"{Type(node.Ancestors().OfType<TypeDeclarationSyntax>().First())}.{Name((MemberDeclarationSyntax)node)}",
     };
 
-    // The member a local function or an accessor belongs to; top-level statements have none but the file.
-    private static SyntaxNode Enclosing(SyntaxNode node) => node.Ancestors().First(
+    // The member a local function belongs to; a program of top-level statements declares none.
+    private static string Owner(LocalFunctionStatementSyntax function) =>
+        Enclosing(function) is { } member ? Member(member) : "<top-level>";
+
+    private static SyntaxNode? Enclosing(SyntaxNode node) => node.Ancestors().FirstOrDefault(
         ancestor => ancestor is LocalFunctionStatementSyntax or BaseMethodDeclarationSyntax
             or BasePropertyDeclarationSyntax or TypeDeclarationSyntax);
 
