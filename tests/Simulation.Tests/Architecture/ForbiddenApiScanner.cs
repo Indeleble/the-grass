@@ -91,10 +91,10 @@ file static class ForbiddenApis
     [
         "System.Random", "System.Security.Cryptography.RandomNumberGenerator", "System.DateTime",
         "System.DateTimeOffset", "System.Diagnostics.Stopwatch", "System.TimeProvider",
-        "System.Guid.NewGuid", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
+        "System.Guid.NewGuid", "System.IO.Path.GetRandomFileName", "System.Environment.get_TickCount", "System.Environment.get_TickCount64",
     ]);
 
-    // Locks, atomics and cancellation are not here: they start nothing.
+    // Locks, atomics and cancellation are not here: they start nothing. An 'async void' shows only as its builder.
     private static readonly FrozenSet<string> Threads = FrozenSet.ToFrozenSet(
     [
         "System.Threading.Thread", "System.Threading.ThreadPool", "System.Threading.Timer",
@@ -102,6 +102,9 @@ file static class ForbiddenApis
         "System.Threading.Tasks.Task", "System.Threading.Tasks.Task`1", "System.Threading.Tasks.TaskFactory",
         "System.Threading.Tasks.TaskFactory`1", "System.Threading.Tasks.ValueTask",
         "System.Threading.Tasks.ValueTask`1", "System.Threading.Tasks.Parallel", "System.Linq.ParallelEnumerable",
+        "System.Threading.Tasks.TaskCompletionSource", "System.Threading.Tasks.TaskCompletionSource`1",
+        "System.Threading.Tasks.TaskScheduler", "System.Runtime.CompilerServices.AsyncVoidMethodBuilder",
+        "System.Diagnostics.Process",
     ]);
 
     // Streams and readers over memory reach no disk; these open it by themselves or may take a path.
@@ -111,6 +114,9 @@ file static class ForbiddenApis
         "System.IO.DirectoryInfo", "System.IO.DriveInfo", "System.IO.FileSystemWatcher", "System.IO.RandomAccess",
         "System.IO.StreamReader", "System.IO.StreamWriter", "System.IO.MemoryMappedFiles.MemoryMappedFile",
         "System.IO.Path.GetTempFileName", "System.IO.Path.GetTempPath",
+        "System.IO.Compression.ZipFile", "System.IO.IsolatedStorage.IsolatedStorageFile",
+        "System.Xml.Linq.XDocument.Load", "System.Xml.Linq.XElement.Load", "System.Xml.XmlReader.Create",
+        "System.Xml.XmlWriter.Create", "System.Reflection.Assembly.LoadFrom", "System.Reflection.Assembly.LoadFile",
     ]);
 
     // Every door to the same operations: Math, double itself and the generic math interfaces declaring them.

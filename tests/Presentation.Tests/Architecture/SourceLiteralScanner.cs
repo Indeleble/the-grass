@@ -107,13 +107,19 @@ internal static partial class SourceLiteralScanner
     private static partial Regex TextAssignment();
 
     // The methods of Godot controls that take a text the player reads.
-    [GeneratedRegex(@"\.(?:AddItem|AddCheckItem|AddRadioCheckItem|AddButton|SetText|SetItemText|SetItemTooltip|SetTabTitle)\s*\(")]
+    [GeneratedRegex(
+        @"\b(?:Add(?:Icon)?(?:Radio)?(?:Check)?Item|AddMultistateItem|AddSubmenu(?:Node)?Item|AddSeparator|AddTab"
+        + @"|Add(?:Cancel)?Button|AddText|AppendText|SetText|SetTooltipText|SetSuffix|SetItemText|SetItemTooltip"
+        + @"|SetTabTitle|SetTabTooltip|SetColumnTitle(?:TooltipText)?)\s*\(")]
     private static partial Regex TextMethod();
 
     [GeneratedRegex(@"\bOS\.Alert\s*\(")]
     private static partial Regex Alert();
 
-    [GeneratedRegex(@"^[\w.!?]*[Cc]atalogue[!?]?\.(?:Text|Format|FormatCounted)\s*\(")]
+    // The call takes the whole argument: the parenthesis that closes it is the last character, so nothing is joined on.
+    [GeneratedRegex(
+        @"^[\w.!?]*[Cc]atalogue[!?]?\.(?:Text|Format|FormatCounted)\s*"
+        + @"\((?>[^()]+|(?<open>\()|(?<-open>\)))*(?(open)(?!))\)$")]
     private static partial Regex CatalogueText();
 
     [GeneratedRegex(KeyCreation)]
