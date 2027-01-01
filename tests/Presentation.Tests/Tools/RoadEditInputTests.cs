@@ -67,14 +67,14 @@ public class RoadEditInputTests
         Assert.Equal(RoadSelectionKind.Road, _scene.Sight.Selected.Kind);
     }
 
-    // CA-H140-2, and story tools 161: with nothing selected, the section the delete key would mark.
+    // CA-H140-2
     [Fact]
-    public void Hover_HighlightsWithoutSelecting()
+    public void Hover_HighlightsWhatAClickWouldSelect_WithoutSelectingIt()
     {
         var section = _scene.Road();
 
         _scene.Input.Hover(new(40, 50));
-        Assert.Equal(SectionOf(section), _scene.Sight.Highlighted);
+        Assert.Equal(RoadSelectionKind.Road, _scene.Sight.Highlighted.Kind);
         Assert.Equal(default, _scene.Sight.Selected);
 
         _scene.Input.Click(new(40, 50));
@@ -82,23 +82,6 @@ public class RoadEditInputTests
 
         Assert.Equal(SectionOf(section), _scene.Sight.Highlighted);
         Assert.Equal(RoadSelectionKind.Road, _scene.Sight.Selected.Kind);
-    }
-
-    // Story tools 161: on a section, and within reach of the node where three meet.
-    [Theory]
-    [InlineData(50, 57)]
-    [InlineData(50, 52)]
-    [InlineData(47, 50)]
-    public void Hover_WithNothingSelected_HighlightsWhatDeleteMarks(float x, float z)
-    {
-        _scene.Tee();
-        _scene.Input.Hover(new(x, z));
-        var highlighted = _scene.Sight.Highlighted;
-
-        _scene.Input.Delete(new(x, z));
-
-        Assert.Equal(RoadSelectionKind.Section, highlighted.Kind);
-        Assert.Equal([highlighted.Id], _scene.Edit.Marked);
     }
 
     // CA-H140-2
@@ -129,7 +112,7 @@ public class RoadEditInputTests
         _scene.Sight.TryRelease();
 
         _scene.Input.Hover(new(40, 50));
-        Assert.Equal(SectionOf(section), _scene.Sight.Highlighted);
+        Assert.Equal(RoadSelectionKind.Road, _scene.Sight.Highlighted.Kind);
 
         _scene.World.Network.Transition(section, RoadSectionState.Cancelled);
         _scene.Publish();

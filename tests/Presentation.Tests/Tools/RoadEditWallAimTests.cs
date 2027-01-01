@@ -80,12 +80,15 @@ public class RoadEditWallAimTests
         Assert.Equal([RoadEditReasons.WallQueued], _scene.Refusals);
     }
 
-    // What is highlighted is what the key marks: with a wall in front, no road.
-    [Fact]
-    public void Hover_OnAWallThatHidesARoad_HighlightsNoRoad()
+    // With a wall in front no road is highlighted, whatever is selected.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Hover_OnAWallThatHidesARoad_HighlightsNoRoad(bool isRoadSelected)
     {
-        _scene.Road();
+        var road = _scene.Road();
         Build(51_000);
+        _scene.Sight.Select(isRoadSelected ? RoadEditNetwork.SectionOf(road) : default);
 
         _scene.Input.Hover(new ScreenPoint(40, 50));
 
@@ -108,6 +111,49 @@ public class RoadEditWallAimTests
 
         Assert.Equal(RoadEditNetwork.SectionOf(deck), highlighted);
         Assert.Equal(RoadEditNetwork.Ids(deck), _scene.Edit.Marked);
+        Assert.Empty(_scene.Walls.Marked);
+    }
+
+    // Seen along the wall: the ray meets the deck along x = 40 m right over the wall, and the ground beyond it is at the
+    // foot of the wall and out of the deck.
+    [Fact]
+    public void OnADeckOverAWallSeenAlongIt_TheFootbridgeIsWhatCounts()
+    {
+        _scene.Eye = new Vector3(65, 30, 70.1f);
+
+        AssertTheDeckCounts(Deck(40, 35_000, 35_000), new ScreenPoint(36.7f, 70));
+    }
+
+    // A deck beside the wall, along z = 73 m: the ground beyond it is at the foot of the wall, on either side.
+    [Theory]
+    [InlineData(69.7f, 0.05)]
+    [InlineData(70.2f, 0.05)]
+    [InlineData(68.42f, 0.25)]
+    public void OnADeckBesideAWall_TheFootbridgeIsWhatCounts(float groundZ, double metresPerPixel)
+    {
+        _scene.MetresPerPixel = metresPerPixel;
+
+        AssertTheDeckCounts(DeckAlongTheWall(), new ScreenPoint(40, groundZ));
+    }
+
+    [Fact]
+    public void OnADeckAgainstTheSky_TheFootbridgeIsWhatCounts()
+    {
+        _scene.NoGround = true;
+
+        AssertTheDeckCounts(DeckAlongTheWall(), new ScreenPoint(40, 70));
+    }
+
+    // The rise is nearer than the deck, which is not seen.
+    [Fact]
+    public void Delete_OnADeckBehindGrazedGround_MarksNothing()
+    {
+        DeckAlongTheWall();
+        _scene.Grazed = new Vector3(40, 10, 80);
+
+        _scene.Input.Delete(new ScreenPoint(40, 70));
+
+        Assert.Empty(_scene.Edit.Marked);
         Assert.Empty(_scene.Walls.Marked);
     }
 
@@ -188,6 +234,28 @@ public class RoadEditWallAimTests
     {
         _scene.Input.Hover(new ScreenPoint(x, z));
         return reason.Frame();
+    }
+
+    // It is highlighted, marked by the key and selected by the click.
+    private void AssertTheDeckCounts(RoadSectionId deck, ScreenPoint cursor)
+    {
+        _scene.Input.Hover(cursor);
+        var highlighted = _scene.Sight.Highlighted;
+        _scene.Input.Delete(cursor);
+        _scene.Input.Click(cursor);
+
+        Assert.Equal(RoadEditNetwork.SectionOf(deck), highlighted);
+        Assert.Empty(_scene.Walls.Marked);
+        Assert.Equal(RoadEditNetwork.Ids(deck), _scene.Edit.Marked);
+        Assert.Equal(RoadEditNetwork.SectionOf(deck), _scene.Sight.Selected);
+    }
+
+    private RoadSectionId DeckAlongTheWall()
+    {
+        var deck = _scene.World.Built(
+            _scene.World.Node(30, 73, 35_000), _scene.World.Node(50, 73, 35_000), RoadEditNetwork.Footbridge);
+        _scene.Publish();
+        return deck;
     }
 
     private RoadSectionId Deck(int xM, int northTenthMm, int southTenthMm)
