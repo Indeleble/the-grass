@@ -1,13 +1,13 @@
 # Historia 015i: Continuar una acequia construida sin escalón
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación (vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Rama**: sesion/r1281-015i
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2027-01-01 (r1281: en curso)
+> **Última actualización**: 2027-01-01 (r1281: implementada)
 
 ## Contexto
 **Origen**: pregunta 2 de `production/informes/sentido-del-agua-2026-12-31.md`, respuesta A del usuario (2026-12-31). Va aparte de la 015g y la 015h porque trae su propio cálculo y sus casos.
@@ -23,19 +23,20 @@
 - La orden solo fija el fondo de la primera cara (el lado alto). Para bajar el otro extremo hay que bajar el lado alto: el fondo nunca sube desde él.
 
 ## Criterios de aceptación
-- [ ] Test antes (aserción que falla: con hondo 0,3 la unión queda a 9,70): terreno llano a 10,00 y una acequia construida con el fondo a 9,50; continuarla por cualquiera de sus puntas con hondo 0,3 o 0,8 deja el fondo de la nueva a 9,50 en la unión (CE-104). El manejador acepta el comando.
-- [ ] **La unión en el lado alto de la nueva:** su primera cara queda a la cota de la vieja; las demás siguen F1.
-- [ ] **La unión en el lado bajo de la nueva:** si llegaría más alta que la vieja, baja desde el lado alto lo justo para llegar a su cota, contando la pendiente. Test con pendiente 0 (queda plana a la cota de la vieja) y con 0,002.
-- [ ] Una rama a media acequia (celda con dos o más caras con canal) sigue con su propio hondo.
-- [ ] Una punta que cae en un hueco es una boca, no una unión: no iguala nada.
-- [ ] Si el jugador ha tocado la toma, manda la toma.
-- [ ] Una acequia que continúa a otra no sale «a nivel» por sí sola.
-- [ ] Si para igualar hay que cortar más de 1,5 m, el plano se rechaza con `ditch_too_deep`, no con el motivo de la toma.
+- [x] Test antes (aserción que falla: con hondo 0,3 la unión queda a 9,70): terreno llano a 10,00 y una acequia construida con el fondo a 9,50; continuarla por cualquiera de sus puntas con hondo 0,3 o 0,8 deja el fondo de la nueva a 9,50 en la unión (CE-104). El manejador acepta el comando. — `Evaluate_ContinuingABuiltDitchByEitherTip_TakesItsBedAtTheJoint`
+- [x] **La unión en el lado alto de la nueva:** su primera cara queda a la cota de la vieja; las demás siguen F1. — `Evaluate_JoinedAtItsHighSide_TheRestOfTheBedFollowsTheGround`
+- [x] **La unión en el lado bajo de la nueva:** si llegaría más alta que la vieja, baja desde el lado alto lo justo para llegar a su cota, contando la pendiente. Test con pendiente 0 (queda plana a la cota de la vieja) y con 0,002. — `Evaluate_JoinedAtItsLowSide_ComesDownFromTheHighSideJustEnough`
+- [x] Una rama a media acequia (celda con dos o más caras con canal) sigue con su propio hondo. — `Evaluate_ABranchHalfwayAlongADitch_KeepsItsOwnDepth`
+- [x] Una punta que cae en un hueco es una boca, no una unión: no iguala nada. — `Evaluate_ATipInAHole_IsAMouthAndNotAJoint`
+- [x] Si el jugador ha tocado la toma, manda la toma. — `Evaluate_WithTheIntakeChosen_TheIntakeRulesOverTheJoint`
+- [x] Una acequia que continúa a otra no sale «a nivel» por sí sola. — `Evaluate_ContinuingADitch_DoesNotComeOutLevelByItself`
+- [x] Si para igualar hay que cortar más de 1,5 m, el plano se rechaza con `ditch_too_deep`, no con el motivo de la toma. — `Evaluate_MatchingWithACutPastTheMost_SaysTooDeep`
 
 ## Archivos
-Producción: 3 (≤ 5).
+Producción: 4 (≤ 5). Los tres previstos y `DitchDirection.cs`, que es donde se examina cada acequia y se fija su primera cara (como en la 015h).
 - src/Simulation/Preview/DitchJoint.cs (nuevo: qué punta toca la de otra acequia, a qué cota, y de dónde tiene que partir el fondo)
 - src/Simulation/Preview/DitchPlanEvaluator.cs
+- src/Simulation/Preview/DitchDirection.cs (fija el fondo de la unión; entre las dos direcciones, a igual terreno, gana la que no deja escalón)
 - src/Simulation/HydraulicWorks/DitchBed.cs (la caída de la pendiente por cara, hoy privada, para no repetir F1)
 
 Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`.
@@ -49,10 +50,10 @@ Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`.
 - `[PREGUNTA: aplicada la recomendada]` **Une dos acequias construidas a distinta cota:** iguala la del lado alto. Cavar más no ayudaría: el agua no volvería por encima del fondo más alto de las dos.
 - `[PREGUNTA: aplicada la recomendada]` **El jugador pulsa «a nivel» en una que continúa a otra:** manda el botón, y la unión solo iguala si las cotas coinciden.
 - `[PREGUNTA: aplicada la recomendada]` **La vieja queda a menos de 5 cm del terreno de la nueva, o por encima:** no se puede igualar y la nueva va a su hondo.
-- `[PREGUNTA]` **Continuar una acequia del mismo plano, sin construir:** la decisión solo habla de la construida, y la 015e dice que un trazo aparte no tiene límite. Así, el resultado cambia según se confirme antes o después. Recomendada: que valga igual para las del plano.
+- `[PREGUNTA: aplicada la recomendada]` **Continuar una acequia del mismo plano, sin construir:** la decisión solo habla de la construida, y la 015e dice que un trazo aparte no tiene límite. Se ha aplicado que valga igual para las anteriores del plano, o el resultado cambiaría según se confirmase antes o después (`Evaluate_ContinuingADitchOfTheSamePlan_TakesItsBedToo`).
 
 ## Deuda
-- `comprobar-deuda.ps1 -Archivos` con los tres.
+- `comprobar-deuda.ps1 -Rama sesion/r1281-015i`: sin deuda abierta en lo tocado.
 
 ## Qué cambia en el hash, la huella y el soak
 El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation`: hash con río una vez (debe salir igual).
@@ -65,7 +66,22 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
 **Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchPlanEvaluatorTests" -m:1`: 14 fallan, 133 pasan. Aserciones: `Evaluate_ContinuingADitchOfTheSamePlan_TakesItsBedToo` y `BetweenTwoDitches…` esperan 95000 y sale 97000 (9,70 en la unión); `JoinedAtItsLowSide(2000, 40)` espera 95280… y sale 100000…; `MatchingWithACutPastTheMost` (3 casos): «The collection was empty» en vez de `ditch_too_deep`.
-**Verde final**:
+**Verde final** (`bf84f7fb8`): build sin avisos y `dotnet format --verify-no-changes` limpio en lo tocado.
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: 4.015 de presentación y 12.359 de simulación pasan, 0 fallan, 1 omitido.
+- Lentas en Release: en `Preview` y `HydraulicWorks` no hay ninguna.
+- SimCli con río, `--seed 1 --days 1` (Release): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, los mismos de antes; sin rechazos ni violaciones de conservación.
+- Un test corregido tras el rojo (`abc17283f`): `Evaluate_JoinedAtItsHighSide…` esperaba una sola cota en el resto, y el terreno baja a mitad del trazo.
+
+**Decisiones propias** (sesión sin ventana), además de las de «Preguntas abiertas»:
+1. [PREGUNTA: aplicada la recomendada] A igual terreno en las dos puntas, se elige la dirección que no deja escalón antes que la que menos excava.
+2. [PREGUNTA: aplicada la recomendada] Si la del lado alto no se puede igualar (a menos de 5 cm del terreno o por encima) y hay otra en el lado bajo, se iguala la del lado bajo.
+
+## Revisión de código
+Pendiente de la revisión independiente (`production/informes/revisiones/previa-r1281-015i.md`).
+
+Para el revisor:
+- `DitchDirection.RunOf`, `Told` y `ToldAsTooDeep`: lo que fija la vista previa se cuenta como `ditch_too_deep`; la toma del jugador conserva su motivo.
+- `DitchJoints.Of` cuenta las caras con canal de la celda de cada punta: las de la captura y las de los trazos anteriores del plano.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
