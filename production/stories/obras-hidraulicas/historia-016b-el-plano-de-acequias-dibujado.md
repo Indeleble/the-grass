@@ -80,6 +80,9 @@ Nada.
 **Commits**: refactor `f5dbf37ae`, test `2909d4612`, feat `2ddc05c84`; `refactor` `dc844b5c6` (solo tres `using` sin uso; build y los 31 tests de acequias repetidos en verde).
 **Capturas**: pendientes, las toma la principal (las cinco). No se ha probado en el juego.
 
+## Revisión de código
+Revisión de la principal en `production/informes/revisiones/previa-r1278-016b.md` (solo dibujo): aprobada, 0 hallazgos. Probado en el juego (2027-01-01): línea lisa al poder construirse, medidas junto al cursor y motivo en rojo al repetir el trazo; sin probar el plano ajustado, el atenuado ni el cambio de idioma.
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
