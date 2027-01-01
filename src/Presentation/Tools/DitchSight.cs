@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using TheGrass.Presentation.Text;
+using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.World.Terrain;
+
+namespace TheGrass.Presentation.Tools;
+
+/// <summary>What the view draws of the plan of ditches.</summary>
+/// <param name="IsPending">The plan is that of another tool than the open one.</param>
+public sealed record DitchDrawing(IReadOnlyList<PlanMark> Marks, PlanPieceSet Pieces, bool IsPending);
+
+/// <summary>
+/// What is shown of a plan of ditches (story obras-hidraulicas 016b): one mark per ditch of the answer, with its class
+/// and the text of each reason, the band of each one by its stroke and, while the tool is open, the size and slope of
+/// the next ditch written next to the cursor. While the answer is not here, the strokes drawn with no class. It says
+/// nothing of the water (rule 29 of the extension). It gives each only when it changes.
+/// </summary>
+public sealed class DitchSight(DitchToolFeed feed, DitchOptions options, GridShape shape, QuantityFormatter quantities)
+{
+    // Universal unit conversions, and the decimals the label shows of each quantity.
+    private const int MillimetresPerMetre = 1000;
+    private const int MillimetresPerCentimetre = 10;
+    private const int SlopeUnitsPerMetrePerMetre = 1_000_000;
+    private const int SlopeUnitsPerPercent = SlopeUnitsPerMetrePerMetre / 100;
+    private const int SizeDecimals = 1;
+    private const int IntakeDecimals = 2;
+    private const int SlopeDecimals = 1;
+    private const string MetreSymbol = "m";
+    private const string PercentSymbol = "%";
+
+    // Signs, the same in every language: they are not texts of the player.
+    private const string SizeSeparator = " × ";
+    private const string PartSeparator = " · ";
+    // [PREGUNTA: aplicada la recomendada] The intake is told apart by an arrow until it has a text of its own (016d).
+    private const string IntakeSign = "↓ ";
+
+    private static readonly TextKey CalculatingKey = new("tools.status.calculating");
+    private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
+
+    // What the marks and the pieces were built from; version -1 is nothing.
+    private (int Version, PreviewResult? Result, long Ground) _built = (-1, null, 0);
+    private IReadOnlyList<PlanMark> _marks = [];
+    private PlanPieceSet _pieces = PlanPieceSet.Empty;
+    private bool _pending;
+    private bool _stale;
+    private (int Version, string Text)? _cursor;
+
+    /// <summary>What is written next to the cursor, the same object while it does not change; null with the tool
+    /// closed.</summary>
+    public string? CursorText
+    {
+        get
+        {
+            if (!feed.IsActive)
+            {
+                return null;
+            }
+
+            // Every change of an option is a step of the plan, so its version tells when to write again.
+            if (_cursor is not { } written || written.Version != feed.PlanVersion)
+            {
+                _cursor = (feed.PlanVersion, SizeAndSlope());
+            }
+
+            return _cursor.Value.Text;
+        }
+    }
+
+    /// <summary>Everything written has to be written again: the language changed.</summary>
+    public void Refresh() => (_stale, _cursor) = (true, null);
+
+    /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right. The pieces are
+    /// another object only when they have to be laid on the ground again.</summary>
+    public DitchDrawing? TakeDrawing()
+    {
+        var version = feed.IsSeen ? feed.PlanVersion : -1;
+        var wanted = (Version: version, Result: version < 0 ? null : feed.Result, Ground: feed.GroundVersion);
+        var rebuild = IsOutdated(wanted);
+        if (!rebuild && !_stale && feed.IsPending == _pending)
+        {
+            return null;
+        }
+
+        if (rebuild)
+        {
+            _built = wanted;
+            Build(wanted.Version < 0 ? [] : feed.Traces);
+        }
+
+        (_stale, _pending) = (false, feed.IsPending);
+        return new(_pending ? PlanMarkModel.AsPending(_marks) : _marks, _pieces, _pending);
+    }
+
+    // With no band drawn there is nothing to lay again on new ground.
+    private bool IsOutdated((int Version, PreviewResult? Result, long Ground) wanted) =>
+        wanted.Version != _built.Version || !ReferenceEquals(wanted.Result, _built.Result)
+        || (wanted.Ground != _built.Ground && !_pieces.Pieces.IsEmpty);
+
+    /// <summary>The line of a stroke, its arcs walked as chords.</summary>
+    internal static Mm2[] AxisOf(IReadOnlyList<Mm2> points, IReadOnlyList<Primitive> primitives)
+    {
+        var axis = new List<Mm2> { points[0] };
+        for (var i = 0; i < primitives.Count; i++)
+        {
+            var sagitta = primitives[i].SagittaMm;
+            var chords = new Mm2[ArcSampling.ChordCount(points[i], points[i + 1], sagitta) + 1];
+            ArcSampling.WriteVertices(points[i], points[i + 1], sagitta, chords);
+            axis.AddRange(chords.Skip(1));
+        }
+
+        return [.. axis];
+    }
+
+    private static Mm2[] AxisOf(Stroke stroke) =>
+        AxisOf([.. stroke.Points.ToArray().Select(point => point.Position)], stroke.Primitives.ToArray());
+
+    private static PlanMark MarkOf(PlanMarkClass markClass, IReadOnlyList<TextKey> texts, Mm2[] axis) =>
+        new(markClass, texts, [.. axis.Select(PlanCut.MetresOf)]);
+
+    /// <param name="drawn">The traces of the plan as drawn, those the answer is about.</param>
+    private void Build(ImmutableArray<DitchTrace> drawn)
+    {
+        var marks = new List<PlanMark>();
+        var bands = new PieceSetBuilder();
+        if (!drawn.IsEmpty)
+        {
+            AddPlan(drawn, marks, bands);
+        }
+
+        (_marks, _pieces) = (marks, bands.ToSet());
+    }
+
+    private void AddPlan(ImmutableArray<DitchTrace> drawn, List<PlanMark> marks, PieceSetBuilder bands)
+    {
+        if (feed.Detail is not { } detail)
+        {
+            AddUnanswered(drawn, marks, bands);
+        }
+        else if (detail.Traces.IsEmpty)
+        {
+            AddPlanThatDigsNothing(drawn, marks, bands);
+        }
+        else
+        {
+            AddDitches(detail.Traces, drawn, marks, bands);
+        }
+    }
+
+    private void AddUnanswered(ImmutableArray<DitchTrace> drawn, List<PlanMark> marks, PieceSetBuilder bands)
+    {
+        var text = feed.Result is null ? CalculatingKey : QueryFailedKey;
+        foreach (var trace in drawn)
+        {
+            var axis = AxisOf(trace.Stroke);
+            marks.Add(MarkOf(PlanMarkClass.Unknown, [text], axis));
+            AddBand(bands, axis, trace, PlanMarkClass.Unknown);
+        }
+    }
+
+    // A problem of the whole plan: said once, over all that was drawn.
+    private void AddPlanThatDigsNothing(ImmutableArray<DitchTrace> drawn, List<PlanMark> marks, PieceSetBuilder bands)
+    {
+        var text = DitchRejectionTexts.Of(DitchPreview.PlanChangesNothing);
+        marks.Add(MarkOf(PlanMarkClass.NotBuildable, [text], AxisOf(drawn[0].Stroke)));
+        foreach (var trace in drawn)
+        {
+            AddBand(bands, AxisOf(trace.Stroke), trace, PlanMarkClass.NotBuildable);
+        }
+    }
+
+    private void AddDitches(
+        ImmutableArray<DitchTracePreview> ditches, ImmutableArray<DitchTrace> drawn, List<PlanMark> marks,
+        PieceSetBuilder bands)
+    {
+        foreach (var ditch in ditches)
+        {
+            var source = drawn[ditch.Source];
+            var markClass = PlanCut.ClassOf(ditch.Class);
+            var axis = AxisOf(ditch.Stroke);
+            TextKey[] texts = [.. ditch.Findings.Select(finding => DitchRejectionTexts.Of(finding.Reason)).Distinct()];
+            // Under an adjusted ditch stays what the player drew (rule 3 of the tools), dashed along the mark.
+            var said = markClass == PlanMarkClass.Adjusted ? AxisOf(source.Stroke) : axis;
+            marks.Add(MarkOf(markClass, texts, said));
+            AddBand(bands, axis, source, markClass);
+        }
+    }
+
+    private void AddBand(PieceSetBuilder bands, Mm2[] axis, DitchTrace trace, PlanMarkClass markClass) =>
+        bands.Add(StrokeBand.Outline(axis, trace.Profile.WidthCm * MillimetresPerCentimetre, shape), markClass);
+
+    private string SizeAndSlope()
+    {
+        var width = Metres((decimal)options.WidthMm / MillimetresPerMetre, SizeDecimals);
+        var depth = Metres((decimal)options.Depth / Elevation.UnitsPerMetre, SizeDecimals);
+        // The unit is written once, after the depth: the width loses its own and the space before it.
+        var size = string.Concat(width.AsSpan(0, width.Length - MetreSymbol.Length - 1), SizeSeparator, depth);
+
+        var percent = (decimal)options.Slope.FloorOf(SlopeUnitsPerMetrePerMetre) / SlopeUnitsPerPercent;
+        var decimals = percent == decimal.Truncate(percent) ? 0 : SlopeDecimals;
+        var text = size + PartSeparator + quantities.Format(new Quantity(percent, PercentSymbol, decimals));
+
+        return feed.ChosenIntake is { } intake && intake != options.Depth
+            ? text + PartSeparator + IntakeSign + Metres((decimal)intake / Elevation.UnitsPerMetre, IntakeDecimals)
+            : text;
+    }
+
+    private string Metres(decimal value, int decimals) =>
+        quantities.Format(new Quantity(value, MetreSymbol, decimals));
+}
