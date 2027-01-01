@@ -109,7 +109,7 @@ Con esto, la presa que infiltra cambia el paisaje entero del tramo, y despacio. 
 2. **Decidido por el usuario, 2027-01-01: A**, y con una herramienta propia: al poner el cursor detecta que hay una hondonada; al hacer clic abre un menú con los datos de la obra (sellar con arcilla: horas de trabajo, material, etc.) y enseña en el terreno la zona que se va a sellar. Idea pendiente de especificar en interfaz y terraformación. ¿Se puede forrar una balsa con arcilla apisonada?
    - **A (recomendada):** sí, como opción al rellenar. Sin ella, casi en ningún sitio del llano se puede guardar agua para el verano.
    - B: no; para guardar agua hay que buscar un meandro viejo o una vaguada de roca.
-3. **[PREGUNTA] ¿El fondo de presas y charcas se ciega con barro?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿El fondo de presas y charcas se ciega con barro?
    - **A (recomendada):** más adelante, junto con el barro que baja de la ladera.
    - B: desde el principio, con la tarea de limpiarlo.
 4. **[PREGUNTA] ¿El depósito cubierto para beber?**
