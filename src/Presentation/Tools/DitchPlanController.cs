@@ -35,7 +35,6 @@ public sealed class DitchPlanController
 {
     public const string ToolId = "ditches";
 
-    private const int MillimetresPerCentimetre = 10;
     private const double CentimetresPerMetre = 100;
 
     private readonly DitchTool _tool;
@@ -43,21 +42,9 @@ public sealed class DitchPlanController
     private readonly OrderTracker _orders;
     private readonly GridShape _shape;
     private readonly DitchPreview _preview;
-    private readonly PreviewQuery<DitchPlan> _seen;
+    private readonly PlanStrokes _strokes;
+    private readonly PlanQuery<DitchPlan> _query;
     private readonly DitchConfirmation _confirmation;
-
-    private long _askedVersion = -1;
-    private CaptureSignature _askedSignature;
-    private bool _stale;
-
-    // The region declared for the plan and the one the last publication taken was built for.
-    private ImmutableArray<int> _region = [];
-    private ImmutableArray<int> _servedRegion = [];
-
-    // The strokes of the plan and their chunks, kept for the version they were worked out for.
-    private int _strokesVersion = -1;
-    private ImmutableArray<PlanStroke> _strokes = [];
-    private ImmutableArray<int> _chunks = [];
 
     // The intake of the joint of the stroke in progress, and the plan and answer it was last looked up for.
     private int _jointVersion = -1;
@@ -74,7 +61,9 @@ public sealed class DitchPlanController
             ?? throw new ArgumentException("The ditch world needs an executor.", nameof(world));
         (_tool, _capture, _orders, _shape) = (tool, capture, orders, world.Shape);
         _preview = new DitchPreview(world.Evaluator);
-        _seen = new PreviewQuery<DitchPlan>(_preview, newExecutor());
+        _strokes = new PlanStrokes(tool.Plan, ChunksOf);
+        _query = new PlanQuery<DitchPlan>(tool.Plan, capture, new(_preview, newExecutor()), new(
+            ToolId, () => _strokes.Chunks, _ => new(Assemble()!.Plan, LatestCapture())));
         _confirmation = new DitchConfirmation(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()), orders);
         Ghost = new DitchGhost(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()));
         tool.Options.TakeJointIntakeFrom(JointIntake);
@@ -89,7 +78,7 @@ public sealed class DitchPlanController
 
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>
-        !Strokes().IsEmpty && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;
+        !_strokes.Kept.IsEmpty ? _query.Current : null;
 
     /// <summary>What the view draws of each ditch; null with no <see cref="View"/> or if the query failed.</summary>
     public DitchPlanPreview? Detail => View is { } answer ? _preview.DetailOf(answer) : null;
@@ -137,25 +126,17 @@ public sealed class DitchPlanController
     public void Frame()
     {
         PollConfirmation();
-        if (Strokes().IsEmpty)
+        if (!_strokes.Kept.IsEmpty)
         {
-            return;
+            _query.Frame();
         }
-
-        if (HasArrived(_region) && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
-        {
-            Ask();
-        }
-
-        _stale = false;
-        _seen.Collect();
     }
 
     /// <summary>Takes the revalidation of a confirmed plan, the orders that came back and an answer on its way when the
     /// tool was left: what the frame of a closed tool still does.</summary>
     public void PollConfirmation()
     {
-        _seen.Collect();
+        _query.Collect();
         _confirmation.Poll();
     }
 
@@ -163,8 +144,7 @@ public sealed class DitchPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _servedRegion = builtFor.IsDefault ? [] : builtFor;
-        _stale = true;
+        _query.PublicationApplied(builtFor);
         Ghost.PublicationApplied();
     }
 
@@ -177,44 +157,25 @@ public sealed class DitchPlanController
     /// of the capture around them. It also leaves it in the capture builder.</returns>
     public ImmutableArray<int> DeclareRegion()
     {
-        _ = Strokes();
-        _region = Declare(_chunks);
-        return _region;
+        return _query.Declared(Declare(_strokes.Chunks));
     }
 
     /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.
     /// </summary>
     internal AssembledDitchPlan? Assemble()
     {
-        var strokes = Strokes();
+        var strokes = _strokes.Kept;
 
         return strokes.IsEmpty ? null : new(strokes, PlanOf(strokes));
     }
 
     /// <summary>The traces of those strokes that finishing them would keep.</summary>
-    internal DitchPlan PlanOf(IEnumerable<PlanStroke> strokes)
-    {
-        PlanStroke[] kept = [.. strokes.Where(Plan.WouldKeep)];
-
-        return AfterTheQueue([.. kept.Select(stroke => TraceOf(stroke) with { CutFrom = CutFromIn(kept, stroke) })]);
-    }
+    internal DitchPlan PlanOf(IEnumerable<PlanStroke> strokes) =>
+        AfterTheQueue(DitchTraces.Of(Plan, _tool.TypeId, strokes));
 
     /// <summary>The plan of those traces, which the ditches still queued count for.</summary>
     internal DitchPlan AfterTheQueue(ImmutableArray<DitchTrace> traces) =>
         new(traces) { Queued = [.. _confirmation.QueuedBeds] };
-
-    // None if the one that was cut is no longer in the plan.
-    private static DitchCutPoint? CutFromIn(PlanStroke[] strokes, PlanStroke stroke)
-    {
-        if (stroke.CutFrom is not var (key, at))
-        {
-            return null;
-        }
-
-        var cut = Array.FindIndex(strokes, other => other.Key == key);
-
-        return cut < 0 ? null : new(cut, at);
-    }
 
     /// <returns>The chunks the capture holds for a query about strokes on those plan chunks, to be received from the
     /// publication before asking. It also leaves them in the capture builder.</returns>
@@ -225,18 +186,7 @@ public sealed class DitchPlanController
     }
 
     /// <summary>Whether the latest publication was built with all those chunks.</summary>
-    internal bool HasArrived(ImmutableArray<int> region)
-    {
-        foreach (var chunk in region)
-        {
-            if (_servedRegion.BinarySearch(chunk) < 0)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    internal bool HasArrived(ImmutableArray<int> region) => _query.Covers(region);
 
     internal CaptureSignature SignatureOf(ImmutableArray<int> chunks) => _capture.Signature(chunks.AsSpan());
 
@@ -251,32 +201,15 @@ public sealed class DitchPlanController
     internal DitchPlanPreview? DetailOf(PreviewResult answer) => _preview.DetailOf(answer);
 
     internal PreviewResult? Seen =>
-        _seen.Current is { Succeeded: true } current && current.Version == Plan.Version ? current : null;
+        _query.Current is { Succeeded: true } current ? current : null;
 
-    internal PreviewCapture LatestCapture()
-    {
-        _ = Strokes();
-
-        return CaptureOf(_chunks);
-    }
-
-    // A stroke that is evaluated has two points or more, and so the size and the bed of its sub-tool.
-    private DitchTrace TraceOf(PlanStroke stroke)
-    {
-        var (size, bed) = (stroke.Size!.Value, stroke.Bed!.Value);
-        var drawn = new Stroke(
-            stroke.Points.Select(point => new StrokePoint(point)).ToArray(),
-            stroke.Spans.Select(span => span.Primitive).ToArray());
-        var profile = new DitchProfile(size.WidthMm / MillimetresPerCentimetre, size.Depth, false, false);
-
-        return new(drawn, _tool.TypeId, profile, bed.Slope, bed.IntakeDepth, bed.LevelChoice);
-    }
+    internal PreviewCapture LatestCapture() => CaptureOf(_strokes.Chunks);
 
     // What the preview took for the stroke in progress, the last of the plan; null while it does not say. Of the
     // ditches a hole parts it into, "at one height" only if all are.
     private bool? LevelInProgress()
     {
-        var strokes = Strokes();
+        var strokes = _strokes.Kept;
         if (Detail is not { } detail || strokes.IsEmpty || !Plan.WouldKeep(Plan.CurrentPlanStroke!))
         {
             return null;
@@ -313,35 +246,12 @@ public sealed class DitchPlanController
     // Of the ditches a hole parts the last stroke into, only the one the intake goes to tells it.
     private int? JointIntakeIn(PreviewResult answer)
     {
-        var inProgress = Strokes().Length - 1;
+        var inProgress = _strokes.Kept.Length - 1;
 
         return _preview.DetailOf(answer)?.Traces
             .Where(trace => trace.Source == inProgress)
             .Select(trace => trace.JointIntakeUnits)
             .FirstOrDefault(intake => intake is not null);
-    }
-
-    private void Ask()
-    {
-        _askedVersion = Plan.Version;
-        _askedSignature = _capture.Signature(_chunks.AsSpan());
-        _seen.Request(ToolId, Plan.Version, Assemble()!.Plan, LatestCapture());
-    }
-
-    private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
-
-    // What finishing would drop is not evaluated; its chunks are declared, to have them when the next point comes.
-    private ImmutableArray<PlanStroke> Strokes()
-    {
-        if (_strokesVersion != Plan.Version)
-        {
-            var seen = PlanConfirmation.StrokesSeen(Plan);
-            _strokes = [.. seen.Where(Plan.WouldKeep)];
-            _chunks = ChunksOf(seen);
-            _strokesVersion = Plan.Version;
-        }
-
-        return _strokes;
     }
 
     // Around each part: half the width of the ditch, the cell beside it and how far its arc leaves the chord.

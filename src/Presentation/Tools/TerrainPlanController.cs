@@ -77,21 +77,11 @@ public sealed class TerrainPlanController
     private readonly TerrainTool _tool;
     private readonly CaptureBuilder _capture;
     private readonly TerrainToolWorld _world;
-    private readonly PreviewQuery<TerraformingPlan> _seen;
+    // [PREGUNTA: aplicada la recomendada] What finishing would drop, a line of one point or an area too small, is not
+    // evaluated, so the first click does not show a plan that does nothing.
+    private readonly PlanStrokes _strokes;
+    private readonly PlanQuery<TerraformingPlan> _query;
     private readonly TerrainConfirmation _confirmation;
-
-    private long _askedVersion = -1;
-    private CaptureSignature _askedSignature;
-    private bool _stale;
-
-    // The region declared for the plan and the one the last publication taken was built for.
-    private ImmutableArray<int> _region = [];
-    private ImmutableArray<int> _servedRegion = [];
-
-    // The strokes of the plan and their chunks, kept for the version they were worked out for.
-    private int _strokesVersion = -1;
-    private ImmutableArray<PlanStroke> _strokes = [];
-    private ImmutableArray<int> _chunks = [];
 
     public TerrainPlanController(TerrainTool tool, CaptureBuilder capture, OrderTracker orders, TerrainToolWorld world)
     {
@@ -102,9 +92,12 @@ public sealed class TerrainPlanController
         var newExecutor = world.NewExecutor
             ?? throw new ArgumentException("The terrain world needs an executor.", nameof(world));
         (_tool, _capture, _world, Orders) = (tool, capture, world, orders);
-        _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
+        var seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
         var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
-        _confirmation = new TerrainConfirmation(this, _seen, revalidation, world.Evaluator);
+        _confirmation = new TerrainConfirmation(this, seen, revalidation, world.Evaluator);
+        _strokes = new PlanStrokes(tool.Plan, ChunksOf);
+        _query = new PlanQuery<TerraformingPlan>(tool.Plan, capture, seen, new(
+            ToolId, () => _strokes.Chunks, _ => new(Assemble()!, LatestCapture())));
         Cancellation = new TerrainOrderCancel(orders, () => _confirmation.IsRevalidating);
     }
 
@@ -115,7 +108,7 @@ public sealed class TerrainPlanController
 
     internal OrderTracker Orders { get; }
 
-    public bool HasEvaluatedPlan => !Strokes().IsEmpty;
+    public bool HasEvaluatedPlan => !_strokes.Kept.IsEmpty;
 
     /// <summary>The class of the plan: that of what it holds, or of the sub-tool chosen while it is empty. A click of
     /// another sub-tool does not add to it.</summary>
@@ -125,7 +118,7 @@ public sealed class TerrainPlanController
 
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>
-        HasEvaluatedPlan && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;
+        HasEvaluatedPlan ? _query.Current : null;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome => _confirmation.Outcome;
@@ -146,20 +139,14 @@ public sealed class TerrainPlanController
             return;
         }
 
-        if (RegionArrived() && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
-        {
-            Ask();
-        }
-
-        _stale = false;
-        _seen.Collect();
+        _query.Frame();
     }
 
     /// <summary>Takes the revalidation of a confirmed plan, the orders that came back and an answer on its way when the
     /// tool was left: what the frame of a closed tool still does.</summary>
     public void PollConfirmation()
     {
-        _seen.Collect();
+        _query.Collect();
         _confirmation.Poll();
         Cancellation.Poll(Plan.Version);
     }
@@ -168,8 +155,7 @@ public sealed class TerrainPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _servedRegion = builtFor.IsDefault ? [] : builtFor;
-        _stale = true;
+        _query.PublicationApplied(builtFor);
     }
 
     /// <summary>What the orders of the player became; every publication, also with the tool closed.</summary>
@@ -189,68 +175,20 @@ public sealed class TerrainPlanController
     /// widest banks, and the margin of the capture around them. It also leaves it in the capture builder.</returns>
     public ImmutableArray<int> DeclareRegion()
     {
-        _ = Strokes();
-        _capture.Declare(_chunks.AsSpan(), ViewInterest.None);
-        _region = _capture.Region;
-        return _region;
+        _capture.Declare(_strokes.Chunks.AsSpan(), ViewInterest.None);
+        return _query.Declared(_capture.Region);
     }
 
     /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.</summary>
-    internal TerraformingPlan? Assemble() => _tool.PlanOf(Strokes());
+    internal TerraformingPlan? Assemble() => _tool.PlanOf(_strokes.Kept);
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
     internal PreviewCapture LatestCapture()
     {
-        _ = Strokes();
-        var built = _capture.Build(_chunks.AsSpan());
+        var built = _capture.Build(_strokes.Chunks.AsSpan());
         return built.Capture is { } capture
             ? new PreviewCapture(_world.ReadersOf(capture), capture.Step)
             : new PreviewCapture(new MissingReaders(built.Error ?? "No capture."), 0);
-    }
-
-    private void Ask()
-    {
-        _askedVersion = Plan.Version;
-        _askedSignature = _capture.Signature(_chunks.AsSpan());
-        _seen.Request(ToolId, Plan.Version, Assemble()!, LatestCapture());
-    }
-
-    private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
-
-    // Both regions are sorted, so a single pass tells whether every declared chunk was in the one served.
-    private bool RegionArrived()
-    {
-        var served = 0;
-        foreach (var chunk in _region)
-        {
-            while (served < _servedRegion.Length && _servedRegion[served] < chunk)
-            {
-                served++;
-            }
-
-            if (served == _servedRegion.Length || _servedRegion[served] != chunk)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    // [PREGUNTA: aplicada la recomendada] What finishing would drop, a line of one point or an area too small, is not
-    // evaluated, so the first click does not show a plan that does nothing. Its chunks are declared, to have them when
-    // the next point comes.
-    private ImmutableArray<PlanStroke> Strokes()
-    {
-        if (_strokesVersion != Plan.Version)
-        {
-            var seen = PlanConfirmation.StrokesSeen(Plan);
-            _strokes = [.. seen.Where(Plan.WouldKeep)];
-            _chunks = ChunksOf(seen);
-            _strokesVersion = Plan.Version;
-        }
-
-        return _strokes;
     }
 
     // All a query may read around the strokes: half the width of the widest band, of a stroke or of what is about to be
