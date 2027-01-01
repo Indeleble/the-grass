@@ -68,7 +68,7 @@ Tres lecturas:
 | ADR-0013 | La retención deja de ser fija por terreno. Es la parte con más consecuencia técnica |
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿El suelo rico, además de guardar más agua, deja correr menos lluvia?**
+1. **Decidido por el usuario, 2027-01-01: A.** ¿El suelo rico, además de guardar más agua, deja correr menos lluvia?
    - **A (recomendada):** sí, las dos cosas. Es real y es lo que hace que se note en todo el valle.
    - B: solo guarda más. Más sencillo, pero en una vega sin riego no se notaría.
 2. **[PREGUNTA] ¿Efecto real o exagerado?**
