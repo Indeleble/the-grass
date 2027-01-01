@@ -270,7 +270,7 @@ internal sealed class ValleyTools
             _footbridgeTypeId);
         var input = new RoadEditInput(tool.Selector, _editSight, _edit, picking)
         {
-            Walls = new(_walls, RoadsPlan),
+            Walls = new(_walls, RoadsPlan) { RayUnder = point => CursorGround.RayThrough(tool.Camera, point) },
         };
         return new RoadEditSetup(
             input, _editSight, new RoadEditReason(tool.Selector, tool.Plan, _edit, input), tool.Selector,

@@ -61,6 +61,7 @@ public partial class RoadEditNode : Node3D
         [RoadEditReasons.PendingStrokes] = new("tools.edit.pending_strokes"),
         [RoadEditReasons.MarksPending] = new("tools.edit.marks_pending"),
         [RoadEditReasons.NothingThere] = new("tools.edit.nothing_there"),
+        [RoadEditReasons.WallQueued] = new("tools.mark.queued"),
     };
 
     private RoadEditMarksDrawing _drawing = null!;

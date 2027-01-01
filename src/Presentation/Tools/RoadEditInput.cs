@@ -143,9 +143,13 @@ public sealed class RoadEditInput(
 
         // The cursor may have moved since the last frame.
         _under = QueryAt(cursor);
-        var target = Target;
+        var face = WallFaceAt(cursor);
+
+        // [PREGUNTA: aplicada la recomendada] A wall seen under the cursor wins over the road it hides; what was
+        // selected with a click wins over both.
+        var target = face is not null && sight.Selected.Kind == RoadSelectionKind.None ? default : Target;
         var reason = target.Kind != RoadSelectionKind.None ? ReasonOf(edit.Mark(target))
-            : Walls is { } walls ? MarkWall(walls, cursor)
+            : Walls is { } walls ? MarkWall(walls, face ?? GroundAt(cursor))
             : RoadEditReasons.NothingThere;
         if (reason is { } told)
         {
@@ -168,19 +172,29 @@ public sealed class RoadEditInput(
         return true;
     }
 
-    // Why no wall was marked under the cursor; null if one was. [PREGUNTA: aplicada la recomendada] As with roads, no
-    // wall is marked over strokes not yet confirmed.
-    private string? MarkWall(RoadEditWalls walls, ScreenPoint? cursor)
+    private Vector3? GroundAt(ScreenPoint? cursor) => cursor is { } point ? picking.GroundUnder(point) : null;
+
+    // The point of a wall seen under the cursor, above the ground it stands on; null with none.
+    private Vector3? WallFaceAt(ScreenPoint? cursor) =>
+        cursor is { } point && Walls is { RayUnder: { } rayUnder } walls && rayUnder(point) is { } ray
+            ? walls.Controller.FaceUnder(ray, picking.GroundUnder(point))
+            : null;
+
+    // Why no wall was marked there; null if one was. [PREGUNTA: aplicada la recomendada] As with roads, no wall is
+    // marked over strokes not yet confirmed.
+    private string? MarkWall(RoadEditWalls walls, Vector3? aimed)
     {
         if (walls.Plan.HasContent)
         {
             return RoadEditReasons.PendingStrokes;
         }
 
-        return cursor is { } point && picking.GroundUnder(point) is { } ground
-            && walls.Controller.Mark(ToMillimetres(ground), RadiusMmAt(ground))
-                ? null
-                : RoadEditReasons.NothingThere;
+        if (aimed is not { } at || !walls.Controller.Mark(ToMillimetres(at), RadiusMmAt(at)))
+        {
+            return RoadEditReasons.NothingThere;
+        }
+
+        return walls.Controller.IsQueued(ToMillimetres(at), RadiusMmAt(at)) ? RoadEditReasons.WallQueued : null;
     }
 
     // Null with no cursor, no network or no ground under it.

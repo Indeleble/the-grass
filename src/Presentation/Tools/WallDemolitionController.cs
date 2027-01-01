@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Numerics;
+using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Commands;
@@ -21,6 +23,9 @@ namespace TheGrass.Presentation.Tools;
 public sealed class WallDemolitionController(IPlayerCommandInbox inbox, GridShape shape)
 {
     private const string ToolId = "terrain.demolish_wall";
+
+    // A universal unit conversion.
+    private const float MillimetresPerMetre = 1_000f;
 
     private static readonly TextKey NoSuchWall = new("tools.rejected.demolish.no_such_wall");
     private static readonly TextKey Unfinished = new("tools.rejected.demolish.unfinished");
@@ -87,6 +92,36 @@ public sealed class WallDemolitionController(IPlayerCommandInbox inbox, GridShap
         return true;
     }
 
+    /// <returns>Whether the wall that <see cref="Mark"/> would take there is already on its way out.</returns>
+    public bool IsQueued(Mm2 ground, int radiusMm) =>
+        TryFindNearest(ground, radiusMm, out var wall) && _queued.Contains(wall);
+
+    /// <summary>
+    /// Where the ray of the camera first meets the face of a wall, which is flat and stands on its line up to its crown.
+    /// </summary>
+    /// <param name="ground">The ground the ray meets, which hides what is beyond it; null with none.</param>
+    /// <returns>The point of the face, with the height on Y; null if no face is seen along the ray.</returns>
+    public Vector3? FaceUnder(CameraRay ray, Vector3? ground)
+    {
+        var nearest = ground is { } hit
+            ? Vector3.Dot(hit - ray.Origin, ray.Direction) / ray.Direction.LengthSquared()
+            : float.PositiveInfinity;
+        Vector3? face = null;
+        foreach (var section in _walls)
+        {
+            if (section.Line is { } line && CrossingOf(ray, line) is { } distance && distance < nearest)
+            {
+                var point = ray.Origin + (ray.Direction * distance);
+                if (point.Y <= section.Crown.Units / (float)Elevation.UnitsPerMetre)
+                {
+                    (nearest, face) = (distance, point);
+                }
+            }
+        }
+
+        return face;
+    }
+
     public void Discard()
     {
         _marked.Clear();
@@ -149,6 +184,26 @@ public sealed class WallDemolitionController(IPlayerCommandInbox inbox, GridShap
             Refresh();
         }
     }
+
+    // How far along the ray it passes over the line, seen in plan; null if it never does or the line runs along it.
+    private static float? CrossingOf(CameraRay ray, WallStretch line)
+    {
+        var from = new Vector2(line.From.X, line.From.Z) / MillimetresPerMetre;
+        var along = (new Vector2(line.To.X, line.To.Z) / MillimetresPerMetre) - from;
+        var direction = new Vector2(ray.Direction.X, ray.Direction.Z);
+        var cross = Cross(direction, along);
+        if (cross == 0)
+        {
+            return null;
+        }
+
+        var toLine = from - new Vector2(ray.Origin.X, ray.Origin.Z);
+        var distance = Cross(toLine, along) / cross;
+        var onLine = Cross(toLine, direction) / cross;
+        return distance >= 0 && onLine is >= 0 and <= 1 ? distance : null;
+    }
+
+    private static float Cross(Vector2 a, Vector2 b) => (a.X * b.Y) - (a.Y * b.X);
 
     private void Refresh() => _markedList = [.. _marked];
 
