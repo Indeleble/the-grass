@@ -43,7 +43,7 @@ Ninguna de esta épica. 015 a 018 van en serie entre sí. También tocan `Valley
 **Capturas (las toma la principal)**: mismo sitio antes (`main`) y después, con un muro construido (uno de ellos marcado para demoler) y una pasarela. Mirar: color y forma del muro, pie hundido en el suelo, pasarela y sus pilares; que el muro y la pasarela se vuelvan a asentar tras una obra de terreno debajo; que el alzado del plano de muro y de zanja sigan al terreno; salir de la partida, volver a entrar y revisar la salida (sin errores ni avisos doblados).
 
 ## Revisión de código
-Autorrevisión de la sesión (2027-01-01), commits `19ed014b6..af404a6f0`; la independiente queda pendiente, antes de integrar.
+Autorrevisión de la sesión (2027-01-01), commits `19ed014b6..af404a6f0` y `47896aca7` (dos `using` sin uso, sin cambio de código; build sin avisos después); la independiente queda pendiente, antes de integrar.
 - Sin defectos vistos. Mismo orden que antes: nodos en el árbol (muros y pasarelas, ahora bajo `ValleyStructures`), suscripción a `ChunkApplied` en el mismo punto y dentro de ella muros, pasarelas y plano de terreno.
 - `ValleyStructures.Mount` recibe las fuentes en un registro (`StructureSources`) para no pasar de cuatro parámetros.
 - Carpeta nueva `src/Presentation/Valley` (estaba en los reclamos de la sesión). `[PREGUNTA: aplicada la recomendada: la decisión «solo el relieve vuelve a asentar» sale a Presentation, un archivo más que los dos previstos]`
