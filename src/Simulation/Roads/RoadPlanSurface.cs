@@ -62,7 +62,9 @@ internal static class RoadPlanSurface
             return strip;
         }
 
-        var bearing = decks.SelectMany(deck => deck.Bearing(shape))
+        var levels = strip.ToDictionary(cell => cell.Cell, cell => cell.Target.Units);
+        int? LevelOf(CellIndex cell) => levels.TryGetValue(cell, out var level) ? level : null;
+        var bearing = decks.SelectMany(deck => deck.Bearing(shape, LevelOf))
             .GroupBy(cell => cell.Cell)
             .ToDictionary(cells => cells.Key, cells => cells.MinBy(cell => cell.Target.Units));
 

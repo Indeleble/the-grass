@@ -67,12 +67,39 @@ internal readonly record struct DeckEnd(
         return HeightTenthMm - (int)(fall > 0 ? (fall + length - 1) / length : fall / length);
     }
 
+    private int BearingHeight(Mm2 centre, int? level)
+    {
+        var height = Math.Min(HeightTenthMm, HeightBeside(centre));
+
+        return level > height && LineBehind(centre) is { } line ? Math.Min(level.Value, line) : height;
+    }
+
+    // The height of the deck continued back past its end, rounded down; null unless the point is behind an end the
+    // deck falls from.
+    private int? LineBehind(Mm2 point)
+    {
+        var (end, next) = (Axis.Span[0], Axis.Span[1]);
+        var (x, z) = ((long)next.X - end.X, (long)next.Z - end.Z);
+        var ahead = (((long)point.X - end.X) * x) + (((long)point.Z - end.Z) * z);
+        var fall = (long)HeightTenthMm - FarHeightTenthMm;
+        if (ahead >= 0 || fall <= 0)
+        {
+            return null;
+        }
+
+        var behind = (long)Exact.Rounded(-ahead, Exact.Root((UInt128)((x * x) + (z * z))));
+
+        return HeightTenthMm + (int)(fall * behind / TerrainFollowingProfile.LengthsOf(Axis.Span)[^1]);
+    }
+
     /// <summary>
     /// The cells the height of the ground at the end is read from, those less than a cell from it each way, at the
     /// height of the end or of the deck over them if lower: the earth of the ramp reaches the deck and never passes it
-    /// (roads rule 9).
+    /// (roads rule 9). Behind the higher end, a road that climbs away keeps its height, up to the line of the deck
+    /// continued: the cells ahead are that much lower, and the ground at the end is their mean.
     /// </summary>
-    public IEnumerable<TargetCell> Bearing(GridShape shape)
+    /// <param name="levelOf">The height the road gives a cell, or null if it does not reach it.</param>
+    public IEnumerable<TargetCell> Bearing(GridShape shape, Func<CellIndex, int?> levelOf)
     {
         var end = Axis.Span[0];
         var (column, row) = ((end.X - (CellMm / 2)) / CellMm, (end.Z - (CellMm / 2)) / CellMm);
@@ -84,8 +111,8 @@ internal readonly record struct DeckEnd(
                 if (x >= 0 && z >= 0 && x < shape.WidthCells && z < shape.HeightCells
                     && Math.Abs(centre.X - end.X) < CellMm && Math.Abs(centre.Z - end.Z) < CellMm)
                 {
-                    var height = Math.Min(HeightTenthMm, HeightBeside(centre));
-                    yield return new(shape.IndexOf(new(x, z)), new Elevation(height));
+                    var cell = shape.IndexOf(new(x, z));
+                    yield return new(cell, new Elevation(BearingHeight(centre, levelOf(cell))));
                 }
             }
         }
