@@ -1,5 +1,5 @@
 # Épica: Calidad de código
-> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 58
+> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 59
 > **Especificaciones**: ninguna (no cambia lo que hace el juego) · **Reglas**: `.claude/rules/codigo.md` · **ADR**: los que cita cada ficha, todos aprobados
 > Creada el 2027-01-01 con permiso del usuario. Decisiones: `production/informes/revisiones/medidas-calidad-2027-01-01.md`. Detalle: `auditoria-calidad-2027-01-01-arquitectura.md`, `-codigo.md` y `-tdd-flujo.md`, en la misma carpeta.
 
@@ -90,6 +90,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 056 | [Los tests de tiempo van aparte y los omitidos se vigilan](../stories/calidad-de-codigo/historia-056-tests-de-tiempo-aparte-y-omitidos-vigilados.md) | Lógica | M | 0 | — | Lista |
 | 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
 | 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Bloqueada (002) |
+| 059 | [Al recargar la escena del valle, el valle vuelve a dibujarse](../stories/calidad-de-codigo/historia-059-recargar-la-escena-del-valle-no-lo-recupera.md) | Lógica | S | 2 | — | Lista |
 
 Los cruces A1b (`StandingWall`) y A1c (`Substrate`) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. A1f (caminos usan terraformación) queda cerrado: el usuario decidió el 2027-01-01 que los caminos van por encima de la terraformación, así que ese uso es correcto; lo que obliga a mover es la 058. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
 
