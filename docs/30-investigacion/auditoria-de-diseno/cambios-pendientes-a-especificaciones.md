@@ -59,7 +59,7 @@ Nada de esto frena lo que viene ahora según `production/estado.md` (calidad, ag
 ## Contradicciones encontradas
 1. **Más árboles, ¿menos recarga? Decidido (2027-01-01):** los árboles sí gastan el agua del subsuelo y **no hay tope artificial**: el límite es la propia simulación, aunque se la beban toda. La garantía de F3 cambia. El trabajo de ajuste es cuánto bebe cada árbol (en `data/`).
 2. **El nivel del pozo.** El 2026-11-30 se descartó un nivel de agua subterránea por celda. La fila 7 usa una hondura por sitio, aunque salga del nivel único del tramo.
-3. **La arcilla apisonada.** Terraformación (regla 6) dice que nunca se cambia el sustrato de un metro cúbico. Apisonar crearía otro, o una marca sobre el mismo.
+3. **La arcilla apisonada. Decidido (2027-01-01):** el sustrato no cambia; encima se anota «sellado», que se pierde al excavar ahí.
 4. **Dos finales para una cepa sin vigor.** Si lo pierde por talas, muere; si es por sed, seguiría viva. Falta decir cuánto aguanta la cepa sin agua, y qué pasa con helada, calor o plaga.
 5. **La cuenta de la planta nodriza usa el daño antiguo.** «Muere en 50 días a pleno sol» sale de un daño de 0,01 al día. Con el nuevo del chopo (0,003) serían unos 167: no moriría el primer verano.
 6. **Sequía: medir o aplicar.** El 2026-12-22 se dijo que esos valores no entraban en la especificación hasta medirlos; el 2027-01-01 se aceptaron como ajustables. Aquí manda lo último: entran como provisionales.
