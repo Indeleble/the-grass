@@ -382,3 +382,14 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
 | L4 | menor | El texto junto al cursor queda tapado por el panel de la herramienta o cortado en el borde derecho de la pantalla (`TrenchOverlay.ShowLabel`, común a zanja y acequia; visto en el juego a 1280×720) | criterio de obras 016g (jugar las acequias) | Apuntado |
+
+## Auditoría de calidad (r1306-r1308, 2027-01-01)
+
+El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| Q-A1, Q-A2 | media | Carpetas de `Simulation` en círculo contra `capas.md`; `Game` llega al estado de trabajo por `GameSession.World` | medidas de la auditoría | Por decidir |
+| Q-A3 a Q-A11 | menor | Resto de arquitectura | medidas de la auditoría | Por decidir |
+| Q-H1 a Q-H9 | media (5) y menor (4) | Tamaños, firmas largas, herramientas copiadas, build que no vigila | medidas de la auditoría | Por decidir |
+| Q-T | media | Tope de sin cerrar y revisión por módulo incumplidos; `integrar.ps1` no los vigila | medidas de la auditoría | Por decidir |
