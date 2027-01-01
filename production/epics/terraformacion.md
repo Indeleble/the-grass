@@ -117,10 +117,10 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [050b](../stories/terraformacion/historia-050b-el-muro-levantado-conserva-su-largo.md) | El muro levantado conserva el largo de su línea | Lógica | Hecha | 0016 | P-F |
 | [050c](../stories/terraformacion/historia-050c-el-muro-publica-la-linea-dibujada.md) | El muro guarda y publica la línea dibujada | Lógica | Hecha | 0016 | P-F |
 | [051](../stories/terraformacion/historia-051-piedra-demolida-al-acopio-mas-cercano.md) | La piedra y la madera demolidas van al acopio más cercano | Lógica | Lista | 0001 | P-F |
-| [052](../stories/terraformacion/historia-052-minimo-de-agua-propio-de-las-obras.md) | Mínimo de agua propio de las obras | Lógica | Implementada | 0016 | P-F |
+| [052](../stories/terraformacion/historia-052-minimo-de-agua-propio-de-las-obras.md) | Mínimo de agua propio de las obras | Lógica | Hecha | 0016 | P-F |
 | [053](../stories/terraformacion/historia-053-el-minimo-de-las-obras-con-su-nombre.md) | El mínimo de las obras con su nombre | Lógica | Lista | 0016 | P-F |
-| [054](../stories/terraformacion/historia-054-el-monton-automatico-no-nace-en-agua-visible.md) | El montón automático no nace en agua visible | Lógica | Implementada | 0016 | P-F |
-| [055](../stories/terraformacion/historia-055-la-partida-nace-con-su-lamina-publicada.md) | La partida nace con su lámina publicada | Lógica | Implementada | 0016 | P-F |
+| [054](../stories/terraformacion/historia-054-el-monton-automatico-no-nace-en-agua-visible.md) | El montón automático no nace en agua visible | Lógica | Hecha | 0016 | P-F |
+| [055](../stories/terraformacion/historia-055-la-partida-nace-con-su-lamina-publicada.md) | La partida nace con su lámina publicada | Lógica | Hecha | 0016 | P-F |
 | [056](../stories/terraformacion/historia-056-herramienta-de-acopios.md) | Herramienta de acopios: poner, mover y quitar | UI | Bloqueada (por detallar) | 0016 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.

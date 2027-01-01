@@ -1,6 +1,6 @@
 # Historia 054: El montón automático no nace donde se ve agua
 
-> **Épica**: terraformacion (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: XS
+> **Épica**: terraformacion (congelada: solo defectos con test) · **Estado**: Hecha (2027-01-01) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: XS
 > **Rama**: `sesion/r1219-caudal`
 > **Origen**: hallazgo M2 de `production/informes/revisiones/previa-r1219-caudal.md` (revisión r1246)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), regla 5 («Celda libre y agua visible») · **ADR**: ADR-0016 (aprobado)
@@ -38,3 +38,6 @@ Expected: [CellIndex { Value = 361 }]  Actual: [CellIndex { Value = 330 }]   (33
 
 ## Revisión de código
 Autorrevisión: `StockpileSurplus.IsFree` es el único sitio que elige la celda; el valor sale de `HydrologyParameters` al montar la partida, sin estado nuevo en el hash ni en el guardado. La histéresis no cambia. Falta el repaso independiente de este arreglo (toca `src/Simulation`).
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2027-01-01: solo logica; el usuario acepta cerrarlas.

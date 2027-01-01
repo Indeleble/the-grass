@@ -1,6 +1,6 @@
 # Historia 052: Las obras tienen su propio mínimo de agua
 
-> **Épica**: terraformacion (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: terraformacion (congelada: solo defectos con test) · **Estado**: Hecha (2027-01-01) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: S
 > **Rama**: `sesion/r1219-caudal`
 > **Origen**: decisión del usuario (2026-12-31) sobre `production/informes/revisiones/caudal-r1219.md` §4
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 5 y 14 · **ADR**: ADR-0016 (aprobado)
@@ -51,3 +51,6 @@ Load_AValueOnTheBoundary_IsAccepted("underwater_min_depth_m", 0.01 y 0.2): key n
 
 ## Revisión de código
 Autorrevisión: el único constructor de `Stockpiles` en `src/` es el de `SessionTerraforming`; `UnderwaterProcess` y `ClosingSurroundings` lo leen de ahí. `StockpileSurplus` también lo leía, por error: hallazgo M2 de la revisión independiente (r1246), cerrado en la 054. El dato entra en el hash del contenido. Revisión independiente: `previa-r1219-caudal.md`.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2027-01-01: solo logica; el usuario acepta cerrarlas.

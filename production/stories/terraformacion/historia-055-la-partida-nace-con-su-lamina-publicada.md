@@ -1,6 +1,6 @@
 # Historia 055: La partida nace con su primera lámina publicada
 
-> **Épica**: terraformacion (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: XS
+> **Épica**: terraformacion (congelada: solo defectos con test) · **Estado**: Hecha (2027-01-01) · **Capa**: Núcleo · **Tipo**: Lógica · **Estimación**: XS
 > **Rama**: `sesion/r1219-caudal`
 > **Origen**: hallazgo M3 de `production/informes/revisiones/previa-r1219-caudal.md` (repaso r1255)
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada), reglas 5 y 14 · **ADR**: ADR-0016 y ADR-0024 D2 (aprobados)
@@ -64,3 +64,6 @@ Autorrevisión: no hay estado nuevo ni cambia el formato del guardado; la lámin
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Las líneas base ya caducan con la rama: renovarlas necesita el sí del usuario.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A: no cambia el dibujo.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Cierre en lote del 2027-01-01: solo logica; el usuario acepta cerrarlas.
