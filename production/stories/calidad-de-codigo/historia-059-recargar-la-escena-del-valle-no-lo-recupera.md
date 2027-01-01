@@ -2,7 +2,8 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: CA-H015-2 (capturas del 2027-01-01, `production/informes/evidencias/calidad-de-codigo-015/03-*`)
-> **Estado**: Lista
+> **Estado**: En curso
+> **Rama**: sesion/r1363-calidad-059
 > **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 
 ## Problema
@@ -19,6 +20,15 @@ El juego todavía no deja salir de la partida y volver; lo hará al cargar parti
 - [ ] CA-H059-1: test que pide la foto completa, suelta la petición y la vuelve a pedir, y la recibe otra vez.
 - [ ] CA-H059-2: en el juego, al recargar la escena se ven terreno, agua, muros, pasarelas y excavaciones (captura).
 - [ ] CA-H059-3: sin cambio de hash.
+
+## Evidencias
+**Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Publicacion.FullSnapshotTests|FullyQualifiedName~BetweenStepsViewTests" -m:1`):
+```
+FullSnapshotTests.ARequestReleasedAndMadeAgain_IsMetAgain(aStepRunsBetween: False) [FAIL]  Assert.Single() Failure: The collection was empty
+FullSnapshotTests.ARequestReleasedAndMadeAgain_IsMetAgain(aStepRunsBetween: True)  [FAIL]  Assert.Equal() Failure: Expected: 1, Actual: 0
+BetweenStepsViewTests.WithTimeRunning_ANewViewThatAsksForTheFullSnapshot_GetsIt    [FAIL]  Assert.Equal() Failure: Expected: 1, Actual: 0
+Con error: 3, Superado: 22, Total: 25
+```
 
 ## Definición de hecho
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

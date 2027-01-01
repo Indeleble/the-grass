@@ -186,6 +186,55 @@ public sealed class BetweenStepsViewTests : IDisposable
         Assert.True(request.CreationOptions.HasFlag(System.Threading.Tasks.TaskCreationOptions.LongRunning));
     }
 
+    // Story calidad 059: the view that replaces one that left gets the full snapshot, also with time running.
+    [Fact]
+    public void WithTimeRunning_ANewViewThatAsksForTheFullSnapshot_GetsIt()
+    {
+        _view.SetInterest(Whole());
+        SnapshotsAfterPublishing(_view);
+        _game.Registry!.View.SetInterest(ViewInterest.None);
+        _isTimeStopped = false;
+        var next = new BetweenStepsView(_game.Registry!.View, _runner, _game.World, () => _isTimeStopped);
+
+        next.SetInterest(Whole());
+
+        Assert.Equal(1, SnapshotsAfterPublishing(next));
+    }
+
+    // The valley declares it again with each region of a tool: only the first time cannot wait for a step.
+    [Fact]
+    public void WithTimeRunning_TheFullSnapshotDeclaredAgain_IsLeftToTheNextStep()
+    {
+        _view.SetInterest(Whole());
+        SnapshotsAfterPublishing(_view);
+        _isTimeStopped = false;
+
+        _view.SetInterest(Whole() with { ToolRegionChunks = [3] });
+
+        Assert.Empty(TakeAfterPublishing());
+        Assert.Equal(1, _runner.BetweenSteps);
+    }
+
+    private static ViewInterest Whole() => new([], NeedsFullSnapshot: true);
+
+    // Takes until the request, if any, is answered, and counts the full snapshots that arrived.
+    private static int SnapshotsAfterPublishing(BetweenStepsView view)
+    {
+        var snapshots = 0;
+        for (var round = 0; round < 2; round++)
+        {
+            while (view.TryTakeNext(out var publication))
+            {
+                snapshots += publication.Shared<FullSnapshot>().Length;
+                view.Release(publication);
+            }
+
+            Assert.True(view.Publishing.Wait(Patience));
+        }
+
+        return snapshots;
+    }
+
     private static ViewInterest RegionOf(int chunk) => new([], NeedsFullSnapshot: false)
     {
         ToolRegionChunks = [chunk],
