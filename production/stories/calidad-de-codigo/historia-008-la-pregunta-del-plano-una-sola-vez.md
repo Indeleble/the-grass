@@ -2,11 +2,11 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H1)
-> **Estado**: Bloqueada (007)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica (refactor)
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1351-calidad-007
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -36,7 +36,7 @@ Depende de: 007. En serie con acequias 014, 031 y 035 y herramientas 115.
 
 ## Evidencias
 **Exigido**: test de `PlanQuery` y los existentes en verde antes y después.
-**Fallo inicial** (lo rellena /dev-story, con aserción):
+**Fallo inicial** (`dotnet test tests/Presentation.Tests --filter PlanQueryTests`, con `PlanQuery` sin comportamiento): fallan los 9; p. ej. `ThePlanThatIsTheSame_IsNotAskedAgain` con `Assert.Equal() Failure / Expected: 1 / Actual: 0` y `TheStrokesThatEnter_...` con `Assert.Single() Failure: The collection was empty`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
