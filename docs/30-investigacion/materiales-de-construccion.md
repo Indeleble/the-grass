@@ -92,16 +92,9 @@ Propuesta para después del MVP. **No decide ni cambia nada.** Números entre co
 
 ## Preguntas abiertas
 1. **Decidido (2027-01-01):** la minería se queda como está en la especificación aprobada.
-2. **[PREGUNTA] ¿De dónde sale la cal?**
-   - **A (recomendada):** de afloramientos de caliza que el mapa coloca en algunos sitios; encontrar uno abre un oficio nuevo.
-   - B: solo de las ruinas, en cantidad limitada.
-   - C: no hay cal: los vegetales van siempre con arcilla.
-3. **[PREGUNTA] ¿Cómo se elige la pared?**
-   - **A (recomendada):** el jugador elige el material y cada uno tiene su altura máxima; si el trazo la pasa, ese tramo no se puede construir y se ve en el perfil.
-   - B: el jugador elige la altura y el juego pone el material más barato que la aguante.
-4. **[PREGUNTA] ¿Hay hormigón?**
-   - **A (recomendada):** sí, tardío y de cal con teja molida, como el romano. Sin cemento industrial.
-   - B: también cemento, lo que obliga a subir el techo tecnológico.
+2. **Decidido (2027-01-01):** investigar dónde se encuentra la cal en el mundo real y después decidir cómo se coloca (`cal-en-el-valle.md`).
+3. **Decidido (2027-01-01):** el jugador elige el material de la pared y cada uno tiene su altura máxima; el tramo que la pase no se construye y se ve en el perfil.
+4. **Decidido (2027-01-01):** hormigón de cal y, además, investigar hormigones con materiales orgánicos y materiales nuevos reales (con algo de ciencia ficción si hace falta). La idea: el jugador crea alternativas más o menos ecológicas y sostenibles (`materiales-alternativos.md`).
 
 ## Lo que no he podido confirmar
 Años que dura un canalón de madera; cuánto pierde la piedra seca o con cal; altura máxima oficial de una pared de ladrillo con agua; horas de trabajo fiables (la cifra de albañilería viene de documentos de terceros). Son valores de diseño por ajustar.
