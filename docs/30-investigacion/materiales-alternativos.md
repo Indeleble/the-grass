@@ -110,4 +110,7 @@ Cuánto filtra cada mezcla en una acequia (casi nadie lo mide así); el comporta
 - [17] Soja y cáscara de huevo, 2023 (extracto): https://www.e3s-conferences.org/10.1051/e3sconf/202343402006 · [18] Ladrillo de orina: https://theconversation.com/theres-a-new-way-to-grow-bio-bricks-using-human-urine-heres-how-it-works-107049 · [19] Hormigón con bacterias, TU Delft (extracto): https://repository.tudelft.nl/record/uuid:73201f57-9e18-4b21-a009-96ca365635f6 · [20] Ladrillos vivos: https://www.scientificamerican.com/article/bacteria-filled-bricks-build-themselves/ · [21] Micelio mineral, 2025 (extracto): https://www.eurekalert.org/news-releases/1079893
 
 ## Decisiones del usuario
-- **2027-01-01:** algo de biotecnología entra ya en esta versión, aunque sean pocas cosas y las más sencillas o básicas. Choca con D6 de la visión, que hay que cambiar (pendiente: la visión solo se edita si el usuario lo pide).
+- **2027-01-01:** algo de biotecnología entra ya en esta versión, aunque sean pocas cosas y las más sencillas o básicas. Choca con D6 de la visión, que hay que cambiar La visión se cambió el mismo día, a petición del usuario.
+- **2027-01-01:** el jugador crea materiales con una base, uno o más añadidos y además un colorante.
+- **2027-01-01:** la curación de grietas se ve en el juego (cuando haya mantenimiento).
+- **2027-01-01:** el primero que se estudia es la cal con nopal.

@@ -145,7 +145,7 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 - **Punto de partida (B: lore 7.2).** Piedra, madera, fibras, cerámica, herramientas manuales, agricultura básica, construcción elemental y captación de agua.
 - **Hasta la electricidad (D6).** Metalurgia, hidráulica, mecánica, vapor y electricidad. Los saltos de capacidad exigen práctica acumulada, un investigador, y a veces un libro de las ruinas (B: tech-tree). La tecnología no basta por sí sola: necesita capacidad material y energética (B: lore 7.1).
 - **No lineal (B: lore 7.2).** No hay árbol lineal por edades; el jugador elige su camino.
-- **Más allá de la electricidad.** La biotecnología, la ingeniería genética, la recuperación de especies extinguidas y la tecnología regenerativa avanzada (lore etapas V y VI) quedan como horizonte del lore, fuera de esta versión (D6). El techo es la electricidad temprana: dinamos movidas por agua, viento o vapor, líneas sencillas, luz, bombeo y talleres. A eso se suma la química básica: cal, jabón, tintes, fertilizantes simples y destilación. Sin motores de combustión ni industria química pesada (D27).
+- **Más allá de la electricidad.** La biotecnología, la ingeniería genética, la recuperación de especies extinguidas y la tecnología regenerativa avanzada (lore etapas V y VI) quedan como horizonte del lore, fuera de esta versión (D6). La única excepción (decisión del usuario, 2027-01-01) es una biotecnología sencilla de materiales: unos pocos materiales orgánicos y básicos, como alternativas más o menos ecológicas para construir. El techo es la electricidad temprana: dinamos movidas por agua, viento o vapor, líneas sencillas, luz, bombeo y talleres. A eso se suma la química básica: cal, jabón, tintes, fertilizantes simples y destilación. Sin motores de combustión ni industria química pesada (D27).
 - **Energía (D7).** Humana, animal, hidráulica, viento, vapor y carbón, y electricidad. Esta lista es de la visión; la especificación define cómo funciona cada una. Los molinos de viento exigen simular el viento.
 - **Dicotomía carbón y vapor (B: ecology).** El carbón y el vapor son lo más transformador y lo más dañino para el ecosistema. Alternativas como la hidráulica y el viento existen y tienen sus propios límites.
 - **Conocimiento conceptual no es industrial (B: lore 4.2).** Los colonos saben que algo existió, pero no pueden fabricarlo. En el metal: lo reconocen y reutilizan la chatarra en frío, pero fundir exige investigarlo (D21). La regla vale para toda la tecnología.
@@ -181,7 +181,7 @@ Resumen de visión. Las reglas, fórmulas y cifras van a las especificaciones po
 - Combate, fauna hostil como mecánica y grupos agresivos (D5).
 - Comercio y diplomacia (B: logistics, exploration "futuro").
 - Adicciones al alcohol (B: cooking "futuro").
-- Biotecnología y ciencia ficción avanzada (D6).
+- Biotecnología y ciencia ficción avanzada (D6). Sí entra una biotecnología sencilla de materiales (ver «Progresión y energía», 2027-01-01).
 - Minijuegos de resolución de eventos o de diplomacia (B: exploration "futuro").
 
 **Restricciones narrativas (B: lore 12.4).** No hay misión secreta que explique la llegada al valle, ni instalación científica bajo la colonia, ni IA que dirija a los refugiados, ni organización superviviente que controle el asentamiento, ni dispositivo que regenere el planeta, ni vehículos modernos funcionales desde el inicio, ni armas de fuego como progresión habitual, ni explicación sobrenatural del colapso.
