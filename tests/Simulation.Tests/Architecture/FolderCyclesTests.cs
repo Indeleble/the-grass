@@ -37,7 +37,9 @@ public sealed class FolderCyclesTests
         Assert.True(failures.Count == 0, string.Join('\n', failures));
     }
 
-    // CA-H002-2: an unbound name would be a use that nobody counts.
+    // CA-H002-2: an unbound name would be a use that nobody counts. Game is left out because the tests do not
+    // reference Godot, so it never binds whole. The limit: an extension method on a Godot object, a member reached
+    // through one or a "var" that comes from one is lost there without notice.
     [Theory]
     [Trait("Category", "Slow")]
     [InlineData("Simulation")]
@@ -80,6 +82,33 @@ public sealed class FolderCyclesTests
     public void Use_OfATypeWithoutUsing_IsCounted(string member) =>
         Assert.Contains("Session -> Saving: Session/Game.cs", Uses(Saving, Session(member)));
 
+    // Neither names the type: the compiler knows it from the parameter, or from the member that is used.
+    [Theory]
+    [InlineData("void M(Stock.Holder holder) => holder.Take(new());")]
+    [InlineData("object M(Stock.Holder holder) => holder.Slot.Mode;")]
+    [InlineData("int M(Stock.Holder holder) => holder.Slot.Size;")]
+    [InlineData("void M(Stock.Holder holder) => holder.Slot.Clear();")]
+    [InlineData("void M(Stock.Holder holder) => holder.Slot.Changed += null;")]
+    [InlineData("bool M(Stock.Holder holder) => holder is { Slot.Size: 1 };")]
+    public void Use_ThatDoesNotNameTheType_IsCounted(string member) =>
+        Assert.Contains("Session -> Saving: Session/Game.cs", Uses(Saving, Stock, Session(member)));
+
+    // The limit of the count: a type that only passes through an expression is not used.
+    [Theory]
+    [InlineData("void M(Stock.Holder holder) => holder.Take(holder.Slot);")]
+    [InlineData("int M(Stock.Holder holder) => holder.Slots.Count;")]
+    public void Use_OfATypeThatOnlyPassesThrough_IsNotCounted(string member) =>
+        Assert.DoesNotContain("Session -> Saving: Session/Game.cs", Uses(Saving, Stock, Session(member)));
+
+    [Fact]
+    public void Use_OfAPartialTypeInSeveralFolders_CountsTheOthersEvenFromOneOfThem() =>
+        Assert.Equal(
+            ["Session -> Saving: Session/Game.cs"],
+            Uses(
+                new("Saving/Slot.cs", "namespace N; public partial class Slot { }"),
+                new("Session/Slot.cs", "namespace N; public partial class Slot { }"),
+                new("Session/Game.cs", "namespace N; public class Game { Slot? slot; }")));
+
     [Fact]
     public void Use_OfAnExtensionMethod_IsCounted() =>
         Assert.Equal(
@@ -104,6 +133,28 @@ public sealed class FolderCyclesTests
 
         Assert.Equal(2, failures.Count);
         Assert.All(NamedInTheFailure, part => Assert.Contains(part, failures[0], StringComparison.Ordinal));
+    }
+
+    // A file that changes folder takes its uses with it: nothing is to be removed.
+    [Theory]
+    [InlineData("Simulation Roads -> Water 0")]
+    [InlineData("Simulation Roads -> Rain 1")]
+    public void MoreUse_SaysWhatToDoWhenAFileChangedFolder(string line)
+    {
+        var failures = FolderGraph.Compare([line, "Simulation Water -> Roads 1"], Crossings(Circle));
+
+        Assert.Contains("only changed folder", failures[0], StringComparison.Ordinal);
+        Assert.Contains("move its count", failures[0], StringComparison.Ordinal);
+    }
+
+    // The use that closes a circle brings the old ones into it, and they fail with it.
+    [Fact]
+    public void UseThatClosesACircle_SaysThatTheOldOnesStay()
+    {
+        var failures = FolderGraph.Compare([], Crossings(Circle));
+
+        Assert.All(failures, failure => Assert.Contains(
+            "was already there, the one just added closed the circle: remove that one", failure, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -163,7 +214,13 @@ public sealed class FolderCyclesTests
     private static CodeFile Saving => new(
         "Saving/SaveMode.cs",
         "namespace N.Saving; public enum SaveMode { Full } "
-        + "public class Slot { public SaveMode Mode; public SaveMode[]? Modes; }");
+        + "public class Slot { public SaveMode Mode; public SaveMode[]? Modes; public int Size => 1; "
+        + "public void Clear() { } public event System.Action? Changed; }");
+
+    private static CodeFile Stock => new(
+        "Stock/Holder.cs",
+        "namespace N.Stock; public class Holder { public Saving.Slot Slot = new(); "
+        + "public System.Collections.Generic.List<Saving.Slot> Slots = []; public void Take(Saving.Slot slot) { } }");
 
     private static CodeFile Session(string member) =>
         new("Session/Game.cs", $"namespace N.Session; public class Game {{ {member} }}");
