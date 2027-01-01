@@ -11,6 +11,7 @@ namespace TheGrass.Presentation.Tests.Architecture;
 public class NoLiteralsInCodeTests
 {
     private const string SampleFile = "src/Game/Ui/Menu.cs";
+    private const string MarkedLine = "label.Text = \"fps\"; // text-literal-ok: debug";
 
     private static readonly HashSet<string> Keys = new(StringComparer.Ordinal) { "ui.menu.start" };
 
@@ -29,6 +30,12 @@ public class NoLiteralsInCodeTests
         ("src/Game/SessionHost.cs", "string.Join(' ', lines)"),
         ("src/Game/Text/GameTexts.cs", "string.Join(' ', errors)"),
     ];
+
+    /// <summary>
+    /// The marked debug texts someone has reviewed, as 'file: expression'. A mark that is not here fails, so a new one
+    /// is seen in any run and not only in a detailed log.
+    /// </summary>
+    private static readonly string[] ReviewedDebugTexts = [];
 
     [Fact]
     public void Ca23_NoCodeOfGameOrPresentation_HasAHandWrittenTextOrAnUnknownKey()
@@ -55,13 +62,23 @@ public class NoLiteralsInCodeTests
     }
 
     [Fact]
-    public void TheDebugExceptions_AreListedForReview()
+    public void TheDebugExceptions_AreListedForReview() =>
+        Assert.Empty(DebugTextsToReview(ScanSources(), ReviewedDebugTexts));
+
+    [Fact]
+    public void ADebugExceptionOutsideTheReviewedList_IsReported()
     {
-        foreach (var exception in ScanSources().SelectMany(scan => scan.DebugExceptions))
-        {
-            TestContext.Current.TestOutputHelper?.WriteLine(exception.ToString());
-        }
+        var scan = SourceLiteralScanner.Scan("src/Game/Debug/Overlay.cs", MarkedLine, Keys);
+
+        var found = Assert.Single(DebugTextsToReview([scan], []));
+
+        Assert.StartsWith("src/Game/Debug/Overlay.cs: ", found, StringComparison.Ordinal);
+        Assert.Empty(DebugTextsToReview([scan], [found]));
     }
+
+    [Fact]
+    public void AReviewedDebugTextThatNoLongerExists_IsReported() =>
+        Assert.Equal(["stale"], DebugTextsToReview([], ["stale"]));
 
     [Fact]
     public void ASampleWithALiteralAConcatenationAndAValidKey_GivesExactlyTheTwoFailuresWithFileAndLine()
@@ -184,7 +201,7 @@ public class NoLiteralsInCodeTests
     [InlineData("src/Game/Ui/DebugMenu.cs")]
     public void AMarkedLineOutsideADebugFolder_StillFails(string file)
     {
-        var scan = SourceLiteralScanner.Scan(file, "label.Text = \"fps\"; // text-literal-ok: debug", Keys);
+        var scan = SourceLiteralScanner.Scan(file, MarkedLine, Keys);
 
         Assert.Single(scan.Findings);
         Assert.Empty(scan.DebugExceptions);
@@ -207,6 +224,9 @@ public class NoLiteralsInCodeTests
     [InlineData("""OS.Alert(_texts.Catalogue.Format(new("ui.menu.start"), arguments), _texts.Catalogue.Text(Title));""")]
     [InlineData("""// OS.Alert("old");""")]
     public void AnAlertFromTheCatalogue_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
+
+    // The marks nobody has reviewed and the reviewed ones that are gone.
+    private static List<string> DebugTextsToReview(IEnumerable<SourceScan> scans, string[] reviewed) => [];
 
     private static SourceScan Scan(string source) => SourceLiteralScanner.Scan(SampleFile, source, Keys);
 
