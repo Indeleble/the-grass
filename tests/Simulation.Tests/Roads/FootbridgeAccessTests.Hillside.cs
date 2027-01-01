@@ -23,7 +23,8 @@ public sealed partial class FootbridgeAccessTests
     // Thousandths of the length each way: east, south, at 30 and at 45 degrees.
     private static readonly Mm2 East = new(1_000, 0);
     private static readonly Mm2 South = new(0, 1_000);
-    private static readonly Mm2[] DeckWays = [East, South, new(866, 500), new(707, 707)];
+    private static readonly Mm2 At30Degrees = new(866, 500);
+    private static readonly Mm2[] DeckWays = [East, South, At30Degrees, new(707, 707)];
 
     // The same, from the higher end of a deck going east: straight up the slope, at 45 degrees to it and across it.
     private static readonly Mm2 Straight = new(-1_000, 0);
@@ -63,7 +64,8 @@ public sealed partial class FootbridgeAccessTests
             hill.Game.Run(StepsToShape);
 
             hill.AssertEndMeetsTheGround();
-            if (way == East || way == South)
+            // At 30 degrees the ground passes the border of the deck by millimetres: story caminos 042d, CA-H042d-7.
+            if (way != At30Degrees)
             {
                 hill.AssertUnderItsDeck();
             }
