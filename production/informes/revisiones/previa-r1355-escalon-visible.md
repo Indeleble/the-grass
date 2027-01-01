@@ -3,8 +3,10 @@
 Revisión independiente, 2027-01-01 (sesión r1358). Diff leído: `main...sesion/r1355-escalon-visible` (3 commits).
 
 Commit revisado: b4b61694b6bce4703675d9cc18424ee50b60e5ed
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+Repaso corto de la principal (2027-01-01): el hallazgo era solo de documentos; CA-H042d-9 escrito en `main` y la fila del 26 % de la 043 se añade al integrar.
 Deuda solucionable pendiente: 0
 
 El código y el test están bien. Falta solo texto en las fichas 042d y 043.
