@@ -1,7 +1,7 @@
 # Historia 157: Demoler un muro al instante: la orden y la marca (primera parte)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: sesion/r1150-demoler-muro
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: M
 > **Origen**: decisión del usuario, 2026-12-28; sale de la parte «demoler» de la herramientas 005 (CA-92).
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada); `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
@@ -60,3 +60,6 @@ Revisión independiente (r1152, `previa-r1150-demoler-muro.md`, sobre `396964b86
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por bueno el muro marcado; la senal de demolicion en cola con el juego en pausa se anade mas adelante.
