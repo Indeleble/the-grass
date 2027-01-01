@@ -333,14 +333,15 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
     }
 
     // What the state asks its footprints, told with what is published: of every live section that is not a footbridge,
-    // the cells of its order, ended or not, or its strip if it has none.
+    // the cells of its order, ended or not, or its strip if it has none; and the platforms of the junctions.
     private HashSet<CellIndex> DirtRoadCells(WorldCapture capture)
     {
         var cells = new HashSet<CellIndex>();
         var network = new CaptureRoadReader(capture);
         var far = new Mm2(
             capture.Shape.WidthCells * GridResolve.CellSizeMm, capture.Shape.HeightCells * GridResolve.CellSizeMm);
-        foreach (var id in network.SectionsNear(new Mm2(0, 0), far))
+        var ids = network.SectionsNear(new Mm2(0, 0), far);
+        foreach (var id in ids)
         {
             var section = capture.Roads.Section(id.Value);
             if (section.TypeId == roadRules.Footbridge?.TypeId)
@@ -353,7 +354,21 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
                 : RoadPlanSurface.StripCells(capture.Shape, network.Axis(id), section.WidthMm));
         }
 
+        cells.UnionWith(PlatformCells(capture.Shape, network, ids));
+
         return cells;
+    }
+
+    // [PREGUNTA: aplicada la recomendada — a capture does not publish the pieces of the network yet (roads 052b), so
+    // they are worked out here from its sections, with what the network works its own out with]
+    private IEnumerable<CellIndex> PlatformCells(
+        GridShape shape, CaptureRoadReader network, IReadOnlyList<RoadSectionId> ids)
+    {
+        RoadSectionId[] live = [.. ids.Where(id => !RoadSectionTransitions.IsFinal(network.Section(id).Condition.State))];
+
+        return live.Length == 0
+            ? []
+            : RoadFootprints.JunctionCells(shape, RoadPlanPieces.OfNetwork(network, live, roadRules));
     }
 
     private readonly record struct OpenedArc(DitchFinding Finding, int First, int Last);
