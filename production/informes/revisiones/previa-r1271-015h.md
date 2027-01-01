@@ -10,9 +10,11 @@ relacionados:
 
 > Sesión independiente `r1277-revision-015h`, solo lectura · diff `main...sesion/r1271-015h` (`610304ee7`..`56afc0602`)
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+> Veredicto tras el repaso del final. La primera revisión (`56afc0602`) dio CON DEFECTOS, con 3 hallazgos abiertos; lo que sigue hasta «Repaso» es su texto.
 
 El cálculo del fondo, el motivo del rechazo y la orden que se envía están bien. Fallan dos casos poco corrientes del botón: un trazo que cruza un hueco y rehacer tras retroceder.
 
@@ -50,3 +52,16 @@ El cálculo del fondo, el motivo del rechazo y la orden que se envía están bie
 ## Pendiente, no son hallazgos
 - Las seis `[PREGUNTA: aplicada la recomendada]` de la ficha, para el usuario.
 - Tras los arreglos: el hash con río una vez (el 1 toca `src/Simulation`) y el repaso de lo cambiado.
+
+## Repaso (2027-01-01)
+> Sesión `r1280-repaso-015h`, solo lectura · solo lo posterior a la revisión: `f710f0ab3` (tests), `9d17103a6` (arreglo) y `4eaa0ae44` (ficha)
+
+1. **Cerrado.** `DitchesOf` da `AtLevel = false` a las acequias que pierden la toma elegida, salvo que el jugador haya elegido con el botón. La acequia de la punta alta conserva la toma. Lo cubre `Evaluate_AcrossAHole_WithTheIntakeChosen_NoneComesOutLevel`.
+2. **Cerrado.** El primer punto de un trazo guarda sus opciones en `_starts` y las devuelve sin pasar a ser el origen, así que los cambios que quedan por rehacer se aplican. Lo cubre `AChangeUndoneBeforeSteppingBack_IsRedoneToo`, con el primer trazo y con el segundo, e incluye el cambio de toma que la revisión no había ejecutado.
+3. **Cerrado.** El resumen de `PlanBeds` ya dice lo que hace el primer punto de los demás trazos.
+
+Sin hallazgos nuevos. Leído también, sin ejecutarlo: deshacer tras rehacer, empezar otro trazo después de retroceder, y el trazo sin hueco o con una sola acequia.
+
+- **Pasado sobre `4eaa0ae44`**: rápidas de Presentation, 3.996 en verde; `DitchPlanEvaluatorTests` y `HydraulicWorks`, 323 en verde; `comprobar-historia.ps1`, sin problemas; `git merge-tree` con `main`, sin conflictos. El commit de tests va antes que el arreglo.
+- **No repetido, lo cita la ficha**: el fallo inicial de los dos tests, el resto de rápidas de Simulation y el hash con río (sin cambios). Nada probado en el juego.
+- **Sigue pendiente del usuario, no son hallazgos**: el visto bueno a los 7 archivos de producción, que hace falta antes de integrar, y las seis `[PREGUNTA]` de la ficha.
