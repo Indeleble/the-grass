@@ -12,7 +12,12 @@
 #       [-SinTope]              merges a new story although 20 or more are not closed or the module
 #                               review is overdue (rule of 2027-01-01); only after asking the user.
 #                               A fix story ("> **Arreglo de**:" in its header) is exempt on its own.
-# Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed.
+#       [-SinProbar]            does not build or test main after merging code; only to integrate several
+#                               branches in a row and test on the last one
+# After merging code (src, tests, data, tools/*.cs) it builds main and runs the fast tests, so nothing
+# else may be compiling.
+# Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed
+# (the build and the tests included).
 # ASCII only: Windows PowerShell 5.1 reads a script without BOM as ANSI.
 
 param(
@@ -26,6 +31,7 @@ param(
     [switch]$SinEvidencias,
     [switch]$SinRevision,
     [switch]$SinTope,
+    [switch]$SinProbar,
     [string]$Raiz = ''
 )
 
@@ -298,6 +304,33 @@ function Set-HistoriasImplementadas {
     Write-Host "Epica ${Epica}: implementadas $($marcadas -join ', ')."
 }
 
+# Two branches that are right on their own can break main together (AI-03).
+function Test-MainFusionado {
+    param([string[]]$Archivos)
+    if (@($Archivos | Where-Object { $_ -match '^((src|tests|data)/|tools/.*\.cs$)' }).Count -eq 0) { return }
+    if ($SinProbar) {
+        Write-Host 'AVISO: main queda sin probar (-SinProbar). Prueba en la ultima integracion de la tanda.'
+        return
+    }
+    $solucion = Join-Path $Raiz 'TheGrass.sln'
+    Write-Host 'Compilando main y pasando las rapidas...'
+    $paso = 'main NO COMPILA'
+    $salida = @(& dotnet build $solucion -m:1 2>&1)
+    $bien = $LASTEXITCODE -eq 0
+    if ($bien) {
+        $paso = 'las pruebas rapidas FALLAN en main'
+        $salida = @(& dotnet test $solucion --no-build --filter 'Category!=Slow' -m:1 2>&1)
+        # Without result lines nothing was tested, whatever the exit code says.
+        $bien = $LASTEXITCODE -eq 0 -and @($salida | Where-Object { $_ -match '^\s*(Correctas!|Passed!)' }).Count -gt 0
+    }
+    & dotnet build-server shutdown 2>&1 | Out-Null
+    if ($bien) { Write-Host 'main compila y las rapidas pasan.'; return }
+    $detalle = @($salida | Where-Object { $_ -match '(?i)\berror\b|failed|con error' } | Select-Object -Unique -First 20)
+    if ($detalle.Count -eq 0) { $detalle = @($salida | Select-Object -Last 20) }
+    Write-Host "FALLA: $paso. La rama ya esta fusionada: arreglalo antes de repartir o integrar nada mas.`n  $($detalle -join "`n  ")"
+    $script:fallos++
+}
+
 $script:fallos = 0
 Test-Previo
 $archivos = Get-ArchivosDeLaRama
@@ -341,5 +374,6 @@ if ((Test-Path -LiteralPath $comprobadorDeuda) -and @($archivos | Where-Object {
 if (@($archivos | Where-Object { $_ -match '^src/ModApi/|modapi-surface' }).Count -gt 0) {
     Write-Host 'AVISO: toca ModApi; pasa tools/comprobar-superficie-modapi.ps1.'
 }
+Test-MainFusionado $archivos
 if ($script:fallos -gt 0) { exit 2 }
 exit 0

@@ -414,7 +414,8 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
 | AI-02 | alto | La aprobación no está atada al código | r1321-frenos | Cerrado (2027-01-01: `integrar.ps1` exige `Commit revisado` y para si el código cambia después; no comprueba quién escribe la previa) |
-| AI-03, AI-05 | alto | No se prueba lo fusionado; carpetas de sesión sobrantes | r1321-frenos | En curso |
+| AI-03 | alto | No se prueba lo fusionado | r1321-frenos | Cerrado (2027-01-01: `integrar.ps1` compila y pasa las rápidas tras fusionar código; probado con un `dotnet` simulado, falta verlo en la primera integración real) |
+| AI-05 | alto | Carpetas de sesión sobrantes | r1321-frenos | En curso |
 | AI-04 | alto | Línea base del soak caducada y sin acequias, zanjas ni muros | por decidir (tras obras 056-059) | Por decidir |
 | AI-07 | alto | El juego no guarda ni carga | por decidir | Por decidir |
 | AI-08 | alto | El agua honda congela la imagen | hidrología 046b | Apuntado |
