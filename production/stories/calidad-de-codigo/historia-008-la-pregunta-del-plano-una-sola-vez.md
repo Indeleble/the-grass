@@ -18,7 +18,7 @@
 ## Criterios de aceptación
 - [x] CA-H008-1: `PlanQuery` tiene tests propios, escritos antes: plan igual no pregunta otra vez; plan nuevo pregunta; cambia lo que lee y la respuesta caduca; sin región servida espera; la respuesta de una versión vieja no se muestra. — `PlanQueryTests` (9)
 - [x] CA-H008-2: los controladores de terreno y de acequias no guardan la versión ni la firma preguntadas. El de caminos usa `PlanQuery` en lo común y conserva `NextProblem` y `Fingerprint.Matches` como propios. — los dos controladores no tienen `_askedVersion` ni `_askedSignature`; caminos usa `PlanQuery` y conserva `NextProblem`
-- [x] CA-H008-3: cada controlador baja de líneas y ninguno pasa de 300; sus entradas de `size-baseline.txt` se borran o bajan. — acequias 368 → 278, terreno 302 → 238, caminos 305 → 263; `size-baseline.txt` no existe todavía (historia 001), nada que bajar
+- [x] CA-H008-3: cada controlador baja de líneas y ninguno pasa de 300; sus entradas de `size-baseline.txt` se borran o bajan. — acequias 368 → 278, terreno 302 → 240, caminos 305 → 263; `size-baseline.txt` no existe todavía (historia 001), nada que bajar
 - [x] CA-H008-4: sin cambio de comportamiento: `Presentation.Tests` en verde antes y después, sin tocar aserciones. — `Presentation.Tests` sin cambiar ninguna aserción
 
 ## Archivos
