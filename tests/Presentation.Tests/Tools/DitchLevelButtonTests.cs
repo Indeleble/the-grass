@@ -19,6 +19,9 @@ public class DitchLevelButtonTests
     private readonly DitchHarness _ditch;
     private readonly DitchToolFeed _feed;
     private readonly DitchSight _sight;
+    // Chained over the feed of the ditches: that of the roads is the one that fills the capture.
+    private readonly RoadToolFeed _roads;
+    private bool _published;
 
     public DitchLevelButtonTests()
         : this(new DitchHarness())
@@ -33,9 +36,11 @@ public class DitchLevelButtonTests
         var quantities = new QuantityFormatter(
             catalogue, DitchSightTests.Languages(), new HashSet<string>(StringComparer.Ordinal) { "m", "%" });
         _sight = new DitchSight(_feed, ditch.Options, TerrainHarness.Shape, catalogue, quantities);
-        _feed.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
-        _ditch.Ground.PublishFull();
-        TakeAll();
+        var terrain = new TerrainToolFeed(_feed, ditch.Ground.Controller);
+        var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
+        var roads = new RoadPlanController(new ToolPlan(1_000), ditch.Ground.Capture, ditch.Ground.Orders, world);
+        _roads = new RoadToolFeed(terrain, ditch.Ground.Capture, roads);
+        _roads.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
     private DitchLevelButton Button => _sight.LevelButton();
@@ -190,6 +195,13 @@ public class DitchLevelButtonTests
     private void See()
     {
         _feed.Frame(ToolKind.Ditches);
+        // The first snapshot is taken after the test has dug and raised its ground.
+        if (!_published)
+        {
+            _ditch.Ground.PublishFull();
+            _published = true;
+        }
+
         _ditch.Ground.PublishStep();
         TakeAll();
         _feed.Frame(ToolKind.Ditches);
@@ -198,9 +210,9 @@ public class DitchLevelButtonTests
 
     private void TakeAll()
     {
-        while (_feed.TryTakeNext(out var publication))
+        while (_roads.TryTakeNext(out var publication))
         {
-            _feed.Release(publication);
+            _roads.Release(publication);
         }
     }
 }
