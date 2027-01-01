@@ -22,7 +22,7 @@
 
 ## Criterios de aceptación
 - [ ] Las acequias usan cuatro canales de 16 bits; la memoria por tesela no sube. Las zanjas de 2 m siguen con su formato: 0 píxeles distintos en ellas.
-- [ ] El pie del talud y el avance del rayo dependen del ancho (≤ ¼ del ancho); los factores salen de `data/`. Test antes en la carga (aserción que falla: el parámetro no existe).
+- [ ] El pie del talud es mín(`ditch_toe_inset_mm`, `ditch_toe_inset_width_fraction` × ancho) y cada paso del rayo avanza como mucho `ditch_ray_advance_width_fraction` × ancho (datos cargados por la 045a). Se retiran `ditch_bank_slope_ratio` y `ditch_ray_advance_max_mm`, lo que exige `TerrainViewBinding.cs` (migración): recontar archivos antes de pasar la ficha a Lista.
 - [ ] **Capturas** (las revisa el usuario) a 10 y 40 m, con cámara alta y baja: 0,2, 0,3, 0,5 y 1 m, en recta, a 45°, en arco, en T y en la boca de una zanja. Qué debe mirar: que ninguna se corte, bordes lisos y anchos distinguibles.
 - [ ] De 0,5 y 1 m, nada peor que en la 017e.
 - [ ] Terreno ≤ 2,5 ms de GPU en las vistas de la 017a.

@@ -10,9 +10,11 @@ relacionados:
 
 > Primera revisión: `r1305-revision-045a`, independiente y de solo lectura, `c87cef11f`..`17cb9ab53`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
+
+**Repaso corto de la principal (2027-01-01, vía corta):** leído el diff de `src/` y `data/` de `sesion/r1303-045a` tras el arreglo: los tres hallazgos están corregidos (máximo 0,5 con su test, `Real`, ficha). `Content.TerrainView*` 178/178 según la sesión.
 
 Los datos, el esquema y la migración funcionan, y el dibujo no cambia. Los tres hallazgos son menores y caben en la vía corta.
 
