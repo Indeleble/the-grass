@@ -108,16 +108,23 @@ internal readonly record struct DeckEnd(
     }
 
     // Behind the end the ground that rises is taken to the line of the deck: one that also falls across it is under that
-    // line at one side.
+    // line at one side. Under an end raised over the ground it rises from the end as the ground does, up to that line.
     private int HeightAtAHigherEnd(EndCell cell, ITerrainReader terrain)
     {
         var ground = terrain.Surface(cell.Index).Units;
         var line = LineBeside(cell.Centre, cell.Behind);
+        if (cell.Behind <= 0)
+        {
+            return Math.Max(Math.Min(HeightTenthMm, HeightBeside(cell.Centre)), Math.Min(ground, line));
+        }
 
-        return cell.Behind > 0 && ground > HeightTenthMm
+        return ground > HeightTenthMm
             ? line
-            : Math.Max(Math.Min(HeightTenthMm, HeightBeside(cell.Centre)), Math.Min(ground, line));
+            : Math.Clamp(HeightTenthMm + ground - GroundAtTheEnd(terrain), HeightTenthMm, line);
     }
+
+    private int GroundAtTheEnd(ITerrainReader terrain) =>
+        (int)(new GroundSurface(terrain).FineAt(Axis.Span[0]) / GroundSurface.FinePerTenthMm);
 
     // The cells ahead rise with the deck only by what those behind, which are not dug, are under the end: as much as the
     // point of its width that lets them rise least.
