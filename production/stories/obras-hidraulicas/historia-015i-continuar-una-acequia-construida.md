@@ -1,7 +1,7 @@
 # Historia 015i: Continuar una acequia construida sin escalón
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Bloqueada (015g y 015h)
+> **Estado**: Lista
 > **Capa**: Presentación (vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
