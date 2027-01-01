@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1: A1a y A1d)
-> **Estado**: Bloqueada (002)
+> **Estado**: Lista
 > **Capa**: Núcleo
 > **Tipo**: Lógica (refactor puro)
 > **Estimación**: S
