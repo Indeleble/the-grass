@@ -155,9 +155,10 @@ public static class TerrainViewBinding
     // Version 5 (suavizado 005): the look of what has been dug arrives, likewise.
     // Version 6 (render 046): how finely the shadows of the sun are drawn arrives, likewise.
     // Version 7 (obras-hidraulicas 017b): the look of the irrigation ditches arrives, likewise.
+    // Version 8 (obras-hidraulicas 045a): the measures that follow the width of a narrow ditch arrive, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(7);
+        var migrations = new SchemaMigrations(8);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -208,6 +209,13 @@ public static class TerrainViewBinding
             foreach (var view in ViewsOf(tree))
             {
                 DitchView.AddBaseLook(view);
+            }
+        });
+        migrations.Register(7, tree =>
+        {
+            foreach (var view in ViewsOf(tree))
+            {
+                DitchView.AddBaseWidthFractions(view);
             }
         });
         return migrations;

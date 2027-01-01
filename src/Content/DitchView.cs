@@ -31,18 +31,19 @@ public sealed record DitchView(
     {
         // The schema has bounded them; an integer may still be written as '2.0', which only decimal reads.
         int Whole(string name) => (int)values[name]!.GetValue<decimal>();
+        double Fraction(string name) => (double)values[name]!.GetValue<decimal>();
 
         return new DitchView(
             Whole(FieldCellKey),
             Whole("ditch_field_margin_mm"),
-            (double)values["ditch_bank_slope_ratio"]!.GetValue<decimal>(),
+            Fraction("ditch_bank_slope_ratio"),
             Whole("ditch_toe_inset_mm"),
             Whole("ditch_ray_steps_max"),
             Whole("ditch_ray_advance_max_mm"),
             Whole("ditch_tiles_per_frame_max"),
             Whole("ditch_tiles_resident_max"),
-            0,
-            0);
+            Fraction("ditch_toe_inset_width_fraction"),
+            Fraction("ditch_ray_advance_width_fraction"));
     }
 
     // What the migration from version 6 writes: the values of the base game when the ditches came, frozen here because
@@ -57,5 +58,12 @@ public sealed record DitchView(
         view["ditch_ray_advance_max_mm"] = 100m;
         view["ditch_tiles_per_frame_max"] = 2m;
         view["ditch_tiles_resident_max"] = 512m;
+    }
+
+    // Frozen for the same reason, with the values of the base game when version 8 came.
+    internal static void AddBaseWidthFractions(JsonObject view)
+    {
+        view["ditch_toe_inset_width_fraction"] = 0.3m;
+        view["ditch_ray_advance_width_fraction"] = 0.25m;
     }
 }
