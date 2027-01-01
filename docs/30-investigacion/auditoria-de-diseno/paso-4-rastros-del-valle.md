@@ -79,6 +79,4 @@ Cuando el agua se retira de un sitio inundado, deja una línea fina de ramas y h
 ## Preguntas abiertas
 1. **Decidido (2027-01-01): en cuanto le falta agua, pero muy sutil;** la copa rala queda para el daño acumulado. Lo deseable es además que las hojas se vean decaídas: hacerlo al dibujar las plantas (dato de falta de agua de hoy por planta y deformación en el sombreador, sin animación por hoja), y medir su coste.
 2. **Decidido (2027-01-01): sí,** la helada y el calor dejan brotes y hojas pardos, como quemados, distintos de la sed.
-3. [PREGUNTA] ¿Cuánto dura la línea de restos de una crecida?
-   - **A (recomendada):** se borra poco a poco en unos dos años, lo que tardan en pudrirse los restos vegetales (vegetación, parámetros).
-   - B: hasta la siguiente crecida, aunque pasen muchos años.
+3. **Decidido (2027-01-01):** la línea de restos se borra poco a poco en unos dos años (ajustable).
