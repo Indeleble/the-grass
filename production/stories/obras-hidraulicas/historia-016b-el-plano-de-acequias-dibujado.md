@@ -1,11 +1,11 @@
 # Historia 016b: El plano de acequias dice qué se puede excavar y por qué no
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Visual (con lógica en Presentation)
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1278-016b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1242: creada al partir la 016)
 
@@ -67,7 +67,10 @@ Nada.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: tests de lo que vive en Presentation, con el test antes, y las cinco capturas.
-**Fallo inicial**:
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchSight|FullyQualifiedName~DitchToolFeed" -m:1`, con `DitchSight` en firmas (dibuja la franja neutra de la 016a): 11 fallan y 20 pasan. Entre ellas:
+- `DitchSightTests.EachDitch_HasAMarkWithItsClassAndTheTextOfEachReason`: `Expected [Buildable, NotBuildable] · Actual []`.
+- `AStrokeAcrossATrench_GivesTwoMarksWithAGapBetweenThem`: `Expected 2 · Actual 0`.
+- `NextToTheCursor_…`: `Expected "0.5 × 0.5 m · 0 %" · Actual null`.
 **Verde final**:
 **Capturas**:
 
