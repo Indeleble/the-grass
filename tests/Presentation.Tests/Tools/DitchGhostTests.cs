@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
-using TheGrass.Presentation.Tests.Text;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
