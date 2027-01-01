@@ -101,7 +101,7 @@ Podar y dejar la poda en el sitio; plantar varias especies de una vez; que las t
 1. **Decidido por el usuario, 2027-01-01: A.** ¿El arbusto protege al arbolito con una regla propia?
    - **A (recomendada):** sí: la planta recién nacida sufre más la sed a pleno sol. Convierte el matorral en aliado.
    - B: no; que baste con la sombra y la humedad actuales. Sobre papel, casi no se notaría.
-2. **[PREGUNTA] ¿Acolchar es un trabajo que el jugador puede pedir?**
+2. **Decidido por el usuario, 2027-01-01: A**, como ajuste de la zona de plantación: se activa o no que los colonos la acolchen. ¿Acolchar es un trabajo que el jugador puede pedir?
    - **A (recomendada):** sí, pintando una zona, con hierba seca o restos.
    - B: no; solo protege lo que cae de las propias plantas.
 3. **[PREGUNTA] ¿Las medias lunas entran como patrón que se pinta en una ladera?**
