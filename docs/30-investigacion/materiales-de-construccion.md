@@ -91,10 +91,7 @@ Propuesta para después del MVP. **No decide ni cambia nada.** Números entre co
 **Desgaste, cuando exista el mantenimiento:** que cada material envejezca a la vista y a su manera: la tierra se llena de hierba, la arcilla se agrieta si se queda seca, la madera gotea al volver el agua, la piedra pierde juntas. Se ve, no se avisa de lo que podría pasar.
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿Qué significa «sin minería»?** (Abierta desde el 30-12.)
-   - **A (recomendada):** sin minas ni industria. Piedra y arcilla salen de excavar y de las ruinas; una cantera pequeña a cielo abierto es posible, pero nunca el centro. Habría que revisar cuánto peso se da a la especificación de minería, ya aprobada.
-   - B: la minería se queda como está aprobada.
-   - C: ninguna extracción: sin cal, sin ladrillo y con la piedra justa.
+1. **Decidido (2027-01-01):** la minería se queda como está en la especificación aprobada.
 2. **[PREGUNTA] ¿De dónde sale la cal?**
    - **A (recomendada):** de afloramientos de caliza que el mapa coloca en algunos sitios; encontrar uno abre un oficio nuevo.
    - B: solo de las ruinas, en cantidad limitada.
