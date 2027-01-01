@@ -40,6 +40,7 @@ relacionados:
 > **Actualizado 2026-12-02 con ADR-0009, 0012, 0013 y SP-1b/7b/9:** `TheGrass.Presentation` decidido (ADR-0011, aprobado); dueños del guardado (ADR-0012: sección `mod:<id>` y huella), de la humedad (ADR-0013) y de la normalización de la semilla (ADR-0009). ADR-0002 y 0003, aprobados.
 
 > **Actualizado 2026-12-02 (2) con la revisión de arquitectura y ADR-0016 (aprobado):** módulo `TheGrass.Simulation.Geometry` y lectores de captura `TheGrass.Simulation.Preview` dentro de `Simulation` (sin ensamblado nuevo); hilo de trabajo de `Presentation` para la vista previa; `SimCli → Presentation` en el diagrama de ensamblados; dueño nuevo «geometría»; decisión 13 (mods en el MVP) cerrada.
+> **Actualizado 2027-01-01 (nota de ADR-0016):** `Simulation.Preview` guarda solo lo común a los planos; lo que junta los lectores de los sistemas está en `Simulation.Preview.Captures`, por encima de ellos.
 
 > **Actualizado 2026-12-03 con ADR-0022 (aprobado):** el núcleo de los avisos (identidad, F2, escalada, vivos e inundaciones) es un sistema de `Simulation`, con hash y guardado; la lista, el historial y F1 son de `Presentation`. Pregunta 3, resuelta.
 

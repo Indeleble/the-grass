@@ -26,6 +26,8 @@ internal static partial class SourceLiteralScanner
     {
         var source = MaskedSource.Read(content);
         var findings = TextAssignments(file, source)
+            .Concat(TextMethodCalls(file, source))
+            .Concat(Alerts(file, source))
             .Concat(UnknownKeys(file, source, englishKeys))
             .OrderBy(finding => finding.Line)
             .ToList();
@@ -43,6 +45,34 @@ internal static partial class SourceLiteralScanner
             {
                 var shown = $"{match.Value} {source.Restore(expression)}";
                 yield return new LiteralFinding(file, source.LineAt(match.Index), shown, "literal given to a text property");
+            }
+        }
+    }
+
+    private static IEnumerable<LiteralFinding> TextMethodCalls(string file, MaskedSource source)
+    {
+        foreach (Match match in TextMethod().Matches(source.Code))
+        {
+            var arguments = source.ArgumentsAt(match.Index + match.Length);
+            if (arguments.Any(argument => HasHandWrittenText(source, argument)))
+            {
+                var shown = $"{match.Value}{source.Restore(string.Join(", ", arguments))}";
+                yield return new LiteralFinding(file, source.LineAt(match.Index), shown, "literal given to a text method");
+            }
+        }
+    }
+
+    // An alert is a window for the player, so each of its texts comes straight from the catalogue. A variable is not
+    // followed: what it holds cannot be told from the text of the file.
+    private static IEnumerable<LiteralFinding> Alerts(string file, MaskedSource source)
+    {
+        foreach (Match match in Alert().Matches(source.Code))
+        {
+            var arguments = source.ArgumentsAt(match.Index + match.Length);
+            if (!arguments.All(argument => CatalogueText().IsMatch(argument)))
+            {
+                var shown = source.Restore(string.Join(", ", arguments));
+                yield return new LiteralFinding(file, source.LineAt(match.Index), shown, "alert not from the catalogue");
             }
         }
     }
@@ -75,6 +105,22 @@ internal static partial class SourceLiteralScanner
 
     [GeneratedRegex(@"\b(?:Text|TooltipText|PlaceholderText|Title)\s*(?:\+|\?\?)?=(?![=>])")]
     private static partial Regex TextAssignment();
+
+    // The methods of Godot controls that take a text the player reads.
+    [GeneratedRegex(
+        @"\b(?:Add(?:Icon)?(?:Radio)?(?:Check)?Item|AddMultistateItem|AddSubmenu(?:Node)?Item|AddSeparator|AddTab"
+        + @"|Add(?:Cancel)?Button|AddText|AppendText|SetText|SetTooltipText|SetSuffix|SetItemText|SetItemTooltip"
+        + @"|SetTabTitle|SetTabTooltip|SetColumnTitle(?:TooltipText)?)\s*\(")]
+    private static partial Regex TextMethod();
+
+    [GeneratedRegex(@"\bOS\.Alert\s*\(")]
+    private static partial Regex Alert();
+
+    // The call takes the whole argument: the parenthesis that closes it is the last character, so nothing is joined on.
+    [GeneratedRegex(
+        @"^[\w.!?]*[Cc]atalogue[!?]?\.(?:Text|Format|FormatCounted)\s*"
+        + @"\((?>[^()]+|(?<open>\()|(?<-open>\)))*(?(open)(?!))\)$")]
+    private static partial Regex CatalogueText();
 
     [GeneratedRegex(KeyCreation)]
     private static partial Regex AnyKeyCreation();
@@ -139,6 +185,25 @@ internal static partial class SourceLiteralScanner
             }
 
             return Code[start..end].Trim();
+        }
+
+        /// <summary>The arguments of the call whose opening parenthesis ends just before 'start'.</summary>
+        public List<string> ArgumentsAt(int start)
+        {
+            var arguments = new List<string>();
+            while (true)
+            {
+                var argument = ExpressionAt(start);
+                arguments.Add(argument);
+                start = Code.IndexOf(argument, start, StringComparison.Ordinal) + argument.Length;
+                var next = Code.AsSpan(start).IndexOfAnyExcept(" \t\r\n");
+                if (next < 0 || Code[start + next] != ',')
+                {
+                    return arguments;
+                }
+
+                start += next + 1;
+            }
         }
 
         public string Restore(string masked) => Placeholder().Replace(masked, Literal);

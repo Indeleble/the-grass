@@ -26,3 +26,11 @@ Llevan `[Trait("Category", "Slow")]` por fallar con la máquina cargada, no por 
 | Archivo | Método | Motivo | Desde |
 |---|---|---|---|
 | `tests/Presentation.Tests/Text/PatternValidatorTests.cs` | `ExamplePattern_ValidatesInUnder50MicrosecondsOnAverage` | Cota de tiempo medio (50 µs) que se supera con carga | 2026-12-13 |
+
+## Tests intermitentes que siguen en las pasadas rápidas
+
+Han fallado alguna vez con la máquina cargada. Si fallan, se repite su clase sola antes de buscar la causa en la rama.
+
+| Archivo | Método | Motivo | Desde |
+|---|---|---|---|
+| `tests/Simulation.Tests/World/Terrain/TerrainPublisherTests.cs` | `Publish_AStepOnItsWarmPath_AllocatesNothingPerChunk` | Mide las reservas de memoria del hilo; falló una vez con otra sesión compilando y pasó sola y en las pasadas siguientes. Causa sin confirmar | 2027-01-01 |

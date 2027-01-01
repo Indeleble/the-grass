@@ -23,11 +23,13 @@
     <ProjectReference Include="..\..\src\Simulation\Simulation.csproj" />
     <ProjectReference Include="..\..\src\ModApi\ModApi.csproj" />
     <ProjectReference Include="..\..\src\Content\Content.csproj" />
-    <!-- Loaded only by the architecture test that checks its references. -->
+    <!-- Loaded only by the architecture tests, which read what they reference and use. -->
     <ProjectReference Include="..\..\src\Presentation\Presentation.csproj" />
+    <ProjectReference Include="..\..\src\WaterGpu\WaterGpu.csproj" />
     <ProjectReference Include="..\TestMods\TestMods.csproj" />
-    <!-- Built with the tests, which run it as a process of its own: never a stale one. Its assembly is not used. -->
-    <ProjectReference Include="..\..\tools\SimCli\SimCli.csproj" ReferenceOutputAssembly="false" />
+    <!-- Built with the tests, which run it as a process of its own: never a stale one. Its assembly is only read by
+         the architecture test of its references. -->
+    <ProjectReference Include="..\..\tools\SimCli\SimCli.csproj" />
   </ItemGroup>
 
   <!-- SimCli's report is internal to a tool: its source is compiled in rather than opening the tool to the tests. -->

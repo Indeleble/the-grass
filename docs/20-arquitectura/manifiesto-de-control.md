@@ -279,6 +279,7 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Un evaluador puro por dueño de plano**, que solo recibe interfaces de lectura; lo llaman el manejador (`CanApply`) y la vista previa; huella solo de la parte estructural; todo lo que lee está publicado — fuente: A-0016 D8
 - **Trazo de acequia a caras:** E2 sobre la polilínea del trazo canónico (arcos hasta 10 mm), cadena 4-conexa con la regla de ida y vuelta, largo por cara `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm, sin largo mínimo ni fusión; solo en `GridResolve` — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
 - **Límites y tolerancias de `data/`, convertidos a enteros al cargar** — fuente: A-0016
+- **`Preview` solo guarda lo común a los planos y no usa ningún sistema; cada dueño define en su carpeta lo que lee su evaluador; lo que los junta vive en `Preview/Captures`, que ningún sistema usa** — fuente: A-0016 (nota 2027-01-01)
 
 **Índices y reservas (valen para todo sistema)**
 - **Todo índice es derivado, con un constructor desde cero y su test «reconstruido = incremental»** — fuente: A-0015

@@ -326,8 +326,8 @@ public partial class ValleyView : Node3D
             uploadLayout,
             _focus,
             GetViewport().GetVisibleRect().Size,
-            new RoadTileMeasurement(
-                source.Roads!.Field, uploadLayout.ChunksX, uploadLayout.ChunksZ, view.RoadTilesPerFrameMax),
+            new RoadTileMeasurement(source.Roads!.Field,
+                (uploadLayout.ChunksX, uploadLayout.ChunksZ), view.RoadTilesPerFrameMax, new EngineRealTime()),
             _terrain);
     }
 
