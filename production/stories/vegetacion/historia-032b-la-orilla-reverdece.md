@@ -1,7 +1,7 @@
 # Historia 032b: La orilla reverdece en pantalla
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Implementada (2026-12-27: capturas tomadas, pendientes de la revisión del usuario; 5 archivos)
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
@@ -131,3 +131,6 @@ Autorrevisión de `b5627fb30` (2026-12-27), tras `comprobar-antes-de-revisar.ps1
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-b.md (commit 83dfdbe29), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buena la hierba de la orilla.

@@ -78,7 +78,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 031 | [El verde llega al terreno por partes](../stories/vegetacion/historia-031-cola-del-tinte-verde.md) | Lógica | Hecha | 0017 |
 | 032 | [El verdor llega a la tarjeta gráfica](../stories/vegetacion/historia-032-el-verdor-en-la-tarjeta.md) | Integración | Hecha | 0017 |
 | 032c | [La cola del verde no repite lo ya subido](../stories/vegetacion/historia-032c-la-cola-del-verde-no-repite.md) | Lógica | Hecha | 0017 |
-| 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Implementada | 0017 |
+| 032b | [La orilla reverdece en pantalla](../stories/vegetacion/historia-032b-la-orilla-reverdece.md) | Visual | Hecha | 0017 |
 | 040b | [La hierba ralea al alejarse del agua](../stories/vegetacion/historia-040b-la-hierba-ralea-al-alejarse-del-agua.md) | Datos | Lista | 0007, 0013 |
 | 040b-2 | [En la grava solo salen plantas sueltas](../stories/vegetacion/historia-040b-2-en-la-grava-solo-plantas-sueltas.md) | Visual | Lista | 0017 |
 | 040b-3 | [De la grava a la tierra sin escalón](../stories/vegetacion/historia-040b-3-de-la-grava-a-la-tierra-sin-escalon.md) | Visual | Lista | 0017 |
