@@ -22,7 +22,7 @@ Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su s
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 ## Decisiones propias
-- [PREGUNTA: aplicada la recomendada] «Madre viva» rechazaba guardados sanos: la gestación de una mujer muerta a mitad de día seguía en la tabla hasta el cierre (TD-274). Ahora se pierde al morir ella (caso 2 de la especificación): `PregnancyTable` se suscribe a las muertes en `SessionStates`. Cambia el estado, y el hash, solo si muere una embarazada fuera del sorteo diario.
+- [Confirmado por el usuario, 2027-01-01] «Madre viva» rechazaba guardados sanos: la gestación de una mujer muerta a mitad de día seguía en la tabla hasta el cierre (TD-274). Ahora se pierde al morir ella (caso 2 de la especificación): `PregnancyTable` se suscribe a las muertes en `SessionStates`. Cambia el estado, y el hash, solo si muere una embarazada fuera del sorteo diario.
 - La reciprocidad de la pareja se exige a los vivos: la ficha congelada de un difunto puede seguir apuntando a quien volvió a emparejarse. «No uno mismo» se exige a todas.
 - El padre se comprueba en la gestación, no en las fichas de los hijos (el criterio no lo pide).
 - Deuda pagada: TD-274; TD-127 (nombres en NFC; su parte (b) la cierra la 031).
