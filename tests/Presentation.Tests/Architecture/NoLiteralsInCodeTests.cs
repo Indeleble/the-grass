@@ -226,7 +226,14 @@ public class NoLiteralsInCodeTests
     public void AnAlertFromTheCatalogue_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
 
     // The marks nobody has reviewed and the reviewed ones that are gone.
-    private static List<string> DebugTextsToReview(IEnumerable<SourceScan> scans, string[] reviewed) => [];
+    private static List<string> DebugTextsToReview(IEnumerable<SourceScan> scans, string[] reviewed)
+    {
+        var marked = scans
+            .SelectMany(scan => scan.DebugExceptions)
+            .Select(exception => $"{exception.File}: {exception.Expression}")
+            .ToList();
+        return [.. marked.Except(reviewed), .. reviewed.Except(marked)];
+    }
 
     private static SourceScan Scan(string source) => SourceLiteralScanner.Scan(SampleFile, source, Keys);
 
