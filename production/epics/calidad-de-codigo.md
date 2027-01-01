@@ -86,7 +86,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 052 | [El disco de un camino toma su tamaño de los datos](../stories/calidad-de-codigo/historia-052-el-disco-de-un-camino-sale-de-los-datos.md) | Datos | S | 5 | 054 | Bloqueada (054) |
 | 053 | [Reservar tierra sin buscar por textos ni métodos largos](../stories/calidad-de-codigo/historia-053-reservar-tierra-sin-textos-ni-metodos-largos.md) | Lógica | M | 4 | 022 | Bloqueada (022) |
 | 054 | [Los datos de la vista, por temas y por nombre](../stories/calidad-de-codigo/historia-054-los-datos-de-la-vista-por-temas.md) | Lógica | M | 3 | — | Lista |
-| 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | decisión del usuario | Bloqueada (decisión del usuario: proyecto o carpeta nueva) |
+| 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | — | Lista |
 | 056 | [Los tests de tiempo van aparte y los omitidos se vigilan](../stories/calidad-de-codigo/historia-056-tests-de-tiempo-aparte-y-omitidos-vigilados.md) | Lógica | M | 0 | — | Lista |
 | 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
 | 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Bloqueada (002) |

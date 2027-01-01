@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H9)
-> **Estado**: Bloqueada (decisión del usuario: proyecto o carpeta nueva)
+> **Estado**: Lista
 > **Capa**: Presentación
 > **Tipo**: Lógica (refactor)
 > **Estimación**: M
@@ -15,7 +15,7 @@
 **Qué hace**: los saca de `src/`.
 **Especificación**: N/A · **ADR**: ADR-0011 (aprobado) · **Ensamblado**: Game y Presentation · **APIs de Godot**: las que ya usan
 
-`[PREGUNTA: opción recomendada, sin aplicar]` Llevarlos a `tests/visual/`, que ya existe, compilados solo en Debug desde `Game.csproj`. Las otras opciones son un proyecto de Godot propio (más limpio, pero duplica la configuración) o borrarlos si el aspecto que probaban ya está aprobado (lo más simple).
+**Decidido por el usuario, 2027-01-01:** llevarlos a `tests/visual/`, que ya existe, compilados solo en Debug desde `Game.csproj`. Las otras opciones son un proyecto de Godot propio (más limpio, pero duplica la configuración) o borrarlos si el aspecto que probaban ya está aprobado (lo más simple).
 
 ## Criterios de aceptación
 - [ ] CA-H055-1: no queda ningún archivo de prueba en `src/Game/Terrain/Trial/` ni `DugTrialShapes.cs` en Presentation.
@@ -34,7 +34,7 @@ Más el `.csproj`, según lo que se decida. Son movimientos: la decisión del us
 Escribir pruebas de aspecto nuevas.
 
 ## Dependencias
-Depende de: la decisión del usuario. Mejor después de 033 y 035, que tocan dos de estos archivos; si se decide borrarlos, antes, y esas dos historias encogen.
+Decidido (2027-01-01). Mejor después de 033 y 035, que tocan dos de estos archivos; si se decide borrarlos, antes, y esas dos historias encogen.
 
 ## Evidencias
 **Exigido**: build en Debug y Release.
