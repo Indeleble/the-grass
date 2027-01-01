@@ -19,6 +19,7 @@
 ## [PREGUNTA: aplicada la recomendada]
 - TD-283: se ignoran las horas (así un mod desactiva la letalidad parcheando solo `lethal`), en vez de rechazar el dato.
 - TD-284: se rechaza en la carga, en vez de añadir una causa de muerte genérica (ampliaría el conjunto cerrado de ciclo de vida).
+- [PREGUNTA: aplicada la recomendada] Fuente `activity` (hallazgo 2 de la revisión previa): se rechaza en la carga cualquier actividad distinta de `sleep` y una segunda necesidad servida por una actividad, en vez de recuperar varias (hoy solo dormir recupera, y solo la primera declarada).
 
 ## Archivos (5, recontados)
 `src/Content/NeedsTyping.cs`, `src/Content/NeedsRules.cs`, `src/Simulation/Settlers/Needs/DeprivationDeath.cs`, `ExhaustedRest.cs`, `NeedsStepProcess.cs`. `NeedsDefinition.cs` (citado por el triaje) no hace falta.
@@ -40,6 +41,11 @@ Ninguna. La tanda A6 toca `NeedsRules.cs`: va después.
 - Rápidas (`Category!=Slow`): Presentation 4199 pasan; Simulation 12470 pasan, 1 omitida; 0 fallan.
 - Lentas en Release (`Content`, `Session`, `SimCli`; `Settlers` no tiene): 452 pasan.
 - SimCli con río, `--seed 1 --days 1` (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, `data_hash` `680997d75771…`: los de referencia. Sin soak: el hash no cambia.
+
+**Arreglos de la revisión previa** (2027-01-01):
+- **Fallo inicial** (`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~NeedsDefinitionTests" -m:1`): 2 fallan, 38 pasan. `Load_ANeedServedByAnActivityOtherThanSleep_IsRejectedWithItsLineAndId` y `Load_ASecondNeedServedBySleeping_IsRejectedWithItsLineAndId`: `Assert.Throws() Failure: No exception was thrown`.
+- Quitados la rama inalcanzable de `ExhaustedRest.Import` y su test `Import_ARestingSettlerIntoDataWithoutSleep_DoesNotHoldIt` (citado arriba): `SavedNeedsRules` rechaza antes ese guardado.
+- **Verde final**: rápidas, Presentation 4199 y Simulation 12471 pasan (1 omitida); lentas de `Content` en Release, 382 pasan; SimCli con río, semilla 1, 1 día: mismos hashes y `data_hash` de arriba.
 
 **Decisión propia**: una necesidad `condition` letal se rechaza aunque su ID tenga causa de muerte: no tiene nivel que agotar y nunca mataría. Amplía CA-H018-2.
 
