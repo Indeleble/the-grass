@@ -31,19 +31,19 @@ public sealed record DitchView(
     {
         // The schema has bounded them; an integer may still be written as '2.0', which only decimal reads.
         int Whole(string name) => (int)values[name]!.GetValue<decimal>();
-        double Fraction(string name) => (double)values[name]!.GetValue<decimal>();
+        double Real(string name) => (double)values[name]!.GetValue<decimal>();
 
         return new DitchView(
             Whole(FieldCellKey),
             Whole("ditch_field_margin_mm"),
-            Fraction("ditch_bank_slope_ratio"),
+            Real("ditch_bank_slope_ratio"),
             Whole("ditch_toe_inset_mm"),
             Whole("ditch_ray_steps_max"),
             Whole("ditch_ray_advance_max_mm"),
             Whole("ditch_tiles_per_frame_max"),
             Whole("ditch_tiles_resident_max"),
-            Fraction("ditch_toe_inset_width_fraction"),
-            Fraction("ditch_ray_advance_width_fraction"));
+            Real("ditch_toe_inset_width_fraction"),
+            Real("ditch_ray_advance_width_fraction"));
     }
 
     // What the migration from version 6 writes: the values of the base game when the ditches came, frozen here because
