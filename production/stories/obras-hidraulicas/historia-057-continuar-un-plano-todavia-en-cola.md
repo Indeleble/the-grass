@@ -52,7 +52,7 @@ La vista previa no entra en el hash; se comprueba con el punto del día 1.
 
 **Verde final**:
 - `dotnet build TheGrass.sln`: 0 avisos, 0 errores. `dotnet format --verify-no-changes`: limpio.
-- Rápidas de la solución (`Category!=Slow`): presentación 4.163 pasan; simulación 12.413 pasan, 1 omitido y 1 fallo (`Presentation_ReadsNoWorkingStateOfTheSimulation`, por nombrar `DitchBedLevel`). Añadido a su lista, `ArchitectureTests` pasa entero (61); la solución no se ha repetido.
+- Rápidas de la solución (`Category!=Slow`): presentación 4.163 pasan; simulación 12.413 pasan, 1 omitido y 1 fallo (`Presentation_ReadsNoWorkingStateOfTheSimulation`, por nombrar `DitchBedLevel`). Añadido a su lista, `ArchitectureTests` pasa entero (61). La revisión previa (r1316) repitió las rápidas en `61f4a7815`: verdes (presentación 4.163; simulación 12.414 y 1 omitido).
 - Lentas: ninguna en `Preview`; `data/` no cambia.
 - SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin rechazos ni violaciones de conservación.
 - `comprobar-deuda.ps1 -Rama`: la rama no toca archivos con deuda abierta.
@@ -61,7 +61,7 @@ La vista previa no entra en el hash; se comprueba con el punto del día 1.
 - La cola entra en la vista previa como las caras y fondos ya calculados al mandar cada orden (`DitchPlan.Queued`), no volviendo a evaluar sus trazos: es lo que dice el comando.
 - `[PREGUNTA: aplicada la recomendada]` Un cambio solo de fondo o de bocas entre lo mostrado y la confirmación no se manda, como uno solo de caras. El suelo bajo el mismo fondo no cuenta.
 - Sobre una cara de una acequia en cola se dice lo mismo que sobre una construida («Aquí ya hay una acequia…»).
-- La cola es la de la herramienta: no incluye órdenes de otro emisor. No se ha comprobado qué pasa con órdenes pendientes tras guardar y cargar.
+- La cola es la de la herramienta: no incluye órdenes de otro emisor. Tras guardar y cargar (por lectura del código, revisión previa): la simulación guarda su cola y aplica las órdenes al reanudar, pero la herramienta no las conoce y la vista previa no las contaría. Hoy no ocurre, porque el juego no guarda ni carga. Destino: TD-513.
 
 ## Revisión de código
 Pendiente de la revisión independiente.
