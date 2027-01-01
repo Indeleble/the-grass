@@ -28,6 +28,8 @@ Uso (desde la sesión principal):
   sesión, mientras que su coste es el de la sesión entera (AI-14). Por eso las filas anteriores al 2027-01-01 (sin
   id_sesion) pueden traer tokens, turnos y duración de menos; su coste es correcto.
 - Pasados -MinutosMaximo (360 por defecto), se cierra la sesión con sus procesos. Sus commits y su worktree se conservan.
+- El prompt y el informe se copian en .git\grass-informes\<fecha>-<Nombre>.{prompt,informe}.md (AI-25): dentro de .git
+  nunca se suben, y el repositorio es público.
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Nombre,
@@ -118,7 +120,7 @@ function Add-Fila {
 
 $inicio = Get-Date
 $idSesion = [guid]::NewGuid().ToString()
-$copias = Join-Path $env:TEMP 'grass-lanzamientos'
+$copias = Join-Path $raiz '.git\grass-informes'
 [System.IO.Directory]::CreateDirectory($copias) | Out-Null
 $copia = Join-Path $copias ('{0}-{1}' -f $inicio.ToString('yyyy-MM-dd-HHmmss'), $Nombre)
 # ReadAllText quita el BOM: la copia es también la entrada de claude.
@@ -169,6 +171,7 @@ if (-not $motivo) {
 }
 $informe = if ($r) { [string]$r.result } else { "La sesion no termino bien ($motivo). Sus commits y su worktree se conservan. Salida de claude:`n`n$bruto" }
 [System.IO.File]::WriteAllText($Salida, $informe, $utf8)
+[System.IO.File]::WriteAllText("$copia.informe.md", $informe, $utf8)
 
 # La medida no debe tumbar un lanzamiento que ha ido bien.
 $uso = $null
