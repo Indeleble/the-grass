@@ -107,6 +107,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 073 | [La captura del mundo, en su carpeta](../stories/calidad-de-codigo/historia-073-la-captura-del-mundo-en-su-carpeta.md) | Lógica | S | — | 033, 034, 072 | Bloqueada (033, 034, 072) |
 | 074 | [IWorldReaders, por encima de los sistemas](../stories/calidad-de-codigo/historia-074-iworldreaders-por-encima-de-los-sistemas.md) | Lógica | S | — | 065, 073 | Bloqueada (065, 073) |
 | 075 | [La vista previa no conoce ningún sistema](../stories/calidad-de-codigo/historia-075-la-vista-previa-no-conoce-ningun-sistema.md) | Lógica | S | — | 074 | Bloqueada (074) |
+| 076 | [El análisis de textos ve un `new("…")` de tipo no evidente](../stories/calidad-de-codigo/historia-076-textos-con-tipo-no-evidente.md) | Lógica | M | 0 | — | Lista |
 
 Los cruces A1b (`StandingWall`) y A1c (`Substrate`) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. A1f (caminos usan terraformación) queda cerrado: el usuario decidió el 2027-01-01 que los caminos van por encima de la terraformación, así que ese uso es correcto; lo que obliga a mover es la 058. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
 
