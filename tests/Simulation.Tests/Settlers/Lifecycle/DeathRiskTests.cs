@@ -163,7 +163,7 @@ public class DeathRiskTests
             new List<LifeStage>(), new Ratio(14, 1), new Ratio(17, 1), mortality,
             new HealthRisk(new Ratio(50, 1), new Ratio(1, 1), new Ratio(1, 2), new Ratio(2, 1)),
             new Ratio(3, 1), null!, null!, new List<AgePoint>(), new List<AgePoint>(), new Ratio(1, 2),
-            null!, null!);
+            null!, null!, MortalityFreeUntilAgeYears: default);
     }
 
     private sealed class FakeInputs(Ratio health, Ratio extra, bool deprivation) : IHealthInputs

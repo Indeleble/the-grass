@@ -149,7 +149,7 @@ public class SettlerAgeTests
             MaleFertilityByAge: [],
             FemaleProbability: default,
             Orientation: new OrientationWeights(default, default, default),
-            Funerary: new FuneraryRules(default, []));
+            Funerary: new FuneraryRules(default, []), MortalityFreeUntilAgeYears: default);
 
     private sealed class FakeDeclineAges(Ratio start, Ratio strong) : IDeclineAges
     {

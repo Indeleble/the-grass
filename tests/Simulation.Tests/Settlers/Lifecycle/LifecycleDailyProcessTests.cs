@@ -294,7 +294,7 @@ public class LifecycleDailyProcessTests
                 new Ratio(1, 1),
                 new PairRules(new Ratio(rate, 1), new Ratio(16, 1), new Ratio(10, 1), new Ratio(1, 1)),
                 new ConceptionRules(new Ratio(rate, 1), new Ratio(gestationDays, 1), new Ratio(1, 2)),
-                Fertility(), Fertility(), new Ratio(1, 2), null!, null!);
+                Fertility(), Fertility(), new Ratio(1, 2), null!, null!, MortalityFreeUntilAgeYears: default);
         }
 
         public SettlerTable Settlers { get; } = new();

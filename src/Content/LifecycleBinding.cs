@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text;
 using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Settlers.Lifecycle;
 
 namespace TheGrass.Content;
@@ -25,22 +27,21 @@ public static class LifecycleBinding
 
     private static readonly string[] StageOrder = ["childhood", "adolescence", "adulthood", "maturity", "old_age"];
 
+    private static readonly string[] NameListKeys = ["female_names", "male_names", "neutral_names"];
+
     private const string MortalityTable = "mortality_by_age";
     private const string MortalityFreeAge = "mortality_free_until_age_years";
     private const string AgeKey = "age_years";
 
     /// <summary>The names of the three lists.</summary>
     public static ParameterBinding Names =>
-        ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => TypedNames(root.Value));
+        ParameterBinding.Of(NamesName, NamesDataPath, new SchemaMigrations(1), (root, _) => TypedNames(root.Value))
+            .CheckedBy(new NameRules());
 
-    /// <param name="vegetationSpecies">
-    /// The text ids of the tree species that exist. Vegetation has no catalogue in data/ yet (story 018 of the
-    /// life cycle): without it, the funerary species are not checked.
-    /// </param>
     /// <returns>The parameters, with the rules between their values that the schema cannot write.</returns>
-    public static ParameterBinding Parameters(IReadOnlyCollection<string>? vegetationSpecies = null) =>
+    public static ParameterBinding Parameters() =>
         ParameterBinding.Of(Name, DataPath, new SchemaMigrations(1), TypedParameters)
-            .CheckedBy(new LifecycleRules(vegetationSpecies));
+            .CheckedBy(new LifecycleRules());
 
     private static SettlerNames TypedNames(JsonObject values) =>
         new(TextsOf(values, "female_names"), TextsOf(values, "male_names"), TextsOf(values, "neutral_names"));
@@ -79,7 +80,15 @@ public static class LifecycleBinding
                 read.Number("orientation_weights/homosexual"),
                 read.Number("orientation_weights/bisexual")),
             new FuneraryRules(read.Number("funerary_min_viability"), TextsOf(root.Value, "funerary_species")),
-            read.Number(MortalityFreeAge));
+            read.Number(MortalityFreeAge),
+            CadencesOf(root.Value["publication_cadence"]!.AsObject()));
+    }
+
+    private static LifecycleCadences CadencesOf(JsonObject values)
+    {
+        PublicationCadence Of(string datum) => PublicationCadences.Parse(values[datum]!.GetValue<string>());
+
+        return new(Of("identity"), Of("age"), Of("stage"), Of("pregnancy"), Of("death"), Of("summary"));
     }
 
     private static LifeStageId StageOf(string id) => id switch
@@ -121,7 +130,34 @@ public static class LifecycleBinding
         }
     }
 
-    private sealed class LifecycleRules(IReadOnlyCollection<string>? vegetationSpecies) : ICrossValidator
+    // The schema compares names by their code points: only in one normal form is that the same as by their letters.
+    private sealed class NameRules : ICrossValidator
+    {
+        public string Id => "lifecycle.names";
+
+        public IReadOnlyList<string> Reads => [NamesName];
+
+        public IReadOnlyList<string> RunsAfter => [];
+
+        public IEnumerable<ContentError> Validate(IReadOnlyDictionary<string, ContentFile> tables)
+        {
+            var data = tables[NamesName];
+            var report = new FileReport(data.File, data.Document);
+            foreach (var list in NameListKeys)
+            {
+                var names = TextsOf(data.Document.Root!.AsObject(), list);
+                for (var index = 0; index < names.Count; index++)
+                {
+                    if (!names[index].IsNormalized(NormalizationForm.FormC))
+                    {
+                        yield return report.At($"/{list}/{index}", "must be written in Unicode normalisation form C");
+                    }
+                }
+            }
+        }
+    }
+
+    private sealed class LifecycleRules : ICrossValidator
     {
         public string Id => "lifecycle.rules";
 
@@ -142,7 +178,7 @@ public static class LifecycleBinding
                 .Concat(rules.MortalityStartsWithinTheTable())
                 .Concat(rules.PairsStartAfterAdolescence())
                 .Concat(rules.SomeOrientationHasWeight())
-                .Concat(rules.FuneraryTreesExist(vegetationSpecies));
+                .Concat(rules.TheLivingRowHasOneCadence());
         }
     }
 
@@ -224,14 +260,16 @@ public static class LifecycleBinding
             }
         }
 
-        public IEnumerable<ContentError> FuneraryTreesExist(IReadOnlyCollection<string>? known)
+        // Age, stage and pregnancy are published in one row.
+        public IEnumerable<ContentError> TheLivingRowHasOneCadence()
         {
-            var species = values["funerary_species"]!.AsArray().Select(item => item!.GetValue<string>()).ToList();
-            for (var index = 0; known is not null && index < species.Count; index++)
+            var cadences = values["publication_cadence"]!.AsObject();
+            var age = cadences["age"]!.GetValue<string>();
+            foreach (var datum in new[] { "stage", "pregnancy" })
             {
-                if (!known.Contains(species[index]))
+                if (cadences[datum]!.GetValue<string>() != age)
                 {
-                    yield return report.At($"/funerary_species/{index}", $"'{species[index]}' is not a species of vegetation");
+                    yield return report.At($"/publication_cadence/{datum}", $"'{datum}' must have the cadence of 'age'");
                 }
             }
         }

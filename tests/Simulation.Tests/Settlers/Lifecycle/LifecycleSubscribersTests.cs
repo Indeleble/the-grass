@@ -5,7 +5,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Randomness;
-using TheGrass.Simulation.Settlers;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Time;
@@ -140,7 +139,7 @@ public sealed class LifecycleSubscribersTests
             MaleFertilityByAge: [],
             FemaleProbability: new Ratio(1, 2),
             Orientation: new OrientationWeights(new Ratio(1, 1), new Ratio(1, 1), new Ratio(1, 1)),
-            Funerary: new FuneraryRules(default, []));
+            Funerary: new FuneraryRules(default, []), MortalityFreeUntilAgeYears: default);
 
     private static ulong HashAfterADeath(string[] registrationOrder)
     {
