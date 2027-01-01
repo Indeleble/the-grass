@@ -57,7 +57,7 @@ Nada de esto frena lo que viene ahora según `production/estado.md` (calidad, ag
 **Qué medir en la tanda 1.** El ADR-0001 ya da una pista: un paso de tormenta cuesta 32,5 ms si corre el 5 % de la lluvia, 79 con el 25 % y 126 con todo. La propuesta hace correr un 30 % de la lluvia del año en suelo desnudo.
 
 ## Contradicciones encontradas
-1. **Más árboles, ¿menos recarga?** Hidrología (F3) garantiza que más vegetación nunca da menos recarga. Si los árboles beben del subsuelo (fila 7), deja de ser seguro. Hay que limitar lo que beben o cambiar la garantía.
+1. **Más árboles, ¿menos recarga? Decidido (2027-01-01):** los árboles sí gastan el agua del subsuelo y **no hay tope artificial**: el límite es la propia simulación, aunque se la beban toda. La garantía de F3 cambia. El trabajo de ajuste es cuánto bebe cada árbol (en `data/`).
 2. **El nivel del pozo.** El 2026-11-30 se descartó un nivel de agua subterránea por celda. La fila 7 usa una hondura por sitio, aunque salga del nivel único del tramo.
 3. **La arcilla apisonada.** Terraformación (regla 6) dice que nunca se cambia el sustrato de un metro cúbico. Apisonar crearía otro, o una marca sobre el mismo.
 4. **Dos finales para una cepa sin vigor.** Si lo pierde por talas, muere; si es por sed, seguiría viva. Falta decir cuánto aguanta la cepa sin agua, y qué pasa con helada, calor o plaga.
