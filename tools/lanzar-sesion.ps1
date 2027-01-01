@@ -22,8 +22,11 @@ Uso (desde la sesión principal):
 - Con -Admin: corre en la raíz, en main y con GRASS_ADMIN=1 (modo admin: edita documentos aprobados). Solo la sesión principal.
 - El texto final de la sesión (su «Informe de sesión») se guarda en -Salida.
 - Cada lanzamiento añade una fila a production/informes/metricas/uso-de-sesiones.csv con tokens, coste y turnos
-  (coste, del JSON que devuelve claude -p; tokens y turnos, del mismo JSON). Si la sesión falla o se
+  (coste, del JSON que devuelve claude -p; tokens y turnos, de la transcripción de la sesión). Si la sesión falla o se
   corta también hay fila: la columna «motivo» dice por qué y el coste queda vacío si no se conoce (AI-16).
+- El JSON solo cuenta los tokens, turnos y segundos desde la última vez que un proceso en segundo plano despertó a la
+  sesión, mientras que su coste es el de la sesión entera (AI-14). Por eso las filas anteriores al 2027-01-01 (sin
+  id_sesion) pueden traer tokens, turnos y duración de menos; su coste es correcto.
 - Pasados -MinutosMaximo (360 por defecto), se cierra la sesión con sus procesos. Sus commits y su worktree se conservan.
 #>
 param(
@@ -60,6 +63,36 @@ if (-not $Admin) {
 $env:CLAUDE_CONFIG_DIR = 'C:\GameDev\.claude-grass'
 # Siempre se asigna, para que no se herede de la sesión que lanza.
 $env:GRASS_HOOK_SOLO_FORMATO = if ($SoloFormato) { '1' } else { '' }
+
+# Suma de la transcripción entera; $null si no se encuentra.
+function Get-UsoDeTranscripcion {
+    param([string]$IdSesion)
+    $proyecto = [System.IO.Path]::GetFullPath($dir) -replace '[^a-zA-Z0-9]', '-'
+    $ruta = Join-Path $env:CLAUDE_CONFIG_DIR "projects\$proyecto\$IdSesion.jsonl"
+    if (-not (Test-Path -LiteralPath $ruta)) { return $null }
+    $mensajes = @{}
+    $turnos = 1
+    # Otro proceso puede tener abierto el archivo si la sesión se acaba de cortar.
+    $flujo = New-Object System.IO.FileStream($ruta, 'Open', 'Read', 'ReadWrite')
+    $lector = New-Object System.IO.StreamReader($flujo, $utf8)
+    try {
+        while ($null -ne ($linea = $lector.ReadLine())) {
+            if ($linea.Contains('"tool_result"') -and $linea.Contains('"type":"user"')) { $turnos++; continue }
+            if (-not $linea.Contains('"usage"') -or -not $linea.Contains('"type":"assistant"')) { continue }
+            try { $m = ($linea | ConvertFrom-Json).message } catch { continue }
+            # Un mensaje ocupa varias líneas con el mismo id: vale la última.
+            if ($m.id -and $m.usage) { $mensajes[$m.id] = $m.usage }
+        }
+    } finally { $lector.Dispose() }
+    if ($mensajes.Count -eq 0) { return $null }
+    $suma = [ordered]@{ turnos = $turnos }
+    foreach ($campo in 'input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens') {
+        $total = [long]0
+        foreach ($uso in $mensajes.Values) { $total += [long]$uso.$campo }
+        $suma[$campo] = $total
+    }
+    return $suma
+}
 
 # Varias sesiones pueden terminar a la vez: la cabecera y la fila se escriben de una en una.
 function Add-Fila {
@@ -137,10 +170,14 @@ if (-not $motivo) {
 $informe = if ($r) { [string]$r.result } else { "La sesion no termino bien ($motivo). Sus commits y su worktree se conservan. Salida de claude:`n`n$bruto" }
 [System.IO.File]::WriteAllText($Salida, $informe, $utf8)
 
-$uso = @{}
-if ($r) {
-    $uso = @{ turnos = $r.num_turns }
-    foreach ($campo in 'input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens') { $uso[$campo] = $r.usage.$campo }
+# La medida no debe tumbar un lanzamiento que ha ido bien.
+$uso = $null
+try { $uso = Get-UsoDeTranscripcion $idSesion } catch { Write-Output "AVISO: no se pudo leer la transcripcion: $_" }
+if ($null -eq $uso) {
+    if ($r) {
+        $uso = @{ turnos = $r.num_turns }
+        foreach ($campo in 'input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens') { $uso[$campo] = $r.usage.$campo }
+    } else { $uso = @{} }
 }
 $subagentes = 0
 if ($r -and $r.subagent_stats -and $r.subagent_stats.spawned) { $subagentes = $r.subagent_stats.spawned }
