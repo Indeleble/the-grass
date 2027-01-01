@@ -65,7 +65,7 @@ Nada de esto frena lo que viene ahora según `production/estado.md` (calidad, ag
 6. **Sequía: medir o aplicar.** El 2026-12-22 se dijo que esos valores no entraban en la especificación hasta medirlos; el 2027-01-01 se aceptaron como ajustables. Aquí manda lo último: entran como provisionales.
 7. **Acolchar sin plantar. Decidido (2027-01-01):** acolchar es un ajuste de la zona, y la zona puede ser solo de acolchado, sin plantas.
 8. **Quién ve la causa.** La idea de que solo la sepa un colono especializado choca con vegetación, que la enseña siempre. Está sin diseñar: la fila 15 no la incluye.
-9. **La memoria no da para todo.** Quedan unos 8 MB del tope de 128 (ADR-0008 D9). Una capa de 2 bytes por celda los gasta: no caben a la vez la de restos (fila 4) y la de la crecida (fila 8).
+9. **La memoria no da para todo. Decidido (2027-01-01):** restos y línea de crecida se guardan solo en las casillas donde hay algo (almacenamiento disperso), sin subir el tope de ADR-0008 D9; se mide.
 10. **Textos atrasados.** Los tres documentos del paso 2 dicen que no se ha cambiado nada, o lo tratan como propuesta, y el arco dice que su frase está «sin aplicar». `paso-4-rastros-del-valle.md` sí da la plaga por escrita, y acierta.
 
 ## Preguntas abiertas
