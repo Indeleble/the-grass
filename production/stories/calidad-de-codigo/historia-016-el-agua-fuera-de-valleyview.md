@@ -2,11 +2,11 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H3)
-> **Estado**: Bloqueada (015)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: UI (refactor)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1354-calidad-015
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -34,7 +34,8 @@ Depende de: 015 (mismo archivo).
 
 ## Evidencias
 **Exigido**: los tests existentes en verde y las dos capturas.
-**Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)
+**Fallo inicial**: el movimiento es un refactor, pero la decisión «una sola vez, cuando el suelo está montado» (CA-H016-2) pasa a `Presentation` (`OnceOnBuiltGround`) con test. `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~OnceOnBuiltGroundTests" -m:1`:
+`ItIsDoneOnTheFirstFrameWithTheGroundAndNeverAgain [FAIL] Assert.Equal() Failure: Expected: 1, Actual: 0`; `OneThatFailsIsStillAwaiting [FAIL] Assert.Throws() Failure: No exception was thrown` (2 fallan, 1 pasa: la de esperar ya se cumple con la firma vacía).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
