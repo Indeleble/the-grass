@@ -38,6 +38,8 @@ Producción: 5 (≤ 5).
 Si al empezar hacen falta también `terrain_surface.gdshader` o `TerrainViewBinding.cs`, son más de 5: los datos (`terrain_view.jsonc`, su esquema, `DitchView.cs` y `TerrainViewBinding.cs`) salen antes a una historia 045a.
 Tests: `tests/Simulation.Tests/Content/TerrainViewDitchTests.cs`.
 
+**Tras el prototipo (PROCEED, 2027-01-01):** manda «A con dirección». El talud va de la solera al terreno y sustituye a `ditch_bank_slope_ratio` (AM4); el avance del rayo es un cuarto del ancho (AM5); donde no hay acequias va un recorrido aparte en `terrain_surface.gdshader` (AM7), así que pasa de 5 archivos y los datos salen antes a la 045a, que la principal escribe al pasar la 043 a `Lista`. La GPU se repite en reposo y en el valle (AM8).
+
 ## Fuera de alcance
 - De lejos (017j). El agua (017g a 017i).
 
