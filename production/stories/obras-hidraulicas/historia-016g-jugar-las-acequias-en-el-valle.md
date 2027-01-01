@@ -30,6 +30,7 @@ Todos con el MCP, valle con semilla 1, y con una captura cada uno para el usuari
 ## Preguntas para el usuario, con su captura
 - `[PREGUNTA]` (de la 015f) **Cambiar el ancho dentro de una zanja y salir.** El trozo de dentro se conserva y se lleva la toma elegida; la acequia que sale toma a su hondo. El botón de la toma enseña ese valor nuevo. Recomendada: dejarlo así si al jugarlo se entiende; si no, historia de arreglo.
 - `[PREGUNTA: aplicada la recomendada]` (de la 015i) Una acequia que continúa a otra del mismo plano, sin construir: se mira si el resultado sorprende según se confirme antes o después.
+- `[PREGUNTA]` (de la 015e) Reabrir una acequia cortada y doblarla a menos de 45° sobre sí misma la separa de la que nació del corte, sin aviso. ¿Se acepta? Si no, historia de arreglo.
 
 ## Archivos
 Producción: 0 (≤ 5). Si algo falla, no se arregla aquí: historia propia con sus archivos contados.

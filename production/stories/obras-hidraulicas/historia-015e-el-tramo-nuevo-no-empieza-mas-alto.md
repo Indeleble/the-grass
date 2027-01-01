@@ -113,7 +113,7 @@ Verde final:
 - El límite es la cara más baja de la cortada en la casilla del punto compartido; si no llega a esa casilla (corte aguas adentro), el de su extremo más cercano. Lo recibe el tramo de la nueva que pasa por esa casilla, en su cara más alta de allí.
 - «A nivel» ignora la toma, así que el límite vale aunque la toma se hubiera tocado antes.
 - Si el corte queda a mitad de la nueva, no cuenta como continuación: «a nivel» se decide por sus puntas, como en un ramal.
-- Un punto de acequia en una raya entre casillas pasa 1 mm a la de índice mayor, su casilla según ADR-0020; en el borde lejano del mapa, 1 mm hacia dentro. Cambia un caso de la 015 (CE-21): un trazo de la raya hacia la casilla de índice menor cruza una cara y ya no se descarta. Dos clics a 1,000 m justos pueden quedar a 0,999 m, y el segundo no se coloca.
+- Un punto de acequia en una raya entre casillas pasa 1 mm a la de índice mayor, su casilla según ADR-0020; en el borde lejano del mapa, 1 mm hacia dentro. Cambia un caso de la 015 (CE-21): un trazo de la raya hacia la casilla de índice menor cruza una cara y ya no se descarta. Dos clics justo a la distancia mínima (2 m en el juego) pueden quedar 1 mm más cerca si van en diagonal y uno cae en una raya; el segundo no se coloca.
 
 ## Revisión de código
 Revisión independiente `r1302-revision-015e` (`production/informes/revisiones/previa-r1299-015e.md`), 2027-01-01: CON DEFECTOS, 3 hallazgos medios y 1 deuda. Los tres, y con ellos la deuda, están corregidos en la rama; pendiente el repaso del revisor.

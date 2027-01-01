@@ -383,6 +383,12 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 |---|---|---|---|---|
 | L4 | menor | El texto junto al cursor queda tapado por el panel de la herramienta o cortado en el borde derecho de la pantalla (`TrenchOverlay.ShowLabel`, común a zanja y acequia; visto en el juego a 1280×720) | criterio de obras 016g (jugar las acequias) | Apuntado |
 
+## Repaso de obras 015e (r1310, 2027-01-01)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| L5 | menor | Reabrir una acequia cortada y doblarla a menos de 45° sobre sí misma la separa de la nueva sin aviso (`ChannelWalker.cs:111`, anterior a la rama) | pregunta al usuario en obras 016g | Apuntado |
+
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
 El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
