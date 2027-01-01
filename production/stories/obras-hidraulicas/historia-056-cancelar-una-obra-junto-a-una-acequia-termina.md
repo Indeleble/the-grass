@@ -2,11 +2,11 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M1 (serio)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1314-056
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -17,15 +17,16 @@ Cancelar una obra empezada junto a una acequia puede dejar el encargo en «Cerra
 **Ensamblados**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] Un cierre por corte cuyo talud alcanza una celda de acequia acaba en Cancelado; ese borde queda como escalón abierto y la acequia no cambia. Test antes, en rojo (el encargo sigue en Cerrando).
-- [ ] Lo mismo con un cierre por relleno.
-- [ ] Lo mismo con el encargo de un camino, que usa el mismo cierre.
+- [x] Un cierre por corte cuyo talud alcanza una celda de acequia acaba en Cancelado; ese borde queda como escalón abierto y la acequia no cambia. Test antes, en rojo (el encargo sigue en Cerrando). — `CancelClosingTests.Cancel_AClosingCutThatReachesADitch_LeavesThatBorderOpenAndEnds`
+- [x] Lo mismo con un cierre por relleno. — `CancelClosingTests.Cancel_AClosingFillThatReachesADitch_LeavesThatBorderOpenAndEnds`
+- [x] Lo mismo con el encargo de un camino, que usa el mismo cierre. — `SessionClosingBesideDitchTests.Cancel_ARoadOrderBesideADitch_Ends` (partida montada desde la raíz; el encargo se crea con grupo de camino y se cancela por `RoadWorkOrders`, sin trazar el camino)
 
 ## Archivos
-Producción: 2 (≤ 5).
+Producción: 3 (≤ 5).
 - src/Simulation/World/Terraforming/ClosingSurroundings.cs
 - src/Simulation/Session/SessionTerraforming.cs
-Tests: junto a los de cierre y `SessionRoadOverDitch*`.
+- src/Simulation/World/Terraforming/ClosingBatters.cs (solo el comentario de `IsOccupied`; reclamado durante la sesión)
+Tests: `World/Terraforming/CancelClosingTests.cs`, `World/Terraforming/ClosingSurroundingsTests.cs` (constructor) y `Session/SessionClosingBesideDitchTests.cs` (nuevo).
 
 ## Fuera de alcance
 - Quitar acequias (053). El texto de la regla 12 (se propone aparte).
@@ -37,8 +38,24 @@ Puede cambiar el hash: hash con río; soak si cambia.
 - Depende de: —.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~ADitch"` (3 fallan):
+- `CancelClosingTests.Cancel_AClosingCutThatReachesADitch_LeavesThatBorderOpenAndEnds`: `Assert.Equal() Failure: Expected: Cancelled, Actual: Closing`
+- `CancelClosingTests.Cancel_AClosingFillThatReachesADitch_LeavesThatBorderOpenAndEnds`: ídem
+- `SessionClosingBesideDitchTests.Cancel_ARoadOrderBesideADitch_Ends`: ídem
+**Verde final** (`057a6ee9d`): `dotnet format --verify-no-changes` limpio y build sin avisos.
+- Rápidas: 12.415 de simulación (1 omitido) y 4.158 de presentación pasan, 0 fallan.
+- Lentas de `Session` y `World.Terraforming` en Release: 43 pasan, 0 fallan.
+- SimCli con río, `--seed 1 --days 1` (Release, 8 hilos): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, los mismos de antes; sin rechazos ni violaciones. El hash no cambia: no hace falta soak.
+- `comprobar-deuda.ps1 -Rama`: ninguna EXACTA.
+
+**Decisiones propias:**
+- La causa del escalón es `Treads` (pisar), sin un valor nuevo en el guardado. `[PREGUNTA: aplicada la recomendada, reutilizar Treads]`
+- Si un talud alcanza la acequia, queda abierto ese borde entero; no se recorta el talud. Es lo que ya pasa con un camino o un edificio.
+
+**Propuesta para la regla 12 de terraformación** (aprobada, no se ha tocado): en «cuando el talud pisaría un edificio, un camino o la huella de otro encargo…», añadir «o una celda junto a una acequia, que no se puede cavar ni rellenar».
+
+## Revisión de código
+Pendiente de la revisión independiente.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -181,7 +181,7 @@ internal sealed class SessionTerraforming
             substrates,
             _parameters,
             new ClosingSurroundings(
-                roads, _game.Request.Ports.StockpileObstacles, Orders, Stockpiles, _depths, _parameters));
+                _terrain, roads, _game.Request.Ports.StockpileObstacles, Orders, Stockpiles, _depths, _parameters));
 
     private CancelWorkOrderHandler CancelHandler() =>
         new(Orders, new StorageSites(_resources), _reservations, _batters, _clearing);
