@@ -48,13 +48,6 @@ public sealed class RoadPlanController
     // Null if the game has no rules or no road types: nothing can be evaluated or sent.
     private readonly RoadTool? _tool;
 
-    private long _askedVersion = -1;
-    private CaptureSignature _askedSignature;
-    private bool _stale;
-
-    // What the last publication taken was built for; what is asked is what the capture holds declared.
-    private readonly PlanRegion _arrival = new();
-
     // The chunks of the plan as the view sees it, kept for the version and the network they were worked out for.
     private int _chunksVersion = -1;
     private PublishedRoadNetwork? _chunksNetwork;
@@ -103,7 +96,7 @@ public sealed class RoadPlanController
 
     /// <summary>The answer to the plan as it is now; null while it is not here or with no rules.</summary>
     public PreviewResult? View =>
-        _tool?.Seen.Current is { } answer && answer.Version == _plan.Version ? answer : null;
+        _tool?.Query.Current;
 
     /// <summary>What the last confirmation gave, until the player confirms again or changes the plan.</summary>
     public ConfirmationOutcome? Outcome =>
@@ -136,14 +129,7 @@ public sealed class RoadPlanController
         }
 
         PollConfirmation();
-        if (_arrival.Covers(_capture.Region) && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
-        {
-            Ask(_tool);
-        }
-
-        _stale = false;
-
-        _tool.Seen.Collect();
+        _tool.Query.FrameAwaiting(_capture.Region);
     }
 
     /// <summary>Takes the revalidation of a confirmed plan and the orders that came back, with nothing else: what the
@@ -154,8 +140,7 @@ public sealed class RoadPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _arrival.Serve(builtFor);
-        _stale = true;
+        _tool?.Query.PublicationApplied(builtFor);
     }
 
     /// <summary>What the orders of the player became; every publication, also with the tool closed or with no rules,
@@ -188,21 +173,14 @@ public sealed class RoadPlanController
         var revalidation = new PreviewQuery<RoadPlan>(new RequiresCapture(_world.EvaluatorFor(rules)), newExecutor());
         var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
 
-        return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
+        var query = new PlanQuery<RoadPlan>(
+            _plan, _capture, seen, new(PlanConfirmation.ToolId, SeenChunks, RequestOver));
+
+        return new RoadTool(assembler, query, new PlanConfirmation(_plan, assembler, ports, orders));
     }
 
-    private bool WhatItReadsChanged() => _capture.Signature(SeenChunks().AsSpan()) != _askedSignature;
-
-    private void Ask(RoadTool tool)
-    {
-        _askedVersion = _plan.Version;
-        var chunks = SeenChunks();
-        _askedSignature = _capture.Signature(chunks.AsSpan());
-        if (HasSections)
-        {
-            tool.Seen.Request(PlanConfirmation.ToolId, _plan.Version, Assembled(tool).Plan, CaptureOf(chunks));
-        }
-    }
+    private PlanRequest<RoadPlan>? RequestOver(ImmutableArray<int> chunks) =>
+        HasSections ? new(Assembled(_tool!).Plan, CaptureOf(chunks)) : null;
 
     private AssembledRoadPlan Assembled(RoadTool tool)
     {
@@ -257,7 +235,7 @@ public sealed class RoadPlanController
         return [.. chunks];
     }
 
-    private sealed record RoadTool(RoadPlanAssembler Assembler, PreviewQuery<RoadPlan> Seen, PlanConfirmation Confirmation);
+    private sealed record RoadTool(RoadPlanAssembler Assembler, PlanQuery<RoadPlan> Query, PlanConfirmation Confirmation);
 
     // What a query reads when there is no capture; the evaluator refuses it with the reason.
     private sealed class MissingReaders(string reason) : IWorldReaders
