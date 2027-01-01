@@ -10,7 +10,7 @@
 > **Última actualización**: 2027-01-01
 
 ## Contexto
-El jugador no puede ver, mover ni quitar un acopio; uno automático puede estorbar una acequia (previa-r1320-058.md, hallazgo 2). El dibujo es la fila RI5; esta historia es la herramienta. Paga además TD-511.
+El jugador no puede ver, mover ni quitar un acopio; uno automático puede estorbar una acequia (previa-r1320-058.md, hallazgo 2). El dibujo es la fila RI5; esta historia es la herramienta. Paga además TD-511. Decisión del usuario (2027-01-01): una acequia no aparta un acopio; se rodea, y con esta herramienta el jugador lo mueve.
 
 ## Criterios de aceptación
 - [ ] El jugador puede poner, vaciar y quitar un acopio, y ve por qué no se puede.
