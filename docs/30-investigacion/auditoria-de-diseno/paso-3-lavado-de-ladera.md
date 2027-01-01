@@ -82,7 +82,7 @@ La cuenta cuadra. Supone que el 30 % acaba en el río [supuesto].
 1. **Decidido por el usuario, 2027-01-01: A**, con la condición de medir y valorar bien qué se aplica antes de cambiar nada (coste del agua en las tormentas y cifras de 10 y 40 mm). ¿Hacemos que la tierra desnuda se selle con la lluvia y el agua corra? Hoy, sobre el papel, casi toda se la traga.
    - **A (recomendada):** sí, con 10 mm por tormenta en suelo desnudo y 40 en suelo cubierto. Sin esto, ni el lavado ni las obras para recoger lluvia funcionan.
    - B: no; el lavado dependería solo de cuánto llueve, y las medias lunas y zanjas de ladera quedarían sin sentido.
-2. **[PREGUNTA] ¿A qué ritmo se estropea la ladera?**
+2. **Decidido por el usuario, 2027-01-01: A**, con el ritmo ajustable en `data/`; se mide y se termina de ajustar en pruebas y jugando. ¿A qué ritmo se estropea la ladera?
    - **A (recomendada):** que se vea en unos tres años, aunque sea decenas de veces más rápido que en la realidad.
    - B: ritmo real; el daño solo se vería tras décadas.
 3. **[PREGUNTA] ¿Dejar las ramas y la hierba seca en el suelo lo protege?**
