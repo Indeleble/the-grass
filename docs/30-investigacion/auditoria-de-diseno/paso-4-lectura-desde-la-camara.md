@@ -81,9 +81,7 @@ Propuesta para preparar las imágenes [supuesto]; no son umbrales del juego ni s
 | `ecologia/vegetacion`, datos que necesita la vista | Publicar la cobertura de copas aparte de la total |
 
 ## Preguntas abiertas
-1. [PREGUNTA] ¿El color del terreno distingue hierba y árboles?
-   - **A (recomendada):** sí, dos tonos: claro para la hierba y oscuro para las copas, si la prueba confirma que con uno no basta.
-   - B: un solo verde según la cobertura. Más simple, pero un prado parecería mejor que un bosque.
+1. **Decidido (2027-01-01):** el color del terreno distingue pradera y arboleda con dos verdes (el de arboleda más oscuro).
 2. [PREGUNTA] ¿Cuándo se hacen las imágenes?
    - **A (recomendada):** dentro de la prueba técnica de la ecología, con plantas puestas a mano. Así no retrasa el agua ni las acequias.
    - B: antes, en un prototipo de aspecto aparte. Se sabe antes, pero es otro trabajo que abrir.
