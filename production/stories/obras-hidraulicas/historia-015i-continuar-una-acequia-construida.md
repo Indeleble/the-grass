@@ -1,13 +1,13 @@
 # Historia 015i: Continuar una acequia construida sin escalón
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación (vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1281-015i
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1240: creada)
+> **Última actualización**: 2027-01-01 (r1281: en curso)
 
 ## Contexto
 **Origen**: pregunta 2 de `production/informes/sentido-del-agua-2026-12-31.md`, respuesta A del usuario (2026-12-31). Va aparte de la 015g y la 015h porque trae su propio cálculo y sus casos.
@@ -64,7 +64,7 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 
 ## Evidencias
 **Tipo**: Lógica · **Exigido**: tests en verde; el test antes que la implementación.
-**Fallo inicial**:
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~DitchPlanEvaluatorTests" -m:1`: 14 fallan, 133 pasan. Aserciones: `Evaluate_ContinuingADitchOfTheSamePlan_TakesItsBedToo` y `BetweenTwoDitches…` esperan 95000 y sale 97000 (9,70 en la unión); `JoinedAtItsLowSide(2000, 40)` espera 95280… y sale 100000…; `MatchingWithACutPastTheMost` (3 casos): «The collection was empty» en vez de `ditch_too_deep`.
 **Verde final**:
 
 ## Definición de hecho (copiada de CLAUDE.md)
