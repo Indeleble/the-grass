@@ -2,10 +2,12 @@
 
 > Primera pasada: `r1332-revision-161`, hasta `e6dd91988` · Repaso: `r1336-repaso-161`, `e6dd91988...33fe4f353` · Segundo repaso: `r1338-repaso-161`, independiente, `33fe4f353...726a51dee` · 2027-01-01
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
-Commit revisado: 726a51dee51736b9db072939ad5595cccddadf57
+Commit revisado: ea20f06a4
+
+Repaso corto de la principal (2027-01-01, `726a51dee..ea20f06a4`): la búsqueda de pasarelas recorre por índice con el mismo resultado y sin reservar memoria; test antes (`e9fbcaaf9`). Cerrado el hallazgo menor.
 
 Los dos hallazgos medios y la deuda del repaso anterior están cerrados. Queda uno menor, que introduce este arreglo: se reserva memoria en cada fotograma.
 
