@@ -151,6 +151,33 @@ public class DitchCurveTests
         Assert.Equal(parts.Select(part => part.Primitive), stroke.Spans.Skip(before - 1).Select(span => span.Primitive));
     }
 
+    // A tip on a line between cells would leave a face without a ditch: the curve is fitted to the point beside it.
+    [Fact]
+    public void ACurveToALineBetweenCells_IsFittedToAPointOffIt()
+    {
+        ClickAt(41, Z);
+        ClickAt(51, Z);
+        _input.ToggleCurve();
+
+        var offTheLine = _input.PartsTo(new Mm2(59_999, 47_000)).Select(part => part.Primitive).ToArray();
+        ClickAt(60, Z + 6);
+
+        var stroke = _ditch.Plan.CurrentPlanStroke!;
+        Assert.Equal(new Mm2(59_999, 47_000), stroke.Points[^1]);
+        Assert.Equal(offTheLine, stroke.Spans.Skip(1).Select(span => span.Primitive));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(60, 59_999)]
+    [InlineData(200, 199_999)]
+    public void APointOnALineBetweenCells_StaysInsideTheMap(float x, int expected)
+    {
+        ClickAt(x, Z);
+
+        Assert.Equal(new Mm2(expected, 41_000), _ditch.Plan.CurrentStroke[0]);
+    }
+
     [Fact]
     public void TheGhostFollowsTheCurve()
     {

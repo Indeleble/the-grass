@@ -1,7 +1,9 @@
+using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Preview;
+using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Preview;
@@ -135,6 +137,101 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.Equal(1, plan.Traces[1].Source);
         Assert.True(world.Send(plan.Command!.Value).Applied);
     }
+
+    // The one that was cut, reopened by the cut and drawn on: it turns there, or comes back to it as a ring. The shared
+    // point is then halfway along it, or both its ends.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Evaluate_WithTheOneThatWasCutDrawnOn_TheLimitIsItsLowestBedAtTheSharedPoint(bool isRing)
+    {
+        var world = new World();
+        var cut = Sloped(FlatTrace(isRing ? RingFromTheCut() : TurnAtTheCut(), LevelDepth));
+
+        var plan = world.EvaluatePlan(cut, FromTheCut(EastOfTheMiddle(), Shallower));
+
+        FaceIndex[] touching =
+        [
+            Shape.EastFace(Cell(7, 5)), Shape.EastFace(Cell(8, 5)), Shape.SouthFace(Cell(8, 4)),
+            Shape.SouthFace(Cell(8, 5)),
+        ];
+        var lowest = plan.Traces[0].Levels.Where(level => touching.Contains(level.Face)).Min(level => level.Bed.Units);
+        Assert.Equal(lowest, BedAt(plan.Traces[1], Shape.EastFace(Cell(8, 5))));
+        Assert.True(world.Send(plan.Command!.Value).Applied);
+    }
+
+    // The one born from the cut, reopened and drawn on past the shared point, falling along it.
+    [Fact]
+    public void Evaluate_WithTheOneBornFromTheCutDrawnOn_IsLimitedWhereItPassesTheSharedPoint()
+    {
+        var world = new World();
+        var through = Path(new(17_000, 1_000), CutAt, new(25_000, 11_000));
+
+        var plan = world.EvaluatePlan(Cut(), Sloped(FromTheCut(through, Shallower)));
+
+        Assert.Equal(OldBed, BedAt(plan.Traces[1], Shape.SouthFace(Cell(8, 4))));
+        Assert.True(world.Send(plan.Command!.Value).Applied);
+    }
+
+    // CE-103: cut in the river, the new one goes up to a higher field, and its only mouth is at its low end.
+    [Theory]
+    [InlineData(LevelDepth)]
+    [InlineData(Deeper)]
+    public void Evaluate_ACutInTheRiver_StillComesOutLevelByItself(int depth)
+    {
+        var world = RiverAtTheCut();
+
+        var plan = world.EvaluatePlan(Cut(), FromTheCut(EastOfTheMiddle(), depth));
+
+        Assert.True(plan.Traces[1].IsLevel);
+        AssertLevel(plan.Traces[1], Ground - depth);
+        Assert.True(world.Send(plan.Command!.Value).Applied);
+    }
+
+    [Fact]
+    public void Evaluate_ACutInTheRiver_ComesOutLevelUnderTheLimit()
+    {
+        var plan = RiverAtTheCut().EvaluatePlan(Cut(), FromTheCut(EastOfTheMiddle(), Shallower));
+
+        Assert.True(plan.Traces[1].IsLevel);
+        AssertLevel(plan.Traces[1], OldBed);
+    }
+
+    // What the buttons of the intake start from.
+    [Fact]
+    public void Evaluate_ACutInTheRiver_TellsTheIntakeOfTheLimit()
+    {
+        var world = new World(height: cell => cell == Cell(8, 5) ? Ground - HoleDepth : Ground);
+        world.Water.Add(Cell(8, 5));
+
+        var plan = world.EvaluatePlan(Cut(), FromTheCut(EastOfTheMiddle(), Shallower));
+
+        Assert.Equal(LevelDepth, plan.Traces[1].JointIntakeUnits);
+    }
+
+    private static World RiverAtTheCut()
+    {
+        var world = new World(height: cell => (cell.Value % Side) switch
+        {
+            8 => Ground - HoleDepth,
+            >= 11 => Ground + LevelDepth,
+            _ => Ground,
+        });
+        world.Water.Add(Cell(8, 5));
+
+        return world;
+    }
+
+    private static Stroke TurnAtTheCut() => Path(new(9_000, 11_000), CutAt, new(17_000, 21_000));
+
+    private static Stroke RingFromTheCut() =>
+        Path(CutAt, new(9_000, 11_000), new(9_000, 21_000), new(17_000, 21_000), CutAt);
+
+    private static Stroke Path(params Mm2[] points) =>
+        new([.. points.Select(point => new StrokePoint(point))], new Primitive[points.Length - 1]);
+
+    // 4 cm of fall per face of two metres.
+    private static DitchTrace Sloped(DitchTrace trace) => trace with { Slope = new Ratio(2, 100) };
 
     private static DitchTrace Cut() => FlatTrace(Middle(), LevelDepth);
 
