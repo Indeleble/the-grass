@@ -95,7 +95,7 @@ Cuesta unas 24 horas de vivero al año, más plantar y regar. El límite no es e
 3. **Decidido por el usuario, 2027-01-01: A.** ¿Qué especies hay en cada valle?
    - **A (recomendada):** cambia de una partida a otra, con cuatro o cinco especies cada vez.
    - B: siempre las mismas seis.
-4. **[PREGUNTA] ¿Hace falta vivero para plantar?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿Hace falta vivero para plantar?
    - **A (recomendada):** no. La semilla también se puede sembrar directamente, pero prende mucho menos; el vivero es la forma segura.
    - B: sí, siempre se planta desde vivero.
 
