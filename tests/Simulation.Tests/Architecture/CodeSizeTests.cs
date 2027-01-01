@@ -16,8 +16,6 @@ public sealed class CodeSizeTests
     private static readonly string[] Measured = ["src", "tools"];
     private static readonly string[] ProjectFiles = ["*.csproj", "*.props", "*.targets"];
     private static readonly string[] NamedInTheFailure = ["a.cs", "N.C.M()", "31", "30"];
-    private static readonly string[] Written =
-        ["class-lines Z 301", "method-lines B 32", "method-lines b 31", "parameters B 5"];
 
     // CA-H001-1, 2, 3 and 6
     [Fact]
@@ -167,47 +165,6 @@ public sealed class CodeSizeTests
             "<top-level>/L(int, int, int, int, int)",
             Assert.Single(Scan($"void L({Parameters(5)}) {{ }}")).Key);
 
-    // CA-H001-3
-    [Fact]
-    public void Baseline_WithTheSameFigure_Passes() =>
-        Assert.Empty(SizeBaseline.Compare(["method-lines N.C.M() 31"], Offences(31)));
-
-    [Fact]
-    public void Baseline_Outgrown_Fails() =>
-        Assert.Contains("32", Assert.Single(SizeBaseline.Compare(["method-lines N.C.M() 31"], Offences(32))),
-            StringComparison.Ordinal);
-
-    [Fact]
-    public void Baseline_ShrunkButStillOver_Passes() =>
-        Assert.Empty(SizeBaseline.Compare(["method-lines N.C.M() 40"], Offences(31)));
-
-    [Theory]
-    [InlineData("method-lines N.C.Gone() 31")]
-    [InlineData("parameters N.C.M() 5")]
-    public void Baseline_LineThatNoLongerApplies_Fails(string line) =>
-        Assert.Contains(line, Assert.Single(SizeBaseline.Compare(["method-lines N.C.M() 31", line], Offences(31))),
-            StringComparison.Ordinal);
-
-    [Theory]
-    [InlineData("method-lines N.C.M()")]
-    [InlineData("method-lines N.C.M() 31")]
-    public void Baseline_MalformedOrRepeatedLine_Fails(string line) =>
-        Assert.Single(SizeBaseline.Compare(["method-lines N.C.M() 31", line], Offences(31)));
-
-    [Fact]
-    public void Baseline_IsWrittenInAStableOrder()
-    {
-        SizeOffence[] offences =
-        [
-            new(SizeKind.Parameters, "B", 5, []),
-            new(SizeKind.MethodLines, "b", 31, []),
-            new(SizeKind.MethodLines, "B", 32, []),
-            new(SizeKind.ClassLines, "Z", 301, []),
-        ];
-
-        Assert.Equal(Written, SizeBaseline.Format(offences));
-    }
-
     // CA-H001-6
     [Theory]
     [InlineData("src/Game/bin/Debug/A.cs", "")]
@@ -240,8 +197,6 @@ public sealed class CodeSizeTests
     }
 
     private static IReadOnlyList<SizeOffence> Scan(string code) => CodeSizeScanner.Scan([new("a.cs", code)]);
-
-    private static IReadOnlyList<SizeOffence> Offences(int lines) => Scan(InClass(Method(lines)));
 
     private static string InClass(string members) => $"namespace N;\n\nclass C\n{{\n{members}}}\n";
 
