@@ -69,7 +69,7 @@ internal sealed class ValleyTools
         _editSight = new RoadEditSight(_edit, _footbridgeTypeId);
         // Demolishing walls is of Edit too (story 157-2).
         _walls = new WallDemolitionController(game.Session.PlayerInbox, game.RoadWorld.Shape);
-        _ditches = new ValleyDitchTool(game, camera, toolBar, worker);
+        _ditches = new ValleyDitchTool(game, camera, texts, toolBar, worker);
         Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit, _walls), terrainPlan);
         var trench = TrenchOptionsOf(terrainPlan);
         var capture = CaptureBuilderOf();

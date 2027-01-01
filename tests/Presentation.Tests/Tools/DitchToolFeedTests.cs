@@ -23,7 +23,7 @@ public class DitchToolFeedTests
     public DitchToolFeedTests()
     {
         _view = new RecordingView(_ditch.Ground.View);
-        _feed = new DitchToolFeed(_view, _ditch.Controller, TerrainHarness.Shape);
+        _feed = new DitchToolFeed(_view, _ditch.Controller);
         _terrain = new TerrainToolFeed(_feed, _ditch.Ground.Controller);
         var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
         var roads = new RoadPlanController(_roadPlan, _ditch.Ground.Capture, _ditch.Ground.Orders, world);

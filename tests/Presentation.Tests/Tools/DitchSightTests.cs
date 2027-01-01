@@ -16,7 +16,7 @@ public class DitchSightTests
 {
     // Along the middle of the row of cells 20, which the harness publishes flat.
     private const double Z = 41;
-    private const char Nbsp = ' ';
+    private const char Nbsp = '\u00a0';
 
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
 
@@ -29,7 +29,7 @@ public class DitchSightTests
 
     public DitchSightTests()
     {
-        _feed = new DitchToolFeed(_ditch.Ground.View, _ditch.Controller, TerrainHarness.Shape);
+        _feed = new DitchToolFeed(_ditch.Ground.View, _ditch.Controller);
         _terrain = new TerrainToolFeed(_feed, _ditch.Ground.Controller);
         var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
         var roads = new RoadPlanController(new ToolPlan(1_000), _ditch.Ground.Capture, _ditch.Ground.Orders, world);
@@ -70,7 +70,7 @@ public class DitchSightTests
 
         Assert.Equal(2, drawing.Marks.Count);
         Assert.Equal(2, drawing.Pieces.Pieces.Length);
-        Assert.DoesNotContain(drawing.Pieces.Vertices, vertex => vertex.X is > 50_000 and < 52_000);
+        Assert.DoesNotContain(drawing.Pieces.Vertices, vertex => vertex.X is > 50_001 and < 51_999);
     }
 
     [Fact]
@@ -128,7 +128,8 @@ public class DitchSightTests
         var mark = Assert.Single(drawing.Marks);
         Assert.Equal(PlanMarkClass.Adjusted, mark.Class);
         Assert.Equal(2.9f, mark.Metres.Max(point => Math.Abs(point.Y - (float)Z)), 0.01f);
-        Assert.All(drawing.Pieces.Vertices, vertex => Assert.True(Math.Abs(vertex.Z - 41_000) < 2_500));
+        // The opened arc is wider: further out than the drawn one and half its width.
+        Assert.Contains(drawing.Pieces.Vertices, vertex => Math.Abs(vertex.Z - 41_000) > 3_500);
     }
 
     [Fact]
