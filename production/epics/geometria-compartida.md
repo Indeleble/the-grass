@@ -50,7 +50,7 @@ TR-terra-011 (resto, plano incremental, ADR-0016 D9) se cierra en la épica de t
 | 012 | [Cota de las uniones](../stories/geometria-compartida/historia-012-cota-de-las-uniones.md) | Lógica | Hecha | 0016 |
 | 013 | [Evaluador, evaluación y huella](../stories/geometria-compartida/historia-013-evaluador-evaluacion-y-huella.md) | Integración | Hecha | 0016, 0003 |
 | 014 | [Acequias: del trazo a las caras](../stories/geometria-compartida/historia-014-acequias-caras-y-uniones.md) | Lógica | Hecha | 0016, 0020 |
-| 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Bloqueada (rejilla del terreno) | 0016, 0010 |
+| 015 | [Captura y lectores](../stories/geometria-compartida/historia-015-captura-y-lectores.md) | Integración | Lista | 0016, 0010 |
 | 016 | [Primitivas del paso y su coste](../stories/geometria-compartida/historia-016-primitivas-del-paso-y-su-coste.md) | Lógica | Hecha | 0014, 0016 |
 | 017 | [Índice por trozo de la red](../stories/geometria-compartida/historia-017-indice-por-trozo-de-la-red.md) | Lógica | Hecha | 0015, 0016, 0008 |
 | 018 | [La tira absorbida casa con la unión del otro extremo (TD-245)](../stories/geometria-compartida/historia-018-tira-absorbida-y-union-del-otro-extremo.md) | Lógica | Hecha | 0016 |

@@ -1,7 +1,7 @@
 # Historia 083: Unir de lado justo donde empieza una curva cerrada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (por `r863-herr-079`, que reclama `RoadPlanJunctions.cs`; al integrarse pasa a `Lista`). El primer paso es la medida
+> **Estado**: Lista (2027-01-01: `r863-herr-079` integrada; `r1021-056`, sin integrar, toca `RoadPlanJunctions.cs`). El primer paso es la medida
 > **Capa**: Simulación (geometría de uniones)
 > **Tipo**: Lógica · **Estimación**: M (Opus)
 > **Versión del manifiesto**: 2026-12-12b

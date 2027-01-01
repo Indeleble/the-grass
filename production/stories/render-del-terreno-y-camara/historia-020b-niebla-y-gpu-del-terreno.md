@@ -1,7 +1,7 @@
 # Historia 020b: Niebla, barrido de zoom y GPU del terreno
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Bloqueada (espera a la [020a](historia-020a-faldon-y-borde-del-mapa.md): mide terreno y faldón juntos y comparte `ValleyView.cs`). 3 archivos de producción contados contra `main` en `74c2833c` (2026-12-22, sesión r623). La medida de GPU pide la máquina en reposo: una sesión sin ventana la deja anotada como pendiente si no puede
+> **Estado**: Lista (2027-01-01: la [020a](historia-020a-faldon-y-borde-del-mapa.md) está Hecha; comparte `ValleyView.cs`, reclamado hoy por `r1354-calidad-015`). 3 archivos de producción contados contra `main` en `74c2833c` (2026-12-22, sesión r623). La medida de GPU pide la máquina en reposo: una sesión sin ventana la deja anotada como pendiente si no puede
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M

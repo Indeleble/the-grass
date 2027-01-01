@@ -1,7 +1,7 @@
 # Historia 033: La acequia infiltra por su superficie mojada
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), «Previsto a petición del usuario (2026-12-29)»
-> **Estado**: Bloqueada (037 y 046)
+> **Estado**: Lista (2027-01-01: 037 y 046 Hechas)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M

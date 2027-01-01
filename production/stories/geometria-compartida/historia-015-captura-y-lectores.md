@@ -1,7 +1,7 @@
 # Historia 015: `WorldCapture` y lectores de la captura
 
 > **Épica**: geometria-compartida (`production/epics/geometria-compartida.md`)
-> **Estado**: Bloqueada — la rejilla del terreno (`ITerrainReader`, ADR-0008) es de una épica de Núcleo que no existe todavía
+> **Estado**: Lista (2027-01-01: la rejilla del terreno y `ITerrainReader` ya existen)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M

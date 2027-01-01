@@ -1,7 +1,7 @@
 # Historia 039: Coste con el valle verde y revisión final
 
 > **Épica**: vegetacion (`production/epics/vegetacion.md`)
-> **Estado**: Bloqueada — espera a la 032b y la 038
+> **Estado**: Lista (2027-01-01: 032b y 038 Hechas)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S

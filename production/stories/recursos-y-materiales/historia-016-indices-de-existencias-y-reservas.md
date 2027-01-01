@@ -1,7 +1,7 @@
 # Historia 016: Índices de existencias libres y de reservas (`resources.indexes`)
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Bloqueada — recursos 007 y 008 y entidades 011 no están hechas
+> **Estado**: Lista (2027-01-01: recursos 007 y 008 y entidades 011 Hechas)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M

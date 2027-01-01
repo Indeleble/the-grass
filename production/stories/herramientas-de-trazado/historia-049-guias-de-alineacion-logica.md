@@ -1,7 +1,7 @@
 # Historia 049: Guías de alineación: paralela, perpendicular, ángulo por pasos, valor escrito y bloqueo (lógica)
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (espera a 042 y 043). **No prioritaria**: va después de lo visible (038 a 048); las guías afinan la precisión, no arreglan el dibujo.
+> **Estado**: Lista (2027-01-01: 042 y 043 Hechas). **No prioritaria**: va después de lo visible (038 a 048); las guías afinan la precisión, no arreglan el dibujo.
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M

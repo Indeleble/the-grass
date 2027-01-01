@@ -1,7 +1,7 @@
 # Historia 017: Tabla de reservas con liberación explícita
 
 > **Épica**: entidades (`production/epics/entidades.md`)
-> **Estado**: Bloqueada — las historias 009 (importación) y 011 (índice por clave) de esta épica no están hechas
+> **Estado**: Lista (2027-01-01: 009 y 011 Hechas)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: M

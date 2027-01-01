@@ -1,7 +1,7 @@
 # Historia 017: Bit de tablero (`OnDeck`) en el marco publicado del colono
 
 > **Épica**: publicacion-a-la-vista (`production/epics/publicacion-a-la-vista.md`)
-> **Estado**: Bloqueada — la historia 007 (marcos de colonos) no está hecha
+> **Estado**: Lista (2027-01-01: 007 Hecha)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S

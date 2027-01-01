@@ -1,7 +1,7 @@
 # Historia 022: Determinismo de la red
 
 > **Épica**: caminos (`production/epics/caminos.md`)
-> **Estado**: Bloqueada (espera a la 021a y a montaje 019b)
+> **Estado**: Lista (2027-01-01: 021a y montaje 019b Hechas)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M

@@ -71,7 +71,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 021 | Guardado y hash de caminos (partida en 021a y 021b) | — | Partida | — | — |
 | 021a | Guardado y hash de la red de caminos | Integración | Hecha | 0012, 0006 | P-R |
 | 021b | Guardado de uso, barro, agua de sitio y pasos de la rejilla | Integración | Hecha | 0012, 0014 | P-R |
-| 022 | Determinismo de la red | Integración | Bloqueada (021a, montaje 019b) | 0002, 0003 | — |
+| 022 | Determinismo de la red | Integración | Lista | 0002, 0003 | — |
 | 023 | Agua de un sitio | Integración | Hecha | 0014, 0010 | P-R |
 | 024 | Pasarela: geometría del tablero y de los pilares (partida en 024a a 024c) | — | Partida | — | — |
 | 024a | Pasarela: tablero y pilares en el plano | Lógica | Hecha | 0016, 0004 | P-R |
@@ -95,7 +95,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 043 | [Pasarela en ladera sin escalón](../stories/caminos/historia-043-sin-escalon-en-la-pasarela-en-ladera.md) | Integración | Implementada | 0016 | 042b |
 | 044 | [La pasarela no atraviesa un muro](../stories/caminos/historia-044-la-pasarela-no-atraviesa-un-muro.md) | Integración | Lista | 0016 | — |
 | 042d | [Varios caminos en un extremo](../stories/caminos/historia-042d-varios-caminos-en-un-extremo-de-pasarela.md) | Lógica | Bloqueada (042b) | 0016 | 042b |
-| 042e | [Los rótulos no se pisan](../stories/caminos/historia-042e-los-rotulos-del-plano-y-del-iman-no-se-pisan.md) | Visual | Bloqueada (herramientas 157-4) | normal | herramientas 157-4 |
+| 042e | [Los rótulos no se pisan](../stories/caminos/historia-042e-los-rotulos-del-plano-y-del-iman-no-se-pisan.md) | Visual | Lista | normal | herramientas 157-4 |
 | 010d-1 | [Pasarela: se construye en rasante fija](../stories/caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) | Integración | Hecha | 0003, 0016 | P-R |
 | 010d-2 | [Pasarela: reservar la madera y editarla](../stories/caminos/historia-010d-2-pasarela-madera-y-edicion.md) | Integración | Bloqueada (después del MVP) | 0003, 0014 | P-R |
 | 029c-1 | [Pasarela: la red guarda los pilares](../stories/caminos/historia-029c-1-pasarela-la-red-guarda-los-pilares.md) | Lógica | Hecha | 0016, 0012 | P-R |

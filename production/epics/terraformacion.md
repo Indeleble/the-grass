@@ -92,7 +92,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | 022 | Guardado (partida en 022a y 022b) | — | Partida | — | — |
 | [022a](../stories/terraformacion/historia-022a-guardado-de-encargos-tramos-y-muros.md) | Guardado de encargos, tramos y muros | Integración | Hecha | 0012, 0006 | P-F |
 | [022b](../stories/terraformacion/historia-022b-guardado-de-acopios-y-afloramientos.md) | Guardado de acopios y afloramientos | Integración | Hecha | 0012, 0006 | P-F |
-| 023 | Balances, determinismo y soak | Integración | Bloqueada (022a, 022b, montaje 020b) | 0002, 0007, 0029 | P-F |
+| 023 | Balances, determinismo y soak | Integración | Lista | 0002, 0007, 0029 | P-F |
 | 024 | Plantas y montones | Integración | **Bloqueada** (vegetación; sale de esta épica el 2026-12-16 y espera a la de vegetación) | 0003, 0006 | P-F |
 | 025 | Bloqueado y revalidación | Lógica | Lista | 0003, 0006, 0008 | P-F |
 | 026 | Vaciar lo pisado: acopios y almacenamientos | Lógica | Hecha | 0006, 0008 | P-F |

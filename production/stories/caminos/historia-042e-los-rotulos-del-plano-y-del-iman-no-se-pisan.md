@@ -1,7 +1,7 @@
 # Historia 042e: Los rótulos del plano y del imán no se pisan
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Bloqueada (`src/Game` y `src/Presentation/Tools` los tiene reclamados `r1153-muro-editar`; no depende de la 042)
+> **Estado**: Lista (2027-01-01: el reclamo de `r1153-muro-editar` ya no existe; no depende de la 042)
 > **Capa**: Presentación · **Tipo**: UI · **Estimación**: S · **Cambia la simulación**: no
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
 > **Origen**: captura del usuario `caminopasarelamal_1.png` (2026-12-30)

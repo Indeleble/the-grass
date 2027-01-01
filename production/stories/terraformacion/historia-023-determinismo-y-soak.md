@@ -1,7 +1,7 @@
 # Historia 023: Balances, determinismo y soak
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Bloqueada (espera a la 022a, la 022b y montaje 020b)
+> **Estado**: Lista (2027-01-01: 022a, 022b y montaje 020b Hechas)
 > **Capa**: Funcionalidad
 > **Tipo**: Integración
 > **Estimación**: M

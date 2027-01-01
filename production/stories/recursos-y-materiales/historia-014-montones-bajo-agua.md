@@ -1,7 +1,7 @@
 # Historia 014: Montones bajo agua y recogibilidad con histéresis
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Bloqueada — el agua (épica de Núcleo sin crear) para leer la lámina de una celda
+> **Estado**: Lista (2027-01-01: el agua y la 012 ya existen)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: S

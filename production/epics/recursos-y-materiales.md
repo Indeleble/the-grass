@@ -48,10 +48,10 @@ TR-recur-005 (registro de dueños) lo cierra comandos 010; esta épica solo lo c
 | 010 | [Cuenta de conservación F4](../stories/recursos-y-materiales/historia-010-cuenta-de-conservacion-f4.md) | Integración | Hecha | N/A |
 | 011 | [Guardado de recursos](../stories/recursos-y-materiales/historia-011-guardado-completo-de-recursos.md) | Integración | Hecha | 0012 |
 | 012 | [Montones como sitios](../stories/recursos-y-materiales/historia-012-montones-como-sitios.md) | Lógica | Hecha | 0003, 0006 |
-| 013 | [Celda libre más cercana](../stories/recursos-y-materiales/historia-013-celda-libre-mas-cercana.md) | Integración | Bloqueada (rejilla, agua) | 0003, 0008, 0015 |
-| 014 | [Montones bajo agua](../stories/recursos-y-materiales/historia-014-montones-bajo-agua.md) | Integración | Bloqueada (agua) | 0001, 0002, 0010 |
+| 013 | [Celda libre más cercana](../stories/recursos-y-materiales/historia-013-celda-libre-mas-cercana.md) | Integración | Lista | 0003, 0008, 0015 |
+| 014 | [Montones bajo agua](../stories/recursos-y-materiales/historia-014-montones-bajo-agua.md) | Integración | Lista | 0001, 0002, 0010 |
 | 015 | [Almacenamiento que deja de existir](../stories/recursos-y-materiales/historia-015-almacenamiento-que-deja-de-existir.md) | Lógica | Hecha | 0003 |
-| 016 | [Índices de existencias y reservas](../stories/recursos-y-materiales/historia-016-indices-de-existencias-y-reservas.md) | Integración | Bloqueada (007, 008, entidades 011) | 0015, 0003 |
+| 016 | [Índices de existencias y reservas](../stories/recursos-y-materiales/historia-016-indices-de-existencias-y-reservas.md) | Integración | Lista | 0015, 0003 |
 | 017 | [Instancias de los montones](../stories/recursos-y-materiales/historia-017-instancias-de-los-montones.md) | Lógica | Bloqueada (012; render de instancias) | 0018 |
 | 018 | [Dibujo de los montones](../stories/recursos-y-materiales/historia-018-dibujo-de-los-montones.md) | Visual | Bloqueada (017; render de instancias) | 0018 |
 | 019 | [Los rangos de los atributos continuos en milésimas exactas (hallazgo 3 de r397)](../stories/recursos-y-materiales/historia-019-rangos-de-atributos-en-milesimas-exactas.md) | Lógica | Lista | 0004 |

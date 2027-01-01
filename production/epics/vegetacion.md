@@ -84,7 +84,7 @@ Todas con ≤ 5 archivos de producción contados sobre el código del 2026-12-24
 | 040b-3 | [De la grava a la tierra sin escalón](../stories/vegetacion/historia-040b-3-de-la-grava-a-la-tierra-sin-escalon.md) | Visual | Lista | 0017 |
 | 021b | [Al empezar la partida, la ribera ya está verde](../stories/vegetacion/historia-021b-la-hierba-empieza-en-su-sitio.md) | Integración | Hecha | 0013, 0029 |
 | 038 | [Zanja, presa y verano seco, comprobados](../stories/vegetacion/historia-038-zanja-presa-y-verano-seco.md) | Integración | Hecha | 0002, 0013 |
-| 039 | [Coste con el valle verde y revisión final](../stories/vegetacion/historia-039-coste-y-revision-final.md) | Integración | Bloqueada (032b, 038) | 0002, 0017 |
+| 039 | [Coste con el valle verde y revisión final](../stories/vegetacion/historia-039-coste-y-revision-final.md) | Integración | Lista | 0002, 0017 |
 
 ## Historias aplazadas (después del MVP)
 No se reparten. Cada ficha dice en su estado qué era antes («Antes: lista» o qué esperaba). Al retomarlas se pasa `/story-readiness`: la 029 ya habrá creado `SessionVegetation.cs` y `VegetationDayProcess.cs`, y hay que recontar archivos.

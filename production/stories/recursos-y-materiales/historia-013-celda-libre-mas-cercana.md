@@ -1,7 +1,7 @@
 # Historia 013: Celda libre más cercana y plantas retiradas por una obra
 
 > **Épica**: recursos-y-materiales (`production/epics/recursos-y-materiales.md`)
-> **Estado**: Bloqueada — rejilla del terreno y agua (épicas de Núcleo sin crear); ADR-0015 aprobado (2026-12-07) ya no bloquea
+> **Estado**: Lista (2027-01-01: la rejilla del terreno, el agua y la 012 ya existen)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: L
