@@ -83,7 +83,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var planned = new HashSet<FaceIndex>();
         var terrain = new CaptureTerrainReader(capture, planned);
         var faces = new DitchFaceUse(
-            terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks));
+            terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks),
+            capture.Earthworks.Stockpiles.SelectMany(stockpile => stockpile.Cells).ToHashSet().Contains);
         var survey = new DitchSurvey(types, terrain, faces);
         var holes = new DitchHoles(capture, terrain);
         var joints = new DitchJoints(types, capture, holes);

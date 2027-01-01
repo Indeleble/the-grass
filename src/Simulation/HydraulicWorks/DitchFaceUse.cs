@@ -23,14 +23,18 @@ public sealed class DitchFaceUse : IFaceReader
     // has published.
     internal DitchFaceUse(
         ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks,
-        IWorkOrderSites works)
-        : this(terrain, new StateDirtRoads(terrain, roads, network, decks).Has, works)
+        IWorkOrderSites works, Func<CellIndex, bool> hasStockpile)
+        : this(terrain, new StateDirtRoads(terrain, roads, network, decks).Has, works, hasStockpile)
     {
     }
 
     /// <param name="hasDirtRoad">Whether a dirt road, built or confirmed, takes a cell.</param>
-    internal DitchFaceUse(ITerrainReader terrain, Func<CellIndex, bool> hasDirtRoad, IWorkOrderSites works)
+    /// <param name="hasStockpile">Whether a cell is of a stockpile, empty or not.</param>
+    internal DitchFaceUse(
+        ITerrainReader terrain, Func<CellIndex, bool> hasDirtRoad, IWorkOrderSites works,
+        Func<CellIndex, bool> hasStockpile)
     {
+        _ = hasStockpile;
         _terrain = terrain;
         _hasDirtRoad = hasDirtRoad;
         _works = works;

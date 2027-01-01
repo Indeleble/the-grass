@@ -391,6 +391,28 @@ public sealed class BuildDitchTests
         game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
     }
 
+    // Rule 3: the first cell of the trace, one halfway and the last.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(10)]
+    public void Build_ThroughACellWithAStockpile_IsRejected(int x)
+    {
+        var game = new Game();
+        game.Stockpiled.Add(Cell(x, 2));
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
+    }
+
+    [Fact]
+    public void Build_BesideAStockpile_IsAccepted()
+    {
+        var game = new Game();
+        game.Stockpiled.UnionWith([Cell(4, 1), Cell(4, 3), Cell(11, 2)]);
+
+        Assert.True(game.Build(Straight()).Applied);
+    }
+
     // A face of under half a centimetre would have no length in the water.
     [Fact]
     public void Build_WithAFaceOfFourMillimetres_IsRejectedAndOneOfFiveIsAccepted()
@@ -840,7 +862,7 @@ public sealed class BuildDitchTests
             Ditches = new(Types, Terrain);
             var footprints = new RoadFootprints(
                 _network, new RoadWorkOrders(null!, Orders, null!), Terrain, RoadRulesOfData.Rules);
-            Faces = new(Terrain, footprints, _network, new Decks(_network), Orders);
+            Faces = new(Terrain, footprints, _network, new Decks(_network), Orders, Stockpiled.Contains);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
             Queue = new CommandQueue(types, new EmitterTable([], ["mod.first", "mod.second"]));
@@ -859,6 +881,8 @@ public sealed class BuildDitchTests
         public CommandQueue Queue { get; }
 
         public WorkOrders Orders { get; } = new();
+
+        public HashSet<CellIndex> Stockpiled { get; } = [];
 
         // On a bare grid of the same size, whatever the game already holds.
         public static ChannelChain ChainOf(Stroke stroke) => GridResolve.ResolveChannel(stroke, Side, Side, new Bare());

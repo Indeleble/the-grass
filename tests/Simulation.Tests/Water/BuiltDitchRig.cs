@@ -360,7 +360,7 @@ internal sealed class BuiltDitchRig : IDisposable
         var types = new CommandTypeRegistry();
         BuildDitches.Register(types);
         var queue = new CommandQueue(types, new EmitterTable([], []));
-        var faces = new DitchFaceUse(grid, _ => false, new WorkOrders());
+        var faces = new DitchFaceUse(grid, _ => false, new WorkOrders(), _ => false);
         queue.RegisterHandler(new BuildDitchHandler(
             new Ditches(table, grid), table, grid, new TerrainEditor(grid), faces));
         var orders = traces.Select(trace => OrderOf(grid.Shape, trace)).ToArray();

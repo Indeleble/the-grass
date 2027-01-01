@@ -159,6 +159,28 @@ public sealed partial class DitchPlanEvaluatorTests
         AssertSameReason((world, Trace(Straight())), DitchReasons.FaceOccupied);
     }
 
+    // Hydraulic works rule 3: an empty one counts too.
+    [Fact]
+    public void Evaluate_AStockpileOnACell_GivesTheReasonOfTheHandler()
+    {
+        var world = new World();
+        world.PlaceStockpile(Cell(2, 5));
+
+        AssertSameReason((world, Trace(Straight())), DitchReasons.FaceOccupied);
+    }
+
+    [Fact]
+    public void Evaluate_BesideAStockpile_IsBuildable()
+    {
+        var world = new World();
+        world.PlaceStockpile(Cell(2, 6));
+
+        var preview = Assert.Single(world.Evaluate(Trace(Straight())));
+
+        Assert.Equal(PlanPartClass.Buildable, preview.Class);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
+    }
+
     [Fact]
     public void Evaluate_ARoadPlannedAndNotStarted_GivesTheReasonOfTheHandler()
     {
@@ -383,6 +405,8 @@ public sealed partial class DitchPlanEvaluatorTests
         private readonly RoadPlanRules _rules;
         private readonly RoadNetwork _network = new(4, 4, 64_000);
         private readonly WorkOrders _orders = new();
+        private readonly ResourceState _resources = new(SurplusDoubles.Catalogue);
+        private readonly Stockpiles _stockpiles;
         private readonly PublisherRegistry _registry = new();
         private readonly List<StandingWall> _walls = [];
         private readonly CommandQueue _queue;
@@ -412,17 +436,17 @@ public sealed partial class DitchPlanEvaluatorTests
                 BottomTop = surface.Select(level => level - 10_000).ToArray(),
                 Occupancy = occupancy,
             });
+            _stockpiles = SurplusDoubles.Empty(_resources);
             var ditches = new Ditches(_types, Terrain);
             var faces = new DitchFaceUse(
                 Terrain, new RoadFootprints(_network, Orders(), Terrain, _rules), _network,
-                new RoadDecksByType(_network, _rules), _orders);
+                new RoadDecksByType(_network, _rules), _orders, _stockpiles.Covers);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([], []));
             _queue.RegisterHandler(new BuildDitchHandler(ditches, _types, Terrain, new TerrainEditor(Terrain), faces));
-            var resources = new ResourceState(SurplusDoubles.Catalogue);
             _registry.Register(new RoadNetworkPublisher(_network));
-            _registry.Register(new EarthworksPublisher(_orders, SurplusDoubles.Empty(resources), () => []));
+            _registry.Register(new EarthworksPublisher(_orders, _stockpiles, () => []));
             _registry.Register(new DitchPublisher(ditches, Terrain));
         }
 
@@ -527,6 +551,9 @@ public sealed partial class DitchPlanEvaluatorTests
 
         public void OrderWorksAt(CellIndex cell) => _orders.Create(
             [new(SegmentTask.Cut, new Duration(1_000), [new(cell, new Elevation(Ground - 1_000))])], [cell]);
+
+        public void PlaceStockpile(CellIndex cell) =>
+            _stockpiles.Add([cell], new StorageSites(_resources).Create());
 
         // The state holds the rise of the wall; the publication, the wall.
         public void RaiseWall(CellIndex cell)

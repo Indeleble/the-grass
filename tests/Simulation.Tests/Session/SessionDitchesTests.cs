@@ -5,6 +5,7 @@ using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
+using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
 
@@ -28,6 +29,33 @@ public sealed class SessionDitchesTests
         var ditches = DitchesOf(session);
         var id = Assert.Single(ditches.Ids.ToArray());
         Assert.All(ditches.FacesOf(id), face => Assert.True(session.Terrain.TryGetChannel(face.Face, out _)));
+    }
+
+    // Rule 3, both ways: whichever comes first keeps the cell.
+    [Fact]
+    public void Build_OverAStockpile_DigsNothing()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        session.PlayerInbox.Submit(new PlaceStockpileCommand([OnTheTrace(session)]));
+        SessionFixture.Run(session, 1);
+        Assert.Single(session.Terraforming.Stockpiles.Ids);
+
+        Send(session, Command(session, Straight()));
+
+        Assert.Empty(DitchesOf(session).Ids.ToArray());
+    }
+
+    [Fact]
+    public void PlaceStockpile_OverADitch_LeavesNone()
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        Send(session, Command(session, Straight()));
+        Assert.Single(DitchesOf(session).Ids.ToArray());
+
+        session.PlayerInbox.Submit(new PlaceStockpileCommand([OnTheTrace(session)]));
+        SessionFixture.Run(session, 1);
+
+        Assert.Empty(session.Terraforming.Stockpiles.Ids);
     }
 
     [Fact]
@@ -122,6 +150,9 @@ public sealed class SessionDitchesTests
     }
 
     internal static Stroke Line(Mm2 start, Mm2 end) => new([new(start), new(end)], [default(Primitive)]);
+
+    // Halfway along the straight trace.
+    private static CellIndex OnTheTrace(GameSession session) => new((12 * session.Terrain.Shape.WidthCells) + 10);
 
     private static Stroke Straight() => Line(new(11_000, 25_000), new(41_000, 25_000));
 
