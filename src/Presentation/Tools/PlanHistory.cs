@@ -253,13 +253,15 @@ internal sealed class BedChanged(IPlanStep? source, StrokeBed bed) : IPlanStep
 
 /// <summary>The intake and slope in force of a plan, worked out like the level from the steps that are done. They are
 /// put by the step that starts the plan and by those that change which stroke is in progress: a cut and a stroke
-/// opened again.</summary>
+/// opened again. The first point of any other stroke only gives back those it was left with.</summary>
 internal sealed class PlanBeds
 {
     private readonly Dictionary<IPlanStep, Own> _put = [];
 
-    // The first points of a stroke, which starts with "at one height" left to its ends.
-    private readonly HashSet<IPlanStep> _starts = [];
+    // The first points of a stroke, which starts with "at one height" left to its ends; or, once the point was taken
+    // from under a choice, with the options it was left with. They put none: the later changes are still of the step
+    // that did.
+    private readonly Dictionary<IPlanStep, StrokeBed?> _starts = [];
 
     // What the player has with an empty plan, and what the step that starts the next one puts.
     private StrokeBed? _chosen;
@@ -277,7 +279,7 @@ internal sealed class PlanBeds
     {
         if (startsStroke)
         {
-            _starts.Add(step);
+            _starts[step] = null;
         }
 
         if ((own ?? (startsPlan ? InForce?.AsNew : null)) is { } bed)
@@ -300,9 +302,9 @@ internal sealed class PlanBeds
             _put[step] = own with { Bed = bed };
             _chosen = own.StartsPlan ? bed : _chosen;
         }
-        else if (_starts.Contains(step) && bed.LevelChoice is not null)
+        else if (_starts.ContainsKey(step) && bed.LevelChoice is not null)
         {
-            _put[step] = new(bed, StartsPlan: false);
+            _starts[step] = bed;
         }
     }
 
@@ -325,9 +327,9 @@ internal sealed class PlanBeds
             {
                 (InForce, _source) = (own.Bed, step);
             }
-            else if (_starts.Contains(step))
+            else if (_starts.TryGetValue(step, out var left))
             {
-                InForce = InForce?.AsNew;
+                InForce = left ?? InForce?.AsNew;
             }
             else if (step is StrokeFinished { EmptiesPlan: true })
             {

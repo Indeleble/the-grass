@@ -119,13 +119,16 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return [.. cuts.Select((cut, i) => PartOf(ditches[i], cut, faces, opened))];
     }
 
-    // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth.
+    // One per cut, with its mouths. The chosen intake is that of one ditch, the others take theirs at their depth; but
+    // having chosen one leaves none of them to its ends.
     private static DitchTrace[] DitchesOf(DitchTrace drawn, IReadOnlyList<DitchCut> cuts, int[] surfaces)
     {
         DitchTrace[] ditches = [.. cuts.Select(cut => StretchOf(drawn, cut.Stretch, surfaces))];
         var high = HighEndOf(cuts, ditches, surfaces);
+        var atLevel = drawn.AtLevel ?? (drawn.IntakeDepthUnits is null ? null : false);
 
-        return [.. ditches.Select((ditch, i) => i == high ? ditch : ditch with { IntakeDepthUnits = null })];
+        return [.. ditches.Select((ditch, i) =>
+            i == high ? ditch : ditch with { IntakeDepthUnits = null, AtLevel = atLevel })];
     }
 
     // The ditch with the higher end of the whole trace, told by the ground its end face runs on: the shore in a mouth.
