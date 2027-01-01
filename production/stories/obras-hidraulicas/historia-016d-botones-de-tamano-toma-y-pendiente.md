@@ -78,4 +78,4 @@ Nada (de `data/` solo cambian textos).
 - [ ] /revisar-codigo aprobado.
 
 ## Revisión de código
-pendiente de la principal
+Revisión de la principal en `production/informes/revisiones/previa-r1284-016d.md`: aprobada, 0 hallazgos. Probado en el juego (2027-01-01). Las capturas de esa prueba se perdieron al retirar la sesión: se repiten con las de la 016g.
