@@ -8,7 +8,8 @@ namespace TheGrass.Simulation.Publication;
 
 /// <summary>
 /// The view of a hosted game: when its interest changes while time is stopped, the last step is published again
-/// between steps, so that a paused game answers what the view asks for (ADR-0024 D5, publicación 018). It belongs to
+/// between steps, so that a paused game answers what the view asks for (ADR-0024 D5, publicación 018). So is the first
+/// request for a full snapshot, time running or not, as no step builds one. It belongs to
 /// the view thread, which never waits for the simulation: the request is waited for on a thread of its own, because a step
 /// still in progress in a pause may be waiting for the render thread, which is the view's (TD-484). With the inline
 /// runner the caller waits for <see cref="Publishing"/> before it runs a step.
@@ -24,6 +25,9 @@ public sealed class BetweenStepsView : ISimulationView
     // publishes it; the flag stays, and the world tells, once paused, whether that step did.
     private ViewInterest? _declared;
     private bool _isUnpublished;
+
+    // A full snapshot asked for and not sent for yet: a step would not answer it.
+    private bool _isSnapshotWanted;
 
     /// <param name="view">The view of the game, which this hands every call over to.</param>
     /// <param name="runner">Who runs the publication on the simulation thread (ADR-0002 D7).</param>
@@ -61,6 +65,7 @@ public sealed class BetweenStepsView : ISimulationView
     {
         ArgumentNullException.ThrowIfNull(interest);
         _isUnpublished |= !ReferenceEquals(interest, _declared);
+        _isSnapshotWanted |= interest.NeedsFullSnapshot && _declared?.NeedsFullSnapshot != true;
         _declared = interest;
         _view.SetInterest(interest);
     }
@@ -73,12 +78,12 @@ public sealed class BetweenStepsView : ISimulationView
         }
 
         ThrowWhatTheLastRequestThrew();
-        if (!_isUnpublished || !_isTimeStopped())
+        if (!_isUnpublished || !(_isSnapshotWanted || _isTimeStopped()))
         {
             return;
         }
 
-        _isUnpublished = false;
+        (_isUnpublished, _isSnapshotWanted) = (false, false);
         // Its own thread, not the pool: the wait blocks, and a busy pool would hold the answer back for seconds.
         Publishing = Task.Factory.StartNew(
             () => _runner.RunBetweenSteps(_world.PublishBetweenSteps),

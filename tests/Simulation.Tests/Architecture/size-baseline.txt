@@ -7,7 +7,7 @@ class-lines TheGrass.Game.Tools.RoadEditMarksDrawing 399
 class-lines TheGrass.Game.Tools.ToolPanel 341
 class-lines TheGrass.Game.Valley.RoadScenarioRunner 324
 class-lines TheGrass.Game.Valley.ValleyFrameProbe 343
-class-lines TheGrass.Game.Valley.ValleyView 326
+class-lines TheGrass.Game.Valley.ValleyView 325
 class-lines TheGrass.Presentation.Text.LanguageMetadataValidator 325
 class-lines TheGrass.Presentation.Time.StepClock 413
 class-lines TheGrass.Presentation.Tools.DitchSight 313
@@ -85,7 +85,7 @@ method-lines TheGrass.Game.Tools.TerrainToolNode.Frame() 34
 method-lines TheGrass.Game.Valley.RoadScenarioRunner.Play(RoadScenarioSet, RoadScenarioSetup, RoadScenario) 38
 method-lines TheGrass.Game.Valley.ValleyFrameProbe.Frame(int) 36
 method-lines TheGrass.Game.Valley.ValleyTools..ctor(HostedGame, CameraNode, GameTexts, ToolSelectorBar, PreviewWorker) 40
-method-lines TheGrass.Game.Valley.ValleyView.Start(HostedGame) 113
+method-lines TheGrass.Game.Valley.ValleyView.Start(HostedGame) 111
 method-lines TheGrass.Game.Valley.ValleyView._Process(double) 36
 method-lines TheGrass.Game.Valley.ValleyView._Ready() 38
 method-lines TheGrass.Game.Water.DitchWaterView.MeshOf(DitchWaterRibbon) 34

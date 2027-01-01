@@ -106,7 +106,25 @@ internal sealed class PublicationPool : ISimulationView
         }
     }
 
-    public void SetInterest(ViewInterest interest) => Volatile.Write(ref _interest, interest);
+    // Kept apart from the interest: a view that leaves and the one that replaces it may declare theirs with nothing
+    // published between them, and only the last one would be read. 1 while there is a release not taken.
+    private int _fullSnapshotReleased;
+
+    public void SetInterest(ViewInterest interest)
+    {
+        if (!interest.NeedsFullSnapshot)
+        {
+            Volatile.Write(ref _fullSnapshotReleased, 1);
+        }
+
+        Volatile.Write(ref _interest, interest);
+    }
+
+    /// <summary>
+    /// True once if the view has declared that it does not need a full snapshot since the last call. Take it after
+    /// reading the interest: a request made again is then never seen without the release before it.
+    /// </summary>
+    public bool TakeFullSnapshotRelease() => Interlocked.Exchange(ref _fullSnapshotReleased, 0) == 1;
 
     public bool TryTakeNext([NotNullWhen(true)] out StepPublication? publication)
     {
