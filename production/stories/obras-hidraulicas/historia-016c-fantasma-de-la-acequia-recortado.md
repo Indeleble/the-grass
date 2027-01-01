@@ -1,11 +1,11 @@
 # Historia 016c: El fantasma de la acequia, ya recortado en la orilla
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Visual (con lógica en Presentation)
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1287-016c
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-31 (r1242: creada al partir la 016)
 
@@ -60,7 +60,13 @@ Nada.
 
 ## Evidencias
 **Tipo**: Visual · **Exigido**: tests de lo que vive en Presentation, con el test antes, la medida y las dos capturas.
-**Fallo inicial**:
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~DitchGhostTests"`, con un fantasma solo geométrico: 13 de 17 fallan. El del criterio:
+```
+DitchGhostTests.WithTheCursorInATrench_TheGhostStopsAtTheShore
+Assert.Equal() Failure: Values differ
+Expected: 50000
+Actual:   51000
+```
 **Verde final**:
 **Capturas**:
 

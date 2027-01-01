@@ -75,6 +75,9 @@ public sealed class DitchPlanController
 
     public ToolPlan Plan => _tool.Plan;
 
+    /// <summary>What the click at the cursor would dig.</summary>
+    public DitchGhost Ghost { get; } = new();
+
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>
         !Strokes().IsEmpty && _seen.Current is { } answer && answer.Version == Plan.Version ? answer : null;

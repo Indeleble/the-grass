@@ -19,7 +19,7 @@ internal sealed class DitchHarness
 {
     private readonly TerrainHarness _ground;
 
-    public DitchHarness(bool holdTheView = false)
+    public DitchHarness(bool holdTheView = false, bool holdTheGhost = false)
     {
         _ground = new TerrainHarness { Occupancy = (byte)CellOccupancy.None };
         _ground.Register(new NoDitches());
@@ -28,20 +28,28 @@ internal sealed class DitchHarness
             Plan,
             DitchPlanController.LimitsOf(Types.Get(0)),
             new DitchSteps(0.1, 0.1, 0.05, 0.001, 0.05));
+        // The controller asks first for the executor of the view, then for that of the revalidation and then for that
+        // of the ghost.
         var asked = 0;
         var world = new DitchToolWorld(new DitchPlanEvaluator(Types, new PieceRules()), TerrainHarness.Shape)
         {
-            // The controller asks first for the executor of the view and then for that of the revalidation.
             NewExecutor = () =>
             {
-                var executor = new HeldExecutor(holdTheView && asked++ == 0);
+                var executor = new HeldExecutor((holdTheView && asked == 0) || (holdTheGhost && asked == GhostExecutor));
                 Held ??= executor;
+                if (asked++ == GhostExecutor)
+                {
+                    Ghost = executor;
+                }
+
                 return executor;
             },
         };
         Controller = new DitchPlanController(
             new DitchTool(Plan, Options, TypeId: 0), _ground.Capture, _ground.Orders, world);
     }
+
+    private const int GhostExecutor = 2;
 
     public static IContentTable<DitchType> Types { get; } = new EarthDitches();
 
@@ -54,6 +62,8 @@ internal sealed class DitchHarness
     public TerrainHarness Ground => _ground;
 
     public HeldExecutor? Held { get; private set; }
+
+    public HeldExecutor? Ghost { get; private set; }
 
     public System.Collections.Generic.List<BuildDitchCommand> Sent =>
         [.. _ground.Inbox.Submitted.Cast<BuildDitchCommand>()];
@@ -176,8 +186,12 @@ internal sealed class HeldExecutor(bool held) : IPreviewExecutor
     private readonly InlinePreviewExecutor _inline = new();
     private System.Func<PreviewResult>? _waiting;
 
+    /// <summary>How many queries it has been given.</summary>
+    public int Started { get; private set; }
+
     public void Start(System.Func<PreviewResult> job)
     {
+        Started++;
         if (held)
         {
             _waiting = job;

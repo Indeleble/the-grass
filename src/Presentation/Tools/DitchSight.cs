@@ -99,6 +99,20 @@ public sealed class DitchSight(
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _cursor) = (true, null);
 
+    /// <summary>The ghost to draw, empty with none; null while what is drawn is still right.</summary>
+    public PlanPieceSet? TakeGhost()
+    {
+        if (!feed.IsActive || feed.Cursor is not { } cursor || feed.LastPoint is not { } from)
+        {
+            return null;
+        }
+
+        var band = new PieceSetBuilder();
+        var to = ToolPlan.ToMillimetres(cursor.X, cursor.Z);
+        band.Add(StrokeBand.Outline(new[] { from, to }, options.WidthMm, shape), PlanMarkClass.Unknown);
+        return band.ToSet();
+    }
+
     /// <summary>The plan to draw, empty with no tool open; null while what is drawn is still right. The pieces are
     /// another object only when they have to be laid on the ground again.</summary>
     public DitchDrawing? TakeDrawing()

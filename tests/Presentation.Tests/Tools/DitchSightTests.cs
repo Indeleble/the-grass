@@ -386,13 +386,13 @@ public class DitchSightTests
         }
     }
 
-    private static LanguageMetadata[] Languages() =>
+    internal static LanguageMetadata[] Languages() =>
     [
         new("en", "en", null, '.', ',', ["none"], ["one", "other"]),
         new("es", "es", null, ',', '.', ["none"], ["one", "other"]),
     ];
 
-    private static TextCatalogue Catalogue()
+    internal static TextCatalogue Catalogue()
     {
         var catalogue = new TextCatalogue(LocaleData.Base().Translated, Languages());
         catalogue.SelectLanguage("en");

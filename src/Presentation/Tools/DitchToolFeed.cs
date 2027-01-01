@@ -58,6 +58,14 @@ public sealed class DitchToolFeed : ToolPlanFeed
 
     public int PlanVersion => Plan.Version;
 
+    /// <summary>The ground under the cursor, null off the ground or over the interface; before each frame.</summary>
+    public void PointAt(Vector3? ground) => Cursor = ground;
+
+    internal Vector3? Cursor { get; private set; }
+
+    internal TheGrass.Simulation.Geometry.Mm2? LastPoint =>
+        Plan.CurrentStroke.Count > 0 ? Plan.CurrentStroke[^1] : null;
+
     /// <summary>Changes when a publication brings new relief: the bands have to be laid on it again.</summary>
     public long GroundVersion { get; private set; }
 
