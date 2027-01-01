@@ -101,7 +101,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
 | 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Implementada |
 | 056 | [Cancelar junto a una acequia termina](../stories/obras-hidraulicas/historia-056-cancelar-una-obra-junto-a-una-acequia-termina.md) | Integración | S | 2 | — | Lista |
-| 057 | [Continuar un plano en cola](../stories/obras-hidraulicas/historia-057-continuar-un-plano-todavia-en-cola.md) | Lógica | M | 4 | — | Lista |
+| 057 | [Continuar un plano en cola](../stories/obras-hidraulicas/historia-057-continuar-un-plano-todavia-en-cola.md) | Lógica | M | 4 | — | Implementada |
 | 058 | [No hay acopio sobre una acequia](../stories/obras-hidraulicas/historia-058-no-hay-acopio-sobre-una-acequia.md) | Lógica | S | 4 | — | Lista |
 | 058a | [No se traza sobre un acopio](../stories/obras-hidraulicas/historia-058a-no-se-traza-una-acequia-sobre-un-acopio.md) | Lógica | S | 4 | 057 | Bloqueada (057) |
 | 059 | [La acequia no corta un cruce](../stories/obras-hidraulicas/historia-059-una-acequia-no-corta-la-explanada-de-un-cruce.md) | Lógica | S | 3 | 057, 058a | Lista |
