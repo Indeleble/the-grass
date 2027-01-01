@@ -447,11 +447,11 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 
 | Id | Gravedad | Hallazgo | Lo cierra | Estado |
 |---|---|---|---|---|
-| PJ-6 | medio | Se puede construir una pasarela que atraviesa un muro | por escribir (arreglo de caminos) | Abierto |
-| PJ-7 | medio | Acequia: la silueta de lo dibujado no se distingue en una curva demasiado cerrada; si es aún más cerrada el clic no dice nada | por escribir (obras 016f) | Abierto |
-| PJ-8 | medio | «En cola» no respeta los anchos de cada tramo | por escribir (obras 016b) | Abierto |
-| PJ-9 | menor | El panel cambia de altura y los botones se mueven bajo el cursor | por escribir (herramientas) | Abierto |
-| PJ-10 | menor | Sombra de la acequia con borde dentado y a trozos en 0,2 m con sol bajo | por escribir (obras 017f) | Abierto |
+| PJ-6 | medio | Se puede construir una pasarela que atraviesa un muro | caminos 044 | Abierto (historia Lista) |
+| PJ-7 | medio | Acequia: la silueta de lo dibujado no se distingue en una curva demasiado cerrada; si es aún más cerrada el clic no dice nada | obras 064 (silueta) y 065 (el clic) | Abierto (historia Lista) |
+| PJ-8 | medio | «En cola» no respeta los anchos de cada tramo | obras 066 | Abierto (historia Lista) |
+| PJ-9 | menor | El panel cambia de altura y los botones se mueven bajo el cursor | herramientas 163 | Abierto (historia Lista) |
+| PJ-10 | menor | Sombra de la acequia con borde dentado y a trozos en 0,2 m con sol bajo | obras 067 | Abierto (historia Lista) |
 
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 

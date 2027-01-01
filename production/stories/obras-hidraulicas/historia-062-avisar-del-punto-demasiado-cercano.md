@@ -1,7 +1,7 @@
 # Historia 062: Se avisa de por qué no se pone un punto demasiado cercano
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Bloqueada (falta contar archivos)
+> **Estado**: Partida (su criterio pasa a la [065](historia-065-un-clic-que-no-pone-nada-dice-por-que.md), 2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: S

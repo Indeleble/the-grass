@@ -111,6 +111,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 161 | [Apuntar al muro y ver el rótulo](../stories/herramientas-de-trazado/historia-161-apuntar-al-muro-y-ver-el-rotulo.md) | Presentation | UI | Hecha | 157-4 |
 | 162 | [El rótulo de la marca no queda bajo el panel](../stories/herramientas-de-trazado/historia-162-el-rotulo-de-la-marca-no-queda-bajo-el-panel.md) | Presentation | UI | Lista | 161 |
 | 162-2 | [El rótulo en caminos y acequias](../stories/herramientas-de-trazado/historia-162-2-el-rotulo-en-caminos-y-acequias.md) | Presentation | UI | Lista | 162 |
+| 163 | [Los botones del panel no se mueven](../stories/herramientas-de-trazado/historia-163-los-botones-del-panel-no-se-mueven.md) | Game | UI | Lista | — |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Hecha | 079b |
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
 | 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |

@@ -108,8 +108,12 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 059 | [La acequia no corta un cruce](../stories/obras-hidraulicas/historia-059-una-acequia-no-corta-la-explanada-de-un-cruce.md) | Lógica | S | 3 | 057, 058a | Hecha |
 | 060 | [El soak construye obras](../stories/obras-hidraulicas/historia-060-el-soak-construye-zanjas-muros-y-acequias.md) | Integración | M | por contar | 056, 057, 058, 058a, 059 | Bloqueada (059) |
 | 061 | [El plano señala la cara que falla](../stories/obras-hidraulicas/historia-061-el-plano-senala-la-cara-que-falla.md) | Visual | por estimar | por contar | — | Bloqueada (por detallar) |
-| 062 | [Aviso del punto demasiado cercano](../stories/obras-hidraulicas/historia-062-avisar-del-punto-demasiado-cercano.md) | UI | S | por contar | 016a | Bloqueada (contar archivos) |
+| 062 | [Aviso del punto demasiado cercano](../stories/obras-hidraulicas/historia-062-avisar-del-punto-demasiado-cercano.md) | UI | S | — | — | Partida (la recoge la 065) |
 | 063 | [Tests de que el agua se invierte](../stories/obras-hidraulicas/historia-063-tests-de-que-el-agua-se-invierte.md) | Lógica | S | 0 | — | Lista |
+| 064 | [La silueta de lo dibujado se distingue](../stories/obras-hidraulicas/historia-064-la-silueta-de-lo-dibujado-se-distingue.md) | Visual | S | 5 | — | Lista |
+| 065 | [Un clic que no pone nada dice por qué](../stories/obras-hidraulicas/historia-065-un-clic-que-no-pone-nada-dice-por-que.md) | UI | S | 3 | — | Lista |
+| 066 | [«En cola» respeta los anchos](../stories/obras-hidraulicas/historia-066-en-cola-respeta-el-ancho-de-cada-trazo.md) | Visual | S | 3 | — | Lista |
+| 067 | [La sombra de la acequia no sale rota](../stories/obras-hidraulicas/historia-067-la-sombra-de-la-acequia-no-sale-rota.md) | Visual | S | 1 | — | Lista |
 | 047 | [Dato del largo mínimo](../stories/obras-hidraulicas/historia-047-dato-del-largo-minimo-de-cara.md) | Datos | S | 4 | 010 | Hecha |
 | 048 | [Las caras cortas cuentan como el mínimo](../stories/obras-hidraulicas/historia-048-las-caras-cortas-cuentan-como-el-minimo.md) | Lógica | S | 4 | 047 | Hecha |
 | 049 | [El caudal no depende de los subpasos](../stories/obras-hidraulicas/historia-049-la-difusion-y-los-subpasos-en-las-acequias.md) | Lógica | M | por contar | 010 | Lista |
