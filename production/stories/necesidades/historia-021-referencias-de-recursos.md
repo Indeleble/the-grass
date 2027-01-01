@@ -1,6 +1,6 @@
 # Historia 021: Las necesidades validan los recursos que citan
 
-> **Épica**: necesidades · **Estado**: Bloqueada (por la 018, tanda A5, sin integrar; comparten `NeedsRules.cs`) · **Capa**: Núcleo · **Tipo**: Datos · **Estimación**: S
+> **Épica**: necesidades · **Estado**: Lista · **Capa**: Núcleo · **Tipo**: Datos · **Estimación**: S
 > **Origen**: tanda A6 de `triaje-deuda-y-errores-2026-12-24.md`. **Paga**: TD-279, TD-293, TD-407
 > **Especificación**: `docs/10-sistemas/colonos/necesidades/especificacion.md` (aprobada), pruebas CA-01, CA-26 y CA-62 · **ADR**: ADR-0007 (aprobado)
 > **Cambia la simulación**: no (rechaza datos erróneos al arrancar).

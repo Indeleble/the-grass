@@ -21,7 +21,7 @@
 - TD-284: se rechaza en la carga, en vez de añadir una causa de muerte genérica (ampliaría el conjunto cerrado de ciclo de vida).
 - [PREGUNTA: aplicada la recomendada] Fuente `activity` (hallazgo 2 de la revisión previa): se rechaza en la carga cualquier actividad distinta de `sleep` y una segunda necesidad servida por una actividad, en vez de recuperar varias (hoy solo dormir recupera, y solo la primera declarada).
 
-- [PREGUNTA: aplicada la recomendada] Hallazgo 3: una `condition` con cualquier fuente (no solo `activity`) se rechaza en la carga. La especificación (reglas 61 y 62) solo da fuente a las necesidades con nivel, y con `resource_tag` la simulación podía tomarla por la del calor.
+- [PREGUNTA: aplicada la recomendada] Hallazgo 3: una `condition` con cualquier fuente (no solo `activity`) se rechaza en la carga. La especificación (regla 1, líneas 61 y 62) solo da fuente a las necesidades con nivel, y con `resource_tag` la simulación podía tomarla por la del calor.
 
 ## Archivos (6, recontados)
 `src/Content/NeedsScheduleRules.cs`, `src/Content/NeedsTyping.cs`, `src/Content/NeedsRules.cs`, `src/Simulation/Settlers/Needs/DeprivationDeath.cs`, `ExhaustedRest.cs`, `NeedsStepProcess.cs`. `NeedsDefinition.cs` (citado por el triaje) no hace falta.
