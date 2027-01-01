@@ -25,6 +25,15 @@ public sealed record DitchLimits(
 public sealed record DitchSteps(
     double WidthStepM, double DepthStepM, double IntakeStepM, double SlopeStepMPerM, double MaxSlopeMPerM);
 
+/// <summary>A value of the ditch the player moves with a pair of buttons.</summary>
+public enum DitchOption
+{
+    Width,
+    Depth,
+    Intake,
+    Slope,
+}
+
 /// <summary>
 /// The width, depth, intake and slope of the next ditch (rules 31 and 32 of the extension of the trace tools). Each
 /// change is a step of the plan, and the values outlast it. A new width or depth cuts the stroke in progress; a new
@@ -79,21 +88,29 @@ public sealed class DitchOptions
     /// <summary>Fall of the bed per metre of ditch.</summary>
     public Ratio Slope => Bed.Slope;
 
-    public void Widen() => SetWidth(Up(WidthMm, _width));
+    public void Widen() => Raise(DitchOption.Width);
 
-    public void Narrow() => SetWidth(Down(WidthMm, _width));
+    public void Narrow() => Lower(DitchOption.Width);
 
-    public void Deepen() => SetDepth(Up(Depth, _depth));
+    public void Deepen() => Raise(DitchOption.Depth);
 
-    public void Shallow() => SetDepth(Down(Depth, _depth));
+    public void Shallow() => Lower(DitchOption.Depth);
 
-    public void DeepenIntake() => SetIntake(Up(IntakeDepth, _intakeRange));
+    public void DeepenIntake() => Raise(DitchOption.Intake);
 
-    public void ShallowIntake() => SetIntake(Down(IntakeDepth, _intakeRange));
+    public void ShallowIntake() => Lower(DitchOption.Intake);
 
-    public void Steepen() => SetSlope(Up(SlopeUnits, _slopeRange));
+    public void Steepen() => Raise(DitchOption.Slope);
 
-    public void Flatten() => SetSlope(Down(SlopeUnits, _slopeRange));
+    public void Flatten() => Lower(DitchOption.Slope);
+
+    public bool CanLower(DitchOption option) => ValueOf(option) > RangeOf(option).Min;
+
+    public bool CanRaise(DitchOption option) => ValueOf(option) < RangeOf(option).Max;
+
+    public void Lower(DitchOption option) => Set(option, Down(ValueOf(option), RangeOf(option)));
+
+    public void Raise(DitchOption option) => Set(option, Up(ValueOf(option), RangeOf(option)));
 
     /// <summary>Puts or takes off "at one height" on the whole stroke in progress, without cutting it.</summary>
     public void SetLevel(bool isLevel)
@@ -115,6 +132,43 @@ public sealed class DitchOptions
 
     // With a plan of another sub-tool the keys of the ditch do nothing to it (rule 6).
     private bool HasAnotherPlan => _plan.SubTool is { } drawn && drawn != SubTool.Ditch;
+
+    private int ValueOf(DitchOption option) => option switch
+    {
+        DitchOption.Width => WidthMm,
+        DitchOption.Depth => Depth,
+        DitchOption.Intake => IntakeDepth,
+        DitchOption.Slope => SlopeUnits,
+        _ => throw new ArgumentOutOfRangeException(nameof(option), option, null),
+    };
+
+    private (int Min, int Max, int Step) RangeOf(DitchOption option) => option switch
+    {
+        DitchOption.Width => _width,
+        DitchOption.Depth => _depth,
+        DitchOption.Intake => _intakeRange,
+        DitchOption.Slope => _slopeRange,
+        _ => throw new ArgumentOutOfRangeException(nameof(option), option, null),
+    };
+
+    private void Set(DitchOption option, int next)
+    {
+        switch (option)
+        {
+            case DitchOption.Width:
+                SetWidth(next);
+                break;
+            case DitchOption.Depth:
+                SetDepth(next);
+                break;
+            case DitchOption.Intake:
+                SetIntake(next);
+                break;
+            default:
+                SetSlope(next);
+                break;
+        }
+    }
 
     private void SetWidth(int next)
     {

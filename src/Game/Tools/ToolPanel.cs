@@ -83,6 +83,8 @@ public partial class ToolPanel : Control, IModalDialog
     private readonly List<Label> _costLines = [];
     private Control _panel = null!;
     private ToolPanelModeButtons _planModes = null!;
+    // Null until the ditch tool is mounted.
+    private ToolPanelDitchOptions? _ditchOptions;
     private ToolPanelDialog _dialog = null!;
     private Button _confirm = null!;
     private Button _undo = null!;
@@ -196,6 +198,11 @@ public partial class ToolPanel : Control, IModalDialog
         Visible = true;
     }
 
+    /// <summary>Adds the rows of the options of the ditch, under the sub-tools. After <see cref="Attach"/>.</summary>
+    public void AddDitchOptions(DitchOptions options, DitchSight sight) =>
+        _ditchOptions = new ToolPanelDitchOptions(
+            GetNode<Control>("Panel/Box/SubTools"), options, sight, _catalogue!);
+
     public override void _ExitTree() => _language?.Dispose();
 
     /// <summary>What the panel shows of the plan from now on.</summary>
@@ -262,6 +269,7 @@ public partial class ToolPanel : Control, IModalDialog
     private void ShowSubTools(ToolSelector selector, ToolKind tool)
     {
         _cancelOrder.Visible = tool == ToolKind.Terrain;
+        _ditchOptions?.Show(tool == ToolKind.Ditches);
         foreach (var (button, buttonTool, sub, _) in _subTools)
         {
             button.Visible = buttonTool == tool;
@@ -279,6 +287,7 @@ public partial class ToolPanel : Control, IModalDialog
         }
 
         _planModes.Retext(catalogue);
+        _ditchOptions?.Invalidate();
         _confirm.Text = catalogue.Text(ConfirmKey);
         _undo.Text = catalogue.Text(UndoKey);
         _redo.Text = catalogue.Text(RedoKey);

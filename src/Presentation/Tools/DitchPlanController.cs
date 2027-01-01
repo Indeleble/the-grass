@@ -71,9 +71,13 @@ public sealed class DitchPlanController
         _preview = new DitchPreview(world.Evaluator);
         _seen = new PreviewQuery<DitchPlan>(_preview, newExecutor());
         _confirmation = new DitchConfirmation(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()), orders);
+        Ghost = new DitchGhost(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()));
     }
 
     public ToolPlan Plan => _tool.Plan;
+
+    /// <summary>What the click at the cursor would dig.</summary>
+    public DitchGhost Ghost { get; }
 
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>
@@ -130,7 +134,7 @@ public sealed class DitchPlanController
             return;
         }
 
-        if (RegionArrived() && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
+        if (HasArrived(_region) && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask();
         }
@@ -153,6 +157,7 @@ public sealed class DitchPlanController
     {
         _servedRegion = builtFor.IsDefault ? [] : builtFor;
         _stale = true;
+        Ghost.PublicationApplied();
     }
 
     /// <summary>What the orders of the player became; every publication, also with the tool closed.</summary>
@@ -165,8 +170,7 @@ public sealed class DitchPlanController
     public ImmutableArray<int> DeclareRegion()
     {
         _ = Strokes();
-        _capture.Declare(_chunks.AsSpan(), ViewInterest.None);
-        _region = _capture.Region;
+        _region = Declare(_chunks);
         return _region;
     }
 
@@ -176,7 +180,43 @@ public sealed class DitchPlanController
     {
         var strokes = Strokes();
 
-        return strokes.IsEmpty ? null : new(strokes, new DitchPlan([.. strokes.Select(TraceOf)]));
+        return strokes.IsEmpty ? null : new(strokes, PlanOf(strokes));
+    }
+
+    /// <summary>The traces of those strokes that finishing them would keep.</summary>
+    internal DitchPlan PlanOf(IEnumerable<PlanStroke> strokes) =>
+        new([.. strokes.Where(Plan.WouldKeep).Select(TraceOf)]);
+
+    /// <returns>The chunks the capture holds for a query about strokes on those plan chunks, to be received from the
+    /// publication before asking. It also leaves them in the capture builder.</returns>
+    internal ImmutableArray<int> Declare(ImmutableArray<int> chunks)
+    {
+        _capture.Declare(chunks.AsSpan(), ViewInterest.None);
+        return _capture.Region;
+    }
+
+    /// <summary>Whether the latest publication was built with all those chunks.</summary>
+    internal bool HasArrived(ImmutableArray<int> region)
+    {
+        foreach (var chunk in region)
+        {
+            if (_servedRegion.BinarySearch(chunk) < 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    internal CaptureSignature SignatureOf(ImmutableArray<int> chunks) => _capture.Signature(chunks.AsSpan());
+
+    // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
+    internal PreviewCapture CaptureOf(ImmutableArray<int> chunks)
+    {
+        var built = _capture.Build(chunks.AsSpan());
+
+        return new(new DitchReaders(built.Capture, built.Error), built.Capture?.Step ?? 0);
     }
 
     internal DitchPlanPreview? DetailOf(PreviewResult answer) => _preview.DetailOf(answer);
@@ -184,13 +224,11 @@ public sealed class DitchPlanController
     internal PreviewResult? Seen =>
         _seen.Current is { Succeeded: true } current && current.Version == Plan.Version ? current : null;
 
-    // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
     internal PreviewCapture LatestCapture()
     {
         _ = Strokes();
-        var built = _capture.Build(_chunks.AsSpan());
 
-        return new(new DitchReaders(built.Capture, built.Error), built.Capture?.Step ?? 0);
+        return CaptureOf(_chunks);
     }
 
     // A stroke that is evaluated has two points or more, and so the size and the bed of its sub-tool.
@@ -229,19 +267,6 @@ public sealed class DitchPlanController
 
     private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
 
-    private bool RegionArrived()
-    {
-        foreach (var chunk in _region)
-        {
-            if (_servedRegion.BinarySearch(chunk) < 0)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     // What finishing would drop is not evaluated; its chunks are declared, to have them when the next point comes.
     private ImmutableArray<PlanStroke> Strokes()
     {
@@ -257,7 +282,7 @@ public sealed class DitchPlanController
     }
 
     // Around each part: half the width of the ditch, the cell beside it and how far its arc leaves the chord.
-    private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
+    internal ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
         foreach (var stroke in strokes)

@@ -23,7 +23,7 @@ public class DitchToolFeedTests
     public DitchToolFeedTests()
     {
         _view = new RecordingView(_ditch.Ground.View);
-        _feed = new DitchToolFeed(_view, _ditch.Controller, TerrainHarness.Shape);
+        _feed = new DitchToolFeed(_view, _ditch.Controller);
         _terrain = new TerrainToolFeed(_feed, _ditch.Ground.Controller);
         var world = new RoadToolWorld(null, _ => throw new NotSupportedException(), TerrainHarness.Shape, 0);
         var roads = new RoadPlanController(_roadPlan, _ditch.Ground.Capture, _ditch.Ground.Orders, world);
@@ -195,110 +195,16 @@ public class DitchToolFeedTests
     }
 
     [Fact]
-    public void TheBandOfEachStroke_IsAsWideAsTheDitchAndOfNoClass()
-    {
-        _ditch.DrawStroke((40, 41), (50, 41));
-        _ditch.Draw((40, 45), (50, 45));
-        Frame(ToolKind.Ditches);
-
-        var drawing = _feed.TakeDrawing();
-
-        Assert.NotNull(drawing);
-        Assert.False(drawing.IsPending);
-        Assert.Equal(2, drawing.Pieces.Pieces.Length);
-        Assert.All(drawing.Pieces.Pieces, piece => Assert.Equal(PlanMarkClass.Unknown, piece.Class));
-        Assert.Equal(
-            [40_750, 41_250, 44_750, 45_250],
-            drawing.Pieces.Vertices.Select(vertex => vertex.Z).Distinct().Order());
-    }
-
-    [Fact]
-    public void TheBand_IsGivenOncePerChange_AndAsPendingWithAnotherToolOpen()
-    {
-        _ditch.DrawStroke((40, 41), (50, 41));
-        Frame(ToolKind.Ditches);
-        var first = _feed.TakeDrawing();
-        Frame(ToolKind.Ditches);
-        Assert.NotNull(first);
-        Assert.Null(_feed.TakeDrawing());
-
-        Frame(ToolKind.Terrain);
-        var faded = _feed.TakeDrawing();
-
-        Assert.True(faded?.IsPending);
-        Assert.Same(first.Pieces, faded!.Pieces);
-    }
-
-    [Fact]
-    public void WithNoToolOpen_ThePlanIsNotDrawn_AndComesBackOnOpeningAnyTool()
-    {
-        _ditch.DrawStroke((40, 41), (50, 41));
-        Frame(ToolKind.Terrain);
-        _feed.TakeDrawing();
-
-        Frame(null);
-        var closed = _feed.TakeDrawing();
-        Frame(null);
-        var stillClosed = _feed.TakeDrawing();
-        Frame(ToolKind.Roads);
-        var reopened = _feed.TakeDrawing();
-
-        Assert.NotNull(closed);
-        Assert.Empty(closed.Pieces.Pieces);
-        Assert.Null(stillClosed);
-        Assert.NotNull(reopened);
-        Assert.True(reopened.IsPending);
-        Assert.Single(reopened.Pieces.Pieces);
-    }
-
-    [Theory]
-    [InlineData(ToolKind.Ditches)]
-    [InlineData(ToolKind.Terrain)]
-    public void OnNewGround_TheBandIsGivenAgainOnceAsAnotherSet(ToolKind open)
-    {
-        _ditch.DrawStroke((40, 41), (50, 41));
-        Frame(open);
-        var before = _feed.TakeDrawing();
-
-        _ditch.Ground.PublishStep();
-        TakeAll();
-        Frame(open);
-        var after = _feed.TakeDrawing();
-
-        // The view only lays the pieces on the ground again when they are another object.
-        Assert.NotNull(before);
-        Assert.NotNull(after);
-        Assert.NotSame(before.Pieces, after.Pieces);
-        Assert.Equal(before.Pieces.Vertices, after.Pieces.Vertices);
-        Assert.Null(_feed.TakeDrawing());
-    }
-
-    [Fact]
-    public void OnNewGround_WithNothingDrawn_NothingIsGiven()
-    {
-        Frame(ToolKind.Ditches);
-        _feed.TakeDrawing();
-
-        _ditch.Ground.PublishStep();
-        TakeAll();
-        Frame(ToolKind.Ditches);
-
-        Assert.Null(_feed.TakeDrawing());
-    }
-
-    [Fact]
     public void AFrameWithNothingNew_DeclaresNothingAndAllocatesNothing()
     {
         Answered();
         var interests = _view.Interests.Count;
-        _feed.TakeDrawing();
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         var changed = false;
         for (var frame = 0; frame < 100; frame++)
         {
             changed |= _feed.Frame(ToolKind.Ditches);
-            changed |= _feed.TakeDrawing() is not null;
         }
 
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);

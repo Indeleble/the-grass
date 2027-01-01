@@ -376,3 +376,9 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | L1 | menor | El medidor de la 017a falla en silencio si cambia el texto del sombreador (`DugTrial.Gpu.cs:156`) | criterio de obras 017f (toca el dibujo de la acequia) | Apuntado |
 | L2 | menor | Dos comentarios que ya no son ciertos (`terrain_surface.gdshader:567` y `:680`) | vegetación 040b-3 (toca ese sombreador) | Apuntado |
 | L3 | menor | `DitchSurvey` debería ir en su propio archivo (`BuildDitchHandler.cs:107`) | obras 015g (toca ese archivo) | Apuntado |
+
+## Previa de obras 016c (2027-01-01)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| L4 | menor | El texto junto al cursor queda tapado por el panel de la herramienta o cortado en el borde derecho de la pantalla (`TrenchOverlay.ShowLabel`, común a zanja y acequia; visto en el juego a 1280×720) | criterio de obras 016g (jugar las acequias) | Apuntado |

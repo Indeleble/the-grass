@@ -42,8 +42,7 @@ internal sealed class ValleyTools
     private readonly int? _footbridgeTypeId;
     private readonly TerrainTool _terrain;
     private readonly TerrainToolFeed _terrainFeed;
-    private readonly ToolPlan _ditchPlan;
-    private readonly DitchToolFeed _ditchFeed;
+    private readonly ValleyDitchTool _ditches;
     // Set on mounting, before any click can ask the height of the ground.
     private TerrainHeightSampler? _ground;
 
@@ -70,9 +69,7 @@ internal sealed class ValleyTools
         _editSight = new RoadEditSight(_edit, _footbridgeTypeId);
         // Demolishing walls is of Edit too (story 157-2).
         _walls = new WallDemolitionController(game.Session.PlayerInbox, game.RoadWorld.Shape);
-        // The spacing of the terrain strokes: the ditches have no value of their own in data/ and are drawn at the same
-        // scale. A point closer than that to the one before is not placed.
-        _ditchPlan = new ToolPlan(BaseGameContent.DrawingTool(game.Content).MinTerrainPointSpacingMm);
+        _ditches = new ValleyDitchTool(game, camera, texts, toolBar, worker);
         Selector = ToolSelectorOf(new RoadToolSlot(RoadsPlan, _editSight, _edit, _walls), terrainPlan);
         var trench = TrenchOptionsOf(terrainPlan);
         var capture = CaptureBuilderOf();
@@ -85,8 +82,8 @@ internal sealed class ValleyTools
             Wall = WallOptionsOf(terrainPlan, options),
         };
         // The ditch feed goes under the terrain one, as that one does under the roads one.
-        _ditchFeed = DitchToolFeedOf(capture);
-        _terrainFeed = TerrainToolFeedOf(capture);
+        var ditchFeed = _ditches.FeedUnder(_networkTap, capture);
+        _terrainFeed = TerrainToolFeedOf(ditchFeed, capture);
         RoadsFeed = RoadToolFeedOf(capture);
         LayFootbridges();
     }
@@ -128,10 +125,7 @@ internal sealed class ValleyTools
         var terrain = TerrainToolSetupOf(ground, wallGround);
         terrainNode.Attach(terrain);
         terrainNode.DialogGuard = dialogGuard;
-        var ditchNode = new DitchToolNode { Name = "DitchTool" };
-        terrainNode.AddSibling(ditchNode);
-        ditchNode.Attach(DitchToolSetupOf(ground));
-        ditchNode.DialogGuard = dialogGuard;
+        _ditches.Mount(ground, Selector, dialogGuard, terrainNode);
         return new MountedTools(
             session, road.Marks, _terrainFeed, terrain.Sight, terrain.Walls, wallGround, _walls);
     }
@@ -163,7 +157,7 @@ internal sealed class ValleyTools
 
     // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
     private ToolSelector ToolSelectorOf(RoadToolSlot roads, ToolPlan terrainPlan) =>
-        new(roads, terrainPlan, _controls.Catalogue.Profiles, _ditchPlan);
+        new(roads, terrainPlan, _controls.Catalogue.Profiles, _ditches.Plan);
 
     // The ends start as the drawing tools data say, over the relief as it is drawn (story 110b).
     private void LayFootbridges() => RoadsPlan.LayFootbridges(FootbridgeDrawing.Over(
@@ -203,7 +197,7 @@ internal sealed class ValleyTools
         return new WallOptions(plan, limits, () => options.SubTool);
     }
 
-    private TerrainToolFeed TerrainToolFeedOf(CaptureBuilder capture)
+    private TerrainToolFeed TerrainToolFeedOf(ISimulationView under, CaptureBuilder capture)
     {
         var planning = _game.Session.RoadPlanning;
         var world = new TerrainToolWorld(
@@ -212,38 +206,7 @@ internal sealed class ValleyTools
             NewExecutor = () => new ThreadPreviewExecutor(_worker),
         };
         var orders = new OrderTracker(_game.Session.PlayerInbox);
-        return new TerrainToolFeed(_ditchFeed, new TerrainPlanController(_terrain, capture, orders, world));
-    }
-
-    // The limits of a ditch are those of its type, and the steps of its options those of the drawing tools data.
-    private DitchToolFeed DitchToolFeedOf(CaptureBuilder capture)
-    {
-        var ditch = BaseGameContent.ToolDitch(_game.Content);
-        var drawing = BaseGameContent.DrawingTool(_game.Content);
-        var options = new DitchOptions(
-            _ditchPlan,
-            DitchPlanController.LimitsOf(ditch.Types.Get(ditch.TypeId)),
-            new DitchSteps(
-                drawing.DitchWidthStepM, drawing.DitchDepthStepM, drawing.DitchIntakeStepM,
-                drawing.DitchSlopeStepMPerM, drawing.MaxDitchSlopeMPerM));
-        var shape = _game.RoadWorld.Shape;
-        var world = new DitchToolWorld(ditch.EvaluatorWith(_game.Session.RoadPlanning.Rules), shape)
-        {
-            NewExecutor = () => new ThreadPreviewExecutor(_worker),
-        };
-        var controller = new DitchPlanController(
-            new DitchTool(_ditchPlan, options, ditch.TypeId), capture,
-            new OrderTracker(_game.Session.PlayerInbox), world);
-        return new DitchToolFeed(_networkTap, controller, shape);
-    }
-
-    private DitchToolSetup DitchToolSetupOf(TerrainHeightSampler ground)
-    {
-        var layout = _game.TerrainLayout;
-        var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(_game.Content));
-        return new DitchToolSetup(
-            _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, Selector,
-            _ditchPlan, _ditchFeed, _toolBar.Panel, ground, (float)layout.CellSideMetres, _worker, PlanViewOf());
+        return new TerrainToolFeed(under, new TerrainPlanController(_terrain, capture, orders, world));
     }
 
     private TerrainToolSetup TerrainToolSetupOf(TerrainHeightSampler ground, WallGround wallGround)
