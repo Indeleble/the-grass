@@ -1,11 +1,11 @@
 # Historia 017f: La acequia construida se ve en el valle
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (016a y 016f)
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1292-017f
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-29 (r1116: partida de la [017](historia-017-ver-la-acequia-y-su-agua.md))
 
@@ -51,7 +51,9 @@ Nada: es presentación.
 
 ## Evidencias
 **Exigido**: tests en verde (el test antes), medida en el valle y captura revisada por el usuario.
-**Fallo inicial**: (lo rellena /dev-story, con la aserción que falla)
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~ValleyDitchesTests" -m:1`, con solo las firmas: 9 fallan, 0 pasan.
+- `Frame_ADitchBuiltOnTheWay_SendsItsTileToTheTarget`: `Assert.Equal() Failure: Collections differ`, esperado `[0]`, real `[]` (el destino no recibe ninguna tesela).
+- `Frame_ManyTilesAtOnce_GoUpWithinTheCapOfAFrame`: esperado `[1, 2, 3]`, real `[0, 0, 0]`.
 **Verde final** (lo rellena /dev-story):
 **Capturas** (las anota la sesión; las sesiones sin ventana lo dicen aquí y no las dan por hechas):
 

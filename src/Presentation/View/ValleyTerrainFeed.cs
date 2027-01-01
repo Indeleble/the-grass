@@ -31,6 +31,8 @@ public readonly record struct ValleyConsumers
     public GreeneryFeed? Greenery { get; init; }
 
     public ValleyDug? Dug { get; init; }
+
+    public ValleyDitches? Ditches { get; init; }
 }
 
 /// <summary>

@@ -25,6 +25,19 @@ public sealed class ValleyDitches
         _cutter = new DitchRibbonCutter(settings, ground);
     }
 
+    /// <summary>As the valley needs it: the tiles of the ditches go to the card too.</summary>
+    public ValleyDitches(
+        DugFieldSettings settings, TerrainHeightSampler ground, IDugFieldTarget target, int tilesPerFrameMax)
+        : this(settings, ground)
+    {
+    }
+
+    /// <summary>The handler of <see cref="ViewMirror.ChunkApplied"/>.</summary>
+    public void OnChunkApplied(LayerId layer, int chunkIndex) => throw new NotImplementedException();
+
+    /// <summary>Spends one frame.</summary>
+    public void Frame() => throw new NotImplementedException();
+
     /// <summary>Takes the ditches of a publication; without new ones it does nothing.</summary>
     /// <returns>The chunks whose ribbon is another or is gone, ascending.</returns>
     public IReadOnlyList<int> Apply(StepPublication publication) => Remake(_mirror.Apply(publication));
