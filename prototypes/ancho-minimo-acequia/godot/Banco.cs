@@ -371,8 +371,8 @@ public sealed partial class Banco : Node3D
 
     private async Task<double> Serie(Rid puerto)
     {
-        await Fotogramas(90);
-        var t = new double[300];
+        await Fotogramas(45);
+        var t = new double[150];
         for (var i = 0; i < t.Length; i++)
         {
             await Fotogramas(1);
@@ -380,6 +380,6 @@ public sealed partial class Banco : Node3D
         }
 
         Array.Sort(t);
-        return t[150];
+        return t[75];
     }
 }

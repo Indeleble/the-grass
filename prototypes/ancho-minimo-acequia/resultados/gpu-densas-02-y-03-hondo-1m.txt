@@ -1,0 +1,7 @@
+042: gpu (1920, 1080) NVIDIA GeForce RTX 4070 Laptop GPU
+042: gpu;2;densas a 40 m;con acequias;1.91 ms (1.90 a 1.92)
+042: gpu;2;densas a 40 m;sin acequias;0.88 ms (0.88 a 0.88)
+042: gpu;2;densas a 10 m;con acequias;2.02 ms (2.01 a 2.02)
+042: gpu;2;densas a 10 m;sin acequias;0.98 ms (0.98 a 0.99)
+042: gpu;2;densas a ras;con acequias;1.95 ms (1.94 a 1.95)
+042: gpu;2;densas a ras;sin acequias;0.79 ms (0.79 a 0.79)

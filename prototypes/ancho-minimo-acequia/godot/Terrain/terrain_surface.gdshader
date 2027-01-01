@@ -797,9 +797,16 @@ vec3 dug_wall_normal(vec2 world, float sample_m, float land, vec2 land_slope) {
  vec2 x = vec2(sample_m, 0.0);
  vec2 z = vec2(0.0, sample_m);
  vec2 turn = land_slope * sample_m;
+#if DITCH_MODE == 0
  vec2 rise = vec2(
  carving_floor(carving_at(world + x, land + turn.x), land + turn.x) - carving_floor(carving_at(world - x, land - turn.x), land - turn.x),
  carving_floor(carving_at(world + z, land + turn.y), land + turn.y) - carving_floor(carving_at(world - z, land - turn.y), land - turn.y));
+#else
+ // Prototype 042: only what has been dug has walls, so the ditches are not read here.
+ vec2 rise = vec2(
+ min(dug_height(dug_field(world + x)), land + turn.x) - min(dug_height(dug_field(world - x)), land - turn.x),
+ min(dug_height(dug_field(world + z)), land + turn.y) - min(dug_height(dug_field(world - z)), land - turn.y));
+#endif
  return normalize(vec3(-rise.x, 2.0 * sample_m, -rise.y));
 }
 
@@ -819,6 +826,7 @@ vec3 carving_normal(Carving carving, vec2 world, float land, vec2 land_slope) {
  return normalize(vec3(-field.z, 1.0, -field.w));
 }
 
+#if DITCH_MODE == 0
 // Where the ray that enters the uploaded ground at `seen` meets the drawn shapes; `carving` enters as that of the entry
 // and leaves as that of the point met. `land_slope` is how the uploaded ground goes on from the entry.
 vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Carving carving) {
@@ -867,6 +875,103 @@ vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Ca
  return at;
 }
 
+#else
+// carving_step where there are no ditches.
+float dug_step(vec4 dug, float gap, vec3 ray, float land_steepness) {
+ float closing = max(-ray.y, DUG_FALL_MIN) + (dug_bank_slope + land_steepness) * length(ray.xz);
+ float advance = max(length(ray.xz), DUG_FALL_MIN);
+ float longest = DUG_ADVANCE_MAX_M / advance;
+ float safe = gap / closing;
+ if (dug.x >= -dug_toe_m) {
+  return min(safe, longest);
+ }
+ return min(max(safe, min(gap / max(-ray.y, DUG_FALL_MIN), (-dug.x - dug_toe_m) / advance)), longest);
+}
+
+// Where the ray that enters the uploaded ground at `seen` meets the drawn shapes; `carving` enters as that of the entry
+// and leaves as that of the point met. `land_slope` is how the uploaded ground goes on from the entry.
+vec3 carving_walk(vec3 seen, vec3 ray, vec2 land_slope, float across_m, inout Carving carving) {
+ float lid = seen.y;
+ vec2 start = seen.xz;
+ vec3 at = seen;
+ vec3 above = seen;
+ float gap = at.y - carving_floor(carving, lid);
+ float hit = carving_hit_m(carving, across_m);
+ int steps = dug_ray_steps_max;
+ int i = 0;
+ // Prototype 042: over the tiles without ditches the ray follows what has been dug and nothing else, which spares the
+ // code of the ditches where there are none.
+ bool has_ditches = ditch_tile_at(start);
+ vec4 dug = carving.dug;
+ for (; i < steps && !has_ditches && gap >= hit; i++) {
+  above = at;
+  at += ray * dug_step(dug, gap, ray, length(land_slope));
+  dug = dug_field(at.xz);
+  gap = at.y - min(dug_height(dug), lid + dot(land_slope, at.xz - start));
+  has_ditches = ditch_tile_at(at.xz);
+ }
+ if (!has_ditches) {
+  if (gap < -hit) {
+   for (int n = 0; n < DUG_BISECTIONS; n++) {
+    vec3 middle = 0.5 * (above + at);
+    vec4 there = dug_field(middle.xz);
+    if (middle.y < min(dug_height(there), lid + dot(land_slope, middle.xz - start))) {
+     at = middle;
+     dug = there;
+    } else {
+     above = middle;
+    }
+   }
+  }
+  carving = Carving(dug, no_ditch());
+  return at;
+ }
+ if (i > 0) {
+  float land = lid + dot(land_slope, at.xz - start);
+  carving = carving_at(at.xz, land);
+  gap = at.y - carving_floor(carving, land);
+  hit = carving_hit_m(carving, across_m);
+ }
+ for (; i < steps || (i < ditch_ray_steps_max && carving.ditch.near); i++) {
+  if (gap < hit) {
+   break;
+  }
+  above = at;
+  at += ray * carving_step(carving, gap, ray, length(land_slope));
+  float land = lid + dot(land_slope, at.xz - start);
+  carving = carving_at(at.xz, land);
+  gap = at.y - carving_floor(carving, land);
+  hit = carving_hit_m(carving, across_m);
+ }
+
+ bool is_by_ditch = carving.ditch.near;
+ // Out of steps by a ditch, along its bed or its bank: down to the ground, never a point in the air.
+ if (is_by_ditch && gap >= hit) {
+  at.y -= gap;
+  gap = 0.0;
+ }
+
+ // Past the ground, at a wall or where the bottom changes: back to where the ray crossed it. By a ditch, whose tolerance
+ // grows with the pixel, also when it is only a little past.
+ if (gap < (is_by_ditch ? 0.0 : -hit)) {
+  for (int i = 0; i < DUG_BISECTIONS; i++) {
+   vec3 middle = 0.5 * (above + at);
+   float land = lid + dot(land_slope, middle.xz - start);
+   Carving there = carving_at(middle.xz, land);
+   float there_gap = middle.y - carving_floor(there, land);
+   if (there_gap < 0.0) {
+    at = middle;
+    carving = there;
+   } else {
+    above = middle;
+   }
+  }
+ }
+ return at;
+}
+
+#endif
+
 // Where the sun that enters a ditch ends in its shadow maps. The ground around the mouth casts the whole shadow of a ditch,
 // so any end under the ground will do, and nothing looks for the exact one: never above it, or the ditch would shade
 // itself, and no further than a step, or the light would go through to a ditch beside.
@@ -886,11 +991,10 @@ vec3 ditch_shadow_walk(vec3 seen, vec3 ray, vec2 land_slope, Carving carving) {
 // True where the pixel is dug: then `seen` enters as the point of the uploaded ground and leaves as the point seen, with
 // the colour and the normal (world) of what is there, and whether it is a ditch. `pixel_m` is what a pixel covers of the ground and `across_m` what
 // it covers across the ray, which a grazing one does not stretch.
-bool dug_paint(bool is_shadow, inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, float across_m,
+bool dug_paint(Carving carving, bool is_shadow, inout vec3 seen, vec3 ray, vec3 land_normal, float pixel_m, float across_m,
   inout vec3 colour, out vec3 normal, out bool is_ditch) {
  normal = land_normal;
  is_ditch = false;
- Carving carving = carving_at(seen.xz, seen.y);
  float lid = seen.y;
  // A pixel as wide as a ditch is deep shows no bank of it: only its colour, over the part of the pixel inside its
  // edge, with no ray and no depth of its own.
@@ -976,7 +1080,8 @@ void fragment() {
  // dug under the pixel, so elsewhere their pass reads no heights and paints nothing. The body keeps the indentation of
  // the generated shader.
  vec2 ground_world = v_vertex.xz + vec2(draw_offset_m);
- bool is_needed = !IN_SHADOW_PASS || carving_height(carving_at(ground_world, v_vertex.y)) < v_vertex.y;
+ Carving entry = carving_at(ground_world, v_vertex.y);
+ bool is_needed = !IN_SHADOW_PASS || carving_height(entry) < v_vertex.y;
  vec3 w_normal = vec3(0.0, 1.0, 0.0);
  if (is_needed) {
  h[3] = get_height(index[3], index_id, offsets.xx); 
@@ -1191,7 +1296,7 @@ void fragment() {
  // With an orthogonal camera (the shadow maps of the sun) every ray goes its way: VIEW still points at its origin.
  vec3 ray = PROJECTION_MATRIX[3][3] != 0.0 ? -INV_VIEW_MATRIX[2].xyz : (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
  bool is_ditch;
- bool is_dug = dug_paint(IN_SHADOW_PASS, seen, normalize(ray), w_normal, pixel_m, min(pixel_x_m, pixel_y_m), seen_colour,
+ bool is_dug = dug_paint(entry, IN_SHADOW_PASS, seen, normalize(ray), w_normal, pixel_m, min(pixel_x_m, pixel_y_m), seen_colour,
    seen_normal, is_ditch);
  // Far from a ditch only the colour changes.
  ALBEDO = seen_colour;

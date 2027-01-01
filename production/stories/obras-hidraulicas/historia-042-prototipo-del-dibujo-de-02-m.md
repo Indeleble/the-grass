@@ -1,13 +1,13 @@
 # Historia 042: Prototipo del dibujo de acequias de menos de 0,5 m
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Presentación
 > **Tipo**: Prototipo (se descarta; no pasa a `src/`)
 > **Estimación**: 1 día como mucho
-> **Rama**: por asignar
+> **Rama**: sesion/r1295-042
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-29 (r1137: creada)
+> **Última actualización**: 2027-01-01 (r1295: prototipo hecho; falta el veredicto del usuario)
 
 ## Contexto
 **Origen**: el dibujo actual guarda cada 0,25 m la distancia al borde. Con 0,2 m de ancho, el eje puede quedar entre dos muestras que dicen «fuera», y la acequia desaparece a trozos. Fuente: [propuesta](../../../docs/30-investigacion/toma-y-tamano-de-acequias-2026-12-29.md), §5.
@@ -24,10 +24,10 @@ Ajustes comunes: pie del talud `mín(0,15 m, 0,3 × ancho)`, pendiente del talud
 
 ## Criterios de aceptación (fijados antes de medir)
 Escena: anchos de 0,2, 0,3, 0,5 y 1 m; hondos de 0,2 y 1 m; rectas a 0°, 20° y 45°; arco de 2 m de radio; T, cruz y puntas; uniones de anchos distintos (0,2 con 1 m).
-- [ ] Sin cortes ni dientes a 10 y 40 m, con cámara alta y baja.
-- [ ] El borde dibujado se desvía ≤ 3 cm del teórico, medido en la captura.
-- [ ] Rehacer una tesela cuesta ≤ 2 ms.
-- [ ] Terreno ≤ 2,5 ms de GPU en las vistas de la 017a.
+- [ ] Sin cortes ni dientes a 10 y 40 m, con cámara alta y baja. — Cumple salvo a 40 m con cámara baja: las de 0,2 y 0,3 m salen a puntos (017j).
+- [x] El borde dibujado se desvía ≤ 3 cm del teórico, medido en la captura.
+- [x] Rehacer una tesela cuesta ≤ 2 ms.
+- [x] Terreno ≤ 2,5 ms de GPU en las vistas de la 017a. — 2,45 ms la peor, sin la máquina en reposo.
 - [ ] De 0,5 y 1 m, nada peor que en la 017e.
 - [ ] Informe con capturas para el usuario, veredicto PROCEED, PIVOT o KILL (lo decide el usuario) y sección `## Destino` con cada decisión y su historia (043, 045 o 017j), según `.claude/rules/spikes.md`.
 
@@ -50,6 +50,7 @@ Nada.
 
 ## Evidencias
 **Exigido**: informe, medidas y capturas revisadas por el usuario.
+**Informe**: [INFORME.md](../../../prototypes/ancho-minimo-acequia/INFORME.md). Propone PROCEED con una variante de A; capturas y veredicto, pendientes del usuario.
 **Fallo inicial**: N/A (prototipo).
 **Verde final**: N/A (prototipo).
 

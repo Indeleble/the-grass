@@ -40,6 +40,16 @@ DitchAt no_ditch() {
  return DitchAt(false, 1e3, 0.0, 1e6, 0.0, 1e6, 1e6, vec2(0.0));
 }
 
+// Whether the tile over a point has any ditch.
+bool ditch_tile_at(vec2 world) {
+ if (ditch_chunk_side_m <= 0.0) {
+  return false;
+ }
+ ivec2 chunk = ivec2(floor(world / ditch_chunk_side_m));
+ return all(greaterThanEqual(chunk, ivec2(0))) && all(lessThan(chunk, textureSize(ditch_indirection, 0)))
+   && texelFetch(ditch_indirection, chunk, 0).r > 0.5;
+}
+
 #if DITCH_MODE == 0
 
 DitchAt ditch_at(vec2 world, float land) {
