@@ -57,6 +57,8 @@ public sealed class FootbridgeAsDrawnTests
     // Tenths of a millimetre in a metre.
     public static TheoryData<int> Falls => [1_000, 2_000, SteepestFall];
 
+    private static readonly int[] UpToSteep = [0, 1_000, 2_000];
+
     private static readonly bool[] Either = [false, true];
 
     private enum AccessOrder
@@ -114,16 +116,13 @@ public sealed class FootbridgeAsDrawnTests
         from end in Ends
         from way in Ways
         from isLowerFirst in Either
-            // Across a slope the second order of two given at once is not always taken: see the test below.
-        from isFirstDone in across == 0 ? Either : [true]
+        from isFirstDone in Either
         let slope = new Slope(fall, fall, across)
         let drawn = Built(new(end, way, slope), isLowerFirst, isFirstDone)
         from fault in drawn.BorderFaults(fall < SteepestFall)
         select $"{end} to {way}, lower first {isLowerFirst}, done {isFirstDone}: {fault}");
 
-    // Story 046, CA-H046-3, as the user accepted it: the wider earth of one end may refuse the order of the road of the
-    // other while the first one is not done. Given one after the other, or both in one plan, the two are always built.
-    // Two orders at once, as when drawing in pause, are for story 042d (CA-H042d-10).
+    // Story 046, CA-H046-3: given one after the other, or both in one plan, the two roads are built at any length.
     [Theory]
     [InlineData(4_000, 0, 0)]
     [InlineData(4_000, 1_000, 1_000)]
@@ -138,6 +137,77 @@ public sealed class FootbridgeAsDrawnTests
         let drawn = WithBothAccesses(new(end, way, new(fall, fall, across), deckMm), order)
         from fault in drawn.BorderFaults(hasLower: true)
         select $"{end} to {way}, {order}: {fault}");
+
+    // Story 046, CA-H046-3: the earth of one end took cells the other one needed, so that the second order was rejected
+    // when both were given in pause, or a step apart, with the works of the first under way.
+    [Theory]
+    [InlineData(4_000, 0)]
+    [InlineData(4_000, 1)]
+    [InlineData(6_000, 0)]
+    [InlineData(6_000, 1)]
+    [InlineData(DeckMm, 0)]
+    [InlineData(DeckMm, 1)]
+    public void WithTheFirstRoadNotDone_TheOneOfTheOtherEndIsBuilt(int deckMm, int stepsApart) => AssertNone(
+        from end in Ends
+        from way in new Mm2[] { new(1_000, 0), new(866, 500) }
+        from slope in new Slope[] { new(0, 0), new(1_000, 1_000, 1_000) }
+        from fault in FaultsGivenTogether(new(end, way, slope, deckMm), isLowerFirst: false, stepsApart)
+        select $"{end} to {way}, {slope}: {fault}");
+
+    // The same on every slope, in both orders. On decks of 4 m with 20 % across, those of a step apart are not all built:
+    // none was before story 046.
+    [Theory]
+    [Trait("Category", "Slow")]
+    [InlineData(4_000, 0)]
+    [InlineData(4_000, 1)]
+    [InlineData(4_000, 2)]
+    [InlineData(6_000, 0)]
+    [InlineData(6_000, 1)]
+    [InlineData(6_000, 2)]
+    [InlineData(DeckMm, 0)]
+    [InlineData(DeckMm, 1)]
+    [InlineData(DeckMm, 2)]
+    [InlineData(12_000, 0)]
+    [InlineData(12_000, 1)]
+    [InlineData(12_000, 2)]
+    public void OnEverySlope_TheSecondRoadIsBuiltWhereverTheFirstIs(int deckMm, int stepsApart) => AssertNone(
+        from end in Ends.AsParallel().AsOrdered().WithDegreeOfParallelism(Ends.Length)
+        from way in Ways.Concat([new(966, 259), new(500, 866)])
+        from fall in UpToSteep
+        from across in deckMm == 4_000 && stepsApart == 1 ? UpToSteep[..2] : UpToSteep
+        from isLowerFirst in Either
+        let slope = new Slope(fall, fall, across)
+        from fault in FaultsGivenTogether(new(end, way, slope, deckMm), isLowerFirst, stepsApart)
+        select $"{end} to {way}, {slope}, lower first {isLowerFirst}: {fault}");
+
+    // The preview of the game reads what the simulation publishes, and has to say the same as its command.
+    [Theory]
+    [InlineData(6_000, 0)]
+    [InlineData(6_000, 1)]
+    [InlineData(DeckMm, 0)]
+    public void WithTheFirstRoadNotDone_ThePreviewOverACaptureIsThatOfTheState(int deckMm, int stepsMore) => Assert.All(
+        from end in Ends from way in Ways select (end, way),
+        at =>
+        {
+            var drawn = new DrawnFootbridge(at.end, at.way, new(1_000, 1_000, 1_000), deckMm);
+            drawn.BuildAccess(isLower: false);
+            drawn.Run(stepsMore);
+
+            Assert.Equal(drawn.PreviewOfAccess(isLower: true), drawn.PreviewOfAccessOverACapture(isLower: true));
+        });
+
+    private static IEnumerable<string> FaultsGivenTogether(DrawnFootbridge drawn, bool isLowerFirst, int stepsApart)
+    {
+        if (drawn.RejectionOfBothAccesses(isLowerFirst, stepsApart) is { } rejection)
+        {
+            return [rejection];
+        }
+
+        drawn.Run(StepsToShape);
+
+        // The step that stays where the ground falls 20 % across is that of a single road: see BorderFaults.
+        return drawn.Slope.AcrossPerM > 1_000 ? [] : drawn.BorderFaults(hasLower: true);
+    }
 
     private static DrawnFootbridge WithBothAccesses(DrawnFootbridge drawn, AccessOrder order)
     {
@@ -202,6 +272,7 @@ public sealed class FootbridgeAsDrawnTests
         private readonly Mm2 _way;
         private readonly int _deckMm;
         private readonly RoadSection _deck;
+        private int _ordered;
 
         public DrawnFootbridge(Mm2 end, Mm2 way, Slope slope, int deckMm = DeckMm)
         {
@@ -342,22 +413,62 @@ public sealed class FootbridgeAsDrawnTests
                 : Corner(0, 0) + ((Corner(0, 1) - Corner(0, 0)) * south) + ((Corner(1, 1) - Corner(0, 1)) * east);
         }
 
-        private void Send(params PlanStroke[] strokes)
+        /// <summary>Gives the orders of a road at each end, each as it is seen then; why the second one is not built, or
+        /// null if it is.</summary>
+        /// <param name="stepsApart">None for two orders given in pause.</param>
+        public string? RejectionOfBothAccesses(bool isLowerFirst, int stepsApart)
         {
-            var assembled = _assembler.Assemble(strokes);
-            var readers = new RoadStateReaders(
-                _session.Roads.Network, _session.Terrain, _session.Terraforming.RoadWorkOrders);
-            var evaluation = new PlanEvaluation();
-            new RoadPlanEvaluator(_session.Roads.Rules).Evaluate(assembled.Plan, readers, evaluation);
-            var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), (int)_session.World.StepCount + 1);
-            _session.Commands.Enqueue(
-                ticket, BuildRoads.CommandOf(assembled.Plan, assembled.PlanModes, evaluation.Fingerprint()));
+            var first = Give(AccessOf(isLowerFirst));
+            Run(stepsApart);
+            var second = Give(AccessOf(!isLowerFirst));
             Run(1);
 
-            Assert.True(_session.Commands.Outcomes.TryGet(ticket, out var outcome));
-            Assert.True(outcome.Applied, $"{this}: {outcome.Reason.Id} {string.Join(", ", evaluation.Parts
-                .SelectMany(part => part.Reasons).Select(reason => $"{reason.Code} {string.Join(' ', reason.Parameters)}"))}");
+            return (stepsApart > 0 ? null : RejectionOf(first)) ?? RejectionOf(second);
         }
+
+        public PlanFingerprint PreviewOfAccess(bool isLower) => Preview(AccessOf(isLower), StateReaders()).Fingerprint();
+
+        public PlanFingerprint PreviewOfAccessOverACapture(bool isLower) =>
+            Preview(AccessOf(isLower), _session.RoadPlanning.ReadersOf(CutUnfinishedRoadGame.CaptureOf(_session))).Fingerprint();
+
+        private void Send(params PlanStroke[] strokes)
+        {
+            var given = Give(strokes);
+            Run(1);
+
+            Assert.Null(RejectionOf(given));
+        }
+
+        // Applied in the next step, over what the state is by then.
+        private (CommandTicket Ticket, PlanEvaluation Seen) Give(params PlanStroke[] strokes)
+        {
+            var plan = _assembler.Assemble(strokes);
+            var seen = new PlanEvaluation();
+            new RoadPlanEvaluator(_session.Roads.Rules).Evaluate(plan.Plan, StateReaders(), seen);
+            var ticket = new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_ordered);
+            _session.Commands.Enqueue(ticket, BuildRoads.CommandOf(plan.Plan, plan.PlanModes, seen.Fingerprint()));
+
+            return (ticket, seen);
+        }
+
+        private string? RejectionOf((CommandTicket Ticket, PlanEvaluation Seen) given)
+        {
+            Assert.True(_session.Commands.Outcomes.TryGet(given.Ticket, out var outcome));
+
+            return outcome.Applied ? null : $"{this}: {outcome.Reason.Id} {string.Join(", ", given.Seen.Parts
+                .SelectMany(part => part.Reasons).Select(reason => $"{reason.Code} {string.Join(' ', reason.Parameters)}"))}";
+        }
+
+        private PlanEvaluation Preview(PlanStroke stroke, IWorldReaders readers)
+        {
+            var evaluation = new PlanEvaluation();
+            new RoadPlanEvaluator(_session.Roads.Rules).Evaluate(_assembler.Assemble([stroke]).Plan, readers, evaluation);
+
+            return evaluation;
+        }
+
+        private RoadStateReaders StateReaders() =>
+            new(_session.Roads.Network, _session.Terrain, _session.Terraforming.RoadWorkOrders);
 
         public override string ToString() => $"{_deckMm} mm from {_end} to {_way}, {Slope}";
 
