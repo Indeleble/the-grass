@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Numerics;
 using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
@@ -204,36 +203,57 @@ public sealed class RoadEditInput(
 
     private static Vector3 PointOn(CameraRay ray, float distance) => ray.Origin + (ray.Direction * distance);
 
-    // How far along the ray the nearest deck of a footbridge is; null with none before that distance.
-    private float? DeckOn(CameraRay ray, double reachM) =>
-        sight.Network is { } network
-            ? network.Sections
-                .Where(section => section.TypeId == picking.FootbridgeTypeId
-                    && RoadFieldSection.KindOf(section.State, section.HasStarted) == RoadFieldKind.Built)
-                .Select(section => MeetsDeck(ray, network, section))
-                .Where(met => met < reachM)
-                .Min()
-            : null;
+    // How far along the ray the nearest deck of a footbridge is; null with none before that distance. It runs every
+    // frame: by index and over the axis itself, so that it allocates nothing.
+    private float? DeckOn(CameraRay ray, double reachM)
+    {
+        if (sight.Network is not { } network)
+        {
+            return null;
+        }
+
+        float? nearest = null;
+        for (var row = 0; row < network.Sections.Count; row++)
+        {
+            var section = network.Sections[row];
+            if (section.TypeId == picking.FootbridgeTypeId
+                && RoadFieldSection.KindOf(section.State, section.HasStarted) == RoadFieldKind.Built
+                && MeetsDeck(ray, network, section) is { } met
+                && met < reachM
+                && !(met >= nearest))
+            {
+                nearest = met;
+            }
+        }
+
+        return nearest;
+    }
 
     // How far along the ray it meets the top of the deck, a straight ramp between its two nodes; null if it does not.
     private static float? MeetsDeck(CameraRay ray, PublishedRoadNetwork network, PublishedRoadSection section)
     {
-        var axis = network.Axis(section.Id).ToArray().Select(PlanCut.MetresOf).ToArray();
-        var lengthM = axis.Zip(axis.Skip(1), Vector2.Distance).Sum();
+        var axis = network.Axis(section.Id).Span;
+        var lengthM = 0f;
+        for (var index = 1; index < axis.Length; index++)
+        {
+            lengthM += Vector2.Distance(PlanCut.MetresOf(axis[index - 1]), PlanCut.MetresOf(axis[index]));
+        }
+
         var (startM, endM) = (HeightM(network.Node(section.Start)), HeightM(network.Node(section.End)));
         var halfWidthM = section.WidthMm / (float)MillimetresPerMetre / 2;
         var passedM = 0f;
         float? nearest = null;
         for (var index = 1; index < axis.Length; index++)
         {
-            var sideM = Vector2.Distance(axis[index - 1], axis[index]);
+            var (start, end) = (PlanCut.MetresOf(axis[index - 1]), PlanCut.MetresOf(axis[index]));
+            var sideM = Vector2.Distance(start, end);
 
             // A repeated point leaves a side with no direction.
             if (sideM > 0)
             {
                 var risePerM = (endM - startM) / lengthM;
-                var from = new Vector3(axis[index - 1].X, startM + (risePerM * passedM), axis[index - 1].Y);
-                var along = (axis[index] - axis[index - 1]) / sideM;
+                var from = new Vector3(start.X, startM + (risePerM * passedM), start.Y);
+                var along = (end - start) / sideM;
                 if (MeetsRamp(ray, from, along, risePerM, new(sideM, halfWidthM)) is { } met && !(met >= nearest))
                 {
                     nearest = met;
