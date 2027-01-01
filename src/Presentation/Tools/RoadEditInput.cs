@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using TheGrass.Presentation.Camera;
 using TheGrass.Presentation.Input;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
@@ -28,11 +29,18 @@ public static class RoadEditReasons
     public const string PendingStrokes = "tools.edit.pending_strokes";
     public const string MarksPending = "tools.edit.marks_pending";
     public const string NothingThere = "tools.edit.nothing_there";
+
+    /// <summary>The wall pointed at is already on its way out; the text of the mark of what waits.</summary>
+    public const string WallQueued = "tools.mark.queued";
 }
 
 /// <summary>What the delete key marks built walls with.</summary>
 /// <param name="Plan">The plan of the roads: with strokes in it no wall is marked.</param>
-public sealed record RoadEditWalls(WallDemolitionController Controller, ToolPlan Plan);
+public sealed record RoadEditWalls(WallDemolitionController Controller, ToolPlan Plan)
+{
+    /// <summary>The ray of the camera through a point of the screen; none while the host does not give it.</summary>
+    public Func<ScreenPoint, CameraRay?>? RayUnder { get; init; }
+}
 
 /// <summary>
 /// What the click, the cursor, the delete key and Enter do with the roads tool in Edit (drawing tools, rules 4 and 15).

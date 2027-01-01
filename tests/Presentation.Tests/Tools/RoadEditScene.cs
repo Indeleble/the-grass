@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
+using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terrain;
@@ -26,7 +28,7 @@ internal sealed class RoadEditScene
             SpacingMm,
             RoadEditNetwork.Footbridge))
         {
-            Walls = new(Walls, Plan),
+            Walls = new(Walls, Plan) { RayUnder = RayFromTheEye },
         };
         Input.Refused += Refusals.Add;
         Selector.Select(ToolKind.Roads);
@@ -54,6 +56,14 @@ internal sealed class RoadEditScene
     public double MetresPerPixel { get; set; } = 0.5;
 
     public bool NoGround { get; set; }
+
+    /// <summary>Where a tilted camera stands, in metres with the height on Y; with none there is no ray.</summary>
+    public Vector3? Eye { get; set; }
+
+    // From the eye through the metre of the ground that the point of the screen is.
+    private CameraRay? RayFromTheEye(ScreenPoint point) => Eye is { } eye
+        ? new CameraRay(eye, Vector3.Normalize(new Vector3(point.X, 0, point.Y) - eye))
+        : null;
 
     /// <summary>A built section 20 m long, along z = 50, with the middle at x = 40.</summary>
     public RoadSectionId Road()

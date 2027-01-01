@@ -2,11 +2,11 @@
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
 > **Arreglo de**: prueba en el juego de 157-2 y caminos 042c (2027-01-01)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1331-muro-rotulo
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -26,7 +26,10 @@ Por contar al investigar (≤ 5 de producción; si pasa, partir).
 - Ninguna.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~RoadEditWall" -m:1` → 5 fallan, 13 pasan.
+- `Delete_OnTheFaceOfAWall_MarksIt` (66,8 y 68,42), `…WithNoGroundBehind_MarksIt`, `Delete_OnAWallThatHidesARoad_MarksTheWall`: `Assert.Equal() Failure: Collections differ — Expected: [WallId { Value = 5 }] Actual: []`.
+- `Delete_OnAWallAlreadyInTheQueue_SaysItIsQueued`: `Expected: "tools.mark.queued" Actual: "tools.edit.nothing_there"`.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
