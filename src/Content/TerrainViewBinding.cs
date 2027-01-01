@@ -68,8 +68,10 @@ public sealed record SunShadowView(int Cascades, int AtlasSidePx);
 /// <summary>How a footbridge is drawn.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
 /// <param name="PierSideMm">The side of the square of a pillar.</param>
+/// <param name="DeckLiftMm">How far over the heights of its nodes the deck is drawn, so that the ground that reaches them
+/// does not hide it. Only drawing: the simulation does not know it.</param>
 /// <param name="Colour">The colour of its wood.</param>
-public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, TerrainColour Colour);
+public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, int DeckLiftMm, TerrainColour Colour);
 
 /// <summary>How what has been dug is drawn: along the line of the order, not by cells.</summary>
 /// <param name="FieldCellMm">The distance between two samples of the field of what has been dug.</param>
@@ -156,9 +158,10 @@ public static class TerrainViewBinding
     // Version 6 (render 046): how finely the shadows of the sun are drawn arrives, likewise.
     // Version 7 (obras-hidraulicas 017b): the look of the irrigation ditches arrives, likewise.
     // Version 8 (obras-hidraulicas 045a): the measures that follow the width of a narrow ditch arrive, likewise.
+    // Version 9 (caminos 045): how far over its nodes the deck of a footbridge is drawn arrives, likewise.
     private static SchemaMigrations Migrations()
     {
-        var migrations = new SchemaMigrations(8);
+        var migrations = new SchemaMigrations(9);
         migrations.Register(1, tree =>
         {
             foreach (var view in ViewsOf(tree))
@@ -182,10 +185,7 @@ public static class TerrainViewBinding
         {
             foreach (var view in ViewsOf(tree))
             {
-                // Frozen for the same reason as the road values of version 2.
-                view["footbridge_deck_thickness_mm"] = 150m;
-                view["footbridge_pier_side_mm"] = 200m;
-                view["footbridge_colour"] = "#8b6b45";
+                AddVersionFourFootbridge(view);
             }
         });
         migrations.Register(4, tree =>
@@ -218,6 +218,7 @@ public static class TerrainViewBinding
                 DitchView.AddBaseWidthFractions(view);
             }
         });
+        migrations.Register(8, AddVersionNineDeckLift);
         return migrations;
     }
 
@@ -241,6 +242,23 @@ public static class TerrainViewBinding
 
     private static JsonObject VersionThreePoint(decimal h, decimal strength) =>
         new() { [CurveH] = h, ["strength_fraction"] = strength };
+
+    // Frozen here for the same reason as the road values of version 2.
+    private static void AddVersionFourFootbridge(JsonObject view)
+    {
+        view["footbridge_deck_thickness_mm"] = 150m;
+        view["footbridge_pier_side_mm"] = 200m;
+        view["footbridge_colour"] = "#8b6b45";
+    }
+
+    // Frozen here for the same reason as the road values of version 2.
+    private static void AddVersionNineDeckLift(JsonNode tree)
+    {
+        foreach (var view in ViewsOf(tree))
+        {
+            view["footbridge_deck_lift_mm"] = 10m;
+        }
+    }
 
     // Frozen here for the same reason as the road values of version 2.
     private static void AddVersionFiveDug(JsonObject view)
@@ -287,16 +305,19 @@ public static class TerrainViewBinding
             IntegerOf(entry.Value, "road_noise_wavelength_mm"),
             FractionOf(entry.Value, "road_surface_variation_fraction"),
             GrassOf(entry.Value),
-            new FootbridgeView(
-                IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
-                IntegerOf(entry.Value, "footbridge_pier_side_mm"),
-                ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
+            FootbridgeOf(entry.Value),
             DugOf(entry.Value),
             new SunShadowView(
                 IntegerOf(entry.Value, "sun_shadow_cascades"),
                 IntegerOf(entry.Value, "sun_shadow_atlas_side_px")),
             DitchView.From(entry.Value));
     }
+
+    private static FootbridgeView FootbridgeOf(JsonObject values) => new(
+        IntegerOf(values, "footbridge_deck_thickness_mm"),
+        IntegerOf(values, "footbridge_pier_side_mm"),
+        IntegerOf(values, "footbridge_deck_lift_mm"),
+        ColourOf(values["footbridge_colour"]!.GetValue<string>()));
 
     private static DugView DugOf(JsonObject values) => new(
         IntegerOf(values, "dug_field_cell_mm"),

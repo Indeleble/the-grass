@@ -143,7 +143,7 @@ public sealed partial class FootbridgeAccessTests
     public void Hillside_ThatFallsAcrossTheDeckToo_TakesARoadAtEachEnd(Mm2 end, int fall, Mm2 way) =>
         AssertNone(
             from sideFall in SideFalls
-            // On the steepest the banks of two works not yet done may meet.
+                // On the steepest the banks of two works not yet done may meet.
             from isFirstDone in fall < SteepestHillFall ? Either : [true]
             from isLowerFirst in Either
             from fault in FaultsWithBoth(new Hill(end, fall, way, sideFallPerM: sideFall), isLowerFirst, isFirstDone)

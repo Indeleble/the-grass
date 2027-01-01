@@ -16,7 +16,7 @@ public class FootbridgeSightTests
     private const int Deck = 1;
     private const int Metre = 10_000;
 
-    private static readonly FootbridgeShape Shape = new(150, 200);
+    private static readonly FootbridgeShape Shape = new(150, 200, 0);
 
     private readonly FootbridgeSight _sight = new(Deck, Shape, _ => 0);
 

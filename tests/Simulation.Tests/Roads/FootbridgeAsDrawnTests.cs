@@ -35,11 +35,18 @@ public sealed class FootbridgeAsDrawnTests
     private const int SteepestFall = 2_600;
     private const double SteepestTolerance = 0.08;
 
-    // Any: it is only the top of the mesh that is read.
-    private static readonly FootbridgeShape Shape = new(150, 300);
+    // Story 045: how much of the top of the deck must show over the ground, in metres.
+    private const double LeastClearance = 0.009;
 
-    private static readonly double EndHeightM =
-        BaseGameContent.DrawingTool(BaseGameContent.LoadWithPresentation(DataFolderTests.Find())).DefaultFootbridgeEndHeightM;
+    private const int CellMm = 2_000;
+
+    private static readonly LoadedContent Content = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
+
+    // Only the top of the mesh is read, so that only the lift matters.
+    private static readonly FootbridgeShape Shape =
+        new(150, 300, BaseGameContent.TerrainView(Content).Footbridge.DeckLiftMm);
+
+    private static readonly double EndHeightM = BaseGameContent.DrawingTool(Content).DefaultFootbridgeEndHeightM;
 
     // At a cell centre, on a side, on a corner and off the grid.
     private static readonly Mm2[] Ends = [new(25_000, 33_000), new(24_000, 33_000), new(24_000, 32_000), new(24_300, 33_900)];
@@ -73,7 +80,25 @@ public sealed class FootbridgeAsDrawnTests
         from fault in FaultsOf(new(end, way, new(fall, fall / 2)), isLowerFirst: false, isFirstDone: true)
         select $"{end} to {way}: {fault}");
 
-    private static IEnumerable<string> FaultsOf(DrawnFootbridge drawn, bool isLowerFirst, bool isFirstDone)
+    // Story 045: near its ends the ground and the deck lay in one plane, and the graphics card chose either. Measured on
+    // the ground as it is drawn, two triangles to a square of four cell centres, over the whole width of the deck.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1_000)]
+    [InlineData(2_000)]
+    [InlineData(SteepestFall)]
+    public void OverTheFirstCellOfEachEnd_TheTopOfTheDeckShowsOverTheGroundAsDrawn(int fall) => AssertNone(
+        from end in Ends
+        from way in Ways
+        let drawn = Built(new(end, way, new(fall, fall)), isLowerFirst: false, isFirstDone: true)
+        let clearance = drawn.LeastClearanceM()
+        where clearance < LeastClearance
+        select $"{end} to {way}: the deck is only {clearance:F4} m over the drawn ground");
+
+    private static IEnumerable<string> FaultsOf(DrawnFootbridge drawn, bool isLowerFirst, bool isFirstDone) =>
+        Built(drawn, isLowerFirst, isFirstDone).Faults(drawn.Slope.FallPerM < SteepestFall);
+
+    private static DrawnFootbridge Built(DrawnFootbridge drawn, bool isLowerFirst, bool isFirstDone)
     {
         // On the steepest slope a road down it never comes to the ground, and the order says so.
         var hasLower = drawn.Slope.FallPerM < SteepestFall;
@@ -92,7 +117,7 @@ public sealed class FootbridgeAsDrawnTests
 
         drawn.Run(StepsToShape);
 
-        return drawn.Faults(hasLower);
+        return drawn;
     }
 
     private static void AssertNone(IEnumerable<string> faults)
@@ -151,9 +176,26 @@ public sealed class FootbridgeAsDrawnTests
             Send(new PlanStroke([from, At(from, _way, lengthMm)], [new(AnchorKind.Node, node.Value), default], [default]));
         }
 
-        public IEnumerable<string> Faults(bool hasLower)
+        // The least height of the drawn top over the drawn ground, over the first cell of each end.
+        public double LeastClearanceM()
         {
             var (near, far) = DrawnEnds();
+            var half = _deck.WidthMm / 2;
+            return (
+                from along in Enumerable.Range(0, (CellMm / 100) + 1).Select(step => step * 100)
+                from distance in new[] { along, DeckMm - along }
+                from across in Enumerable.Range(0, 13).Select(step => (step * half / 6) - half)
+                let point = At(At(_end, _way, distance), new(-_way.Z, _way.X), across)
+                select near + ((far - near) * distance / DeckMm) - DrawnGroundAt(point)).Min();
+        }
+
+        public IEnumerable<string> Faults(bool hasLower)
+        {
+            var lift = Shape.DeckLiftMm / 1_000.0;
+            var (drawnNear, drawnFar) = DrawnEnds();
+
+            // The steps and the reach of the ground are those of the ramp of the simulation, without the lift of the drawing.
+            var (near, far) = (drawnNear - lift, drawnFar - lift);
             var (atHigher, atLower) = (near - GroundAt(_end), far - GroundAt(_far));
             if (atHigher > (Slope.FallPerM < SteepestFall ? Tolerance : SteepestTolerance))
             {
@@ -194,6 +236,20 @@ public sealed class FootbridgeAsDrawnTests
 
         private double GroundAt(Mm2 point) =>
             _ground.FineAt(point) / (double)(GroundSurface.FinePerTenthMm * Elevation.UnitsPerMetre);
+
+        // As the terrain is drawn: a vertex on each cell centre and each square split from its first corner to the opposite.
+        private double DrawnGroundAt(Mm2 point)
+        {
+            var (column, row) = ((point.X - (CellMm / 2)) / CellMm, (point.Z - (CellMm / 2)) / CellMm);
+            var east = (point.X - (CellMm / 2) - (column * CellMm)) / (double)CellMm;
+            var south = (point.Z - (CellMm / 2) - (row * CellMm)) / (double)CellMm;
+            double Corner(int x, int z) =>
+                GroundAt(new(((column + x) * CellMm) + (CellMm / 2), ((row + z) * CellMm) + (CellMm / 2)));
+
+            return east >= south
+                ? Corner(0, 0) + ((Corner(1, 0) - Corner(0, 0)) * east) + ((Corner(1, 1) - Corner(1, 0)) * south)
+                : Corner(0, 0) + ((Corner(0, 1) - Corner(0, 0)) * south) + ((Corner(1, 1) - Corner(0, 1)) * east);
+        }
 
         private void Send(PlanStroke stroke)
         {

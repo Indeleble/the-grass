@@ -2,7 +2,7 @@
 // Presentation data: out of the content set and of its hash.
 {
   "$schema": "terrain_view.schema.json",
-  "schema_version": 8,
+  "schema_version": 9,
   "terrain_view": [
     {
       "id": "default",
@@ -64,6 +64,9 @@
       "footbridge_deck_thickness_mm": 150,
       "footbridge_pier_side_mm": 200,
       "footbridge_colour": "#8b6b45",
+      // How far over the heights of its nodes the deck is drawn (caminos 045): the ground reaches those heights, and in
+      // the same plane it hid part of the deck. Only drawing.
+      "footbridge_deck_lift_mm": 10,
 
       // How what has been dug is drawn (suavizado 005; ADR-0017, note of 2026-12-28), taken from the spike
       // spike-suavizado-terrain3d. The bank rises this much for each unit it runs (1 is 45 degrees) and starts this far
