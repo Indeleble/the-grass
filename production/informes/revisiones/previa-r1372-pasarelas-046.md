@@ -10,7 +10,7 @@ Commit revisado: 67abfdbe8324559b6b21c2825f5eed85e43009c2
 El arreglo hace lo que promete: los bordes quedan apoyados y la tierra no pasa del tablero. El problema es su precio. Se pierden más segundos caminos de los que dice la ficha, sobre todo al dibujar en pausa, y el usuario decidiría la `[PREGUNTA]` con cifras equivocadas.
 
 ## Cómo se ha medido
-Con una sonda temporal (ya borrada) que usa las órdenes de la sesión, como `FootbridgeAsDrawnTests`, sobre `main` y sobre la rama: tableros de 4, 6, 8 y 12 m, 4 posiciones en la rejilla, 6 direcciones, caída a lo largo de 0 a 26 % y lateral de 0 a 20 %.
+Con una sonda temporal, fuera del repositorio, que usa las órdenes de la sesión, como `FootbridgeAsDrawnTests`, sobre `main` y sobre la rama: tableros de 4, 6, 8 y 12 m, 4 posiciones en la rejilla, 6 direcciones, caída a lo largo de 0 a 26 % y lateral de 0 a 20 %.
 
 ## Hallazgos
 
