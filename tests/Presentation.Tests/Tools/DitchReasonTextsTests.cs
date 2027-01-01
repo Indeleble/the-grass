@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using TheGrass.Presentation.Tests.Text;
+using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.HydraulicWorks;
 using Xunit;
 
@@ -33,7 +34,7 @@ public class DitchReasonTextsTests
     ];
 
     [Fact]
-    public void TheReasonsAreNineteen() => Assert.Equal(19, Codes.Length);
+    public void TheReasonsAreTwenty() => Assert.Equal(20, Codes.Length);
 
     [Theory]
     [MemberData(nameof(ReasonsAndLanguages))]
@@ -45,6 +46,25 @@ public class DitchReasonTextsTests
     [InlineData("es", "Mueve un poco el trazo")]
     public void TheMismatchOfFaces_SaysToMoveTheStrokeALittle(string language, string advice) =>
         Assert.Contains(advice, TextOf(language, $"tools.ditch_reason.{DitchReasons.FacesMismatch}") ?? string.Empty);
+
+    // Stockpiles are not drawn: the text is all that says what is in the way and what to do.
+    [Theory]
+    [InlineData("en", "stockpile of dug earth", "Draw the ditch beside it")]
+    [InlineData("es", "acopio de tierra excavada", "Traza la acequia por al lado")]
+    public void TheStockpileInTheWay_SaysWhatItIsAndWhatToDo(string language, string what, string advice)
+    {
+        var text = DitchRejectionTexts.Of(DitchReasons.FaceInStockpile);
+
+        Assert.Equal("tools.ditch_reason.ditch_face_in_stockpile", text.Value);
+        Assert.Contains(what, TextOf(language, text.Value) ?? string.Empty);
+        Assert.Contains(advice, TextOf(language, text.Value) ?? string.Empty);
+    }
+
+    [Theory]
+    [InlineData("en", "stockpile")]
+    [InlineData("es", "acopio")]
+    public void TheRoadOrBuildingInTheWay_DoesNotNameTheStockpile(string language, string stockpile) =>
+        Assert.DoesNotContain(stockpile, TextOf(language, $"tools.ditch_reason.{DitchReasons.FaceOccupied}"));
 
     // Not a reason of the owner: an order that changes nothing is never sent.
     [Theory]

@@ -23,7 +23,7 @@ public static class DitchReasons
     /// <summary>A face has a ditch already, or the stroke passes it twice.</summary>
     public const string FaceHasChannel = "ditch_face_has_channel";
 
-    /// <summary>A dirt road, a building or a stockpile is on a cell of the face.</summary>
+    /// <summary>A dirt road or a building is on a cell of the face.</summary>
     public const string FaceOccupied = "ditch_face_occupied";
     public const string FaceTooLong = "ditch_face_too_long";
 
@@ -55,12 +55,16 @@ public static class DitchReasons
     /// <summary>An end marked as a mouth has no hollow: its outer cell is not lower than that of the land.</summary>
     public const string MouthWithoutHole = "ditch_mouth_without_hole";
 
+    /// <summary>A stockpile, empty or not, is on a cell of the face.</summary>
+    public const string FaceInStockpile = "ditch_face_in_stockpile";
+
     // A command is rejected with a number, which the order log keeps: new ids are added at the end.
     private static readonly string[] Numbered =
     [
         TooDeep, FacesMismatch, UnknownType, CurveTooTight, OutsideMap, FaceHasChannel, FaceOccupied, FaceTooLong,
         FaceTooShort, WithoutFaces, NegativeSlope, FixedBedsUnsupported, RefusedByTheGround,
         FaceUnderWorks, FaceInWall, WidthOutOfRange, DepthOutOfRange, IntakeOutOfRange, MouthWithoutHole,
+        FaceInStockpile,
     ];
 
     // A code is the number of the reason plus this for each trace before the one at fault. Fixed for good, as the

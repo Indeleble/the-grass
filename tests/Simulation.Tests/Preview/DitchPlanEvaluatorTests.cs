@@ -166,7 +166,7 @@ public sealed partial class DitchPlanEvaluatorTests
         var world = new World();
         world.PlaceStockpile(Cell(2, 5));
 
-        AssertSameReason((world, Trace(Straight())), DitchReasons.FaceOccupied);
+        AssertSameReason((world, Trace(Straight())), DitchReasons.FaceInStockpile);
     }
 
     [Fact]

@@ -401,7 +401,7 @@ public sealed class BuildDitchTests
         var game = new Game();
         game.Stockpiled.Add(Cell(x, 2));
 
-        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceInStockpile);
     }
 
     [Fact]
@@ -748,6 +748,13 @@ public sealed class BuildDitchTests
     public void CodeOf_AReasonOfATrace_SaysWhichTrace(int trace, int number) =>
         Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(DitchReasons.FaceOccupied, trace));
 
+    // The order log keeps the numbers: the last two, so that one put between the others is noticed.
+    [Theory]
+    [InlineData(DitchReasons.MouthWithoutHole, 19)]
+    [InlineData(DitchReasons.FaceInStockpile, 20)]
+    public void CodeOf_TheLastReasons_KeepTheirNumbers(string reason, int number) =>
+        Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(reason));
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -775,9 +782,9 @@ public sealed class BuildDitchTests
     [InlineData(-2)]
     [InlineData(-999)]
     [InlineData(int.MinValue)]
-    [InlineData(20)]
+    [InlineData(21)]
     [InlineData(1_000)]
-    [InlineData(1_020)]
+    [InlineData(1_021)]
     [InlineData(int.MaxValue)]
     public void TryRead_ACodeOfNoReasonOfTheDitches_GivesNothing(int number)
     {
