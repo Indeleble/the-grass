@@ -103,7 +103,7 @@ Con esto, la presa que infiltra cambia el paisaje entero del tramo, y despacio. 
 | `agua/obras-hidraulicas`, regla 7 | Que el nivel del pozo sea el mismo que leen las raíces |
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿Los árboles de ribera beben del agua subterránea que recargan las presas?**
+1. **Decidido por el usuario, 2027-01-01: A**, y además cada árbol bebe en un radio que crece con su edad y tamaño (o una mecánica parecida): a la hondura de la raíz se suma el alcance a los lados. Falta concretarlo. ¿Los árboles de ribera beben del agua subterránea que recargan las presas?
    - **A (recomendada):** sí. Una presa que infiltra acaba haciendo crecer sotos lejos de su orilla.
    - B: no; infiltrar solo sirve para que el río dure más, y la humedad de una presa se queda en su borde.
 2. **[PREGUNTA] ¿Se puede forrar una balsa con arcilla apisonada?**
