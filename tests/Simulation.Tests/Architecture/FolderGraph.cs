@@ -23,6 +23,12 @@ internal static class FolderGraph
     // A partial method whose body a source generator writes in the build: its signature still binds.
     private const string Unwritten = "CS8795";
 
+    private const string WhenMoved =
+        "If a file only changed folder, with no new use, move its count from the line of its old folder to this one.";
+
+    private const string WhenClosed =
+        "If it was already there, the one just added closed the circle: remove that one.";
+
     /// <summary>The folder of a file, from its path within the assembly: its namespace says nothing.</summary>
     public static string FolderOf(string path)
     {
@@ -115,17 +121,18 @@ internal static class FolderGraph
         if (figure is null)
         {
             return $"{found}: {crossing.From} uses {crossing.To} inside a circle of folders. "
-                + $"Remove the use: {BaselinePath} takes no new lines.";
+                + $"Remove the use if it is new: {BaselinePath} takes no new uses. {WhenClosed} {WhenMoved}";
         }
 
         return crossing.Files.Count > figure
-            ? $"{found}: up from {figure} files in {BaselinePath}. Remove the new use."
+            ? $"{found}: up from {figure} files in {BaselinePath}. Remove the new use. {WhenMoved}"
             : $"{found}: down from {figure} files. Keep what was gained: write that line in {BaselinePath}.";
     }
 
     private static string Id(FolderUse use) => $"{use.Assembly} {use.From} -> {use.To}";
 
-    // The parts of a partial type may be in several folders: using it is using them all, unless one is its own.
+    // The parts of a partial type may be in several folders: using it is using them all,
+    // also from one of them.
     private static IEnumerable<string> FoldersOf(INamedTypeSymbol type) => type.DeclaringSyntaxReferences
         .Select(reference => FolderOf(reference.SyntaxTree.FilePath))
         .Distinct();
@@ -149,7 +156,10 @@ internal static class FolderGraph
         return reached;
     }
 
-    /// <summary>The types each source uses, as the compiler binds its names: comments and texts name none.</summary>
+    /// <summary>
+    /// The types each source uses, as the compiler binds it: those it names, those of the members it uses and those
+    /// it creates. Comments and texts use none, nor does an expression use the types that only pass through it.
+    /// </summary>
     private static class TypeUses
     {
         private static readonly CSharpParseOptions Options =
@@ -178,8 +188,13 @@ internal static class FolderGraph
             var model = compilation.GetSemanticModel(tree);
 
             return tree.GetRoot().DescendantNodes()
-                .OfType<SimpleNameSyntax>()
-                .SelectMany(name => Named(model.GetSymbolInfo(name)))
+                .SelectMany(node => node switch
+                {
+                    SimpleNameSyntax name => Named(model.GetSymbolInfo(name)),
+                    ImplicitObjectCreationExpressionSyntax creation when model.GetTypeInfo(creation).Type is { } type =>
+                        Parts(type),
+                    _ => [],
+                })
                 .Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default)
                 .Select(type => (tree.FilePath, type.OriginalDefinition));
         }
@@ -191,6 +206,9 @@ internal static class FolderGraph
                 ITypeSymbol type => Parts(type),
                 IMethodSymbol { MethodKind: MethodKind.ReducedExtension or MethodKind.Constructor } method =>
                     Parts(method.ContainingType),
+                // The arguments of the type only pass through: "slots.Count" uses the list and not what it holds.
+                IMethodSymbol or IPropertySymbol or IFieldSymbol or IEventSymbol
+                    when info.Symbol?.ContainingType is { } type => [type],
                 _ => [],
             };
 
