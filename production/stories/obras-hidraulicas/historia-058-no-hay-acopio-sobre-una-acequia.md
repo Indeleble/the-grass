@@ -2,11 +2,11 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M4 (medio)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1320-058
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -34,7 +34,12 @@ Puede cambiar el hash: hash con río; soak si cambia.
 - Depende de: —.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (2027-01-01), `dotnet test tests/Simulation.Tests -m:1 --filter "...Place_OnACellWithADitch|...Automatic_SkipsTheCellsWithADitch"` y `dotnet test tests/Presentation.Tests -m:1 --filter "...StockpileReasonTextsTests"`:
+```
+Place_OnACellWithADitch_IsRejectedWithItsReason(x: 20 / x: 21)  Assert.Equal() Expected: False  Actual: True
+Automatic_SkipsTheCellsWithADitch  Assert.Equal() Expected: [1299] (19,20)  Actual: [1236] (20,19, con acequia)
+TheReasonOfADitch_HasAText(en / es)  Assert.False() Expected: False  Actual: True
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
