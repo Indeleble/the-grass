@@ -71,6 +71,9 @@ public sealed class DitchToolFeed : ToolPlanFeed
 
     public int PlanVersion => Plan.Version;
 
+    /// <summary>What a click there would add; without it, a straight line.</summary>
+    public Func<Mm2, IReadOnlyList<FittedPart>>? PartsTo { get; set; }
+
     /// <summary>The ground under the cursor, null off the ground or over the interface; before each frame.</summary>
     public void PointAt(Vector3? ground)
     {

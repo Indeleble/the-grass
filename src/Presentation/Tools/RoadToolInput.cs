@@ -276,6 +276,9 @@ public sealed class RoadToolInput : IPlanModes
         return true;
     }
 
+    /// <summary>The line or arcs a click with the cursor there would add to the stroke in progress.</summary>
+    public IReadOnlyList<FittedPart> PartsTo(Mm2 end) => throw new NotImplementedException();
+
     /// <returns>True if there was a gesture armed, which is dropped: going back does nothing else then.</returns>
     public bool TryCancelGesture() => _plan.TryCancelGesture();
 
