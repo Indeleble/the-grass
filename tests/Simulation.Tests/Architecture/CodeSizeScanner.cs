@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -66,8 +67,15 @@ internal static class CodeSizeScanner
 
     private static IEnumerable<Measurement> Measure(CodeFile source)
     {
-        var root = CSharpSyntaxTree.ParseText(source.Text, Options).GetRoot();
+        var root = CSharpSyntaxTree.ParseText(source.Text, Options, source.Path).GetCompilationUnitRoot();
         var lines = new LineCounter(root);
+        var statements = root.Members.OfType<GlobalStatementSyntax>().ToList();
+
+        if (statements.Count > 0)
+        {
+            yield return new(
+                SizeKind.MethodLines, SizeKeys.Program(root), lines.Of(statements[0], statements[^1]), source.Path);
+        }
 
         foreach (var node in root.DescendantNodes())
         {
@@ -95,14 +103,23 @@ internal static class CodeSizeScanner
         AccessorDeclarationSyntax accessor => accessor.Body is not null || accessor.ExpressionBody is not null,
         PropertyDeclarationSyntax property => property.ExpressionBody is not null,
         IndexerDeclarationSyntax indexer => indexer.ExpressionBody is not null,
+        AnonymousFunctionExpressionSyntax lambda => !IsInsideABody(lambda),
         _ => false,
     };
+
+    // The lines of a lambda already count in the body that holds it; that of an initialiser has none.
+    private static bool IsInsideABody(AnonymousFunctionExpressionSyntax lambda) =>
+        lambda.Ancestors().Any(ancestor => ancestor is GlobalStatementSyntax || HasBody(ancestor));
 
     // The positional records of data are no long signature: their size is a matter of their own story (054).
     private static SeparatedSyntaxList<ParameterSyntax>? SignatureOf(SyntaxNode node) => node switch
     {
         BaseMethodDeclarationSyntax method => method.ParameterList.Parameters,
         LocalFunctionStatementSyntax function => function.ParameterList.Parameters,
+        ParenthesizedLambdaExpressionSyntax lambda => lambda.ParameterList.Parameters,
+        AnonymousMethodExpressionSyntax lambda => lambda.ParameterList?.Parameters,
+        IndexerDeclarationSyntax indexer => indexer.ParameterList.Parameters,
+        DelegateDeclarationSyntax @delegate => @delegate.ParameterList.Parameters,
         RecordDeclarationSyntax => null,
         TypeDeclarationSyntax type => type.ParameterList?.Parameters,
         _ => null,
@@ -142,16 +159,18 @@ internal static class CodeSizeScanner
             }
         }
 
-        public int Of(SyntaxNode node)
+        public int Of(SyntaxNode node) => Of(node, node);
+
+        public int Of(SyntaxNode from, SyntaxNode to)
         {
-            var attributes = node is MemberDeclarationSyntax member ? member.AttributeLists
-                : node is LocalFunctionStatementSyntax function ? function.AttributeLists
-                : node is AccessorDeclarationSyntax accessor ? accessor.AttributeLists
+            var attributes = from is MemberDeclarationSyntax member ? member.AttributeLists
+                : from is LocalFunctionStatementSyntax function ? function.AttributeLists
+                : from is AccessorDeclarationSyntax accessor ? accessor.AttributeLists
                 : default;
             var start = attributes.Count > 0
                 ? attributes[^1].GetLastToken().GetNextToken().SpanStart
-                : node.SpanStart;
-            var (first, last) = LinesOf(TextSpan.FromBounds(start, node.Span.End));
+                : from.SpanStart;
+            var (first, last) = LinesOf(TextSpan.FromBounds(start, to.Span.End));
 
             return last - first + 1 - uncounted.Count(line => line > first && line < last);
         }
@@ -178,33 +197,69 @@ internal static class CodeSizeScanner
 /// <summary>Names that stay when a file moves: the full name of the type and the types of the parameters.</summary>
 internal static class SizeKeys
 {
-    public static string Type(TypeDeclarationSyntax type) => string.Join(
+    public static string Type(MemberDeclarationSyntax type) => string.Join(
         '.',
         type.AncestorsAndSelf().Reverse().Select(node => node switch
         {
             BaseNamespaceDeclarationSyntax space => space.Name.ToString(),
-            TypeDeclarationSyntax outer => Generic(outer.Identifier, outer.TypeParameterList),
+            TypeDeclarationSyntax outer => Generic(outer.Identifier, outer.TypeParameterList) + FileOf(outer),
+            DelegateDeclarationSyntax @delegate =>
+                Generic(@delegate.Identifier, @delegate.TypeParameterList) + FileOf(@delegate),
             _ => null,
         }).OfType<string>());
+
+    // A program of top-level statements has no name of its own: only its path tells it from another.
+    public static string Program(SyntaxNode node) => $"<top-level {node.SyntaxTree.FilePath}>";
 
     public static string Member(SyntaxNode node) => node switch
     {
         TypeDeclarationSyntax type => $"{Type(type)}..ctor{Parameters(type.ParameterList)}",
-        LocalFunctionStatementSyntax function =>
-            $"{Owner(function)}/{Generic(function.Identifier, function.TypeParameterList)}"
-            + Parameters(function.ParameterList),
+        DelegateDeclarationSyntax @delegate => Type(@delegate) + Parameters(@delegate.ParameterList),
+        LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax =>
+            $"{Owner(node)}/{Function(node)}{Repetition(node)}",
         AccessorDeclarationSyntax accessor =>
             $"{Member(Enclosing(accessor)!)}.{accessor.Keyword.Text}",
-        _ => $"{Type(node.Ancestors().OfType<TypeDeclarationSyntax>().First())}.{Name((MemberDeclarationSyntax)node)}",
+        VariableDeclaratorSyntax field => $"{Type(TypeOf(field))}.{field.Identifier.Text}",
+        _ => $"{Type(TypeOf(node))}.{Name((MemberDeclarationSyntax)node)}",
     };
 
-    // The member a local function belongs to; a program of top-level statements declares none.
-    private static string Owner(LocalFunctionStatementSyntax function) =>
-        Enclosing(function) is { } member ? Member(member) : "<top-level>";
+    private static TypeDeclarationSyntax TypeOf(SyntaxNode node) =>
+        node.Ancestors().OfType<TypeDeclarationSyntax>().First();
+
+    // Each file can have its own type of the same name; the name of the file stays when it changes folder.
+    private static string FileOf(MemberDeclarationSyntax type) =>
+        type.Modifiers.Any(SyntaxKind.FileKeyword) ? "@" + Path.GetFileName(type.SyntaxTree.FilePath) : string.Empty;
+
+    // The member a local function or lambda belongs to; a program of top-level statements declares none.
+    private static string Owner(SyntaxNode function) =>
+        Enclosing(function) is { } member ? Member(member) : Program(function);
 
     private static SyntaxNode? Enclosing(SyntaxNode node) => node.Ancestors().FirstOrDefault(
         ancestor => ancestor is LocalFunctionStatementSyntax or BaseMethodDeclarationSyntax
-            or BasePropertyDeclarationSyntax or TypeDeclarationSyntax);
+            or BasePropertyDeclarationSyntax or TypeDeclarationSyntax
+            or VariableDeclaratorSyntax { Parent.Parent: BaseFieldDeclarationSyntax });
+
+    private static string? Function(SyntaxNode node) => node switch
+    {
+        LocalFunctionStatementSyntax function =>
+            Generic(function.Identifier, function.TypeParameterList) + Parameters(function.ParameterList),
+        SimpleLambdaExpressionSyntax => "=>()",
+        ParenthesizedLambdaExpressionSyntax lambda => "=>" + Parameters(lambda.ParameterList),
+        AnonymousMethodExpressionSyntax lambda => "=>" + Parameters(lambda.ParameterList),
+        _ => null,
+    };
+
+    // Two functions of one member can share a name or have none: the second and later ones carry their number.
+    private static string Repetition(SyntaxNode node)
+    {
+        var owner = Enclosing(node);
+        var function = Function(node);
+        var earlier = (owner ?? node.SyntaxTree.GetRoot()).DescendantNodes()
+            .TakeWhile(other => other != node)
+            .Count(other => Function(other) == function && Enclosing(other) == owner);
+
+        return earlier == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"#{earlier + 1}");
+    }
 
     private static string Name(MemberDeclarationSyntax member) => member switch
     {
@@ -216,15 +271,18 @@ internal static class SizeKeys
             + Parameters(constructor.ParameterList),
         DestructorDeclarationSyntax => "~",
         OperatorDeclarationSyntax @operator =>
-            $"operator {@operator.OperatorToken.Text}{Parameters(@operator.ParameterList)}",
+            $"operator {Checked(@operator.CheckedKeyword)}{@operator.OperatorToken.Text}{Parameters(@operator.ParameterList)}",
         ConversionOperatorDeclarationSyntax conversion =>
-            $"{conversion.ImplicitOrExplicitKeyword.Text} operator {Text(conversion.Type)}"
+            $"{conversion.ImplicitOrExplicitKeyword.Text} operator {Checked(conversion.CheckedKeyword)}{Text(conversion.Type)}"
             + Parameters(conversion.ParameterList),
         PropertyDeclarationSyntax property => property.ExplicitInterfaceSpecifier + property.Identifier.Text,
         EventDeclarationSyntax @event => @event.ExplicitInterfaceSpecifier + @event.Identifier.Text,
-        IndexerDeclarationSyntax indexer => "this" + Parameters(indexer.ParameterList),
+        IndexerDeclarationSyntax indexer => indexer.ExplicitInterfaceSpecifier + "this" + Parameters(indexer.ParameterList),
         _ => throw new InvalidOperationException($"No name for a {member.Kind()}."),
     };
+
+    private static string Checked(SyntaxToken keyword) =>
+        keyword.IsKind(SyntaxKind.CheckedKeyword) ? "checked " : string.Empty;
 
     private static string Generic(SyntaxToken name, TypeParameterListSyntax? parameters) =>
         parameters is null
@@ -247,9 +305,15 @@ internal static class SizeKeys
     private static string Text(TypeSyntax type) => type.NormalizeWhitespace().ToString();
 }
 
-/// <summary>The offences that existed when the limits started to be checked: one line each, only shrinking.</summary>
+/// <summary>The offences that existed when the limits started to be checked: one line each, and the figures only go down.</summary>
 internal static class SizeBaseline
 {
+    private const string BaselinePath = "tests/Simulation.Tests/Architecture/size-baseline.txt";
+
+    // A rename shows up as two failures, an unknown key and a line that is not needed: both explain it.
+    private const string Renamed = "If it is the same code with another name, parameters or namespace, "
+        + "change the key of its line and keep the figure.";
+
     private static readonly Dictionary<SizeKind, string> Names = new()
     {
         [SizeKind.ClassLines] = "class-lines",
@@ -258,14 +322,13 @@ internal static class SizeBaseline
     };
 
     public static IReadOnlyList<string> Format(IEnumerable<SizeOffence> offences) => offences
-        .OrderBy(offence => Names[offence.Kind], StringComparer.Ordinal)
-        .ThenBy(offence => offence.Key, StringComparer.Ordinal)
-        .Select(offence => string.Create(CultureInfo.InvariantCulture, $"{Id(offence)} {offence.Measure}"))
+        .OrderBy(Id, StringComparer.Ordinal)
+        .Select(Line)
         .ToList();
 
     /// <summary>
-    /// What is wrong: an offence that is new or has grown, and a line of the baseline that is malformed,
-    /// repeated or no longer needed.
+    /// What is wrong: an offence that is new or whose figure is no longer the recorded one, and a line of the
+    /// baseline that is malformed, repeated, out of order or no longer needed.
     /// </summary>
     public static IReadOnlyList<string> Compare(
         IEnumerable<string> baseline, IReadOnlyList<SizeOffence> offences)
@@ -275,26 +338,40 @@ internal static class SizeBaseline
 
         foreach (var offence in offences)
         {
-            var limit = CodeSizeScanner.LimitOf(offence.Kind);
-            var isRecorded = recorded.Remove(Id(offence), out var figure);
+            int? figure = recorded.Remove(Id(offence), out var found) ? found : null;
 
-            if (!isRecorded || offence.Measure > figure)
+            if (offence.Measure != figure)
             {
-                var before = isRecorded ? $", up from {figure} in the baseline" : string.Empty;
-                failures.Add($"{string.Join(", ", offence.Files)}: {offence.Key}: {Names[offence.Kind]} is "
-                    + $"{offence.Measure}{before}; the limit is {limit}. Make it smaller.");
+                failures.Add(Failure(offence, figure));
             }
         }
 
         failures.AddRange(recorded.Select(line =>
-            $"Baseline line \"{line.Key} {line.Value}\": the code complies or is gone. Delete the line."));
+            $"{BaselinePath}: \"{line.Key} {line.Value}\": the code complies or is gone. Delete the line. {Renamed}"));
 
         return failures;
+    }
+
+    private static string Failure(SizeOffence offence, int? figure)
+    {
+        var limit = CodeSizeScanner.LimitOf(offence.Kind);
+        var found = $"{string.Join(", ", offence.Files)}: {offence.Key}: {Names[offence.Kind]} is {offence.Measure}";
+
+        if (figure is null)
+        {
+            return $"{found}; the limit is {limit}. Make it smaller: {BaselinePath} takes no new lines. {Renamed}";
+        }
+
+        return offence.Measure > figure
+            ? $"{found}, up from {figure} in {BaselinePath}; the limit is {limit}. Make it smaller."
+            : $"{found}, down from {figure}. Keep what was gained: its line in {BaselinePath} is now "
+                + $"\"{Line(offence)}\".";
     }
 
     private static Dictionary<string, int> Read(IEnumerable<string> baseline, List<string> failures)
     {
         var recorded = new Dictionary<string, int>(StringComparer.Ordinal);
+        var previous = string.Empty;
 
         foreach (var line in baseline)
         {
@@ -304,12 +381,23 @@ internal static class SizeBaseline
             if (cut < 0 || !int.TryParse(line[(cut + 1)..], CultureInfo.InvariantCulture, out var figure)
                 || !recorded.TryAdd(line[..cut], figure))
             {
-                failures.Add($"Baseline line \"{line}\" is malformed or repeated.");
+                failures.Add($"{BaselinePath}: \"{line}\" is malformed or repeated.");
+                continue;
             }
+
+            if (string.CompareOrdinal(line[..cut], previous) < 0)
+            {
+                failures.Add($"{BaselinePath}: \"{line}\" is out of order: it goes before \"{previous}\".");
+            }
+
+            previous = line[..cut];
         }
 
         return recorded;
     }
+
+    private static string Line(SizeOffence offence) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Id(offence)} {offence.Measure}");
 
     private static string Id(SizeOffence offence) => $"{Names[offence.Kind]} {offence.Key}";
 }
