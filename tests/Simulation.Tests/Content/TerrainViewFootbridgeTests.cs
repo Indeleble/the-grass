@@ -50,7 +50,7 @@ public sealed class TerrainViewFootbridgeTests : TerrainViewFileTests
 
         File.WriteAllText(
             DataFile,
-            File.ReadAllText(DataFile).Replace("\"schema_version\": 7", "\"schema_version\": 3", StringComparison.Ordinal));
+            File.ReadAllText(DataFile).Replace("\"schema_version\": 8", "\"schema_version\": 3", StringComparison.Ordinal));
 
         Assert.Equal(new FootbridgeView(150, 200, new TerrainColour(0x8b, 0x6b, 0x45)), View().Footbridge);
     }

@@ -1,11 +1,11 @@
 # Historia 045a: Datos del dibujo de las acequias estrechas
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Datos
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1303-045a
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01 (creada al partir la 045)
 
@@ -40,7 +40,10 @@ Nada: datos de presentación (`data/game/terrain_view/**`).
 
 ## Evidencias
 **Tipo**: Datos.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Content.TerrainView"`: 15 fallan, 163 pasan):
+- `TerrainViewDitchTests.BaseData_TerrainView_HasTheLookOfAnIrrigationDitch`: `Assert.Equal() Failure: Values differ` · Expected `ToeInsetWidthFraction = 0,3, RayAdvanceWidthFraction = 0,25` · Actual `ToeInsetWidthFraction = 0, RayAdvanceWidthFraction = 0`.
+- `TerrainViewDitchTests.Load_DitchValueThatIsMissing_IsRejectedNamingIt(name: "ditch_toe_inset_width_fraction")`: `Assert.Throws() Failure: No exception was thrown`.
+- `TerrainViewDugTests` y `TerrainViewFootbridgeTests` (migración) fallaban porque la versión 8 del esquema aún no existía.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

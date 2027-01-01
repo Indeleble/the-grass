@@ -11,6 +11,8 @@ namespace TheGrass.Content;
 /// <param name="RayAdvanceMaxMm">Most one such step advances.</param>
 /// <param name="TilesPerFrameMax">Most tiles of the field one frame uploads.</param>
 /// <param name="TilesResidentMax">Most tiles of the field kept on the graphics card at once.</param>
+/// <param name="ToeInsetWidthFraction">How far inside the edge the bank starts at most, as a fraction of the width.</param>
+/// <param name="RayAdvanceWidthFraction">Most one step advances, as a fraction of the width.</param>
 public sealed record DitchView(
     int FieldCellMm,
     int FieldMarginMm,
@@ -19,7 +21,9 @@ public sealed record DitchView(
     int RayStepsMax,
     int RayAdvanceMaxMm,
     int TilesPerFrameMax,
-    int TilesResidentMax)
+    int TilesResidentMax,
+    double ToeInsetWidthFraction,
+    double RayAdvanceWidthFraction)
 {
     internal const string FieldCellKey = "ditch_field_cell_mm";
 
@@ -36,7 +40,9 @@ public sealed record DitchView(
             Whole("ditch_ray_steps_max"),
             Whole("ditch_ray_advance_max_mm"),
             Whole("ditch_tiles_per_frame_max"),
-            Whole("ditch_tiles_resident_max"));
+            Whole("ditch_tiles_resident_max"),
+            0,
+            0);
     }
 
     // What the migration from version 6 writes: the values of the base game when the ditches came, frozen here because
