@@ -71,6 +71,6 @@ Tres lecturas:
 1. **Decidido por el usuario, 2027-01-01: A.** ¿El suelo rico, además de guardar más agua, deja correr menos lluvia?
    - **A (recomendada):** sí, las dos cosas. Es real y es lo que hace que se note en todo el valle.
    - B: solo guarda más. Más sencillo, pero en una vega sin riego no se notaría.
-2. **[PREGUNTA] ¿Efecto real o exagerado?**
+2. **Decidido por el usuario, 2027-01-01: A.** ¿Efecto real o exagerado?
    - **A (recomendada):** el real (7 litros por punto). En la ladera ya se ve claramente.
    - B: el doble. Se nota también en la vega, pero acerca el suelo a ser la solución para todo.
