@@ -17,8 +17,8 @@
 
 ## Criterios de aceptación
 - [x] La vista del terreno carga la fracción del ancho del pie del talud (0,3) y la fracción del ancho que puede avanzar el rayo (0,25), con su esquema. Test antes (aserción que falla: el parámetro no existe). `BaseData_TerrainView_HasTheLookOfAnIrrigationDitch`, `Load_DitchWidthFractionsChangedInData_AreWhatTheViewReads`, `Load_DitchValueThatIsMissing_IsRejectedNamingIt`.
-- [x] Valores fuera de (0; 1] se rechazan al arrancar con el diagnóstico de siempre. `Load_DitchValueOutOfRange_IsRejectedNamingIt`, `Load_DitchValueAtTheBoundOfItsRange_IsAccepted`.
-- [x] Los parámetros actuales siguen como están: los retira la 045, que es quien deja de usarlos. El dibujo del juego no cambia (nada lee aún las dos fracciones).
+- [x] Se rechazan al arrancar, con el diagnóstico de siempre, la fracción del pie del talud fuera de (0; 0,5] (el pie entra por los dos lados: con más, los taludes se cruzan) y la del avance del rayo fuera de (0; 1]. `Load_DitchValueOutOfRange_IsRejectedNamingIt`, `Load_DitchValueAtTheBoundOfItsRange_IsAccepted`.
+- [x] Los parámetros actuales siguen como están. La 045 retirará `ditch_bank_slope_ratio` (AM4) y `ditch_ray_advance_max_mm` (AM5), y conserva `ditch_toe_inset_mm`: es el tope del pie, `mín(0,15 m; 0,3 × ancho)` (ADR-0017, nota del 2027-01-01). El dibujo del juego no cambia (nada lee aún las dos fracciones).
 
 ## Archivos
 Producción: 4 (≤ 5).
@@ -49,8 +49,12 @@ Nada: datos de presentación (`data/game/terrain_view/**`).
 - `dotnet test tests/Simulation.Tests -c Release -m:1 --filter "Category=Slow&FullyQualifiedName~Content"`: 382 pasan, 0 fallan.
 - `dotnet build TheGrass.sln`: 0 advertencias, 0 errores · `dotnet format --verify-no-changes`: limpio.
 
+**Arreglo tras la previa r1303 (vía corta)**:
+- Fallo inicial (`dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Content.TerrainView"`: 1 falla, 177 pasan): `Load_DitchValueOutOfRange_IsRejectedNamingIt(name: "ditch_toe_inset_width_fraction", value: "0.51")`: `Assert.Throws() Failure: No exception was thrown`.
+- Verde final (mismo filtro): 178 pasan, 0 fallan.
+
 **Cambio de esquema**: `terrain_view` pasa de la versión 7 a la 8, con migración que escribe 0,3 y 0,25.
-**Decisiones propias**: claves `ditch_toe_inset_width_fraction` y `ditch_ray_advance_width_fraction`; rango (0; 1] en el esquema.
+**Decisiones propias**: claves `ditch_toe_inset_width_fraction` y `ditch_ray_advance_width_fraction`; rango en el esquema (0; 0,5] para el pie (criterio cambiado por la principal tras la previa) y (0; 1] para el avance del rayo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
