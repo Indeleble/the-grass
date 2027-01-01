@@ -92,7 +92,7 @@ Cuesta unas 24 horas de vivero al año, más plantar y regar. El límite no es e
 2. **Decidido por el usuario, 2027-01-01: A.** ¿Cómo encuentra el jugador los árboles viejos?
    - **A (recomendada):** mirando el valle. Son grandes y distintos, y se ven desde lejos.
    - B: un colono que sale a explorar vuelve con la noticia.
-3. **[PREGUNTA] ¿Qué especies hay en cada valle?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿Qué especies hay en cada valle?
    - **A (recomendada):** cambia de una partida a otra, con cuatro o cinco especies cada vez.
    - B: siempre las mismas seis.
 4. **[PREGUNTA] ¿Hace falta vivero para plantar?**
