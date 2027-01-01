@@ -8,6 +8,9 @@
 #                               code review (tools/comprobar-historia.ps1); only after asking the user
 #       [-SinRevision]          merges without the approved independent review previa-<session>.md
 #                               (rule of 2026-12-19); only after asking the user
+#       [-SinTope]              merges a new story although 20 or more are not closed or the module
+#                               review is overdue (rule of 2027-01-01); only after asking the user.
+#                               A fix story ("> **Arreglo de**:" in its header) is exempt on its own.
 # Exit code: 0 integrated, 1 stopped before changing anything, 2 merged but a later step failed.
 # ASCII only: Windows PowerShell 5.1 reads a script without BOM as ANSI.
 
@@ -21,6 +24,7 @@ param(
     [switch]$PermitirFuera,
     [switch]$SinEvidencias,
     [switch]$SinRevision,
+    [switch]$SinTope,
     [string]$Raiz = ''
 )
 
@@ -111,9 +115,82 @@ function Test-RevisionPrevia {
     elseif ($texto -match '(?m)^\**Hallazgos abiertos\**:\s*[1-9]') { $motivo = "$ruta tiene hallazgos abiertos." }
     # Rule of 2026-12-24: whatever can be solved is solved on the branch, debt included.
     elseif ($texto -notmatch '(?m)^\**Deuda solucionable pendiente\**:\s*\**0\b') { $motivo = "$ruta no dice 'Deuda solucionable pendiente: 0'." }
+    # Rule of 2027-01-01: the main session only reviews small changes outside the simulation.
+    elseif ($texto -match '(?i)Revisi.n de la principal') { $motivo = Get-MotivoDeRevisionPropia $Archivos }
     if ($null -eq $motivo) { return }
     if (-not $SinRevision) { Stop-SinCambios $motivo }
     Write-Host "AVISO, permitido: $motivo"
+}
+
+function Get-MotivoDeRevisionPropia {
+    param([string[]]$Archivos)
+    # Data that does not enter the content hash (.claude/rules/sesiones.md) counts as drawing.
+    $presentacion = '^data/(locale|game/(camera|controls|terrain_view|water_view|text|tools/drawing))'
+    $simulacion = @($Archivos | Where-Object {
+        $_ -match '^(src/(Simulation|ModApi|Content)/|tools/SimCli/)' -or ($_ -match '^data/' -and $_ -notmatch $presentacion)
+    })
+    if ($simulacion.Count -gt 0) {
+        return "toca la simulacion y solo la ha revisado la principal:`n  $($simulacion -join "`n  ")"
+    }
+    $lineas = 0
+    foreach ($fila in @(& git -C $Raiz diff --numstat "main...$rama" -- src tools)) {
+        $nuevas = ($fila -split "`t")[0]
+        if ($nuevas -match '^\d+$') { $lineas += [int]$nuevas }
+    }
+    if ($lineas -gt 100) { return "anade $lineas lineas de produccion y solo la ha revisado la principal (maximo 100)." }
+    return $null
+}
+
+# Stories the branch turns into Implementada that are not fixes: "new work".
+function Get-HistoriasNuevas {
+    param([string[]]$Archivos)
+    foreach ($archivo in @($Archivos | Where-Object { $_ -match '^production/stories/.*historia-.*\.md$' })) {
+        $despues = (& git -C $Raiz show "${rama}:$archivo" 2>$null) -join "`n"
+        if ($despues -notmatch '(?m)^>[^\n]*\*\*Estado\*\*:\s*\**\s*Implementada') { continue }
+        if ($despues -match '(?m)^>\s*\*\*Arreglo de\*\*:') { continue }
+        $antes = (& git -C $Raiz show "main:$archivo" 2>$null) -join "`n"
+        if ($antes -match '(?m)^>[^\n]*\*\*Estado\*\*:\s*\**\s*(Implementada|Hecha)') { continue }
+        $archivo
+    }
+}
+
+# A module review (modulo-<epic>-<date>.md) lists what it covered in "Historias revisadas: 001, 002".
+function Get-HistoriasSinRevisionDeModulo {
+    param([string]$Carpeta)
+    $revisadas = @()
+    $informes = Join-Path $Raiz 'production\informes\revisiones'
+    foreach ($informe in @(Get-ChildItem $informes -Filter "modulo-$Carpeta-*.md" -ErrorAction SilentlyContinue)) {
+        $linea = [regex]::Match([System.IO.File]::ReadAllText($informe.FullName), '(?m)^Historias revisadas:(.*)$').Groups[1].Value
+        $revisadas += @($linea -split '[,\s.]+' | Where-Object { $_ })
+    }
+    foreach ($f in Get-ChildItem (Join-Path $Raiz "production\stories\$Carpeta") -Filter 'historia-*.md') {
+        $id = [regex]::Match($f.Name, '^historia-([^-]+)-').Groups[1].Value
+        if ($revisadas -contains $id) { continue }
+        if (Select-String -LiteralPath $f.FullName -Pattern '^>.*\*\*Estado\*\*:\s*\**\s*Implementada' -Quiet) { $id }
+    }
+}
+
+# Rule of 2027-01-01: no new work over the cap of unclosed stories or over an overdue module review.
+function Test-Topes {
+    param([string[]]$Archivos)
+    $nuevas = @(Get-HistoriasNuevas $Archivos)
+    if ($nuevas.Count -eq 0) { return }
+    $motivos = @()
+    $contador = Join-Path $Raiz 'tools\contar-historias.ps1'
+    if (Test-Path -LiteralPath $contador) {
+        $cuenta = (& powershell -NoProfile -File $contador -Tope 20 -Raiz $Raiz 2>&1) -join "`n"
+        if ($LASTEXITCODE -eq 3) { $motivos += [regex]::Match($cuenta, 'TOPE:.*').Value }
+    }
+    foreach ($carpeta in @($nuevas | ForEach-Object { ($_ -split '/')[2] } | Sort-Object -Unique)) {
+        $pendientes = @(Get-HistoriasSinRevisionDeModulo $carpeta)
+        if ($pendientes.Count -ge 10) {
+            $motivos += "revision de modulo atrasada en ${carpeta}: $($pendientes.Count) historias Implementada sin revisar."
+        }
+    }
+    if ($motivos.Count -eq 0) { return }
+    $texto = "trabajo nuevo ($($nuevas.Count) historias) bloqueado:`n  $($motivos -join "`n  ")"
+    if (-not $SinTope) { Stop-SinCambios $texto }
+    Write-Host "AVISO, permitido: $texto"
 }
 
 function Get-Pie {
@@ -206,6 +283,7 @@ $archivos = Get-ArchivosDeLaRama
 Test-Reclamos $archivos
 Test-Evidencias
 Test-RevisionPrevia $archivos
+Test-Topes $archivos
 $commits = @(& git -C $Raiz log --oneline "main..$rama").Count
 Write-Host "${rama}: $commits commits, $($archivos.Count) archivos."
 if ($Comprobar) { Write-Host 'Comprobacion superada; no se ha cambiado nada.'; exit 0 }

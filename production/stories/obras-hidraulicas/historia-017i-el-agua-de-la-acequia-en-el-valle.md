@@ -30,6 +30,10 @@ Producción: 2 (≤ 5).
 - src/Game/Valley/ValleyView.cs
 - src/Presentation/View/ValleyDitches.cs
 
+**Del especialista de Godot (2027-01-01, M1 y M2):**
+- [ ] Al terraformar junto a una acequia, la cinta dibujada se actualiza con la altura y el corte nuevos (entregar los trozos cambiados de `Frame` y `Apply` a la vista).
+- [ ] Rehacer una cinta libera la malla anterior (`Dispose`) y no reserva por vértice. Estos dos criterios pueden añadir `src/Game/Water/DitchWaterView.cs`, `ValleyTerrainFeed.cs`: recontar archivos.
+
 ## Fuera de alcance
 - Montón de tierra, compuerta, pozo, shaduf y sonido.
 

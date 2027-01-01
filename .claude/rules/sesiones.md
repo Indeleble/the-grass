@@ -125,6 +125,13 @@ Salen de comparar las autorrevisiones con las revisiones independientes del 2026
 6. **Una historia no se construye sobre una rama sin integrar:** las dependientes esperan a que la rama anterior esté integrada y limpia.
 7. **La principal solo revisa lo pequeño** (decisión del usuario, 2027-01-01; sustituye a la del 2026-12-28): documentos, o un cambio de unas 100 líneas de producción como mucho. En esos casos lee el diff y escribe ella `previa-<nombre>.md` con las mismas líneas de veredicto, marcada «revisión de la principal». Todo lo mayor, aunque sea solo dibujo o interfaz, y **todo lo del agua y la simulación** (`src/Simulation`, `src/ModApi`, `src/Content`, SimCli, datos que cambian el hash), sea cual sea su tamaño, lleva revisión independiente. Ante la duda, revisión independiente.
 
+## Bloqueos al integrar (decisión del usuario, 2027-01-01, tras la auditoría de calidad)
+`integrar.ps1` para sin cambios, y solo se salta preguntando antes al usuario:
+1. **Trabajo nuevo** (historias que la rama pasa a `Implementada`) con 20 o más sin cerrar, o con la revisión de módulo atrasada (10 o más `Implementada` de esa épica sin revisar). Un arreglo no cuenta: su ficha lleva `> **Arreglo de**: <id o informe>` en la cabecera. Salto: `-SinTope`.
+2. La revisión de módulo se anota en `production/informes/revisiones/modulo-<épica>-<fecha>.md` con una línea `Historias revisadas: 001, 002, …`.
+3. **Revisión solo de la principal** en una rama que toca la simulación o añade más de 100 líneas de producción. Salto: `-SinRevision`.
+4. **Fallo inicial** que solo muestra `NotImplementedException` o «no compila» (`comprobar-historia.ps1`). Salto: `-SinEvidencias`.
+
 ## Antes de integrar, todo lo solucionable (decisión del usuario, 2026-12-24)
 «También quiero que no vuelva a pasar esto de los errores y la deuda. A partir de ahora, antes de integrar se soluciona todo lo que sea solucionable.»
 1. **Se arregla en la rama, antes de integrar,** todo error y toda deuda que la rama introduce, que sus sesiones o revisores encuentran o que está en los archivos que toca, sea cual sea su gravedad. «Aceptada», «sugerencia» o «menor» no son motivo para dejarla.

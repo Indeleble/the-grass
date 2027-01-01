@@ -35,6 +35,11 @@ function Get-Problemas {
         $fallo -notmatch '(?i)assert|aserci|expected|esperaba|but was|pero fue|actual') {
         $problemas += 'Fallo inicial solo dice que no compila: anota la asercion que falla'
     }
+    # Only for what a branch brings now (2027-01-01): many older stories would fail it and could not be closed.
+    if ($Rama -and $tipo -notin @('Datos', 'Visual') -and $fallo -match 'NotImplementedException' -and
+        $fallo -notmatch '(?i)assert|aserci|expected|esperaba|but was|pero fue') {
+        $problemas += 'Fallo inicial solo muestra NotImplementedException: anota la asercion que falla'
+    }
     $verde = [regex]::Match($seccion, '(?s)Verde final\*\*(.*)').Groups[1].Value
     $verde = ($verde -replace '\(lo rellena[^)]*\):?', '') -replace '\s+', ' '
     if ($verde.Trim().Length -lt 15) { $problemas += 'Evidencias sin "Verde final" rellenado' }

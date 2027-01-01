@@ -44,6 +44,7 @@ Tests: `tests/Simulation.Tests/Content/TerrainViewDitchTests.cs`.
 - [ ] El campo antiguo de la acequia se retira: el juego usa solo el nuevo, sin código duplicado.
 - [ ] La fracción 0,3 del pie del talud sale de `data/`.
 - [ ] Rehacer una tesela ≤ 2 ms, medido en reposo.
+- [ ] (Especialista de Godot, M3) El terreno libera las capas de caminos, hierba, zanjas y acequias al salir del árbol.
 
 ## Fuera de alcance
 - De lejos (017j). El agua (017g a 017i).

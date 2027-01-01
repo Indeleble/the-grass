@@ -389,6 +389,13 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 |---|---|---|---|---|
 | L5 | menor | Reabrir una acequia cortada y doblarla a menos de 45° sobre sí misma la separa de la nueva sin aviso (`ChannelWalker.cs:111`, anterior a la rama) | pregunta al usuario en obras 016g | Apuntado |
 
+## Especialista Godot sobre las acequias (2027-01-01)
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| M1, M2 | menor | Se pierde qué cintas se rehacen al cambiar el relieve; la cinta reserva de más (`especialista-godot-acequias-2027-01-01.md`) | criterios de obras 017i | Apuntado |
+| M3 | menor | El terreno no libera sus texturas al salir del árbol (`Terrain3DView.cs:114`) | criterios de obras 045 | Apuntado |
+
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
 El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
