@@ -26,6 +26,7 @@ internal static partial class SourceLiteralScanner
     {
         var source = MaskedSource.Read(content);
         var findings = TextAssignments(file, source)
+            .Concat(TextMethodCalls(file, source))
             .Concat(Alerts(file, source))
             .Concat(UnknownKeys(file, source, englishKeys))
             .OrderBy(finding => finding.Line)
@@ -44,6 +45,19 @@ internal static partial class SourceLiteralScanner
             {
                 var shown = $"{match.Value} {source.Restore(expression)}";
                 yield return new LiteralFinding(file, source.LineAt(match.Index), shown, "literal given to a text property");
+            }
+        }
+    }
+
+    private static IEnumerable<LiteralFinding> TextMethodCalls(string file, MaskedSource source)
+    {
+        foreach (Match match in TextMethod().Matches(source.Code))
+        {
+            var arguments = source.ArgumentsAt(match.Index + match.Length);
+            if (arguments.Any(argument => HasHandWrittenText(source, argument)))
+            {
+                var shown = $"{match.Value}{source.Restore(string.Join(", ", arguments))}";
+                yield return new LiteralFinding(file, source.LineAt(match.Index), shown, "literal given to a text method");
             }
         }
     }
@@ -91,6 +105,10 @@ internal static partial class SourceLiteralScanner
 
     [GeneratedRegex(@"\b(?:Text|TooltipText|PlaceholderText|Title)\s*(?:\+|\?\?)?=(?![=>])")]
     private static partial Regex TextAssignment();
+
+    // The methods of Godot controls that take a text the player reads.
+    [GeneratedRegex(@"\.(?:AddItem|AddCheckItem|AddRadioCheckItem|AddButton|SetText|SetItemText|SetItemTooltip|SetTabTitle)\s*\(")]
+    private static partial Regex TextMethod();
 
     [GeneratedRegex(@"\bOS\.Alert\s*\(")]
     private static partial Regex Alert();
