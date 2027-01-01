@@ -402,7 +402,7 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 |---|---|---|---|---|
 | OM1 | serio | Cancelar una obra junto a una acequia deja el encargo en «Cerrando» para siempre | obras 056 | Lista |
 | OM2 | medio | Continuar un plano en cola deja un escalón sin avisar | obras 057 | Lista |
-| OM3 | medio | Una acequia puede cortar la plataforma de un cruce llano | decisión del usuario: calcular ya o esperar a 052a/052b | Por decidir |
+| OM3 | medio | Una acequia puede cortar la plataforma de un cruce llano | obras 059 (052a ya hecha: la red guarda las piezas) | Lista |
 | OM4 | medio | Acopios y acequias no se ven entre sí | obras 058 y 058a (usuario 2027-01-01: se excluyen en los dos sentidos) | Bloqueadas (nota de especificación) |
 | OM5 | menor | Al confirmar no se compara el fondo visto | obras 057 | Lista |
 | OM6 | menor | La cinta rehecha no avisa a quien la dibuja (igual que M1 de Godot) | criterios de obras 017i | Apuntado |
