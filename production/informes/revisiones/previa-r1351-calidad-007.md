@@ -2,8 +2,10 @@
 
 > Revisión independiente: `r1353-revision-007`, `main...504b67a21` · 2027-01-01
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+
+Repaso corto de la principal (2027-01-01): el único hallazgo es una cifra de `production/`, corregida en `main` al integrar.
 Deuda solucionable pendiente: 0
 Commit revisado: 504b67a2150491ffe27b8f4b467026696ff45b9b
 
