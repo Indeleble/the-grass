@@ -9,6 +9,7 @@ namespace TheGrass.Simulation.World.Terraforming;
 /// <see cref="UnderwaterProcess"/>.</summary>
 /// <remarks>The order that is closing has to have no footprint while this is read, or it would find itself.</remarks>
 internal sealed class ClosingSurroundings(
+    ITerrainReader terrain,
     IRoadFootprintReader roads,
     IStockpileObstacles obstacles,
     WorkOrders orders,
@@ -16,6 +17,7 @@ internal sealed class ClosingSurroundings(
     IStockpileWater water,
     TerraformingParameters parameters) : IClosingSurroundings
 {
+    private readonly ITerrainReader _terrain = terrain;
     private readonly int _entersAtMm = UnderwaterProcess.EntersAtMm(stockpiles, parameters);
 
     public bool IsRoad(CellIndex cell) => roads.IsRoad(cell);

@@ -72,7 +72,24 @@ public sealed class ClosingSurroundingsTests
         [cell]);
 
     private ClosingSurroundings Around(Stockpiles stockpiles) => new(
-        new NoRoads(), new NoObstacles(), _orders, stockpiles, new Dry(), TerraformingSamples.Parameters);
+        FlatGround(), new NoRoads(), new NoObstacles(), _orders, stockpiles, new Dry(), TerraformingSamples.Parameters);
+
+    // Nothing on it locks a column.
+    private static TerrainGrid FlatGround()
+    {
+        var level = new int[16 * 16];
+        return new(new InitialTerrain
+        {
+            Shape = new GridShape(16, 16, chunkSideCells: 16),
+            SubstrateIds = ["silt"],
+            Surface = level,
+            ReferenceSurface = level,
+            TopLayerSubstrate = new byte[16 * 16],
+            BottomSubstrate = new byte[16 * 16],
+            BottomTop = level,
+            Occupancy = new byte[16 * 16],
+        });
+    }
 
     private sealed class NoRoads : IRoadFootprintReader
     {

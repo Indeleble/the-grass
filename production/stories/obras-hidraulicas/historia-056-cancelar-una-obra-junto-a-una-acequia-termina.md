@@ -2,11 +2,11 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M1 (serio)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1314-056
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -37,7 +37,10 @@ Puede cambiar el hash: hash con río; soak si cambia.
 - Depende de: —.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~ADitch"` (3 fallan):
+- `CancelClosingTests.Cancel_AClosingCutThatReachesADitch_LeavesThatBorderOpenAndEnds`: `Assert.Equal() Failure: Expected: Cancelled, Actual: Closing`
+- `CancelClosingTests.Cancel_AClosingFillThatReachesADitch_LeavesThatBorderOpenAndEnds`: ídem
+- `SessionClosingBesideDitchTests.Cancel_ARoadOrderBesideADitch_Ends`: ídem
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

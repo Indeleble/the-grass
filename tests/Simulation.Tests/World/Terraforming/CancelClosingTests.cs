@@ -441,6 +441,48 @@ public sealed class CancelClosingTests
         Assert.True(game.Stockpiles.ContentOf(far) >= TenCubicMetres);
     }
 
+    // Story hydraulic works 056, the cut: a two metre bank reaches past the order, where a ditch has locked a column.
+    [Fact]
+    public void Cancel_AClosingCutThatReachesADitch_LeavesThatBorderOpenAndEnds()
+    {
+        var game = new ClosingGame();
+        var order = game.Orders.Create(
+            [ClosingGame.Dig(ClosingGame.Row(0), depthM: 2), ClosingGame.Dig(ClosingGame.Row(1), depthM: 2)],
+            [.. ClosingGame.Row(0), .. ClosingGame.Row(1)]);
+        game.Apply(game.Orders.Segments.Of(order).ToArray()[0]);
+        var face = game.Ditch(ClosingGame.Cell(2, 2));
+
+        game.Cancel(order);
+        game.CarryOut(order);
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+        game.AssertLeftOpenBesideTheDitch(order, face);
+    }
+
+    // Story hydraulic works 056, the fill.
+    [Fact]
+    public void Cancel_AClosingFillThatReachesADitch_LeavesThatBorderOpenAndEnds()
+    {
+        var game = new ClosingGame();
+        for (var pile = 0; pile < 8; pile++)
+        {
+            game.Stockpile(0, ClosingGame.Cell(40 + (2 * pile), 40));
+        }
+
+        game.FillEveryStockpile();
+        var order = game.Orders.Create(
+            [ClosingGame.Raise(ClosingGame.Row(3), 2), ClosingGame.Raise(ClosingGame.Row(4), 2)],
+            [.. ClosingGame.Row(3), .. ClosingGame.Row(4)]);
+        game.Apply(game.Orders.Segments.Of(order).ToArray()[0]);
+        var face = game.Ditch(ClosingGame.Cell(2, 5));
+
+        game.Cancel(order);
+        game.CarryOut(order);
+
+        Assert.Equal(WorkOrderState.Cancelled, game.StateOf(order));
+        game.AssertLeftOpenBesideTheDitch(order, face);
+    }
+
     private sealed class Carrier(StorageSites storage) : IReservationCarrier
     {
         public void Follow(SiteId source, SiteId destination, LotVariant variant, long quantity)
@@ -569,7 +611,7 @@ public sealed class CancelClosingTests
                 SurplusDoubles.Catalogue, Substrates, SubstrateIds, new SurplusDoubles.FixedSoil());
             var surplus = SurplusDoubles.Surplus(Terrain, Orders, stockpiles, SubstrateIds, Substrates, Side);
             var around = new ClosingSurroundings(
-                roads?.Invoke(Terrain) ?? new NoRoads(), new NoObstacles(), Orders, stockpiles, Water, TerraformingSamples.Parameters);
+                Terrain, roads?.Invoke(Terrain) ?? new NoRoads(), new NoObstacles(), Orders, stockpiles, Water, TerraformingSamples.Parameters);
             var closing = new ClosingBatters(Terrain, Substrates, TerraformingSamples.Parameters, around);
             var types = new CommandTypeRegistry();
             ApplySegment.Register(types);
@@ -653,10 +695,10 @@ public sealed class CancelClosingTests
 
         public static CellIndex[] Row(int z) => [.. Enumerable.Range(0, RowLength).Select(x => Cell(x, z))];
 
-        public static SegmentDefinition Dig(CellIndex[] cells) => new(
+        public static SegmentDefinition Dig(CellIndex[] cells, int depthM = 1) => new(
             SegmentTask.Cut,
             new Duration(1),
-            [.. cells.Select(cell => new TargetCell(cell, new Elevation(Ground - Metre)))]);
+            [.. cells.Select(cell => new TargetCell(cell, new Elevation(Ground - (depthM * Metre))))]);
 
         // Row 0 is dug and finished; row 1 was to be dug and is not.
         public (WorkOrderId Order, SegmentId Done, CellIndex[] Undone) StartedOrder()
@@ -683,6 +725,38 @@ public sealed class CancelClosingTests
             SegmentTask.Fill,
             new Duration(1),
             [.. cells.Select(cell => new TargetCell(cell, new Elevation(Ground + (metres * Metre))))]);
+
+        public FaceIndex Ditch(CellIndex cell)
+        {
+            var face = Terrain.Shape.EastFace(cell);
+            new TerrainEditor(Terrain).Apply(TerrainEdit.ChannelPlacement(
+                new[] { new FaceChannelRow(face, 50, Ground - (Metre / 2), 2_000, 1_000, false) }));
+            Assert.True(Terrain.IsColumnLocked(cell));
+            return face;
+        }
+
+        /// <summary>What the validation mode would send of a closing, once: a refused segment stays as it is.</summary>
+        public void CarryOut(WorkOrderId order)
+        {
+            foreach (var id in ClosingSegments(order))
+            {
+                if (TaskOf(id) == SegmentTask.Fill && Orders.Segments.ReservationOf(id) is null)
+                {
+                    Reserve(id);
+                }
+
+                TryApply(id);
+            }
+        }
+
+        public void AssertLeftOpenBesideTheDitch(WorkOrderId order, FaceIndex face)
+        {
+            Assert.Contains(Orders.OpenStepsOf(order), step => step.Cause == OpenStepCause.Treads);
+            Assert.True(Terrain.TryGetChannel(face, out _));
+            var (owner, neighbour) = new FaceChannels(Terrain.Shape).CellsOf(face);
+            Assert.Equal(Ground, Terrain.Surface(owner).Units);
+            Assert.Equal(Ground, Terrain.Surface(neighbour).Units);
+        }
 
         public SegmentTask TaskOf(SegmentId id)
         {
