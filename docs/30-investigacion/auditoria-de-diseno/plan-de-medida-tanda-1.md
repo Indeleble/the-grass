@@ -75,6 +75,6 @@ Total: de 3 a 5 horas, 2,5 a 4 de ellas sin compilar ni jugar a la vez. Se dan l
 - El lavado de la tierra fértil (fila 5), otras tarjetas gráficas y mapas de 8 km.
 
 ## Preguntas abiertas
-1. [PREGUNTA] ¿Valen los umbrales? **A (recomendada):** sí, los de la tabla. B: una tormenta normal no puede pasar de 20 s, lo que seguramente obligue a que corra menos agua.
-2. [PREGUNTA] ¿Se crea la carpeta `prototypes/spike-sellado-del-suelo/`? **A (recomendada):** sí, con P1 a P7. B: solo el primer vistazo sin código, que no responde a P1, P3, P4, P5 ni P6.
+1. **Decidido (2027-01-01):** valen los umbrales de la tabla.
+2. **Decidido (2027-01-01):** se crea `prototypes/spike-sellado-del-suelo/`, con P1 a P7.
 3. [PREGUNTA] ¿Puede la lluvia sacar el río a la vega en un año normal? **A (recomendada):** sí, sin llegar nunca al rellano de inicio; encaja con lo decidido el 2026-12-31 (las inundaciones vuelven con la lluvia). B: solo en años húmedos; habría que subir el tope de 10 mm.
