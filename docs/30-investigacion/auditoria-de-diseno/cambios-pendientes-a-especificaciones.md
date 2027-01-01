@@ -63,7 +63,7 @@ Nada de esto frena lo que viene ahora según `production/estado.md` (calidad, ag
 4. **Dos finales para una cepa sin vigor. Decidido (2027-01-01):** la cepa de un árbol muerto de sed aguanta un plazo sin agua y después muere del todo. El plazo (unos dos años de referencia) y la probabilidad de rebrotar dependen de la especie y del tamaño de la cepa: un árbol de menos de un año difícilmente rebrota. Las otras causas matan como hoy.
 5. **La cuenta de la planta nodriza usa el daño antiguo.** «Muere en 50 días a pleno sol» sale de un daño de 0,01 al día. Con el nuevo del chopo (0,003) serían unos 167: no moriría el primer verano.
 6. **Sequía: medir o aplicar.** El 2026-12-22 se dijo que esos valores no entraban en la especificación hasta medirlos; el 2027-01-01 se aceptaron como ajustables. Aquí manda lo último: entran como provisionales.
-7. **Acolchar sin plantar.** Como ajuste de la zona de plantación, no se podría acolchar un llano pobre sin plantarlo, que es donde `paso-3-permacultura-del-valle.md` dice que más rinde.
+7. **Acolchar sin plantar. Decidido (2027-01-01):** acolchar es un ajuste de la zona, y la zona puede ser solo de acolchado, sin plantas.
 8. **Quién ve la causa.** La idea de que solo la sepa un colono especializado choca con vegetación, que la enseña siempre. Está sin diseñar: la fila 15 no la incluye.
 9. **La memoria no da para todo.** Quedan unos 8 MB del tope de 128 (ADR-0008 D9). Una capa de 2 bytes por celda los gasta: no caben a la vez la de restos (fila 4) y la de la crecida (fila 8).
 10. **Textos atrasados.** Los tres documentos del paso 2 dicen que no se ha cambiado nada, o lo tratan como propuesta, y el arco dice que su frase está «sin aplicar». `paso-4-rastros-del-valle.md` sí da la plaga por escrita, y acierta.
