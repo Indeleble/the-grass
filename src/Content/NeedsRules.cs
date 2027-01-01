@@ -46,9 +46,11 @@ internal sealed class NeedsRules : ICrossValidator
         {
             yield return report.At($"{pointer}/lethal", $"need '{id}': it has no cause of death, so it cannot be lethal");
         }
-
-        // A condition has no level to run out of, so only a level needs its hours.
-        if (TextOf(need, "kind") == "level" && !need.ContainsKey("lethal_exhausted_h"))
+        else if (TextOf(need, "kind") != "level")
+        {
+            yield return report.At($"{pointer}/lethal", $"need '{id}': it has no level to run out of, so it cannot be lethal");
+        }
+        else if (!need.ContainsKey("lethal_exhausted_h"))
         {
             yield return report.At($"{pointer}/lethal", $"need '{id}': 'lethal_exhausted_h' is required when 'lethal' is true");
         }
