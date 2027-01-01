@@ -62,4 +62,10 @@ Write-Host "Registro: $ruta ($resultado, $minutos min)"
 $relativa = $ruta.Substring($Raiz.TrimEnd('\').Length + 1).Replace('\', '/')
 & git -C $Raiz add -- $relativa
 & git -C $Raiz commit -q -m "produccion: bateria completa del $fecha ($resultado)" -- $relativa
+# Backup (user, 2027-01-01): main goes to GitHub after every green battery, never after a red one.
+if ($verde) {
+    & git -C $Raiz push -q origin main
+    if ($LASTEXITCODE -ne 0) { Write-Host 'AVISO: no se pudo subir main a GitHub.' }
+    else { Write-Host 'main subido a GitHub.' }
+}
 if ($verde) { exit 0 } else { exit 1 }

@@ -128,6 +128,9 @@ Salen de comparar las autorrevisiones con las revisiones independientes del 2026
 6. **Una historia no se construye sobre una rama sin integrar:** las dependientes esperan a que la rama anterior esté integrada y limpia.
 7. **La principal solo revisa lo pequeño** (decisión del usuario, 2027-01-01; sustituye a la del 2026-12-28): documentos, o un cambio de unas 100 líneas de producción como mucho. En esos casos lee el diff y escribe ella `previa-<nombre>.md` con las mismas líneas de veredicto, marcada «revisión de la principal». Todo lo mayor, aunque sea solo dibujo o interfaz, y **todo lo del agua y la simulación** (`src/Simulation`, `src/ModApi`, `src/Content`, SimCli, datos que cambian el hash), sea cual sea su tamaño, lleva revisión independiente. Ante la duda, revisión independiente.
 
+## Copia en GitHub (decisión del usuario, 2027-01-01)
+`tools/registrar-bateria.ps1` sube `main` (`git push origin main`) cada vez que la batería pasa en verde. Es el único `push` permitido sin preguntar. El repositorio es público: no se escriben en él datos personales ni claves.
+
 ## Bloqueos al integrar (decisión del usuario, 2027-01-01, tras la auditoría de calidad)
 `integrar.ps1` para sin cambios, y solo se salta preguntando antes al usuario:
 1. **Trabajo nuevo** (historias que la rama pasa a `Implementada`) con 20 o más sin cerrar, o con la revisión de módulo atrasada (10 o más `Implementada` de esa épica sin revisar). Un arreglo no cuenta: su ficha lleva `> **Arreglo de**: <id o informe>` en la cabecera. Salto: `-SinTope`.
