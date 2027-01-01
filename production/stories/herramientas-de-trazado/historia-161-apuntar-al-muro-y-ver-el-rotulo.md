@@ -2,7 +2,7 @@
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
 > **Arreglo de**: prueba en el juego de 157-2 y caminos 042c (2027-01-01)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: M
@@ -55,3 +55,6 @@ Pendiente.
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-d.md (commit c9ee8d331), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buenas las capturas de apuntar al muro y en cola.

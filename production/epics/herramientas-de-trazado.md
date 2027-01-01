@@ -102,13 +102,13 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 155 | [La pasarela se ve en 3D antes de confirmar](../stories/herramientas-de-trazado/historia-155-la-pasarela-en-3d-antes-de-confirmar.md) | Presentation | Visual | Lista | 111 |
 | 156 | [Elegir la altura de cada extremo de la pasarela](../stories/herramientas-de-trazado/historia-156-la-altura-de-cada-extremo-de-la-pasarela.md) | Presentation | UI | Lista | 111 |
 | 157 | [Demoler un muro al instante desde el valle](../stories/herramientas-de-trazado/historia-157-demoler-un-muro-al-instante.md) | Presentation | Integración | Hecha | 088d4b |
-| 157-2 | [Demoler un muro: la tecla y el envío](../stories/herramientas-de-trazado/historia-157-2-demoler-un-muro-en-la-herramienta.md) | Presentation | UI | Implementada | 157 |
+| 157-2 | [Demoler un muro: la tecla y el envío](../stories/herramientas-de-trazado/historia-157-2-demoler-un-muro-en-la-herramienta.md) | Presentation | UI | Hecha | 157 |
 | 157-3 | [Demoler un muro: el diálogo](../stories/herramientas-de-trazado/historia-157-3-confirmar-la-demolicion-de-un-muro.md) | Presentation | UI | Hecha | 157-2 |
 | 157-4 | [Demoler un muro: se ve marcado](../stories/herramientas-de-trazado/historia-157-4-ver-el-muro-marcado.md) | Presentation | Integración | Hecha | 157-3 |
 | 158 | [Botones en el panel para las medidas](../stories/herramientas-de-trazado/historia-158-botones-de-medidas-en-el-panel.md) | Presentation | UI | Lista | — |
 | 159 | [Elegir el ancho de caminos y pasarelas](../stories/herramientas-de-trazado/historia-159-elegir-el-ancho-de-caminos-y-pasarelas.md) | Presentation | UI | Bloqueada (158) | 158 |
 | 160 | [Los muros enganchan (imán)](../stories/herramientas-de-trazado/historia-160-el-iman-de-los-muros.md) | Presentation | Integración | Lista | 088d4 |
-| 161 | [Apuntar al muro y ver el rótulo](../stories/herramientas-de-trazado/historia-161-apuntar-al-muro-y-ver-el-rotulo.md) | Presentation | UI | Implementada | 157-4 |
+| 161 | [Apuntar al muro y ver el rótulo](../stories/herramientas-de-trazado/historia-161-apuntar-al-muro-y-ver-el-rotulo.md) | Presentation | UI | Hecha | 157-4 |
 | 162 | [El rótulo de la marca no queda bajo el panel](../stories/herramientas-de-trazado/historia-162-el-rotulo-de-la-marca-no-queda-bajo-el-panel.md) | Presentation | UI | Lista | 161 |
 | 162-2 | [El rótulo en caminos y acequias](../stories/herramientas-de-trazado/historia-162-2-el-rotulo-en-caminos-y-acequias.md) | Presentation | UI | Lista | 162 |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Hecha | 079b |

@@ -1,7 +1,7 @@
 # Historia 157-2: Demoler un muro desde Editar: la tecla y el envío
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Implementada · **Rama**: sesion/r1153-muro-editar
+> **Estado**: Hecha (2027-01-01)
 > **Capa**: Presentación · **Tipo**: Integración · **Estimación**: M
 > **Origen**: partición de la historia 157 (2026-12-30); decisión del usuario, 2026-12-28.
 > **Especificación**: `docs/10-sistemas/mundo/terraformacion/especificacion.md` (aprobada); `interfaz/herramientas-de-trazado` (aprobada) · **ADR**: ADR-0016 D2 (aprobado)
@@ -49,3 +49,6 @@ Autorrevisión de la sesión, 2026-12-30, sobre `e9e819a93`. **No sustituye a la
 - Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
+
+## Notas de cierre
+**Cerrada**: 2027-01-01 (cierre en lote) · **Evidencias**: 2027-01-01-bateria-d.md (commit c9ee8d331), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: 2027-01-01: el usuario da por buenas las capturas de apuntar al muro y en cola.
