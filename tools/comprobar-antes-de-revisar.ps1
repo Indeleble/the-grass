@@ -1,5 +1,5 @@
 # Lo que un revisor no deberia tener que buscar (sin modelo). Se pasa en la rama, antes de pedir la revision:
-#   using sin uso, premisas, deuda, fichas, documentos y evidencias anteriores al ultimo cambio de codigo.
+#   using sin uso, premisas, deuda, fichas, tests aflojados, documentos y evidencias anteriores al ultimo cambio de codigo.
 # Solo avisa (codigo 0); codigo 1 si no ha podido comprobar algo.
 # -SinCompilar salta los using. -Proyecto compila solo ese proyecto o solucion.
 param(
@@ -53,6 +53,9 @@ if ($rama -like 'sesion/*') {
     & (Join-Path $PSScriptRoot 'comprobar-historia.ps1') -Rama $rama -Raiz $Raiz
     if ($LASTEXITCODE -ne 0) { $avisos++ }
 }
+# Tests aflojados: el informe del revisor tiene que explicar cada linea (AI-09).
+& (Join-Path $PSScriptRoot 'comprobar-tests-aflojados.ps1') -Raiz $Raiz
+if ($LASTEXITCODE -eq 2) { $fallos++ } elseif ($LASTEXITCODE -ne 0) { $avisos++ }
 # validar-docs solo fija el codigo de salida si hay errores: sin esto se hereda el del comprobador anterior.
 $global:LASTEXITCODE = 0
 & (Join-Path $PSScriptRoot 'validar-docs.ps1')
