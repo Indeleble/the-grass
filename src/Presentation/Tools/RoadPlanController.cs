@@ -53,7 +53,7 @@ public sealed class RoadPlanController
     private bool _stale;
 
     // What the last publication taken was built for; what is asked is what the capture holds declared.
-    private readonly PlanRegion _region = new();
+    private readonly PlanRegion _arrival = new();
 
     // The chunks of the plan as the view sees it, kept for the version and the network they were worked out for.
     private int _chunksVersion = -1;
@@ -136,7 +136,7 @@ public sealed class RoadPlanController
         }
 
         PollConfirmation();
-        if (_region.Covers(_capture.Region) && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
+        if (_arrival.Covers(_capture.Region) && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask(_tool);
         }
@@ -154,7 +154,7 @@ public sealed class RoadPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _region.Serve(builtFor);
+        _arrival.Serve(builtFor);
         _stale = true;
     }
 

@@ -84,7 +84,7 @@ public sealed class TerrainPlanController
     private CaptureSignature _askedSignature;
     private bool _stale;
 
-    private readonly PlanRegion _region = new();
+    private readonly PlanRegion _arrival = new();
 
     // The strokes of the plan and their chunks, kept for the version they were worked out for.
     private int _strokesVersion = -1;
@@ -144,7 +144,7 @@ public sealed class TerrainPlanController
             return;
         }
 
-        if (_region.HasArrived && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
+        if (_arrival.HasArrived && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask();
         }
@@ -166,7 +166,7 @@ public sealed class TerrainPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _region.Serve(builtFor);
+        _arrival.Serve(builtFor);
         _stale = true;
     }
 
@@ -189,7 +189,7 @@ public sealed class TerrainPlanController
     {
         _ = Strokes();
         _capture.Declare(_chunks.AsSpan(), ViewInterest.None);
-        return _region.Ask(_capture.Region);
+        return _arrival.Ask(_capture.Region);
     }
 
     /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.</summary>

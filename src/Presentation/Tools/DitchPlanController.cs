@@ -50,7 +50,7 @@ public sealed class DitchPlanController
     private CaptureSignature _askedSignature;
     private bool _stale;
 
-    private readonly PlanRegion _region = new();
+    private readonly PlanRegion _arrival = new();
 
     // The strokes of the plan and their chunks, kept for the version they were worked out for.
     private int _strokesVersion = -1;
@@ -140,7 +140,7 @@ public sealed class DitchPlanController
             return;
         }
 
-        if (_region.HasArrived && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
+        if (_arrival.HasArrived && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask();
         }
@@ -161,7 +161,7 @@ public sealed class DitchPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _region.Serve(builtFor);
+        _arrival.Serve(builtFor);
         _stale = true;
         Ghost.PublicationApplied();
     }
@@ -176,7 +176,7 @@ public sealed class DitchPlanController
     public ImmutableArray<int> DeclareRegion()
     {
         _ = Strokes();
-        return _region.Ask(Declare(_chunks));
+        return _arrival.Ask(Declare(_chunks));
     }
 
     /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.
@@ -222,7 +222,7 @@ public sealed class DitchPlanController
     }
 
     /// <summary>Whether the latest publication was built with all those chunks.</summary>
-    internal bool HasArrived(ImmutableArray<int> region) => _region.Covers(region);
+    internal bool HasArrived(ImmutableArray<int> region) => _arrival.Covers(region);
 
     internal CaptureSignature SignatureOf(ImmutableArray<int> chunks) => _capture.Signature(chunks.AsSpan());
 
