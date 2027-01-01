@@ -5,6 +5,7 @@ Se aplican siempre, en todas las sesiones y en sus subagentes. El hook `reclamos
 ## Quién es quién
 - **Sesión principal** (`tools\claude-grass.cmd`, en `C:\GameDev\The Grass`, rama `main`): reparte el trabajo y da al usuario los prompts de las demás sesiones (`/repartir`), integra sus ramas (`/integrar`) y es la única que escribe lo compartido. El modo admin solo existe en ella.
 - **Sesión en paralelo** (`tools\claude-grass.cmd <nombre>`): trabaja en su worktree `.claude/worktrees/<nombre>`, en la rama `sesion/<nombre>` sacada de `main`. Hace una tarea acotada y termina con un informe para la principal.
+- `preparar-sesion.ps1` se niega a reutilizar una carpeta de `.claude/worktrees/` que no sea un worktree válido (AI-05): git respondería desde `main`. Se mira qué contiene antes de retirarla.
 - La sesión se identifica por la ruta de su worktree. Ver en qué sesión estás: `git branch --show-current`.
 
 ## Reclamos

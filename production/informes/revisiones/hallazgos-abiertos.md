@@ -415,7 +415,7 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 |---|---|---|---|---|
 | AI-02 | alto | La aprobación no está atada al código | r1321-frenos | Cerrado (2027-01-01: `integrar.ps1` exige `Commit revisado` y para si el código cambia después; no comprueba quién escribe la previa) |
 | AI-03 | alto | No se prueba lo fusionado | r1321-frenos | Cerrado (2027-01-01: `integrar.ps1` compila y pasa las rápidas tras fusionar código; probado con un `dotnet` simulado, falta verlo en la primera integración real) |
-| AI-05 | alto | Carpetas de sesión sobrantes | r1321-frenos | En curso |
+| AI-05 | alto | Carpetas de sesión sobrantes | r1321-frenos | Cerrado (2027-01-01: `preparar-sesion.ps1` para si la carpeta no es un worktree; borradas 20 carpetas vacías; queda `r248-montaje-034`, con 9 binarios de compilación que no están en git: la borra el usuario) |
 | AI-04 | alto | Línea base del soak caducada y sin acequias, zanjas ni muros | por decidir (tras obras 056-059) | Por decidir |
 | AI-07 | alto | El juego no guarda ni carga | por decidir | Por decidir |
 | AI-08 | alto | El agua honda congela la imagen | hidrología 046b | Apuntado |
