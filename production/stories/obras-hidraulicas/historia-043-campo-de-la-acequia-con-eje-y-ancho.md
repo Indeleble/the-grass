@@ -79,7 +79,7 @@ Con error! - Con error: 43, Superado: 1, Total: 44
 - Límite heredado del prototipo: con más de cuatro acequias a menos de unos 0,7 m, alguna puede salir mal.
 
 ## Revisión de código
-Pendiente de la principal.
+Revisión de la principal (2027-01-01): `production/informes/revisiones/previa-r1301-043.md`, aprobada.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
