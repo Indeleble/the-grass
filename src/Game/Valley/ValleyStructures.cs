@@ -88,7 +88,7 @@ public partial class ValleyStructures : Node3D
     {
         var look = BaseGameContent.TerrainView(game.Content).Footbridge;
         _footbridges.Attach(Color.Color8(look.Colour.Red, look.Colour.Green, look.Colour.Blue));
-        var shape = new FootbridgeShape(look.DeckThicknessMm, look.PierSideMm);
+        var shape = new FootbridgeShape(look.DeckThicknessMm, look.PierSideMm, look.DeckLiftMm);
 
         return new FootbridgeSight(game.Session.RoadPlanning.Rules.Footbridge?.TypeId, shape, ground.HeightAt);
     }

@@ -20,7 +20,7 @@ public class FootbridgeMeshTests
     private const int Metre = 10_000;
     private const float Tolerance = 0.001f;
 
-    private static readonly FootbridgeShape Shape = new(150, 200);
+    private static readonly FootbridgeShape Shape = new(150, 200, 0);
 
     [Fact]
     public void Of_ABuiltFootbridge_HasADeckOfItsWidthAndThicknessBelowTheHeightOfItsNodes()
@@ -87,6 +87,21 @@ public class FootbridgeMeshTests
 
         Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(12.9f, 0.45f, 19.9f)));
         Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(13.1f, 0.45f, 20.1f)));
+    }
+
+    // Story 045: the ground reaches the heights of the nodes, so the deck is drawn a little over them.
+    [Fact]
+    public void Of_AShapeWithALift_RaisesTheDeckAndTheHeadsOfItsPillarsByIt()
+    {
+        var network = Network(Deck, (2 * Metre, 2 * Metre), [new(10_000, 20_000), new(19_000, 20_000)]);
+        network.RememberPiers(network.SectionIds[0], [new(30_000, new(13_000, 20_000), default)]);
+
+        var mesh = Assert.Single(FootbridgeMesh.Of(Publish(network), Deck, Shape with { DeckLiftMm = 10 }, _ => 0f));
+
+        AssertBox(mesh, new(10f, 0f, 18.5f), new(19f, 2.01f, 21.5f));
+        Assert.Contains(mesh.Vertices, vertex => Near(vertex, new(13.1f, 1.86f, 20.1f)));
+        var prism = 0.2f * 0.2f * 1.86f;
+        Assert.Equal((9f * 3f * 0.15f) + prism, Volume(mesh), Tolerance);
     }
 
     [Theory]

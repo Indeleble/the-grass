@@ -10,7 +10,8 @@ namespace TheGrass.Presentation.View;
 /// <summary>The sizes of a drawn footbridge, which the game reads from data/.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
 /// <param name="PierSideMm">The side of the square of a pillar.</param>
-public readonly record struct FootbridgeShape(int DeckThicknessMm, int PierSideMm);
+/// <param name="DeckLiftMm">How far over the heights of its nodes the deck is drawn.</param>
+public readonly record struct FootbridgeShape(int DeckThicknessMm, int PierSideMm, int DeckLiftMm);
 
 /// <summary>The mesh of one footbridge, in metres of the map with y up.</summary>
 /// <param name="Vertices">Four per face, so that each face has its own normal.</param>

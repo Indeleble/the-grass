@@ -68,8 +68,10 @@ public sealed record SunShadowView(int Cascades, int AtlasSidePx);
 /// <summary>How a footbridge is drawn.</summary>
 /// <param name="DeckThicknessMm">From the top of the deck down to its underside.</param>
 /// <param name="PierSideMm">The side of the square of a pillar.</param>
+/// <param name="DeckLiftMm">How far over the heights of its nodes the deck is drawn, so that the ground that reaches them
+/// does not hide it. Only drawing: the simulation does not know it.</param>
 /// <param name="Colour">The colour of its wood.</param>
-public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, TerrainColour Colour);
+public sealed record FootbridgeView(int DeckThicknessMm, int PierSideMm, int DeckLiftMm, TerrainColour Colour);
 
 /// <summary>How what has been dug is drawn: along the line of the order, not by cells.</summary>
 /// <param name="FieldCellMm">The distance between two samples of the field of what has been dug.</param>
@@ -290,6 +292,7 @@ public static class TerrainViewBinding
             new FootbridgeView(
                 IntegerOf(entry.Value, "footbridge_deck_thickness_mm"),
                 IntegerOf(entry.Value, "footbridge_pier_side_mm"),
+                0,
                 ColourOf(entry.Value["footbridge_colour"]!.GetValue<string>())),
             DugOf(entry.Value),
             new SunShadowView(

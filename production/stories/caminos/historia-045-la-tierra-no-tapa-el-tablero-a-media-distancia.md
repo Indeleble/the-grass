@@ -2,11 +2,12 @@
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
 > **Arreglo de**: capturas 2027-01-01
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación · **Tipo**: Visual · **Estimación**: S
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 (aprobado) D4 y D5; ADR-0017 (aprobado)
 > **Cambia la simulación**: no
 > **Versión del manifiesto**: 2026-12-12b
+> **Rama**: `sesion/r1369-pasarelas-045`
 > **Última actualización**: 2027-01-01
 
 ## Contexto
@@ -33,7 +34,10 @@ El escalón en ladera (lo lleva otra sesión). No cambia la cota del tablero ni 
 - 042b (Implementada). En serie con lo que toque `Terrain3DView.cs` o `data/game/terrain_view/`.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** (`dotnet test` filtrado, con las firmas y la subida a 0):
+- `FootbridgeAsDrawnTests.OverTheFirstCellOfEachEnd_TheTopOfTheDeckShowsOverTheGroundAsDrawn`: «16 faults … the deck is only 0,0000 m over the drawn ground» (entre -0,0002 y 0,0089 m al 26 %).
+- `FootbridgeMeshTests.Of_AShapeWithALift_RaisesTheDeckAndTheHeadsOfItsPillarsByIt`: la caja llega a `<19. 2. 21,5>` y no a 2,01.
+- `TerrainViewFootbridgeTests` (falta la clave y la versión 9 en `data/`).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

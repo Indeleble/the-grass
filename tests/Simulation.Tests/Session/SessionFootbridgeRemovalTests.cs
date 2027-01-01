@@ -181,7 +181,7 @@ public sealed class SessionFootbridgeRemovalTests
 
         Assert.NotNull(last);
 
-        return FootbridgeMesh.Of(last, DeckType(session), new FootbridgeShape(200, 400), _ => 0f);
+        return FootbridgeMesh.Of(last, DeckType(session), new FootbridgeShape(200, 400, 0), _ => 0f);
     }
 
     private static int DeckType(GameSession session) => Enumerable
