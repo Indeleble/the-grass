@@ -77,4 +77,4 @@ Total: de 3 a 5 horas, 2,5 a 4 de ellas sin compilar ni jugar a la vez. Se dan l
 ## Preguntas abiertas
 1. **Decidido (2027-01-01):** valen los umbrales de la tabla.
 2. **Decidido (2027-01-01):** se crea `prototypes/spike-sellado-del-suelo/`, con P1 a P7.
-3. [PREGUNTA] ¿Puede la lluvia sacar el río a la vega en un año normal? **A (recomendada):** sí, sin llegar nunca al rellano de inicio; encaja con lo decidido el 2026-12-31 (las inundaciones vuelven con la lluvia). B: solo en años húmedos; habría que subir el tope de 10 mm.
+3. **Decidido (2027-01-01):** la lluvia puede sacar el río a la vega en un año normal, sin llegar nunca al rellano de inicio.
