@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TheGrass.Content;
 using TheGrass.ModApi.Numerics;
+using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Tests.Content;
 using Xunit;
@@ -290,6 +292,182 @@ public sealed class NeedsDefinitionTests : IDisposable
         AssertRejected(needs, Schedule(), "'food'", "lethal_exhausted_h");
     }
 
+    // CA-H018-1: a mod turns the lethality off by patching 'lethal' alone.
+    [Fact]
+    public void Load_ANeedThatIsNotLethalButHasLethalHours_HasNoneAndKillsNobody()
+    {
+        var needs = Needs();
+        NeedAt(needs, "food")["lethal"] = false;
+
+        var loaded = Typed<NeedsDefinition>(Load(needs, Schedule(), Time()), NeedsDefinitionValidator.NeedsName);
+
+        var food = loaded.Needs.Single(need => need.TextId == "food");
+        Assert.Null(food.LethalExhaustedHours);
+        var death = new DeprivationDeath(loaded, new Ratio(1, 1));
+        var levels = loaded.Needs.Select(need => need.TextId == "food" ? default : loaded.InitialLevel).ToArray();
+        var sink = new NoCommands();
+        for (var hour = 0; hour < 193; hour++)
+        {
+            death.Run(new SettlerId(1), levels, sink);
+        }
+
+        Assert.False(death.IsDying(new SettlerId(1)));
+    }
+
+    // CA-H018-2: a condition is checked too, although its other rules are those of a level.
+    [Theory]
+    [InlineData("rest")]
+    [InlineData("shelter")]
+    public void Load_ALethalNeedWithoutACauseOfDeath_IsRejectedWithItsLineAndId(string id)
+    {
+        var needs = Needs();
+        NeedAt(needs, id)["lethal"] = true;
+        NeedAt(needs, id)["lethal_exhausted_h"] = 10;
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains($"'{id}'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("cause of death", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
+    // It has no level to run out of, whatever its id.
+    [Fact]
+    public void Load_AConditionThatIsLethal_IsRejectedNamingTheNeed()
+    {
+        var needs = Needs();
+        NeedAt(needs, "water")["kind"] = "condition";
+
+        AssertRejected(needs, Schedule(), "'water'", "cannot be lethal");
+    }
+
+    // Only sleeping recovers a level: any other activity would leave the need at 0 for ever.
+    [Fact]
+    public void Load_ANeedServedByAnActivityOtherThanSleep_IsRejectedWithItsLineAndId()
+    {
+        var needs = Needs();
+        NeedAt(needs, "rest")["source"]!["name"] = "play";
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains("'rest'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("'sleep'", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
+    // Sleeping recovers a single need; a second one would never come back up.
+    [Fact]
+    public void Load_ASecondNeedServedBySleeping_IsRejectedWithItsLineAndId()
+    {
+        var needs = Needs();
+        var leisure = NeedAt(needs, "rest").DeepClone().AsObject();
+        leisure["id"] = "leisure";
+        needs["needs"]!.AsArray().Add(leisure);
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains("'leisure'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("only one", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
+    // A condition is not served: declared before or after rest, its source must not be taken for one.
+    [Theory]
+    [InlineData("water", null, true)]
+    [InlineData("resource_tag", "fuel", true)]
+    [InlineData("activity", "sleep", true)]
+    [InlineData("activity", "sleep", false)]
+    [InlineData("activity", null, true)]
+    [InlineData("activity", null, false)]
+    public void Load_AConditionWithASource_IsRejectedWithItsLineAndId(string kind, string? name, bool beforeRest)
+    {
+        var needs = Needs();
+        var list = needs["needs"]!.AsArray();
+        var condition = new JsonObject { ["id"] = "leisure", ["kind"] = "condition", ["source"] = Source(kind, name) };
+        list.Insert(beforeRest ? 0 : list.Count, condition);
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains("'leisure'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("no source", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
+    // Whatever a mod declares, the load accepts it or explains it: it never breaks.
+    [Fact]
+    public void Load_EveryCombinationOfKindAndSource_LoadsOrGivesContentErrors()
+    {
+        var broken = new List<string>();
+        foreach (var (description, needs) in EveryDeclarationOfANeed())
+        {
+            var failure = Record.Exception(() => Load(needs, Schedule(), Time()));
+            if (failure is not null and not ContentLoadException)
+            {
+                broken.Add($"{description}: {failure.GetType().Name}");
+            }
+        }
+
+        Assert.Empty(broken);
+    }
+
+    private static readonly string[] Kinds = ["level", "condition"];
+    private static readonly string?[] SourceKinds = [null, "water", "resource_tag", "activity"];
+    private static readonly string?[] SourceNames = [null, "sleep", "food_item", "fuel", "play"];
+    private static readonly bool[] WithOrWithoutLevelValues = [true, false];
+    private static readonly string[] Places = ["first", "last", "instead of rest"];
+
+    // A mod adds a need before or after the others, or turns 'rest' into something else.
+    private static IEnumerable<(string Description, JsonObject Needs)> EveryDeclarationOfANeed() =>
+        from kind in Kinds
+        from source in SourceKinds
+        from name in SourceNames
+        from hasLevelValues in WithOrWithoutLevelValues
+        from place in Places
+        select ($"{kind}, source {source}/{name}, level values {hasLevelValues}, {place}",
+            WithDeclaration(kind, source is null ? null : Source(source, name), hasLevelValues, place));
+
+    private static JsonObject WithDeclaration(string kind, JsonObject? source, bool hasLevelValues, string place)
+    {
+        var needs = Needs();
+        var list = needs["needs"]!.AsArray();
+        var rest = NeedAt(needs, "rest");
+        var need = hasLevelValues ? rest.DeepClone().AsObject() : new JsonObject();
+        need["id"] = "leisure";
+        need["kind"] = kind;
+        need.Remove("source");
+        if (source is not null)
+        {
+            need["source"] = source;
+        }
+
+        if (place == "instead of rest")
+        {
+            need["id"] = "rest";
+            list[list.IndexOf(rest)] = need;
+        }
+        else
+        {
+            list.Insert(place == "first" ? 0 : list.Count, need);
+        }
+
+        return needs;
+    }
+
+    private static JsonObject Source(string kind, string? name)
+    {
+        var source = new JsonObject { ["kind"] = kind };
+        if (name is not null)
+        {
+            source["name"] = name;
+        }
+
+        return source;
+    }
+
     [Fact]
     public void Load_DefaultWorkdayLongerThanTheMaximum_IsRejectedNamingTheParameter()
     {
@@ -312,6 +490,12 @@ public sealed class NeedsDefinitionTests : IDisposable
 
         Assert.Equal(accepted, error is null);
         Assert.True(accepted || error!.Key.Contains("workday_max_h", StringComparison.Ordinal), error?.ToString());
+    }
+
+    private sealed class NoCommands : ICommandSink
+    {
+        public CommandTicket Emit<TCommand>(in TCommand command)
+            where TCommand : struct => default;
     }
 
     private static T Typed<T>(ContentSet content, string name) =>

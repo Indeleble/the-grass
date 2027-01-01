@@ -11,7 +11,6 @@ using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Tests.Content;
-using TheGrass.Simulation.Tests.Settlers.Lifecycle;
 using TheGrass.Simulation.Time;
 using Xunit;
 
@@ -151,6 +150,19 @@ public sealed class NeedsStepProcessTests
         Assert.Contains(new NeedAlertKey(NeedAlertKind.OutOfStock, Water), colony.Alerts);
     }
 
+    // CA-H018-3: a mod without sleep has nothing to force, and the game still starts.
+    [Fact]
+    public void Run_WithoutANeedServedByAnActivity_StepsWithoutAForcedRest()
+    {
+        var colony = new Colony(1, new Stocked(), data: WithoutSleep());
+        colony.SetLevel(1, Rest, new Ratio(0, 1));
+
+        colony.Run(TenOClock);
+
+        Assert.False(colony.Parts.Rest.IsResting(new SettlerId(1)));
+        Assert.Equal(new Ratio(0, 1), colony.Level(1, Rest));
+    }
+
     // CA-34: water reaches 0 in step 1,500 and the 72 hours are passed 4,320 steps later.
     [Fact]
     public void WithoutAnySource_TheSettlerDiesOfThirstWhenTheHoursSay()
@@ -230,6 +242,16 @@ public sealed class NeedsStepProcessTests
         Assert.NotEmpty(world.Consumed);
         return Hash([colony.State, colony.Parts.Levels]);
     }
+
+    private static NeedsRules WithoutSleep() => Data with
+    {
+        Needs = Needs with
+        {
+            Needs = [.. Needs.Needs.Select(need => need.Id == Rest
+                ? need with { Source = new NeedSource(NeedSourceKind.None, string.Empty) }
+                : need)],
+        },
+    };
 
     private static Ratio Worn(Ratio level, long perHour) => RatioMath.Subtract(level, new Ratio(perHour, 60));
 
@@ -328,9 +350,10 @@ public sealed class NeedsStepProcessTests
         private readonly ICommandSink _sink;
         private SimulationStep? _step;
 
-        public Colony(int settlers, Stocked? world = null, bool reversed = false)
+        public Colony(int settlers, Stocked? world = null, bool reversed = false, NeedsRules? data = null)
         {
-            State = new NeedsSavableState(Data, rules => Build(rules, world));
+            var needs = (data ?? Data).Needs;
+            State = new NeedsSavableState(data ?? Data, rules => Build(rules, world));
             State.StartNewGame();
             foreach (var _ in Enumerable.Range(0, settlers))
             {
@@ -360,13 +383,13 @@ public sealed class NeedsStepProcessTests
             var stepHours = new Ratio(1, 60);
             var movement = (ISettlerMovement?)world ?? AbsentSettlerMovement.Instance;
             var wear = new NeedsWear(
-                Needs,
+                needs,
                 new LifeStageResolver(Typed<LifecycleDefinition>(LifecycleBinding.Name), new NoDecline()),
                 new SettlerAges(Settlers, _calendar, () => _step?.StepCount ?? 0),
                 stepHours);
-            var service = new NeedService(Needs, new FlowScale(new Ratio(1, 1)), this, stepHours);
+            var service = new NeedService(needs, new FlowScale(new Ratio(1, 1)), this, stepHours);
             Process = new NeedsStepProcess(
-                Needs, Settlers, () => State.Parts, new NeedsStepPorts(wear, service, movement, _sink, this));
+                needs, Settlers, () => State.Parts, new NeedsStepPorts(wear, service, movement, _sink, this));
         }
 
         public NeedsSavableState State { get; }
