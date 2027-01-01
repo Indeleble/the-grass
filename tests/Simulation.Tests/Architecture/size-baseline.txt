@@ -63,8 +63,8 @@ method-lines TheGrass.Content.SchemaConventions.MarksAt(ContentFile, JsoncDocume
 method-lines TheGrass.Content.SchemaLinker.TryFollow(SchemaTree, Subschema, string) 34
 method-lines TheGrass.Content.SchemaMigrations.TryMigrate(string, JsoncDocument, out JsoncDocument?, out ContentError?) 39
 method-lines TheGrass.Content.StarterPlantRules.StartingWood(MapChecks, ContentFile, IReadOnlyList<Plant>, (long Numerator, long Denominator)) 33
-method-lines TheGrass.Content.TerrainViewBinding.Migrations() 64
-method-lines TheGrass.Content.TerrainViewBinding.Typed(SourceEntry, ICollection<ContentError>) 40
+method-lines TheGrass.Content.TerrainViewBinding.Migrations() 62
+method-lines TheGrass.Content.TerrainViewBinding.Typed(SourceEntry, ICollection<ContentError>) 37
 method-lines TheGrass.Content.ValidationPipeline.CheckSchema(TableSource, ReferenceScope) 31
 method-lines TheGrass.Content.ValidationPipeline.Validate(IReadOnlyList<TableSource>, IReadOnlyList<ICrossValidator>) 40
 method-lines TheGrass.Content.VegetationBinding.Typed(SourceEntry, ICollection<ContentError>) 44
