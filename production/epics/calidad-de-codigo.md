@@ -33,7 +33,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
 | 001 | [Un test vigila el tamaño de métodos, clases y firmas](../stories/calidad-de-codigo/historia-001-test-de-tamanos.md) | Lógica | M | 0 | — | Implementada |
-| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Bloqueada (001) |
+| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Lista |
 | 003 | [Informe de cobertura junto a la batería completa](../stories/calidad-de-codigo/historia-003-informe-de-cobertura.md) | Integración | S | 0 | 001 (mismo archivo) | Lista |
 | 004 | [Los tests de arquitectura vigilan los ensamblados que faltan](../stories/calidad-de-codigo/historia-004-guardas-de-arquitectura-que-faltan.md) | Lógica | M | 2 | — | Lista |
 | 005 | [El build para de verdad las faltas de estilo](../stories/calidad-de-codigo/historia-005-el-build-vigila-el-estilo.md) | Datos | S | 2 | — | Lista |
