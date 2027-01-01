@@ -250,16 +250,16 @@ internal sealed class DeckBanks
 
     private readonly ITerrainReader _terrain;
 
-    // What a bank of new earth falls in a metre, in units of elevation; none if the road lays no earth.
+    // What a bank of new earth falls in a metre, in units of elevation; none if the strip measured lays no earth.
     private readonly double? _fallPerM;
 
-    /// <param name="road">The strip of the road, with nothing laid for the decks.</param>
+    /// <param name="measured">The strip whose banks are measured.</param>
     /// <param name="earthworks">Its works.</param>
-    public DeckBanks(ITerrainReader terrain, ImmutableArray<TargetCell> road, WorkOrderEvaluation earthworks)
+    public DeckBanks(ITerrainReader terrain, ImmutableArray<TargetCell> measured, WorkOrderEvaluation earthworks)
     {
         _terrain = terrain;
-        var laid = road.Select(cell => cell.Cell).ToHashSet();
-        var raised = Raised(road);
+        var laid = measured.Select(cell => cell.Cell).ToHashSet();
+        var raised = Raised(measured);
         var banks = earthworks.Segments.SelectMany(segment => segment.Cells)
             .Where(cell => !laid.Contains(cell.Cell) && IsRaised(cell));
 
@@ -270,6 +270,9 @@ internal sealed class DeckBanks
             .Select(fall => (double?)fall)
             .Max();
     }
+
+    /// <summary>Whether the strip had a bank to measure: if not, no strip is lowered.</summary>
+    public bool AreMeasured => _fallPerM is not null;
 
     /// <summary>The strip with its earth low enough for its banks to stay under the decks, and no steeper itself than
     /// a bank. No cell goes under the ground there is.</summary>

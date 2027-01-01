@@ -445,13 +445,19 @@ internal sealed partial class RoadPlanChecks
     }
 
     // The bank of the earth that bears a deck falls less over its first cell than the steepest deck, and only
-    // terraforming knows how much: it is measured on the strip of the road, before anything is laid for the deck.
+    // terraforming knows how much: it is measured on the strip of the road, before anything is laid for the deck. A road
+    // that lays no earth of its own has no bank there, and the one of what is laid for the deck is measured.
     private PlannedPiece WithBanksUnder(
         int section, PlannedPiece piece, ImmutableArray<TargetCell> road, DeckUnderside[] decks)
     {
-        var earthworks = _world.Earthworks.Evaluate(
-            _asked.GroupOf(section), road.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece));
-        var banks = new DeckBanks(_terrain, road, earthworks);
+        DeckBanks BanksOf(ImmutableArray<TargetCell> strip) => new(_terrain, strip, _world.Earthworks.Evaluate(
+            _asked.GroupOf(section), strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece)));
+
+        var banks = BanksOf(road);
+        if (!banks.AreMeasured)
+        {
+            banks = BanksOf(piece.Surface.Strip);
+        }
 
         return piece with { Surface = piece.Surface with { Strip = banks.Fitted(piece.Surface.Strip, decks) } };
     }
