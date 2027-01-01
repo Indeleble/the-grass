@@ -11,7 +11,6 @@ using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Settlers.Lifecycle;
 using TheGrass.Simulation.Settlers.Needs;
 using TheGrass.Simulation.Tests.Content;
-using TheGrass.Simulation.Tests.Settlers.Lifecycle;
 using TheGrass.Simulation.Time;
 using Xunit;
 
