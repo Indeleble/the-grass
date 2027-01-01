@@ -8,54 +8,46 @@ relacionados:
 ---
 # Revisión previa: r1299-015e (obras 015e, la acequia que nace de un corte)
 
-> Primera revisión: `r1302-revision-015e`, independiente y de solo lectura, `5333f1f7b`..`bedd02ac9`.
+> Primera revisión: `r1302-revision-015e`, `5333f1f7b`..`bedd02ac9`: CON DEFECTOS, 3 hallazgos medios.
+> Repaso: `r1310-repaso-015e`, independiente, solo lo cambiado después: `8c64bef6d`..`b8360b8f1`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 
-El caso normal (cortar y seguir, sin reabrir, en seco) está bien. Fallan dos casos menos comunes de la rama, y el de la raya se confirma y es anterior a ella.
+Los tres hallazgos están corregidos, con su test antes. Para la principal quedan dos textos de fichas y una pregunta para el usuario; nada de eso bloquea la integración.
 
-## Hallazgos
-1. **[MEDIO] Si se reabre la acequia cortada y se alarga, el límite sale de la punta equivocada.** De la rama.
-   - **Dónde**: `src/Simulation/Preview/DitchPlanEvaluator.cs:136` (`Limit`) toma la punta de la cortada más cercana al punto del corte. Al alargarla, ese punto queda a mitad de la acequia y ya no es una punta.
-   - **Escenario**, con la herramienta: terreno llano, pendiente 2 %, acequia de (41, 41) a (51, 41) con hondo 0,5, corte a 0,3 hasta (61, 41). Terminar, reabrir la primera por el corte, volver a hondo 0,5, seguir y terminar:
+## Hallazgos de la primera revisión
+1. **[MEDIO] Reabrir y alargar la cortada, o la nueva, dejaba el límite en la punta equivocada. Cerrado.** El límite es ahora el fondo más bajo de la cortada en la casilla del punto compartido (`DitchJoint.cs`, `LimitAt`), y se aplica en la cara más alta que la nueva tiene en esa casilla (`UnderTheLimit`). También vale para un anillo.
+2. **[MEDIO] Un corte dentro del agua quitaba el «a nivel» automático. Cerrado.** El techo solo cuenta como continuación si esa punta no es una boca (`DitchCeiling.IsJoint`). Los hondos 0,5 y 0,8 tienen test.
+3. **[MEDIO] Un corte en una raya entre casillas dejaba una cara sin excavar. Cerrado.** `ToolPlan.Placed` mueve el punto 1 mm, y la curva y el fantasma usan el punto ya movido.
 
-     | La primera se alarga hasta | Fondo de la primera junto al corte | Fondo de la nueva ahí | Efecto |
-     |---|---|---|---|
-     | (51, 61) | 0,66 m de hondo | 0,50 m | queda 0,16 m **más alta**: lo que la historia prohíbe |
-     | (51, 45) | 0,66–0,70 m | 0,74 m | cava de más |
+## Los dos efectos del milímetro
+### CE-21 en la ficha 015: es correcto; hay que cambiar el texto
+La especificación (`pruebas-extension.md`, CE-21) habla de «los dos puntos en la misma celda» y se sigue cumpliendo. Solo queda desfasado el criterio de la ficha 015, línea 36. La principal debe sustituirlo entero por:
 
-   - **Arreglo**: usar la cara más baja de la cortada que toque la casilla del punto compartido, y la punta más cercana solo si ninguna la toca (boca). También resuelve un anillo cuyas dos puntas estén en el corte, donde hoy gana la primera.
-   - **Lo mismo en la nueva** (leído, no probado): si se reabre y se alarga por el corte, `UnderTheLimit` (`DitchJoint.cs:109`) limita una punta y no el punto compartido. El techo debe ir en la cara que lo toca, sumando la caída hasta ella. Test antes para los dos.
-2. **[MEDIO] Un corte dentro del agua quita el «a nivel» automático.** De la rama.
-   - **Dónde**: `DitchJoint.cs:19`. `Continues` pasa a ser cierto con solo tener techo, y `IsLevel` (`DitchDirection.cs:146`) ya no mira las puntas.
-   - **Escenario**: pendiente 0, corte en el río, y la nueva sube a un campo 0,5 m más alto. Por CE-103 (boca solo en la punta baja) debe salir a nivel. Con hondo 0,5 en las dos (corte por ancho), el fondo en el campo queda a 10,00 m y no a 9,50; con 0,8, a 9,70 y no a 9,20. El agua del río no llega al campo. Sin `CutFrom`, como antes de la rama, sale a nivel.
-   - **Arreglo**: que el techo no cuente en `Continues` si esa punta es una boca: ahí no continúa a ninguna acequia, hay agua en medio. El límite se sigue aplicando después. Test con hondo 0,5 y 0,8; con 0,3 no se nota, porque el límite iguala todo el fondo.
-3. **[MEDIO] Un corte en una raya entre casillas deja una cara sin excavar.** Confirmado. **Anterior a la rama**, y solucionable: detalle en la sección siguiente.
+> - [x] Un trazo recto de un punto o sin ninguna cara se descarta al terminarlo sin preguntar (CE-21), también si va a la celda de al lado y vuelve. Un punto justo en la raya entre dos celdas es de la de índice mayor (015e): si el otro punto está en esa misma celda, el trazo se descarta; si está en la de índice menor, cruza una cara y se queda. · Test: `FinishStroke_WithBothPointsInTheSameCell_DropsIt`, `FinishStroke_FromOrToTheEdgeOfItsCell_DropsIt`, `FinishStroke_JustPastTheEdge_KeepsAStrokeThatCanBeDug`, `FinishStroke_ThatGoesToTheNextCellAndBack_DropsIt`
 
-## El corte en la raya (x = 50,00 m)
-- **Confirmado**: cortando en x = 18,00 m, la primera acaba en la cara 7|8, la nueva empieza en la 9|10 y la 8|9 queda sin canal. El plano sale construible y el gestor del comando lo acepta: dos acequias que parecen unidas y no se pasan el agua.
-- **No es de la rama**: las caras son idénticas sin `CutFrom`, y la rama no toca `ChannelWalker.cs`. Ocurre también con dos trazos sueltos que comparten punta.
-- **Causa**: en `src/Simulation/Geometry/ChannelWalker.cs:149-151`, un trazo que llega a una raya se queda en la casilla de la que viene y uno que sale empieza en la casilla hacia la que va. Cada regla es correcta por separado; nadie cruza la cara.
-- **Alcance**: con 56 combinaciones de llegada y salida, quedan separadas 30 en una raya y 46 en una esquina. Con el ratón es raro (los puntos van en mm: en torno a 1 de cada 1.000 cortes), pero no avisa.
-- **Arreglo recomendado**: que un punto de acequia nunca caiga en una raya. Al colocarlo (`ToolPlan.Place`, solo subherramienta de acequia), si X o Z es múltiplo de `GridResolve.CellSizeMm`, sumar 1 mm a esa coordenada. Con el punto a +1 mm, las 56 combinaciones se tocan, en raya y en esquina. He probado el efecto del milímetro, no el cambio en la herramienta.
-  - Hacerlo antes de ajustar la curva, para no romper la tangencia, y con el imán en cuenta: si engancha a una punta ya construida sobre una raya, el hueco sigue.
-  - **No** tocar `ChannelWalker`: es la regla de ADR-0020 D2, y el gestor del comando recalcula con ella las caras.
-- **Dónde**: no cabe en la 015e (ya son 6 archivos). Historia de arreglo pequeña en esta misma rama, con test antes.
+### Dos clics justo a la distancia mínima: no es un defecto
+- **En el juego el mínimo es de 2 m, no de 1 m** (`min_terrain_point_spacing_m`); 1 m es el valor de los tests. Como 2 m es también el lado de la casilla, en horizontal o vertical se mueven los dos puntos a la vez y la distancia no cambia. Probado con mínimo de 2 m desde x = 50,00: a 52,00 y a 48,00 se coloca.
+- **Solo falla en diagonal**: de (50, 41) a (51,2, 42,6), 2,000 m exactos, el segundo no se coloca. Hace falta un punto en la raya y el otro a esa distancia al milímetro; la acequia no tiene imán que lleve ahí el cursor.
+- **Consecuencia**: el clic no hace nada, igual que otro a 1,999 m, y basta con alejarse 1 mm. No se pierde ni se construye nada mal. Una tolerancia añadiría código sin que se note al jugar.
+- Conviene que la principal corrija la última frase de «Decisiones propias» de la 015e: «Dos clics justo a la distancia mínima (2 m en el juego) pueden quedar 1 mm más cerca si van en diagonal y uno cae en una raya; el segundo no se coloca».
 
-## Deuda solucionable pendiente
-- El hallazgo 3: anterior a la rama, pero encontrado por su sesión y con arreglo conocido.
+## Los 9 archivos de producción: no sobra ninguno
+- Los seis primeros son la historia. De los tres de la raya, `ToolPlan.cs` mueve el punto y `RoadToolInput.cs` ajusta la curva a él, para no romper la tangencia.
+- `DitchToolFeed.cs` es el único prescindible: en el juego `PartsTo` siempre está puesto (`DitchToolNode.cs:114`) y esa rama no se usa. Mantiene igual el camino de reserva, que usan los tests; quitarlo no gana nada.
+- Pasa del tope de 6 de `CLAUDE.md` por el arreglo de la raya, que la ficha anota como orden de la principal. Caminos y terreno no cambian: solo la acequia tiene `NeedsAFace`.
 
-## Pruebas
-- **Al azar** (temporal, ya borrada), 2.000 planes con corte en seco, terreno llano o irregular, pendiente de 0 a 1 %, hondo de 0,2 a 0,8 y a nivel en una cuarta parte: 1.890 construibles. La nueva queda más alta: 0. Depende del sentido en que se dibuja: 0. Rechazados por el gestor: 0.
-- `DitchPlanEvaluatorTests` y `HydraulicWorks` de Simulation (sin lentas): 377 en verde. `Tools` de Presentation: 1.835 en verde.
+## Apuntado: una vuelta muy cerrada separa las dos acequias
+- **Qué pasa**: si se reabre la cortada y se sigue doblando casi sobre sí misma, pierde su última casilla y ya no toca a la nueva. El plano sale construible y sin aviso. Probado con la herramienta: con 10, 20, 30 y 40° entre la ida y la vuelta se separan; de 50 a 90° se tocan.
+- **No es de la rama**: `ChannelWalker.cs:111` quita a propósito las idas y vueltas por la misma cara, y la rama no toca ese archivo.
+- **Por qué no se arregla ahora**: es la regla común del recorrido, la misma con la que el comando recalcula las caras. Cambiarla, o avisar, lo decide el usuario.
+- **Destino**: la principal añade a la 016g (jugar las acequias), en «Preguntas para el usuario»: «Reabrir una acequia cortada y doblarla a menos de 45° sobre sí misma la separa de la que nació del corte, sin aviso. ¿Se acepta?». Si no se acepta, historia de arreglo. También una fila en `hallazgos-abiertos.md`.
+
+## Pruebas del repaso
+- **Al azar** (temporal, ya borrada): 3.000 planes en seco, terreno llano o irregular, 1.095 construibles, 698 de ellos con la cortada o la nueva alargadas por el corte. En los 602 en que las dos tocan la casilla compartida, la nueva nunca queda más alta. Depende del sentido del trazo: 0. Rechazados por el gestor: 0. En los otros 493, alguna de las alargadas pierde la punta por lo apuntado arriba.
+- **Cortes en raya y esquina con la herramienta** (temporal, ya borrada): 168 combinaciones de llegada y salida; 138 se tocan y 30 se rechazan con motivo (`ditch_face_has_channel`, giros de 45° que repiten cara). Huecos sin aviso: 0.
+- Tests de la rama: `Preview.Ditch*` de Simulation, 201 en verde; `Tools` de Presentation, 1.848 en verde.
 - `comprobar-premisas.ps1`, `comprobar-deuda.ps1` y `comprobar-historia.ps1`: nada. La fusión con `main` no da conflictos; no la he compilado.
-- **No repetido**, lo cita la ficha: todas las rápidas y el hash con río (`535b9d6f9013378b`). No he pasado `comprobar-antes-de-revisar.ps1` ni he probado en el juego.
-
-## Mirado y descartado
-- **Deshacer y rehacer**: la identidad del trazo se guarda en los pasos; dos cortes rehechos siguen enlazados.
-- **Fantasma**: pasa por el mismo `PlanOf`, así que enseña el límite antes del clic.
-- **Cortada que ya no está en el plano o que no da fondos**: no hay límite y no falla.
-- **6 archivos de producción**: explicado en la ficha; no pasa del tope de `CLAUDE.md`.
-- **TDD**: el commit de test va antes, con aserciones que fallan.
+- **No repetido**, lo cita la ficha: todas las rápidas, el formato y el hash con río (`535b9d6f9013378b`). No he pasado `comprobar-antes-de-revisar.ps1` ni he probado en el juego.
