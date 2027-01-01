@@ -341,6 +341,38 @@ public sealed class NeedsDefinitionTests : IDisposable
         AssertRejected(needs, Schedule(), "'water'", "cannot be lethal");
     }
 
+    // Only sleeping recovers a level: any other activity would leave the need at 0 for ever.
+    [Fact]
+    public void Load_ANeedServedByAnActivityOtherThanSleep_IsRejectedWithItsLineAndId()
+    {
+        var needs = Needs();
+        NeedAt(needs, "rest")["source"]!["name"] = "play";
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains("'rest'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("'sleep'", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
+    // Sleeping recovers a single need; a second one would never come back up.
+    [Fact]
+    public void Load_ASecondNeedServedBySleeping_IsRejectedWithItsLineAndId()
+    {
+        var needs = Needs();
+        var leisure = NeedAt(needs, "rest").DeepClone().AsObject();
+        leisure["id"] = "leisure";
+        needs["needs"]!.AsArray().Add(leisure);
+
+        var failure = Assert.Throws<ContentLoadException>(() => Load(needs, Schedule(), Time()));
+
+        var error = Assert.Single(failure.Errors);
+        Assert.Contains("'leisure'", error.Reason, StringComparison.Ordinal);
+        Assert.Contains("only one", error.Reason, StringComparison.Ordinal);
+        Assert.NotNull(error.Line);
+    }
+
     [Fact]
     public void Load_DefaultWorkdayLongerThanTheMaximum_IsRejectedNamingTheParameter()
     {
