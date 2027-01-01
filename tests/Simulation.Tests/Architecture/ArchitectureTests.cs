@@ -126,6 +126,8 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.HydraulicWorks.DitchFinding",
         "TheGrass.Simulation.HydraulicWorks.DitchReasons",
         "TheGrass.Simulation.HydraulicWorks.DitchType",
+        // The beds of the ditches still queued, which the next plan counts (obras-hidraulicas 057): values only.
+        "TheGrass.Simulation.HydraulicWorks.DitchBedLevel",
         "TheGrass.Simulation.World.Terrain.FaceIndex",
     ];
 

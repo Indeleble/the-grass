@@ -34,7 +34,12 @@ public sealed record DitchCutPoint(int Trace, Mm2 At);
 internal readonly record struct DitchBedLimit(Mm2 At, int BedUnits);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
-public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
+public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces)
+{
+    /// <summary>The faces and beds of the ditches confirmed and not applied yet. They hold for the traces as those of
+    /// earlier ones, and are neither told nor sent (rule 3).</summary>
+    public ImmutableArray<DitchBedLevel> Queued { get; init; } = [];
+}
 
 /// <summary>What the preview says of a plan.</summary>
 /// <param name="Traces">One per trace, in the order of the plan.</param>
@@ -82,6 +87,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var survey = new DitchSurvey(types, terrain, faces);
         var holes = new DitchHoles(capture, terrain);
         var joints = new DitchJoints(types, capture, holes);
+        planned.UnionWith(plan.Queued.Select(level => level.Face));
+        joints.Plan(plan.Queued);
         var previews = new List<DitchTracePreview>[plan.Traces.Length];
         foreach (var source in CutOnesFirst(plan.Traces))
         {

@@ -196,8 +196,12 @@ public sealed class DitchPlanController
     {
         PlanStroke[] kept = [.. strokes.Where(Plan.WouldKeep)];
 
-        return new([.. kept.Select(stroke => TraceOf(stroke) with { CutFrom = CutFromIn(kept, stroke) })]);
+        return AfterTheQueue([.. kept.Select(stroke => TraceOf(stroke) with { CutFrom = CutFromIn(kept, stroke) })]);
     }
+
+    /// <summary>The plan of those traces, which the ditches still queued count for.</summary>
+    internal DitchPlan AfterTheQueue(ImmutableArray<DitchTrace> traces) =>
+        new(traces) { Queued = [.. _confirmation.QueuedBeds] };
 
     // None if the one that was cut is no longer in the plan.
     private static DitchCutPoint? CutFromIn(PlanStroke[] strokes, PlanStroke stroke)
