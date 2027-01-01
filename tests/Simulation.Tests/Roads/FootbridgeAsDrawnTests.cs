@@ -59,6 +59,13 @@ public sealed class FootbridgeAsDrawnTests
 
     private static readonly bool[] Either = [false, true];
 
+    private enum AccessOrder
+    {
+        HigherFirst,
+        LowerFirst,
+        OnePlan,
+    }
+
     // The road of the higher end straight up the slope, which goes on behind it, and that of the lower end.
     [Theory]
     [MemberData(nameof(Falls))]
@@ -107,21 +114,42 @@ public sealed class FootbridgeAsDrawnTests
         from end in Ends
         from way in Ways
         from isLowerFirst in Either
-            // Across a slope both roads are not always given at once: see the skipped test below.
+            // Across a slope the second order of two given at once is not always taken: see the test below.
         from isFirstDone in across == 0 ? Either : [true]
         let slope = new Slope(fall, fall, across)
         let drawn = Built(new(end, way, slope), isLowerFirst, isFirstDone)
         from fault in drawn.BorderFaults(fall < SteepestFall)
         select $"{end} to {way}, lower first {isLowerFirst}, done {isFirstDone}: {fault}");
 
-    // Story 046, CA-H046-3, not met: at 45 degrees and across a slope the wider earth of one end gets in the way of the
-    // order of the other, so that its road has to wait for the first one to be done.
-    [Fact(Skip = "[PREGUNTA] story 046: waits for the user to choose between the borders and both roads at once")]
-    public void AcrossAHillside_BothRoadsAreGivenAtOnce()
-    {
-        var slope = new Slope(1_000, 1_000, 1_000);
+    // Story 046, CA-H046-3, as the user accepted it: the wider earth of one end may refuse the order of the road of the
+    // other while the first one is not done. Given one after the other, or both in one plan, the two are always built.
+    // Two orders at once, as when drawing in pause, are for story 042d (CA-H042d-10).
+    [Theory]
+    [InlineData(4_000, 0, 0)]
+    [InlineData(4_000, 1_000, 1_000)]
+    [InlineData(6_000, 0, 0)]
+    [InlineData(6_000, 1_000, 1_000)]
+    [InlineData(DeckMm, 0, 0)]
+    [InlineData(DeckMm, 1_000, 1_000)]
+    public void OnAnySlope_ARoadAtEachEndIsBuiltOneAfterTheOtherOrInOnePlan(int deckMm, int fall, int across) => AssertNone(
+        from end in Ends
+        from way in Ways
+        from order in Enum.GetValues<AccessOrder>()
+        let drawn = WithBothAccesses(new(end, way, new(fall, fall, across), deckMm), order)
+        from fault in drawn.BorderFaults(hasLower: true)
+        select $"{end} to {way}, {order}: {fault}");
 
-        Built(new(new(25_000, 33_000), new(707, 707), slope), isLowerFirst: false, isFirstDone: false);
+    private static DrawnFootbridge WithBothAccesses(DrawnFootbridge drawn, AccessOrder order)
+    {
+        if (order == AccessOrder.OnePlan)
+        {
+            drawn.BuildBothAccesses();
+            drawn.Run(StepsToShape);
+
+            return drawn;
+        }
+
+        return Built(drawn, isLowerFirst: order == AccessOrder.LowerFirst, isFirstDone: true);
     }
 
     private static IEnumerable<string> FaultsOf(DrawnFootbridge drawn, bool isLowerFirst, bool isFirstDone) =>
@@ -172,11 +200,12 @@ public sealed class FootbridgeAsDrawnTests
         private readonly Mm2 _end;
         private readonly Mm2 _far;
         private readonly Mm2 _way;
+        private readonly int _deckMm;
         private readonly RoadSection _deck;
 
-        public DrawnFootbridge(Mm2 end, Mm2 way, Slope slope)
+        public DrawnFootbridge(Mm2 end, Mm2 way, Slope slope, int deckMm = DeckMm)
         {
-            (_end, _way, _far, Slope) = (end, way, At(end, way, DeckMm), slope);
+            (_end, _way, _far, _deckMm, Slope) = (end, way, At(end, way, deckMm), deckMm, slope);
             _session = GameSession.Build(SessionFixture.RequestOverRelief((x, z) =>
                 slope.LiftAt(
                     (((x - end.X) * (long)way.X) + ((z - end.Z) * (long)way.Z)) / 1_000,
@@ -201,11 +230,15 @@ public sealed class FootbridgeAsDrawnTests
 
         public void Run(int steps) => SessionFixture.Run(_session, steps);
 
-        public void BuildAccess(bool isLower)
+        public void BuildAccess(bool isLower) => Send(AccessOf(isLower));
+
+        public void BuildBothAccesses() => Send(AccessOf(isLower: false), AccessOf(isLower: true));
+
+        private PlanStroke AccessOf(bool isLower)
         {
             var (node, from, lengthMm) = isLower ? (_deck.End, _far, AccessMm) : (_deck.Start, _end, -AccessMm);
 
-            Send(new PlanStroke([from, At(from, _way, lengthMm)], [new(AnchorKind.Node, node.Value), default], [default]));
+            return new([from, At(from, _way, lengthMm)], [new(AnchorKind.Node, node.Value), default], [default]);
         }
 
         // The least height of the drawn top over the drawn ground, over the first cell of each end.
@@ -215,10 +248,10 @@ public sealed class FootbridgeAsDrawnTests
             var half = _deck.WidthMm / 2;
             return (
                 from along in Enumerable.Range(0, (CellMm / 100) + 1).Select(step => step * 100)
-                from distance in new[] { along, DeckMm - along }
+                from distance in new[] { along, _deckMm - along }
                 from across in Enumerable.Range(0, 13).Select(step => (step * half / 6) - half)
                 let point = At(At(_end, _way, distance), new(-_way.Z, _way.X), across)
-                select near + ((far - near) * distance / DeckMm) - DrawnGroundAt(point)).Min();
+                select near + ((far - near) * distance / _deckMm) - DrawnGroundAt(point)).Min();
         }
 
         // Measured at each end on the two borders of the width, without the lift of the drawing.
@@ -233,8 +266,9 @@ public sealed class FootbridgeAsDrawnTests
                 foreach (var across in new[] { -half, half })
                 {
                     var step = drawnHeight - lift - GroundAt(At(end, new(-_way.Z, _way.X), across));
-                    // Where the ground is steepest the bank of that earth lowers it, as on the axis: 0.054 m at 26 %, and
-                    // 0.052 m at 20 % with 10 % across.
+                    // Where the ground is steepest the bank of that earth lowers it, as on the axis: here 0.054 m at 26 %,
+                    // and 0.052 m at 20 % with 10 % across. Elsewhere on the grid it is up to 0.063 m in the latter, and
+                    // 0.088 m at 20 % with 20 % across, which is not tested: those two are as before story 046.
                     var isSteep = Slope.FallPerM == SteepestFall || (Slope.FallPerM == 2_000 && Slope.AcrossPerM != 0);
                     var allowed = isSteep ? SteepestTolerance : Tolerance;
                     if (step > allowed || step < -Rounding)
@@ -264,8 +298,8 @@ public sealed class FootbridgeAsDrawnTests
                 yield return $"a step of {atLower:F3} m at the lower end";
             }
 
-            var over = Enumerable.Range(0, (DeckMm / 100) + 1).Max(step =>
-                GroundAt(At(_end, _way, step * 100)) - (near + ((far - near) * step * 100 / DeckMm)));
+            var over = Enumerable.Range(0, (_deckMm / 100) + 1).Max(step =>
+                GroundAt(At(_end, _way, step * 100)) - (near + ((far - near) * step * 100 / _deckMm)));
             if (over > Rounding)
             {
                 yield return $"the ground is {over:F3} m over the deck";
@@ -308,9 +342,9 @@ public sealed class FootbridgeAsDrawnTests
                 : Corner(0, 0) + ((Corner(0, 1) - Corner(0, 0)) * south) + ((Corner(1, 1) - Corner(0, 1)) * east);
         }
 
-        private void Send(PlanStroke stroke)
+        private void Send(params PlanStroke[] strokes)
         {
-            var assembled = _assembler.Assemble([stroke]);
+            var assembled = _assembler.Assemble(strokes);
             var readers = new RoadStateReaders(
                 _session.Roads.Network, _session.Terrain, _session.Terraforming.RoadWorkOrders);
             var evaluation = new PlanEvaluation();
@@ -325,7 +359,7 @@ public sealed class FootbridgeAsDrawnTests
                 .SelectMany(part => part.Reasons).Select(reason => $"{reason.Code} {string.Join(' ', reason.Parameters)}"))}");
         }
 
-        public override string ToString() => $"{_end} to {_way}, {Slope}";
+        public override string ToString() => $"{_deckMm} mm from {_end} to {_way}, {Slope}";
 
         private static Mm2 At(Mm2 from, Mm2 way, int lengthMm) =>
             new(from.X + (int)((long)lengthMm * way.X / 1_000), from.Z + (int)((long)lengthMm * way.Z / 1_000));
