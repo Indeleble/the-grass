@@ -89,7 +89,7 @@ Cuesta unas 24 horas de vivero al año, más plantar y regar. El límite no es e
 1. **Decidido por el usuario, 2027-01-01: A.** ¿Se puede perder una especie para siempre?
    - **A (recomendada):** sí; solo las aves o una ruina podrían devolverla. Hace valiosos esos árboles.
    - B: no; siempre queda al menos un ejemplar que no muere.
-2. **[PREGUNTA] ¿Cómo encuentra el jugador los árboles viejos?**
+2. **Decidido por el usuario, 2027-01-01: A.** ¿Cómo encuentra el jugador los árboles viejos?
    - **A (recomendada):** mirando el valle. Son grandes y distintos, y se ven desde lejos.
    - B: un colono que sale a explorar vuelve con la noticia.
 3. **[PREGUNTA] ¿Qué especies hay en cada valle?**
