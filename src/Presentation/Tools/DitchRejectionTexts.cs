@@ -35,6 +35,7 @@ public static class DitchRejectionTexts
         [DitchReasons.DepthOutOfRange] = new("tools.ditch_reason.ditch_depth_out_of_range"),
         [DitchReasons.IntakeOutOfRange] = new("tools.ditch_reason.ditch_intake_out_of_range"),
         [DitchReasons.MouthWithoutHole] = new("tools.ditch_reason.ditch_mouth_without_hole"),
+        [DitchReasons.FaceInStockpile] = new("tools.ditch_reason.ditch_face_in_stockpile"),
         [DitchPreview.PlanChangesNothing] = new("tools.ditch_reason.plan_changes_nothing"),
     }.ToFrozenDictionary(StringComparer.Ordinal);
 

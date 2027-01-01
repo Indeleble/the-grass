@@ -279,6 +279,10 @@ msgstr "Una pasarela no puede pasar sobre un edificio"
 msgid "tools.reason.deck_over_stockpile"
 msgstr "Una pasarela no puede pasar sobre un acopio"
 
+#. Why a stockpile cannot be placed: a ditch runs along one of its cells.
+msgid "tools.stockpile_reason.ditch_in_footprint"
+msgstr "Aquí hay una acequia: no se puede acopiar encima"
+
 #. A road or a footbridge that meets a footbridge away from its ends.
 msgid "tools.reason.junction_on_crossing"
 msgstr "Una pasarela solo se puede cruzar o unir por sus extremos"
@@ -531,6 +535,9 @@ msgstr "La toma quedaría demasiado somera o demasiado honda"
 
 msgid "tools.ditch_reason.ditch_mouth_without_hole"
 msgstr "Este extremo de la acequia no tiene un hueco más bajo al que abrirse"
+
+msgid "tools.ditch_reason.ditch_face_in_stockpile"
+msgstr "Aquí hay un acopio de tierra excavada. Traza la acequia por al lado"
 
 msgid "tools.ditch_reason.plan_changes_nothing"
 msgstr "El plano no excava ninguna acequia nueva"

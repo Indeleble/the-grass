@@ -34,6 +34,12 @@ public sealed class StockpilePlacement(
             return StockpileRejections.WorkOrderFootprint;
         }
 
+        // A canal locks both cells of its face, as it does for digging and filling.
+        if (cells.Any(terrain.IsColumnLocked))
+        {
+            return StockpileRejections.DitchInFootprint;
+        }
+
         return IsOverAStockpile(cells) ? StockpileRejections.StockpileInFootprint : ReasonCode.None;
     }
 

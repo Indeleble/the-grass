@@ -116,6 +116,18 @@ public class StockpileSurplusTests
         Assert.Equal([Cell(19, 19)], game.OnlyStockpile().Cells);
     }
 
+    // Hydraulic works, rule 3: neither of the two cells of a face with a canal takes an automatic one.
+    [Fact]
+    public void Automatic_SkipsTheCellsWithADitch()
+    {
+        var game = new Game();
+        game.DitchEastOf(Cell(20, 19));
+
+        game.Cut(Metre, Cell(20, 20));
+
+        Assert.Equal([Cell(19, 20)], game.OnlyStockpile().Cells);
+    }
+
     // CA-24i
     [Theory]
     [InlineData(49, 20, 19)]
@@ -341,6 +353,9 @@ public class StockpileSurplusTests
             Assert.True(Stockpiles.TryGet(Assert.Single(Stockpiles.Ids), out var stockpile));
             return stockpile;
         }
+
+        public void DitchEastOf(CellIndex cell) => new TerrainEditor(_terrain).Apply(TerrainEdit.ChannelPlacement(
+            new[] { new FaceChannelRow(Shape.EastFace(cell), 40, 3_000, 2_000, 1_000, false) }));
 
         public void Cut(int depth, params CellIndex[] cells) => Work(SegmentTask.Cut, -depth, false, cells);
 

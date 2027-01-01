@@ -24,7 +24,7 @@ internal sealed class SessionDitches
         var ditches = new Ditches(types, terrain);
         var faces = new DitchFaceUse(
             terrain, roads.Footprints, roads.Network, new RoadDecksByType(roads.Network, roads.Rules),
-            terraforming.Orders);
+            terraforming.Orders, terraforming.Stockpiles.Covers);
         _build = new BuildDitchHandler(ditches, types, terrain, new TerrainEditor(terrain), faces);
         States = [ditches];
         Publisher = new DitchPublisher(ditches, terrain);

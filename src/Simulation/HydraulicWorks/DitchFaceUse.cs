@@ -9,31 +9,36 @@ namespace TheGrass.Simulation.HydraulicWorks;
 
 /// <summary>
 /// What holds each face for a new ditch, the same for the tool and for the command handler. A face is taken by a
-/// canal of its own or by what is on either of its two cells: a dirt road, a building, an unfinished work order or
-/// a wall. A footbridge leaves it free (hydraulic works, rules 3, 10 and 13).
+/// canal of its own or by what is on either of its two cells: a dirt road, a building, a stockpile, an unfinished
+/// work order or a wall. A footbridge leaves it free (hydraulic works, rules 3, 10 and 13).
 /// </summary>
 public sealed class DitchFaceUse : IFaceReader
 {
     private readonly ITerrainReader _terrain;
     private readonly Func<CellIndex, bool> _hasDirtRoad;
     private readonly IWorkOrderSites _works;
+    private readonly Func<CellIndex, bool> _hasStockpile;
     private readonly FaceChannels _grid;
 
     // Internal because the orders are read through a port that is: the state passes its orders, a capture what it
     // has published.
     internal DitchFaceUse(
         ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks,
-        IWorkOrderSites works)
-        : this(terrain, new StateDirtRoads(terrain, roads, network, decks).Has, works)
+        IWorkOrderSites works, Func<CellIndex, bool> hasStockpile)
+        : this(terrain, new StateDirtRoads(terrain, roads, network, decks).Has, works, hasStockpile)
     {
     }
 
     /// <param name="hasDirtRoad">Whether a dirt road, built or confirmed, takes a cell.</param>
-    internal DitchFaceUse(ITerrainReader terrain, Func<CellIndex, bool> hasDirtRoad, IWorkOrderSites works)
+    /// <param name="hasStockpile">Whether a cell is of a stockpile, empty or not.</param>
+    internal DitchFaceUse(
+        ITerrainReader terrain, Func<CellIndex, bool> hasDirtRoad, IWorkOrderSites works,
+        Func<CellIndex, bool> hasStockpile)
     {
         _terrain = terrain;
         _hasDirtRoad = hasDirtRoad;
         _works = works;
+        _hasStockpile = hasStockpile;
         _grid = new(terrain.Shape);
     }
 
@@ -64,6 +69,12 @@ public sealed class DitchFaceUse : IFaceReader
         if (_hasDirtRoad(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
         {
             return DitchReasons.FaceOccupied;
+        }
+
+        // Said apart: it may be one the works made by themselves, which the player has not placed.
+        if (_hasStockpile(cell))
+        {
+            return DitchReasons.FaceInStockpile;
         }
 
         // A canal locks both columns, so an order that still has to change one would never end.

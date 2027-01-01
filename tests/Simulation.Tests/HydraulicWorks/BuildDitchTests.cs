@@ -391,6 +391,28 @@ public sealed class BuildDitchTests
         game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceOccupied);
     }
 
+    // Rule 3: the first cell of the trace, one halfway and the last.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(10)]
+    public void Build_ThroughACellWithAStockpile_IsRejected(int x)
+    {
+        var game = new Game();
+        game.Stockpiled.Add(Cell(x, 2));
+
+        game.AssertRejected(Game.Command(Straight()), DitchReasons.FaceInStockpile);
+    }
+
+    [Fact]
+    public void Build_BesideAStockpile_IsAccepted()
+    {
+        var game = new Game();
+        game.Stockpiled.UnionWith([Cell(4, 1), Cell(4, 3), Cell(11, 2)]);
+
+        Assert.True(game.Build(Straight()).Applied);
+    }
+
     // A face of under half a centimetre would have no length in the water.
     [Fact]
     public void Build_WithAFaceOfFourMillimetres_IsRejectedAndOneOfFiveIsAccepted()
@@ -726,6 +748,13 @@ public sealed class BuildDitchTests
     public void CodeOf_AReasonOfATrace_SaysWhichTrace(int trace, int number) =>
         Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(DitchReasons.FaceOccupied, trace));
 
+    // The order log keeps the numbers: the last two, so that one put between the others is noticed.
+    [Theory]
+    [InlineData(DitchReasons.MouthWithoutHole, 19)]
+    [InlineData(DitchReasons.FaceInStockpile, 20)]
+    public void CodeOf_TheLastReasons_KeepTheirNumbers(string reason, int number) =>
+        Assert.Equal(new ReasonCode(number), DitchReasons.CodeOf(reason));
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -753,9 +782,9 @@ public sealed class BuildDitchTests
     [InlineData(-2)]
     [InlineData(-999)]
     [InlineData(int.MinValue)]
-    [InlineData(20)]
+    [InlineData(21)]
     [InlineData(1_000)]
-    [InlineData(1_020)]
+    [InlineData(1_021)]
     [InlineData(int.MaxValue)]
     public void TryRead_ACodeOfNoReasonOfTheDitches_GivesNothing(int number)
     {
@@ -840,7 +869,7 @@ public sealed class BuildDitchTests
             Ditches = new(Types, Terrain);
             var footprints = new RoadFootprints(
                 _network, new RoadWorkOrders(null!, Orders, null!), Terrain, RoadRulesOfData.Rules);
-            Faces = new(Terrain, footprints, _network, new Decks(_network), Orders);
+            Faces = new(Terrain, footprints, _network, new Decks(_network), Orders, Stockpiled.Contains);
             var types = new CommandTypeRegistry();
             BuildDitches.Register(types);
             Queue = new CommandQueue(types, new EmitterTable([], ["mod.first", "mod.second"]));
@@ -859,6 +888,8 @@ public sealed class BuildDitchTests
         public CommandQueue Queue { get; }
 
         public WorkOrders Orders { get; } = new();
+
+        public HashSet<CellIndex> Stockpiled { get; } = [];
 
         // On a bare grid of the same size, whatever the game already holds.
         public static ChannelChain ChainOf(Stroke stroke) => GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
