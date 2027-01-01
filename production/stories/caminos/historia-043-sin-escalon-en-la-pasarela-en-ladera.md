@@ -2,11 +2,11 @@
 
 > **Épica**: caminos (`production/epics/caminos.md`)
 > **Arreglo de**: prueba en el juego de caminos 042b (2027-01-01)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1330-escalon
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-01
 
@@ -24,7 +24,8 @@ Por contar al investigar (≤ 5 de producción).
 - Ninguna.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Hillside_Both" -m:1`: 3 fallan (caída del 20 %, extremo de arriba), 3 pasan (caída del 10 %: 0,05 m, en el límite).
+`Hillside_BothEndsOfTheDeckMeetTheGround(end: (24000, 33000), fall: 2)`: `Assert.InRange() Failure` · `Range: (99500000 - 100000000)` · `Actual: 99000000` (0,10 m bajo el tablero).
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
