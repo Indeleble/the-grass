@@ -1,12 +1,12 @@
 # Historia 015e: La acequia que nace de un corte no queda más alta que la anterior donde se tocan
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, regla 32
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Presentación (y la vista previa de la simulación)
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-31 (r1240: reescrita con el punto compartido, porque el fondo ya no sigue el sentido del trazo; r1232: excepción aprobada; creada al cerrar la revisión previa de la 015d)
+> **Última actualización**: 2027-01-01 (r1299: implementada; antes, r1240: reescrita con el punto compartido, porque el fondo ya no sigue el sentido del trazo; r1232: excepción aprobada; creada al cerrar la revisión previa de la 015d)
 
 ## Contexto
 **Origen**: criterio de la 015d que no se pudo hacer (hallazgo 4 de `previa-r1221-015d.md`). El usuario lo decidió el 2026-12-31. Ese mismo día decidió que el fondo lo decide el terreno (`production/informes/sentido-del-agua-2026-12-31.md`): «arranque» y «final» dejan de servir y se habla del **punto compartido**.
@@ -23,27 +23,28 @@
 - El punto compartido puede ser el lado alto o el lado bajo de la nueva. La orden solo fija el lado alto; la 015i trae el cálculo que baja el otro extremo desde él.
 
 ## Criterios de aceptación
-- [ ] Test antes, con la aserción que falla: terreno plano a 10,00 y pendiente 0; primera acequia de hondo 0,5 (fondo a 9,50); corte con hondo 0,3: la nueva queda a 9,50 en el punto compartido, y no a 9,70. El manejador acepta el comando.
-- [ ] Lo mismo con el punto compartido en el lado alto de la nueva (se sigue cuesta abajo) y en el lado bajo (cuesta arriba), con pendiente 0 y con 0,002.
-- [ ] Si con el hondo elegido ya queda igual o más baja en ese punto, no cambia nada: es un límite, no una igualdad como en la 015i.
-- [ ] Dos cortes seguidos: cada acequia se compara con la inmediatamente anterior, ya calculada.
-- [ ] Un trazo que no nace de un corte (terminado y empezado aparte, aunque toque la punta de otro del plano) no tiene límite.
-- [ ] Si el corte que hace falta pasa del tope, el plano se rechaza con `ditch_too_deep`; no queda más alta en silencio.
-- [ ] Si el jugador toca la toma de la acequia nueva, manda la toma.
-- [ ] Si el punto compartido cae en una boca de la anterior, el límite cuenta igual, con la solera de esa cara.
-- [ ] «A nivel» en la nueva: vale el más bajo de los dos fondos, el suyo a nivel y el del límite.
-- [ ] Reabrir la anterior o la nueva por cualquier punta y dejarlas igual no cambia el resultado.
-- [ ] Deshacer el corte sigue siendo un solo paso, y rehacerlo devuelve el límite.
+- [x] Test antes, con la aserción que falla: terreno plano a 10,00 y pendiente 0; primera acequia de hondo 0,5 (fondo a 9,50); corte con hondo 0,3: la nueva queda a 9,50 en el punto compartido, y no a 9,70. El manejador acepta el comando. — DitchPlanControllerCutTests.AShallowerDepthAfterACut_… (ya pasaba por la junta de la 015i)
+- [x] Lo mismo con el punto compartido en el lado alto de la nueva (se sigue cuesta abajo) y en el lado bajo (cuesta arriba), con pendiente 0 y con 0,002. — Evaluate_AfterACut_WithTheSharedPointAtEitherSide_…
+- [x] Si con el hondo elegido ya queda igual o más baja en ese punto, no cambia nada: es un límite, no una igualdad como en la 015i. — Evaluate_AfterACut_TheLimitIsNotAnEquality; ADeeperDepthAfterACut_KeepsItsOwnDepth
+- [x] Dos cortes seguidos: cada acequia se compara con la inmediatamente anterior, ya calculada. — Evaluate_AfterTwoCuts_…
+- [x] Un trazo que no nace de un corte (terminado y empezado aparte, aunque toque la punta de otro del plano) no tiene límite. — Evaluate_ATraceThatIsNotBornFromACut_HasNoLimit; AStrokeStartedApartAtTheTipOfAnother_HasNoLimit
+- [x] Si el corte que hace falta pasa del tope, el plano se rechaza con `ditch_too_deep`; no queda más alta en silencio. — Evaluate_AfterACut_PastTheDeepestCut_IsRefusedAsTooDeep
+- [x] Si el jugador toca la toma de la acequia nueva, manda la toma. — Evaluate_AfterACut_WithTheIntakeChosen_TheIntakeRules
+- [x] Si el punto compartido cae en una boca de la anterior, el límite cuenta igual, con la solera de esa cara. — Evaluate_ACutInAMouth_StillLimits
+- [x] «A nivel» en la nueva: vale el más bajo de los dos fondos, el suyo a nivel y el del límite. — Evaluate_AfterACut_AtOneHeight_TakesTheLowerOfTheTwoBeds; AtOneHeight_TakesTheOldBed
+- [x] Reabrir la anterior o la nueva por cualquier punta y dejarlas igual no cambia el resultado. — ReopeningTheOneThatWasCut_…, ReopeningTheOneBornFromTheCut_…, Evaluate_WithTheOneThatWasCutLaterInThePlan_…
+- [x] Deshacer el corte sigue siendo un solo paso, y rehacerlo devuelve el límite. — UndoingTheCutAndRedoingIt_BringsTheLimitBack
 
 ## Archivos
-Producción: 5 (≤ 5), contados con la 015i hecha.
-- src/Presentation/Tools/PlanStroke.cs (que un trazo sigue a otro por un corte)
+Producción: 6 (previstos 5; `DitchDirection.cs`, ya reclamado, es donde se fija el fondo).
+- src/Presentation/Tools/PlanStroke.cs (identidad del trazo y de qué corte nace)
 - src/Presentation/Tools/PlanHistory.cs (el corte lo marca)
-- src/Presentation/Tools/DitchPlanController.cs (`TraceOf` lo pasa a `DitchTrace`)
-- src/Simulation/Preview/DitchPlanEvaluator.cs
-- src/Simulation/Preview/DitchJoint.cs (de la 015i: también «no más alta que»)
+- src/Presentation/Tools/DitchPlanController.cs (`PlanOf` lo pasa a `DitchTrace.CutFrom`)
+- src/Simulation/Preview/DitchPlanEvaluator.cs (la cortada se calcula antes; de ella sale el límite)
+- src/Simulation/Preview/DitchJoint.cs («no más alta que»)
+- src/Simulation/Preview/DitchDirection.cs (baja el fondo hasta el límite)
 
-Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests*.cs`, `tests/Presentation.Tests/Tools/DitchOptions*Tests.cs` y `DitchPlanControllerTests.cs`.
+Tests: `tests/Simulation.Tests/Preview/DitchPlanEvaluatorTests.Limit.cs` y `tests/Presentation.Tests/Tools/DitchPlanControllerCutTests.cs`.
 
 ## Fuera de alcance
 - Unir las dos acequias en una sola.
@@ -80,7 +81,19 @@ AtOneHeight_TakesTheOldBed            Expected: [5000, 5000]  Actual: [5000, 300
 ADeeperDepthAfterACut_KeepsItsOwnDepth  Expected: 6000        Actual: 5000
 ```
 El primer criterio (0,5 y corte a 0,3 sin «a nivel») ya pasaba antes de esta historia por la junta de la 015i: lo que faltaba es que sea un límite y no una igualdad, que valga a nivel y en una boca.
-**Verde final**:
+**Verde final** (2027-01-01):
+- `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 4107/4107; Simulation 12395 pasan, 0 fallan, 1 omitido.
+- `dotnet build TheGrass.sln`: 0 advertencias. `dotnet format --verify-no-changes`: sin cambios. Sin pruebas lentas en `Preview`.
+- SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, el esperado.
+
+**Decisiones propias**:
+- El límite sale del extremo de la cortada más cercano al punto del corte, y lo recibe el tramo de la nueva que llega más cerca de él (bocas y huecos).
+- «A nivel» ignora la toma, así que el límite vale aunque la toma se hubiera tocado antes.
+
+**Observado, no es de esta historia**: un corte con el punto justo en una raya entre casillas (x = 50,00 m con casillas de 2 m) deja sin excavar la cara entre las dos acequias (24 | 25). Con el punto en mitad de casilla se tocan.
+
+## Revisión de código
+Pendiente de revisión independiente.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
