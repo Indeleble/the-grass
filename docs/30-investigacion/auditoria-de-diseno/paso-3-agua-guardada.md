@@ -112,7 +112,7 @@ Con esto, la presa que infiltra cambia el paisaje entero del tramo, y despacio. 
 3. **Decidido por el usuario, 2027-01-01: A.** ¿El fondo de presas y charcas se ciega con barro?
    - **A (recomendada):** más adelante, junto con el barro que baja de la ladera.
    - B: desde el principio, con la tarea de limpiarlo.
-4. **[PREGUNTA] ¿El depósito cubierto para beber?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿El depósito cubierto para beber?
    - **A (recomendada):** aplazado, como estaba; el pozo cubre esa necesidad.
    - B: adelantarlo, para barrios lejos del río.
 
