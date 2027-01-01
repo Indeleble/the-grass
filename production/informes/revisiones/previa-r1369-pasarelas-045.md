@@ -2,10 +2,10 @@
 
 > Revisión independiente de solo lectura, sesión `r1370-revision-045`, 2027-01-01. Diff `main...sesion/r1369-pasarelas-045`, 5 commits.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
-Commit revisado: 796f23839fb5843ba3ec1f7ee05c322740e41816
+Commit revisado: ecec7a9aea08739ff792d8159555aca9a894cfb7
 
 El arreglo es correcto. Queda un menor, de un comentario: cabe en la vía corta.
 
@@ -55,3 +55,5 @@ No crece: 391 líneas antes y después. Cambian dos cifras y las dos bajan: `Mig
 ## Pendiente, no es hallazgo
 - CA-H045-3: captura de las esquinas de 11-d, 11-f y 07, que revisa el usuario.
 - Para la principal: la fila 045 de `production/epics/pasarelas.md:29` sigue en `Lista`.
+
+Repaso corto de la principal (2027-01-01): m1 corregido en ecec7a9ae (solo comentario). APROBADA.
