@@ -8,7 +8,6 @@ using TheGrass.Game.Tools;
 using TheGrass.Game.Water;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Publication;
 
 namespace TheGrass.Game.Valley;
 

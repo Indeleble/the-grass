@@ -1,6 +1,5 @@
 using Godot;
 using TheGrass.Content;
-using TheGrass.Game.Terrain;
 using TheGrass.Game.Tools;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.Valley;
