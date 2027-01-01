@@ -2,12 +2,30 @@
 
 > **Fecha**: 2027-01-01 · **Revisor**: sesión r1359-revision-001 (independiente, Opus) · **Diff**: `main...sesion/r1357-calidad-001`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 6
-Deuda solucionable pendiente: 6
-Commit revisado: 3b435c21c3475ae761c16201247cc5c9d115f193
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+Commit revisado: 5d708d50763e928a2f224f605a22ebdafad563ba
 
-La deuda son los seis hallazgos; no hay otra. Ninguno es serio, y los huecos del escáner no esconden hoy ningún caso real de `src/` ni `tools/`. Los números de línea son de `tests/Simulation.Tests/Architecture/CodeSizeScanner.cs`, salvo que se diga otra cosa.
+## Repaso de los arreglos (sesión r1361-repaso-001, independiente, 2027-01-01)
+Leído `3b435c21c..5d708d507`: los cuatro commits propios; el resto es `main`, que entró sin conflictos. Los seis hallazgos están cerrados:
+1. **Cerrado**: toda cifra distinta de la apuntada falla, y al bajar el fallo da la línea nueva. Probado con `WorkOrders` apuntado a 2000 y a 1000.
+2. **Cerrado**: se miden las lambdas de un inicializador (campo, evento, propiedad, argumentos del constructor base) y los parámetros de toda lambda; las líneas no se cuentan dos veces.
+3. **Cerrado**: todos los fallos nombran el archivo, y los dos de un cambio de nombre dicen que se cambie la clave y se conserve la cifra.
+4. **Cerrado**: `checked`, `@archivo.cs` y `#2` separan las claves.
+5. **Cerrado**: `delegate`, indexador y sentencias de nivel superior se miden.
+6. **Cerrado**: una línea fuera de orden falla.
+
+**Pruebas**: con una sonda desechable (retirada), 14 textos de C# dan la clave y la medida esperadas, salvo la primera excepción de abajo; volver a medir los 1093 archivos da las 391 líneas exactas. Los 60 tests de la historia pasan. Rápidas de la solución: 4226 y 12744 pasan, 1 omitida, 0 fallan, sin avisos. Premisas, historia y `git diff --check`, limpios. Tests aflojados: solo `size-baseline.txt`, ya explicado abajo. Deuda: TD-479 y TD-524, por carpeta. El commit de tests va antes que el del escáner.
+
+**Descartado, con motivo** (no hay ningún caso en `src/` ni `tools/`, y arreglarlo complicaría el escáner sin ganar nada):
+- Si un programa sin clase empieza por una función local con atributo, la línea del atributo cuenta en la medida del programa (43 en vez de 42). La de la función es correcta.
+- Dos tipos `file` iguales en archivos del mismo nombre y distinta carpeta seguirían sumando: separarlos obligaría a poner la ruta en la clave, contra CA-H001-4.
+
+---
+Lo que sigue es la primera revisión, sobre `3b435c21c`, con 6 hallazgos entonces abiertos.
+
+La deuda eran los seis hallazgos; no había otra. Ninguno es serio, y los huecos del escáner no esconden hoy ningún caso real de `src/` ni `tools/`. Los números de línea son de `tests/Simulation.Tests/Architecture/CodeSizeScanner.cs`, salvo que se diga otra cosa.
 
 ## Hallazgos
 1. **[MEDIO] Lo que encoge puede volver a crecer** (281; `CodeSizeTests.cs:181` lo da por bueno).
