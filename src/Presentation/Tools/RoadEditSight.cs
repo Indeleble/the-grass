@@ -16,7 +16,8 @@ public readonly record struct DeckRamp(float StartM, float EndM);
 public sealed record RoadShape(ReadOnlyMemory<Mm2> Axis, int WidthMm, DeckRamp? Deck = null)
 {
     /// <summary>The height the drawing lies at over a point of the plan, in metres: that of the ground, or on a deck
-    /// that of its ramp at the nearest point of the axis (as <see cref="View.FootbridgeMesh"/> draws it).</summary>
+    /// that of the ramp between its nodes at the nearest point of the axis, without the lift
+    /// <see cref="View.FootbridgeMesh"/> draws the deck with.</summary>
     public float HeightAt(Vector2 metres, Func<Vector2, float> groundHeightM)
     {
         ArgumentNullException.ThrowIfNull(groundHeightM);
