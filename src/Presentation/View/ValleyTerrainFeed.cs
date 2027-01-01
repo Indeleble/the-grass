@@ -66,6 +66,12 @@ public sealed class ValleyTerrainFeed
             mirror.ChunkApplied += dug.OnChunkApplied;
         }
 
+        // And none of those a ribbon of water reads.
+        if (consumers.Ditches is { } ditches)
+        {
+            mirror.ChunkApplied += ditches.OnChunkApplied;
+        }
+
         view.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
     }
 
@@ -134,6 +140,7 @@ public sealed class ValleyTerrainFeed
         _consumers.Roads?.UploadFrame();
         // Before the uploads of ground and grass, which read what it draws.
         RedrawWhatWasDug();
+        _consumers.Ditches?.Frame();
         var uploaded = _draw.UploadFrame(in focus);
         _consumers.Greenery?.UploadFrame(in focus);
         return uploaded;
@@ -165,6 +172,8 @@ public sealed class ValleyTerrainFeed
                 _consumers.Water?.Apply(publication);
                 _consumers.Walls?.Apply(publication);
                 _consumers.Dug?.Take(publication);
+                // After the replica has its relief, which the ribbons read.
+                _consumers.Ditches?.Apply(publication);
                 TakeRoads(publication);
                 snapshotArrived |= publication.Shared<FullSnapshot>().Length > 0;
             }
