@@ -1,0 +1,5 @@
+042: cpu;2;laboratorio, rectas;generar 0.50 ms (p95 0.88);subir 0.02 ms (p95 0.03)
+042: cpu;2;laboratorio, uniones;generar 0.29 ms (p95 0.30);subir 0.02 ms (p95 0.02)
+042: cpu;2;densas;generar 0.82 ms (p95 0.87);subir 0.02 ms (p95 0.03)
+042: cpu;2;uniones 017e;generar 0.24 ms (p95 0.27);subir 0.02 ms (p95 0.02)
+042: cpu;preparar las 113 acequias;2.5 ms
