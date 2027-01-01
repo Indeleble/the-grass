@@ -55,7 +55,7 @@ Puede cambiar el hash: hash con río; soak si cambia.
 **Propuesta para la regla 12 de terraformación** (aprobada, no se ha tocado): en «cuando el talud pisaría un edificio, un camino o la huella de otro encargo…», añadir «o una celda junto a una acequia, que no se puede cavar ni rellenar».
 
 ## Revisión de código
-Pendiente de la revisión independiente.
+Revisión independiente r1319 (2027-01-01): `production/informes/revisiones/previa-r1314-056.md`, aprobada. La frase propuesta para la regla 12 ya está en `main` (r1313): no se aplica otra vez.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
