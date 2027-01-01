@@ -16,6 +16,8 @@ El juego todavía no deja salir de la partida y volver; lo hará al cargar parti
 - `src/Game/Valley/ValleyView.cs`
 - `src/Simulation/Publication/FullSnapshot.cs` (solo si la causa lo exige)
 
+**CA-H059-2, sin comprobar (2027-01-01):** el juego no tiene hoy ninguna forma de recargar la escena, así que el fallo no se ve jugando. Se comprobará cuando exista cargar partida (montaje); hasta entonces la historia queda `Implementada`.
+
 ## Criterios de aceptación
 - [x] CA-H059-1: test que pide la foto completa, suelta la petición y la vuelve a pedir, y la recibe otra vez. (`FullSnapshotTests.ARequestReleasedAndMadeAgain_IsMetAgain`; con el tiempo corriendo, `BetweenStepsViewTests.WithTimeRunning_ANewViewThatAsksForTheFullSnapshot_GetsIt`)
 - [ ] CA-H059-2: en el juego, al recargar la escena se ven terreno, agua, muros, pasarelas y excavaciones (captura). **Pendiente.**

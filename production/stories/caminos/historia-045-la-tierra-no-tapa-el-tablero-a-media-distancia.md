@@ -52,6 +52,8 @@ Autorrevisión de la sesión (2027-01-01); falta la revisión independiente ante
 - Decisión propia: el esquema exige una subida de 1 mm como mínimo, como las demás medidas de la pasarela.
 - Deuda: ninguna EXACTA; ningún disparador de CARPETA cumplido.
 
+**Capturas (2027-01-01):** ninguna esquina tapada a 16, 40, 75 ni 120 m (`evidencias/caminos-045/`). Pendiente de que las vea el usuario. Aparte: rendija fina en el extremo (la lleva la 046) y sombra a rayas bajo el tablero a unos 75 m (sin historia; se anota en hallazgos al hacer la revisión visual).
+
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
