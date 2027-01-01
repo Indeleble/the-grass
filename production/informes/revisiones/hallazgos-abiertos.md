@@ -419,7 +419,13 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | AI-04 | alto | Línea base del soak caducada y sin acequias, zanjas ni muros | obras 060 (usuario 2027-01-01) | Apuntado |
 | AI-07 | alto | El juego no guarda ni carga | tras hidrología 046b, antes de sistemas nuevos (usuario 2027-01-01) | Apuntado |
 | AI-08 | alto | El agua honda congela la imagen | hidrología 046b | Apuntado |
-| AI-06, 09, 13, 14, 16, 22, 25 | medio y menor | Herramientas y apuntes | sesión de herramientas tras integrar obras 059 (usuario 2027-01-01) | Apuntado |
+| AI-06 | medio | Hooks esquivables y órdenes destructivas de shell | r1329-herramientas | En curso: hecho y probado, **sin enganchar**. `.claude/hooks` y `settings.json` piden el sí del usuario: falta `git apply tools/ai-06-hooks.patch`, commit y borrar el parche. Sigue sin verse lo que se escribe por shell (`>`, `sed -i`) y lo que hacen los scripts por dentro |
+| AI-09 | medio | Tests aflojados sin aviso | r1329-herramientas | Cerrado (2027-01-01: `comprobar-tests-aflojados.ps1`, desde `comprobar-antes-de-revisar.ps1`; solo avisa) |
+| AI-14 | medio | El CSV de costes no cuadra | r1329-herramientas | Cerrado (2027-01-01: la causa no era la anotada. El coste era correcto; tokens, turnos y duración solo recogían el último tramo en 157 de 1.271 filas desde el 22 de diciembre. Ahora se suman de la transcripción; las filas antiguas no se han corregido) |
+| AI-16 | medio | Sesiones sin tope de tiempo ni fila al fallar | r1329-herramientas | Cerrado (2027-01-01: `-MinutosMaximo`, 360 por defecto, y columnas `motivo` e `id_sesion`; probado con un `claude` simulado, falta verlo en el primer lanzamiento real) |
+| AI-22 | menor | `ModApi` sin subir versión solo avisa | r1329-herramientas | Cerrado (2027-01-01: `integrar.ps1` para, sin salto posible) |
+| AI-25 | menor | Los prompts no se guardan | r1329-herramientas | Cerrado (2027-01-01: prompt e informe en `.git/grass-informes/`, que nunca se sube) |
+| AI-13 | medio | `estado.md` y memoria contradictorios | la principal (fuera de r1329) | Apuntado |
 | AI-10, 11, 12 | medio | Arranque y cierre con fallo | montaje 049, antes de sistemas nuevos | Apuntado |
 | AI-18 | medio | Hash del guardado sobre la copia | con AI-07 | Apuntado |
 | AI-17, 19 | medio | Otro PC; rendimiento con colonos | cuando haya otro PC; primera historia de fundadores | Apuntado |

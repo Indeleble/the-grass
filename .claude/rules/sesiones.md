@@ -40,6 +40,8 @@ Se aplica a todas las sesiones en paralelo, sobre todo a las que van sin ventana
 
 ## Lanzar una sesión sin ventana y medir su coste
 La sesión principal lanza las sesiones sin ventana con `powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo del prompt> -Salida <archivo del informe> [-Modelo sonnet|fable|opus|haiku] [-Admin]` (en segundo plano), no con la orden `claude -p` escrita a mano. El script usa el worktree de la sesión (o la raíz con `-Admin`), guarda su informe y añade una fila (tokens, coste, turnos, subagentes) a `production/informes/metricas/uso-de-sesiones.csv`. Esas filas son la única medida de consumo del proyecto: sirven para decidir qué optimizar.
+- **Tope de tiempo** (AI-16): a los 360 min se cierra la sesión con sus procesos; `-MinutosMaximo <n>` lo cambia. También deja fila si falla (columna `motivo`). Sus commits y su worktree se conservan.
+- **Copia** (AI-25): el prompt y el informe quedan en `.git/grass-informes/`, que nunca se sube.
 - `tools/validar-docs.ps1`: comprueba cabeceras, enlaces y referencias ADR y TR sin modelo. Se ejecuta antes de integrar una rama que toque `docs/` o `production/`.
 - `tools/contexto-historia.ps1 <historia>`: dónde leer (rutas y líneas) para ejecutar una historia sin leer los documentos grandes enteros.
 - `production/estado.md`: estado actual en una página; la principal lo actualiza al integrar.
@@ -137,6 +139,9 @@ Salen de comparar las autorrevisiones con las revisiones independientes del 2026
 2. La revisión de módulo se anota en `production/informes/revisiones/modulo-<épica>-<fecha>.md` con una línea `Historias revisadas: 001, 002, …`.
 3. **Revisión solo de la principal** en una rama que toca la simulación o añade más de 100 líneas de producción. Salto: `-SinRevision`.
 4. **Fallo inicial** que solo muestra `NotImplementedException` o «no compila» (`comprobar-historia.ps1`). Salto: `-SinEvidencias`.
+5. **Superficie de `ModApi`** cambiada sin la versión que exige ADR-0021 D6 (AI-22), o cambiada también en `main`. Sin salto: se sube la versión en la rama.
+
+**Tests aflojados** (AI-09): `tools/comprobar-tests-aflojados.ps1` (lo llama `comprobar-antes-de-revisar.ps1`) avisa de aserciones o casos de menos, tests que se saltan, tolerancias, hashes y líneas base cambiados. No bloquea: el revisor lo pasa y explica cada línea en `previa-<nombre>.md`.
 
 ## Antes de integrar, todo lo solucionable (decisión del usuario, 2026-12-24)
 «También quiero que no vuelva a pasar esto de los errores y la deuda. A partir de ahora, antes de integrar se soluciona todo lo que sea solucionable.»
