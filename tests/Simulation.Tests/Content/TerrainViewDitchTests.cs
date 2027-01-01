@@ -56,7 +56,7 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
     [InlineData("ditch_tiles_resident_max", "0")]
     [InlineData("ditch_tiles_resident_max", "2048")]
     [InlineData("ditch_toe_inset_width_fraction", "0")]
-    [InlineData("ditch_toe_inset_width_fraction", "1.01")]
+    [InlineData("ditch_toe_inset_width_fraction", "0.51")]
     [InlineData("ditch_ray_advance_width_fraction", "0")]
     [InlineData("ditch_ray_advance_width_fraction", "1.01")]
     public void Load_DitchValueOutOfRange_IsRejectedNamingIt(string name, string value)
@@ -74,7 +74,7 @@ public sealed class TerrainViewDitchTests : TerrainViewFileTests
     [InlineData("ditch_ray_steps_max", "1")]
     [InlineData("ditch_ray_advance_max_mm", "1")]
     [InlineData("ditch_tiles_resident_max", "2047")]
-    [InlineData("ditch_toe_inset_width_fraction", "1")]
+    [InlineData("ditch_toe_inset_width_fraction", "0.5")]
     [InlineData("ditch_ray_advance_width_fraction", "1")]
     public void Load_DitchValueAtTheBoundOfItsRange_IsAccepted(string name, string value)
     {
