@@ -2,6 +2,7 @@ using System.Numerics;
 using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Tools;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
@@ -13,14 +14,10 @@ public class RoadEditWallAimTests
 {
     private static readonly WallId Wall = new(5);
 
-    private readonly RoadEditScene _scene = new() { MetresPerPixel = 0.05 };
+    private RoadEditScene _scene = null!;
 
     // The camera 30 m up, 30 m south of a wall of 3 m along z = 70 m. The radius of Edit is 0.4 m.
-    public RoadEditWallAimTests()
-    {
-        _scene.Eye = new Vector3(40, 30, 100);
-        Build(70_000);
-    }
+    public RoadEditWallAimTests() => Look(new RoadEditScene());
 
     // The ground behind the face, at z = 68.42 m and 66.8 m: seen through the middle and near the crown of the wall.
     [Theory]
@@ -81,6 +78,132 @@ public class RoadEditWallAimTests
 
         Assert.Empty(_scene.Walls.Marked);
         Assert.Equal([RoadEditReasons.WallQueued], _scene.Refusals);
+    }
+
+    // What is highlighted is what the key marks: with a wall in front, no road.
+    [Fact]
+    public void Hover_OnAWallThatHidesARoad_HighlightsNoRoad()
+    {
+        _scene.Road();
+        Build(51_000);
+
+        _scene.Input.Hover(new ScreenPoint(40, 50));
+
+        Assert.Equal(default, _scene.Sight.Highlighted);
+    }
+
+    // A deck along x = 40 m, over the wall: the ray to z = 68.42 m is 1.5 m high at the wall, and meets a deck as high
+    // as 3.5 m before it. The heights are those of its ends, at z = 60 m and z = 80 m.
+    [Theory]
+    [InlineData(35_000, 35_000)]
+    [InlineData(0, 50_000)]
+    [InlineData(50_000, 0)]
+    public void Delete_OnADeckOverAWall_MarksTheFootbridgeHighlighted(int northTenthMm, int southTenthMm)
+    {
+        var deck = Deck(40, northTenthMm, southTenthMm);
+
+        _scene.Input.Hover(new ScreenPoint(40, 68.42f));
+        var highlighted = _scene.Sight.Highlighted;
+        _scene.Input.Delete(new ScreenPoint(40, 68.42f));
+
+        Assert.Equal(RoadEditNetwork.SectionOf(deck), highlighted);
+        Assert.Equal(RoadEditNetwork.Ids(deck), _scene.Edit.Marked);
+        Assert.Empty(_scene.Walls.Marked);
+    }
+
+    // Below the ray at the wall, level or as a ramp, and beside it: the deck is 2 m wide.
+    [Theory]
+    [InlineData(40, 10_000, 10_000)]
+    [InlineData(40, 0, 20_000)]
+    [InlineData(42, 35_000, 35_000)]
+    public void Delete_OnAWallThatADeckDoesNotHide_MarksTheWall(int xM, int northTenthMm, int southTenthMm)
+    {
+        Deck(xM, northTenthMm, southTenthMm);
+
+        _scene.Input.Hover(new ScreenPoint(40, 68.42f));
+        var highlighted = _scene.Sight.Highlighted;
+        _scene.Input.Delete(new ScreenPoint(40, 68.42f));
+
+        Assert.Equal(default, highlighted);
+        Assert.Equal([Wall], _scene.Walls.Marked);
+        Assert.Empty(_scene.Edit.Marked);
+    }
+
+    // A rise in front of the wall, seen so flat that it is no point to click on.
+    [Fact]
+    public void Delete_OnAWallBehindGrazedGround_MarksNothing()
+    {
+        _scene.Grazed = new Vector3(40, 10, 80);
+
+        _scene.Input.Delete(new ScreenPoint(40, 68.42f));
+
+        Assert.Empty(_scene.Walls.Marked);
+        Assert.Equal([RoadEditReasons.NothingThere], _scene.Refusals);
+    }
+
+    // The face is 41.4 m from the camera.
+    [Theory]
+    [InlineData(41, false)]
+    [InlineData(42, true)]
+    public void Delete_OnAWallAgainstTheSky_ReachesAsFarAsTheCameraSees(double reachM, bool marks)
+    {
+        Look(new RoadEditScene(reachM) { NoGround = true });
+
+        _scene.Input.Delete(new ScreenPoint(40, 68.42f));
+
+        Assert.Equal(marks, _scene.Walls.Marked.Count == 1);
+    }
+
+    [Fact]
+    public void Queued_IsSaidAlongTheWall_AndEndsOffIt()
+    {
+        var reason = SayQueued();
+
+        Assert.Equal(RoadEditReasons.WallQueued, FrameAt(reason, 45, 68.42f));
+        Assert.Null(FrameAt(reason, 10, 10));
+    }
+
+    [Fact]
+    public void Queued_EndsWhenTheWallFalls_WithTheCursorStill()
+    {
+        var reason = SayQueued();
+        Assert.Equal(RoadEditReasons.WallQueued, FrameAt(reason, 40, 68.42f));
+
+        _scene.Walls.Take([]);
+
+        Assert.Null(FrameAt(reason, 40, 68.42f));
+    }
+
+    private RoadEditReason SayQueued()
+    {
+        var reason = new RoadEditReason(_scene.Selector, _scene.Plan, _scene.Edit, _scene.Input);
+        _scene.Input.Refused += reason.Say;
+        _scene.Input.Delete(new ScreenPoint(40, 68.42f));
+        _scene.Walls.Confirm();
+        _scene.Input.Delete(new ScreenPoint(40, 68.42f));
+        return reason;
+    }
+
+    private string? FrameAt(RoadEditReason reason, float x, float z)
+    {
+        _scene.Input.Hover(new ScreenPoint(x, z));
+        return reason.Frame();
+    }
+
+    private RoadSectionId Deck(int xM, int northTenthMm, int southTenthMm)
+    {
+        var deck = _scene.World.Built(
+            _scene.World.Node(xM, 60, northTenthMm), _scene.World.Node(xM, 80, southTenthMm), RoadEditNetwork.Footbridge);
+        _scene.Publish();
+        return deck;
+    }
+
+    private void Look(RoadEditScene scene)
+    {
+        _scene = scene;
+        _scene.MetresPerPixel = 0.05;
+        _scene.Eye = new Vector3(40, 30, 100);
+        Build(70_000);
     }
 
     private void Build(int zMm) =>

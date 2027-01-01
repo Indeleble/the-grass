@@ -32,11 +32,11 @@ public class RoadEditReasonTests
         Assert.Equal(RoadEditReasons.NotErasable, FrameAt(35, 50));
     }
 
-    // CA-H141b-1: what the key acts on is the section, not the whole road that is highlighted.
+    // CA-H141b-1: what the key acts on is the section, not the whole road, and that is what is highlighted.
     [Fact]
     public void WithNothingSelected_EndsOnAnotherSectionOfTheSameRoad()
     {
-        var (_, east) = OneRoadOfTwoSections();
+        var (west, east) = OneRoadOfTwoSections();
         _scene.Plan.PlacePoint(1, 1);
         FrameAt(40, 50);
         var highlighted = _scene.Sight.Highlighted;
@@ -45,8 +45,8 @@ public class RoadEditReasonTests
 
         var said = FrameAt(60, 50);
 
-        Assert.Equal(RoadSelectionKind.Road, highlighted.Kind);
-        Assert.Equal(highlighted, _scene.Sight.Highlighted);
+        Assert.Equal(SectionOf(west), highlighted);
+        Assert.Equal(SectionOf(east), _scene.Sight.Highlighted);
         Assert.Equal(SectionOf(east), _scene.Input.Target);
         Assert.Null(said);
     }

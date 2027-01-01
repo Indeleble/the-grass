@@ -40,6 +40,12 @@ public sealed record RoadEditWalls(WallDemolitionController Controller, ToolPlan
 {
     /// <summary>The ray of the camera through a point of the screen; none while the host does not give it.</summary>
     public Func<ScreenPoint, CameraRay?>? RayUnder { get; init; }
+
+    /// <summary>The first ground a ray meets, whatever its angle: it hides the walls beyond it. Null with none.</summary>
+    public Func<CameraRay, Vector3?>? GroundOn { get; init; }
+
+    /// <summary>How far from the camera a wall is pointed at.</summary>
+    public double ReachM { get; init; } = double.PositiveInfinity;
 }
 
 /// <summary>

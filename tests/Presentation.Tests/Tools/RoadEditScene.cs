@@ -14,7 +14,8 @@ internal sealed class RoadEditScene
     private const int SpacingMm = 2_000;
     private const double RadiusPx = 8;
 
-    public RoadEditScene()
+    /// <param name="reachM">How far from the camera a wall is pointed at.</param>
+    public RoadEditScene(double reachM = double.PositiveInfinity)
     {
         Edit = new(Plan, Inbox);
         Sight = new(Edit, RoadEditNetwork.Footbridge);
@@ -22,13 +23,13 @@ internal sealed class RoadEditScene
         Selector = new(
             new RoadToolSlot(Plan, Sight, Edit, Walls), new ToolPlan(SpacingMm), RoadToolInputTests.Profiles());
         Input = new(Selector, Sight, Edit, new RoadEditPicking(
-            point => NoGround ? null : new Vector3(point.X, 0, point.Y),
+            point => NoGround || Grazed is not null ? null : new Vector3(point.X, 0, point.Y),
             _ => MetresPerPixel,
             RadiusPx,
             SpacingMm,
             RoadEditNetwork.Footbridge))
         {
-            Walls = new(Walls, Plan) { RayUnder = RayFromTheEye },
+            Walls = new(Walls, Plan) { RayUnder = RayFromTheEye, GroundOn = FirstGround, ReachM = reachM },
         };
         Input.Refused += Refusals.Add;
         Selector.Select(ToolKind.Roads);
@@ -57,6 +58,9 @@ internal sealed class RoadEditScene
 
     public bool NoGround { get; set; }
 
+    /// <summary>A point of the ground the ray only grazes: it is not clicked on, but hides what is beyond.</summary>
+    public Vector3? Grazed { get; set; }
+
     /// <summary>Where a tilted camera stands, in metres with the height on Y; with none there is no ray.</summary>
     public Vector3? Eye { get; set; }
 
@@ -64,6 +68,9 @@ internal sealed class RoadEditScene
     private CameraRay? RayFromTheEye(ScreenPoint point) => Eye is { } eye
         ? new CameraRay(eye, Vector3.Normalize(new Vector3(point.X, 0, point.Y) - eye))
         : null;
+
+    private Vector3? FirstGround(CameraRay ray) =>
+        Grazed ?? (NoGround ? null : ray.Origin - (ray.Direction * (ray.Origin.Y / ray.Direction.Y)));
 
     /// <summary>A built section 20 m long, along z = 50, with the middle at x = 40.</summary>
     public RoadSectionId Road()
