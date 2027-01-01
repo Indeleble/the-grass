@@ -31,6 +31,8 @@ Fuera del encargo: `r1219-caudal` y `r1238-031-032` tampoco están integradas y 
 
 **Nota `tramo_bajo_agua` (2027-01-01):** avisa desde 5 cm, pero la obra se para desde 7 (5 + 2 de histéresis, obras regla 14). Preguntar al usuario cuando haya historia que ponga el aviso en acequias (recomendado: avisar desde 7, para no anunciar una espera que no ocurre). Tests por revisar tras el cambio de umbrales: informe de r1274 (CA-08c, CA-19, CA-24d, CA-93f, `WaterProximityMoistureTests`).
 
+**Obras 015h (usuario, 2027-01-01):** aprobados los 7 archivos de producción (**A**). Sus `[PREGUNTA]` con la recomendada aplicada se confirman al cerrar.
+
 ## 2. Historias `Implementada`: qué hacer antes de cerrar
 Recuento (`contar-historias.ps1`): 1146 historias, 816 hechas, 35 implementadas, 106 listas, 123 bloqueadas, 50 partidas (16 con otro estado).
 
