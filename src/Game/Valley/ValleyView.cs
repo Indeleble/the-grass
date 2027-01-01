@@ -38,9 +38,7 @@ public partial class ValleyView : Node3D
     private RoadEditNode _roadEdit = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
-    private BuiltWallsNode _builtWalls = null!;
-    private Terrain.FootbridgeView _footbridges = null!;
-    private Action? _showFootbridges;
+    private ValleyStructures _structures = null!;
     private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
@@ -50,7 +48,6 @@ public partial class ValleyView : Node3D
     private MapSkirt? _skirt;
     private SkirtStaleness? _skirtStaleness;
     private ViewMirror? _mirror;
-    private Action<LayerId, int>? _layOnNewGround;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
     private Action? _writeRoadSample;
@@ -73,10 +70,8 @@ public partial class ValleyView : Node3D
         AddChild(_roadEdit);
         _terrainTool = new TerrainToolNode();
         AddChild(_terrainTool);
-        _builtWalls = new BuiltWallsNode();
-        AddChild(_builtWalls);
-        _footbridges = new Terrain.FootbridgeView();
-        AddChild(_footbridges);
+        _structures = new ValleyStructures();
+        AddChild(_structures);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
         var ui = new CanvasLayer();
         ui.AddChild(_toolBar);
@@ -117,7 +112,7 @@ public partial class ValleyView : Node3D
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
         ShowTheWater();
-        ShowWhatStands();
+        _structures.Frame(_feed.Built);
 #if TOOLS
         // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
         if (_writeRoadSample is not null && _feed.Built)
@@ -140,7 +135,6 @@ public partial class ValleyView : Node3D
         if (_mirror is not null)
         {
             _mirror.ChunkApplied -= _skirtStaleness!.Mark;
-            _mirror.ChunkApplied -= _layOnNewGround;
         }
 
         _uploader?.Dispose();
@@ -260,24 +254,7 @@ public partial class ValleyView : Node3D
         };
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
-        // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
-        // it (story 088d3b2), and so are the built walls, which only mind the chunks around them (story 088d4b).
-        var (sight, walls) = (mounted.Sight, mounted.Walls);
-        var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround) { Demolition = mounted.Demolition };
-        _builtWalls.Attach(built, BaseGameContent.DrawingTool(game.Content).PlanView);
-        var footbridges = FootbridgesOf(view.Footbridge, footbridgeTypeId, ground);
-        _showFootbridges = () => ShowTheFootbridges(footbridges, roadField);
-        _layOnNewGround = (layer, chunk) =>
-        {
-            built.OnChunkApplied(layer, chunk);
-            footbridges.OnChunkApplied(layer, chunk);
-            if (layer == relief.Id)
-            {
-                sight.GroundChanged();
-                walls.Refresh();
-            }
-        };
-        mirror.ChunkApplied += _layOnNewGround;
+        _structures.Mount(game, mounted, new StructureSources(builtWalls, roadField, mirror, ground));
         _planMarks = mounted.Marks;
         _roadSession = mounted.Session;
         _showProblems = ProblemsOf(tools.RoadsFeed, mounted.Terrain);
@@ -327,34 +304,6 @@ public partial class ValleyView : Node3D
         }
 
         _water.Show(_host.WaterSurface);
-    }
-
-    // The walls and the footbridges stand on the ground, so they wait for it; asked after the publications, which bring
-    // the ground and what stands on it.
-    private void ShowWhatStands()
-    {
-        if (_feed!.Built)
-        {
-            _builtWalls.Frame();
-            _showFootbridges?.Invoke();
-        }
-    }
-
-    private FootbridgeSight FootbridgesOf(
-        Content.FootbridgeView look, int? footbridgeTypeId, TerrainHeightSampler ground)
-    {
-        _footbridges.Attach(Color.Color8(look.Colour.Red, look.Colour.Green, look.Colour.Blue));
-        var shape = new FootbridgeShape(look.DeckThicknessMm, look.PierSideMm);
-
-        return new FootbridgeSight(footbridgeTypeId, shape, ground.HeightAt);
-    }
-
-    private void ShowTheFootbridges(FootbridgeSight sight, ValleyRoadField roads)
-    {
-        if (sight.TakeDrawing(roads.Network) is { } meshes)
-        {
-            _footbridges.Show(meshes);
-        }
     }
 
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
