@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Presentation.View;
-using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
 using Xunit;
