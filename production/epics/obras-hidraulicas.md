@@ -66,7 +66,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Implementada |
 | 054 | [Los subpasos y la velocidad del agua](../stories/obras-hidraulicas/historia-054-los-subpasos-y-la-velocidad-del-agua.md) | Lógica | M | 9 (aprobado) | 031 | Implementada |
 | 055 | [Una acequia no es mayor que su celda](../stories/obras-hidraulicas/historia-055-una-acequia-no-es-mayor-que-su-celda.md) | Lógica | S | 1 | 032 | Implementada |
-| 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Lista |
+| 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Implementada |
 | 016c | [Fantasma recortado](../stories/obras-hidraulicas/historia-016c-fantasma-de-la-acequia-recortado.md) | Visual | M | 5 | 016b | Bloqueada (016b) |
 | 016d | [Botones de tamaño, toma y pendiente](../stories/obras-hidraulicas/historia-016d-botones-de-tamano-toma-y-pendiente.md) | UI | S | 5 | 016a | Bloqueada (016a) |
 | 016e | [Botón «A nivel»](../stories/obras-hidraulicas/historia-016e-boton-a-nivel.md) | UI | S | 5 | 015h, 016d | Bloqueada (015h y 016d) |
