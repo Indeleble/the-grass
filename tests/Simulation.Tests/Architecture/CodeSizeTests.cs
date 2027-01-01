@@ -15,6 +15,18 @@ public sealed class CodeSizeTests
 
     private static readonly string[] Measured = ["src", "tools"];
     private static readonly string[] ProjectFiles = ["*.csproj", "*.props", "*.targets"];
+    private static readonly string[] CheckedOperators =
+    [
+        "N.C.operator +(C, C) 31", "N.C.operator checked +(C, C) 32",
+        "N.C.explicit operator int(C) 33", "N.C.explicit operator checked int(C) 34",
+    ];
+
+    private static readonly string[] RepeatedFunctions =
+    [
+        "N.C.M()/L(int, int, int, int, int) 5", "N.C.M()/L(int, int, int, int, int)#2 5",
+        "N.C.F/=>(int, int, int, int, int) 5", "N.C.F/=>(int, int, int, int, int)#2 5",
+    ];
+
     private static readonly string[] NamedInTheFailure = ["a.cs", "N.C.M()", "31", "30"];
 
     // CA-H001-1, 2, 3 and 6
@@ -85,6 +97,37 @@ public sealed class CodeSizeTests
     public void Method_InsideAConditionalDirective_IsMeasured() =>
         Assert.Single(Scan(InClass($"#if TOOLS\n{Method(31)}#endif\n")));
 
+    [Theory]
+    [InlineData("System.Action F = () =>", "N.C.F/=>()")]
+    [InlineData("System.Action F = delegate", "N.C.F/=>()")]
+    [InlineData("System.Action P { get; } = () =>", "N.C.P/=>()")]
+    public void LambdaOfAnInitialiser_OverThirtyLines_Fails(string declaration, string key)
+    {
+        Assert.Empty(Scan(InClass(Block(declaration, 30, ";"))));
+
+        Assert.Equal(key, Assert.Single(Scan(InClass(Block(declaration, 31, ";")))).Key);
+    }
+
+    [Theory]
+    [InlineData("void M()", "")]
+    [InlineData("System.Action M = () =>", ";")]
+    public void LambdaInsideAMeasuredBody_CountsOnlyInThatBody(string signature, string end)
+    {
+        var member = $"{signature}\n{{\n{Block("System.Action f = () =>", 31, ";")}}}{end}\n";
+
+        Assert.Equal(34, Assert.Single(Scan(InClass(member))).Measure);
+    }
+
+    [Fact]
+    public void TopLevelStatements_OverThirtyLines_Fail()
+    {
+        Assert.Empty(Scan("using System;\n" + string.Concat(Enumerable.Repeat(";\n", 30)) + "class C { }"));
+
+        var offence = Assert.Single(Scan(string.Concat(Enumerable.Repeat(";\n", 31))));
+
+        Assert.Equal(("<top-level a.cs>", 31), (offence.Key, offence.Measure));
+    }
+
     // CA-H001-2 and 5
     [Fact]
     public void Class_OfThreeHundredLines_Passes() => Assert.Empty(Scan(ClassOf(300)));
@@ -119,6 +162,11 @@ public sealed class CodeSizeTests
     [InlineData("void M({0}) {{ }}")]
     [InlineData("public C({0}) {{ }}")]
     [InlineData("void M() {{ void L({0}) {{ }} }}")]
+    [InlineData("int this[{0}] => 0;")]
+    [InlineData("delegate void D({0});")]
+    [InlineData("object f = ({0}) => 0;")]
+    [InlineData("void M() {{ var f = ({0}) => 0; }}")]
+    [InlineData("object f = delegate({0}) {{ }};")]
     public void Signature_OfFourParameters_PassesAndOfFiveFails(string member)
     {
         Assert.Empty(Scan(InClass(string.Format(null, member, Parameters(4)))));
@@ -162,8 +210,43 @@ public sealed class CodeSizeTests
     [Fact]
     public void LocalFunction_OfATopLevelProgram_IsMeasured() =>
         Assert.Equal(
-            "<top-level>/L(int, int, int, int, int)",
+            "<top-level a.cs>/L(int, int, int, int, int)",
             Assert.Single(Scan($"void L({Parameters(5)}) {{ }}")).Key);
+
+    [Fact]
+    public void Key_OfADelegate_IsItsFullNameWithParameterTypes() =>
+        Assert.Equal(
+            "N.D`1(int, int, int, int, int)",
+            Assert.Single(Scan($"namespace N; delegate void D<T>({Parameters(5)});")).Key);
+
+    [Fact]
+    public void Key_OfACheckedOperator_IsItsOwn()
+    {
+        var operators = Block("public static C operator +(C a, C b)", 31)
+            + Block("public static C operator checked +(C a, C b)", 32)
+            + Block("public static explicit operator int(C a)", 33)
+            + Block("public static explicit operator checked int(C a)", 34);
+
+        Assert.Equal(CheckedOperators, Scan(InClass(operators)).Select(Line));
+    }
+
+    [Fact]
+    public void Key_OfARepeatedLocalFunctionOrLambda_IsNumbered()
+    {
+        var repeated = $"void M() {{ {{ void L({Parameters(5)}) {{ }} }} {{ void L({Parameters(5)}) {{ }} }} }}\n"
+            + $"object[] F = [({Parameters(5)}) => 0, ({Parameters(5)}) => 1];\n";
+
+        Assert.Equal(RepeatedFunctions, Scan(InClass(repeated)).Select(Line));
+    }
+
+    [Fact]
+    public void FileClasses_OfTheSameNameInTwoFiles_DoNotAddUp()
+    {
+        Assert.Empty(CodeSizeScanner.Scan(
+            [new("a.cs", "file " + FileClass(200)), new("b.cs", "file " + FileClass(200))]));
+
+        Assert.Equal("C@a.cs", Assert.Single(CodeSizeScanner.Scan([new("deep/a.cs", "file " + FileClass(301))])).Key);
+    }
 
     // CA-H001-6
     [Theory]
@@ -203,8 +286,12 @@ public sealed class CodeSizeTests
     private static string Method(int lines) => Block("void M()", lines);
 
     /// <summary>A member of the given number of lines, from its signature to its closing brace.</summary>
-    private static string Block(string signature, int lines) =>
-        $"{signature}\n{{\n{string.Concat(Enumerable.Repeat(";\n", lines - 3))}}}\n";
+    private static string Block(string signature, int lines, string end = "") =>
+        $"{signature}\n{{\n{string.Concat(Enumerable.Repeat(";\n", lines - 3))}}}{end}\n";
+
+    private static string FileClass(int lines) => $"class C\n{{\n{new string('\n', lines - 3)}}}\n";
+
+    private static string Line(SizeOffence offence) => $"{offence.Key} {offence.Measure}";
 
     private static string ClassOf(int lines, string members = "", bool partial = false)
     {
