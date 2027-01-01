@@ -26,6 +26,9 @@ La tierra sobre el borde a 30° tenía otras dos causas: el ajuste de taludes no
 
 Si la ladera cae también de través, el terreno del lado alto pasa del tablero fuera de su borde, y la media del borde lo pasaba al subir las celdas de apoyo. Ahora esa celda vecina, si el borde del extremo la lee, se rebaja hasta la línea del tablero, y lo que aún sobre lo ceden las celdas de debajo, las de apoyo las últimas. Rebajar también la siguiente a lo largo del tablero se probó y se descartó: las obras de los dos extremos se solapaban y se rechazaban muchos segundos caminos.
 
+### Segunda causa (PJ-11, 2027-01-01, `sesion/r1355-escalon-visible`)
+Las capturas del juego (`production/informes/evidencias/caminos-043/`) seguían con un escalón de unos 15 cm. Los tests de esta historia ponen el extremo a ras del suelo; la herramienta lo pone a 0,5 m, y entonces el terreno de detrás no supera la cota del extremo y se trataba como llano. Ahora sube desde el extremo lo mismo que la ladera, hasta la línea del tablero. Medidas y descartes: `production/informes/diagnostico/escalon-pasarela-2027-01-01.md`. Las cifras de «Lo que queda» son con el extremo a ras.
+
 ## Archivos
 4 de producción, en `src/Simulation/Roads/`: `AccessRamp.cs` (`DeckEnd`, `DeckUnderside`, `GroundShares`), `RoadPlanSurface.cs`, `RoadPlanEvaluator.cs` y `RoadTerraformingRequest.cs` (le pasan el terreno). Tests: `FootbridgeAccessTests.Hillside.cs` (nuevo) y `FootbridgeAccessTests.Game.cs` (acceso en cualquier dirección).
 
@@ -34,6 +37,8 @@ Si la ladera cae también de través, el terreno del lado alto pasa del tablero 
 - El escalón se quita siempre que el terreno suba detrás del extremo de arriba, salga el camino recto, en oblicuo o llano cruzando la ladera.
 - El límite de tierra bajo el tablero (`IsOver`) incluye ahora las celdas de detrás del extremo: un camino a 45° dejaba tierra hasta 3,7 cm por encima del borde del tablero, y ya ocurría antes de esta historia con el nodo en el centro de una celda.
 - Las pasarelas ya construidas no cambian: el arreglo actúa al trazar el camino de acceso.
+
+- [PREGUNTA: aplicada la recomendada] (PJ-11) Se acepta construir menos segundos caminos en un mismo extremo levantado a cambio de quitar el escalón con un camino por extremo, que es el caso normal. Cifras en el punto siguiente.
 
 ## Lo que queda, con cifras
 Medido con una prueba temporal, ya retirada, en ladera uniforme: tablero de 8 m, nodo en cuatro posiciones, caídas del 10, 20, 24, 25, 26 y 26,5 %, tablero al este, al sur y a 15°, 30°, 45°, 60° y 75°. Entre paréntesis, lo mismo en `ca8bc53bf`.
@@ -63,6 +68,8 @@ Medido con una prueba temporal, ya retirada, en ladera uniforme: tablero de 8 m,
 
   Cada rechazo se cuenta por su primer motivo. En el extremo bajo, con la primera obra hecha, se dejan de construir 86 parejas al 20 % y 78 al 26 %; de ellas 28 y 21 quedaban bien (escalón de 0,05 m como mucho y nada sobre el tablero). Se ganan 125 y 43. Recuperar esas 49 es obligatorio en CA-H042d-6. Tabla repetida tras el arreglo de la caída de través: solo cambia una pareja (alto, 26 %, obra hecha).
 
+- **Extremos a 0,5 m, como los pone la herramienta (PJ-11)**: escalón de 0,05 m como mucho al 10 y 20 % y de 0,076 m al 26 % (antes 0,157 m). Dos caminos en el mismo extremo alto, primera obra hecha: se construyen 145 de 320 al 10 % (antes 183) y 69 al 20 % (antes 147), con hasta 0,042 y 0,124 m de tierra sobre el tablero (antes 0,070 y 0,140 m); con la primera obra sin hacer, ninguna, igual que antes. Destino propuesto: caminos 042d, que hoy solo lo mide con el extremo a ras.
+
 ## Dependencias
 - Ninguna.
 
@@ -78,8 +85,13 @@ Arreglo del tercer repaso (`7e4ec2cc5`), sobre el código de `806aa25e3`: `--fil
 - `Roads` completo, con las lentas, en Release: 2208 pasan (1 omitido), 0 fallan. Las lentas de `Session` y `SimCli` se pasaron sobre `eb5e72d12` y no se han repetido: quedan para la batería.
 - SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin cambios ni rechazos.
 
+**PJ-11, fallo inicial** (`3c28da27d`, sobre el código de `551f5129b`): `--filter "FullyQualifiedName~FootbridgeAsDrawn"` en Release, 4 fallan y 1 pasa. `OnAHillside_TheGroundReachesTheDrawnDeck(fall: 2600)`: `Assert.True() Failure` · `a step of 0,157 m at the higher end`; al 20 %, `a step of 0,100 m at the higher end`.
+**PJ-11, verde final** (`4bec25295`): los 5 pasan. Rápidas: Simulation 12684 pasan (1 omitido) y Presentation 4221; 0 fallan. Lentas de `Roads`, `Session` y `SimCli` en Release: 325 pasan. SimCli `--seed 1 --days 1` con río: día 1 12:00 `535b9d6f9013378b` y 24:00 `4196cf8193ad2ac0`, sin cambios ni rechazos. Soak: pendiente de la principal.
+
 ## Revisión de código
 Revisión independiente (`previa-r1330-escalon.md`, 2027-01-01): CON DEFECTOS, 3 hallazgos. Corregidos en `0b6af10a8`. Primer repaso: CON DEFECTOS, 2 hallazgos (tierra a mitad de tablero y «Lo que queda»). Corregidos en `87a4c310e` y en esta ficha. Segundo repaso: CON DEFECTOS, 2 hallazgos (escalón del alto con acceso en el bajo y dos frases de la ficha) y 1 deuda. Corregidos en `eb5e72d12` y en esta ficha; lo que no se puede arreglar aquí, en caminos 042d. Tercer repaso: CON DEFECTOS, 2 hallazgos menores (tierra sobre el borde con caída de través y CA-H042d-6). El primero, corregido en `894ab3380`, con el escalón residual en CA-H042d-8; el segundo, en la 042d. Falta el cuarto repaso.
+
+**PJ-11:** el arreglo de la segunda causa no está revisado; falta su revisión independiente.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
