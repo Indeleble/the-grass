@@ -13,7 +13,7 @@ namespace TheGrass.Simulation.Preview;
 
 /// <summary>One trace of a ditch plan, as the player drew it and with what was chosen for it.</summary>
 /// <param name="IntakeDepthUnits">The depth of the bed under the shore at the high side of the trace; null to dig it at
-/// the depth of the ditch.</param>
+/// the depth of the ditch, or at what meets the bed of one it carries on from.</param>
 /// <param name="AtLevel">Whether the player wants its whole bed at one height, its depth under the lowest ground it
 /// runs on, with neither intake nor slope; null to leave it to its ends.</param>
 public sealed record DitchTrace(
@@ -63,13 +63,15 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             terrain, DirtRoadCells(capture).Contains, new CaptureWorkOrderSites(capture.Earthworks));
         var survey = new DitchSurvey(types, terrain, faces);
         var holes = new DitchHoles(capture, terrain);
+        var joints = new DitchJoints(types, capture, holes);
         var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
         for (var source = 0; source < plan.Traces.Length; source++)
         {
             foreach (var part in PartsOf(plan.Traces[source], holes, terrain))
             {
-                var preview = PreviewOf(part, survey) with { Source = source };
+                var preview = PreviewOf(part, survey, joints) with { Source = source };
                 planned.UnionWith(preview.Order?.Faces ?? []);
+                joints.Plan(preview.Order is null ? [] : preview.Levels);
                 previews.Add(preview);
             }
         }
@@ -181,7 +183,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return drawn with { Profile = profile };
     }
 
-    private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey)
+    private static DitchTracePreview PreviewOf(Part part, DitchSurvey survey, DitchJoints joints)
     {
         var (trace, opened) = part;
         if (part.Refusal is { } refusal)
@@ -189,7 +191,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
             return new(PlanPartClass.NotBuildable, [refusal], trace.Stroke, null, []);
         }
 
-        var (built, order, result, isLevel) = DitchDirection.Downhill(trace, survey);
+        var (built, order, result, isLevel) = DitchDirection.Downhill(trace, survey, joints);
         var isBuildable = result.Findings.Count == 0;
         var partClass = !isBuildable ? PlanPartClass.NotBuildable
             : opened.Length > 0 ? PlanPartClass.Adjusted : PlanPartClass.Buildable;
