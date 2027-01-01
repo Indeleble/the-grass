@@ -21,7 +21,13 @@ public class DitchGhostTests
     private const int WestShoreMm = 50_000;
     private const int EastShoreMm = 52_000;
 
+    // The cut at a mouth is rounded to the grid of the plan.
+    private const int MouthRoundingMm = 1;
+
     private readonly DitchHarness _ditch = new();
+
+    // The harness the game is built on: some tests take one of their own.
+    private DitchHarness _game = null!;
     private RecordingView _view = null!;
     private DitchToolFeed _feed = null!;
     private TerrainToolFeed _terrain = null!;
@@ -40,7 +46,8 @@ public class DitchGhostTests
         PointAt(51, Z);
 
         Assert.Single(_ghost.Pieces);
-        Assert.Equal(WestShoreMm, _ghost.Vertices.Max(vertex => vertex.X));
+        Assert.InRange(
+            _ghost.Vertices.Max(vertex => vertex.X), WestShoreMm - MouthRoundingMm, WestShoreMm + MouthRoundingMm);
     }
 
     [Fact]
@@ -53,7 +60,8 @@ public class DitchGhostTests
 
         Assert.Equal(2, _ghost.Pieces.Length);
         Assert.DoesNotContain(
-            _ghost.Vertices, vertex => vertex.X is > WestShoreMm and < EastShoreMm);
+            _ghost.Vertices,
+            vertex => vertex.X is > WestShoreMm + MouthRoundingMm and < EastShoreMm - MouthRoundingMm);
     }
 
     [Theory]
@@ -83,7 +91,7 @@ public class DitchGhostTests
     }
 
     [Fact]
-    public void AfterTheSizeChanged_TheGhostIsTheStrokeTheClickWouldCut()
+    public void AfterTheSizeChanged_TheGhostIsCutAsTheClickWouldCutIt()
     {
         _ditch.Draw((40, Z), (46, Z));
         _ditch.Options.Widen();
@@ -94,8 +102,8 @@ public class DitchGhostTests
         Frames();
         var clicked = _sight.TakeDrawing()!.Pieces;
 
-        Assert.Equal(46_000, ghost.Vertices.Min(vertex => vertex.X));
-        Assert.Equal(Outlines(clicked, [clicked.Pieces[^1]]), Outlines(ghost, ghost.Pieces));
+        Assert.Equal(2, ghost.Pieces.Length);
+        Assert.Equal(Outlines(clicked, clicked.Pieces), Outlines(ghost, ghost.Pieces));
     }
 
     // Arcs and more than one part, which story 016f will give.
@@ -155,6 +163,26 @@ public class DitchGhostTests
 
         Assert.Equal(PlanMarkClass.Buildable, Assert.Single(_ghost.Pieces).Class);
         Assert.Equal(54_000, _ghost.Vertices.Max(vertex => vertex.X));
+    }
+
+    [Fact]
+    public void GroundDugWhileAQueryRuns_IsAskedAboutAfterIt()
+    {
+        var ditch = new DitchHarness(holdTheGhost: true);
+        Build(ditch);
+        ditch.Draw((40, Z));
+        PointAt(60, Z);
+
+        ditch.DigTrench(column: 25);
+        Frames();
+        // With no publication after the answer, as when no other step comes.
+        ditch.Ghost!.Finish();
+        _feed.Frame(ToolKind.Ditches);
+        Assert.Equal(2, ditch.Ghost.Started);
+        ditch.Ghost.Finish();
+        Frames();
+
+        Assert.Equal(2, _ghost.Pieces.Length);
     }
 
     [Fact]
@@ -275,6 +303,7 @@ public class DitchGhostTests
 
     private void Build(DitchHarness ditch)
     {
+        _game = ditch;
         var catalogue = DitchSightTests.Catalogue();
         _view = new RecordingView(ditch.Ground.View);
         _feed = new DitchToolFeed(_view, ditch.Controller);
@@ -305,7 +334,7 @@ public class DitchGhostTests
         for (var frame = 0; frame < 3; frame++)
         {
             _feed.Frame(ToolKind.Ditches);
-            _ditch.Ground.PublishStep();
+            _game.Ground.PublishStep();
             TakeAll();
         }
 
