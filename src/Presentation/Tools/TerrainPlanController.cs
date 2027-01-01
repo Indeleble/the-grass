@@ -84,9 +84,7 @@ public sealed class TerrainPlanController
     private CaptureSignature _askedSignature;
     private bool _stale;
 
-    // The region declared for the plan and the one the last publication taken was built for.
-    private ImmutableArray<int> _region = [];
-    private ImmutableArray<int> _servedRegion = [];
+    private readonly PlanRegion _region = new();
 
     // The strokes of the plan and their chunks, kept for the version they were worked out for.
     private int _strokesVersion = -1;
@@ -146,7 +144,7 @@ public sealed class TerrainPlanController
             return;
         }
 
-        if (RegionArrived() && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
+        if (_region.HasArrived && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask();
         }
@@ -168,7 +166,7 @@ public sealed class TerrainPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _servedRegion = builtFor.IsDefault ? [] : builtFor;
+        _region.Serve(builtFor);
         _stale = true;
     }
 
@@ -191,8 +189,7 @@ public sealed class TerrainPlanController
     {
         _ = Strokes();
         _capture.Declare(_chunks.AsSpan(), ViewInterest.None);
-        _region = _capture.Region;
-        return _region;
+        return _region.Ask(_capture.Region);
     }
 
     /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.</summary>
@@ -216,26 +213,6 @@ public sealed class TerrainPlanController
     }
 
     private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
-
-    // Both regions are sorted, so a single pass tells whether every declared chunk was in the one served.
-    private bool RegionArrived()
-    {
-        var served = 0;
-        foreach (var chunk in _region)
-        {
-            while (served < _servedRegion.Length && _servedRegion[served] < chunk)
-            {
-                served++;
-            }
-
-            if (served == _servedRegion.Length || _servedRegion[served] != chunk)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     // [PREGUNTA: aplicada la recomendada] What finishing would drop, a line of one point or an area too small, is not
     // evaluated, so the first click does not show a plan that does nothing. Its chunks are declared, to have them when

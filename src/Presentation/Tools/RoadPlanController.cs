@@ -52,8 +52,8 @@ public sealed class RoadPlanController
     private CaptureSignature _askedSignature;
     private bool _stale;
 
-    // The region the last publication taken was built for: chunks outside it may not have arrived yet.
-    private ImmutableArray<int> _servedRegion = [];
+    // What the last publication taken was built for; what is asked is what the capture holds declared.
+    private readonly PlanRegion _region = new();
 
     // The chunks of the plan as the view sees it, kept for the version and the network they were worked out for.
     private int _chunksVersion = -1;
@@ -136,7 +136,7 @@ public sealed class RoadPlanController
         }
 
         PollConfirmation();
-        if (RegionArrived() && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
+        if (_region.Covers(_capture.Region) && (_askedVersion != _plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask(_tool);
         }
@@ -154,7 +154,7 @@ public sealed class RoadPlanController
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
     public void PublicationApplied(ImmutableArray<int> builtFor)
     {
-        _servedRegion = builtFor.IsDefault ? [] : builtFor;
+        _region.Serve(builtFor);
         _stale = true;
     }
 
@@ -189,26 +189,6 @@ public sealed class RoadPlanController
         var ports = new ConfirmationPorts(seen, revalidation, () => CaptureOf(ChunksOf(_plan.Strokes)));
 
         return new RoadTool(assembler, seen, new PlanConfirmation(_plan, assembler, ports, orders));
-    }
-
-    // Both regions are sorted, so a single pass tells whether every declared chunk was in the one served.
-    private bool RegionArrived()
-    {
-        var served = 0;
-        foreach (var chunk in _capture.Region)
-        {
-            while (served < _servedRegion.Length && _servedRegion[served] < chunk)
-            {
-                served++;
-            }
-
-            if (served == _servedRegion.Length || _servedRegion[served] != chunk)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private bool WhatItReadsChanged() => _capture.Signature(SeenChunks().AsSpan()) != _askedSignature;
