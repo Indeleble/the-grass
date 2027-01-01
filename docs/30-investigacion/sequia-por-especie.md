@@ -99,6 +99,6 @@ Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. 
 
 ## Preguntas abiertas
 - **Decidido por el usuario, 2027-01-01:** cada especie aguanta la sequía a su manera (`dano_estres_dia` por especie, campo nuevo del esquema, y los valores de la tabla de propuestas), ajustable y a afinar jugando.
-- [PREGUNTA: ¿rebrote tras muerte por sed en especies que rebrotan? Sin aplicar.]
+- **Decidido por el usuario, 2027-01-01:** un árbol muerto de sed de una especie que rebrota queda como cepa viva y rebrota si vuelve el agua (estado nuevo).
 - [PREGUNTA: verificar en texto completo F1 y F18 antes de citar sus cifras en la especificación.]
 - Los valores propuestos se calibran con el soak (CA-36) como el resto del catálogo (pregunta 14 de la especificación).
