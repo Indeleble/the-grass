@@ -19,8 +19,8 @@ public sealed record DitchOptionRow(DitchOption Option, TextKey Name, string Val
 
 /// <summary>
 /// What is shown of a plan of ditches (story obras-hidraulicas 016b): one mark per ditch of the answer, with its class
-/// and the text of each reason, the band of each one by its stroke and, while the tool is open, the size and slope of
-/// the next ditch written next to the cursor. While the answer is not here, the strokes drawn with no class. It says
+/// and the text of each reason, the band of each one by its stroke, the rows of its options in the panel (016d) and,
+/// while the tool is open, the size and slope of the next ditch written next to the cursor. While the answer is not here, the strokes drawn with no class. It says
 /// nothing of the water (rule 29 of the extension). It gives each only when it changes.
 /// </summary>
 public sealed class DitchSight(
@@ -44,11 +44,18 @@ public sealed class DitchSight(
     // Signs, the same in every language: they are not texts of the player.
     private const string SizeSeparator = " × ";
     private const string PartSeparator = " · ";
-    // [PREGUNTA: aplicada la recomendada] The intake is told apart by an arrow until it has a text of its own (016d).
-    private const string IntakeSign = "↓ ";
-
     private static readonly TextKey CalculatingKey = new("tools.status.calculating");
     private static readonly TextKey QueryFailedKey = new("tools.status.query_failed");
+    private static readonly TextKey CursorIntakeKey = new("tools.ditch_option.cursor_intake");
+
+    // In the order of the panel.
+    private static readonly (DitchOption Option, TextKey Name)[] RowNames =
+    [
+        (DitchOption.Width, new("tools.ditch_option.width")),
+        (DitchOption.Depth, new("tools.ditch_option.depth")),
+        (DitchOption.Intake, new("tools.ditch_option.intake")),
+        (DitchOption.Slope, new("tools.ditch_option.slope")),
+    ];
 
     // What the marks and the pieces were built from; version -1 is nothing.
     private (int Version, PreviewResult? Result, long Ground) _built = (-1, null, 0);
@@ -83,7 +90,11 @@ public sealed class DitchSight(
     public int OptionsVersion => feed.PlanVersion;
 
     /// <summary>The rows of the options, in the order of the panel.</summary>
-    public IReadOnlyList<DitchOptionRow> OptionRows() => throw new NotImplementedException(catalogue.Language);
+    public IReadOnlyList<DitchOptionRow> OptionRows() =>
+    [
+        .. RowNames.Select(row => new DitchOptionRow(
+            row.Option, row.Name, ValueText(row.Option), options.CanLower(row.Option), options.CanRaise(row.Option))),
+    ];
 
     /// <summary>Everything written has to be written again: the language changed.</summary>
     public void Refresh() => (_stale, _cursor) = (true, null);
@@ -209,18 +220,37 @@ public sealed class DitchSight(
 
     private string SizeAndSlope()
     {
-        var width = Metres((decimal)options.WidthMm / MillimetresPerMetre, SizeDecimals);
-        var depth = Metres((decimal)options.Depth / Elevation.UnitsPerMetre, SizeDecimals);
+        var width = ValueText(DitchOption.Width);
         // The unit is written once, after the depth: the width loses its own and the space before it.
-        var size = string.Concat(width.AsSpan(0, width.Length - MetreSymbol.Length - 1), SizeSeparator, depth);
-
-        var percent = (decimal)options.Slope.FloorOf(SlopeUnitsPerMetrePerMetre) / SlopeUnitsPerPercent;
-        var decimals = percent == decimal.Truncate(percent) ? 0 : SlopeDecimals;
-        var text = size + PartSeparator + quantities.Format(new Quantity(percent, PercentSymbol, decimals));
+        var size = string.Concat(
+            width.AsSpan(0, width.Length - MetreSymbol.Length - 1), SizeSeparator, ValueText(DitchOption.Depth));
+        var text = size + PartSeparator + ValueText(DitchOption.Slope);
 
         return feed.ChosenIntake is { } intake && intake != options.Depth
-            ? text + PartSeparator + IntakeSign + Metres((decimal)intake / Elevation.UnitsPerMetre, IntakeDecimals)
+            ? text + PartSeparator + CursorIntake(intake)
             : text;
+    }
+
+    private string CursorIntake(int intake) =>
+        catalogue.Format(CursorIntakeKey, TextArguments.Of(("depth", IntakeText(intake))));
+
+    private string ValueText(DitchOption option) => option switch
+    {
+        DitchOption.Width => Metres((decimal)options.WidthMm / MillimetresPerMetre, SizeDecimals),
+        DitchOption.Depth => Metres((decimal)options.Depth / Elevation.UnitsPerMetre, SizeDecimals),
+        DitchOption.Intake => IntakeText(options.IntakeDepth),
+        DitchOption.Slope => SlopeText(),
+        _ => throw new ArgumentOutOfRangeException(nameof(option), option, null),
+    };
+
+    private string IntakeText(int units) => Metres((decimal)units / Elevation.UnitsPerMetre, IntakeDecimals);
+
+    private string SlopeText()
+    {
+        var percent = (decimal)options.Slope.FloorOf(SlopeUnitsPerMetrePerMetre) / SlopeUnitsPerPercent;
+        var decimals = percent == decimal.Truncate(percent) ? 0 : SlopeDecimals;
+
+        return quantities.Format(new Quantity(percent, PercentSymbol, decimals));
     }
 
     private string Metres(decimal value, int decimals) =>

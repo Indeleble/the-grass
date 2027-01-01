@@ -57,8 +57,10 @@ internal sealed class ValleyDitchTool(
     {
         var node = new DitchToolNode { Name = "DitchTool" };
         terrainNode.AddSibling(node);
-        node.Attach(SetupOf(ground, selector));
+        var setup = SetupOf(ground, selector);
+        node.Attach(setup);
         node.DialogGuard = dialogGuard;
+        toolBar.Panel.AddDitchOptions(_options!, setup.Sight);
     }
 
     private DitchToolSetup SetupOf(TerrainHeightSampler ground, ToolSelector selector)
