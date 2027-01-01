@@ -2,17 +2,24 @@
 
 Revisión independiente · 2027-01-01 · sesión `r1346-revision-754` · diff `main...sesion/r754-errores-necesidades`
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
-Commit revisado: 7662cb51a194093d9582ff98db9cfb9151cf1331
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+Commit revisado: cc5c90eaf005543035bacf2b9c449e3526bb2c60
 
-Los cuatro criterios se cumplen y los datos base no cambian. Los hallazgos 1 y 2 están resueltos; el repaso encuentra uno menor, el 3, en la misma regla.
+Los cuatro criterios se cumplen y los datos base no cambian. Los tres hallazgos están resueltos.
+
+## Segundo repaso (`r1350-repaso-754`, 2027-01-01, diff `7662cb51a..cc5c90eaf`)
+- **Hallazgo 3, resuelto:** `NeedsRules.NeedErrors` rechaza, con línea e ID, cualquier fuente en una `condition`; `NeedsScheduleRules.Sleep` y `ActivityErrors` solo miran las de nivel, así que no hay `NullReferenceException` ni un segundo error engañoso. Comentario ajustado y `NeedsScheduleRules.cs` contado en la ficha (6 archivos, dentro del tope).
+- **Tests:** 6 casos con la condición antes o después de `rest`, y un barrido de tipo, fuente, nombre, valores y lugar que solo admite cargar o `ContentLoadException`. Test (`93de9b992`) antes que arreglo (`a73deda1b`); ningún test aflojado.
+- **[PREGUNTA] nueva de la ficha (rechazar toda fuente, no solo `activity`): aceptable.** La regla 1 de la especificación solo prevé que un mod añada necesidades con nivel. La única condición de los datos base, `shelter`, no lleva fuente.
+- **Pruebas sobre `cc5c90eaf`:** `NeedsDefinitionTests`, 47 pasan. `comprobar-historia.ps1`, sin problemas; se fusiona con `main` sin conflictos. Sin repetir aquí las rápidas, las lentas ni el hash con río que anota la ficha.
+- **Errata de la ficha, para la principal al integrar (no es defecto del código):** donde cita «reglas 61 y 62» son las líneas 61 y 62 de la especificación, es decir, la regla 1.
 
 ## Repaso (`r1349-repaso-754`, 2027-01-01, diff `410be7292..7662cb51a`)
 - **Hallazgo 1, resuelto:** `Import` vuelve a una línea y el test del caso inalcanzable se ha quitado. No es un test aflojado: el rechazo del guardado sigue cubierto.
 - **Hallazgo 2, resuelto para necesidades con nivel:** `NeedsRules.ActivityErrors` rechaza, con línea e ID, otra actividad y una segunda necesidad servida por actividad. Test (`47839cc88`) antes que arreglo (`9619ef4c2`).
-- **Hallazgo 3, abierto. Menor, anterior a la rama · `src/Content/NeedsRules.cs:133-150`, `src/Content/NeedsScheduleRules.cs:72-74`.** Una `condition` con fuente `activity` tumba la carga en vez de dar un error de contenido.
+- **Hallazgo 3 (resuelto en el segundo repaso). Menor, anterior a la rama · `src/Content/NeedsRules.cs:133-150`, `src/Content/NeedsScheduleRules.cs:72-74`.** Una `condition` con fuente `activity` tumba la carga en vez de dar un error de contenido.
   Escenario: un mod convierte `rest` en `condition` con fuente `activity`/`sleep`, o declara una `condition` así antes de `rest`. El esquema lo admite; `NeedsScheduleRules.Sleep` la toma por el descanso, lee `wear_per_h`, que una condición no lleva, y lanza `NullReferenceException`. Comprobado con un test temporal (3 casos, los 3 fallan; retirado). En el segundo caso se pierde además el error que da la regla nueva. Si la condición lleva `wear_per_h`, ninguna regla leída la rechaza, aunque no tiene nivel que recuperar.
   Además, «A source without a name has its own error» no vale para condiciones: `NeedErrors` sale antes de mirar su fuente.
   Arreglo: rechazar en `NeedsRules`, con línea e ID, la fuente `activity` en una necesidad que no sea `level`; que `NeedsScheduleRules.Sleep` busque solo entre las de nivel; y ajustar el comentario. Test antes, con los dos órdenes. Es la deuda solucionable contada arriba. `NeedsScheduleRules.cs` sería el sexto archivo de producción de la ficha: recontarlo ahí.
