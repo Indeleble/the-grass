@@ -39,6 +39,14 @@ Ninguna de esta épica. Espera a `r1330-escalon` (reclama `tests/Simulation.Test
 ## Evidencias
 **Exigido**: tests, con fallo inicial por aserción.
 **Fallo inicial** (lo rellena /dev-story):
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~ForbiddenReferencesTests|FullyQualifiedName~ClockAndRandomOutsideSimulationTests|FullyQualifiedName~SimulationThreadsAndFilesTests"` (Con error: 30, Superado: 51), con los escáneres devolviendo una lista vacía y las listas sin rellenar:
+- `Assembly_OnlyReferencesItsAllowedAssemblies("TheGrass.Content")`: la lista de fuera trae `System.Runtime, TheGrass.Simulation, JsonSchema.Net, …`
+- `AReferenceOutsideItsList_IsReported`: `Assert.NotEmpty() Failure: Collection was empty`
+- `ASampleThatReachesTheDisk_IsReported("Write")`: `Assert.Contains() Failure: Filter not matched in collection — Collection: []`
+
+`dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~NoLiteralsInCodeTests|FullyQualifiedName~RoadTileMeasurementTests"` (Con error: 6, Superado: 54):
+- `Step_TheFirstFrame_TimesTheUploadAndTheWholeArrivalWithTheInjectedClock`: `Assert.Equal() Failure: Expected: 7, Actual: 2,1251`
+- `AnAlertThatDoesNotComeFromTheCatalogue_Fails` (5 casos): `Assert.Single() Failure: The collection was empty`
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

@@ -32,6 +32,12 @@ internal static class ForbiddenApiScanner
     public static IReadOnlyList<string> ProductionFloatStorageExemptions { get; } =
         ["TheGrass.Simulation.Water.WaterState"];
 
+    public static IReadOnlyList<ForbiddenUse> ScanClockAndRandom(Assembly assembly) => [];
+
+    public static IReadOnlyList<ForbiddenUse> ScanThreads(Assembly assembly) => [];
+
+    public static IReadOnlyList<ForbiddenUse> ScanFiles(Assembly assembly) => [];
+
     public static IReadOnlyList<ForbiddenUse> Scan(Assembly assembly, IReadOnlyCollection<string> floatStorageExemptions)
     {
         using var stream = File.OpenRead(assembly.Location);

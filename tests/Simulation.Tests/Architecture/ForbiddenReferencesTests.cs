@@ -11,6 +11,9 @@ public class ForbiddenReferencesTests
     private const string Simulation = "TheGrass.Simulation";
     private const string ModApi = "TheGrass.ModApi";
     private const string Presentation = "TheGrass.Presentation";
+    private const string Content = "TheGrass.Content";
+    private const string WaterGpu = "TheGrass.WaterGpu";
+    private const string SimCli = "TheGrass.SimCli";
 
     // Arch and Friflo are the ECS libraries ruled out by ADR-0006.
     private static readonly string[] ForbiddenForAll =
@@ -24,11 +27,48 @@ public class ForbiddenReferencesTests
     {
         [Simulation] = [.. ForbiddenForAll, Presentation, "TheGrass.WaterGpu"],
         [ModApi] = [.. ForbiddenForAll, Presentation, Simulation],
-        [Presentation] = ForbiddenForAll,
+        [Presentation] = [.. ForbiddenForAll, "TheGrass.WaterGpu"],
     };
 
     // ModApi takes no external packages: these framework assemblies are all it may reference.
     private static readonly string[] AllowedForModApi = ["System.Runtime", "System.Collections", "System.Memory"];
+
+    // The «may reference» column of the same table, by exact name, for the assemblies that hold it whole.
+    private static readonly Dictionary<string, string[]> AllowedByAssembly = new()
+    {
+        [Content] = [],
+        [WaterGpu] = [],
+        [SimCli] = [],
+    };
+
+    [Theory]
+    [InlineData(Content)]
+    [InlineData(WaterGpu)]
+    [InlineData(SimCli)]
+    public void Assembly_OnlyReferencesItsAllowedAssemblies(string assemblyName)
+    {
+        var found = FindOutsideAllowList(ReferenceNames(Assembly.Load(assemblyName)), AllowedByAssembly[assemblyName]);
+
+        Assert.True(found.Count == 0, string.Join(", ", found));
+    }
+
+    [Theory]
+    [InlineData(Content, "TheGrass.Presentation")]
+    [InlineData(Content, "TheGrass.WaterGpu")]
+    [InlineData(Content, "GodotSharp")]
+    [InlineData(WaterGpu, "TheGrass.Content")]
+    [InlineData(WaterGpu, "TheGrass.Presentation")]
+    [InlineData(SimCli, "TheGrass.WaterGpu")]
+    [InlineData(SimCli, "GodotSharp")]
+    public void AReferenceOutsideItsList_IsReported(string assemblyName, string reference)
+    {
+        var allowed = AllowedByAssembly[assemblyName];
+
+        var found = FindOutsideAllowList([.. allowed, reference], allowed);
+
+        Assert.NotEmpty(allowed);
+        Assert.Equal([reference], found);
+    }
 
     [Theory]
     [InlineData(Simulation)]
@@ -68,6 +108,7 @@ public class ForbiddenReferencesTests
     [InlineData(Presentation, "GodotSharpEditor")]
     [InlineData(Presentation, "TheGrass.Content")]
     [InlineData(Presentation, "TheGrass.Game")]
+    [InlineData(Presentation, "TheGrass.WaterGpu")]
     [InlineData(Presentation, "JsonSchema.Net")]
     [InlineData(Presentation, "Arch")]
     [InlineData(Presentation, "Friflo.Engine.ECS")]

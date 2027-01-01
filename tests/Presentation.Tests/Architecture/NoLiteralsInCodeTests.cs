@@ -152,7 +152,21 @@ public class NoLiteralsInCodeTests
         Assert.Empty(scan.DebugExceptions);
     }
 
-    private static SourceScan Scan(string source) => SourceLiteralScanner.Scan(SampleFile, source, Keys);
+    [Theory]
+    [InlineData("""OS.Alert("Something broke");""")]
+    [InlineData("OS.Alert(warning);")]
+    [InlineData("""OS.Alert(string.Join('\n', errors));""")]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")), "Error");""")]
+    [InlineData("""OS.Alert(string.Format(pattern, name));""")]
+    public void AnAlertThatDoesNotComeFromTheCatalogue_Fails(string source) => Assert.Single(Scan(source).Findings);
+
+    [Theory]
+    [InlineData("""OS.Alert(catalogue.Text(new("ui.menu.start")));""")]
+    [InlineData("""OS.Alert(_texts.Catalogue.Format(new("ui.menu.start"), arguments), _texts.Catalogue.Text(Title));""")]
+    [InlineData("""// OS.Alert("old");""")]
+    public void AnAlertFromTheCatalogue_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
+
+    private static SourceScan Scan(string source) =>SourceLiteralScanner.Scan(SampleFile, source, Keys);
 
     private static List<SourceScan> ScanSources()
     {
