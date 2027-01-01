@@ -3,13 +3,23 @@
 Revisión independiente · 2027-01-01 · sesión `r1346-revision-754` · diff `main...sesion/r754-errores-necesidades`
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 1
-Commit revisado: 410be7292659af7bcb89bc88468a4333c68ed393
+Commit revisado: 7662cb51a194093d9582ff98db9cfb9151cf1331
 
-Los cuatro criterios se cumplen y los datos base no cambian. Quedan dos hallazgos menores, los dos con arreglo pequeño en archivos que la rama ya toca.
+Los cuatro criterios se cumplen y los datos base no cambian. Los hallazgos 1 y 2 están resueltos; el repaso encuentra uno menor, el 3, en la misma regla.
 
-## Hallazgos
+## Repaso (`r1349-repaso-754`, 2027-01-01, diff `410be7292..7662cb51a`)
+- **Hallazgo 1, resuelto:** `Import` vuelve a una línea y el test del caso inalcanzable se ha quitado. No es un test aflojado: el rechazo del guardado sigue cubierto.
+- **Hallazgo 2, resuelto para necesidades con nivel:** `NeedsRules.ActivityErrors` rechaza, con línea e ID, otra actividad y una segunda necesidad servida por actividad. Test (`47839cc88`) antes que arreglo (`9619ef4c2`).
+- **Hallazgo 3, abierto. Menor, anterior a la rama · `src/Content/NeedsRules.cs:133-150`, `src/Content/NeedsScheduleRules.cs:72-74`.** Una `condition` con fuente `activity` tumba la carga en vez de dar un error de contenido.
+  Escenario: un mod convierte `rest` en `condition` con fuente `activity`/`sleep`, o declara una `condition` así antes de `rest`. El esquema lo admite; `NeedsScheduleRules.Sleep` la toma por el descanso, lee `wear_per_h`, que una condición no lleva, y lanza `NullReferenceException`. Comprobado con un test temporal (3 casos, los 3 fallan; retirado). En el segundo caso se pierde además el error que da la regla nueva. Si la condición lleva `wear_per_h`, ninguna regla leída la rechaza, aunque no tiene nivel que recuperar.
+  Además, «A source without a name has its own error» no vale para condiciones: `NeedErrors` sale antes de mirar su fuente.
+  Arreglo: rechazar en `NeedsRules`, con línea e ID, la fuente `activity` en una necesidad que no sea `level`; que `NeedsScheduleRules.Sleep` busque solo entre las de nivel; y ajustar el comentario. Test antes, con los dos órdenes. Es la deuda solucionable contada arriba. `NeedsScheduleRules.cs` sería el sexto archivo de producción de la ficha: recontarlo ahí.
+- **[PREGUNTA] nueva de la ficha (rechazar en vez de recuperar varias): aceptable.** Hoy solo dormir recupera un nivel, y solo uno.
+- **Pruebas sobre `7662cb51a`:** `NeedsDefinitionTests`, `NeedsStepProcessTests` y los que casan con `ExhaustedRest` o `NeedsSavableState`, 69 pasan. Sin repetir aquí las rápidas, las lentas ni el hash con río que anota la ficha.
+
+## Hallazgos de la primera revisión (resueltos)
 1. **Menor · `src/Simulation/Settlers/Needs/ExhaustedRest.cs:59-61` y `tests/Simulation.Tests/Settlers/Needs/NeedsStepProcessTests.cs:166-180`.** La rama nula de `Import` no se puede alcanzar, y su comentario y su test cuentan un caso que no se da.
    Escenario: se guarda con sueño y se carga con un mod que lo quita. `NeedsSavableState.ImportState` llama antes a `SavedNeedsRules.Over`, y `PositionOf` lanza `InvalidDataException`, tanto si la necesidad falta como si cambia de fuente (`NeedsSavableState.cs`, «does not declare» y «no longer of the same kind»). Un guardado hecho sin sueño no tiene filas. El test pasa porque llama a `Import` directamente.
    Arreglo: volver al `Import` de una línea y quitar el test. El rechazo ya lo cubre `ImportState_WithASavedNeedThatTheDataNoLongerHas_FailsNamingIt`.
