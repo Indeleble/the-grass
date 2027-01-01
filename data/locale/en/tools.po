@@ -498,7 +498,7 @@ msgid "tools.ditch_reason.ditch_face_has_channel"
 msgstr "There is already a ditch here, or the line goes over the same place twice"
 
 msgid "tools.ditch_reason.ditch_face_occupied"
-msgstr "A dirt road, a stockpile or something built is in the way"
+msgstr "A dirt road or something built is in the way"
 
 msgid "tools.ditch_reason.ditch_face_too_long"
 msgstr "One stretch of the ditch is too long. Draw the line a little differently"
@@ -535,6 +535,9 @@ msgstr "The intake would be too shallow or too deep"
 
 msgid "tools.ditch_reason.ditch_mouth_without_hole"
 msgstr "This end of the ditch has no lower hollow to open into"
+
+msgid "tools.ditch_reason.ditch_face_in_stockpile"
+msgstr "There is a stockpile of dug earth here. Draw the ditch beside it"
 
 msgid "tools.ditch_reason.plan_changes_nothing"
 msgstr "The plan digs no new ditch"

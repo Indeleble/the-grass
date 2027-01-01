@@ -66,9 +66,15 @@ public sealed class DitchFaceUse : IFaceReader
 
     private string? WhyOccupied(CellIndex cell)
     {
-        if (_hasDirtRoad(cell) || _hasStockpile(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
+        if (_hasDirtRoad(cell) || _terrain.Occupancy(cell).HasFlag(CellOccupancy.NoBuilding))
         {
             return DitchReasons.FaceOccupied;
+        }
+
+        // Said apart: it may be one the works made by themselves, which the player has not placed.
+        if (_hasStockpile(cell))
+        {
+            return DitchReasons.FaceInStockpile;
         }
 
         // A canal locks both columns, so an order that still has to change one would never end.

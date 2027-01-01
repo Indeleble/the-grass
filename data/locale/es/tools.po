@@ -498,7 +498,7 @@ msgid "tools.ditch_reason.ditch_face_has_channel"
 msgstr "Aquí ya hay una acequia, o el trazo pasa dos veces por el mismo sitio"
 
 msgid "tools.ditch_reason.ditch_face_occupied"
-msgstr "Estorba un camino de tierra, un acopio o algo construido"
+msgstr "Estorba un camino de tierra o algo construido"
 
 msgid "tools.ditch_reason.ditch_face_too_long"
 msgstr "Un tramo de la acequia es demasiado largo. Mueve un poco el trazo"
@@ -535,6 +535,9 @@ msgstr "La toma quedaría demasiado somera o demasiado honda"
 
 msgid "tools.ditch_reason.ditch_mouth_without_hole"
 msgstr "Este extremo de la acequia no tiene un hueco más bajo al que abrirse"
+
+msgid "tools.ditch_reason.ditch_face_in_stockpile"
+msgstr "Aquí hay un acopio de tierra excavada. Traza la acequia por al lado"
 
 msgid "tools.ditch_reason.plan_changes_nothing"
 msgstr "El plano no excava ninguna acequia nueva"
