@@ -13,7 +13,7 @@ relacionados:
 
 Sesión `r1317-auditoria-integral`, sobre `596b51ee3`. Solo lectura del proyecto: no se ha compilado, ni pasado tests, ni abierto el juego.
 
-**Cómo se ha hecho.** Lectura de los scripts de `tools/`, hooks, configuración, métricas y memoria; los comprobadores sin compilación; y 16 pruebas de hooks e `integrar.ps1 -Comprobar` en un repositorio desechable, ya borrado. Dos agentes de solo lectura revisaron el código (`src/Game` y `src/WaterGpu`; guardado, mods, rendimiento y ADR). De sus hallazgos he comprobado en el código AI-07, AI-08, AI-10 y AI-11; en AI-12 y AI-13, solo una parte; los demás se citan como suyos.
+**Cómo se ha hecho.** Lectura de los scripts de `tools/`, hooks, configuración, métricas y memoria; los comprobadores sin compilación; y 18 pruebas de hooks, `preparar-sesion.ps1` e `integrar.ps1 -Comprobar` en un repositorio desechable, ya borrado. Dos agentes de solo lectura revisaron el código (`src/Game` y `src/WaterGpu`; guardado, mods, rendimiento y ADR). De sus hallazgos he comprobado en el código AI-07, AI-08, AI-10 y AI-11; en AI-12 y AI-13, solo una parte; los demás se citan como suyos.
 
 **Etiquetas:** **[P]** probado en el repositorio desechable · **[V]** visto en código, git o registros · **[A]** leído por un agente, sin repetirlo yo · **[S]** sospecha.
 
@@ -178,7 +178,7 @@ Esfuerzo: S (una sesión corta), M (una historia), L (varias).
 | **AI-23** BAJO | ADR con el cuerpo corregido solo en notas (0012, 0014, 0020, 0021) | Resumen vigente al principio, con permiso |
 | **AI-24** BAJO | Menores de GPU y recursos del apartado 2.1 | Una historia de limpieza; el reparto en X, antes de mapas mayores |
 | **AI-25** BAJO | Los prompts de sesión no se guardan | Copiarlos junto al informe |
-| **AI-26** INFORMATIVO | Coste de revisar: las sesiones con «previa», «repaso» o «revision» en el nombre son unas 650 y suman 774 USD, el 24 % del CSV. Con un 91 % de ramas con hallazgos, compensa | Mantenerlo |
+| **AI-26** INFORMATIVO | Coste de revisar: las sesiones con «previa», «repaso» o «revision» en el nombre son unas 650 y suman 775 USD, el 24 % del CSV. Con un 91 % de ramas con hallazgos, compensa | Mantenerlo |
 
 **Discrepancias con las auditorías de hoy:** ninguna de fondo. Aquel informe dice que la revisión aprobada se cumple casi al 100 %: es cierto por costumbre, pero AI-02 muestra que el script no lo garantiza.
 
