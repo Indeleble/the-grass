@@ -60,6 +60,7 @@ public sealed class ToolSelector
     private readonly ToolOptions _terrainOptions = new(FirstAvailableOf(TerrainSubTools));
     private readonly ToolOptions _ditchOptions = new(FirstAvailableOf(DitchSubTools));
     private readonly Dictionary<string, InputProfile> _profiles;
+    private readonly Dictionary<ToolKind, IPlanModes> _planModes = [];
 
     /// <param name="profiles">The profiles of the input catalogue; every one a tool can need must be there.</param>
     /// <param name="ditches">Without it the plan of ditches is empty.</param>
@@ -112,8 +113,14 @@ public sealed class ToolSelector
         _ => throw Unknown(tool),
     };
 
-    /// <summary>The modes in plan of the tool that draws curves; null until it offers them.</summary>
-    public IPlanModes? PlanModes { get; internal set; }
+    /// <summary>
+    /// The modes in plan of the open tool. With none open, or one that offered none, those of the roads, which say they
+    /// have no mode out of drawing roads; null if the roads offered none either.
+    /// </summary>
+    public IPlanModes? PlanModes =>
+        _planModes.GetValueOrDefault(Active ?? ToolKind.Roads) ?? _planModes.GetValueOrDefault(ToolKind.Roads);
+
+    internal void Offer(ToolKind tool, IPlanModes modes) => _planModes[tool] = modes;
 
     public bool HasPendingPlan(ToolKind tool) => PlanOf(tool).HasContent;
 
@@ -184,12 +191,13 @@ public sealed class ToolSelector
     }
 
     /// <summary>
-    /// Both triggers step back, undoing points too (rule 2b, story 081b); only Escape leaves the tool, and only when its plan
-    /// has nothing to step back from.
+    /// An armed gesture of the open tool is dropped and nothing else happens. Without one, both triggers step back,
+    /// undoing points too (rule 2b, story 081b); only Escape leaves the tool, and only when its plan has nothing to step
+    /// back from.
     /// </summary>
     public void Back(BackTrigger trigger)
     {
-        if (Active is not { } tool)
+        if (Active is not { } tool || PlanModes?.TryCancelGesture() == true)
         {
             return;
         }

@@ -74,6 +74,9 @@ public interface IPlanModes
 
     /// <summary>What to say next to the cursor about the armed gesture; null with none.</summary>
     TextKey? CursorHint { get; }
+
+    /// <returns>True if there was a gesture armed, which is dropped.</returns>
+    bool TryCancelGesture();
 }
 
 /// <summary>
@@ -93,6 +96,10 @@ public sealed class RoadToolInput : IPlanModes
     private readonly Func<ScreenPoint, Vector3, MagnetResult>? _resolvePoint;
     private readonly CurveLimits? _curve;
 
+    // The parts of the last place of the cursor asked, and what they were worked out from: asked every frame.
+    private (Mm2 End, int Version, Mm2? Control)? _partsOf;
+    private IReadOnlyList<FittedPart> _parts = [];
+
     // The last click found no ground: with a gesture armed, that is what the cursor says.
     private bool _missedGround;
 
@@ -101,7 +108,7 @@ public sealed class RoadToolInput : IPlanModes
     /// ground as it is. The valley connects it (story 045).
     /// </param>
     /// <param name="curve">The limits of the curves, with the reach of the map if there is one; without them the curve
-    /// mode is not offered. With them this input is the one of the modes of the selector.</param>
+    /// mode is not offered. With them this input gives the selector the modes of its tool.</param>
     public RoadToolInput(
         ToolSelector selector,
         ToolPlan plan,
@@ -115,7 +122,7 @@ public sealed class RoadToolInput : IPlanModes
         Target = target ?? DrawingTarget.Roads;
         if (curve is not null)
         {
-            selector.PlanModes = this;
+            selector.Offer(Target.Tool, this);
         }
     }
 
@@ -274,6 +281,40 @@ public sealed class RoadToolInput : IPlanModes
         var next = Options.Gesture == CurveGesture.Tangent ? CurveGesture.ThreePoints : CurveGesture.Tangent;
         Change(Options.Shape, next);
         return true;
+    }
+
+    /// <summary>The line or arcs a click with the cursor there would add to the stroke in progress.</summary>
+    /// <returns>Empty if it would add nothing: it arms the gesture, or the curve has no solution. The same list while
+    /// the cursor, the plan and the gesture are the same.</returns>
+    public IReadOnlyList<FittedPart> PartsTo(Mm2 end)
+    {
+        var asked = (end, _plan.Version, _plan.ArmedControl);
+        if (_partsOf != asked)
+        {
+            (_partsOf, _parts) = (asked, WorkOutParts(end));
+        }
+
+        return _parts;
+    }
+
+    private IReadOnlyList<FittedPart> WorkOutParts(Mm2 end)
+    {
+        if (NextClickArms)
+        {
+            return [];
+        }
+
+        if (Curving?.FitTo(_plan, end) is not { } fit)
+        {
+            return [new FittedPart(end, default, false)];
+        }
+
+        return fit.Count switch
+        {
+            0 => [],
+            1 => [fit[0]],
+            _ => [fit[0], fit[1]],
+        };
     }
 
     /// <returns>True if there was a gesture armed, which is dropped: going back does nothing else then.</returns>

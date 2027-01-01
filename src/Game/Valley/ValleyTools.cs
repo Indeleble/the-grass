@@ -125,7 +125,7 @@ internal sealed class ValleyTools
         var terrain = TerrainToolSetupOf(ground, wallGround);
         terrainNode.Attach(terrain);
         terrainNode.DialogGuard = dialogGuard;
-        _ditches.Mount(ground, Selector, dialogGuard, terrainNode);
+        _ditches.Mount(ground, Selector, dialogGuard, terrainNode, KeyResolver());
         return new MountedTools(
             session, road.Marks, _terrainFeed, terrain.Sight, terrain.Walls, wallGround, _walls);
     }

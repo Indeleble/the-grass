@@ -4,6 +4,7 @@ using TheGrass.Content;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
 using TheGrass.Presentation.Camera;
+using TheGrass.Presentation.Input;
 using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
@@ -53,17 +54,26 @@ internal sealed class ValleyDitchTool(
 
     /// <summary>Adds the node of the tool next to that of the terrain.</summary>
     public void Mount(
-        TerrainHeightSampler ground, ToolSelector selector, DialogInputGuard dialogGuard, TerrainToolNode terrainNode)
+        TerrainHeightSampler ground, ToolSelector selector, DialogInputGuard dialogGuard, TerrainToolNode terrainNode,
+        ActionResolver keys)
     {
         var node = new DitchToolNode { Name = "DitchTool" };
         terrainNode.AddSibling(node);
-        var setup = SetupOf(ground, selector);
+        var setup = SetupOf(ground, selector, keys);
         node.Attach(setup);
         node.DialogGuard = dialogGuard;
         toolBar.Panel.AddDitchOptions(_options!, setup.Sight);
     }
 
-    private DitchToolSetup SetupOf(TerrainHeightSampler ground, ToolSelector selector)
+    // The input opens no arc: the evaluator opens it to the radius of the type, and so the ditch is told as adjusted
+    // and what was drawn stays under it (rule 32 of the extension).
+    private RoadCurves CurvesOf()
+    {
+        var curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, game.TerrainLayout);
+        return curves with { Limits = curves.Limits with { MinRadiusMm = 0 } };
+    }
+
+    private DitchToolSetup SetupOf(TerrainHeightSampler ground, ToolSelector selector, ActionResolver keys)
     {
         var layout = game.TerrainLayout;
         var settings = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
@@ -73,6 +83,7 @@ internal sealed class ValleyDitchTool(
         return new DitchToolSetup(
             camera, new TerrainPicker(ground, layout, settings.MinGrazingAngleDeg), settings.ViewDistanceM, selector,
             _plan, _feed!, toolBar.Panel, ground, (float)layout.CellSideMetres, worker, drawing.PlanView,
-            new DitchSight(_feed!, _options!, game.RoadWorld.Shape, texts.Catalogue, quantities), drawing.TrenchView, camera.FlyTo);
+            new DitchSight(_feed!, _options!, game.RoadWorld.Shape, texts.Catalogue, quantities), drawing.TrenchView, camera.FlyTo,
+            CurvesOf(), keys);
     }
 }

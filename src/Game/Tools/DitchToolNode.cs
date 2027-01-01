@@ -26,6 +26,8 @@ namespace TheGrass.Game.Tools;
 /// <param name="Sight">What is shown of the plan.</param>
 /// <param name="TextLook">How the texts on screen look, as data/ says.</param>
 /// <param name="FlyTo">Flies the camera to a point of the map, in metres.</param>
+/// <param name="Curves">The limits of the curves of a ditch and the map they may not leave.</param>
+/// <param name="Resolver">Resolves the keys of the curves with the profile of the active sub-tool.</param>
 public sealed record DitchToolSetup(
     Camera3D Camera,
     TerrainPicker Picker,
@@ -40,11 +42,13 @@ public sealed record DitchToolSetup(
     PlanViewParameters Look,
     DitchSight Sight,
     TrenchViewParameters TextLook,
-    Action<double, double> FlyTo);
+    Action<double, double> FlyTo,
+    RoadCurves Curves,
+    ActionResolver Resolver);
 
 /// <summary>
-/// The ditch tool in the valley (story obras-hidraulicas 016a): forwards the click and the Enter key to
-/// <see cref="RoadToolInput"/>, draws the plan and the ghost <see cref="DitchSight"/> gives and the marks of its queue (also with
+/// The ditch tool in the valley (story obras-hidraulicas 016a): forwards the click, the Enter key and the keys of the
+/// curves to <see cref="RoadToolInput"/>, draws the plan and the ghost <see cref="DitchSight"/> gives and the marks of its queue (also with
 /// another tool open) and, while the ditch tool is open, writes the state of its plan in the panel and the size of the
 /// next ditch next to the cursor. It runs its own frame, after that of the valley, which is its parent. No rules
 /// here.
@@ -102,7 +106,13 @@ public partial class DitchToolNode : Node3D
         _keys.PointerMoved += OnPointerMoved;
         _keys.PointerLeft += OnPointerLeft;
         _input = new RoadToolInput(
-            world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Ditches, [SubTool.Ditch]));
+            world.Selector, world.Plan, GroundUnder, target: new DrawingTarget(ToolKind.Ditches, [SubTool.Ditch]),
+            curve: world.Curves.Limits)
+        {
+            Area = world.Curves.Area,
+        };
+        world.Feed.PartsTo = _input.PartsTo;
+        _keys.KeyPressed += OnKeyPressed;
         _input.ConfirmRequested += world.Feed.Confirm;
         // The feed ignores them while its tool is closed, as those of the other tools do.
         world.Panel.UndoPressed += world.Feed.Undo;
@@ -155,6 +165,7 @@ public partial class DitchToolNode : Node3D
         _language?.Dispose();
         _keys.PointerMoved -= OnPointerMoved;
         _keys.PointerLeft -= OnPointerLeft;
+        _keys.KeyPressed -= OnKeyPressed;
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -210,12 +221,23 @@ public partial class DitchToolNode : Node3D
         }
     }
 
+    // A text field with the keyboard keeps its keys (camera and controls, rule 15).
+    private void OnKeyPressed(KeyPress press)
+    {
+        if (!_keys.TextFieldHasFocus && DialogGuard?.Delivers(down: true) != false)
+        {
+            _input.KeyPressed(press, _world!.Resolver);
+        }
+    }
+
     // Null off the window or over the interface.
     private Vector2? PointerOverGround => GetViewport().GuiGetHoveredControl() is null ? _pointer : null;
 
     private void WriteAtCursor(DitchToolSetup world, Vector2? pointer)
     {
-        if (pointer is { } over && world.Sight.CursorText is { } text)
+        // With a gesture armed its text takes the place of the size: the valley writes it beside the cursor, as for the
+        // roads.
+        if (pointer is { } over && _input.CursorHint is null && world.Sight.CursorText is { } text)
         {
             _overlay.ShowLabel(text, over);
         }
