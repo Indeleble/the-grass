@@ -77,6 +77,11 @@ El estado, el guardado y el formato del comando no cambian. Toca `src/Simulation
 - SimCli con río, `--seed 1 --days 1` (Release): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, los mismos de antes; sin rechazos ni violaciones de conservación.
 - `comprobar-deuda.ps1 -Rama`: nada. `comprobar-antes-de-revisar.ps1`: dos `using` sobrantes en un test, quitados después (`4c7f08448`); los 17 de `LevelTests` de presentación pasan.
 
+**Arreglos de la revisión previa** (`f710f0ab3` tests, `9d17103a6` arreglo; los 3 hallazgos de `previa-r1271-015h.md`):
+- Fallo inicial: `Evaluate_AcrossAHole_WithTheIntakeChosen_NoneComesOutLevel`, `Expected: [False, False] / Actual: [False, True]`; `AChangeUndoneBeforeSteppingBack_IsRedoneToo(isSecond: True)`, `Expected: False / Actual: True`.
+- Verde final: rápidas de la solución, 3.996 de presentación y 12.340 de simulación pasan, 0 fallan, 1 omitido; `dotnet format` limpio; hash con río sin cambios (12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`).
+- El tercero era el comentario de `PlanBeds`, corregido.
+
 **Decisiones propias** (sesión sin ventana), además de las tres de «Preguntas abiertas»:
 1. [PREGUNTA: aplicada la recomendada] Si un hueco parte el trazo, el botón se enseña puesto solo si todas sus acequias están a nivel; al pulsarlo con una sí y otra no, pone todas.
 2. [PREGUNTA: aplicada la recomendada] Mientras la vista previa no ha respondido y el jugador no ha elegido, el botón no hace nada.
