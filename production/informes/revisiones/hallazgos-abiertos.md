@@ -433,6 +433,16 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | AI-15 | medio | Seis ramas paradas | preguntar al usuario una a una | Por decidir |
 | AI-20, 26 | menor | Agentes sin uso; coste de revisar | — | Descartado (usuario 2027-01-01: no estorban; revisar compensa) |
 
+## Prueba en el juego de pasarelas, muros y hierba (2027-01-01)
+
+| Id | Gravedad | Hallazgo | Lo cierra | Estado |
+|---|---|---|---|---|
+| PJ-1 | medio | Escalón en el extremo alto de una pasarela en ladera | caminos 043 | En curso |
+| PJ-2 | medio | Solo se puede apuntar a un muro por su borde de abajo | herramientas 161 | En curso |
+| PJ-3 | menor | El panel tapa el final del rótulo; no se dice que un muro ya está en cola | herramientas 161 | En curso |
+| PJ-4 | menor | Montículo rojizo del relleno muy llamativo junto a la pasarela | con el aspecto del terreno (usuario: más adelante) | Apuntado |
+| PJ-5 | menor | Demolición confirmada en pausa sin señal visible | herramientas 161 (rótulo) y marca visual más adelante | Apuntado |
+
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
 El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
