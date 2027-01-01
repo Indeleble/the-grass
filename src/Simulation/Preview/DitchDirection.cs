@@ -111,7 +111,7 @@ internal static class DitchDirection
         var result = survey.Examine(order, checksFaces: false);
         var grounds = result.RunGrounds;
         var joint = joints.Of(trace);
-        var isLevel = trace.AtLevel ?? (!joint.Continues && IsLevelByItsEnds(trace, grounds));
+        var isLevel = IsLevel(trace, joint, grounds);
         if (grounds.Count == 0)
         {
             return new(trace, order, result, isLevel);
@@ -128,12 +128,23 @@ internal static class DitchDirection
             result = Told(result, isLevel, isMatching);
         }
 
+        // A level ditch takes no intake, so the ceiling holds for it whatever was chosen.
+        if ((isLevel || isMatching) && joint.FirstBedUnderTheCeiling(result, order.Slope) is { } lowered)
+        {
+            (order, result) = Pinned(order, lowered, isLevel, survey);
+            result = Told(result, isLevel, isMatching);
+        }
+
         return new(trace, order, result, isLevel)
         {
             MissesJoint = isMatching && joint.IsMissedBy(result.Levels),
             IsMatching = isMatching,
         };
     }
+
+    // As the player chose, or else by its ends: a ditch that carries on from another never is by itself.
+    private static bool IsLevel(DitchTrace trace, DitchJoint joint, IReadOnlyList<Elevation> grounds) =>
+        trace.AtLevel ?? (!joint.Continues && IsLevelByItsEnds(trace, grounds));
 
     // At one height the ditch has no fall, so the bed of the first face is that of all of them.
     private static (DitchTraceOrder Order, DitchSurveyResult Result) Pinned(

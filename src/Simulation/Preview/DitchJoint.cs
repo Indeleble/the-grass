@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Content;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.HydraulicWorks;
 using TheGrass.Simulation.World.Terrain;
 
@@ -11,7 +12,11 @@ namespace TheGrass.Simulation.Preview;
 /// continues nothing.</summary>
 internal readonly record struct DitchJoint(int? StartBed, int? EndBed)
 {
-    public bool Continues => StartBed is not null || EndBed is not null;
+    /// <summary>The bed one of its ends must not be above, as a ditch born from a cut (rule 32): unlike a joint, it may
+    /// be below. The end it is on has no joint of its own.</summary>
+    public (bool AtStart, int Bed)? Ceiling { get; init; }
+
+    public bool Continues => StartBed is not null || EndBed is not null || Ceiling is not null;
 
     /// <summary>The bed its first face has to have so that it meets a joint without a step; null if there is nothing to
     /// match. The high side, which is the start, goes first.</summary>
@@ -24,8 +29,20 @@ internal readonly record struct DitchJoint(int? StartBed, int? EndBed)
             return start;
         }
 
-        // The bed only falls, so its low end is met by coming down from the start, by the fall on the way.
-        if (EndBed is not { } end || run.Levels.Count == 0 || run.Levels[^1].Bed.Units <= end)
+        return EndBed is { } end ? FirstBedToBringTheEndTo(end, run, slope) : null;
+    }
+
+    /// <summary>The bed its first face has to have to come down to the ceiling; null if it is not above it.</summary>
+    /// <param name="run">The survey of the ditch as it would be built.</param>
+    public int? FirstBedUnderTheCeiling(DitchSurveyResult run, Ratio slope) =>
+        Ceiling is not var (atStart, bed) || !IsAboveTheCeiling(run.Levels) ? null
+        : atStart ? bed
+        : FirstBedToBringTheEndTo(bed, run, slope);
+
+    // The bed only falls, so its low end is met by coming down from the start, by the fall on the way.
+    private static int? FirstBedToBringTheEndTo(int end, DitchSurveyResult run, Ratio slope)
+    {
+        if (run.Levels.Count == 0 || run.Levels[^1].Bed.Units <= end)
         {
             return null;
         }
@@ -35,11 +52,15 @@ internal readonly record struct DitchJoint(int? StartBed, int? EndBed)
         return checked((int)(end + fall));
     }
 
+    private bool IsAboveTheCeiling(IReadOnlyList<DitchBedLevel> levels) =>
+        Ceiling is var (atStart, bed) && levels.Count > 0 && levels[atStart ? 0 : ^1].Bed.Units > bed;
+
     /// <summary>Whether a ditch that can be told is left with a step at one of its joints.</summary>
     public bool IsMissedBy(IReadOnlyList<DitchBedLevel> levels) =>
-        levels.Count > 0
-        && ((StartBed is { } start && levels[0].Bed.Units != start)
-            || (EndBed is { } end && levels[^1].Bed.Units != end));
+        IsAboveTheCeiling(levels)
+        || (levels.Count > 0
+            && ((StartBed is { } start && levels[0].Bed.Units != start)
+                || (EndBed is { } end && levels[^1].Bed.Units != end)));
 }
 
 /// <summary>Where the traces of a plan carry on from another ditch: one of the capture or an earlier one of the plan.
@@ -59,12 +80,40 @@ internal sealed class DitchJoints(
         }
     }
 
-    public DitchJoint Of(DitchTrace trace) =>
-        holes.ChainOf(trace.Stroke) is (_, var cells)
-            ? new(
-                trace.Profile.OpensAtStart ? null : BedAtTip(cells[0]),
-                trace.Profile.OpensAtEnd ? null : BedAtTip(cells[^1]))
-            : default;
+    public DitchJoint Of(DitchTrace trace)
+    {
+        if (holes.ChainOf(trace.Stroke) is not (_, var cells))
+        {
+            return default;
+        }
+
+        var joint = new DitchJoint(
+            trace.Profile.OpensAtStart ? null : BedAtTip(cells[0]),
+            trace.Profile.OpensAtEnd ? null : BedAtTip(cells[^1]));
+
+        return trace.Limit is { } limit ? UnderTheLimit(joint, trace.Stroke, limit) : joint;
+    }
+
+    public static long SquaredDistance(Mm2 from, Mm2 to)
+    {
+        long x = to.X - from.X;
+        long z = to.Z - from.Z;
+
+        return (x * x) + (z * z);
+    }
+
+    /// <summary>From a point to the nearer end of a stroke.</summary>
+    public static long SquaredDistanceToTips(Stroke stroke, Mm2 point) => long.Min(
+        SquaredDistance(stroke.Points[0].Position, point), SquaredDistance(stroke.Points[^1].Position, point));
+
+    private static DitchJoint UnderTheLimit(DitchJoint joint, Stroke stroke, DitchBedLimit limit)
+    {
+        var atStart = SquaredDistance(stroke.Points[0].Position, limit.At)
+            <= SquaredDistance(stroke.Points[^1].Position, limit.At);
+        var other = atStart ? joint with { StartBed = null } : joint with { EndBed = null };
+
+        return other with { Ceiling = (atStart, limit.BedUnits) };
+    }
 
     public int MinIntakeUnitsOf(int typeId) => types.Get(typeId).MinIntakeDepthUnits;
 

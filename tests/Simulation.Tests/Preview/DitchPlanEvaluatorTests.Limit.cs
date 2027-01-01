@@ -92,7 +92,7 @@ public sealed partial class DitchPlanEvaluatorTests
     [Fact]
     public void Evaluate_AfterACut_PastTheDeepestCut_IsRefusedAsTooDeep()
     {
-        var world = new World(height: cell => cell.Value % Side == 10 ? Ground + 12_000 : Ground);
+        var world = new World(height: cell => cell.Value % Side is 10 or 11 ? Ground + 12_000 : Ground);
 
         var plan = world.EvaluatePlan(Cut(), FromTheCut(EastOfTheMiddle(), Shallower) with { AtLevel = true });
 

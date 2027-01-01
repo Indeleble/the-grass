@@ -190,8 +190,25 @@ public sealed class DitchPlanController
     }
 
     /// <summary>The traces of those strokes that finishing them would keep.</summary>
-    internal DitchPlan PlanOf(IEnumerable<PlanStroke> strokes) =>
-        new([.. strokes.Where(Plan.WouldKeep).Select(TraceOf)]);
+    internal DitchPlan PlanOf(IEnumerable<PlanStroke> strokes)
+    {
+        PlanStroke[] kept = [.. strokes.Where(Plan.WouldKeep)];
+
+        return new([.. kept.Select(stroke => TraceOf(stroke) with { CutFrom = CutFromIn(kept, stroke) })]);
+    }
+
+    // None if the one that was cut is no longer in the plan.
+    private static DitchCutPoint? CutFromIn(PlanStroke[] strokes, PlanStroke stroke)
+    {
+        if (stroke.CutFrom is not var (key, at))
+        {
+            return null;
+        }
+
+        var cut = Array.FindIndex(strokes, other => other.Key == key);
+
+        return cut < 0 ? null : new(cut, at);
+    }
 
     /// <returns>The chunks the capture holds for a query about strokes on those plan chunks, to be received from the
     /// publication before asking. It also leaves them in the capture builder.</returns>

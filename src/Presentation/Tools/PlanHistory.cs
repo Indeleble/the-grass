@@ -90,6 +90,7 @@ internal sealed class StrokeCut(PlanStroke ended, PointPlaced next) : IPlanStep
         content.ClearCurrent();
         content.Strokes.Add(ended);
         content.Add(ended.Points[^1], ended.Anchors[^1], default);
+        content.CurrentCutFrom = new(ended.Key, ended.Points[^1]);
         next.Apply(content);
     }
 

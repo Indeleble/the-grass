@@ -187,6 +187,10 @@ internal sealed class StrokeRules
     }
 }
 
+/// <summary>The cut a stroke was born from: which stroke it ended, and the point both share.</summary>
+/// <param name="Stroke">The <see cref="PlanStroke.Key"/> of the one that was cut.</param>
+internal sealed record StrokeCutFrom(object Stroke, Mm2 At);
+
 /// <summary>A finished stroke of a plan, in whole millimetres (ADR-0016 D2).</summary>
 /// <remarks>Compared by reference: two equal strokes of a plan are still two.</remarks>
 public sealed class PlanStroke
@@ -212,6 +216,12 @@ public sealed class PlanStroke
             throw new ArgumentException("A stroke has an anchor per point and a span between each two points.");
         }
     }
+
+    /// <summary>What tells the stroke from the others once it is opened, reversed or finished again.</summary>
+    internal object Key { get; init; } = new();
+
+    /// <summary>Null in a stroke that no cut started.</summary>
+    internal StrokeCutFrom? CutFrom { get; init; }
 
     public IReadOnlyList<Mm2> Points { get; }
 
@@ -252,6 +262,8 @@ public sealed class PlanStroke
             SubTool = SubTool,
             Level = level,
             Footbridge = Footbridge,
+            Key = Key,
+            CutFrom = CutFrom,
         };
 
     /// <summary>The same stroke walked the other way: points and anchors reversed, and each arc bending the other way.</summary>
@@ -263,6 +275,8 @@ public sealed class PlanStroke
             SubTool = SubTool,
             Level = Level,
             Footbridge = Footbridge?.Reversed(),
+            Key = Key,
+            CutFrom = CutFrom,
         };
 }
 
@@ -271,6 +285,7 @@ internal sealed class PlanContent
 {
     private readonly List<Anchor> _anchors = [];
     private readonly List<PlanSpan> _spans = [];
+    private object _currentKey = new();
 
     public List<PlanStroke> Strokes { get; } = [];
 
@@ -281,6 +296,9 @@ internal sealed class PlanContent
 
     /// <summary>The sub-tool of the first point of the stroke in progress.</summary>
     public SubTool? CurrentSubTool { get; set; }
+
+    /// <summary>Of the stroke in progress; set by the cut that starts it.</summary>
+    public StrokeCutFrom? CurrentCutFrom { get; set; }
 
     /// <summary>Null while the stroke in progress is a road.</summary>
     public StrokeFootbridge? CurrentFootbridge { get; private set; }
@@ -296,6 +314,7 @@ internal sealed class PlanContent
         else
         {
             CurrentFootbridge = span.Footbridge;
+            _currentKey = new();
         }
 
         Current.Add(point);
@@ -314,6 +333,7 @@ internal sealed class PlanContent
         if (Current.Count == 0)
         {
             CurrentFootbridge = null;
+            CurrentCutFrom = null;
         }
     }
 
@@ -325,6 +345,8 @@ internal sealed class PlanContent
         CurrentSize = stroke.Size;
         CurrentSubTool = stroke.SubTool;
         CurrentFootbridge = stroke.Footbridge;
+        _currentKey = stroke.Key;
+        CurrentCutFrom = stroke.CutFrom;
     }
 
     public void ClearCurrent()
@@ -335,8 +357,15 @@ internal sealed class PlanContent
         CurrentSize = null;
         CurrentSubTool = null;
         CurrentFootbridge = null;
+        CurrentCutFrom = null;
     }
 
-    public PlanStroke CurrentStroke() =>
-        new(Current, _anchors, _spans) { Size = CurrentSize, SubTool = CurrentSubTool, Footbridge = CurrentFootbridge };
+    public PlanStroke CurrentStroke() => new(Current, _anchors, _spans)
+    {
+        Size = CurrentSize,
+        SubTool = CurrentSubTool,
+        Footbridge = CurrentFootbridge,
+        Key = _currentKey,
+        CutFrom = CurrentCutFrom,
+    };
 }
