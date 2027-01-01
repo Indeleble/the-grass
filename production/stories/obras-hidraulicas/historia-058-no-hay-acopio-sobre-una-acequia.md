@@ -51,9 +51,9 @@ TheReasonOfADitch_HasAText(en / es)  Assert.False() Expected: False  Actual: Tru
 
 ## Decisiones propias
 - «Celda con acequia» son las **dos** celdas de la cara, las de columna bloqueada, como recomienda M4; no solo la baja, que es la regla para sembrar y edificar.
-- `[PREGUNTA: aplicada la recomendada]` El texto del motivo (`tools.stockpile_reason.ditch_in_footprint`) está en los dos idiomas, pero nada lo enseña todavía: no existe la herramienta de acopios, y ninguno de sus otros motivos tiene texto. Lo conectará la historia que haga esa herramienta.
+- `[PREGUNTA: aplicada la recomendada]` El texto del motivo (`tools.stockpile_reason.ditch_in_footprint`) está en los dos idiomas, pero nada lo enseña todavía: no existe la herramienta de acopios, y ninguno de sus otros motivos tiene texto. Lo conectará la historia que haga esa herramienta: fila c de la [058b](historia-058b-el-motivo-del-acopio-se-dice-aparte.md#destino-de-lo-que-queda-fuera).
 - El motivo es el número 15, al final: los números se guardan en el registro de órdenes.
-- TD-511 (`StockpileCommands.cs`, esfuerzo M: vaciar un acopio con algo reservado) no se paga aquí: no cabe y es otro comportamiento.
+- TD-511 (`StockpileCommands.cs`, esfuerzo M: vaciar un acopio con algo reservado) no se paga aquí: no cabe y es otro comportamiento. Va con la misma herramienta (fila c).
 
 ## Revisión de código
 Pendiente de la revisión independiente.

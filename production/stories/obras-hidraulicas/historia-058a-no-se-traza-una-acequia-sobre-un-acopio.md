@@ -17,7 +17,7 @@ La otra mitad de la [058](historia-058-no-hay-acopio-sobre-una-acequia.md), deci
 **Ensamblados**: Simulation
 
 ## Criterios de aceptación
-- [x] Un trazo que pasa por una celda con acopio no es construible, y la vista previa dice por qué. Test antes. — `DitchPlanEvaluatorTests.Evaluate_AStockpileOnACell_GivesTheReasonOfTheHandler`, `Evaluate_BesideAStockpile_IsBuildable`, `StockpileReasonTextsTests.TheReasonOfADitchOverSomething_NamesTheStockpile`
+- [x] Un trazo que pasa por una celda con acopio no es construible, y la vista previa dice por qué. Test antes. — `DitchPlanEvaluatorTests.Evaluate_AStockpileOnACell_GivesTheReasonOfTheHandler`, `Evaluate_BesideAStockpile_IsBuildable`, `DitchReasonTextsTests.TheStockpileInTheWay_SaysWhatItIsAndWhatToDo` (desde la 058b)
 - [x] El comando lo rechaza igual que la vista previa. — el mismo test del evaluador, `BuildDitchTests.Build_ThroughACellWithAStockpile_IsRejected`, `Build_BesideAStockpile_IsAccepted`, `SessionDitchesTests.Build_OverAStockpile_DigsNothing`
 
 ## Archivos
@@ -53,9 +53,9 @@ TheReasonOfADitchOverSomething_NamesTheStockpile(en / es)  Assert.Contains() Not
 - SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin rechazos ni violaciones de conservación. El hash no cambia: no hace falta soak.
 
 ## Decisiones propias
-- `[PREGUNTA: aplicada la recomendada]` No hay motivo nuevo: se usa `ditch_face_occupied` y su texto pasa a nombrar el acopio («Estorba un camino de tierra, un acopio o algo construido»). Un motivo propio obligaba a tocar 7 archivos de producción, más del tope de 6.
+- **Sustituida por la [058b](historia-058b-el-motivo-del-acopio-se-dice-aparte.md)** (hallazgo 1 de la revisión previa): el acopio tiene motivo propio, `ditch_face_in_stockpile`, y `ditch_face_occupied` recupera su texto. Lo que decía: no hay motivo nuevo: se usa `ditch_face_occupied` y su texto pasa a nombrar el acopio («Estorba un camino de tierra, un acopio o algo construido»). Un motivo propio obligaba a tocar 7 archivos de producción, más del tope de 6.
 - Cuenta cualquier acopio, también vacío, sin preparar o automático, y en cualquiera de las dos celdas de la cara, igual que un camino o un edificio.
-- Consecuencia para el jugador: el acopio automático nace junto a lo excavado y puede estorbar a una acequia que salga de ahí. Hoy no se dibujan los acopios ni hay herramienta para quitarlos; el motivo sí lo dice.
+- Consecuencia para el jugador: el acopio automático nace junto a lo excavado y puede estorbar a una acequia que salga de ahí. Hoy no se dibujan los acopios ni hay herramienta para quitarlos: destino en la [058b](historia-058b-el-motivo-del-acopio-se-dice-aparte.md#destino-de-lo-que-queda-fuera), filas a, b y c. El motivo propio de la 058b dice qué estorba y qué hacer.
 
 ## Revisión de código
 Pendiente de la revisión independiente.

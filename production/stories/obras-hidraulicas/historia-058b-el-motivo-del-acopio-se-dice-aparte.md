@@ -2,7 +2,7 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión previa
 > **Arreglo de**: previa-r1320-058.md, hallazgo 1 (medio)
-> **Estado**: Lista
+> **Estado**: Implementada
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -17,10 +17,10 @@ Desde la [058a](historia-058a-no-se-traza-una-acequia-sobre-un-acopio.md) un aco
 **Ensamblados**: Simulation, Presentation
 
 ## Criterios de aceptación
-- [ ] Una cara con un acopio en una de sus celdas da un motivo propio, `ditch_face_in_stockpile`, igual en la vista previa y en el comando. Test antes.
-- [ ] El motivo va al final de los numerados: los códigos que ya guarda el registro de órdenes no cambian.
-- [ ] Su texto, en inglés y en español, dice que es un acopio de tierra excavada y que se trace al lado.
-- [ ] `ditch_face_occupied` sigue siendo el de caminos y edificios, y su texto deja de nombrar el acopio.
+- [x] Una cara con un acopio en una de sus celdas da un motivo propio, `ditch_face_in_stockpile`, igual en la vista previa y en el comando. Test antes. — `BuildDitchTests.Build_ThroughACellWithAStockpile_IsRejected`, `DitchPlanEvaluatorTests.Evaluate_AStockpileOnACell_GivesTheReasonOfTheHandler`
+- [x] El motivo va al final de los numerados: los códigos que ya guarda el registro de órdenes no cambian. — `BuildDitchTests.CodeOf_TheLastReasons_KeepTheirNumbers`
+- [x] Su texto, en inglés y en español, dice que es un acopio de tierra excavada y que se trace al lado. — `DitchReasonTextsTests.TheStockpileInTheWay_SaysWhatItIsAndWhatToDo`
+- [x] `ditch_face_occupied` sigue siendo el de caminos y edificios, y su texto deja de nombrar el acopio. — `DitchReasonTextsTests.TheRoadOrBuildingInTheWay_DoesNotNameTheStockpile` y los tests de camino y edificio, sin cambios
 
 ## Archivos
 Producción: 5 (≤ 5).
@@ -30,7 +30,7 @@ Producción: 5 (≤ 5).
 - data/locale/en/tools.po
 - data/locale/es/tools.po
 
-Tests: `BuildDitchTests.cs`, `DitchPlanEvaluatorTests.cs`, `DitchReasonTextsTests.cs` y `StockpileReasonTextsTests.cs`.
+Tests: `BuildDitchTests.cs`, `DitchPlanEvaluatorTests.cs`, `DitchReasonTextsTests.cs`, `DitchPlanControllerTests.cs` (recuento de motivos) y `StockpileReasonTextsTests.cs`.
 
 ## Fuera de alcance
 - Señalar en el plano la cara que falla, dibujar los acopios y la herramienta para colocarlos, vaciarlos y retirarlos: ver «Destino de lo que queda fuera».
@@ -51,11 +51,26 @@ Hallazgo 2 de la previa: filas para la principal, que es quien escribe las épic
 | c | Herramienta para colocar, vaciar y retirar acopios. Conecta el texto `tools.stockpile_reason.ditch_in_footprint` (058) y paga TD-511 | Historia nueva de [herramientas-de-trazado](../../epics/herramientas-de-trazado.md) | Por crear (la principal) |
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
+**Fallo inicial** (2027-01-01, `dc3789f08`), con el motivo declarado y numerado pero sin usar. `dotnet test -m:1` filtrado: 4 fallan en `BuildDitchTests` y `DitchPlanEvaluatorTests`, y 6 en `DitchReasonTextsTests`:
+```
+Build_ThroughACellWithAStockpile_IsRejected(x: 0 / 4 / 10)  Assert.Equal() Expected: ReasonCode { Id = 20 }  Actual: ReasonCode { Id = 7 }
+Evaluate_AStockpileOnACell_GivesTheReasonOfTheHandler  Assert.Equal() Expected: "ditch_face_in_stockpile"  Actual: "ditch_face_occupied"
+TheStockpileInTheWay_SaysWhatItIsAndWhatToDo(en / es)  Assert.Equal() Expected: "tools.ditch_reason.ditch_face_in_stockpile"  Actual: "tools.reason.unknown"
+TheRoadOrBuildingInTheWay_DoesNotNameTheStockpile(en / es)  Assert.DoesNotContain() Found: "stockpile" / "acopio"
+EveryDitchReason_HasItsText(ditch_face_in_stockpile, en / es)  Assert.False() Expected: False  Actual: True
+```
+`CodeOf_TheLastReasons_KeepTheirNumbers` nace en verde: fija los números.
+
+**Verde final** (código de `2e8639b17`, más el recuento de motivos de `DitchPlanControllerTests`):
+- `dotnet build TheGrass.sln`: 0 avisos, 0 errores. `dotnet format --verify-no-changes` en las carpetas tocadas: limpio.
+- Rápidas (`Category!=Slow`, Debug): simulación 12.429 pasan y 1 omitido; presentación 4.171 pasan. La primera pasada dio 1 fallo en presentación, el recuento de motivos fijado a 19; corregido y repetida entera.
+- Lentas de `Session` y `SimCli` en Release: 70 pasan. `HydraulicWorks` y `Preview` no tienen.
+- SimCli `--seed 1 --days 1` con río (Release, 8 hilos): día 1 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin rechazos ni violaciones de conservación. El hash no cambia: no hace falta soak.
 
 ## Decisiones propias
-—
+- Con varias cosas en la cara manda la primera celda, y en una misma celda, el camino o edificio antes que el acopio, y este antes que una obra, como hasta ahora.
+- Texto: «Aquí hay un acopio de tierra excavada. Traza la acequia por al lado» / «There is a stockpile of dug earth here. Draw the ditch beside it».
+- Falta en el glosario `ditch_face_in_stockpile`: lo añade la principal.
 
 ## Revisión de código
 Pendiente de la revisión independiente.
