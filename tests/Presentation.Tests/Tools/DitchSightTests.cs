@@ -387,7 +387,7 @@ public class DitchSightTests
         Frame(ToolKind.Ditches);
 
         var order = Assert.Single(_feed.QueuedAxes());
-        Assert.Equal([new Vector2(40, 41), new Vector2(50, 41)], Assert.Single(order));
+        Assert.Equal([new Vector2(40.001f, 41), new Vector2(50.001f, 41)], Assert.Single(order));
     }
 
     private DitchDrawing Taken()

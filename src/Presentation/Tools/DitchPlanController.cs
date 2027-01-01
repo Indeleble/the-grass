@@ -78,6 +78,8 @@ public sealed class DitchPlanController
         _confirmation = new DitchConfirmation(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()), orders);
         Ghost = new DitchGhost(this, new PreviewQuery<DitchPlan>(_preview, newExecutor()));
         tool.Options.TakeJointIntakeFrom(JointIntake);
+        tool.Plan.FarCorner = new(
+            _shape.WidthCells * GridResolve.CellSizeMm, _shape.HeightCells * GridResolve.CellSizeMm);
     }
 
     public ToolPlan Plan => _tool.Plan;

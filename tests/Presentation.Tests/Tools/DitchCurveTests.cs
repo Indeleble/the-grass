@@ -110,7 +110,7 @@ public class DitchCurveTests
 
         var ditch = Assert.Single(_ditch.Controller.Detail!.Traces);
         Assert.Equal(PlanPartClass.Adjusted, ditch.Class);
-        Assert.Equal(new Mm2(53_000, 44_000), _ditch.Plan.CurrentStroke[^1]);
+        Assert.Equal(new Mm2(53_000, 44_001), _ditch.Plan.CurrentStroke[^1]);
     }
 
     [Theory]
@@ -159,18 +159,18 @@ public class DitchCurveTests
         ClickAt(51, Z);
         _input.ToggleCurve();
 
-        var offTheLine = _input.PartsTo(new Mm2(59_999, 47_000)).Select(part => part.Primitive).ToArray();
+        var offTheLine = _input.PartsTo(new Mm2(60_001, 47_000)).Select(part => part.Primitive).ToArray();
         ClickAt(60, Z + 6);
 
         var stroke = _ditch.Plan.CurrentPlanStroke!;
-        Assert.Equal(new Mm2(59_999, 47_000), stroke.Points[^1]);
+        Assert.Equal(new Mm2(60_001, 47_000), stroke.Points[^1]);
         Assert.Equal(offTheLine, stroke.Spans.Skip(1).Select(span => span.Primitive));
     }
 
     [Theory]
     [InlineData(0, 1)]
-    [InlineData(60, 59_999)]
-    [InlineData(200, 199_999)]
+    [InlineData(60, 60_001)]
+    [InlineData(128, 127_999)]
     public void APointOnALineBetweenCells_StaysInsideTheMap(float x, int expected)
     {
         ClickAt(x, Z);

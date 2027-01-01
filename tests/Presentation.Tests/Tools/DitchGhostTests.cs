@@ -123,7 +123,7 @@ public class DitchGhostTests
 
         var trace = Assert.Single(ghost.View!.Answer!.Traces);
         Assert.Equal(
-            [40_000, 50_000, 60_000], trace.Stroke.Points.ToArray().Select(point => point.Position.X));
+            [40_001, 50_000, 60_000], trace.Stroke.Points.ToArray().Select(point => point.Position.X));
         Assert.Equal([new Primitive(500), default], trace.Stroke.Primitives.ToArray());
     }
 
@@ -139,7 +139,7 @@ public class DitchGhostTests
 
         var piece = Assert.Single(_ghost.Pieces);
         Assert.Equal(PlanMarkClass.Unknown, piece.Class);
-        Assert.Equal(60_000, _ghost.Vertices.Max(vertex => vertex.X));
+        Assert.Equal(60_001, _ghost.Vertices.Max(vertex => vertex.X));
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class DitchGhostTests
         Frames();
 
         Assert.Equal(PlanMarkClass.Buildable, Assert.Single(_ghost.Pieces).Class);
-        Assert.Equal(54_000, _ghost.Vertices.Max(vertex => vertex.X));
+        Assert.Equal(54_001, _ghost.Vertices.Max(vertex => vertex.X));
     }
 
     [Fact]

@@ -152,12 +152,12 @@ public class DitchOptionsTests
         Assert.Equal(4_500, _plan.CurrentPlanStroke.Bed!.Value.IntakeDepth);
     }
 
-    // Story 015f. Cells are two metres wide: from 0 to 1 there is no face yet.
+    // Story 015f. With both points in one cell there is no face yet.
     [Fact]
     public void ANewSizeWithNoFaceYet_SizesTheWholeStroke_AndUndoGivesTheSizeBack()
     {
         _ditch.ShallowIntake();
-        Draw(0, 1);
+        DrawInsideACell();
         _ditch.Deepen();
 
         _plan.PlacePoint(10, 0);
@@ -182,7 +182,7 @@ public class DitchOptionsTests
     public void ANewSizeWithNoFaceYet_WithACurveOfTwoArcs_IsStillOneStrokeAndOneStep()
     {
         _ditch.ShallowIntake();
-        Draw(0, 1);
+        DrawInsideACell();
         _ditch.Deepen();
 
         Assert.Null(_plan.Click(ClickShape.TwoArcs, 30));
@@ -443,6 +443,13 @@ public class DitchOptionsTests
         {
             _plan.PlacePoint(x, 0);
         }
+    }
+
+    // Cells are two metres wide.
+    private void DrawInsideACell()
+    {
+        _plan.PlacePoint(0.2, 1);
+        _plan.PlacePoint(1.8, 1);
     }
 
     private Action Button(string name) =>

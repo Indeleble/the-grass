@@ -30,7 +30,7 @@ public sealed record DitchTrace(
 /// <summary>The trace that was cut, by its place in the plan, and the point both share.</summary>
 public sealed record DitchCutPoint(int Trace, Mm2 At);
 
-/// <summary>The highest bed a ditch may have at its end nearest to a point, in units of elevation.</summary>
+/// <summary>The highest bed a ditch may have where it goes by a point, in units of elevation.</summary>
 internal readonly record struct DitchBedLimit(Mm2 At, int BedUnits);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
@@ -87,7 +87,7 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         {
             previews[source] = [];
             var parts = PartsOf(plan.Traces[source], holes, terrain);
-            Limit(parts, plan.Traces[source].CutFrom, previews);
+            Limit(parts, plan.Traces[source].CutFrom, previews, joints);
             foreach (var part in parts)
             {
                 var preview = PreviewOf(part, survey, joints) with { Source = source };
@@ -131,32 +131,19 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         return order;
     }
 
-    // Only the ditch that reaches the shared point is limited, by the bed of the end of the cut one nearest to it: in a
-    // mouth, that of its face on the shore.
-    private static void Limit(List<Part> parts, DitchCutPoint? from, List<DitchTracePreview>[] previews)
+    // Only one ditch of the trace is limited: the one that goes by the shared point, or else the one that gets nearest.
+    private static void Limit(
+        List<Part> parts, DitchCutPoint? from, List<DitchTracePreview>[] previews, DitchJoints joints)
     {
-        if (from is null)
+        if (from is null || parts.Count == 0 || joints.LimitAt(from.At, previews[from.Trace]) is not { } limit)
         {
             return;
         }
 
-        var tips = previews[from.Trace]
-            .Where(preview => !preview.Levels.IsEmpty)
-            .SelectMany(preview => new[]
-            {
-                (At: preview.Stroke.Points[0].Position, Bed: preview.Levels[0].Bed.Units),
-                (At: preview.Stroke.Points[^1].Position, Bed: preview.Levels[^1].Bed.Units),
-            })
-            .ToArray();
-        if (tips.Length == 0 || parts.Count == 0)
-        {
-            return;
-        }
-
-        var limit = new DitchBedLimit(from.At, tips.MinBy(tip => DitchJoints.SquaredDistance(tip.At, from.At)).Bed);
-        var nearest = Enumerable.Range(0, parts.Count)
-            .MinBy(place => DitchJoints.SquaredDistanceToTips(parts[place].Trace.Stroke, from.At));
-        parts[nearest] = parts[nearest] with { Trace = parts[nearest].Trace with { Limit = limit } };
+        var limited = Enumerable.Range(0, parts.Count).MinBy(place => (
+            joints.GoesBy(parts[place].Trace.Stroke, from.At) ? 0 : 1,
+            DitchJoints.SquaredDistanceToTips(parts[place].Trace.Stroke, from.At)));
+        parts[limited] = parts[limited] with { Trace = parts[limited].Trace with { Limit = limit } };
     }
 
     // Whole or nothing (rule 27): a plan with a trace that cannot be built sends none.

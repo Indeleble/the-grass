@@ -59,6 +59,9 @@ public sealed class ToolPlan : IToolPlanSlot
     /// <summary>Gives the plan who says which sub-tool is active; without it, the first one registered is.</summary>
     public void FollowSubTool(Func<SubTool> active) => _rules.Follow = active;
 
+    /// <summary>The corner of the map away from its origin; null while nobody says it.</summary>
+    internal Mm2? FarCorner { get; set; }
+
     /// <summary>The sub-tool of what the plan holds; null while it is empty.</summary>
     public SubTool? SubTool => _history.Drawn;
 
@@ -305,8 +308,22 @@ public sealed class ToolPlan : IToolPlanSlot
         return true;
     }
 
-    private string? Place(Mm2 point, Anchor anchor, PlanSpan span)
+    /// <summary>The point a click there places. What runs over the faces between cells never has one on a line of the
+    /// grid: two strokes that share it there would each keep to its cell and leave the face between them out. It goes a
+    /// millimetre into the cell the line belongs to. A curve has to be fitted to this point.</summary>
+    internal Mm2 Placed(Mm2 point) => _rules.Of(_content.CurrentSubTool ?? _rules.Active) is { NeedsAFace: true }
+        ? new(OffTheLines(point.X, FarCorner?.X), OffTheLines(point.Z, FarCorner?.Z))
+        : point;
+
+    // The far edge of the map is a line with no cell beyond it.
+    private static int OffTheLines(int millimetres, int? farEdge) =>
+        millimetres % GridResolve.CellSizeMm != 0 ? millimetres
+        : millimetres == farEdge ? millimetres - 1
+        : millimetres + 1;
+
+    private string? Place(Mm2 clicked, Anchor anchor, PlanSpan span)
     {
+        var point = Placed(clicked);
         if (RefusalOf(point) is { } reason)
         {
             return reason;

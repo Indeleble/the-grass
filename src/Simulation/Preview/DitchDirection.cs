@@ -64,7 +64,7 @@ internal static class DitchDirection
         }
 
         var areAsHigh = grounds[0].Units == grounds[^1].Units;
-        if (areAsHigh && !ahead.IsLevel && trace.IntakeDepthUnits is not null && joints.Of(trace).Continues)
+        if (areAsHigh && !ahead.IsLevel && trace.IntakeDepthUnits is not null && joints.Of(trace).IsFixedByAnother)
         {
             var walked = Downhill(Untouched(trace), survey, joints).Trace;
 
@@ -82,7 +82,7 @@ internal static class DitchDirection
     /// <param name="built">The trace as it is built.</param>
     public static int? JointIntakeOf(DitchTrace trace, Run built, DitchSurvey survey, DitchJoints joints)
     {
-        if (!joints.Of(trace).Continues)
+        if (!joints.Of(trace).IsFixedByAnother)
         {
             return null;
         }
@@ -142,7 +142,8 @@ internal static class DitchDirection
         };
     }
 
-    // As the player chose, or else by its ends: a ditch that carries on from another never is by itself.
+    // As the player chose, or else by its ends: a ditch that carries on from another never is by itself. With a mouth
+    // where it was cut it carries on from the water, not from the other ditch.
     private static bool IsLevel(DitchTrace trace, DitchJoint joint, IReadOnlyList<Elevation> grounds) =>
         trace.AtLevel ?? (!joint.Continues && IsLevelByItsEnds(trace, grounds));
 

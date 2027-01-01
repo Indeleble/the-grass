@@ -304,9 +304,10 @@ public sealed class RoadToolInput : IPlanModes
             return [];
         }
 
-        if (Curving?.FitTo(_plan, end) is not { } fit)
+        var placed = _plan.Placed(end);
+        if (Curving?.FitTo(_plan, placed) is not { } fit)
         {
-            return [new FittedPart(end, default, false)];
+            return [new FittedPart(placed, default, false)];
         }
 
         return fit.Count switch
@@ -361,17 +362,18 @@ public sealed class RoadToolInput : IPlanModes
     // A point too close to the last one is refused by the plan itself; nothing to tell here (018a-2 shows why).
     private void Add(Mm2 point, Anchor anchor)
     {
+        var placed = _plan.Placed(point);
         if (NextClickArms)
         {
             _plan.Arm(point);
         }
-        else if (Curving?.FitTo(_plan, point) is not { } fit)
+        else if (Curving?.FitTo(_plan, placed) is not { } fit)
         {
-            _plan.PlacePoint(point, anchor);
+            _plan.PlacePoint(placed, anchor);
         }
         else if (fit.HasSolution)
         {
-            _plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, CurveDrawing.EndAnchor(fit, point, anchor));
+            _plan.PlaceCurve(fit[0], fit.Count > 1 ? fit[1] : null, CurveDrawing.EndAnchor(fit, placed, anchor));
         }
 
         FinishWholeFootbridge();
