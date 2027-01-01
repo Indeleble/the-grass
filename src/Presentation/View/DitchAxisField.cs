@@ -23,8 +23,6 @@ public readonly record struct DitchAxisSettings(int SampleMm, int MarginMm, int 
 /// </summary>
 public sealed class DitchAxisField
 {
-    private const int Turns = 4;
-
     private readonly DitchAxisSettings _settings;
     private readonly DitchMirror _mirror;
     private readonly int _chunkSideMm;
@@ -154,7 +152,8 @@ public sealed class DitchAxisField
                 .Where(other => shape.ComesWithin(other, shape.RadiusMm + other.RadiusMm + reach, _settings.SampleMm))
                 .Select(other => other.Turn)
                 .ToHashSet();
-            shape.Turn = Enumerable.Range(0, Turns).FirstOrDefault(turn => !taken.Contains(turn), Turns - 1);
+            shape.Turn = Enumerable.Range(0, DitchAxisRuling.Turns)
+                .FirstOrDefault(turn => !taken.Contains(turn), DitchAxisRuling.Turns - 1);
             kept.Add(shape);
         }
 

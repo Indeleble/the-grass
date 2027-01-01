@@ -27,6 +27,7 @@ public readonly record struct DitchAxisSample(ushort Offset, ushort Way, ushort 
     private const int QuarterTurn = 4_096;
     private const int HalfWidthUnitMm = 5;
     private const int GoesOnBit = 128;
+    private const int WidestHalf = GoesOnBit - 1;
     private const double PastUnitMm = 5;
     private const double PastReachMm = 600;
 
@@ -41,7 +42,9 @@ public readonly record struct DitchAxisSample(ushort Offset, ushort Way, ushort 
         var past = measure.PastMm < -PastReachMm
             ? 0
             : 1 + Math.Min(byte.MaxValue - 1, (int)Math.Round((measure.PastMm + PastReachMm) / PastUnitMm));
-        var shape = (int)(radiusMm / HalfWidthUnitMm) | (measure.GoesOn ? GoesOnBit : 0) | (past << 8);
+        // A width or a margin that does not fit its bits stops at their most, and does not spill into the others.
+        var shape = Math.Min((int)(radiusMm / HalfWidthUnitMm), WidestHalf) | (measure.GoesOn ? GoesOnBit : 0)
+            | (past << 8);
 
         return new DitchAxisSample(
             (ushort)Math.Clamp(Math.Round(measure.OffsetMm * OffsetUnitsPerMm) + OffsetZero, 0, ushort.MaxValue),
@@ -50,7 +53,7 @@ public readonly record struct DitchAxisSample(ushort Offset, ushort Way, ushort 
 
     // So that a ray does not jump over a ditch that no sample around it draws.
     internal static DitchAxisSample Nearby(double edgeMm, int marginMm) =>
-        new(0, 0, (ushort)((1 + (int)((marginMm - Math.Min(edgeMm, marginMm)) / 10)) << 8), 0);
+        new(0, 0, (ushort)(Math.Min(byte.MaxValue, 1 + (int)((marginMm - Math.Min(edgeMm, marginMm)) / 10)) << 8), 0);
 }
 
 /// <summary>The field of the ditches over one chunk.</summary>
@@ -76,7 +79,8 @@ public sealed class DitchAxisTile
 /// </summary>
 internal sealed class DitchAxisRuling
 {
-    private const int Turns = 4;
+    /// <summary>How many ditches near one another are told apart.</summary>
+    public const int Turns = 4;
 
     private readonly DitchAxisSettings _settings;
     private readonly int _perSide;
@@ -98,11 +102,14 @@ internal sealed class DitchAxisRuling
     /// <returns>Null when no ditch comes within the margin of the chunk.</returns>
     public DitchAxisTile? Make(long westMm, long northMm, IReadOnlyList<DitchAxisShape> shapes)
     {
+        // Only where its samples lie is taken from the chunk of the other field, which has a bank of its own.
+        var chunk = new DugChunk(
+            westMm, northMm, _perSide, new DugFieldSettings(_settings.SampleMm, _settings.MarginMm, 0, 0));
         Array.Clear(_nearest);
         var isReached = false;
         foreach (var shape in shapes)
         {
-            isReached |= Offer(shape, westMm, northMm);
+            isReached |= Offer(shape, in chunk);
         }
 
         if (!isReached)
@@ -110,13 +117,14 @@ internal sealed class DitchAxisRuling
             return null;
         }
 
-        Choose(westMm, northMm);
+        Choose(in chunk);
 
         return Encode();
     }
 
-    private bool Offer(DitchAxisShape shape, long westMm, long northMm)
+    private bool Offer(DitchAxisShape shape, in DugChunk chunk)
     {
+        var (westMm, northMm) = (chunk.WestMm, chunk.NorthMm);
         var reach = shape.RadiusMm + _settings.MarginMm;
         var side = (long)(_perSide - 1) * _settings.SampleMm;
         if (shape.East + reach < westMm || shape.West - reach > westMm + side
@@ -128,24 +136,30 @@ internal sealed class DitchAxisRuling
         var isReached = false;
         for (var chord = 0; chord < shape.ChordCount; chord++)
         {
-            isReached |= OfferChord(shape, chord, westMm, northMm, reach);
+            isReached |= OfferChord(shape, chord, in chunk);
         }
 
         return isReached;
     }
 
-    private bool OfferChord(DitchAxisShape shape, int chord, long westMm, long northMm, double reach)
+    private bool OfferChord(DitchAxisShape shape, int chord, in DugChunk chunk)
     {
         var (from, to) = shape.Ends(chord);
-        var (west, east) = Between(Math.Min(from.X, to.X) - reach, Math.Max(from.X, to.X) + reach, westMm);
-        var (north, south) = Between(Math.Min(from.Z, to.Z) - reach, Math.Max(from.Z, to.Z) + reach, northMm);
+        var reach = (long)Math.Ceiling(shape.RadiusMm) + _settings.MarginMm;
+        if (!chunk.Square.IsReachedBy(from, to, reach))
+        {
+            return false;
+        }
+
+        var (west, east) = chunk.SamplesBetween(Math.Min(from.X, to.X) - reach, Math.Max(from.X, to.X) + reach, chunk.WestMm);
+        var (north, south) = chunk.SamplesBetween(Math.Min(from.Z, to.Z) - reach, Math.Max(from.Z, to.Z) + reach, chunk.NorthMm);
         var isReached = false;
         for (var z = north; z <= south; z++)
         {
             for (var x = west; x <= east; x++)
             {
                 var squared = shape.SquaredToAxis(
-                    chord, westMm + ((long)x * _settings.SampleMm), northMm + ((long)z * _settings.SampleMm));
+                    chord, chunk.WestMm + ((long)x * chunk.SampleMm), chunk.NorthMm + ((long)z * chunk.SampleMm));
                 if (squared > reach * reach)
                 {
                     continue;
@@ -163,13 +177,9 @@ internal sealed class DitchAxisRuling
         return isReached;
     }
 
-    // The last is before the first when there are none.
-    private (int First, int Last) Between(double min, double max, long origin) => (
-        (int)Math.Clamp(Math.Ceiling((min - origin) / _settings.SampleMm), 0, _perSide),
-        (int)Math.Clamp(Math.Floor((max - origin) / _settings.SampleMm), -1, _perSide - 1));
-
-    private void Choose(long westMm, long northMm)
+    private void Choose(in DugChunk chunk)
     {
+        var (westMm, northMm) = (chunk.WestMm, chunk.NorthMm);
         for (var i = 0; i < _chosen.Length; i++)
         {
             var (x, z) = (i % _perSide, i / _perSide);
