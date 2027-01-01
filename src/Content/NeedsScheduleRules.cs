@@ -69,7 +69,9 @@ internal sealed class NeedsScheduleRules : ICrossValidator
             yield break;
         }
 
-        var rest = Objects(needs, "needs").FirstOrDefault(need => SourceOf(need).Kind == NeedSourceKind.Activity);
+        // Only a level wears: a condition with a source is rejected by the rules of the needs.
+        var rest = Objects(needs, "needs")
+            .FirstOrDefault(need => NeedsRules.IsLevel(need) && SourceOf(need).Kind == NeedSourceKind.Activity);
         var hours = sleeping.Sum(slot => slot.Duration) / (decimal)SecondsPerHour;
         if (rest is not null && NumberOf(needs, "rest_recovery_per_h") * hours < NumberOf(rest, "wear_per_h") * (24 - hours))
         {
@@ -142,7 +144,7 @@ internal sealed class NeedsScheduleRules : ICrossValidator
         private IEnumerable<ContentError> UnknownNeeds(FileReport report, JsonObject needs)
         {
             var known = Objects(needs, "needs")
-                .Where(need => TextOf(need, "kind") == "level")
+                .Where(NeedsRules.IsLevel)
                 .Select(need => TextOf(need, "id"))
                 .ToList();
             return values["covers"]!.AsArray()

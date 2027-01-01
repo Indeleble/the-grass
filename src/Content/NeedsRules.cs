@@ -50,7 +50,7 @@ internal sealed class NeedsRules : ICrossValidator
         {
             yield return report.At($"{pointer}/lethal", $"need '{id}': it has no cause of death, so it cannot be lethal");
         }
-        else if (TextOf(need, "kind") != "level")
+        else if (!IsLevel(need))
         {
             yield return report.At($"{pointer}/lethal", $"need '{id}': it has no level to run out of, so it cannot be lethal");
         }
@@ -62,12 +62,18 @@ internal sealed class NeedsRules : ICrossValidator
 
     private static IEnumerable<ContentError> NeedErrors(FileReport report, JsonObject need, string pointer, int step)
     {
-        if (TextOf(need, "kind") != "level")
+        var id = TextOf(need, "id");
+        if (!IsLevel(need))
         {
+            // The schedule and the simulation would take it for a need to be served.
+            if (need.ContainsKey("source"))
+            {
+                yield return report.At($"{pointer}/source", $"need '{id}': it has no level to give back, so it has no source");
+            }
+
             yield break;
         }
 
-        var id = TextOf(need, "id");
         var shortage = NumberOf(need, "shortage_threshold");
         var urgent = NumberOf(need, "urgent_threshold");
         if (urgent <= shortage)
@@ -95,6 +101,8 @@ internal sealed class NeedsRules : ICrossValidator
             yield return error;
         }
     }
+
+    internal static bool IsLevel(JsonObject need) => TextOf(need, "kind") == "level";
 
     // A condition may omit 'lethal'; the typing reads the lethal hours only when this holds.
     internal static bool IsLethal(JsonObject need) => need["lethal"]?.GetValue<bool>() == true;
@@ -131,12 +139,12 @@ internal sealed class NeedsRules : ICrossValidator
     }
 
     // Sleeping is the only activity that recovers a level, and it recovers one: the first declared.
-    // Apart from the other rules because a condition may declare a source too.
+    // A condition with a source has its own error.
     private static IEnumerable<ContentError> ActivityErrors(FileReport report, JsonObject root)
     {
         var served = Objects(root, "needs")
-            .Select((need, index) => (Id: TextOf(need, "id"), Source: SourceOf(need), Index: index))
-            .Where(entry => entry.Source.Kind == NeedSourceKind.Activity)
+            .Select((need, index) => (Need: need, Id: TextOf(need, "id"), Source: SourceOf(need), Index: index))
+            .Where(entry => IsLevel(entry.Need) && entry.Source.Kind == NeedSourceKind.Activity)
             .ToList();
 
         // A source without a name has its own error.
