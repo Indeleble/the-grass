@@ -2,10 +2,28 @@
 
 Revisión independiente, solo lectura, sesión `r1374-revision-004`, 2027-01-01. Diff `main...sesion/r1373-calidad-004`.
 
-Commit revisado: af4b7ebc28c2526f86328630b3d0ed9f3fb53007
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 4
-Deuda solucionable pendiente: 1
+Repaso independiente de los arreglos (`af4b7ebc2..9faf369b2`), sesión `r1377-repaso-004`, 2027-01-01.
+
+Commit revisado: 9faf369b247f4cebe45d88bca447b44874443817
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+
+## Repaso de los arreglos
+- **H1, cerrado.** La llamada al catálogo ocupa el argumento entero (`SourceLiteralScanner.cs`, `CatalogueText`). Sonda de la expresión con 15 argumentos: rechaza los 9 que unen, encadenan o envuelven algo (`+`, `??`, `.Replace(…)`, `[…]`, `is … ? :`, paréntesis exteriores) y acepta los 6 legítimos, también con paréntesis anidados y en varias líneas.
+- **H2, cerrado.** `Path.GetRandomFileName` está en la lista, con su caso.
+- **H3, cerrado.** Están todos los tipos pedidos, también `async void`, cada uno con su caso. Además `XElement.Load`, `XmlWriter.Create` y `Assembly.LoadFile`.
+- **H4, cerrado.** Están los ocho métodos, otros de la misma familia y `SetText("x")` sin receptor, cada uno con su caso.
+- **TD-199, pagada** en commits aparte: un texto de depuración marcado sin revisar, o uno revisado que ya no existe, hace fallar el test.
+- **Orden y alcance:** los dos commits de test van antes que los suyos de implementación; la ficha anota fallos de aserción (no repetidos en este repaso). La fusión de `main` no trae código.
+- **Pruebas sobre la punta:** rápidas, Presentation 4269 de 4269 y Simulation 12850 pasan y 1 omitido; lentas de `Architecture` en Release, 6 de 6 en Simulation (Presentation no tiene). `comprobar-antes-de-revisar` y `comprobar-historia`: sin avisos; tests aflojados, sin indicios.
+
+Queda apuntado, para la principal:
+- **TD-197** (M): no cabe en esta historia; darle historia `Lista`.
+- **TD-198 y TD-199**: cerrarlas en el registro al integrar.
+- **Test intermitente** `TerrainPublisherTests.Publish_AStepOnItsWarmPath_AllocatesNothingPerChunk`: es anterior a la rama, no se ha repetido y queda en `tests/suite-de-regresion.md`. Pista sin comprobar: `src/Simulation/Publication` usa `ArrayPool`, que puede soltar sus búferes con poca memoria libre. Si vuelve a fallar, historia de arreglo.
+
+Lo que sigue es la primera revisión (sobre `af4b7ebc2`), tal como se escribió.
 
 ## Hallazgos
 
