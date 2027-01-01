@@ -47,7 +47,6 @@ public sealed class DitchPlanController
     private readonly DitchConfirmation _confirmation;
 
     private long _askedVersion = -1;
-    private long _askedQueuedVersion;
     private CaptureSignature _askedSignature;
     private bool _stale;
 
@@ -143,7 +142,7 @@ public sealed class DitchPlanController
             return;
         }
 
-        if (HasArrived(_region) && (IsAnotherPlan() || (_stale && WhatItReadsChanged())))
+        if (HasArrived(_region) && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
         {
             Ask();
         }
@@ -324,13 +323,10 @@ public sealed class DitchPlanController
 
     private void Ask()
     {
-        (_askedVersion, _askedQueuedVersion) = (Plan.Version, QueuedVersion);
+        _askedVersion = Plan.Version;
         _askedSignature = _capture.Signature(_chunks.AsSpan());
         _seen.Request(ToolId, Plan.Version, Assemble()!.Plan, LatestCapture());
     }
-
-    // An order that leaves the queue changes what is evaluated without touching the plan.
-    private bool IsAnotherPlan() => _askedVersion != Plan.Version || _askedQueuedVersion != QueuedVersion;
 
     private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
 
