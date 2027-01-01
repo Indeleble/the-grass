@@ -173,6 +173,59 @@ public sealed partial class DitchPlanEvaluatorTests
         Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
+    // Over a hollow, the way that starts away from the joint digs less but gets to it below the old bed.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Evaluate_WithBothEndsAsHigh_TakesTheWayWithoutAStepThoughItDigsMore(bool eastwards)
+    {
+        var hollow = Cell(eastwards ? 10 : 2, 5);
+        var world = new World(height: cell => cell == hollow ? Ground - 3_000 : Ground);
+        BuildFlat(world, Middle(), LevelDepth);
+
+        var preview = Assert.Single(world.Evaluate(
+            FlatTrace(eastwards ? EastOfTheMiddle() : WestOfTheMiddle(), DepthUnits)));
+
+        Assert.Equal(OldBed, BedAt(preview, Shape.EastFace(Cell(eastwards ? 8 : 3, 5))));
+        Assert.True(world.Send(preview.Order!.Value).Applied);
+    }
+
+    // The bed of the western one is above the ground of the new one, or 4.9 cm under it.
+    [Theory]
+    [InlineData(Ground + 4_000)]
+    [InlineData(Ground + 2_510)]
+    public void Evaluate_WithTheHighJointOutOfReach_MatchesTheLowOne(int westGround)
+    {
+        var world = new World(height: cell => (cell.Value % Side) switch
+        {
+            <= 4 => westGround,
+            <= 6 => Ground + 1_000,
+            _ => Ground,
+        });
+        BuildFlat(world, WestOfTheMiddle(), 2_000);
+        BuildFlat(world, EastOfTheMiddle(), LevelDepth);
+
+        var preview = Assert.Single(world.Evaluate(FlatTrace(Middle(), DepthUnits)));
+
+        Assert.Equal(Shape.EastFace(Cell(7, 5)), preview.Levels[^1].Face);
+        AssertLevel(preview, OldBed);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
+    }
+
+    [Fact]
+    public void Evaluate_AtLevelChosen_TheLevelRulesOverTheJoint()
+    {
+        var world = new World();
+        BuildFlat(world, Middle(), LevelDepth);
+
+        var preview = Assert.Single(world.Evaluate(
+            FlatTrace(EastOfTheMiddle(), DepthUnits) with { AtLevel = true }));
+
+        Assert.True(preview.IsLevel);
+        AssertLevel(preview, Ground - DepthUnits);
+        Assert.True(world.Send(preview.Order!.Value).Applied);
+    }
+
     [Fact]
     public void Evaluate_ContinuingADitchOfTheSamePlan_TakesItsBedToo()
     {
