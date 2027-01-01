@@ -22,7 +22,7 @@ public sealed class BetweenStepsView : ISimulationView
     private readonly Func<bool> _isTimeStopped;
 
     // The interest last declared, and whether it may not have been published yet. With time running the next step
-    // publishes it; the flag stays, and the world tells, once paused, whether that step did.
+    // publishes it, except a full snapshot; the flag stays, and the world tells, once paused, whether that step did.
     private ViewInterest? _declared;
     private bool _isUnpublished;
 
@@ -32,7 +32,8 @@ public sealed class BetweenStepsView : ISimulationView
     /// <param name="view">The view of the game, which this hands every call over to.</param>
     /// <param name="runner">Who runs the publication on the simulation thread (ADR-0002 D7).</param>
     /// <param name="world">The world whose last step is published again.</param>
-    /// <param name="isTimeStopped">Whether time is asked not to run; with it running, the next step publishes.</param>
+    /// <param name="isTimeStopped">Whether time is asked not to run; with it running, the next step publishes all but a
+    /// full snapshot.</param>
     public BetweenStepsView(
         ISimulationView view, ISimulationRunner runner, SimulationWorld world, Func<bool> isTimeStopped)
     {
@@ -93,7 +94,8 @@ public sealed class BetweenStepsView : ISimulationView
     }
 
     // Once, as the threaded runner does to whoever asked: the view then goes on delivering. The interest is not asked
-    // for again in the pause, so a publisher that keeps failing does not throw every frame; the next step publishes it.
+    // for again, so a publisher that keeps failing does not throw every frame; the next step publishes it, except a full
+    // snapshot, which no step builds.
     private void ThrowWhatTheLastRequestThrew()
     {
         var finished = Publishing;
