@@ -83,6 +83,4 @@ En la hierba no lo propongo: serían datos para cada uno de los cuatro millones 
 
 ## Preguntas abiertas
 1. **Decidido (2027-01-01): sí,** una fecha y una causa por planta. **Pendiente de diseñar (idea del usuario):** esa información solo se obtiene si un colono con la especialización suficiente ha intervenido o investigado esa planta; el conocimiento se liga a la tecnología y a las capacidades de la colonia (con colonos/maestría y técnicas).
-2. [PREGUNTA] ¿Hasta dónde llega la explicación?
-   - **A (recomendada):** hasta lo que le falta a la planta y dónde está el sitio más húmedo que alcanza. Quién se llevó el agua lo descubre el jugador mirando.
-   - B: hasta el origen («la acequia se secó al abrir otra arriba»). Más claro, pero resuelve el misterio y obliga a seguir el agua hacia atrás.
+2. **Decidido (2027-01-01):** la explicación llega a lo que le falta a la planta y a dónde está el sitio más húmedo que alcanza; quién se llevó el agua lo descubre el jugador mirando.
