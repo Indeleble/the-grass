@@ -161,6 +161,12 @@ public sealed class CodeSizeTests
         Assert.Equal(here.Key, moved.Key);
     }
 
+    [Fact]
+    public void LocalFunction_OfATopLevelProgram_IsMeasured() =>
+        Assert.Equal(
+            "<top-level>/L(int, int, int, int, int)",
+            Assert.Single(Scan($"void L({Parameters(5)}) {{ }}")).Key);
+
     // CA-H001-3
     [Fact]
     public void Baseline_WithTheSameFigure_Passes() =>
