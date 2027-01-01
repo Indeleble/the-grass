@@ -58,7 +58,7 @@ try {
     $projectDir = $env:CLAUDE_PROJECT_DIR
     if ([string]::IsNullOrEmpty($projectDir)) { $projectDir = $data.cwd }
     $projectNorm = ($projectDir -replace '\\', '/').TrimEnd('/')
-    $normalized = $filePath -replace '\\', '/'
+    $normalized = [System.IO.Path]::GetFullPath($filePath) -replace '\\', '/'
 
     if (-not $normalized.StartsWith($projectNorm + '/', [StringComparison]::OrdinalIgnoreCase)) { exit 0 }
     $relative = $normalized.Substring($projectNorm.Length + 1)
