@@ -77,7 +77,7 @@ Nada.
 - `AStrokeAcrossATrench_GivesTwoMarksWithAGapBetweenThem`: `Expected 2 · Actual 0`.
 - `NextToTheCursor_…`: `Expected "0.5 × 0.5 m · 0 %" · Actual null`.
 **Verde final**: `dotnet test TheGrass.sln --filter "Category!=Slow" -m:1`: Presentation 4009 y Simulation 12321 en verde (1 omitida). `dotnet build` sin avisos y `dotnet format --verify-no-changes` limpio. Ni datos ni simulación cambian: sin lentas ni hash. `comprobar-deuda.ps1 -Rama`: nada.
-**Commits**: refactor `f5dbf37ae`, test `2909d4612`, feat `2ddc05c84`.
+**Commits**: refactor `f5dbf37ae`, test `2909d4612`, feat `2ddc05c84`; `refactor` `dc844b5c6` (solo tres `using` sin uso; build y los 31 tests de acequias repetidos en verde).
 **Capturas**: pendientes, las toma la principal (las cinco). No se ha probado en el juego.
 
 ## Definición de hecho (copiada de CLAUDE.md)
