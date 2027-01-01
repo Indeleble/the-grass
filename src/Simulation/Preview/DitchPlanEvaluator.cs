@@ -17,7 +17,21 @@ namespace TheGrass.Simulation.Preview;
 /// <param name="AtLevel">Whether the player wants its whole bed at one height, its depth under the lowest ground it
 /// runs on, with neither intake nor slope; null to leave it to its ends.</param>
 public sealed record DitchTrace(
-    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null, bool? AtLevel = null);
+    Stroke Stroke, int TypeId, DitchProfile Profile, Ratio Slope, int? IntakeDepthUnits = null, bool? AtLevel = null)
+{
+    /// <summary>The cut it was born from: a change of width or depth halfway along a trace (trace tools rule 32).</summary>
+    public DitchCutPoint? CutFrom { get; init; }
+
+    /// <summary>The bed it must not be above where it touches the one it was cut from, once that one is worked out.
+    /// </summary>
+    internal DitchBedLimit? Limit { get; init; }
+}
+
+/// <summary>The trace that was cut, by its place in the plan, and the point both share.</summary>
+public sealed record DitchCutPoint(int Trace, Mm2 At);
+
+/// <summary>The highest bed a ditch may have where it goes by a point, in units of elevation.</summary>
+internal readonly record struct DitchBedLimit(Mm2 At, int BedUnits);
 
 /// <summary>The traces of a ditch plan, in drawing order.</summary>
 public sealed record DitchPlan(ImmutableArray<DitchTrace> Traces);
@@ -68,21 +82,68 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var survey = new DitchSurvey(types, terrain, faces);
         var holes = new DitchHoles(capture, terrain);
         var joints = new DitchJoints(types, capture, holes);
-        var previews = ImmutableArray.CreateBuilder<DitchTracePreview>(plan.Traces.Length);
-        for (var source = 0; source < plan.Traces.Length; source++)
+        var previews = new List<DitchTracePreview>[plan.Traces.Length];
+        foreach (var source in CutOnesFirst(plan.Traces))
         {
-            foreach (var part in PartsOf(plan.Traces[source], holes, terrain))
+            previews[source] = [];
+            var parts = PartsOf(plan.Traces[source], holes, terrain);
+            Limit(parts, plan.Traces[source].CutFrom, previews, joints);
+            foreach (var part in parts)
             {
                 var preview = PreviewOf(part, survey, joints) with { Source = source };
                 planned.UnionWith(preview.Order?.Faces ?? []);
                 joints.Plan(preview.Order is null ? [] : preview.Levels);
-                previews.Add(preview);
+                previews[source].Add(preview);
             }
         }
 
-        var traces = previews.ToImmutable();
+        ImmutableArray<DitchTracePreview> traces = [.. previews.SelectMany(parts => parts)];
 
         return new(traces, CommandOf(traces));
+    }
+
+    // Drawing order, but a trace after the one it was cut from: reopening that one leaves it later in the plan.
+    private static List<int> CutOnesFirst(ImmutableArray<DitchTrace> traces)
+    {
+        var order = new List<int>(traces.Length);
+        var taken = new bool[traces.Length];
+        void Take(int source)
+        {
+            if (taken[source])
+            {
+                return;
+            }
+
+            taken[source] = true;
+            if (traces[source].CutFrom is { } cut)
+            {
+                Take(cut.Trace);
+            }
+
+            order.Add(source);
+        }
+
+        for (var source = 0; source < traces.Length; source++)
+        {
+            Take(source);
+        }
+
+        return order;
+    }
+
+    // Only one ditch of the trace is limited: the one that goes by the shared point, or else the one that gets nearest.
+    private static void Limit(
+        List<Part> parts, DitchCutPoint? from, List<DitchTracePreview>[] previews, DitchJoints joints)
+    {
+        if (from is null || parts.Count == 0 || joints.LimitAt(from.At, previews[from.Trace]) is not { } limit)
+        {
+            return;
+        }
+
+        var limited = Enumerable.Range(0, parts.Count).MinBy(place => (
+            joints.GoesBy(parts[place].Trace.Stroke, from.At) ? 0 : 1,
+            DitchJoints.SquaredDistanceToTips(parts[place].Trace.Stroke, from.At)));
+        parts[limited] = parts[limited] with { Trace = parts[limited].Trace with { Limit = limit } };
     }
 
     // Whole or nothing (rule 27): a plan with a trace that cannot be built sends none.

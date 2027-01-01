@@ -108,7 +108,7 @@ public class DitchPlanControllerTests
 
         var command = Assert.Single(_ditch.Sent);
         Assert.Equal(
-            [(60_000, 50_000), (40_000, 48_000)],
+            [(60_001, 50_001), (40_001, 48_001)],
             command.Traces.Select(trace => (trace.Points[0].Position.X, trace.Points[^1].Position.X)));
         Assert.Equal(ConfirmationResult.Sent, _ditch.Controller.Outcome!.Result);
         Assert.Equal(PlanState.Empty, _ditch.Plan.State);
@@ -147,7 +147,7 @@ public class DitchPlanControllerTests
         Assert.Empty(_ditch.Sent);
         var outcome = _ditch.Controller.Outcome!;
         Assert.Equal(
-            (ConfirmationResult.Problems, 1, (int?)1, (Mm2?)new Mm2(54_000, 41_000)),
+            (ConfirmationResult.Problems, 1, (int?)1, (Mm2?)new Mm2(54_001, 41_000)),
             (outcome.Result, outcome.ProblemCount, outcome.PartIndex, outcome.Position));
     }
 
@@ -292,16 +292,12 @@ public class DitchPlanControllerTests
         Assert.Empty(_ditch.Plan.Strokes);
     }
 
-    // CE-21: a point on a line between cells is of the cell the stroke leaves or reaches it by, whichever way it goes.
+    // CE-21: a point on a line between cells is of the cell of higher index, whichever way the stroke goes.
     [Theory]
-    [InlineData(40, 41, 38.5, 41)]
     [InlineData(40, 41, 41.5, 41)]
-    [InlineData(41, 40, 41, 38.5)]
     [InlineData(41, 40, 41, 41.5)]
-    [InlineData(40, 40, 38.5, 38.5)]
-    [InlineData(40.5, 41, 42, 41)]
+    [InlineData(40, 40, 41.5, 41.5)]
     [InlineData(41.5, 41, 40, 41)]
-    [InlineData(41, 40.5, 41, 42)]
     [InlineData(41, 41.5, 41, 40)]
     public void FinishStroke_FromOrToTheEdgeOfItsCell_DropsIt(double x, double z, double endX, double endZ)
     {
@@ -315,6 +311,10 @@ public class DitchPlanControllerTests
     }
 
     [Theory]
+    [InlineData(40, 41, 38.5, 41)]
+    [InlineData(41, 40, 41, 38.5)]
+    [InlineData(40.5, 41, 42, 41)]
+    [InlineData(41, 40.5, 41, 42)]
     [InlineData(40, 41, 37.9, 41)]
     [InlineData(40.5, 41, 42.1, 41)]
     [InlineData(41, 40, 41, 37.9)]
@@ -368,7 +368,7 @@ public class DitchPlanControllerTests
         _ditch.ConfirmAndWait();
 
         Assert.Equal(
-            [(50, 40_200, 48_200), (70, 48_200, 58_000)],
+            [(50, 40_200, 48_200), (70, 48_200, 58_001)],
             Assert.Single(_ditch.Sent).Traces.Select(trace =>
                 (trace.Profile.WidthCm, trace.Points[0].Position.X, trace.Points[^1].Position.X)));
     }
@@ -462,13 +462,13 @@ public class DitchPlanControllerTests
         other.ConfirmAndWait();
 
         var trace = Assert.Single(Assert.Single(other.Sent).Traces);
-        Assert.Equal((50, 50_000), (trace.Profile.WidthCm, trace.Points[^1].Position.X));
+        Assert.Equal((50, 50_001), (trace.Profile.WidthCm, trace.Points[^1].Position.X));
     }
 
     // Reopening from the start reverses the stroke (tools rule 11), which says nothing to the ditch.
     [Theory]
-    [InlineData(StrokeEnd.End, 40_000, 60_000)]
-    [InlineData(StrokeEnd.Start, 30_000, 50_000)]
+    [InlineData(StrokeEnd.End, 40_001, 60_001)]
+    [InlineData(StrokeEnd.Start, 30_001, 50_001)]
     public void AReopenedStroke_IsSentAsItIsSeen(StrokeEnd end, int first, int last)
     {
         _ditch.Options.ShallowIntake();
@@ -497,7 +497,7 @@ public class DitchPlanControllerTests
         _ditch.ConfirmAndWait();
 
         var trace = Assert.Single(Assert.Single(_ditch.Sent).Traces);
-        Assert.Equal((40_000, 50_000), (trace.Points[0].Position.X, trace.Points[^1].Position.X));
+        Assert.Equal((40_001, 50_001), (trace.Points[0].Position.X, trace.Points[^1].Position.X));
     }
 
     [Fact]
@@ -514,7 +514,7 @@ public class DitchPlanControllerTests
 
         var outcome = _ditch.Controller.Outcome!;
         Assert.Equal(
-            (ConfirmationResult.Returned, (int?)1, (Mm2?)new Mm2(40_000, 45_000)),
+            (ConfirmationResult.Returned, (int?)1, (Mm2?)new Mm2(40_001, 45_000)),
             (outcome.Result, outcome.PartIndex, outcome.Position));
         Assert.Equal(DitchReasons.CodeOf(DitchReasons.TooDeep, trace: 2), outcome.Reason);
         Assert.Equal(2, _ditch.Plan.Strokes.Count);

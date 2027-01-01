@@ -96,9 +96,9 @@ public sealed class DitchToolFeed : ToolPlanFeed
         {
             _added = parts(end);
         }
-        else if (_added.Count == 0 || _added[0].End != end)
+        else if (Plan.Placed(end) is var placed && (_added.Count == 0 || _added[0].End != placed))
         {
-            _added = [new FittedPart(end, default, false)];
+            _added = [new FittedPart(placed, default, false)];
         }
     }
 

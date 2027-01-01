@@ -64,7 +64,7 @@ internal static class DitchDirection
         }
 
         var areAsHigh = grounds[0].Units == grounds[^1].Units;
-        if (areAsHigh && !ahead.IsLevel && trace.IntakeDepthUnits is not null && joints.Of(trace).Continues)
+        if (areAsHigh && !ahead.IsLevel && trace.IntakeDepthUnits is not null && joints.Of(trace).IsFixedByAnother)
         {
             var walked = Downhill(Untouched(trace), survey, joints).Trace;
 
@@ -82,7 +82,7 @@ internal static class DitchDirection
     /// <param name="built">The trace as it is built.</param>
     public static int? JointIntakeOf(DitchTrace trace, Run built, DitchSurvey survey, DitchJoints joints)
     {
-        if (!joints.Of(trace).Continues)
+        if (!joints.Of(trace).IsFixedByAnother)
         {
             return null;
         }
@@ -111,7 +111,7 @@ internal static class DitchDirection
         var result = survey.Examine(order, checksFaces: false);
         var grounds = result.RunGrounds;
         var joint = joints.Of(trace);
-        var isLevel = trace.AtLevel ?? (!joint.Continues && IsLevelByItsEnds(trace, grounds));
+        var isLevel = IsLevel(trace, joint, grounds);
         if (grounds.Count == 0)
         {
             return new(trace, order, result, isLevel);
@@ -128,12 +128,24 @@ internal static class DitchDirection
             result = Told(result, isLevel, isMatching);
         }
 
+        // A level ditch takes no intake, so the ceiling holds for it whatever was chosen.
+        if ((isLevel || isMatching) && joint.FirstBedUnderTheCeiling(result, order.Slope) is { } lowered)
+        {
+            (order, result) = Pinned(order, lowered, isLevel, survey);
+            result = Told(result, isLevel, isMatching);
+        }
+
         return new(trace, order, result, isLevel)
         {
             MissesJoint = isMatching && joint.IsMissedBy(result.Levels),
             IsMatching = isMatching,
         };
     }
+
+    // As the player chose, or else by its ends: a ditch that carries on from another never is by itself. With a mouth
+    // where it was cut it carries on from the water, not from the other ditch.
+    private static bool IsLevel(DitchTrace trace, DitchJoint joint, IReadOnlyList<Elevation> grounds) =>
+        trace.AtLevel ?? (!joint.Continues && IsLevelByItsEnds(trace, grounds));
 
     // At one height the ditch has no fall, so the bed of the first face is that of all of them.
     private static (DitchTraceOrder Order, DitchSurveyResult Result) Pinned(
