@@ -25,7 +25,7 @@
           "ditch_ray_advance_max_mm": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
           "ditch_tiles_per_frame_max": { "type": "integer", "minimum": 1, "maximum": 2147483647, "x-class": "natural" },
           "ditch_tiles_resident_max": { "type": "integer", "minimum": 1, "maximum": 2047, "x-class": "natural" },
-          "ditch_toe_inset_width_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+          "ditch_toe_inset_width_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.5, "x-class": "natural", "description": "The toe comes in from both sides: beyond half the width the banks cross." },
           "ditch_ray_advance_width_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
           "dug_bank_slope_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "x-class": "natural" },
           "dug_toe_inset_mm": { "type": "integer", "minimum": 0, "maximum": 2147483647, "x-class": "natural" },
