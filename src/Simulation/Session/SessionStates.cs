@@ -128,8 +128,9 @@ internal static class SessionStates
 
     private static LifecycleSubscribers Events(SessionWorldStates states)
     {
-        // Subscribers hear of each death in ordinal order of their ids; each only forgets what it keeps of the dead, until the ADR of the bridge
-        // with resources (story montaje-012) gives the release on death a single owner.
+        // Subscribers hear of each death in ordinal order of their ids; each only forgets what it keeps of the dead.
+        // The release of resources on death has no single owner until the ADR of the bridge with resources
+        // (story montaje-012).
         var needs = new NeedsEventsView(new OnNeeds<NeedsLifecycleEvents>(
             states.Needs,
             (_, parts) => new NeedsLifecycleEvents(

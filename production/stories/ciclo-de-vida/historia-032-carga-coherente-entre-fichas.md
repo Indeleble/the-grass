@@ -7,17 +7,17 @@
 ## Criterios de aceptación
 - [x] CA-H032-1: al final de `Read` se comprueba: pareja recíproca y distinta de uno mismo; madre de una gestación mujer y viva; padre hombre; un fallo da «guardado dañado» con la sección (`InvalidDataException`), sin cambiar el estado.
 - [x] CA-H032-2: tests por regla (pareja A→B con B→C; gestación con madre hombre; padre mujer) que fallan hoy por aserción; el guardado sano carga igual.
-- [x] CA-H032-3: sin cambio de hash en partidas sanas.
+- [x] CA-H032-3: la comprobación de la carga no cambia el hash de una partida sana. (La simulación sí cambia en un caso, ver «Decisiones propias»: la gestación de una madre que muere a mitad de día.)
 
 ## Archivos
 Producción: 1-2 (`LifecycleStateCodec.cs` y, si hace falta, un validador aparte). Recontar contra `main`.
 
 ## Dependencias
-Depende de: ciclo-de-vida 026 (hecha). Registro: `hallazgos-abiertos.md` (r397).
+Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su soak). Registro: `hallazgos-abiertos.md` (r397).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: solo carga)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (La simulación cambia: la gestación se pierde al morir la madre, no al cierre del día. El soak actual no puede verlo, porque su línea base declara ausente `founders` y `settlers.lifecycle` es constante; se espera el mismo hash. Lo cubre `LifecycleDeathTests`.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 

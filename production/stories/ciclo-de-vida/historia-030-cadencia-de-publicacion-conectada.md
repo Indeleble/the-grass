@@ -15,7 +15,7 @@
 Producción: ≤ 4 (`lifecycle.schema.json`/`lifecycle.jsonc`, `LifecycleBinding.cs`, `SettlerPublication.cs`, `PublicationCadence.cs` si traduce). Recontar contra `main`.
 
 ## Dependencias
-Depende de: ciclo-de-vida 026 y publicacion-a-la-vista 008 (hechas). Registro: `hallazgos-abiertos.md` (r397).
+Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su soak) y publicacion-a-la-vista 008 (hecha). Registro: `hallazgos-abiertos.md` (r397).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [x] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

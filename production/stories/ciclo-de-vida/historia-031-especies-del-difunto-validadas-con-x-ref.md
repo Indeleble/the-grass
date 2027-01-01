@@ -14,7 +14,7 @@
 Producción: ≤ 3 (`lifecycle.schema.json`, `LifecycleBinding.cs`, `BaseGameContent.cs`; y `lifecycle.jsonc` solo por el comentario). Recontar contra `main`.
 
 ## Dependencias
-Depende de: ciclo-de-vida 026, registro-de-contenido (hechas). Registro: `hallazgos-abiertos.md` (r397).
+Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su soak) y registro-de-contenido (hecha). Registro: `hallazgos-abiertos.md` (r397).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
