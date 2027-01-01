@@ -39,6 +39,7 @@ public sealed class FolderCyclesTests
 
     // CA-H002-2: an unbound name would be a use that nobody counts.
     [Theory]
+    [Trait("Category", "Slow")]
     [InlineData("Simulation")]
     [InlineData("Presentation")]
     public void Sources_AreBoundWithoutErrors(string assembly)
