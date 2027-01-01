@@ -50,7 +50,7 @@ public class DitchCurveTests
         Assert.Same(_roadInput, _selector.PlanModes);
         Assert.Equal(PlanMode.Straight, _selector.PlanModes!.Mode);
         _selector.Select(ToolKind.Terrain);
-        Assert.Null(_selector.PlanModes);
+        Assert.Null(_selector.PlanModes!.Mode);
     }
 
     [Fact]

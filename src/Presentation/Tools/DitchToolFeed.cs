@@ -27,8 +27,8 @@ public sealed class DitchToolFeed : ToolPlanFeed
     // The region of the ghost, added to what this feed asks of the view under it.
     private readonly CursorRegionView _underneath;
 
-    // What the click at the cursor would add: a straight line to it, kept while it stays on the same millimetre.
-    private FittedPart[] _added = [];
+    // What the click at the cursor would add. A straight line is kept while it stays on the same millimetre.
+    private IReadOnlyList<FittedPart> _added = [];
 
     public DitchToolFeed(ISimulationView view, DitchPlanController controller)
         : this(new CursorRegionView(view), controller)
@@ -84,7 +84,11 @@ public sealed class DitchToolFeed : ToolPlanFeed
         }
 
         var end = ToolPlan.ToMillimetres(point.X, point.Z);
-        if (_added.Length == 0 || _added[0].End != end)
+        if (PartsTo is { } parts)
+        {
+            _added = parts(end);
+        }
+        else if (_added.Count == 0 || _added[0].End != end)
         {
             _added = [new FittedPart(end, default, false)];
         }
