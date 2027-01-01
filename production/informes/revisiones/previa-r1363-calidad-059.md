@@ -2,10 +2,10 @@
 
 > Revisión independiente de solo lectura, sesión `r1366-revision-059`, 2027-01-01. Diff `main...sesion/r1363-calidad-059`, 3 commits.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
 Deuda solucionable pendiente: 0
-Commit revisado: a0112ee195bf343b71671722dfd187b90fbe56a2
+Commit revisado: c6017fdc4413e3329c83ad0ab0feeef2786e4cc6
 
 El arreglo funciona. Queda un menor, solo de comentarios: cabe en la vía corta.
 
@@ -53,3 +53,5 @@ Las dos últimas filas confirman que la línea de `_ExitTree` es necesaria. Ning
 ## Pendiente, no es hallazgo
 - CA-H059-2: captura del usuario al recargar la escena, en pausa y con el tiempo corriendo.
 - Para la principal: la tabla de `production/epics/calidad-de-codigo.md:93` sigue en `Lista`.
+
+Repaso corto de la principal (2027-01-01): m1 corregido en c6017fdc4 (solo comentarios). APROBADA.
