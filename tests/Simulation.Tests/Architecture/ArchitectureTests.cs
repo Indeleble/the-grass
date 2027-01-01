@@ -52,6 +52,10 @@ public partial class ArchitectureTests
         // The width of the road the tool draws is read from the limits of its type: a plain value.
         "TheGrass.Simulation.Roads.RoadTypeLimits",
 
+        // The road type of the footbridge strokes is read from the rules of the footbridges (herramientas 110):
+        // immutable values of data/.
+        "TheGrass.Simulation.Roads.RoadFootbridgeRules",
+
         // The readers of the world an evaluator receives (ADR-0016 D8): the tool only implements the ones it hands
         // to a query that has no capture, to refuse them. They read and mutate nothing.
         "TheGrass.Simulation.Roads.IRoadNetworkReader",
@@ -68,6 +72,12 @@ public partial class ArchitectureTests
         // The reasons a roads order is turned down with, so that the panel says why a plan came back (herramientas
         // 018b-2b-1, tools rule 8). Plain codes, with no state.
         "TheGrass.Simulation.Roads.BuildRoadRejections",
+
+        // Those of the orders that erase, for the same (herramientas 147). Plain codes too.
+        "TheGrass.Simulation.Roads.EditRoadRejections",
+
+        // What deleting in Edit mode arms (herramientas 133): the ids of the segments, and nothing else.
+        "TheGrass.Simulation.Roads.DeleteSegmentsCommand",
     ];
 
     // What the view needs to confirm a terraforming plan (herramientas 087, ADR-0016 D7 and D8): the plan, the
@@ -76,6 +86,7 @@ public partial class ArchitectureTests
     private static readonly string[] ConfirmsATerraformingPlan =
     [
         "TheGrass.Simulation.World.Terraforming.TerraformingPlan",
+        "TheGrass.Simulation.World.Terraforming.TerraformingStroke",
         "TheGrass.Simulation.World.Terraforming.TerraformingAction",
         "TheGrass.Simulation.World.Terraforming.TerraformingForm",
         "TheGrass.Simulation.World.Terraforming.TerraformingPlanEvaluator",
@@ -89,10 +100,53 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terraforming.WorkOrderPart",
         "TheGrass.Simulation.World.Terraforming.WorkOrderRejections",
 
+        // The order that cancels the last terrain order and the id it names (herramientas 088e). Values only.
+        "TheGrass.Simulation.World.Terraforming.CancelWorkOrderCommand",
+        "TheGrass.Simulation.World.Terraforming.WorkOrderId",
+
+        // The order that takes down a built wall, the id it names and why it is turned down (herramientas 157).
+        // Values only.
+        "TheGrass.Simulation.World.Terraforming.DemolishWallCommand",
+        "TheGrass.Simulation.World.Terraforming.DemolishWallRejections",
+        "TheGrass.Simulation.World.Terraforming.WallId",
+
         // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
         // index of the grid.
         "TheGrass.Simulation.World.Terrain.CellIndex",
     ];
+
+    // What the view needs to confirm a plan of ditches (obras-hidraulicas 015, ADR-0020 D2): the command the
+    // evaluator arms and its traces, what it says of each one, the reasons an order is turned down with and the type
+    // whose limits the options take. Values and ids only, named one by one: no other type of the hydraulic works.
+    private static readonly string[] ConfirmsADitchPlan =
+    [
+        "TheGrass.Simulation.HydraulicWorks.BuildDitchCommand",
+        "TheGrass.Simulation.HydraulicWorks.DitchTraceOrder",
+        "TheGrass.Simulation.HydraulicWorks.DitchProfile",
+        "TheGrass.Simulation.HydraulicWorks.DitchFinding",
+        "TheGrass.Simulation.HydraulicWorks.DitchReasons",
+        "TheGrass.Simulation.HydraulicWorks.DitchType",
+        // The beds of the ditches still queued, which the next plan counts (obras-hidraulicas 057): values only.
+        "TheGrass.Simulation.HydraulicWorks.DitchBedLevel",
+        "TheGrass.Simulation.World.Terrain.FaceIndex",
+    ];
+
+    private static readonly string[] ConfirmsAPlan =
+        [.. ConfirmsARoadsPlan, .. ConfirmsATerraformingPlan, .. ConfirmsADitchPlan];
+
+    // What the view reads of the built walls it draws (herramientas 088d4). Published values only.
+    private static readonly string[] DrawsTheBuiltWalls =
+    [
+        "TheGrass.Simulation.World.Terraforming.StandingWall",
+        "TheGrass.Simulation.World.Terraforming.WallStretch",
+        "TheGrass.Simulation.World.Terrain.Elevation",
+
+        // The shape drawn of an excavation, which the view follows (suavizado 003). A published value only.
+        "TheGrass.Simulation.World.Terraforming.ExcavationShape",
+    ];
+
+    // What the view reads of the built footbridges it draws (caminos 037): the published pillars, plain values.
+    private static readonly string[] DrawsTheFootbridges = ["TheGrass.Simulation.Roads.FootbridgePier"];
 
     // What the view needs to draw the plan with the pieces of the simulation (herramientas 040, ADR-0016 D4 and
     // ADR-0017 D9): the same pure function the evaluator takes its junctions from, and the values it gives. Named
@@ -183,20 +237,90 @@ public partial class ArchitectureTests
     [Fact]
     public void Game_NamesNoWorkingStateOfTheSimulation()
     {
-        var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
+        var found = GameSources()
             .SelectMany(path => WorkingStateNamespaces(File.ReadAllText(path)))
             .Except(MountsTheGame);
 
         Assert.Empty(found);
     }
 
+    // A using the project declares is in no source, so reading them would not show the name it brings in (TD-368).
+    [Fact]
+    public void Game_DeclaresNoUsingOfTheSimulationInItsProject()
+    {
+        string[] projects = [FromRoot("Directory.Build.props"), FromRoot("src", "Game", "TheGrass.Game.csproj")];
+
+        Assert.Empty(projects.SelectMany(path => SimulationUsings(XDocument.Load(path))));
+    }
+
+    [Theory]
+    [InlineData("TheGrass.Simulation")]
+    [InlineData("TheGrass.Simulation.Loop.SimulationStep")]
+    public void AUsingOfTheSimulation_IsDetectedInAProject(string name)
+    {
+        var project = XDocument.Parse(
+            $"""<Project><ItemGroup><Using Include="{name}" Alias="Step" /><Using Include="System.Linq" /></ItemGroup></Project>""");
+
+        Assert.Equal([name], SimulationUsings(project));
+    }
+
+    // MSBuild takes a list in one Include, and C# takes the global qualifier in a using.
+    [Theory]
+    [InlineData("System.Linq; TheGrass.Simulation.Loop")]
+    [InlineData("global::TheGrass.Simulation.Loop")]
+    public void AUsingOfTheSimulation_IsDetectedInAnyValidForm(string include)
+    {
+        var project = XDocument.Parse($"""<Project><ItemGroup><Using Include="{include}" /></ItemGroup></Project>""");
+
+        Assert.Equal(["TheGrass.Simulation.Loop"], SimulationUsings(project));
+    }
+
+    private static IEnumerable<string> SimulationUsings(XDocument project) =>
+        project.Descendants("Using")
+            .SelectMany(item => ((string?)item.Attribute("Include") ?? string.Empty).Split(';'))
+            .Select(name => name.Trim().Replace("global::", string.Empty, StringComparison.Ordinal))
+            .Where(name => name.StartsWith("TheGrass.Simulation", StringComparison.Ordinal));
+
+    // CA-H106-4 (TD-368): a global using brings names into every file, where reading each one does not show them.
+    [Fact]
+    public void Game_DeclaresNoGlobalUsingInItsSources()
+    {
+        var found = GameSources()
+            .Where(path => DeclaresAGlobalUsing(File.ReadAllText(path)))
+            .Select(Path.GetFileName);
+
+        Assert.Empty(found);
+    }
+
+    [Theory]
+    [InlineData("global using System.Linq;")]
+    [InlineData("using System;\r\n  global   using static System.Math;")]
+    [InlineData("global using Step = TheGrass.Simulation.Loop.SimulationStep;")]
+    public void AGlobalUsing_IsDetectedInASource(string source) => Assert.True(DeclaresAGlobalUsing(source));
+
+    [Theory]
+    [InlineData("using System.Linq;")]
+    [InlineData("using Terrain = global::TheGrass.ModApi.Numerics;")]
+    [InlineData("// never a global using here")]
+    public void ASourceWithNoGlobalUsing_IsNotMarked(string source) => Assert.False(DeclaresAGlobalUsing(source));
+
+    private static bool DeclaresAGlobalUsing(string source) => GlobalUsing().IsMatch(source);
+
+    // The sources of Game, without those the engine and the compiler write.
+    private static IEnumerable<string> GameSources() =>
+        Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(FromRoot("src", "Game"), path)
+                .Split(Path.DirectorySeparatorChar)
+                .Any(folder => folder is ".godot" or "bin" or "obj"));
+
+    [GeneratedRegex(@"^\s*global\s+using\b", RegexOptions.Multiline)]
+    private static partial Regex GlobalUsing();
+
     // CA-H007-3 (herramientas 007): the main thread never waits for the simulation.
     [Fact]
     public void Game_NeverWaitsForTheSimulation()
     {
-        var found = Directory.EnumerateFiles(FromRoot("src", "Game"), "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}.godot{Path.DirectorySeparatorChar}"))
+        var found = GameSources()
             .SelectMany(path => Waits(File.ReadAllText(path)).Select(call => $"{Path.GetFileName(path)}: {call}"));
 
         Assert.Empty(found);
@@ -230,6 +354,8 @@ public partial class ArchitectureTests
     [InlineData("using TheGrass.Simulation.World.Terrain;", "TheGrass.Simulation.World.Terrain")]
     [InlineData("var loop = new TheGrass.Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
     [InlineData("using TheGrass.Simulation.PublicationX;", "TheGrass.Simulation.PublicationX")]
+    [InlineData("global using Sim = TheGrass.Simulation;", "TheGrass.Simulation")]
+    [InlineData("var step = new Simulation.Loop.SimulationStep();", "TheGrass.Simulation.Loop.SimulationStep")]
     public void WorkingStateNamespace_IsDetectedInASource(string source, string expected) =>
         Assert.Equal([expected], WorkingStateNamespaces(source));
 
@@ -237,10 +363,16 @@ public partial class ArchitectureTests
     [InlineData("using TheGrass.Simulation.Publication;")]
     [InlineData("using TheGrass.Simulation.Commands;")]
     [InlineData("using TheGrass.ModApi.Numerics;")]
+    [InlineData("Simulation.Publication.RoadView view;")]
+    [InlineData("game.Simulation.Frame();")]
     public void ViewNamespace_IsNotMarked(string source) => Assert.Empty(WorkingStateNamespaces(source));
 
     private static IEnumerable<string> WorkingStateNamespaces(string source) =>
-        SimulationName().Matches(source).Select(match => match.Value).Where(name => !IsViewName(name));
+        SimulationName().Matches(source).Select(match => FullName(match.Value)).Where(name => !IsViewName(name));
+
+    // Inside a TheGrass namespace, C# resolves Simulation.X with no using.
+    private static string FullName(string name) =>
+        name.StartsWith("TheGrass.", StringComparison.Ordinal) ? name : $"TheGrass.{name}";
 
     private static bool IsViewName(string name) =>
         ViewNamespaces.Any(allowed => name == allowed || name.StartsWith($"{allowed}.", StringComparison.Ordinal));
@@ -279,8 +411,8 @@ public partial class ArchitectureTests
     // What the view may name by its name: the views, the lists of types named one by one and the shared namespaces.
     private static bool IsNamedByName(string name) =>
         IsViewName(name) || DrivesTheRunner.Contains(name) || MountsTheCapture.Contains(name)
-        || ConfirmsARoadsPlan.Contains(name) || ConfirmsATerraformingPlan.Contains(name)
-        || DrawsThePieces.Contains(name)
+        || ConfirmsAPlan.Contains(name)
+        || DrawsThePieces.Contains(name) || DrawsTheBuiltWalls.Contains(name) || DrawsTheFootbridges.Contains(name)
         || name.StartsWith(SharedGeometry, StringComparison.Ordinal)
         || name.StartsWith(PlanPreview, StringComparison.Ordinal);
 
@@ -300,6 +432,7 @@ public partial class ArchitectureTests
         return Path.Combine([directory.FullName, .. parts]);
     }
 
-    [GeneratedRegex(@"TheGrass\.Simulation(\.[A-Z]\w*)+")]
+    // The full name, down to the root; or the partial one, when no other name precedes it.
+    [GeneratedRegex(@"TheGrass\.Simulation\b(\.[A-Z]\w*)*|(?<![\w.])Simulation(\.[A-Z]\w*)+")]
     private static partial Regex SimulationName();
 }

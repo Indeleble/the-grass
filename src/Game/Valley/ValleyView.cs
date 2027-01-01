@@ -1,14 +1,11 @@
 using System;
-using System.Collections.Generic;
 using Godot;
 using TheGrass.Content;
+using TheGrass.Game.Input;
 using TheGrass.Game.Terrain;
 using TheGrass.Game.Text;
 using TheGrass.Game.Tools;
 using TheGrass.Game.Water;
-using TheGrass.Presentation.Camera;
-using TheGrass.Presentation.Input;
-using TheGrass.Presentation.Text;
 using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
@@ -38,15 +35,25 @@ public partial class ValleyView : Node3D
     private ClockLabel _clockLabel = null!;
     private ToolSelectorBar _toolBar = null!;
     private RoadToolNode _roadTool = null!;
+    private RoadEditNode _roadEdit = null!;
     private RoadToolSession? _roadSession;
     private TerrainToolNode _terrainTool = null!;
+    private BuiltWallsNode _builtWalls = null!;
+    private Terrain.FootbridgeView _footbridges = null!;
+    private Action? _showFootbridges;
+    private Action? _showProblems;
     private PreviewWorker? _previewWorker;
     private PlanMarkModel? _planMarks;
     private WaterSurfaceView _water = null!;
     private Action? _attachWater;
-    private Func<MeshInstance3D>? _skirtSource;
+    private Func<MapSkirt>? _skirtSource;
+    private MapSkirt? _skirt;
+    private SkirtStaleness? _skirtStaleness;
+    private ViewMirror? _mirror;
+    private Action<LayerId, int>? _layOnNewGround;
 #if TOOLS
     private RoadScenarioRunner? _scenarios;
+    private Action? _writeRoadSample;
 #endif
 
     public override void _Ready()
@@ -62,8 +69,14 @@ public partial class ValleyView : Node3D
         // The selector sits at the bottom edge, centred: the corner at the top left is the clock's.
         _roadTool = new RoadToolNode();
         AddChild(_roadTool);
+        _roadEdit = new RoadEditNode();
+        AddChild(_roadEdit);
         _terrainTool = new TerrainToolNode();
         AddChild(_terrainTool);
+        _builtWalls = new BuiltWallsNode();
+        AddChild(_builtWalls);
+        _footbridges = new Terrain.FootbridgeView();
+        AddChild(_footbridges);
         _toolBar = GD.Load<PackedScene>(ToolBarScene).Instantiate<ToolSelectorBar>();
         var ui = new CanvasLayer();
         ui.AddChild(_toolBar);
@@ -104,8 +117,18 @@ public partial class ValleyView : Node3D
         var uploaded = _feed.Frame(in _focus);
         BuildSkirt();
         ShowTheWater();
+        ShowWhatStands();
+#if TOOLS
+        // The sample of the road field goes in once the terrain it is painted on is built (story 023b-2).
+        if (_writeRoadSample is not null && _feed.Built)
+        {
+            _writeRoadSample();
+            _writeRoadSample = null;
+        }
+#endif
         _roadSession?.Frame();
         _terrainTool.Frame();
+        _showProblems?.Invoke();
         if (_probe is not null && _feed.Built && _probe.Frame(uploaded))
         {
             GetTree().Quit();
@@ -114,7 +137,14 @@ public partial class ValleyView : Node3D
 
     public override void _ExitTree()
     {
+        if (_mirror is not null)
+        {
+            _mirror.ChunkApplied -= _skirtStaleness!.Mark;
+            _mirror.ChunkApplied -= _layOnNewGround;
+        }
+
         _uploader?.Dispose();
+        _skirt?.Dispose();
         _probe?.Dispose();
 
         // The worker of the plan is the game's (story 063): its lanes are closed and its thread stops with it.
@@ -125,7 +155,7 @@ public partial class ValleyView : Node3D
     private void Start(HostedGame game)
     {
         var layout = game.TerrainLayout;
-        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate);
+        var mirror = ValleyTerrainFeed.NewMirror(layout, out var relief, out var substrate, out var greenery);
         var view = BaseGameContent.TerrainView(game.Content);
         var limits = new UploadLimits(
             view.RegionsPerFrameMax,
@@ -135,28 +165,73 @@ public partial class ValleyView : Node3D
         var colours = new TerrainColourFeed(
             substrate, SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds), _terrain);
 
-        var source = new TerrainBuildSource(layout, relief, RegionSizeCells) { Colours = colours };
+        var roads = TerrainRoadBinding.SourceFrom(view, layout);
+        var dugSource = TerrainDugSource.From(view.Dug);
+        var ditchSource = TerrainDitchSource.From(view.Ditch);
+        var source = new TerrainBuildSource(layout, relief, RegionSizeCells)
+        {
+            Colours = colours,
+            Roads = roads,
+            Greenery = greenery,
+            Dug = dugSource,
+            Ditches = ditchSource,
+        };
+        var dug = new ValleyDug(
+            new ValleyDugSettings(
+                dugSource.Field, view.Dug.FillRadiusCells, view.Dug.FillChunksPerFrameMax, view.Dug.TilesPerFrameMax),
+            layout,
+            new UndugSources(relief, substrate, colours.Palette, greenery),
+            _terrain);
+        _terrain.SetGreeneryLook(GreeneryLookConversion.LookOf(view.Grass));
+        DrawSunShadow(GetNode<DirectionalLight3D>("Sun"), view.SunShadow);
+#if TOOLS
+        if (RoadFieldSampleTiles.IsRequested())
+        {
+            _writeRoadSample = () =>
+            {
+                var chunks = RoadFieldSampleTiles.Write(_terrain, roads, layout, colours, game.Session.SubstrateIds);
+                if (RoadFieldSampleTiles.GpuMeter.IsRequested())
+                {
+                    var meter = new RoadFieldSampleTiles.GpuMeter();
+                    meter.Attach(_terrain, chunks);
+                    AddChild(meter);
+                }
+            };
+        }
+#endif
 
-        _uploader = new TerrainUploader(_terrain, mirror, source, limits);
+        _uploader = new TerrainUploader(_terrain, mirror, source, limits, dug);
+        _mirror = mirror;
+        _skirtStaleness = new SkirtStaleness(layout);
+        mirror.ChunkApplied += _skirtStaleness.Mark;
         var water = new WaterCeilingMirror(layout);
-        var roadsPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
         _previewWorker = new PreviewWorker();
-
-        // The valley takes the publications through the tool, built first so that its replica gets the full snapshot;
-        // the magnet reads the network of each one on the way (story 045).
-        var networkTap = new RoadMagnetNetworkTap(
-            new BetweenStepsView(game.Session.View, game.Runner, game.Session.World, () => game.Clock.Readout.IsPaused));
-        var controls = ControlsDataConversion.Convert(BaseGameContent.Controls(game.Content));
-        var terrainPlan = new ToolPlan(game.Session.RoadPlanning.Rules.MinNodeSpacingMm);
-        var selector = ToolSelectorOf(roadsPlan, terrainPlan, controls);
-        var trench = TrenchOptionsOf(game, terrainPlan);
-        var capture = CaptureBuilderOf(game);
-
-        // The terrain feed goes under the roads one, which applies each publication to the capture both share.
-        var terrain = new TerrainTool(terrainPlan, trench, selector.Options(ToolKind.Terrain));
-        var terrainFeed = TerrainToolFeedOf(game, terrain, _previewWorker, networkTap, capture);
-        var roadsFeed = RoadToolFeedOf(game, roadsPlan, _previewWorker, terrainFeed, capture);
-        _feed = new ValleyTerrainFeed(roadsFeed, mirror, new UploaderDraw(_uploader), water);
+        var tools = new ValleyTools(game, _camera, _texts, _toolBar, _previewWorker);
+        var selector = tools.Selector;
+        var footbridgeTypeId = game.Session.RoadPlanning.Rules.Footbridge?.TypeId;
+        var roadField = new ValleyRoadField(
+            roads.Field, layout, view.RoadTilesPerFrameMax, _terrain, footbridgeTypeId);
+        var draw = new UploaderDraw(_uploader, () => _probe?.OwnsTheTerrainUploads ?? false);
+        // The grass has a quota of its own, apart from that of relief and colour (ADR-0017 D3).
+        var grassLimits = limits with
+        {
+            RegionsPerFrameMax = view.Grass.RegionsPerFrameMax,
+            UploadsPerFrameMax = view.Grass.UploadsPerFrameMax,
+        };
+        var grass = new GreeneryFeed(greenery, grassLimits, _uploader.Layout, _terrain) { Drawn = dug };
+        var builtWalls = new BuiltWalls(layout);
+        var ground = new TerrainHeightSampler(relief, layout);
+        var ditches = new ValleyDitches(ditchSource.Field, ground, _terrain.Ditches, view.Ditch.TilesPerFrameMax);
+        var consumers = new ValleyConsumers
+        {
+            Water = water,
+            Roads = roadField,
+            Walls = builtWalls,
+            Greenery = grass,
+            Dug = dug,
+            Ditches = ditches,
+        };
+        _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, consumers);
 
         var side = layout.WidthCells * layout.CellSideMetres;
         _focus = new UploadFocus(new WorldPoint(side / 2, side / 2), new WorldPoint(0, 0), new WorldPoint(side, side));
@@ -164,28 +239,81 @@ public partial class ValleyView : Node3D
         _clockLabel.Attach(game.Clock, _texts.Catalogue);
         _toolBar.Attach(selector, _texts.Catalogue);
         _camera.ActiveProfile = () => selector.ActiveProfile;
-        // With the dialog of discarding open, "back" closes it and Enter confirms nothing (rule 15, previa r646 M-1).
-        var dialogGuard = new DialogInputGuard(_toolBar.Panel, selector.Back);
+        // With the dialog of discarding open only its own input acts: "back" closes it, Enter accepts it and no
+        // key reaches the camera, the clock or the magnet (rule 15).
+        // Without a dialog, "back" drops the gesture of a curve before it goes back (story tools 048).
+        var dialogGuard = new DialogInputGuard(_toolBar.Panel, trigger => _roadTool.Back(trigger, selector.Back));
         _camera.BackRequested += dialogGuard.Back;
-        var ground = new TerrainHeightSampler(relief, layout);
+        _camera.DialogGuard = dialogGuard;
+        tools.OpenByKey(GetNode<GodotInputAdapter>("Input"), dialogGuard);
         var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
         var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
-        _attachWater = () => _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
-        var magnet = RoadMagnetSetupOf(game, controls, () => networkTap.Network);
-        var roadTool = RoadToolSetupOf(game, ground, selector, roadsPlan, magnet);
-        _roadTool.Attach(roadTool);
-        _roadTool.DialogGuard = dialogGuard;
-        _roadSession = new RoadToolSession(roadsFeed, selector, _roadTool, _toolBar.Panel);
-        _terrainTool.Attach(TerrainToolSetupOf(game, ground, selector, terrain, terrainFeed, controls));
-        _terrainTool.DialogGuard = dialogGuard;
+        // The sheet is cut by what is dug and by the ditches: else the river would show inside a dry one beside it.
+        _attachWater = () =>
+        {
+            var sheet = _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
+            _terrain.ShareDug(sheet);
+            _terrain.ShareDitches(sheet);
+        };
+        _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
+        var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
+        // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
+        // it (story 088d3b2), and so are the built walls, which only mind the chunks around them (story 088d4b).
+        var (sight, walls) = (mounted.Sight, mounted.Walls);
+        var built = new BuiltWallSight(builtWalls, layout, mounted.WallGround) { Demolition = mounted.Demolition };
+        _builtWalls.Attach(built, BaseGameContent.DrawingTool(game.Content).PlanView);
+        var footbridges = FootbridgesOf(view.Footbridge, footbridgeTypeId, ground);
+        _showFootbridges = () => ShowTheFootbridges(footbridges, roadField);
+        _layOnNewGround = (layer, chunk) =>
+        {
+            built.OnChunkApplied(layer, chunk);
+            footbridges.OnChunkApplied(layer, chunk);
+            if (layer == relief.Id)
+            {
+                sight.GroundChanged();
+                walls.Refresh();
+            }
+        };
+        mirror.ChunkApplied += _layOnNewGround;
+        _planMarks = mounted.Marks;
+        _roadSession = mounted.Session;
+        _showProblems = ProblemsOf(tools.RoadsFeed, mounted.Terrain);
         _probe?.Attach(ProbeSetupOf(view, limits, source, colours));
 #if TOOLS
         var feed = _feed;
-        _scenarios?.Attach(new RoadScenarioSetup(game, _camera, ground, selector, roadsPlan, roadsFeed, roadTool.Marks, () => feed.Built));
+        _scenarios?.Attach(new RoadScenarioSetup(
+            game, _camera, ground, selector, tools.RoadsPlan, tools.RoadsFeed, mounted.Marks, () => feed.Built));
 #endif
+    }
+
+    private static void DrawSunShadow(DirectionalLight3D sun, SunShadowView look)
+    {
+        sun.DirectionalShadowMode = look.Cascades switch
+        {
+            1 => DirectionalLight3D.ShadowMode.Orthogonal,
+            2 => DirectionalLight3D.ShadowMode.Parallel2Splits,
+            4 => DirectionalLight3D.ShadowMode.Parallel4Splits,
+            _ => throw new ArgumentOutOfRangeException(nameof(look), look.Cascades, "The sun has 1, 2 or 4 shadow maps."),
+        };
+
+        // The atlas is one for the whole game, not of the light; its depth stays as the project has it.
+        var is16Bits = ProjectSettings.GetSetting("rendering/lights_and_shadows/directional_shadow/16_bits").AsBool();
+        RenderingServer.DirectionalShadowAtlasSetSize(look.AtlasSidePx, is16Bits);
+    }
+
+    // A confirmation of either tool that found problems takes the camera to the first one (story tools 085).
+    private Action ProblemsOf(RoadToolFeed roads, TerrainToolFeed terrain)
+    {
+        var ofRoads = new ProblemView(_camera.FlyTo);
+        var ofTerrain = new ProblemView(_camera.FlyTo);
+        return () =>
+        {
+            ofRoads.Frame(roads.Outcome);
+            ofTerrain.Frame(terrain.Outcome);
+        };
     }
 
     // The blocks of the water are bounded by the ground, so they wait for it; the texture is asked for every frame, so
@@ -201,106 +329,55 @@ public partial class ValleyView : Node3D
         _water.Show(_host.WaterSurface);
     }
 
+    // The walls and the footbridges stand on the ground, so they wait for it; asked after the publications, which bring
+    // the ground and what stands on it.
+    private void ShowWhatStands()
+    {
+        if (_feed!.Built)
+        {
+            _builtWalls.Frame();
+            _showFootbridges?.Invoke();
+        }
+    }
+
+    private FootbridgeSight FootbridgesOf(
+        Content.FootbridgeView look, int? footbridgeTypeId, TerrainHeightSampler ground)
+    {
+        _footbridges.Attach(Color.Color8(look.Colour.Red, look.Colour.Green, look.Colour.Blue));
+        var shape = new FootbridgeShape(look.DeckThicknessMm, look.PierSideMm);
+
+        return new FootbridgeSight(footbridgeTypeId, shape, ground.HeightAt);
+    }
+
+    private void ShowTheFootbridges(FootbridgeSight sight, ValleyRoadField roads)
+    {
+        if (sight.TakeDrawing(roads.Network) is { } meshes)
+        {
+            _footbridges.Show(meshes);
+        }
+    }
+
     private static int RegionsToCover(int cells) => (cells + RegionSizeCells - 1) / RegionSizeCells;
 
-    // Once, after the terrain is built: the skirt copies the edge cells of the replica out to the view distance.
+    // The skirt copies the edge cells of the replica out to the view distance: once the terrain is built, and again when
+    // those cells change. The first build takes the mark left by the full snapshot with it.
     private void BuildSkirt()
     {
-        if (_skirtSource is null || !_feed!.Built)
+        if (!_feed!.Built)
         {
             return;
         }
 
-        AddChild(_skirtSource());
-        _skirtSource = null;
-    }
-
-    private static CaptureBuilder CaptureBuilderOf(HostedGame game)
-    {
-        var region = BaseGameContent.ToolRegion(game.Content);
-        return new CaptureBuilder(game.RoadWorld.Shape, region.MarginChunks, region.ColumnFillDepths);
-    }
-
-    // The replica of the tool's region is as deep and as wide as the publisher of the terrain makes it (data/). The
-    // queries of the plan run in the worker of the valley. In a pause, a region the tool declares is published between
-    // steps, without waiting for a step (story 018): that is the view the tap wraps.
-    private static RoadToolFeed RoadToolFeedOf(
-        HostedGame game, ToolPlan plan, PreviewWorker worker, ISimulationView view, CaptureBuilder capture)
-    {
-        var world = game.RoadWorld with { NewExecutor = () => new ThreadPreviewExecutor(worker) };
-        var controller = new RoadPlanController(plan, capture, new OrderTracker(game.Session.PlayerInbox), world);
-        return new RoadToolFeed(view, capture, controller);
-    }
-
-    // Each tool keeps its own plan; the profiles are those of the controls of data/ (story 010).
-    private static ToolSelector ToolSelectorOf(ToolPlan roadsPlan, ToolPlan terrainPlan, ConvertedControls controls) =>
-        new(roadsPlan, terrainPlan, controls.Catalogue.Profiles);
-
-    // The limits and first values of the trench are those of the drawing tools data (story 088a).
-    private static TrenchOptions TrenchOptionsOf(HostedGame game, ToolPlan plan)
-    {
-        var drawing = BaseGameContent.DrawingTool(game.Content);
-        return new TrenchOptions(plan, new TrenchLimits(
-            drawing.MinStrokeWidthM, drawing.MaxStrokeWidthM, drawing.StrokeWidthStepM, drawing.DefaultTrenchWidthM,
-            drawing.HeightStepM, drawing.DefaultTrenchDepthM, drawing.MaxTrenchDepthM));
-    }
-
-    private static TerrainToolFeed TerrainToolFeedOf(
-        HostedGame game, TerrainTool tool, PreviewWorker worker, ISimulationView view, CaptureBuilder capture)
-    {
-        var planning = game.Session.RoadPlanning;
-        var world = new TerrainToolWorld(
-            planning.Terraforming, planning.ReadersOf, planning.Shape, planning.MaxBatterWidthM)
+        var stale = _skirtStaleness!.TakeStale();
+        if (_skirt is null)
         {
-            NewExecutor = () => new ThreadPreviewExecutor(worker),
-        };
-        var orders = new OrderTracker(game.Session.PlayerInbox);
-        return new TerrainToolFeed(view, new TerrainPlanController(tool, capture, orders, world));
-    }
-
-    private TerrainToolSetup TerrainToolSetupOf(
-        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, TerrainTool tool, TerrainToolFeed feed,
-        ConvertedControls controls)
-    {
-        var layout = game.TerrainLayout;
-        var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
-        var quantities = new QuantityFormatter(
-            _texts.Catalogue, _texts.Startup.Metadata, new HashSet<string>(StringComparer.Ordinal) { "m" });
-        var sight = new TrenchSight(selector, game.RoadWorld.Shape, tool, _texts.Catalogue, quantities);
-        return new TerrainToolSetup(
-            _camera, new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg), camera.ViewDistanceM, selector,
-            tool.Plan, tool.Trench, sight, ground, (float)layout.CellSideMetres, _previewWorker!,
-            new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys), _toolBar.Panel, feed,
-            _toolBar.Panel);
-    }
-
-    // The values of the drawing tools data are copied into the parameters of Presentation, which does not reference the
-    // content (story 042); the announcement uses the width of the dirt road the plan is drawn with (story 040).
-    private static RoadMagnetSetup RoadMagnetSetupOf(
-        HostedGame game, ConvertedControls controls, Func<PublishedRoadNetwork?> network)
-    {
-        var drawing = BaseGameContent.DrawingTool(game.Content);
-        var rules = game.Session.RoadPlanning.Rules;
-        var parameters = new RoadMagnetParameters(
-            drawing.SnapDistancePx, drawing.MaxSnapDistanceM, drawing.MaxLayoutMPerPx, rules.MinNodeSpacingMm);
-        return new RoadMagnetSetup(
-            parameters,
-            network,
-            new MagnetJoinRules(rules.JunctionLimits, rules.Types[0].MinWidthMm),
-            new ActionResolver(controls.Catalogue, controls.Bindings, controls.MovementKeys));
-    }
-
-    // The plan is drawn with the pieces the rules of the roads cut it into (story 040), split at the side of a cell.
-    private RoadToolSetup RoadToolSetupOf(
-        HostedGame game, TerrainHeightSampler ground, ToolSelector selector, ToolPlan plan, RoadMagnetSetup magnet)
-    {
-        var layout = game.TerrainLayout;
-        var camera = CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content));
-        var picker = new TerrainPicker(ground, layout, camera.MinGrazingAngleDeg);
-        var worker = _previewWorker!;
-        _planMarks = new PlanMarkModel(plan, game.Session.RoadPlanning.Rules, worker);
-        return new RoadToolSetup(
-            _camera, picker, camera.ViewDistanceM, selector, plan, ground, _planMarks, (float)layout.CellSideMetres, worker, magnet);
+            _skirt = _skirtSource!();
+            AddChild(_skirt.Node);
+        }
+        else if (stale)
+        {
+            _skirt.Rebuild();
+        }
     }
 
     // The scenario of the upload measurement needs a pump of its own over the same replica, to be dirtied by the probe;
@@ -321,13 +398,19 @@ public partial class ValleyView : Node3D
             _terrain,
             uploadLayout,
             _focus,
-            GetViewport().GetVisibleRect().Size);
+            GetViewport().GetVisibleRect().Size,
+            new RoadTileMeasurement(
+                source.Roads!.Field, uploadLayout.ChunksX, uploadLayout.ChunksZ, view.RoadTilesPerFrameMax),
+            _terrain);
     }
 
-    private sealed class UploaderDraw(TerrainUploader uploader) : ITerrainDraw
+    // While the probe measures, the chunks of the terrain are its own: what arrives stays marked and goes up afterwards.
+    private sealed class UploaderDraw(TerrainUploader uploader, Func<bool> isHeld) : ITerrainDraw
     {
         public void UploadSnapshot() => uploader.UploadSnapshot();
 
-        public int UploadFrame(in UploadFocus focus) => uploader.UploadFrame(in focus);
+        public int UploadFrame(in UploadFocus focus) => isHeld() ? 0 : uploader.UploadFrame(in focus);
+
+        public void Redraw(int chunk) => uploader.Redraw(chunk);
     }
 }

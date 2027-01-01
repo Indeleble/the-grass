@@ -36,6 +36,31 @@ internal static class AxisSelfOverlap
     }
 
     /// <summary>
+    /// The vertex where an axis that comes back beside itself is cut in two, or null if it does not: of those
+    /// between each pair <see cref="Find"/> could give, the lowest by (z, x), so that it does not hang on the way
+    /// the axis is walked.
+    /// </summary>
+    public static int? CutVertex(ReadOnlySpan<Mm2> axis, int widthMm)
+    {
+        int? cut = null;
+        for (var vertex = 0; vertex < axis.Length; vertex++)
+        {
+            for (var chord = 0; chord + 1 < axis.Length; chord++)
+            {
+                if (IsPair(axis, vertex, chord, widthMm))
+                {
+                    var between = Between((vertex, chord));
+                    cut = cut is { } best && !IsLower(axis[between], axis[best]) ? best : between;
+                }
+            }
+        }
+
+        return cut;
+    }
+
+    private static bool IsLower(Mm2 point, Mm2 than) => (point.Z, point.X).CompareTo((than.Z, than.X)) < 0;
+
+    /// <summary>
     /// Every vertex and chord that <see cref="Find"/> finds on the axis or on a run of it, with what it says of them on
     /// each run: a run that starts at the lower of the two or ends at the higher has no chord around it there.
     /// </summary>

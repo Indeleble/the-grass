@@ -76,13 +76,13 @@ public sealed class ApplySegmentHandler(
         // The last batter of a closing order ends it (rule 12).
         if (orders.TryMove(segment.Order, WorkOrderState.Cancelled))
         {
-            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage, surplus.Materials);
+            CommittedEarth.ReleaseIfUnwanted(orders, parameters, segment.Order, storage, surplus.Materials);
         }
 
         // A fill or a wall applied without a reservation leaves nothing to keep its material for.
         if (segment.Task is SegmentTask.Fill or SegmentTask.Wall)
         {
-            CommittedEarth.ReleaseIfUnwanted(orders, segment.Order, storage, surplus.Materials);
+            CommittedEarth.ReleaseIfUnwanted(orders, parameters, segment.Order, storage, surplus.Materials);
         }
 
         return 0;
@@ -231,7 +231,7 @@ public sealed class ApplySegmentHandler(
 
         CommittedEarth.Return(orders.Segments, reservation, storage, CommittedEarth.GroupOf(orders, order));
         orders.Segments.Reserve(built, default);
-        CommittedEarth.ReleaseIfUnwanted(orders, order, storage, surplus.Materials);
+        CommittedEarth.ReleaseIfUnwanted(orders, parameters, order, storage, surplus.Materials);
     }
 
     private void Deposit(in Segment cut, in Excavated excavated)

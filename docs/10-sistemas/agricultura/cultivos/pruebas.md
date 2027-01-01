@@ -71,7 +71,7 @@ Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-
 | CA-F8 | F8 | `mijo` salud 20 → `y_neto` 0,09 kg/m², consumo 6.574 kg (k = 6,0875), A = 73.050 m², semilla 730 kg, `H_año` 780 h en el sitio; margen de la cosecha sobre el consumo + semilla ~10 % (E-A2) y una helada en floración (`p` = 0,5) deja el año por debajo del consumo (se mide en el soak del año 1); salud 60 → A = 46.961 m²; `lenteja` salud 20 → A = 134.170 m²; `y_neto` ≤ 0 → «no se sostiene» (sin error) |
 | CA-F9 | F9 | 73.050 m², n = 12 → `T_siembra` 5 días, `T_cosecha` 4 ≤ 4,93 (F9 con k); n = 6 → `A_cosechada` 48.017 m² (66 %); n = 6 y `ef` 0,5 → 24.008 m² (33 %); las celdas sin cosechar se pierden (CA-16) |
 | CA-F10a | F10 | Nopal plantado el día 10: S = 0,477 el día 76 y 0,5016 el día 81 (fructifica desde el 81); S = 0,741 el día 150 (4,9 kg); S = 0,854 el día 210 (5,7 kg) |
-| CA-F10b | F10 | 1.218 plantas con `g_medio` 0,9 → 6.574 kg; superficie 7.613 m²; plantar 50 h y cosechar 275 h al año en el sitio (k = 6,0875) |
+| CA-F10b | F10 | 1.590 plantas a 5 m → 39.750 m²; plantar 65 h en el sitio (k = 6,0875); con despensa sostienen a 12 colonos contando lo que se estropea (472 h al año, cifra de papel: la comprueba el soak) |
 | CA-F10c | F10 | Nopal en grava (F 2,5, `v` 0,31, `v_pleno` 0,8) → `S_pot` 0,39 < 0,5: nunca fructifica; en arena (F 7,5) sí |
 
 ## Casos límite
@@ -102,7 +102,7 @@ Las **decisiones** 1 a 22 de la especificación las tomó el usuario el 2026-11-
 | CI-02 | **Cosecha contra hambre.** GIVEN una pila en 30 kg y el campo en ventana · WHEN los colonos comen y cosechan · THEN la comida sube con la cosecha y el hambre cesa sin que nada lo ordene |
 | CI-03 | **Rotación frente a monocultivo (suelo).** GIVEN dos zonas iguales de 5.000 m², una `[mijo]` y otra `[mijo, lenteja]`, 10 ciclos · WHEN se compara `MO` · THEN la rotada tiene mayor `MO` y mayor `Y` media; sin bonos fijos (P10) |
 | CI-04 | **Orden del paso.** GIVEN hidrología → suelo → vegetación → cultivos · WHEN un día cambia `H` · THEN `v` de hoy usa la `H` de hoy y vegetación y suelo reciben `c_cult` del cierre de ayer |
-| CI-05 | **Plantación sostiene a 12 colonos.** GIVEN 1.218 nopales plantados el día 10 en arena o limo · WHEN llega el año 4 · THEN la cosecha del verano da ≥ 6.574 kg con `v` = σ = 1 y menos con `v` menor (tabla de sensibilidad); la nopalera de arranque sin repoblar se agota hacia el día 191 (recolección F4) |
+| CI-05 | **Plantación sostiene a 12 colonos.** GIVEN 1.590 nopales plantados a 5 m el día 10, con despensa y secando en arena o limo · WHEN llega el año 4 · THEN la cosecha del verano sostiene a 12 colonos con `v` = σ = 1 (cifra de papel, sin recalcular por año) y menos con `v` menor (tabla de sensibilidad); la nopalera de arranque sin repoblar se agota hacia el día 191 (recolección F4) |
 | CI-06 | **Frontera con recolección.** GIVEN una zona `recoleccion` y una `cultivo` sobre la misma plantación · WHEN se dibujan · THEN se rechaza el solape; la plantación se cosecha solo desde su zona `cultivo` con F1 y F2 de recolección |
 | CI-07 | **Almacenamiento y semilla.** GIVEN una pila reservada por un transportista · WHEN un genérico reserva semilla · THEN la reserva compite por el orden de almacenamiento y la semilla reservada no se puede comer |
 | CI-08 | **Guardado.** GIVEN un campo en curso y una rotación · WHEN se guarda y se recarga · THEN cultivo, reloj, `R`, `p`, rastrojo, posición de rotación y reserva son idénticos; el hash coincide |

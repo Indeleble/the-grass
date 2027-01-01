@@ -44,4 +44,14 @@ Análisis, síntesis y fichas de spike que alimentan el diseño y la arquitectur
 | [Spike — traducción en el motor (ADR-0027)](spike-traduccion-motor.md) | borrador | 2026-12-06 | 0 |
 | [Spike — librería ICU MessageFormat (ADR-0027 N2)](spike-icu-messageformat.md) | borrador | 2026-12-06 | 2 |
 | [Análisis de los huecos TR-guardado-006 y TR-partida-002](analisis-huecos-guardado-partida.md) | borrador | 2026-12-03 | 0 |
+| [Optimización de la GPU](optimizacion-gpu-2026-12-29.md) | borrador | 2026-12-29 | — |
+| [Toma de agua y tamaño de las acequias](toma-y-tamano-de-acequias-2026-12-29.md) | borrador | 2026-12-29 | — |
+| [Un muro que corta el río](muro-en-el-rio-2026-12-31.md) | borrador | 2026-12-31 | — |
+| [Usos reales de canales y acequias](canales-y-acequias-usos-2026-12-31.md) | borrador | 2026-12-31 | — |
+| [Auditoría de diseño: resumen ejecutivo](auditoria-de-diseno/resumen-ejecutivo.md) | borrador | 2026-12-29 | — |
+| [Ideas, materiales de origen vegetal](ideas-materiales-de-origen-vegetal.md) | borrador | 2026-12-30 | — |
+| [Permacultura y agricultura sintrópica en The Grass](permacultura-y-agricultura-sintropica.md) | borrador | 2026-12-22 | — |
+| [Tolerancia a la sequía y necesidad de agua por especie](sequia-por-especie.md) | borrador | 2026-12-22 | — |
+| [Spike — ecología viva a escala del valle (vegetación y suelo que siguen al agua)](spike-ecologia-viva.md) | borrador | 2026-12-22 | — |
+| [Zanjas de 0,5 y 1 m — técnicas para dibujarlas y simularlas](zanjas-estrechas-2026-12-29.md) | borrador | 2026-12-29 | — |
 <!-- indice:fin -->

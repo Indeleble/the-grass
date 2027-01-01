@@ -1,6 +1,6 @@
 # Historia 039: Limpieza de la cámara: foco del ratón, línea de visión y «no_tool»
 
-> **Épica**: render-del-terreno-y-camara · **Estado**: Implementada · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: render-del-terreno-y-camara · **Estado**: Hecha (2026-12-26) · **Capa**: Presentación · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: menores 3, 4 y 8 de `2026-12-19-render-hecho-revision-independiente.md` (r363), agrupados por su recomendación.
 > **Especificación**: `interfaz/camara-y-controles` (aprobada), caso límite de la línea 413 · **ADR**: ADR-0017
 
@@ -34,3 +34,6 @@ Depende de: 011, 012, 013, 018 (hechas). Después de la 038 si comparten `Camera
 
 ## Revisión de código
 Autorrevisión (sin subagentes): 4 archivos de producción, sin números de diseño, sin asignaciones nuevas por fotograma; `LoseFocus` reutiliza `PointerLeft`. Hallazgos: ninguno. Falta la revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

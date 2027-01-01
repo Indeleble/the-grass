@@ -339,7 +339,7 @@ public class PregnancyTests
             var definition = new LifecycleDefinition(
                 [], default, default, [], null!, default, null!,
                 new ConceptionRules(new Ratio(60, 1), new Ratio(274, 1), new Ratio(1, 2)),
-                Table(16, 18, 35, 45), Table(16, 18, 50, 65), default, null!, null!);
+                Table(16, 18, 35, 45), Table(16, 18, 50, 65), default, null!, null!, MortalityFreeUntilAgeYears: default);
             var conditions = new ConceptionConditions(
                 Pregnancies, definition.Conception, new NoDeprivation(), new RoomForEverybody());
             var roll = new ConceptionRoll(

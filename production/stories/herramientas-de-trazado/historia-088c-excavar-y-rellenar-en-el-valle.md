@@ -1,7 +1,7 @@
 # Historia 088c: Trazar una zanja en el valle: dibujarla, verla y confirmarla
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`), bloque «Herramienta de terreno (H3)»
-> **Estado**: Implementada (2026-12-24; M1 de la previa r740 arreglado; pendientes: repetir la captura 2 y tomar la 5, revisión de las capturas por el usuario y medida de fotograma en reposo)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Visual (la lógica comprobable está en 088b, 088b2 y 088b3)
 > **Estimación**: M
@@ -119,3 +119,6 @@ Autorrevisión de la sesión (2026-12-24), tras el filtro sin modelo. Revisión 
   - Con ancho 2 m y el trazo recto, la banda se ve muy fina desde lejos (es el número de celdas, no un error).
 - Deuda (`comprobar-deuda.ps1 -Rama`): 14 abiertas; EXACTA solo TD-534 (faldón del mapa, `ValleyView.cs`, va en render 041); no se excavó junto al borde. Ningún disparador de las de carpeta se cumple.
 - Aceptado en H3: el terreno usa la separación mínima de puntos de los caminos (r322 hallazgo 17, historia 091).
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

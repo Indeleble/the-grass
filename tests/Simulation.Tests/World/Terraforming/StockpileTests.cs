@@ -52,6 +52,23 @@ public class StockpileTests
         Assert.True(game.TryPlace(Cell(20, 20)).Applied);
     }
 
+    // Rule 5 and hydraulic works, rule 3: a canal locks the two cells of its face.
+    [Theory]
+    [InlineData(20, false)]
+    [InlineData(21, false)]
+    [InlineData(19, true)]
+    [InlineData(22, true)]
+    public void Place_OnACellWithADitch_IsRejectedWithItsReason(int x, bool applied)
+    {
+        var game = new Game();
+        game.DitchEastOf(Cell(20, 20));
+
+        var outcome = game.TryPlace(Cell(x, 20));
+
+        Assert.Equal(applied, outcome.Applied);
+        Assert.Equal(applied ? ReasonCode.None : new ReasonCode(15), outcome.Reason);
+    }
+
     [Fact]
     public void Place_InTheFootprintOfAnUnfinishedOrder_IsRejected()
     {
@@ -410,6 +427,9 @@ public class StockpileTests
         public Dictionary<CellIndex, int> Water => _water.DepthsMm;
 
         public Dictionary<CellIndex, StockpileObstacle> Obstacles => _obstacles.ByCell;
+
+        public void DitchEastOf(CellIndex cell) => new TerrainEditor(_terrain).Apply(TerrainEdit.ChannelPlacement(
+            new[] { new FaceChannelRow(Shape.EastFace(cell), 40, 3_000, 2_000, 1_000, false) }));
 
         public CommandOutcome TryPlace(params CellIndex[] cells) =>
             Send(_queue.PlayerInbox.Submit(new PlaceStockpileCommand([.. cells])));

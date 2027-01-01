@@ -110,7 +110,7 @@ Estado de la especificación leído de las cabeceras.
 | produccion/procesos-y-subproductos | Procesos del MVP con compost y ceniza, que la zona de cultivo aplica con la tarea `abonar` (especificación aprobada y decisión del usuario, 2026-11-30) | Red completa de subproductos y residuos (D33) |
 | interfaz/herramientas-de-trazado | Base: caminos y terreno (MVP, junto al bloque fundacional) | Extensión: canales, zonas y edificios (MVP, cuando estén sus especificaciones) |
 | logistica/almacenamiento | MVP: guarda también madera, leña y residuo vegetal, para que la leña llegue al calor mínimo (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
-| ecologia/vegetacion | MVP: con crecimiento o rebrote, para que la leña no sea una reserva que se agota (decisión del usuario, 2026-11-26, segunda revisión de recursos) | — |
+| ecologia/vegetacion | MVP: solo la herbácea espontánea (decisión del usuario, 2026-12-24: «Para MVP solo hierba») | Árboles, arbustos y matas, con crecimiento o rebrote para que la leña no sea una reserva que se agota (decisión del 2026-11-26, antes en el MVP). [PREGUNTA] Origen de la leña en el MVP (vegetación, pregunta 32) |
 | colonos/necesidades | Comida genérica y calor mínimo (MVP): el calor quema leña con el frío del clima y deja ceniza; es el sumidero de la leña en el MVP (decisión del usuario, 2026-11-26, en la revisión de `produccion/recursos-y-materiales`) | La variedad de la dieta llega con nutrición (Vertical slice; pregunta 4, cerrada el 2026-11-27) |
 
 ### Dueños de condiciones transversales

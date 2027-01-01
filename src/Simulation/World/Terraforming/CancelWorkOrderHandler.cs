@@ -16,16 +16,19 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
     private readonly WorkOrders orders;
     private readonly IStorageSites storage;
     private readonly ExcavatedMaterials materials;
+    private readonly TerraformingParameters parameters;
     private readonly ClosingBatters? batters;
     private readonly EarthReservations? reservations;
     private readonly ClearingOfStores? clearing;
 
     /// <summary>Without closings: what is not finished is given up and the order ends at once.</summary>
-    public CancelWorkOrderHandler(WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials)
+    public CancelWorkOrderHandler(
+        WorkOrders orders, IStorageSites storage, ExcavatedMaterials materials, TerraformingParameters parameters)
     {
         this.orders = orders;
         this.storage = storage;
         this.materials = materials;
+        this.parameters = parameters;
     }
 
     /// <summary>With closings: a started order closes the borders it leaves before it is cancelled.</summary>
@@ -33,7 +36,7 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
     internal CancelWorkOrderHandler(
         WorkOrders orders, IStorageSites storage, EarthReservations reservations, ClosingBatters batters,
         ClearingOfStores? clearing = null)
-        : this(orders, storage, reservations.Materials)
+        : this(orders, storage, reservations.Materials, reservations.Parameters)
     {
         this.reservations = reservations;
         this.batters = batters;
@@ -79,7 +82,7 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
         }
 
         orders.TryMove(order, WorkOrderState.Cancelled);
-        CommittedEarth.ReleaseIfUnwanted(orders, order, storage, materials);
+        CommittedEarth.ReleaseIfUnwanted(orders, parameters, order, storage, materials);
     }
 
     private bool IsUnfinished(SegmentId id) =>
@@ -179,7 +182,7 @@ public sealed class CancelWorkOrderHandler : ICommandHandler<CancelWorkOrderComm
             order,
             new SegmentDefinition(
                 isFill ? SegmentTask.Fill : SegmentTask.Cut,
-                SegmentWork.Of(reservations!.Parameters, quantities, plantRemovalWork: default),
+                SegmentWork.Of(parameters, quantities, plantRemovalWork: default),
                 [.. batter.Cells.Select(cell => new TargetCell(cell.Cell, cell.Target))]));
         return isFill ? id : null;
     }

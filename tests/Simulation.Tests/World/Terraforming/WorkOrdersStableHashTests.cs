@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Security.Cryptography;
 using TheGrass.ModApi.Numerics;
@@ -20,8 +18,10 @@ namespace TheGrass.Simulation.Tests.World.Terraforming;
 // The hash of the work orders names content as the save does, so a load with other load integers is the same state.
 public sealed class WorkOrdersStableHashTests
 {
-    // Taken from ExportState on main, before WriteState changed (CA-T040-7).
-    private const string SavedBytesOnMain = "8762B60395F70C018C2275CF5184B34F0F9C9AE1B2CCF1DBD763B62D7FD8605D";
+    // Pins the bytes of ExportState (CA-T040-7). Changed on purpose by story 050b, which writes the length of each
+    // wall section, by story 050c, which writes the line of each wall, and by story 001 of the terrain smoothing,
+    // which writes the excavation shapes of each order.
+    private const string PinnedSavedBytes = "4FA4AC7B40EFD2A8F1CED9E06D4A14E2C3CF428749AC5C2D206B88D7A537139C";
 
     private static readonly string[] Substrates = ["substrate.clay", "substrate.rock"];
     private static readonly string[] WallMaterials = ["stone", "wood"];
@@ -110,12 +110,12 @@ public sealed class WorkOrdersStableHashTests
         Assert.NotEqual(Hash(WithWall(Base, material: 0)), Hash(WithWall(Base, material: 1)));
 
     [Fact]
-    public void The_saved_bytes_are_those_of_main()
+    public void The_saved_bytes_have_not_changed()
     {
         var writer = new CanonicalWriter();
         TwoOfEverything(Base).ExportState(writer);
 
-        Assert.Equal(SavedBytesOnMain, Convert.ToHexString(SHA256.HashData(writer.WrittenBytes)));
+        Assert.Equal(PinnedSavedBytes, Convert.ToHexString(SHA256.HashData(writer.WrittenBytes)));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class WorkOrdersStableHashTests
         StepDirection.North,
         material,
         [new CellIndex(cell)],
-        [new PlannedSection(new CellIndex(cell), new Elevation(100), new Elevation(900))]);
+        [new PlannedSection(new CellIndex(cell), new Elevation(100), new Elevation(900)) { LengthMm = 2_000 }]);
 
     private static LotVariant VariantOf(WorkOrderSaveContent content, string resource) => resource switch
     {

@@ -11,6 +11,7 @@
 
 ## Contexto
 **Condición previa: permiso del usuario** (`src/Simulation/Water/`).
+**Relación con la [render 042](../render-del-terreno-y-camara/historia-042-el-cursor-coge-la-superficie-del-agua.md)** (el cursor coge la superficie del agua): debe haber un solo camino que publique la cota de la superficie del agua (CA-18d); la que se construya segunda reutiliza el de la primera.
 **Especificación**: `docs/10-sistemas/agua/hidrologia/especificacion.md` (aprobado), Estados, Requisitos visuales, reglas 14 y 15
 **Pruebas**: `pruebas.md` (en borrador), CA-08e, CA-18d
 **Requisitos**: TR-agua-005, TR-agua-021

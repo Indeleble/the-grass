@@ -71,6 +71,20 @@ public class CellExtractionTests
         Assert.True(world.Query.Ask(Centre, Metre / 4).IsAccepted);
     }
 
+    // CA-H045b-1: each depth is rounded to millimetres on its own, 50 and 20, as the stockpiles do, and not their
+    // sum, 71.
+    [Theory]
+    [InlineData(69, true)]
+    [InlineData(70, false)]
+    public void Ask_WithFractionsOfAMillimetreInTheData_EntersTheWaterWhereTheStockpilesDo(int depthMm, bool accepted)
+    {
+        var parameters = TerraformingSamples.Parameters with { UnderwaterHysteresisM = 0.0204 };
+        var world = new World(parameters: parameters, visibleMinDepthM: 0.0504);
+        world.Water.Set(Centre, depthMm);
+
+        Assert.Equal(accepted, world.Query.Ask(Centre, Metre / 4).IsAccepted);
+    }
+
     // CA-95: a bank that does not land inside the cell would need a batter, and an extraction adds none.
     [Fact]
     public void Ask_ACutInSoilWhoseBankSpillsOverTheNeighbours_RefusesWithoutLanding()
@@ -315,14 +329,18 @@ public class CellExtractionTests
         private long _step;
 
         // Of silt: `soilUnits` of top layer over rock.
-        public World(int soilUnits = Metre, Func<int, int, int>? level = null)
+        public World(
+            int soilUnits = Metre,
+            Func<int, int, int>? level = null,
+            TerraformingParameters? parameters = null,
+            double visibleMinDepthM = 0.05)
         {
             Terrain = TerrainOf(soilUnits, level ?? ((_, _) => Ground));
             var surplus = SurplusDoubles.Surplus(
                 Terrain, Orders, SurplusDoubles.Empty(new ResourceState(SurplusDoubles.Catalogue)), Ids, Substrates, Side);
             _validation = new WorkOrderValidation(
-                Terrain, Substrates, TerraformingSamples.Parameters, Orders, surplus);
-            Query = new CellExtractionQuery(_validation, Water, visibleMinDepthM: 0.05);
+                Terrain, Substrates, parameters ?? TerraformingSamples.Parameters, Orders, surplus);
+            Query = new CellExtractionQuery(_validation, Water, visibleMinDepthM);
             _handler = new ExtractCellHandler(Query, new TerrainEditor(Terrain), Delivery);
             var types = new CommandTypeRegistry();
             ConfirmWorkOrder.Register(types);

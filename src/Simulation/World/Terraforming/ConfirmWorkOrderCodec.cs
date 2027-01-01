@@ -14,9 +14,10 @@ public static class ConfirmWorkOrderCodec
     public static void AddTo(CommandCodecs codecs) => codecs.Add(new Codec());
 
     // Each cell of the area as its index and its level, and from version 2 each wall as its facing, its material,
-    // from version 3 the height it asks for if any, from version 4 its flat crown if any, and its cells; all in the
-    // order of the command. From version 5, the other orders of the batch, each as the first. From version 6, the
-    // fingerprint at the end.
+    // from version 3 the height it asks for if any, from version 4 its flat crown if any, from version 7 the length of
+    // its line if any, from version 8 the line drawn if any, and its cells; all in the order of the command. From
+    // version 5, the other orders of the batch, each as the first. From version 6, the fingerprint at the end. From
+    // version 9, the excavation shapes of each order after its walls.
     private sealed class Codec : ICommandCodec<ConfirmWorkOrderCommand>
     {
         private const int FirstVersionWithWalls = 2;
@@ -24,14 +25,17 @@ public static class ConfirmWorkOrderCodec
         private const int FirstVersionWithFlatCrowns = 4;
         private const int FirstVersionWithBatches = 5;
         private const int FirstVersionWithFingerprint = 6;
+        private const int FirstVersionWithLengths = 7;
+        private const int FirstVersionWithLines = 8;
+        private const int FirstVersionWithShapes = 9;
 
         public void Write(in ConfirmWorkOrderCommand command, ICanonicalWriter writer)
         {
-            WritePart(writer, command.Area, command.Walls);
+            WritePart(writer, new WorkOrderPart(command.Area, command.Walls) { Shapes = command.Shapes });
             writer.WriteCount(command.Batch.Length);
-            foreach (var (area, walls) in command.Batch)
+            foreach (var part in command.Batch)
             {
-                WritePart(writer, area, walls);
+                WritePart(writer, part);
             }
 
             writer.Write(command.Fingerprint.IsValid);
@@ -40,20 +44,22 @@ public static class ConfirmWorkOrderCodec
 
         public ConfirmWorkOrderCommand Read(ICanonicalReader reader, int version)
         {
-            var (area, walls) = ReadPart(reader, version);
+            var first = ReadPart(reader, version);
             var batch = ImmutableArray.CreateBuilder<WorkOrderPart>();
             if (version >= FirstVersionWithBatches)
             {
                 var count = reader.ReadCount();
                 for (var at = 0; at < count; at++)
                 {
-                    var (partArea, partWalls) = ReadPart(reader, version);
-                    batch.Add(new WorkOrderPart(partArea, partWalls));
+                    batch.Add(ReadPart(reader, version));
                 }
             }
 
             return new ConfirmWorkOrderCommand(
-                area, walls, batch.ToImmutable(), ReadFingerprint(reader, version));
+                first.Area, first.Walls, batch.ToImmutable(), ReadFingerprint(reader, version))
+            {
+                Shapes = first.Shapes,
+            };
         }
 
         private static PlanFingerprint ReadFingerprint(ICanonicalReader reader, int version)
@@ -68,9 +74,9 @@ public static class ConfirmWorkOrderCodec
             return isValid ? new PlanFingerprint(value) : default;
         }
 
-        private static void WritePart(
-            ICanonicalWriter writer, ImmutableArray<TargetCell> area, ImmutableArray<WallLine> walls)
+        private static void WritePart(ICanonicalWriter writer, in WorkOrderPart part)
         {
+            var (area, walls) = part;
             writer.WriteCount(area.Length);
             foreach (var (cell, target) in area)
             {
@@ -79,22 +85,26 @@ public static class ConfirmWorkOrderCodec
             }
 
             writer.WriteCount(walls.Length);
-            foreach (var (cells, facing, material, height, flatCrown) in walls)
+            foreach (var wall in walls)
             {
+                var (cells, facing, material, height, flatCrown, lengthMm) = wall;
                 writer.Write((byte)facing);
                 writer.Write(material);
                 WriteOptional(writer, height);
                 WriteOptional(writer, flatCrown?.Units);
+                WriteOptional(writer, lengthMm);
+                WallStretch.WriteOptional(writer, wall.Line);
                 writer.WriteCount(cells.Length);
                 foreach (var cell in cells)
                 {
                     writer.Write(cell.Value);
                 }
             }
+
+            ExcavationShape.WriteAll(writer, part.Shapes);
         }
 
-        private static (ImmutableArray<TargetCell> Area, ImmutableArray<WallLine> Walls) ReadPart(
-            ICanonicalReader reader, int version)
+        private static WorkOrderPart ReadPart(ICanonicalReader reader, int version)
         {
             var count = reader.ReadCount();
 
@@ -106,7 +116,11 @@ public static class ConfirmWorkOrderCodec
                 area.Add(new TargetCell(cell, new Elevation(reader.ReadInt32())));
             }
 
-            return (area.ToImmutable(), version < FirstVersionWithWalls ? [] : ReadWalls(reader, version));
+            var walls = version < FirstVersionWithWalls ? [] : ReadWalls(reader, version);
+            return new WorkOrderPart(area.ToImmutable(), walls)
+            {
+                Shapes = version < FirstVersionWithShapes ? [] : ExcavationShape.ReadAll(reader),
+            };
         }
 
         // A flag before the value: none is not the same as zero, which is a level and a rejected height.
@@ -132,6 +146,8 @@ public static class ConfirmWorkOrderCodec
                 var material = reader.ReadByte();
                 var height = version >= FirstVersionWithHeights ? ReadOptional(reader) : null;
                 var flatCrown = version >= FirstVersionWithFlatCrowns ? ReadOptional(reader) : null;
+                var lengthMm = version >= FirstVersionWithLengths ? ReadOptional(reader) : null;
+                var line = version >= FirstVersionWithLines ? WallStretch.ReadOptional(reader) : null;
                 var length = reader.ReadCount();
                 var cells = ImmutableArray.CreateBuilder<CellIndex>();
                 for (var cell = 0; cell < length; cell++)
@@ -144,7 +160,11 @@ public static class ConfirmWorkOrderCodec
                     facing,
                     material,
                     height,
-                    flatCrown is { } units ? new Elevation(units) : null));
+                    flatCrown is { } units ? new Elevation(units) : null,
+                    lengthMm)
+                {
+                    Line = line,
+                });
             }
 
             return walls.ToImmutable();

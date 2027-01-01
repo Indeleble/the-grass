@@ -59,7 +59,11 @@ internal static class AxisWalk
 
 /// <summary>A piece of a plan section between two of its nodes, which are normalised stops.</summary>
 /// <param name="Stroke">The stroke of its section, whose points say where its lines and arcs meet.</param>
-internal readonly record struct PlanEdge(int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke);
+/// <param name="TypeId">The road type of its section.</param>
+/// <param name="IsOfTheNetwork">Whether its section is a road of the network laid again where it was.</param>
+internal readonly record struct PlanEdge(
+    int Section, RoadStop From, RoadStop To, ReadOnlyMemory<Mm2> Axis, int WidthMm, Stroke Stroke, int TypeId,
+    bool IsOfTheNetwork = false);
 
 /// <summary>What the platforms of the junctions of a plan are checked with.</summary>
 /// <param name="Sections">The sections of the plan.</param>
@@ -73,6 +77,72 @@ internal readonly record struct JunctionEdge(
 
 /// <summary>Where the strip of one branch of a node of a curve ends: its right and its left, seen from the node.</summary>
 internal readonly record struct CurveCut(Mm2 Right, Mm2 Left);
+
+/// <summary>How a road leaves one of its ends.</summary>
+/// <param name="Branch">Along the line or arc that ends there.</param>
+/// <param name="Before">The line or arc before that one, walked towards the end; null if there is none.</param>
+internal readonly record struct RoadEnd(JunctionBranch Branch, JointWay? Before);
+
+/// <summary>
+/// When a road goes on smoothly from another at a node: a node of a curve (story 078), in the network and among the ends
+/// of a plan alike (CA-H079-7b).
+/// </summary>
+internal static class SmoothJoin
+{
+    /// <summary>
+    /// The branch along the line or arc of a stroke at one of its ends. The half of a short arc that StrokeNodes cuts is
+    /// sampled as one chord, a line to <see cref="AxisBranch"/>, which leaves the node by half the turn of that half.
+    /// </summary>
+    public static RoadEnd Along(JunctionBranch branch, Stroke stroke, bool fromItsEnd)
+    {
+        var hasOneBefore = stroke.Primitives.Length > 1;
+
+        // Walked the other way round, an arc bulges to the other side.
+        return fromItsEnd
+            ? new(
+                branch with { End = stroke.Points[^2].Position, SagittaMm = -stroke.Primitives[^1].SagittaMm },
+                hasOneBefore ? JointWay.Of(stroke, stroke.Primitives.Length - 2, toItsEnd: true) : null)
+            : new(
+                branch with { End = stroke.Points[1].Position, SagittaMm = stroke.Primitives[0].SagittaMm },
+                hasOneBefore ? JointWay.Of(stroke, 1, toItsEnd: false) : null);
+    }
+
+    /// <summary>
+    /// The ways two branches leave the node by if they go on smoothly from each other, or null: if their tangents turn no
+    /// more than a gentle turn of StraightStroke (CA-H077-2b), or than the grid turns them. It turns a line of a few
+    /// millimetres, or the arc of a slight turn, more than a gentle turn: then the longer of the two says the way of both, and
+    /// a line that short hides no corner with what comes before it (story 068d).
+    /// Decided in integers on the tangents (TD-478), with the minimum radius of the type of each branch; where they
+    /// differ, the larger one, the strictest bound (CA-H036-1).
+    /// </summary>
+    public static (Mm2 First, Mm2 Second)? HeadingsAt(
+        Mm2 node, (RoadEnd First, RoadEnd Second) ends, IRoadRulesReader rules, params int[] types)
+    {
+        var curve = rules.StrokeLimitsOf(types.MaxBy(type => rules.Types[type].MinCurveRadiusMm)).Curve;
+        var (first, second) = (new BranchAxis(node, ends.First.Branch).Heading, new BranchAxis(node, ends.Second.Branch).Heading);
+        if (StraightStroke.IsGentleTurn(new(first, node, second), curve))
+        {
+            return (first, second);
+        }
+
+        var (one, other) = (WayTo(node, ends.First.Branch), WayTo(node, ends.Second.Branch));
+        if (!StraightStroke.GoOn(one, other, curve)
+            || (ends.First.Before is { } beforeOne && StraightStroke.HidesACorner(beforeOne, one, other, curve))
+            || (ends.Second.Before is { } beforeOther && StraightStroke.HidesACorner(beforeOther, other, one, curve)))
+        {
+            return null;
+        }
+
+        return one.Arriving().LengthSquared > other.Arriving().LengthSquared
+            ? (first, Across(node, first))
+            : (Across(node, second), second);
+    }
+
+    // Walked towards the node, an arc bulges to the other side.
+    private static JointWay WayTo(Mm2 node, JunctionBranch branch) => new(branch.End, node, -branch.SagittaMm);
+
+    private static Mm2 Across(Mm2 node, Mm2 heading) => new((2 * node.X) - heading.X, (2 * node.Z) - heading.Z);
+}
 
 /// <summary>
 /// The junctions a plan makes or changes (roads rule 1; ADR-0016 D4): its nodes, the existing nodes at the other
@@ -92,8 +162,13 @@ internal sealed class PlanJunctionSet
     // Only looked up, never walked.
     private readonly Dictionary<RoadStop, long> _newIds;
     private readonly Dictionary<long, RoadStop> _byId = [];
-    private readonly Dictionary<int, Stroke> _planStrokes = [];
+    private readonly Dictionary<int, (Stroke Stroke, int TypeId, bool IsOfTheNetwork)> _planSections = [];
     private readonly Dictionary<(RoadStop Node, long SegmentId), CurveCut> _curveCuts = [];
+    private readonly HashSet<RoadStop> _curveNodes = [];
+
+    // The branches of each node of the set, looked at once: every road at a node comes in with it.
+    private readonly Dictionary<RoadStop, JunctionBranch[]> _branches = [];
+    private CompoundJunction[] _fused = [];
 
     public PlanJunctionSet(
         IRoadNetworkReader roads, IRoadRulesReader rules, IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
@@ -102,7 +177,7 @@ internal sealed class PlanJunctionSet
         _rules = rules;
         foreach (var edge in plan)
         {
-            _planStrokes[edge.Section] = edge.Stroke;
+            _planSections[edge.Section] = (edge.Stroke, edge.TypeId, edge.IsOfTheNetwork);
         }
 
         _edges.AddRange(plan.Select((edge, i) => new JunctionEdge(
@@ -120,8 +195,10 @@ internal sealed class PlanJunctionSet
         do
         {
             AddNeighbours(neighbours, sections);
-            Junctions = MergeNodes();
-            neighbours = FusedNeighbours();
+            FindCurveNodes(sections);
+            (Junctions, var chains) = MergeNodes();
+            Curves = new(this, chains, Junctions);
+            neighbours = [.. FusedNeighbours(), .. chains.Missing];
         }
         while (neighbours.Count > 0);
     }
@@ -142,6 +219,9 @@ internal sealed class PlanJunctionSet
     /// <summary>By identifier.</summary>
     public CompoundJunction[] Junctions { get; private set; } = [];
 
+    /// <summary>How the branches of the junctions go on through the nodes of curves.</summary>
+    public CurveBranches Curves { get; }
+
     /// <summary>The node of a junction by its identifier.</summary>
     public RoadStop NodeOf(long id) => _byId[id];
 
@@ -154,8 +234,45 @@ internal sealed class PlanJunctionSet
         _curveCuts.TryGetValue((node, segmentId), out var cut) ? cut : null;
 
     /// <summary>Whether the node is a node of a curve, which joins two strips with one cut.</summary>
-    public bool IsCurveNode(RoadStop node) =>
-        _edges.Any(edge => (edge.From == node || edge.To == node) && _curveCuts.ContainsKey((node, edge.SegmentId)));
+    public bool IsCurveNode(RoadStop node) => _curveNodes.Contains(node);
+
+    /// <summary>Whether the node is in the set, with every road at it.</summary>
+    public bool Knows(RoadStop node) => _branches.ContainsKey(node);
+
+    /// <summary>The branches of a node of the set, each up to where its first line or arc ends.</summary>
+    public JunctionBranch[] BranchesAt(RoadStop node) => _branches[node];
+
+    /// <summary>The nodes whose roads the platform of a junction reaches: its own, and those of curves it goes past.</summary>
+    public IEnumerable<RoadStop> NodesUnder(CompoundJunction junction) => junction.NodeIds.ToArray().Select(NodeOf)
+        .Concat(Curves.PastItsNodes(junction).SelectMany(edge => new[] { edge.From, edge.To }).Where(IsCurveNode))
+        .Distinct();
+
+    /// <summary>The nodes under a platform with any of these, as the network is.</summary>
+    public static IReadOnlySet<RoadNodeId> JunctionsAt(
+        IRoadNetworkReader roads, IRoadRulesReader rules, IEnumerable<RoadNodeId> nodes)
+    {
+        // Only looked up, never walked.
+        var stops = nodes.Select(node => new RoadStop(RoadStopKind.ExistingNode, default, node.Value, null, false)).ToHashSet();
+        var set = new PlanJunctionSet(roads, rules, [.. stops], []);
+
+        return set.Junctions.Where(junction => junction.BranchCount >= CompoundJunction.FewestBranchesOfAJunction)
+            .Select(set.NodesUnder)
+            .Where(under => under.Any(stops.Contains))
+            .SelectMany(under => under.Select(stop => new RoadNodeId(stop.EntityId)))
+            .ToHashSet();
+    }
+
+    /// <summary>The other road at a node of a curve.</summary>
+    public JunctionEdge OtherRoadAt(RoadStop curveNode, long segmentId) =>
+        EdgeOf(_branches[curveNode].First(branch => branch.SegmentId != segmentId).SegmentId);
+
+    /// <summary>
+    /// Why a junction cannot be built, with the roads that leave its nodes: a branch that goes on may be named after
+    /// another road of its chain.
+    /// </summary>
+    public JunctionCause? CauseOf(CompoundJunction junction) => junction.Cause is { Reason: JunctionLimits.AngleReason }
+        ? _fused.First(fused => fused.Id == junction.Id).Cause
+        : junction.Cause;
 
     public long IdOf(RoadStop node) => node.Kind == RoadStopKind.ExistingNode ? node.EntityId : _newIds[node];
 
@@ -164,7 +281,7 @@ internal sealed class PlanJunctionSet
         stop.Kind == RoadStopKind.ExistingNode ? _roads.Node(new RoadNodeId(stop.EntityId)).Position : stop.Position;
 
     /// <summary>
-    /// The stops the build makes a node at. A stop that only pieces reusing a road reach splits nothing: the build
+    /// The stops the build makes a node at. A new stop that only pieces reusing a road reach is none of them: the build
     /// makes its nodes at the ends of the pieces it lays (BuildRoadHandler).
     /// </summary>
     public static List<RoadStop> BuiltStops(IReadOnlyList<RoadStop> planStops, IReadOnlyList<PlanEdge> plan)
@@ -172,7 +289,7 @@ internal sealed class PlanJunctionSet
         // Only looked up, never walked.
         var ends = plan.SelectMany(edge => new[] { edge.From, edge.To }).ToHashSet();
 
-        return [.. planStops.Where(stop => stop.Kind != RoadStopKind.OnSection || ends.Contains(RoadPlanJunctions.Normal(stop)))];
+        return [.. planStops.Where(stop => stop.Kind == RoadStopKind.ExistingNode || ends.Contains(RoadPlanJunctions.Normal(stop)))];
     }
 
     // The roads of the network at the nodes of the plan, split where the plan adds a node on them. Returns the
@@ -211,7 +328,7 @@ internal sealed class PlanJunctionSet
         }
     }
 
-    private CompoundJunction[] MergeNodes()
+    private (CompoundJunction[] Junctions, BranchChains Chains) MergeNodes()
     {
         _byId.Clear();
         foreach (var node in _nodes)
@@ -219,19 +336,47 @@ internal sealed class PlanJunctionSet
             _byId[IdOf(node)] = node;
         }
 
-        _curveCuts.Clear();
-        var junctionNodes = _nodes.Select(node => (Node: node, Branches: BranchesAt(node)))
-            .Where(pair => pair.Branches.Length > 0 && !AddCurveCuts(pair.Node, pair.Branches))
-            .Select(pair => new JunctionNode(IdOf(pair.Node), PositionOf(pair.Node), pair.Branches))
-            .ToArray();
+        var nodes = _nodes.Where(node => _branches[node].Length > 0 && !IsCurveNode(node)).ToList();
+        _fused = Merge(nodes, BranchesAt);
+        var chains = new BranchChains(this, _fused);
+        var continued = nodes.ToDictionary(node => node, chains.At);
 
-        return CompoundJunction.Merge(junctionNodes, _rules.JunctionShape, _rules.JunctionLimits);
+        return (chains.GoOn ? Merge(nodes, node => continued[node]) : _fused, chains);
     }
 
-    // A node of two branches of one width whose tangents turn no more than a gentle turn of StraightStroke (CA-H077-2b)
-    // is a node of a curve: it gets the cut its strips share instead of a junction. Decided in integers on the
-    // tangents (TD-478), with the largest minimum radius of the types, the strictest bound: a section of the plan
-    // does not say its type here. [PREGUNTA: aplicada la recomendada] Every type has 3 m today.
+    private CompoundJunction[] Merge(List<RoadStop> nodes, Func<RoadStop, JunctionBranch[]> branchesOf) => CompoundJunction.Merge(
+        [.. nodes.Select(node => new JunctionNode(IdOf(node), PositionOf(node), branchesOf(node)))],
+        _rules.JunctionShape,
+        _rules.JunctionLimits);
+
+    // The nodes of curves among those of the set that have not been looked at yet. The roads that leave one lead to the
+    // junctions whose platforms may reach past it, so their other ends come in too, until none of them is one.
+    private void FindCurveNodes(SortedDictionary<long, NearSection> sections)
+    {
+        List<RoadStop> beyond;
+        do
+        {
+            foreach (var node in _nodes.Where(node => !_branches.ContainsKey(node)))
+            {
+                var branches = FindBranchesAt(node);
+                _branches[node] = branches;
+                if (AddCurveCuts(node, branches))
+                {
+                    _curveNodes.Add(node);
+                }
+            }
+
+            beyond = [.. _edges.Where(edge => IsCurveNode(edge.From) || IsCurveNode(edge.To))
+                .SelectMany(edge => new[] { edge.From, edge.To })
+                .Where(stop => !Knows(stop))
+                .Distinct()];
+            AddNeighbours(beyond, sections);
+        }
+        while (beyond.Count > 0);
+    }
+
+    // A node of two branches of one width that go on smoothly from each other is a node of a curve: it gets the cut its
+    // strips share instead of a junction.
     private bool AddCurveCuts(RoadStop node, JunctionBranch[] branches)
     {
         if (branches.Length != 2 || branches[0].WidthMm != branches[1].WidthMm)
@@ -240,42 +385,32 @@ internal sealed class PlanJunctionSet
         }
 
         var position = PositionOf(node);
-        var (first, second) = (
-            new BranchAxis(position, TangentBranch(branches[0], position)),
-            new BranchAxis(position, TangentBranch(branches[1], position)));
-        var strictest = Enumerable.Range(0, _rules.Types.Length).MaxBy(type => _rules.Types[type].MinCurveRadiusMm);
-        var curve = _rules.StrokeLimitsOf(strictest).Curve;
-        if (!StraightStroke.IsGentleTurn(new(first.Heading, position, second.Heading), curve))
+        var types = branches.Select(branch => TypeOf(EdgeOf(branch.SegmentId))).ToArray();
+        var tangent = (TangentBranch(branches[0], position), TangentBranch(branches[1], position));
+        if (SmoothJoin.HeadingsAt(position, tangent, _rules, types) is not { } headings)
         {
             return false;
         }
 
-        var cut = Mitre(position, first.Heading, second.Heading, branches[0].WidthMm);
+        var cut = Mitre(position, headings.First, headings.Second, branches[0].WidthMm);
         _curveCuts[(node, branches[0].SegmentId)] = cut;
         _curveCuts[(node, branches[1].SegmentId)] = new(cut.Left, cut.Right);
 
         return true;
     }
 
-    // The branch along the line or arc of its stroke that ends at the node. The half of a short arc that StrokeNodes
-    // cuts is sampled as one chord, a line to AxisBranch, which leaves the node by half the turn of that half.
-    private JunctionBranch TangentBranch(JunctionBranch branch, Mm2 position)
+    // The branch along the line or arc of its stroke that ends at the node, or as it is when the stroke does not end there.
+    private RoadEnd TangentBranch(JunctionBranch branch, Mm2 position)
     {
-        var stroke = StrokeOf(_edges.First(edge => edge.SegmentId == branch.SegmentId));
-        var points = stroke.Points;
-        var primitives = stroke.Primitives;
-        if (points[0].Position == position)
-        {
-            return branch with { End = points[1].Position, SagittaMm = primitives[0].SagittaMm };
-        }
+        var stroke = StrokeOf(EdgeOf(branch.SegmentId));
+        var startsHere = stroke.Points[0].Position == position;
 
-        // Walked from its end, an arc bulges to the other side.
-        return points[^1].Position == position
-            ? branch with { End = points[^2].Position, SagittaMm = -primitives[^1].SagittaMm }
-            : branch;
+        return startsHere || stroke.Points[^1].Position == position
+            ? SmoothJoin.Along(branch, stroke, fromItsEnd: !startsHere)
+            : new(branch, null);
     }
 
-    // Half a width to each side across the mean of the two ways, as a vertex inside a strip (PiecePartition.Beside),
+    // Half a width to each side across the mean of the two ways, as a vertex inside a strip (StripRings.Beside),
     // seen from the first branch; the second sees it the other way round.
     private static CurveCut Mitre(Mm2 node, Mm2 firstHeading, Mm2 secondHeading, int widthMm)
     {
@@ -337,7 +472,7 @@ internal sealed class PlanJunctionSet
     private static long PartId(long sectionId, int part) =>
         checked(CompoundJunction.ProvisionalId(int.MaxValue) + 1 + (sectionId << PartBits) + part);
 
-    private JunctionBranch[] BranchesAt(RoadStop node)
+    private JunctionBranch[] FindBranchesAt(RoadStop node)
     {
         var position = PositionOf(node);
         var branches = new List<JunctionBranch>();
@@ -359,16 +494,56 @@ internal sealed class PlanJunctionSet
         return [.. branches];
     }
 
-    private Stroke StrokeOf(JunctionEdge edge) =>
-        edge.Section >= 0 ? _planStrokes[edge.Section] : _roads.Section(new(edge.ExistingId)).Stroke;
-
-    private IEnumerable<NearSection> SectionsAt(RoadStop node)
+    /// <summary>
+    /// The lines and arcs of a road from one of its ends: all of them up to the other end, or to the first bend of its
+    /// stroke, for a road a branch goes on along; only the first one for a road that leaves a junction.
+    /// </summary>
+    public JunctionStretch[] StretchesOf(JunctionEdge edge, RoadStop from)
     {
-        var id = new RoadNodeId(node.EntityId);
+        if (!IsCurveNode(from))
+        {
+            var branch = _branches[from].First(branch => branch.SegmentId == edge.SegmentId);
 
-        return RoadPlanTopology.Near(_roads, _rules, [PositionOf(node)], 0)
-            .Where(near => near.Section.Start == id || near.Section.End == id);
+            return [new(branch.End, branch.SagittaMm)];
+        }
+
+        var axis = edge.Axis.ToArray();
+        if (edge.From != from)
+        {
+            Array.Reverse(axis);
+        }
+
+        var stops = AxisBranch.StopsOf(StrokeOf(edge));
+        var stretches = new List<JunctionStretch>();
+        var at = 0;
+        do
+        {
+            var branch = AxisBranch.Of(edge.SegmentId, axis.AsSpan(at), edge.WidthMm, stops);
+            stretches.Add(new(branch.End, branch.SagittaMm));
+            at = Array.IndexOf(axis, branch.End, at + 1);
+        }
+        while (at < axis.Length - 1 && !(stops.Contains(axis[at]) && PiecePartition.Turns(axis[at - 1], axis[at], axis[at + 1])));
+
+        return [.. stretches];
     }
+
+    /// <summary>Whether the edge is a whole road that was there before the plan, and not one it adds or splits.</summary>
+    public bool WasThere(JunctionEdge edge) => edge.Section >= 0
+        ? _planSections[edge.Section].IsOfTheNetwork
+        : edge.SegmentId == edge.ExistingId;
+
+    public JunctionEdge EdgeOf(long segmentId) => _edges.First(edge => edge.SegmentId == segmentId);
+
+    private Stroke StrokeOf(JunctionEdge edge) =>
+        edge.Section >= 0 ? _planSections[edge.Section].Stroke : _roads.Section(new(edge.ExistingId)).Stroke;
+
+    private int TypeOf(JunctionEdge edge) =>
+        edge.Section >= 0 ? _planSections[edge.Section].TypeId : _roads.Section(new(edge.ExistingId)).TypeId;
+
+    // Of a node of the network, whose branches are the same for the plan and for whoever changes it later.
+    private IEnumerable<NearSection> SectionsAt(RoadStop node) => RoadTerraformingRequest
+        .BranchesAt(_roads, new(node.EntityId))
+        .Select(road => new NearSection(road, _roads.Axis(road.Id)));
 
     private NearSection Near(long sectionId)
     {
@@ -377,6 +552,10 @@ internal sealed class PlanJunctionSet
         return new(_roads.Section(id), _roads.Axis(id));
     }
 }
+
+/// <summary>The platform of a junction and the nodes whose roads it reaches: several, when they are close to each other.
+/// </summary>
+internal sealed record PlatformOverNodes(JunctionPlatform Platform, ImmutableArray<RoadStop> Nodes);
 
 /// <summary>
 /// The limits the junctions of a plan break and the platforms they lay (roads rule 1; ADR-0016 D4), over the
@@ -388,7 +567,7 @@ internal sealed class RoadPlanJunctions
     private readonly IRoadRulesReader _rules;
     private readonly PlanJunctionSet _set;
     private readonly Dictionary<int, List<ClassedReason>> _reasons = [];
-    private readonly Dictionary<int, List<JunctionPlatform>> _platforms = [];
+    private readonly Dictionary<int, List<PlatformOverNodes>> _platforms = [];
     private readonly RoadPlanRamps _ramps;
 
     public RoadPlanJunctions(
@@ -406,7 +585,10 @@ internal sealed class RoadPlanJunctions
 
     /// <summary>The platforms of the junctions this section of the plan is a branch of.</summary>
     public ImmutableArray<JunctionPlatform> PlatformsOf(int section) =>
-        _platforms.TryGetValue(section, out var platforms) ? [.. platforms] : [];
+        [.. PlatformsOverNodesOf(section).Select(over => over.Platform)];
+
+    /// <summary>The same, each with the nodes whose roads it reaches.</summary>
+    public IReadOnlyList<PlatformOverNodes> PlatformsOverNodesOf(int section) => _platforms.GetValueOrDefault(section) ?? [];
 
     /// <summary>The pieces of this section of the plan that leave a platform.</summary>
     public IReadOnlyList<RampedPiece> RampsOf(int section) => _ramps.Of(section);
@@ -436,10 +618,15 @@ internal sealed class RoadPlanJunctions
         {
             var stops = junction.NodeIds.ToArray().Select(_set.NodeOf).ToList();
             var sections = SectionsOf([.. stops]).ToList();
-            if (junction.Cause is { } cause)
+            if (_set.CauseOf(junction) is { } cause)
             {
-                // A neighbour of the plan has no branch of it: its reason goes to what split the road between.
-                AddReason(sections.Count > 0 ? sections : SectionsSplittingRoadsAt([.. stops]), ReasonOf(cause));
+                // A neighbour of the plan has no branch of it: its reason goes to what split the road between, or to what
+                // changed the nodes its branches reach.
+                AddReason(
+                    sections.Count > 0
+                        ? sections
+                        : SectionsSplittingRoadsAt([.. stops]).Union(SectionsOf([.. _set.Curves.NodesReachedBy(junction)])),
+                    ReasonOf(cause));
             }
 
             LayPlatform(junction, stops, planStops, sections, platforms);
@@ -461,15 +648,17 @@ internal sealed class RoadPlanJunctions
         var site = node.Kind == RoadStopKind.ExistingNode
             ? node with { Position = _set.PositionOf(node), HeightTenthMm = _roads.Node(new(node.EntityId)).HeightTenthMm }
             : planStops.Where(stop => Normal(stop) == node).OrderBy(stop => stop.HeightTenthMm is null).First();
-        var reaching = _set.Edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To)).ToList();
+        var past = _set.Curves.PastItsNodes(junction);
+        var reaching = _set.Edges.Where(edge => stops.Contains(edge.From) || stops.Contains(edge.To)).Concat(past).ToList();
         var maxRise = reaching.Min(edge => _rules.Elevation.MaxRisePpmByType[TypeOf(edge, platforms)]);
         if (platforms.Elevation.PlatformOf(junction, site, maxRise) is not { } platform)
         {
             return;
         }
 
-        Publish(sections, platform.Published);
-        _ramps.Add(platform.Cuts, platform.Published.Plane);
+        sections = [.. sections.Concat(past.Where(edge => edge.Section >= 0).Select(edge => edge.Section)).Distinct()];
+        Publish(sections, new(platform.Published, [.. _set.NodesUnder(junction)]));
+        _ramps.Add([.. platform.Cuts.SelectMany(_set.Curves.PerRoad)], platform.Published.Plane);
 
         // [PREGUNTA: aplicada la recomendada] Only a road that follows the terrain binds its platform to the
         // adjustment of rule 3: among fixed grades the earthworks cut and fill it.
@@ -484,7 +673,7 @@ internal sealed class RoadPlanJunctions
         }
     }
 
-    private void Publish(IEnumerable<int> sections, JunctionPlatform platform)
+    private void Publish(IEnumerable<int> sections, PlatformOverNodes platform)
     {
         foreach (var section in sections)
         {

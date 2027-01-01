@@ -7,12 +7,12 @@
 
 ## Defectos comprobados en el código
 - `StarterPlantRules.cs:38-52` (`EachSpecies`) no compara `min_water_distance_m` con `max_water_distance_m` ni las dos edades de colocación; el esquema tampoco puede. Una especie invertida no se coloca nunca, sin aviso.
-- `WaterCoreBinding.cs:22-48` no cruza `gpu_budget_ms_per_frame` con `storm_gpu_budget_ms_per_frame`.
+- `WaterCoreBinding.cs`: el cruce de presupuestos ya está (obras 017b).
 
 ## Criterios de aceptación
 - [ ] CA-H038-1: una especie con distancia mínima al agua mayor que la máxima da un error con su línea y su ID. Hoy falla: carga sin error.
 - [ ] CA-H038-2: lo mismo con `min_placement_age_years` > `max_placement_age_years`. Hoy falla igual. Iguales se aceptan en los dos casos.
-- [ ] CA-H038-3: `gpu_budget_ms_per_frame` > `storm_gpu_budget_ms_per_frame` da un error con su línea. Hoy falla: carga sin error.
+- [x] CA-H038-3: hecho en obras-hidraulicas 017b (2026-12-29); no queda nada que hacer de este criterio aquí.
 - [ ] CA-H038-4: los datos base cargan con el mismo `data_hash`.
 
 ## Puntos de la tanda que NO se sostienen (se quitan)

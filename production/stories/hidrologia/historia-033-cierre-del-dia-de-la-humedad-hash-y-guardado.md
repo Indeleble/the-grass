@@ -15,7 +15,10 @@
 El informe de preparación del 2026-12-16 no la dio por lista: ninguna historia decía quién monta `SoilLayers` en la partida (sin eso el soak no ejercita la humedad), y con el montaje el cierre, el hash y el guardado no caben en 5 archivos de producción.
 
 ## En qué se partió
-- [033a](historia-033a-cierre-del-dia-y-montaje-del-suelo.md): cierre del día (CA-44) y montaje de `SoilLayers` en `SessionWater`; qué pasa con el solver de GPU mientras no tenga humedad.
+- [033c](historia-033c-cierre-del-dia-del-acuifero.md): cierre del día del acuífero y descarga (2026-12-25).
+- [033d](historia-033d-el-suelo-en-la-entrada-del-paso.md): el suelo en la entrada de cada paso (2026-12-25).
+- [033e](historia-033e-umbral-de-escalon-vertical.md): umbral del escalón vertical en datos (2026-12-25).
+- [033a](historia-033a-cierre-del-dia-y-montaje-del-suelo.md): montaje en la partida; qué pasa con el solver de GPU mientras no tenga humedad.
 - [033b](historia-033b-humedad-hash-y-guardado.md): hash y guardado (CA-22a, CA-22d).
 
 No se implementa nada desde esta ficha.

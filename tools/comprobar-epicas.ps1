@@ -30,7 +30,7 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
     if (-not (Test-Path $carpeta)) { continue }
     $vistos = @{}
     foreach ($linea in Get-Content $e.FullName -Encoding UTF8) {
-        if ($linea -notmatch '^\|\s*(\[)?(\d+(?:[a-z]\d*)?(?:-\d+(?:[a-z]\d*)?)*)(\]\([^)]*\))?[^|]*\|') { continue }
+        if ($linea -notmatch '^\|\s*(\[)?(\d+(?:[a-z]\d*)*(?:-\d+(?:[a-z]\d*)*)*)(\]\([^)]*\))?[^|]*\|') { continue }
         $id = $Matches[2]
         $celdas = $linea.Split('|')
         if ($celdas.Count -lt 6) { continue }
@@ -39,10 +39,12 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
             $candidato = Get-Estado $celdas[$i]
             if ($candidato -ne 'Otro') { $estadoFila = $candidato; break }
         }
-        $ficha = Get-ChildItem $carpeta -Filter "historia-$id-*.md" -ErrorAction SilentlyContinue | Select-Object -First 1
+        # "historia-023c-*" also matches 023c-2: a digit right after the id belongs to another story.
+        $ficha = Get-ChildItem $carpeta -Filter "historia-$id-*.md" -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match ('^historia-' + [regex]::Escape($id) + '-(?!\d)') } | Select-Object -First 1
         if (-not $ficha) { Write-Host "$nombre $id : la fila no tiene ficha"; $hallazgos++; continue }
         $vistos[$ficha.Name] = $true
-        $cab = Select-String -Path $ficha.FullName -Pattern '^> \*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
+        $cab = Select-String -Path $ficha.FullName -Pattern '^>.*?\*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
         if (-not $cab) { continue }
         $estadoFicha = Get-Estado $cab.Matches[0].Groups[1].Value
         if ($estadoFila -in @('Partida','Descartada') -or $estadoFicha -in @('Partida','Descartada')) { continue }
@@ -52,11 +54,11 @@ foreach ($e in Get-ChildItem (Join-Path $Raiz 'production\epics') -Filter $filtr
     }
     if ($nombre -ne 'muros-editables') {
         foreach ($f in Get-ChildItem $carpeta -Filter 'historia-*.md') {
-            $cabecera = Select-String -Path $f.FullName -Pattern '^> \*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
+            $cabecera = Select-String -Path $f.FullName -Pattern '^>.*?\*\*Estado\*\*:\s*(.*)' -List | Select-Object -First 1
             if ($cabecera -and (Get-Estado $cabecera.Matches[0].Groups[1].Value) -eq 'Partida') { continue }
             if (-not $vistos.ContainsKey($f.Name)) {
                 # Stories moved to a deferred epic stay in the folder of their original one.
-                $idFicha = [regex]::Match($f.Name, '^historia-(\d+(?:[a-z]\d*)?(?:-\d+(?:[a-z]\d*)?)*)-').Groups[1].Value
+                $idFicha = [regex]::Match($f.Name, '^historia-(\d+(?:[a-z]\d*)*(?:-\d+(?:[a-z]\d*)*)*)-').Groups[1].Value
                 $aplazada = $false
                 foreach ($destino in @('muros-editables', 'pasarelas')) {
                     $ruta = Join-Path $Raiz "production\epics\$destino.md"

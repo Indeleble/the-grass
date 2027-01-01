@@ -5,7 +5,6 @@ using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
@@ -37,10 +36,6 @@ internal readonly record struct StripSource(
 /// <summary>The cells and the price of a plan section (roads rule 6 and F5). Pure.</summary>
 internal static class RoadPlanSurface
 {
-    // A road not yet confirmed has no group: the last one the port takes, which no road reaches. A technical
-    // value.
-    private static readonly RoadGroupId PlannedGroup = new((1L << 62) - 1);
-
     /// <summary>Every cell under the width, level across: each one at the height of the axis beside it.</summary>
     public static ImmutableArray<TargetCell> Strip(GridShape shape, StripSource source, Func<Mm2, long, int> levelAt)
     {
@@ -57,6 +52,45 @@ internal static class RoadPlanSurface
         ];
     }
 
+    /// <summary>The strip with the cells that bear the ends of the decks it leaves, which may lie beside its width.
+    /// One that bears two takes the lower.</summary>
+    public static ImmutableArray<TargetCell> Bearing(
+        GridShape shape, ImmutableArray<TargetCell> strip, IReadOnlyList<DeckEnd> decks)
+    {
+        if (decks.Count == 0)
+        {
+            return strip;
+        }
+
+        var bearing = decks.SelectMany(deck => deck.Bearing(shape))
+            .GroupBy(cell => cell.Cell)
+            .ToDictionary(cells => cells.Key, cells => cells.MinBy(cell => cell.Target.Units));
+
+        return
+        [
+            .. strip.Where(cell => !bearing.ContainsKey(cell.Cell))
+                .Concat(bearing.Values)
+                .OrderBy(cell => cell.Cell.Value),
+        ];
+    }
+
+    /// <summary>The strip with none of its cells over the decks it leaves.</summary>
+    public static ImmutableArray<TargetCell> Under(
+        ImmutableArray<TargetCell> strip, IReadOnlyList<DeckUnderside> decks) =>
+        decks.Count == 0
+            ? strip
+            : [.. strip.Select(cell => LimitOf(cell.Cell, decks) is { } limit && limit < cell.Target.Units
+                ? cell with { Target = new Elevation(limit) }
+                : cell)];
+
+    /// <summary>The lowest height the decks leave a cell, or null if it is under none.</summary>
+    public static int? LimitOf(CellIndex cell, IReadOnlyList<DeckUnderside> decks) =>
+        decks.Select(deck => deck.LimitOf(cell)).Min();
+
+    /// <summary>The cells of the strip of a section already in the network, in ascending order.</summary>
+    public static IEnumerable<CellIndex> StripCells(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm) =>
+        Strip(shape, new(axis, [axis], widthMm), (_, _) => 0).Select(cell => cell.Cell);
+
     /// <summary>The cells whose centre is under the width of the axis: where its area lies, without those only
     /// its axis crosses so that a narrow road has no gaps. In ascending order.</summary>
     public static IEnumerable<CellIndex> CellsUnder(GridShape shape, ReadOnlyMemory<Mm2> axis, int widthMm)
@@ -65,6 +99,15 @@ internal static class RoadPlanSurface
             [.. StrokeBand.Rectangles(axis, widthMm)], ReadOnlySpan<Mm2[]>.Empty, shape.WidthCells, shape.HeightCells);
 
         return CellsOf(runs, shape).Select(cell => cell.Index);
+    }
+
+    /// <summary>The centre of a cell of the map.</summary>
+    public static Mm2 CentreOf(GridShape shape, CellIndex cell)
+    {
+        const int Half = GridResolve.CellSizeMm / 2;
+        var at = shape.CellAt(cell);
+
+        return new((at.X * GridResolve.CellSizeMm) + Half, (at.Z * GridResolve.CellSizeMm) + Half);
     }
 
     /// <summary>The cells of the runs with their centres, in the order of the runs.</summary>
@@ -78,13 +121,10 @@ internal static class RoadPlanSurface
     }
 
     /// <summary>The surface by its area, seen from above, and the earthworks by their segments.</summary>
-    public static (ReasonCode Rejection, Duration Work) WorkOf(
-        RoadSectionSurface surface, long areaMm2, Duration workPerM2, IRoadEarthworksReader earthworks)
-    {
-        var evaluation = earthworks.Evaluate(PlannedGroup, surface.Strip.AsSpan(), surface.Platforms);
-
-        return (evaluation.Reason, evaluation.Segments.Aggregate(
-            RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work));
-    }
-
+    public static (ReasonCode Rejection, Duration Work, Duration StockpilePreparation) WorkOf(
+        WorkOrderEvaluation earthworks, long areaMm2, Duration workPerM2) => (
+        earthworks.Reason,
+        earthworks.Segments.Aggregate(
+            RoadWorkCost.Surface(areaMm2, workPerM2).Work, (total, segment) => total + segment.Work),
+        earthworks.StockpilePreparation);
 }

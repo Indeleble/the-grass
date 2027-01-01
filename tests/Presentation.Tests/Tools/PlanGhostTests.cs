@@ -63,6 +63,20 @@ public sealed class PlanGhostTests
         Assert.Equal(PlanMarkClass.Unknown, _model.Ghost?.Mark.Class);
     }
 
+    // Story 110: the ghost of a footbridge is assembled as the click would send it.
+    [Fact]
+    public void TheGhostOfAFootbridge_IsAssembledWithItsType()
+    {
+        var rules = new FootbridgePieceRules();
+        var model = new PlanMarkModel(_plan, rules, InlinePreviewWorker.Instance);
+        _plan.LayFootbridges(new FootbridgeDrawing(() => true, 500, _ => 0));
+        _plan.PlacePoint(20, 30);
+
+        model.Follow(Free(40_000, 30_000), null);
+
+        Assert.Equal(1, Assert.Single(model.Ghost!.WithTheClick.Sections).TypeId);
+    }
+
     // CA-H046-1 and CA-H046-2 (ADR-0016 D8): the pieces of the plan with the click, over the published network, are
     // those the function gives over the network of the state.
     [Fact]
@@ -178,9 +192,12 @@ public sealed class PlanGhostTests
         Assert.Equal(4, _model.GhostCuts);
     }
 
-    // CA-H046-5: the new geometry is "calculating", with no reasons on it, while what it does not change keeps its class.
-    [Fact]
-    public void TheGhost_IsCalculating_AndWhatItDoesNotChangeKeepsItsClass()
+    // CA-H046-5: the new geometry is "calculating", with no reasons on it, while what it does not change keeps its class:
+    // the other stroke and, where the click goes straight on, the section up to its node (story 079).
+    [Theory]
+    [InlineData(40_000, 1)]
+    [InlineData(30_000, 2)]
+    public void TheGhost_IsCalculating_AndWhatItDoesNotChangeKeepsItsClass(int cursorZMm, int unchanged)
     {
         _plan.PlacePoint(0, 60);
         _plan.PlacePoint(20, 60);
@@ -192,11 +209,10 @@ public sealed class PlanGhostTests
         evaluation.AddPart(PlanPartClass.Buildable);
         _model.Show(PreviewResult.Success(PlanId, _plan.Version, 0, evaluation));
 
-        _model.Follow(Free(60_000, 30_000), null);
+        _model.Follow(Free(60_000, cursorZMm), null);
 
         var ghost = TheGhost();
         Assert.Equal(["tools.status.calculating"], ghost.Mark.Texts.Select(key => key.Value));
-        var unchanged = PiecesOf([_plan.Strokes[0]], new NoNetwork()).Pieces.Length;
         Assert.Equal(unchanged, ghost.Pieces.Pieces.Count(piece => piece.Class == PlanMarkClass.Buildable));
         Assert.Equal(ghost.Pieces.Pieces.Length - unchanged, ghost.Pieces.Pieces.Count(piece => piece.Class == PlanMarkClass.Unknown));
     }
@@ -305,4 +321,28 @@ public sealed class PlanGhostTests
         registry.Publish(ContextOf(1));
         return Take(registry.View).Shared<PublishedRoadNetwork>()[0];
     }
+}
+
+/// <summary><see cref="PieceRules"/> with footbridges of a second road type.</summary>
+internal sealed class FootbridgePieceRules : IRoadRulesReader
+{
+    private readonly PieceRules _rules = new();
+
+    public int MinNodeSpacingMm => _rules.MinNodeSpacingMm;
+
+    public int MaxRoadWidthMm => _rules.MaxRoadWidthMm;
+
+    public JunctionShape JunctionShape => _rules.JunctionShape;
+
+    public JunctionLimits JunctionLimits => _rules.JunctionLimits;
+
+    public RoadElevationRules Elevation => _rules.Elevation;
+
+    public System.Collections.Immutable.ImmutableArray<RoadTypeLimits> Types =>
+        [_rules.Types[0], _rules.Types[0] with { IsFootbridge = true }];
+
+    public System.Collections.Immutable.ImmutableArray<TheGrass.ModApi.Numerics.Duration> SurfaceWorkPerM2 => [];
+
+    public RoadFootbridgeRules? Footbridge =>
+        new(1, 8_000, 4_000, 2_000, new(default, default, default, default, default));
 }

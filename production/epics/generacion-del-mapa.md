@@ -67,6 +67,10 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 | 033 | Claves de forma natural de ramblas y meandros en `data/` | Datos | Bloqueada | ADR-0009 |
 | 034 | [Matriz de extremos reducida de las garantías del valle (M1 de la revisión r358)](../stories/generacion-del-mapa/historia-034-matriz-de-extremos-reducida.md) | Lógica | Lista | ADR-0009 |
 | 035 | [Limpieza de la generación: punto de inicio y paso de las polilíneas (m1 y m2 de r358)](../stories/generacion-del-mapa/historia-035-limpieza-de-la-generacion.md) | Lógica | Lista | ADR-0009 |
+| 036 | [El ruido no hunde la orilla de las ramblas y el drenaje respeta la altura máxima](../stories/generacion-del-mapa/historia-036-drenaje-y-ramblas-sin-excesos.md) | Lógica | Lista | ADR-0009 |
+| 037 | [La generación entrega la línea central del cauce con su orilla](../stories/generacion-del-mapa/historia-037-linea-central-del-cauce.md) | Lógica | Lista | ADR-0009 |
+| 038 | [Una sola tangente en grados (TD-456)](../stories/generacion-del-mapa/historia-038-una-sola-tangente-en-grados.md) | Lógica | Lista | ADR-0002, ADR-0009 |
+| 038b | [La tangente en grados de Content (TD-456)](../stories/generacion-del-mapa/historia-038b-la-tangente-en-grados-de-content.md) | Lógica | Lista | ADR-0002, ADR-0009 |
 
 ## Dependencias
 - Rejilla del terreno. Hidrología y vegetación: con dobles o contrato provisional hasta que existan sus épicas (el agua asentada llega con hidrología).
@@ -75,3 +79,6 @@ Crea con una semilla el valle de 4 km que cruza un antiguo río casi seco: relie
 - Todas las historias cerradas con /story-done.
 - Casos de `docs/10-sistemas/mundo/generacion-del-mapa/pruebas.md` verificados; los que dependan de hidrología o vegetación quedan anotados como pendientes.
 - /soak-test sin regresiones (aplazado mientras no exista SimCli, anotado como desviación).
+
+## Cambio de diseño del 2026-12-30 (comida que se estropea y nopal)
+La nopalera de arranque pasa de 974 a 1.200 (CN6); el dato y la historia 017 siguen en 974 hasta entonces. Filas pendientes en [comida-y-nopal](comida-y-nopal.md). Ninguna historia cerrada se reabre.

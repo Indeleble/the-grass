@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using TheGrass.Presentation.Tests.Tools;
+using TheGrass.Presentation.Tools;
 using TheGrass.Presentation.View;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.World.Terrain;
@@ -148,13 +151,30 @@ public class ValleyTerrainFeedTests
     public void Frame_APublicationWithWater_ReachesTheWaterMirrorOfTheCamera()
     {
         var water = new WaterCeilingMirror(new TerrainHeightLayout(48, 32, 16, 1f));
-        var feed = new ValleyTerrainFeed(_view, _mirror, new LoggingDraw(_log), water);
+        var feed = new ValleyTerrainFeed(_view, _mirror, new LoggingDraw(_log), new ValleyConsumers { Water = water });
         PublishWhole();
 
         feed.Frame(in Focus);
 
         var chunkTwoCentre = new WorldPoint(40f, 8f);
         Assert.Equal(0.0005f, water.CeilingAt(chunkTwoCentre));
+    }
+
+    // CA-H088d4-5: no tool takes part, and the walls are read before the publication goes back.
+    [Fact]
+    public void Frame_APublicationWithWalls_HandsItToTheBuiltWallsBeforeReleasingIt()
+    {
+        var harness = BuiltWallsTests.HarnessWith(positions: [0, 1]);
+        var walls = new BuiltWalls(new TerrainHeightLayout(64, 64, 16, 2f));
+        var runsAtRelease = new List<int>();
+        var view = new CountingView(harness.View) { Releasing = () => runsAtRelease.Add(walls.Runs.Count) };
+        var mirror = new ViewMirror(new MirrorLayer<int>(Relief, 16));
+        var feed = new ValleyTerrainFeed(view, mirror, new LoggingDraw(_log), new ValleyConsumers { Walls = walls });
+        harness.PublishStep();
+
+        feed.Frame(in Focus);
+
+        Assert.Equal([1], runsAtRelease);
     }
 
     private void PublishWhole()
@@ -172,6 +192,8 @@ public class ValleyTerrainFeedTests
             log.Add("frame");
             return 0;
         }
+
+        public void Redraw(int chunk) => log.Add($"redraw {chunk}");
     }
 
     private sealed class CountingView(ISimulationView inner) : ISimulationView
@@ -191,8 +213,11 @@ public class ValleyTerrainFeedTests
             return found;
         }
 
+        public Action? Releasing { get; init; }
+
         public void Release(StepPublication publication)
         {
+            Releasing?.Invoke();
             Released++;
             inner.Release(publication);
         }

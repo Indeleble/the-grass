@@ -8,7 +8,6 @@ using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.World.Terraforming;
 
@@ -24,7 +23,12 @@ public sealed record WorkOrderSaveContent(
 // The section of the orders, with their segments and their walls inside.
 public sealed partial class WorkOrders : ISavableState
 {
-    private const int CurrentVersion = 1;
+    // Version 2 writes the length of each wall section; before, it was that of the facing of its wall. Version 3
+    // writes the line drawn for each wall. Version 4 writes the excavation shapes of each order.
+    private const int CurrentVersion = 4;
+    private const int FirstVersionWithShapes = 4;
+    internal const int FirstVersionWithWallLengths = 2;
+    internal const int FirstVersionWithWallLines = 3;
 
     private readonly WorkOrderSaveContent? _content;
 
@@ -52,19 +56,41 @@ public sealed partial class WorkOrders : ISavableState
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(context);
-        this.ThrowIfUnreadable(savedStateVersion, CurrentVersion);
+        this.ThrowIfUnreadable(savedStateVersion, oldestReadable: 1);
         var content = WorkOrderContentReader.Read(reader, context, SaveContent());
-        var orders = ReadOrders(reader);
+        var orders = ReadOrders(reader, savedStateVersion);
         var segments = Segments.ReadRows(reader, content);
-        var walls = Walls.ReadRows(reader, content);
+        var walls = Walls.ReadRows(reader, content, savedStateVersion);
         WorkOrderContentReader.Require(
             segments.Owners.Concat(walls.Owners).All(owner => Array.BinarySearch(orders.Table.Ids, owner) >= 0),
             "a segment or a wall is of no work order");
+        RequireWallSegments(segments, walls);
 
         // Last, so that a load that fails changes nothing.
         Restore(orders);
         Segments.Restore(segments);
         Walls.Restore(walls);
+    }
+
+    // Whatever takes a section down or reads its state goes by its segment, and raises it in the cell of that one.
+    private static void RequireWallSegments(Segments.SavedRows segments, Walls.SavedRows walls)
+    {
+        var built = new HashSet<SegmentId>();
+        for (var wall = 0; wall < walls.Owners.Length; wall++)
+        {
+            foreach (var section in walls.Sections[wall])
+            {
+                var row = Array.BinarySearch(segments.Table.Ids, section.Segment);
+                WorkOrderContentReader.Require(
+                    row >= 0
+                        && segments.Tasks[row] == SegmentTask.Wall
+                        && segments.Owners[row] == walls.Owners[wall],
+                    $"segment {section.Segment.Value} of a wall section is not a wall segment of its order");
+                WorkOrderContentReader.Require(
+                    segments.Cells[row] is [var target] && target.Cell == section.Cell && built.Add(section.Segment),
+                    $"segment {section.Segment.Value} is not the one of the cell of its wall section alone");
+            }
+        }
     }
 
     // The owner indexes follow the restored rows; there is nothing else derived.
@@ -95,7 +121,8 @@ public sealed partial class WorkOrders : ISavableState
             _batches.Rows.ToArray(),
             _footprints.Rows.ToArray(),
             _nodeCells.Rows.ToArray(),
-            steps);
+            steps,
+            _shapes.Rows.ToArray());
         return new SavedRows(orders, Segments.CopyRows(), Walls.CopyRows());
     }
 
@@ -120,6 +147,7 @@ public sealed partial class WorkOrders : ISavableState
             writer.WriteBlock<int>(rows.Footprints[row].AsSpan());
             WriteNodes(writer, rows.Nodes[row].IsDefault ? [] : rows.Nodes[row]);
             OpenSteps.Save(writer, rows.OpenSteps[row]);
+            ExcavationShape.WriteAll(writer, rows.Shapes[row]);
         }
     }
 
@@ -133,13 +161,14 @@ public sealed partial class WorkOrders : ISavableState
         }
     }
 
-    private static OrderRows ReadOrders(ICanonicalReader reader)
+    private static OrderRows ReadOrders(ICanonicalReader reader, int version)
     {
         var table = TableImport.ReadOwnedRows<WorkOrderId>(reader);
         var count = table.Ids.Length;
         var rows = new OrderRows(
             table, new WorkOrderState[count], new WorkOrderState[count], new long[count], new long[count],
-            new ImmutableArray<int>[count], new ImmutableArray<NodeCell>[count], new ImmutableArray<OpenStep>[count]);
+            new ImmutableArray<int>[count], new ImmutableArray<NodeCell>[count], new ImmutableArray<OpenStep>[count],
+            new ImmutableArray<ExcavationShape>[count]);
         for (var row = 0; row < count; row++)
         {
             rows.States[row] = (WorkOrderState)reader.ReadByte();
@@ -150,9 +179,18 @@ public sealed partial class WorkOrders : ISavableState
             rows.Footprints[row] = ReadFootprint(reader);
             rows.Nodes[row] = ReadNodes(reader);
             rows.OpenSteps[row] = OpenSteps.Load(reader);
+            rows.Shapes[row] = version < FirstVersionWithShapes ? [] : ReadShapes(reader);
         }
 
         return rows;
+    }
+
+    private static ImmutableArray<ExcavationShape> ReadShapes(ICanonicalReader reader)
+    {
+        var shapes = ExcavationShape.ReadAll(reader);
+        WorkOrderContentReader.Require(
+            shapes.All(shape => shape.IsWellFormed), "an excavation shape is one that no command can send");
+        return shapes;
     }
 
     private static void RequireStates(WorkOrderState state, WorkOrderState blockedFrom)
@@ -203,7 +241,11 @@ public sealed partial class WorkOrders : ISavableState
             _footprints[row] = rows.Footprints[row];
             _nodeCells[row] = rows.Nodes[row];
             _openSteps[row] = rows.OpenSteps[row];
+            _shapes[row] = rows.Shapes[row];
+            _movedCells[row] = default;
         }
+
+        DugRevision++;
     }
 
     private sealed record OrderRows(
@@ -214,7 +256,8 @@ public sealed partial class WorkOrders : ISavableState
         long[] Batches,
         ImmutableArray<int>[] Footprints,
         ImmutableArray<NodeCell>[] Nodes,
-        ImmutableArray<OpenStep>[] OpenSteps);
+        ImmutableArray<OpenStep>[] OpenSteps,
+        ImmutableArray<ExcavationShape>[] Shapes);
 
     private sealed record SavedRows(OrderRows Orders, Segments.SavedRows Segments, Walls.SavedRows Walls);
 

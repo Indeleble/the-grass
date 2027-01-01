@@ -31,6 +31,7 @@ public class BindingValidatorTests
         new HashSet<string>
         {
             "Space", "KeyW", "KeyS", "Digit1", "mouse_left", "Escape", "g", "i", "m", "z", "k", "w", "r", "x",
+            "KeyZ", "KeyY", "KeyG", "KeyI", "KeyM", "KeyR", "KeyK",
         });
 
     private static readonly KeyboardLayout Qwerty = Layout("qwerty", ("KeyW", "w"), ("KeyZ", "z"), ("KeyY", "y"));
@@ -194,6 +195,29 @@ public class BindingValidatorTests
 
         Assert.Equal(Layouts.Length, faults.Count);
         Assert.All(faults, fault => Assert.Contains("tools_mark", fault, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_APhysicalKeyThatIsNotAnInput_NamesTheLayoutAndTheKey()
+    {
+        var layout = Layout("odd", ("KeyNowhere", "q"), ("KeyZ", "z"));
+
+        var fault = Assert.Single(BindingValidator.Validate(Catalogue, Base(), [layout]));
+
+        Assert.Contains("odd", fault, StringComparison.Ordinal);
+        Assert.Contains("KeyNowhere", fault, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Validate_ALetterOnTwoPhysicalKeys_NamesTheLayoutAndBothKeys()
+    {
+        var layout = Layout("twice", ("KeyW", "w"), ("KeyZ", "z"), ("KeyY", "z"));
+
+        var fault = Assert.Single(BindingValidator.Validate(Catalogue, Base(), [layout]));
+
+        Assert.Contains("twice", fault, StringComparison.Ordinal);
+        Assert.Contains("KeyZ", fault, StringComparison.Ordinal);
+        Assert.Contains("KeyY", fault, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
@@ -42,17 +43,6 @@ public sealed class LateralMoistureTests
         FieldCapacityPct = new Ratio(50, 1),
         MaxBatterAngleDeg = 25,
     };
-
-    private sealed class ReversedRunner : IPartitionRunner
-    {
-        public void Run(int partitionCount, Action<int> body)
-        {
-            for (var partition = partitionCount - 1; partition >= 0; partition--)
-            {
-                body(partition);
-            }
-        }
-    }
 
     private sealed class Ground
     {
@@ -278,4 +268,19 @@ public sealed class LateralMoistureTests
         ';',
         Enumerable.Range(0, Shape.CellCount).Select(index => new CellIndex(index))
             .Select(cell => $"{ground.Sheet.WaterAt(cell)}:{ground.Soil.WaterAt(cell)}"));
+}
+
+/// <summary>Runs the partitions of every section from the last to the first, and keeps how many each had.</summary>
+internal sealed class ReversedRunner : IPartitionRunner
+{
+    public List<int> Sections { get; } = [];
+
+    public void Run(int partitionCount, Action<int> body)
+    {
+        Sections.Add(partitionCount);
+        for (var partition = partitionCount - 1; partition >= 0; partition--)
+        {
+            body(partition);
+        }
+    }
 }

@@ -233,11 +233,12 @@ public sealed partial class CurveNodeCrossTests
 
     // CA-H078-6 (ADR-0016 criterion 3): the four turns of CA-H077-9 give the same hashes in two builds, in the network
     // asked for at once and section by section, as planned and after a save and a load; and these golden vectors.
+    // The network ones changed with version 2 of roads.network, which counts the pillars of each section.
     [Theory]
-    [InlineData(90, 12957907366711039342UL, 10587634553322496523UL)]
-    [InlineData(45, 4290613468028186764UL, 6756540966985976801UL)]
-    [InlineData(30, 17480998000223888873UL, 11384820568193771584UL)]
-    [InlineData(20, 12907866755873503309UL, 17580040547701124139UL)]
+    [InlineData(90, 12957907366711039342UL, 13441327026654183516UL)]
+    [InlineData(45, 4290613468028186764UL, 17277267957942026757UL)]
+    [InlineData(30, 17480998000223888873UL, 2811591395328130974UL)]
+    [InlineData(20, 12907866755873503309UL, 9636749444965719194UL)]
     public void BuiltTurn_HasTheSameHashesEverywhere_AndTheGoldenOnes(int turnDegrees, ulong goldenPieces, ulong goldenNetwork)
     {
         var plan = Split(StrokeNodesTests.Round(Turning(turnDegrees)), Wide);

@@ -6,8 +6,7 @@ using Xunit;
 namespace TheGrass.Simulation.Tests.Water;
 
 /// <summary>
-/// The channel edits of the input and what the twin keeps of them (obras hidráulicas 002; ADR-0020 D1): the twin
-/// only stores the table until story 009 computes with it.
+/// The channel edits of the input and what the twin keeps of them (obras hidráulicas 002; ADR-0020 D1).
 /// </summary>
 public sealed class ChannelEditsTests
 {

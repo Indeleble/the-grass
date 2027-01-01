@@ -195,6 +195,16 @@ public class CommandCodecTests
         Assert.Equal(orders, ReadLog(LogBytes(orders)));
     }
 
+    // TD-260: an array compares by reference, so the round trip of an order that carries one is compared by bytes.
+    [Fact]
+    public void WriteThenReadOrderLog_WithAnArray_GivesTheSameBytes()
+    {
+        var bytes = LogBytes(
+            [new LoggedOrder<Plan>(40, 1, new Plan([3, 1, 2]), new OrderResult(true, ReasonCode.None, 0))]);
+
+        Assert.Equal(bytes, LogBytes(ReadLog(bytes)));
+    }
+
     [Fact]
     public void WriteThenReadOrderLog_Empty_GivesNoEntry() => Assert.Empty(ReadLog(LogBytes([])));
 

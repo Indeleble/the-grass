@@ -65,6 +65,15 @@ public sealed class MirrorLayer<T> : MirrorLayer
         return _values.AsSpan(chunkIndex * ChunkDeltaSet.ValuesPerChunk, ChunkDeltaSet.ValuesPerChunk);
     }
 
+#if DEBUG
+    /// <summary>Fills a chunk without a publication, for a trial scene with no simulation behind it.</summary>
+    internal void Fill(int chunkIndex, ReadOnlySpan<T> values)
+    {
+        Check(chunkIndex);
+        values.CopyTo(_values.AsSpan(chunkIndex * ChunkDeltaSet.ValuesPerChunk, ChunkDeltaSet.ValuesPerChunk));
+    }
+#endif
+
     private protected override void Copy(ChunkDeltaSet chunks, in ChunkHeader header) =>
         chunks.Values<T>(in header)
             .CopyTo(_values.AsSpan(header.ChunkIndex * ChunkDeltaSet.ValuesPerChunk, ChunkDeltaSet.ValuesPerChunk));

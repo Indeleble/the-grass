@@ -15,16 +15,18 @@ public interface ILoadedWalkingClosures
     void CloseToWalkingOnLoad(ReadOnlySpan<CellIndex> cells);
 }
 
-// A save holds the edited chunks, the sparse layers and the versions of the chunks; the rest comes back with the regenerated valley, which
-// is the grid they are loaded onto (ADR-0008 D10, ADR-0012 D5).
+// A save holds the edited chunks, the sparse layers and the versions of the chunks; the rest comes back with the
+// regenerated valley, which is the grid they are loaded onto (ADR-0008 D10, ADR-0012 D5).
 public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
 {
     // The content table the substrate IDs belong to.
     private const string SubstrateTable = "substrates";
-    private const int CurrentVersion = 2;
+    private const int CurrentVersion = 3;
 
-    // Version 1 has no versions of chunks: they stay at 0.
+    // Version 1 has no versions of chunks: they stay at 0. Before version 3 no face is an intake.
     private const int OldestReadable = 1;
+    private const int FirstWithChunkVersions = 2;
+    private const int FirstWithIntakeMark = 3;
 
     public int StateVersion => CurrentVersion;
 
@@ -57,8 +59,8 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
         ImportChunks(reader);
         ImportFills(reader, LoadIdsOf(reader, context));
         ImportRises(reader);
-        ImportChannels(reader);
-        if (savedStateVersion > OldestReadable)
+        ImportChannels(reader, hasIntakeMark: savedStateVersion >= FirstWithIntakeMark);
+        if (savedStateVersion >= FirstWithChunkVersions)
         {
             ImportVersions(reader);
         }
@@ -167,7 +169,7 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
         }
     }
 
-    private void ImportChannels(ICanonicalReader reader)
+    private void ImportChannels(ICanonicalReader reader, bool hasIntakeMark)
     {
         var channels = new FaceChannelRow[reader.ReadCount()];
         var previous = -1;
@@ -176,8 +178,12 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
             previous = NextKey(reader.ReadInt32(), previous + 1, Shape.FaceCount, "face");
             var width = ReadUInt16(reader);
             var bed = reader.ReadInt32();
+            var length = ReadUInt16(reader);
+            var opening = ReadUInt16(reader);
+            var marks = ReadMarks(reader, hasIntakeMark);
             channels[i] = new FaceChannelRow(
-                new FaceIndex(previous), width, bed, ReadUInt16(reader), ReadUInt16(reader), reader.ReadBoolean());
+                new FaceIndex(previous), width, bed, length, opening,
+                marks.HasFlag(FaceChannelMarks.Conduit), marks.HasFlag(FaceChannelMarks.Intake));
         }
 
         // The same rules as for a channel a command puts; the cells they take up are rebuilt later.
@@ -212,6 +218,16 @@ public sealed partial class TerrainGrid : ISavableState, ILoadedWalkingClosures
             ChangeRecorder.Restore(
                 new ChunkVersionRow((TerrainLayerGroup)group, new TerrainChunk(chunk), version));
         }
+    }
+
+    private static FaceChannelMarks ReadMarks(ICanonicalReader reader, bool hasIntakeMark)
+    {
+        var known = hasIntakeMark ? FaceChannelMarks.Conduit | FaceChannelMarks.Intake : FaceChannelMarks.Conduit;
+        var marks = (FaceChannelMarks)reader.ReadByte();
+
+        return (marks & ~known) == FaceChannelMarks.None
+            ? marks
+            : throw new InvalidDataException($"{(byte)marks} is not the marks of a channel.");
     }
 
     private static ushort ReadUInt16(ICanonicalReader reader)

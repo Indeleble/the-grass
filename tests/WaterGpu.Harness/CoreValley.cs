@@ -26,11 +26,13 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
         CflSurfaceFactor = new Ratio(7, 10),
+        CflChannelFactor = new Ratio(8, 10),
         MinSubsteps = 2,
         ActivationPeriodSubsteps = 4,
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),
         MinFlowDepthMetres = new Ratio(1, 10_000),
+        MinChannelFaceLengthMetres = new Ratio(1, 1),
     };
 
     /// <summary>The most water a cell can hold and still be a film, as the twin reckons it.</summary>
@@ -71,7 +73,14 @@ internal sealed record CoreValley(GridShape Shape, Elevation[] Bed, WaterState S
     public GpuWaterSolver NewGpu(bool computeEveryChunk = false) =>
         new(Shape, Bed, Parameters) { ComputeEveryChunk = computeEveryChunk };
 
-    public CpuWaterSolver NewCpu() => new(Shape, Bed, Parameters, new PartitionRunner(1));
+    public CpuWaterSolver NewCpu(int partitions = 1) => new(Shape, Bed, Parameters, new PartitionRunner(partitions));
+
+    /// <summary>The bed in units of water, as the summarizer takes it.</summary>
+    public static long[] BedUnits(Elevation[] bed) =>
+        bed.Select(elevation => elevation.Units * WaterKernelCoefficients.UnitsPerElevationUnit).ToArray();
+
+    /// <summary>The summary of the water it starts with, without ditches.</summary>
+    public WaterChunkSummary StartSummary() => new(0, WaterChunkSummarizer.Summarize(Start, BedUnits(Bed)));
 
     /// <summary>The substeps the simulation would give a step after this state (one chunk with its deepest cell).
     /// </summary>

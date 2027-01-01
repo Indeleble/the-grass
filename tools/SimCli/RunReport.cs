@@ -41,6 +41,17 @@ internal sealed class RunReport(TextWriter output, bool perSystem)
         }
     }
 
+    /// <summary>What a repeated recording gave, and each order that did not give what it gave in the game.</summary>
+    public void Replay(OrderLogReplay replay, IReadOnlyList<OrderDifference> differences)
+    {
+        Line($"replay: orders={replay.FedCount} left={replay.LeftCount} without_result={replay.WithoutResultCount} differences={differences.Count}");
+        foreach (var (step, sequence, recorded, replayed) in differences)
+        {
+            var now = replayed is { } result ? Told(result) : "missing";
+            Line($"replay_difference: step={step} sequence={sequence} recorded={Told(recorded)} replayed={now}");
+        }
+    }
+
     public void ModFailures(IReadOnlyList<ModFailure> failures)
     {
         if (failures.Count == 0)
@@ -102,6 +113,9 @@ internal sealed class RunReport(TextWriter output, bool perSystem)
 
     public void Timing(TimeSpan creation, TimeSpan run, long steps) => Line(
         $"timing create_ms={creation.TotalMilliseconds:F1} total_ms={run.TotalMilliseconds:F1} per_step_us={run.TotalMicroseconds / steps:F2}");
+
+    private static string Told(OrderResult result) =>
+        result.Applied ? FormattableString.Invariant($"applied:{result.ResultValue}") : FormattableString.Invariant($"rejected:{result.Reason.Id}");
 
     private static string Listed(IEnumerable<string> items)
     {

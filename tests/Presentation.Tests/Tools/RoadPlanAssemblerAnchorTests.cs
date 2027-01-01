@@ -43,25 +43,27 @@ public class RoadPlanAssemblerAnchorTests
 
         var assembled = _assembler.Assemble([stroke]);
 
-        Assert.Equal(2, assembled.Plan.Sections.Length);
-        Assert.All(assembled.Plan.Sections, section => Assert.Equal(
-            [0, 1, 0], section.Stroke.Primitives.ToArray().Select(p => p.SagittaMm != 0 ? 1 : 0)));
-        Assert.Equal(new StrokePoint(new Mm2(20_000, 20_000), node), assembled.Plan.Sections[0].Stroke.Points[^1]);
-        Assert.Equal(new StrokePoint(new Mm2(20_000, 20_000), node), assembled.Plan.Sections[1].Stroke.Points[0]);
-        Assert.Equal([new Mm2(0, 0), new Mm2(20_000, 20_000)], assembled.SectionStarts);
-        Assert.Equal([RoadPlanMode.Straight, RoadPlanMode.Straight], assembled.PlanModes);
-        Assert.Equal([[false, true, false], [false, true, false]], assembled.AdjustedParts.Select(parts => parts.ToArray()));
+        // Each side is a line, an arc and a line, each in its section (story 079).
+        Assert.Equal([0, 1, 0, 0, 1, 0], assembled.Plan.Sections.Select(
+            section => Assert.Single(section.Stroke.Primitives.ToArray()).SagittaMm != 0 ? 1 : 0));
+        Assert.Equal(new StrokePoint(new Mm2(20_000, 20_000), node), assembled.Plan.Sections[2].Stroke.Points[^1]);
+        Assert.Equal(new StrokePoint(new Mm2(20_000, 20_000), node), assembled.Plan.Sections[3].Stroke.Points[0]);
+        Assert.Equal((new Mm2(0, 0), new Mm2(20_000, 20_000)), (assembled.SectionStarts[0], assembled.SectionStarts[3]));
+        Assert.Equal(Enumerable.Repeat(RoadPlanMode.Straight, 6), assembled.PlanModes);
+        Assert.Equal([[false], [true], [false], [false], [true], [false]], assembled.AdjustedParts.Select(parts => parts.ToArray()));
     }
 
-    // CA-H043-5b: without an anchor in the middle, the kink is still rounded in one section (CA-H039-5).
+    // CA-H043-5b: without an anchor in the middle, the kink is still rounded (CA-H039-5), with a node at each end of
+    // its arc (story 079).
     [Fact]
-    public void RightAngleWithoutAnchor_IsOneRoundedSection()
+    public void RightAngleWithoutAnchor_IsRounded()
     {
         var stroke = Stroke((new Mm2(0, 0), default), (Corner, default), (new Mm2(10_000, 10_000), default));
 
-        var section = Assert.Single(_assembler.Assemble([stroke]).Plan.Sections);
+        var sections = _assembler.Assemble([stroke]).Plan.Sections;
 
-        Assert.Contains(section.Stroke.Primitives.ToArray(), primitive => primitive.SagittaMm != 0);
+        Assert.Equal(3, sections.Length);
+        Assert.NotEqual(0, Assert.Single(sections[1].Stroke.Primitives.ToArray()).SagittaMm);
     }
 
     // CA-H043-5b, CU-04: the evaluator joins both sides to the node the stroke was engaged to.
@@ -123,8 +125,8 @@ public class RoadPlanAssemblerAnchorTests
 
         var sections = _assembler.Assemble([elsewhere, stroke]).Plan.Sections;
 
-        Assert.Equal(2, sections.Length);
-        Assert.Contains(sections[1].Stroke.Primitives.ToArray(), primitive => primitive.SagittaMm != 0);
+        Assert.Equal(4, sections.Length);
+        Assert.NotEqual(0, Assert.Single(sections[2].Stroke.Primitives.ToArray()).SagittaMm);
     }
 
     private static PlanStroke Stroke(params (Mm2 Point, Anchor Anchor)[] points) => new(

@@ -11,6 +11,8 @@ public readonly record struct WorkOrderPart(
     ImmutableArray<TargetCell> Area, ImmutableArray<WallLine> Walls = default)
 {
     public ImmutableArray<WallLine> Walls { get; init; } = Walls.IsDefault ? [] : Walls;
+
+    public ImmutableArray<ExcavationShape> Shapes { get; init; } = [];
 }
 
 /// <summary>The batch an order was confirmed with; the default value is none.</summary>
@@ -29,7 +31,7 @@ internal static class WorkOrderBatch
 
     /// <summary>The first part is the order of the command itself.</summary>
     internal static IEnumerable<WorkOrderPart> PartsOf(in ConfirmWorkOrderCommand command) =>
-        command.Batch.Insert(0, new WorkOrderPart(command.Area, command.Walls));
+        command.Batch.Insert(0, new WorkOrderPart(command.Area, command.Walls) { Shapes = command.Shapes });
 
     /// <summary>What each part is, in the order of the parts, with the walls the others plan counted as standing
     /// ones, for the batters and the support. The walls are planned before any part is judged: one may be

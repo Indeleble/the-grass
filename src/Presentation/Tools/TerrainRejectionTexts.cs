@@ -15,9 +15,10 @@ public static class TerrainRejectionTexts
 {
     private static readonly TextKey UnknownReasonKey = new("tools.reason.unknown");
 
-    // The ids of the glossary, one per reason code of the work order (1 to 10), the two of the evaluator and the one a
-    // wall too low will give (story 088d0). Not "tools.reason.": the roads already use it, and the id slope_too_steep
-    // would take the text of a road. Keys are written whole so the literals test can check each one.
+    // The ids of the glossary: those of the work order and the two of the evaluator. malformed_order is left out on
+    // purpose, no tool can draw such an order, so it has the general text. Not "tools.reason.": the roads already use
+    // it, and the id slope_too_steep would take the text of a road. Keys are written whole so the literals test can
+    // check each one.
     private static readonly FrozenDictionary<string, TextKey> KeysById = new Dictionary<string, TextKey>(StringComparer.Ordinal)
     {
         ["not_on_map"] = new("tools.terrain_reason.not_on_map"),

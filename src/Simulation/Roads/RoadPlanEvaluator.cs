@@ -6,7 +6,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
-using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Roads;
@@ -30,16 +29,37 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(result);
+        EvaluateFirst(plan.Sections.Length, plan, world, result, null);
+    }
+
+    /// <summary>Only the parts of the first sections of the plan, for a command that lays others with them.</summary>
+    /// <param name="against">Why the command cannot be done as a whole, if it cannot.</param>
+    internal void EvaluateFirst(
+        int count, RoadPlan plan, IWorldReaders world, PlanEvaluation result, ClassedReason? against)
+    {
         var checks = new RoadPlanChecks(plan, world, _rules);
-        for (var i = 0; i < plan.Sections.Length; i++)
+        for (var i = 0; i < count; i++)
         {
             var reasons = checks.ReasonsOf(i);
+            if (against is { } reason && ClassOf(reasons) != PlanPartClass.NotBuildable)
+            {
+                reasons.Add(reason);
+            }
+
             var cost = default(RoadWorkCost);
+            var preparation = default(Duration);
 
             // Terraforming is only asked about what could otherwise be built. A footbridge asks it nothing.
             if (ClassOf(reasons) != PlanPartClass.NotBuildable)
             {
-                cost = checks.IsFootbridge(i) ? checks.FootbridgeCostOf(i) : EarthworksCostOf(checks, i, world, reasons);
+                if (checks.IsFootbridge(i))
+                {
+                    cost = checks.FootbridgeCostOf(i);
+                }
+                else
+                {
+                    (cost, preparation) = EarthworksCostOf(checks, i, world, reasons);
+                }
             }
 
             var partClass = ClassOf(reasons);
@@ -48,7 +68,8 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
             // What cannot be built has no price.
             if (partClass != PlanPartClass.NotBuildable)
             {
-                result.AddCost(RoadPlanCosts.Work, cost.Work.Milliseconds);
+                // The preparing of stockpiles depends on their room today: shown, not compared (trace tools, rule 4).
+                result.AddCost(RoadPlanCosts.Work, cost.Work.Milliseconds, preparation.Milliseconds);
                 result.AddCost(FootbridgePlan.WoodCost, cost.Wood.CubicCentimetres);
             }
 
@@ -67,16 +88,16 @@ public sealed class RoadPlanEvaluator : IPlanEvaluator<RoadPlan>
         }
     }
 
-    private static RoadWorkCost EarthworksCostOf(
+    private static (RoadWorkCost Cost, Duration StockpilePreparation) EarthworksCostOf(
         RoadPlanChecks checks, int section, IWorldReaders world, List<ClassedReason> reasons)
     {
-        var (rejection, work) = checks.WorkOf(section, world);
+        var (rejection, work, preparation) = checks.WorkOf(section, world);
         if (rejection != ReasonCode.None)
         {
             reasons.Add(ClassedReason.NotBuildable(RoadPlanReasons.EarthworksRejected, rejection.Id));
         }
 
-        return new(work, default);
+        return (new(work, default), preparation);
     }
 
     private static void NoteWater(RoadPlanChecks checks, int section, IWorldReaders world, PlanEvaluation result)
@@ -147,15 +168,17 @@ internal sealed partial class RoadPlanChecks
     private readonly GridShape _shape;
     private readonly ITerrainReader _terrain;
     private readonly IRoadObstacleReader? _obstacles;
+    // Its earthworks are only read for a deck: not all readers have them.
+    private readonly IWorldReaders _world;
 
-    // Looked up, never iterated.
-    private readonly Dictionary<(int First, int Width), RowScan> _rowScans = [];
-    private int[]? _rowFirsts;
+    // Only the plans whose sections come close to each other need them.
+    private CurveNodeRows? _rows;
 
     public RoadPlanChecks(RoadPlan plan, IWorldReaders world, IRoadRulesReader rules)
     {
         var roads = world.Roads;
         _obstacles = world.Obstacles;
+        _world = world;
         _graph = new RoadPlanGraph(plan, roads, rules);
         _asked = _graph.Asked;
         _plan = _graph.Plan;
@@ -177,7 +200,9 @@ internal sealed partial class RoadPlanChecks
     /// How many times the axis of a row of pieces joined by nodes of curves was scanned for coming back on itself:
     /// what the cost of the overlaps of the plan grows with (previa r612, M1).
     /// </summary>
-    internal int RowScans { get; private set; }
+    internal int RowScans => Rows.Scans;
+
+    private CurveNodeRows Rows => _rows ??= new(_graph, _set, EdgeOf);
 
     /// <summary>The width a section is built with, within the range of its type.</summary>
     public int WidthOf(int section) => _plan.Sections[section].WidthMm;
@@ -201,7 +226,8 @@ internal sealed partial class RoadPlanChecks
 
         reasons.AddRange(_junctions.ReasonsOf(section));
         reasons.AddRange(FootbridgeReasonsOf(section));
-        reasons.AddRange(RoadPlanLimits.ReasonsOf(_asked.Sections[section], _plan.Sections[section], _rules));
+        reasons.AddRange(DitchReasonsOf(section));
+        reasons.AddRange(RoadPlanLimits.ReasonsOf(_asked, _plan, section, _rules));
         var reused = _reused[section].Select(road => road is not null).ToList();
         reasons.AddRange(_elevation.FaultsOf(section, _plan.Sections[section], topology, reused)
             .Select(fault => ClassedReason.NotBuildable(fault.Code, fault.FromMm, fault.ToMm)));
@@ -221,44 +247,100 @@ internal sealed partial class RoadPlanChecks
             return new([], []);
         }
 
-        return new(RoadPlanSurface.Strip(_shape, source, LevelAt(section)), _junctions.PlatformsOf(section));
+        var decks = DecksOfSection(section);
+        var strip = RoadPlanSurface.Bearing(_shape, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), decks);
+
+        return new(RoadPlanSurface.Under(strip, UndersidesOf(decks)), _junctions.PlatformsOf(section));
     }
 
-    private Func<Mm2, long, int> LevelAt(int section) => RoadPlanRamps.Over(
-        _topology[section].Axis.AsMemory(),
-        _junctions.RampsOf(section),
-        _rules.Elevation.JunctionRampMm,
-        _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]));
+    private DeckEnd[] DecksOfSection(int section) =>
+    [
+        .. _pieces.Where(piece => piece.Section == section && Piece(section, piece.Stop).Length >= 2)
+            .SelectMany(piece => DecksOf(section, piece.Stop))
+            .Distinct(),
+    ];
+
+    private DeckUnderside[] UndersidesOf(DeckEnd[] decks) => [.. decks.Select(deck => new DeckUnderside(deck, _terrain))];
+
+    private Func<Mm2, long, int> LevelAt(int section)
+    {
+        var (pieces, profile) = RampedHeightsOf(section);
+
+        return RoadPlanRamps.Over(
+            _topology[section].Axis.AsMemory(), pieces, _rules.Elevation.JunctionRampMm, profile.HeightAt);
+    }
+
+    // The profile of a section, and its pieces with the ramps of their platforms clear of those of its decks.
+    private (IReadOnlyList<RampedPiece> Pieces, SectionHeights Profile) RampedHeightsOf(int section)
+    {
+        var profile = _elevation.ProfileAlong(section, _plan.Sections[section], _topology[section]);
+        var pieces = RoadPlanRamps.ClearOf(
+            _topology[section].Axis.AsMemory(), _junctions.RampsOf(section), profile.DeckRamps);
+
+        return (pieces, profile);
+    }
 
     // The profile keeps to the slope of its type (rule 3), and so must the ramps that join it to the platforms;
     // a footbridge lays no ramps.
-    private IEnumerable<ClassedReason> RampFaultsOf(int section) => IsFootbridge(section)
-        ? []
-        : RoadPlanRamps.TooSteep(
-                _topology[section].Axis.AsMemory(),
-                _junctions.RampsOf(section),
-                new(
-                    _rules.Elevation.JunctionRampMm,
-                    _elevation.MaxRiseOf(_plan.Sections[section]),
-                    _plan.Sections[section].WidthMm),
-                _elevation.HeightsAlong(section, _plan.Sections[section], _topology[section]))
+    private IEnumerable<ClassedReason> RampFaultsOf(int section)
+    {
+        if (IsFootbridge(section))
+        {
+            return [];
+        }
+
+        var (pieces, profile) = RampedHeightsOf(section);
+        var axis = _topology[section].Axis.AsMemory();
+        var limits = new RampLimits(
+            _rules.Elevation.JunctionRampMm,
+            _elevation.MaxRiseOf(_plan.Sections[section]),
+            _plan.Sections[section].WidthMm);
+
+        return RoadPlanRamps.TooSteep(axis, pieces, limits, profile.HeightAt)
+            .Concat(RoadPlanRamps.StepsOffDecks(axis, pieces, limits, profile, _elevation.SpacingMm))
             .Select(ramp => ClassedReason.NotBuildable(RoadPlanReasons.RampTooSteep, ramp.FromMm, ramp.ToMm));
+    }
+
+    // A flat road asks terraforming nothing, so the columns a canal locks are looked at here (hydraulic works, rule 10).
+    // The platforms of its junctions reach past its strip, and are ground even where a footbridge joins them: only its
+    // deck goes over a ditch.
+    private IEnumerable<ClassedReason> DitchReasonsOf(int section)
+    {
+        var source = StripSourceOf(section);
+        if (source.Pieces.Count == 0)
+        {
+            return [];
+        }
+
+        var strip = IsFootbridge(section)
+            ? []
+            : RoadPlanSurface.Bearing(
+                _shape, RoadPlanSurface.Strip(_shape, source, (_, _) => 0), DecksOfSection(section));
+        var cells = strip.Select(target => target.Cell)
+            .Concat(_junctions.PlatformsOf(section).SelectMany(platform => platform.Cells));
+
+        return cells.Any(_terrain.IsColumnLocked)
+            ? [ClassedReason.NotBuildable(RoadPlanReasons.OnDitch, 0)]
+            : [];
+    }
 
     private bool IsOffTheMap(Mm2 point) =>
         point.X < 0 || point.Z < 0
         || point.X > (long)_shape.WidthCells * GridResolve.CellSizeMm
         || point.Z > (long)_shape.HeightCells * GridResolve.CellSizeMm;
 
-    // A T or an X on a section whose works are not over, or that is waiting to be replaced, is not built
-    // (D78): splitting it would leave the parts waiting for the replacement and the new road without its junction.
+    // A T or an X on a section whose works have begun, or that is waiting to be replaced, is not built (D78): splitting
+    // it would leave the parts waiting for the replacement and the new road without its junction. One not begun is
+    // split, and its order with it (roads rule 11), unless it is what replaces another section.
+    // [PREGUNTA: aplicada la recomendada] That one stays: which of its parts would retire the old section is not decided.
     private IEnumerable<ClassedReason> CutsOfUnfinishedRoads(int section, int stop)
     {
         var ends = new[] { _topology[section].Stops[stop], _topology[section].Stops[stop + 1] };
         var cuts = ends.Where(end => end.Kind == RoadStopKind.OnSection)
             .Select(end => _roads.Section(new RoadSectionId(end.EntityId)));
 
-        return cuts.Where(cut => cut.Condition.State is RoadSectionState.ConfirmedNotStarted
-                or RoadSectionState.UnderConstruction or RoadSectionState.Blocked)
+        return cuts.Where(cut => cut.Condition.State is RoadSectionState.UnderConstruction or RoadSectionState.Blocked
+                || (cut.Condition.State == RoadSectionState.ConfirmedNotStarted && IsReplacing(cut)))
             .Select(cut => ClassedReason.NotBuildable(RoadPlanReasons.UnfinishedRoad, cut.Id.Value))
             .Concat(JoinsOfReplacedRoads(cuts, ends));
     }
@@ -271,15 +353,16 @@ internal sealed partial class RoadPlanChecks
             .DistinctBy(replaced => replaced.Id)
             .Select(replaced => ClassedReason.NotBuildable(RoadPlanReasons.RoadBeingReplaced, replaced.Id.Value));
 
+    // A capture does not say what replaces what, but a replacement keeps the road and the other node of the old section.
+    private bool IsReplacing(RoadSection works) => new[] { works.Start, works.End }
+        .SelectMany(node => RoadTerraformingRequest.SectionsEndingAt(_roads, node))
+        .Any(road => IsBeingReplaced(road) && road.Road == works.Road);
+
     private static bool IsBeingReplaced(RoadSection road) => road.Condition.State == RoadSectionState.BeingReplaced;
 
     private IEnumerable<RoadSection> OnlyReplacedAt(RoadStop node)
     {
-        var id = new RoadNodeId(node.EntityId);
-        var live = _roads.SectionsNear(new(node.Position.X - 1, node.Position.Z - 1), new(node.Position.X + 1, node.Position.Z + 1))
-            .Select(_roads.Section)
-            .Where(road => road.Start == id || road.End == id)
-            .ToList();
+        var live = RoadTerraformingRequest.SectionsEndingAt(_roads, new(node.EntityId));
 
         return live.All(IsBeingReplaced) ? live : [];
     }
@@ -362,6 +445,7 @@ internal sealed partial class RoadPlanChecks
         var network = NearPiece(section, piece)
             .Where(near => !ends.Any(end => Shares(end, near.Section)))
             .Where(near => Touch(piece, near.Axis, (long)width + near.Section.WidthMm))
+            .Where(near => TouchPastTheirCuts((section, stop), near.Section.Id))
             .Select(near => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, near.Section.Id.Value));
 
         return network.Concat(PlanOverlaps(section, stop));
@@ -376,89 +460,37 @@ internal sealed partial class RoadPlanChecks
 
         return _pieces.Where(other => other != (section, stop) && Piece(other.Section, other.Stop).Length >= 2)
             .Where(other => !ends.Contains(Normal(StopOf(other))) && !ends.Contains(Normal(StopOf(other with { Stop = other.Stop + 1 }))))
-            .Where(other => RunOverlaps((section, stop), other, width) is { } overlaps
+            .Where(other => Rows.Overlap((section, stop), other, width) is { } overlaps
                 ? overlaps
-                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm))
+                : Touch(piece, Piece(other.Section, other.Stop), (long)width + _plan.Sections[other.Section].WidthMm)
+                    && TouchPastTheirCuts((section, stop), other))
             .Take(1)
             .Select(_ => ClassedReason.NotBuildable(RoadPlanReasons.Overlap, 0));
     }
 
-    // Pieces in a row joined by nodes of curves are one stroke split by StrokeNodes (story 078): between two of them
-    // only their axis comes back on itself, as in one piece (SelfOverlap), and their bands touch where it turns.
-    // Whether the axis from one to the other comes back on itself, or null when they are not in such a row.
-    private bool? RunOverlaps((int Section, int Stop) piece, (int Section, int Stop) other, int width)
+    // Roads of one junction only overlap past where its platform ends on each of them (story 079b). A road of the network
+    // is in the set whole or in the parts the plan splits it into; one that is not there is a branch of no junction.
+    private bool TouchPastTheirCuts((int Section, int Stop) piece, RoadSectionId road)
     {
-        var (from, to) = (IndexOfPiece(piece), IndexOfPiece(other));
-        (from, to) = (Math.Min(from, to), Math.Max(from, to));
-        var first = RowFirsts()[to];
-        if (first > from)
-        {
-            return null;
-        }
+        var parts = _set.Edges.Where(edge => edge.ExistingId == road.Value).ToList();
 
-        return ScanOf(first, width).Overlaps(from - first, to - first);
+        return EdgeOf(piece) is not { } edge || parts.Count == 0 || parts.Exists(part => _set.Curves.Touch(edge, part));
     }
 
-    // The index in _pieces of the first piece of the row of each piece.
-    private int[] RowFirsts()
-    {
-        if (_rowFirsts is null)
-        {
-            _rowFirsts = new int[_pieces.Count];
-            for (var k = 1; k < _pieces.Count; k++)
-            {
-                _rowFirsts[k] = IsJoinedByACurveNode(_pieces[k - 1], _pieces[k]) ? _rowFirsts[k - 1] : k;
-            }
-        }
+    private bool TouchPastTheirCuts((int Section, int Stop) piece, (int Section, int Stop) other) =>
+        EdgeOf(piece) is not { } edge || EdgeOf(other) is not { } second || _set.Curves.Touch(edge, second);
 
-        return _rowFirsts;
+    // The road of a piece among those of the junctions; null for one with a ring of fewer than three nodes.
+    private JunctionEdge? EdgeOf((int Section, int Stop) piece)
+    {
+        var (from, to) = (Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })));
+
+        return _set.Edges.Where(edge => edge.Section == piece.Section && edge.From == from && edge.To == to)
+            .Select(edge => (JunctionEdge?)edge)
+            .FirstOrDefault();
     }
 
-    private bool IsJoinedByACurveNode((int Section, int Stop) before, (int Section, int Stop) next)
-    {
-        var joint = Normal(StopOf(before with { Stop = before.Stop + 1 }));
-
-        return joint == Normal(StopOf(next)) && _set.IsCurveNode(joint);
-    }
-
-    // The axis of a row is scanned once for each width it is asked with, not once per pair of its pieces (previa
-    // r612, M1): a stroke of ten clicks split at its turns has some 20 pieces and 300 vertices.
-    private RowScan ScanOf(int first, int width)
-    {
-        if (!_rowScans.TryGetValue((first, width), out var scan))
-        {
-            scan = RowScan.Of(RowPieces(first), width);
-            _rowScans.Add((first, width), scan);
-            RowScans++;
-        }
-
-        return scan;
-    }
-
-    private List<ReadOnlyMemory<Mm2>> RowPieces(int first)
-    {
-        var rows = RowFirsts();
-        var pieces = new List<ReadOnlyMemory<Mm2>>();
-        for (var k = first; k < _pieces.Count && rows[k] == first; k++)
-        {
-            pieces.Add(Piece(_pieces[k].Section, _pieces[k].Stop));
-        }
-
-        return pieces;
-    }
-
-    private int IndexOfPiece((int Section, int Stop) piece)
-    {
-        var index = 0;
-        while (_pieces[index] != piece)
-        {
-            index++;
-        }
-
-        return index;
-    }
-
-    private static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch
+    internal static bool Shares(RoadStop stop, RoadSection section) => stop.Kind switch
     {
         RoadStopKind.ExistingNode => stop.EntityId == section.Start.Value || stop.EntityId == section.End.Value,
         RoadStopKind.OnSection => stop.EntityId == section.Id.Value,
@@ -466,7 +498,7 @@ internal sealed partial class RoadPlanChecks
     };
 
     // Two axes that do not cross are closest at a vertex of one of them.
-    private static bool Touch(ReadOnlyMemory<Mm2> piece, ReadOnlyMemory<Mm2> other, long widthSum)
+    internal static bool Touch(ReadOnlyMemory<Mm2> piece, ReadOnlyMemory<Mm2> other, long widthSum)
     {
         var limit = widthSum * widthSum;
         bool Within(ReadOnlyMemory<Mm2> axis, Mm2 vertex) =>

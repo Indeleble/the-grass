@@ -32,6 +32,11 @@ public static class RoadPlanReasons
     /// type allows. Parameters: from and to along the section, in mm, of the whole ramp.</summary>
     public const string RampTooSteep = "ramp_too_steep";
 
+    /// <summary>Not buildable: the road ends before the ramp off a footbridge reaches the ground. Parameters: the
+    /// length it has and the one it needs, in mm, rounded up; a need of zero if no length would do, the ground
+    /// going away as fast as the ramp comes to it.</summary>
+    public const string AccessTooShort = "access_too_short";
+
     /// <summary>Not buildable: the surface is too far from the ground. Parameters: from and to along the section,
     /// in mm; zero and zero for the platform of a junction.</summary>
     public const string TerrainAdjustment = "terrain_adjustment";
@@ -58,8 +63,8 @@ public static class RoadPlanReasons
     /// <summary>Adjusted: the stroke runs along an existing road, which it reuses. Parameter: the section id.</summary>
     public const string ReusedRoad = "reused_road";
 
-    /// <summary>Not buildable: a T or an X on a section that is not built yet (confirmed, under construction or
-    /// blocked). Parameter: the section id.</summary>
+    /// <summary>Not buildable: a T or an X on a section whose works have begun (under construction or blocked), or on the
+    /// new works of a section being replaced. Parameter: the section id.</summary>
     public const string UnfinishedRoad = "unfinished_road";
 
     /// <summary>Not buildable: a junction on a section that is going to be replaced, or at a node whose only
@@ -68,4 +73,8 @@ public static class RoadPlanReasons
 
     /// <summary>Not buildable: the axis leaves the map. Parameter: zero.</summary>
     public const string OffMap = "off_map";
+
+    /// <summary>Not buildable: the road on the ground or the platform of one of its junctions takes a cell with a canal
+    /// on one of its faces. Only a footbridge crosses a ditch. Parameter: zero.</summary>
+    public const string OnDitch = "on_ditch";
 }

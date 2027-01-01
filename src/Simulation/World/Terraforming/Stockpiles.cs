@@ -58,7 +58,7 @@ public sealed partial class Stockpiles : IHashableState
         (_contents, _closures) = (sites, closures);
         _preparation = parameters.StockpilePreparation;
         _leavesWaterBelowMm = Millimetres(visibleMinDepthM);
-        _entersWaterAtMm = _leavesWaterBelowMm + Millimetres(parameters.UnderwaterHysteresisM);
+        _entersWaterAtMm = EntersWaterAtMm(_leavesWaterBelowMm, parameters);
         Capacity = parameters.StockpileCapacity;
         _cells = _table.AddColumn<ImmutableArray<CellIndex>>(Id);
         _sites = _table.AddColumn<long>(Id);
@@ -94,6 +94,20 @@ public sealed partial class Stockpiles : IHashableState
             ? new Stockpile(id, _cells[row], new SiteId(_sites[row]), _prepared[row], _wet[row], _automatic[row])
             : default;
         return found;
+    }
+
+    /// <summary>Whether the cell is of a stockpile. Without allocating: it is asked cell by cell.</summary>
+    public bool Covers(CellIndex cell)
+    {
+        foreach (var row in _table.LiveRows)
+        {
+            if (_cells[row].Contains(cell))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public IReadOnlyList<Lot> LotsOf(StockpileId id) => _contents.LotsOf(new SiteId(_sites[RowOf(id)]));
@@ -188,7 +202,12 @@ public sealed partial class Stockpiles : IHashableState
         }
     }
 
-    private static int Millimetres(double metres) => (int)Math.Round(metres * MillimetresPerMetre);
+    /// <summary>The depth of water, in millimetres, from which a cell counts as under water: what is seen as water
+    /// plus the hysteresis (rule 14), each rounded on its own.</summary>
+    internal static int EntersWaterAtMm(int visibleDepthMm, TerraformingParameters parameters) =>
+        visibleDepthMm + Millimetres(parameters.UnderwaterHysteresisM);
+
+    internal static int Millimetres(double metres) => (int)Math.Round(metres * MillimetresPerMetre);
 
     private int RowOf(StockpileId id) =>
         _table.TryGetRow(id, out var row)

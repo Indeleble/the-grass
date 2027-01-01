@@ -18,21 +18,37 @@ public partial class ToolSelectorBar : Control
 
     private static readonly TextKey RoadsKey = new("tools.selector.roads");
     private static readonly TextKey TerrainKey = new("tools.selector.terrain");
+    private static readonly TextKey DitchesKey = new("tools.selector.ditches");
     private static readonly TextKey PendingPlanKey = new("tools.selector.pending_plan");
 
     private ToolSlot _roads = null!;
     private ToolSlot _terrain = null!;
+    private ToolSlot _ditches = null!;
     private ToolSelector? _selector;
+    private ITextCatalogue? _catalogue;
+    private bool _textsStale;
 
     public override void _Ready()
     {
         _roads = new ToolSlot(GetNode<Control>("Panel/Row/Roads"), ToolKind.Roads);
         _terrain = new ToolSlot(GetNode<Control>("Panel/Row/Terrain"), ToolKind.Terrain);
+        _ditches = new ToolSlot(CopyOfTheTerrainSlot(), ToolKind.Ditches);
         _roads.Choose.Pressed += () => _selector?.Select(ToolKind.Roads);
         _terrain.Choose.Pressed += () => _selector?.Select(ToolKind.Terrain);
+        _ditches.Choose.Pressed += () => _selector?.Select(ToolKind.Ditches);
         Panel = GD.Load<PackedScene>(PanelScene).Instantiate<ToolPanel>();
         AddChild(Panel);
         Visible = false;
+    }
+
+    // The button of the ditches is made like that of the terrain, next to it.
+    private Control CopyOfTheTerrainSlot()
+    {
+        var terrain = GetNode<Control>("Panel/Row/Terrain");
+        var copy = (Control)terrain.Duplicate();
+        copy.Name = "Ditches";
+        terrain.AddSibling(copy);
+        return copy;
     }
 
     /// <summary>The panel of the active tool, for whoever owns the plan to feed and listen to.</summary>
@@ -47,24 +63,50 @@ public partial class ToolSelectorBar : Control
         }
 
         _selector = selector;
+        _catalogue = catalogue;
         Panel.Attach(selector, catalogue);
-        _roads.Choose.Text = catalogue.Text(RoadsKey);
-        _terrain.Choose.Text = catalogue.Text(TerrainKey);
-        var pending = catalogue.Text(PendingPlanKey);
-        _roads.PendingText.Text = pending;
-        _terrain.PendingText.Text = pending;
+        catalogue.LanguageChanged += MarkTextsStale;
+        WriteTexts(catalogue);
         Visible = true;
     }
 
+    public override void _ExitTree()
+    {
+        if (_catalogue is not null)
+        {
+            _catalogue.LanguageChanged -= MarkTextsStale;
+        }
+    }
+
+    private void MarkTextsStale() => _textsStale = true;
+
     public override void _Process(double delta)
     {
-        if (_selector is null)
+        if (_selector is null || _catalogue is null)
         {
             return;
         }
 
+        if (_textsStale)
+        {
+            WriteTexts(_catalogue);
+            _textsStale = false;
+        }
+
         _roads.Show(_selector);
         _terrain.Show(_selector);
+        _ditches.Show(_selector);
+    }
+
+    private void WriteTexts(ITextCatalogue catalogue)
+    {
+        _roads.Choose.Text = catalogue.Text(RoadsKey);
+        _terrain.Choose.Text = catalogue.Text(TerrainKey);
+        _ditches.Choose.Text = catalogue.Text(DitchesKey);
+        var pending = catalogue.Text(PendingPlanKey);
+        _roads.PendingText.Text = pending;
+        _terrain.PendingText.Text = pending;
+        _ditches.PendingText.Text = pending;
     }
 
     // The nodes of one tool; the button is pressed only while its tool is the active one.

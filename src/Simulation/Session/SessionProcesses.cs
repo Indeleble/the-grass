@@ -42,7 +42,7 @@ internal static class SessionProcesses
             new TerrainPublisher(states.Terrain, game.Table<TerraformingParameters>().Get(0).ColumnFillsDepthMax),
             terraforming.Publisher,
             new SettlerPublication(new LifecycleViewSources(
-                states.Settlers, states.Pregnancies, states.Inputs.Stages, game.Calendar, states.Lifecycle.NameOf)),
+                states.Settlers, states.Pregnancies, states.Inputs.Stages, game.Calendar, states.Lifecycle.NameOf, game.Lifecycle.Cadences)),
         ];
         order.Reorder(publishers);
         var registry = new PublisherRegistry(pools: null, status);

@@ -1,7 +1,8 @@
 # Prepares the git worktree of a parallel session of The Grass (see .claude/rules/sesiones.md).
 # Called by tools\claude-grass.cmd <nombre>. Creates .claude/worktrees/<nombre> on branch
 # sesion/<nombre>, branched from the local main (not origin/main, which `claude -w` would use).
-# Reuses the worktree if it already exists. Copies settings.local.json, which git does not track.
+# Reuses the worktree if it already exists; stops if the folder is there but is not a worktree of this
+# repository (git would answer from the main checkout). Copies settings.local.json, which git does not track.
 
 param([Parameter(Mandatory = $true)][string]$Nombre)
 
@@ -17,9 +18,17 @@ if ($Nombre -eq 'main') {
     exit 1
 }
 
+. (Join-Path $PSScriptRoot 'reclamos-comun.ps1')
+
 $root = Split-Path -Parent $PSScriptRoot
 $worktree = Join-Path $root ".claude\worktrees\$Nombre"
 $branch = "sesion/$Nombre"
+
+function Test-EsWorktree {
+    # Inside a leftover folder git climbs to the main checkout, so the root it reports is another one.
+    if ((Get-RaizDelWorktree $worktree) -ne (ConvertTo-RutaNormalizada $worktree)) { return $false }
+    return (Get-DirectorioComunDeGit $worktree) -eq (Get-DirectorioComunDeGit $root)
+}
 
 if (-not (Test-Path -LiteralPath $worktree)) {
     & git -C $root show-ref --verify --quiet "refs/heads/$branch"
@@ -34,6 +43,10 @@ if (-not (Test-Path -LiteralPath $worktree)) {
         exit 1
     }
     Write-Host "Sesion '$Nombre': worktree creado en $worktree, rama $branch desde main."
+}
+elseif (-not (Test-EsWorktree)) {
+    Write-Host "PARADO: $worktree existe pero no es un worktree valido de este repositorio. Mira que contiene y retirala, o usa otro nombre."
+    exit 1
 }
 else {
     Write-Host "Sesion '$Nombre': se reutiliza el worktree existente."

@@ -1,6 +1,6 @@
 # Historia 030: Una unión sobre un tramo en reemplazo se rechaza
 
-> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Implementada · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
+> **Épica**: caminos (congelada: solo defectos con test) · **Estado**: Hecha (2026-12-25) · **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: S
 > **Origen**: hallazgo M1 (medio) de `2026-12-19-caminos-revision-independiente.md` (r357): `RoadPlanEvaluator.cs:240-246` (`CutsOfUnfinishedRoads` solo rechaza ConfirmedNotStarted, UnderConstruction y Blocked); `RoadNetwork.cs:230-252` (`Split` copia a las partes el estado y el sustituto); `RoadNetwork.cs:197-209` (`EndReplacementsBy` pasa a Replaced todo lo que espera a ese sustituto).
 > **Especificación**: `caminos` (aprobada), D78 (la T solo sobre lo terminado y estable) · **ADR**: ADR-0001
 
@@ -17,7 +17,8 @@ Real: 5 archivos de producción tras la revisión previa: `RoadPlanEvaluator.cs`
 ## Evidencias
 - **Fallo inicial** (commit `test(caminos): 030…`): `Build_CuttingASectionBeingReplaced_IsNotBuildableAndDoesNotSplitIt` (endZ 100000 y 120000) falla con `Assert.Equal() Failure: Expected: NotBuildable, Actual: Buildable`; `Build_AcrossASectionBeingReplaced_LeavesNoRoadWithoutItsJunctionOnceTheWorksEnd` falla con `Assert.False() Failure: Expected: False, Actual: True` (el plan se aceptaba). Los casos de CA-H030-3 pasaban ya, como debe ser (sin cambio).
 - **Fallo inicial de la revisión previa** (commit `test(caminos): 030 unirse al nodo…`): `Build_JoiningTheNodeOfASectionBeingReplaced_IsNotBuildable` (cuatro formas: acabar en B, T a menos del espaciado, pasar junto a B, reaprovechar A–B) y el caso de tramo en reemplazo con el código nuevo fallan con `Expected: NotBuildable, Actual: Adjusted`. Las guardas `Build_JoiningTheNodesOfAReplacement_StaysBuildable` (nodo A compartido y B') pasaban ya.
-- **Verde final (tras la revisión previa)**: `BuildRoadTests` 33/33; solución `Category!=Slow` Simulation 8713 y Presentation 1872; lentas `Roads` 3/3 y `Content` 381/381; `dotnet format` limpio; premisas sin hallazgos.
+- **Verde final**: batería completa sin filtro en `main` con la rama integrada (merge `587d61db`): `f39cc591`, 2026-12-25, PASS (Presentation 2421/2421, Simulation 10275/10276, 0 con error; `production/informes/baterias/2026-12-25-bateria.md`). Soak: no medido (ver abajo); no forma parte de este verde.
+- **Verde en la rama (tras la revisión previa)**: `BuildRoadTests` 33/33; solución `Category!=Slow` Simulation 8713 y Presentation 1872; lentas `Roads` 3/3 y `Content` 381/381; `dotnet format` limpio; premisas sin hallazgos.
 - **Verde final (primera pasada)**: `Roads` 637/637; solución con `Category!=Slow`: Simulation 8699 y Presentation 1870 en verde; lentas `Roads` 3/3; `dotnet format --verify-no-changes` limpio; `comprobar-premisas.ps1` sin hallazgos. Soak no medido (el hash no se mide en esta sesión por encargo).
 
 ## Revisión de código
@@ -34,3 +35,6 @@ Depende de: 004, 010b-3, 011 (hechas). Registro: `hallazgos-abiertos.md` (r357).
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria-b.md (commit 31efb7c3), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25); Verde final acreditado por r775; bateria 2026-12-25-bateria-b

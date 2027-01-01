@@ -5,6 +5,7 @@ Se aplican siempre, en todas las sesiones y en sus subagentes. El hook `reclamos
 ## Quién es quién
 - **Sesión principal** (`tools\claude-grass.cmd`, en `C:\GameDev\The Grass`, rama `main`): reparte el trabajo y da al usuario los prompts de las demás sesiones (`/repartir`), integra sus ramas (`/integrar`) y es la única que escribe lo compartido. El modo admin solo existe en ella.
 - **Sesión en paralelo** (`tools\claude-grass.cmd <nombre>`): trabaja en su worktree `.claude/worktrees/<nombre>`, en la rama `sesion/<nombre>` sacada de `main`. Hace una tarea acotada y termina con un informe para la principal.
+- `preparar-sesion.ps1` se niega a reutilizar una carpeta de `.claude/worktrees/` que no sea un worktree válido (AI-05): git respondería desde `main`. Se mira qué contiene antes de retirarla.
 - La sesión se identifica por la ruta de su worktree. Ver en qué sesión estás: `git branch --show-current`.
 
 ## Reclamos
@@ -39,6 +40,8 @@ Se aplica a todas las sesiones en paralelo, sobre todo a las que van sin ventana
 
 ## Lanzar una sesión sin ventana y medir su coste
 La sesión principal lanza las sesiones sin ventana con `powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo del prompt> -Salida <archivo del informe> [-Modelo sonnet|fable|opus|haiku] [-Admin]` (en segundo plano), no con la orden `claude -p` escrita a mano. El script usa el worktree de la sesión (o la raíz con `-Admin`), guarda su informe y añade una fila (tokens, coste, turnos, subagentes) a `production/informes/metricas/uso-de-sesiones.csv`. Esas filas son la única medida de consumo del proyecto: sirven para decidir qué optimizar.
+- **Tope de tiempo** (AI-16): a los 360 min se cierra la sesión con sus procesos; `-MinutosMaximo <n>` lo cambia. También deja fila si falla (columna `motivo`). Sus commits y su worktree se conservan.
+- **Copia** (AI-25): el prompt y el informe quedan en `.git/grass-informes/`, que nunca se sube.
 - `tools/validar-docs.ps1`: comprueba cabeceras, enlaces y referencias ADR y TR sin modelo. Se ejecuta antes de integrar una rama que toque `docs/` o `production/`.
 - `tools/contexto-historia.ps1 <historia>`: dónde leer (rutas y líneas) para ejecutar una historia sin leer los documentos grandes enteros.
 - `production/estado.md`: estado actual en una página; la principal lo actualiza al integrar.
@@ -47,10 +50,27 @@ La sesión principal lanza las sesiones sin ventana con `powershell -NoProfile -
 Las pruebas lentas (más de unos 10 s entre todos sus casos) llevan `[Trait("Category", "Slow")]`.
 - Una sesión en paralelo, también al cerrar una historia y aunque una skill pida la batería completa, pasa:
   1. las rápidas: `dotnet test TheGrass.sln --filter "Category!=Slow"`;
-  2. las lentas de lo que haya tocado: `dotnet test tests/Simulation.Tests --filter "Category=Slow&FullyQualifiedName~<Carpeta>"`, una vez por carpeta. Si ha cambiado `data/`, también las de `Content`, `Session` y `SimCli`.
+  2. las lentas de lo que haya tocado, en Release (decisión del usuario, 2026-12-26): `dotnet test tests/Simulation.Tests -c Release --filter "Category=Slow&FullyQualifiedName~<Carpeta>"`, una vez por carpeta. Si ha cambiado `data/`, también las de `Content`, `Session` y `SimCli`.
 - **Memoria (decisión del usuario, 2026-12-19, tras cuatro cortes por memoria con dos sesiones compilando):** mientras se itera, se pasa solo lo que se toca: `dotnet test tests/<Proyecto>.Tests --filter "FullyQualifiedName~<Clase o carpeta>" -m:1`, sin `TheGrass.sln`. La solución entera con el filtro de rápidas se pasa una sola vez, al final, antes del informe; y `dotnet build-server shutdown` en llamada propia tras cada tanda. Un solo `dotnet` a la vez por sesión.
-- La batería completa (`dotnet test TheGrass.sln`, sin filtro) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
+- La batería completa (`tools/registrar-bateria.ps1`: rápidas en Debug y lentas en Release; las rápidas siguen en Debug porque solo ahí `StepPublication` comprueba que no se reutilice un búfer ya soltado) la pasa la principal al integrar, una sola vez para todo lo integrado junto. Si falla, la principal busca la rama responsable.
+- **Al integrar código** (AI-03, decisión del usuario, 2027-01-01): si la rama toca `src/`, `tests/`, `data/` o `tools/*.cs`, `integrar.ps1` compila `main` tras fusionar y pasa las rápidas. Si falla, sale con código 2: la rama ya está fusionada, y se arregla antes de repartir o integrar nada más. Cuenta como tanda de compilación: se lanza sin otro `dotnet` a la vez. `-SinProbar` lo salta, solo para integrar varias seguidas; la última se integra sin él y tiene que ser una con código, porque una de solo documentos no prueba nada.
 - Un test nuevo que tarde más de 10 s lleva la etiqueta desde que se escribe.
+
+## Tiempos (decisión del usuario, 2026-12-26)
+Salen de `production/informes/revisiones/tiempos-2026-12-26.md`. Acortan la espera sin quitar ninguna garantía.
+1. **SimCli siempre con `-c Release` y 8 hilos** (`DOTNET_PROCESSOR_COUNT=8`), también en el soak. En Debug tarda casi el triple.
+2. **El hash con río solo si el cambio puede alterarlo** (`src/Simulation`, `src/ModApi`, `src/Content`, `data/` o SimCli), **una vez al final de cada ronda** de desarrollo o de arreglos. Mientras se itera, `--no-river`. En el resto de cambios no se pasa.
+3. **Antes de pedir revisión,** `tools/comprobar-antes-de-revisar.ps1` desde el worktree, tras el último commit (using sin uso, premisas, deuda, fichas, documentos y evidencias atrasadas). Lo que avise se arregla o se explica en el informe. Compila: cuenta como la tanda de compilación de la sesión, sin otro `dotnet` a la vez.
+
+### Cuándo no hacen falta las lentas de simulación (decisión del usuario, 2026-12-26)
+Las lentas de `SimCli` y `Session` (unos 18 min) y el hash con río **no se pasan** si el cambio de `data/` es solo de presentación, que no entra en el hash del contenido: `data/locale/**`, `data/game/camera/**`, `data/game/controls/**`, `data/game/terrain_view/**`, `data/game/water_view/**`, `data/game/text/**` y `data/game/tools/drawing*`. Se pasan las rápidas, `Content` y las lentas de la carpeta de código tocada. Cualquier otro dato, o cambios en `src/Simulation`, `src/ModApi`, `src/Content` o SimCli, sí las necesitan. Ante la duda, se pasan. La batería completa de la principal las cubre igual. Esta regla sustituye al «Si ha cambiado `data/`» de «Pruebas rápidas y lentas».
+
+### Vía corta para arreglos pequeños (decisión del usuario, 2026-12-26)
+**Vale** para arreglar hallazgos de una revisión cuando el arreglo es un texto, un comentario, una ficha, un `using`, una tecla u otro dato de presentación, o una limpieza de tests; no más de unas 20 líneas. **No vale** para historias nuevas, para lógica de `src/Simulation` ni para datos que cambien el hash.
+1. La sesión pasa solo las pruebas de lo tocado (test antes si cambia comportamiento). Sin la batería de rápidas, sin las lentas y sin `comprobar-antes-de-revisar.ps1`.
+2. Las lentas las pasa la principal en la batería completa, antes de cerrar la historia.
+3. El repaso lo hace la principal leyendo el diff (no ha escrito ese código): anota en `previa-<nombre>.md` «repaso corto de la principal» y el veredicto, y actualiza `Commit revisado: <hash>` al último commit repasado. La primera revisión sigue siendo de una sesión independiente.
+4. Ante la duda de si un arreglo es pequeño, se sigue la vía normal.
 
 ## Cadenas de historias (decisión del usuario, 2026-12-13)
 Una sesión sin ventana puede hacer varias historias seguidas en su rama:
@@ -74,7 +94,7 @@ Una historia no está hecha hasta que `/story-done` la pasa a `Hecha`; las sesio
 El soak de 30 días tarda unos 40 min con la máquina libre y mucho más con carga:
 - **Las dos ejecuciones van a la vez**, no seguidas: el determinismo solo necesita dos ejecuciones con el mismo resultado, no su coste. Solo cuando ninguna sesión compila (si no, se ensucian y se arriesga la memoria). Sin medir coste ni memoria: eso es un dato aparte.
 - **Soak corto por tanda: 10 días** (`--seed 1 --days 10`, unos 15 min), comparado con `tests/Simulation.Tests/soak/baseline-s1-d10.json` (se crea la primera vez que se renueve la línea base de 30 días, con OK del usuario, sacando de la ejecución larga sus diez primeros días). **Los 30 días solo al renovar la línea base** o cuando el soak corto diverge.
-- **Un soak por tanda de varias historias**, y solo si alguna toca el hash o la composición de la partida; si solo hay historias sin montar en la raíz (hash igual), basta el punto del día 1 12:00 (`b8dd4e089ab7259d` hoy) que ya comprueba cada sesión.
+- **Un soak por tanda de varias historias**, y solo si alguna toca el hash o la composición de la partida; si solo hay historias sin montar en la raíz (hash igual), basta el punto del día 1 12:00 (`535b9d6f9013378b` desde el caudal nuevo del río, 2026-12-31) que ya comprueba cada sesión.
 
 ## Prácticas de épica (decisión del usuario, 2026-12-16, tras la retrospectiva de terraformación)
 Salen de `production/informes/retrospectivas/retro-terraformacion-2026-12-16.md`; valen para toda épica nueva y para lo que queda de las abiertas.
@@ -102,11 +122,34 @@ Salen de comparar las autorrevisiones con las revisiones independientes del 2026
 ## Revisión independiente antes de integrar (decisión del usuario, 2026-12-19)
 «Antes de integrar siempre revisión independiente, y se arregla también antes de integrar. No integramos hasta que esté todo listo.» Sustituye a lo de integrar primero y revisar después; la revisión por módulo (regla 1 de arriba) sigue valiendo como segunda red.
 1. **Ninguna rama se integra sin su revisión.** Cuando una sesión termina, la principal reparte una sesión **de solo lectura**, distinta de la que escribió el código (Opus), que revisa el diff `main...sesion/<nombre>` siguiendo «Revisión de código, siempre en dos pasos» (filtro sin modelo primero) y escribe `production/informes/revisiones/previa-<nombre>.md` (≤ 80 líneas): hallazgos con archivo:línea, gravedad (serio / medio / menor), escenario concreto y una línea `Veredicto: APROBADA` o `Veredicto: CON DEFECTOS`, y otra `Hallazgos abiertos: <n>`.
+   **Todo revisor escribe además `Commit revisado: <hash>`** (AI-02, decisión del usuario, 2027-01-01), en línea propia: el último commit de `sesion/<nombre>` que ha leído. Vale para la sesión independiente, la revisión de la principal y el repaso corto; cada repaso actualiza el hash. La aprobación solo cubre hasta ese commit. Los prompts de revisión piden la línea.
 2. **Se arregla en la propia rama, antes de integrar.** Todo hallazgo serio, medio o menor se corrige (o se descarta con el motivo escrito en el informe) en la misma rama: la sesión original se retoma, o una de arreglo sobre su worktree. Los arreglos llevan su test antes (TDD) y commits aparte de los refactors. Tras los arreglos, el revisor repasa solo lo cambiado, actualiza `previa-<nombre>.md` y pone `APROBADA` y `Hallazgos abiertos: 0`. Se repite hasta que quede limpia.
 3. **Lo que no se puede cerrar antes** (capturas que solo puede ver el usuario, medidas en reposo, decisiones suyas) no es un hallazgo: queda anotado en la ficha como pendiente y la historia sigue `Implementada`, pero el código de la rama no se integra con un defecto abierto.
-4. **`integrar.ps1` lo exige:** para sin cambios si falta `previa-<nombre>.md` (en la rama o en `main`), si no dice `Veredicto: APROBADA` o si `Hallazgos abiertos` no es 0. Solo se salta con `-SinRevision`, tras preguntar al usuario. Una rama que solo contiene informes de `production/informes/revisiones/` (la del propio revisor) está exenta: se integra primero para que su informe quede en `main`.
+4. **`integrar.ps1` lo exige:** para sin cambios si falta `previa-<nombre>.md` (en la rama o en `main`), si no dice `Veredicto: APROBADA`, `Hallazgos abiertos: 0` y `Commit revisado: <hash>`, o si después de ese commit la rama cambia algo fuera de `production/` y `docs/` (traer `main` a la rama no cuenta). Solo se salta con `-SinRevision`, tras preguntar al usuario. Una rama que solo contiene informes de `production/informes/revisiones/` (la del propio revisor) está exenta: se integra primero para que su informe quede en `main`.
 5. **Orden de cada rama:** sesión termina → revisión independiente → arreglos en la rama → repaso del revisor → integrar la rama del revisor (el informe) → integrar la rama. Los informes de revisión y `hallazgos-abiertos.md` siguen las reglas 2b de arriba para lo que quede fuera de la rama.
 6. **Una historia no se construye sobre una rama sin integrar:** las dependientes esperan a que la rama anterior esté integrada y limpia.
+7. **La principal solo revisa lo pequeño** (decisión del usuario, 2027-01-01; sustituye a la del 2026-12-28): documentos, o un cambio de unas 100 líneas de producción como mucho. En esos casos lee el diff y escribe ella `previa-<nombre>.md` con las mismas líneas de veredicto, marcada «revisión de la principal». Todo lo mayor, aunque sea solo dibujo o interfaz, y **todo lo del agua y la simulación** (`src/Simulation`, `src/ModApi`, `src/Content`, SimCli, datos que cambian el hash), sea cual sea su tamaño, lleva revisión independiente. Ante la duda, revisión independiente.
+
+## Copia en GitHub (decisión del usuario, 2027-01-01)
+`tools/registrar-bateria.ps1` sube `main` (`git push origin main`) cada vez que la batería pasa en verde. Es el único `push` permitido sin preguntar. El repositorio es público: no se escriben en él datos personales ni claves.
+
+## Bloqueos al integrar (decisión del usuario, 2027-01-01, tras la auditoría de calidad)
+`integrar.ps1` para sin cambios, y solo se salta preguntando antes al usuario:
+1. **Trabajo nuevo** (historias que la rama pasa a `Implementada`) con 20 o más sin cerrar, o con la revisión de módulo atrasada (10 o más `Implementada` de esa épica sin revisar). Un arreglo no cuenta: su ficha lleva `> **Arreglo de**: <id o informe>` en la cabecera. Salto: `-SinTope`.
+2. La revisión de módulo se anota en `production/informes/revisiones/modulo-<épica>-<fecha>.md` con una línea `Historias revisadas: 001, 002, …`.
+3. **Revisión solo de la principal** en una rama que toca la simulación o añade más de 100 líneas de producción. Salto: `-SinRevision`.
+4. **Fallo inicial** que solo muestra `NotImplementedException` o «no compila» (`comprobar-historia.ps1`). Salto: `-SinEvidencias`.
+5. **Superficie de `ModApi`** cambiada sin la versión que exige ADR-0021 D6 (AI-22), o cambiada también en `main`. Sin salto: se sube la versión en la rama.
+
+**Tests aflojados** (AI-09): `tools/comprobar-tests-aflojados.ps1` (lo llama `comprobar-antes-de-revisar.ps1`) avisa de aserciones o casos de menos, tests que se saltan, tolerancias, hashes y líneas base cambiados. No bloquea: el revisor lo pasa y explica cada línea en `previa-<nombre>.md`.
+
+## Antes de integrar, todo lo solucionable (decisión del usuario, 2026-12-24)
+«También quiero que no vuelva a pasar esto de los errores y la deuda. A partir de ahora, antes de integrar se soluciona todo lo que sea solucionable.»
+1. **Se arregla en la rama, antes de integrar,** todo error y toda deuda que la rama introduce, que sus sesiones o revisores encuentran o que está en los archivos que toca, sea cual sea su gravedad. «Aceptada», «sugerencia» o «menor» no son motivo para dejarla.
+2. **Solo queda apuntado lo que no se puede solucionar ahora** (falta un sistema, una decisión o medida del usuario, o una rama sin integrar) y con **destino seguro**: historia o épica viva que lo recoge en sus criterios, o un disparador concreto que un script o una historia prevista hará visible. Se escribe cuál.
+3. **Si no cabe en la historia** (más de 5 archivos), se hace una historia de arreglo en la misma rama o la rama espera; el tamaño no lo convierte en deuda.
+4. **El revisor lo comprueba** y añade a `previa-<nombre>.md` la línea `Deuda solucionable pendiente: <n>`, con la lista de lo que queda apuntado y por qué no se puede. `integrar.ps1` para si no es 0 (salvo `-SinRevision`, tras preguntar).
+5. Los prompts de desarrollo y de revisión citan esta sección.
 
 ## Herramientas en un worktree
 - `dotnet build`, `dotnet test` y SimCli se ejecutan en el propio worktree. Cada uno tiene su `bin/`, `obj/` y `.godot/`, y la primera vez Godot reimporta.

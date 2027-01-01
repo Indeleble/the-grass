@@ -78,6 +78,26 @@ public sealed class ColumnStorageTests
         Assert.Equal(expected, storage.Values.ToArray());
     }
 
+    // Whoever adds many rows to several storages reserves first, so that no append can fail halfway.
+    [Fact]
+    public void ReserveRows_ThenThatManyAppends_GrowsOnlyOnce()
+    {
+        var growths = 0;
+        var storage = new ColumnStorage<int>(Width, () => growths++);
+        storage.Append(1);
+
+        storage.ReserveRows(20);
+        var reserved = growths;
+        for (var row = 0; row < 20; row++)
+        {
+            storage.Append(2);
+        }
+
+        Assert.Equal(reserved, growths);
+        Assert.Equal(2, growths);
+        Assert.Equal(21, storage.Count);
+    }
+
     // Every value names its row and its offset inside it, so a misplaced one shows.
     private static ColumnStorage<int> Numbered(int width, int rows)
     {

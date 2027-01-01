@@ -48,6 +48,8 @@ public class FaceChannelTests
     private static FaceChannelRow Channel(FaceIndex face, ushort opening = 1000) =>
         new(face, WidthCm: 40, BedUnits: 3_000, LengthMm: 2_000, opening, IsConduit: false);
 
+    private static FaceChannelRow Intake(FaceIndex face) => Channel(face) with { IsIntake = true };
+
     private static TerrainEdit Put(params FaceChannelRow[] channels) => TerrainEdit.ChannelPlacement(channels);
 
     private static TerrainEdit Remove(params FaceIndex[] faces) => TerrainEdit.ChannelRemoval(faces);
@@ -141,6 +143,69 @@ public class FaceChannelTests
         Applied(grid, Put(Channel(eastFace ? EastOf(Middle) : SouthOf(Middle))));
 
         Assert.Equal([occupied], OccupiedCells(grid));
+    }
+
+    // The lower cell of an intake is the hollow it takes water from, so the ditch takes up the one on land.
+    [Theory]
+    [InlineData(true, true, 950, 1_000, East)]
+    [InlineData(true, true, 1_000, 950, Middle)]
+    [InlineData(true, true, 999, 1_000, East)]
+    [InlineData(true, false, 950, 1_000, South)]
+    [InlineData(true, false, 1_000, 950, Middle)]
+    [InlineData(false, true, 950, 1_000, Middle)]
+    [InlineData(false, true, 1_000, 950, East)]
+    public void Apply_AnIntake_TakesUpTheHigherCellAndLocksBoth(
+        bool isIntake, bool eastFace, int first, int second, int occupied)
+    {
+        var other = eastFace ? East : South;
+        var surfaces = Filled(Surface);
+        surfaces[Middle] = Surface + first;
+        surfaces[other] = Surface + second;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        var face = eastFace ? EastOf(Middle) : SouthOf(Middle);
+
+        Applied(grid, Put(isIntake ? Intake(face) : Channel(face)));
+
+        Assert.Equal([occupied], OccupiedCells(grid));
+        Assert.Equal([Middle, other], LockedCells(grid));
+    }
+
+    [Fact]
+    public void CanApply_AnIntakeBetweenCellsAtTheSameElevation_IsRefused()
+    {
+        AssertRefused(Put(Intake(EastOf(Middle))), TerrainEditReasons.InvalidChannel);
+    }
+
+    [Fact]
+    public void Apply_RemovingAnIntake_FreesTheCellItTookUp()
+    {
+        var surfaces = Filled(Surface);
+        surfaces[East] = Surface + 1;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        Applied(grid, Put(Intake(EastOf(Middle))));
+        Assert.Equal([East], OccupiedCells(grid));
+
+        Applied(grid, Remove(EastOf(Middle)));
+
+        Assert.Empty(OccupiedCells(grid));
+        Assert.Empty(LockedCells(grid));
+    }
+
+    // The mark alone moves the cell taken up, so it has to be noted as a change of occupancy.
+    [Fact]
+    public void Apply_MarkingAChannelAsAnIntake_MovesTheCellTakenUp()
+    {
+        var surfaces = Filled(Surface);
+        surfaces[East] = Surface + 1;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        Applied(grid, Put(Channel(EastOf(Middle))));
+        Publish(grid, 1);
+
+        Applied(grid, Put(Intake(EastOf(Middle))));
+
+        Assert.Equal([East], OccupiedCells(grid));
+        Assert.Equal([EastOf(Middle)], Publish(grid, 2).ChangedFaces.ToArray());
+        Assert.Equal(2, grid.ChunkVersion(new TerrainChunk(0), TerrainLayerGroup.Occupancy));
     }
 
     [Theory]
@@ -293,5 +358,45 @@ public class FaceChannelTests
         var channel = new FaceChannelRow(EastOf(0), width, 0, length, opening, IsConduit: false);
 
         AssertRefused(Put(channel), TerrainEditReasons.InvalidChannel);
+    }
+
+    // What the record of the GPU holds (ADR-0020 D3): 200 cm, 511 cm once rounded, and 22 bits of depth.
+    [Theory]
+    [InlineData(200, 2_000, 3_000)]
+    [InlineData(40, 5_114, 3_000)]
+    [InlineData(40, 2_000, -8_388_608)]
+    [InlineData(40, 2_000, 4_194_303)]
+    public void CanApply_AChannelAtTheEdgesOfTheGpuRecord_IsAccepted(ushort width, ushort length, int bed) =>
+        Applied(new TerrainGrid(Flat()), Put(new FaceChannelRow(EastOf(Middle), width, bed, length, 1_000, false)));
+
+    [Theory]
+    [InlineData(201, 2_000, 3_000)]
+    [InlineData(40, 5_115, 3_000)]
+    [InlineData(40, 2_000, -8_388_609)]
+    [InlineData(40, 2_000, 4_194_304)]
+    [InlineData(40, 2_000, 8_388_608)]
+    [InlineData(40, 2_000, int.MaxValue)]
+    public void CanApply_AChannelBeyondTheGpuRecord_IsRefused(ushort width, ushort length, int bed) => AssertRefused(
+        Put(new FaceChannelRow(EastOf(Middle), width, bed, length, 1_000, false)), TerrainEditReasons.InvalidChannel);
+
+    // The ditch of the higher cell is as deep as its bed lies below that cell, with the rise on it.
+    [Theory]
+    [InlineData(1_000, 0, 4_193_303, true)]
+    [InlineData(1_000, 0, 4_193_304, false)]
+    [InlineData(0, 1_000, 4_193_303, true)]
+    [InlineData(0, 1_000, 4_193_304, false)]
+    public void CanApply_AChannelBesideAHigherCell_CountsItsDepthFromThere(
+        int higherBy, int rise, int bed, bool isAccepted)
+    {
+        var surfaces = Filled(Surface);
+        surfaces[East] += higherBy;
+        var grid = new TerrainGrid(Flat() with { Surface = surfaces });
+        Applied(grid, TerrainEdit.ObstacleRise(new CellThickness[] { new(new CellIndex(East), rise) }));
+
+        var canApply = new TerrainEditor(grid).CanApply(
+            Put(Channel(EastOf(Middle)) with { BedUnits = bed }), out var reason);
+
+        Assert.Equal(isAccepted, canApply);
+        Assert.Equal(isAccepted ? ReasonCode.None : TerrainEditReasons.InvalidChannel, reason);
     }
 }

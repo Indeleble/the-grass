@@ -132,7 +132,7 @@ El día 1 gasta 0,109 m³ (con plaza) o 0,164 (al raso). Con la mínima media, d
 | CA-25 | **[M]** GIVEN el proceso `recoger_frutos` de una zona urbana WHEN faltan, por separado y a la vez, la zona de explotación asignada, el aforo, la capacidad de la zona (`cap` = 0) y el hueco THEN el estado es el primero que falla en el orden fijo (*Sin zona asignada* → *Sin aforo* → *Capacidad 0* → *Detenido por el productor*) y el panel lista lo demás; ningún texto menciona lo que podría pasar | Regla 10; zonas, regla 7 propuesta | Rediseño | automático |
 | CA-26 | GIVEN dos colonos que eligen el mismo chopo en el mismo paso WHEN se aplican los comandos THEN gana el de menor identificador; el otro elige otra planta en el paso siguiente; para frutos, las reservas de kilos se atienden en el mismo orden y la última se acorta a lo disponible; con el orden de los colonos invertido, el resultado es el mismo (el criterio es el identificador, no el orden de llegada) | Regla 6; casos límite | — | automático |
 | CA-27 | GIVEN tres chopos elegibles C1 (id 1, a 40 m de la pila), C2 (id 2, a 25 m) y C3 (id 3, a 25 m) WHEN un colono elige THEN elige C2 (la más cercana a la pila; empate con C3 por identificador); si la pila cambia de celda, la elección sigue el nuevo orden; con el mismo estado y la misma semilla, siempre la misma | Regla 6 (elección) | Pregunta 17 | automático |
-| CA-28 | GIVEN un chopo elegible con agua profunda encima (lámina ≥ `profundidad_visible_min_m` + histéresis) WHEN se evalúa THEN no es elegible; si el agua llega durante la tala, el trabajo espera sin perderse y la reserva se mantiene; al bajar el agua, continúa con las horas ya hechas | Regla 6 (alcanzable); casos límite | — | automático |
+| CA-28 | GIVEN un chopo elegible con agua profunda encima (lámina ≥ `profundidad_bajo_agua_min_m` + histéresis) WHEN se evalúa THEN no es elegible; si el agua llega durante la tala, el trabajo espera sin perderse y la reserva se mantiene; al bajar el agua, continúa con las horas ya hechas | Regla 6 (alcanzable); casos límite | — | automático |
 | CA-29 | GIVEN un colono talando un chopo WHEN una obra de terraformación retira ese chopo en el mismo paso THEN la obra se aplica antes (orden de `partida/tiempo`); la tala se cancela y el trabajo se libera; la planta no entrega dos veces; el colono elige otra | Casos límite (obra retira la planta) | — | automático |
 | CA-30 | GIVEN el escenario de **datos aprobados** (vegetación sin cosecha, sin nopalera), 12 colonos y 540 kg de comida WHEN pasan 40 días THEN `recoger_frutos` no tiene objetivo (*Detenido: nada que recoger*), la `comida` extraída por recolección es 0 kg, el stock llega a 0 al final del día 30 y el primer día de hambre es el 31 (el doble de necesidades marca la carencia) | Regla 12; análisis 1 | Pregunta 1 | automático |
 | CA-31 | GIVEN F4 con `consumo_dia` = 18, `comida_inicial` = 540, `dia_siguiente_fruta` = 76 WHEN se calcula THEN `H_puente` = 828 kg; `N_min` = 138 con 6 kg por planta; 276 con 3 kg; 207 con 4; 92 con 9; 69 con 12 (tabla b del análisis); con `comida_kg_adulta` = 5,5 (no entero), `N_min` = ⌈828 / 5,5⌉ = 151 (el redondeo es hacia arriba) | F4; análisis 2a, 2b | Pregunta 3 | automático |
@@ -225,3 +225,13 @@ Con zonas, almacenamiento, recursos y los dobles de trabajo, transporte, edifici
 | Casos límite (obra retira planta, edificio, agua, pila) | CA-28, CA-29, CA-40, CA-41, CI-10 |
 | Requisitos visuales | CA-43 |
 | Rendimiento (ADR) | CA-44 |
+
+## Cambio admin (2026-12-30): la comida se estropea y el nopal tiene dos caras
+Después del MVP: se cubren con las historias de `production/epics/comida-y-nopal.md`. Cifras de papel.
+
+Cambian los criterios de arriba: `recoger_frutos` da `prickly_pear_fruit` (donde dicen `comida` como salida de la fruta), la nopalera de arranque es de 1.200 y los tipos con plantas son tres. Los análisis y los CA-30 a CA-33 y CI-01 a CI-03 no cuentan el deterioro: se rehacen en la historia que lo meta.
+
+| ID | Criterio (GIVEN / WHEN / THEN) | Cubre | Tipo |
+|---|---|---|---|
+| CA-DES-01 | GIVEN una zona `clearing` sobre nopales, uno de ellos con la etiqueta `difunto` WHEN trabaja un genérico THEN arranca los demás a `horas_retirar_planta` cada uno, con raíz, deja su residuo vegetal y no toca el del difunto | Reglas 2 y 4 | automático |
+| CA-DES-02 | GIVEN `recoger_frutos` sobre un nopal con fruta madura WHEN se cosecha THEN entra `prickly_pear_fruit`, no `food`, y los kilos cosechados ya no dispersan | Reglas 2 y 5 | automático |

@@ -1,7 +1,7 @@
 # Historia 071: El coste del plano no cuenta dos veces el área de los cruces
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (CA-H071-2 descartado con motivo, decisión del usuario 2026-12-21; no hay 071b)
+> **Estado**: Hecha (2026-12-25)
 > **Rama**: sesion/r536-071
 > **Capa**: Simulación (superficie y evaluador del plano)
 > **Tipo**: Lógica
@@ -78,3 +78,6 @@ Autorrevisión de la sesión, tras el filtro sin modelo. Falta la revisión inde
 ## Deuda (comprobar-deuda -Rama)
 - EXACTA TD-493: CA-H071-1 la paga en lo que toca al área. TD-493 está cerrada en el registro; las celdas de terraformación compartidas (CA-H071-2) se descartaron y no se abre la 071b.
 - CARPETA (TD-467, 481, 494, 495, 498, 499, 501, 502, 526 y 529): ninguna ve cumplido su disparador con este cambio; no tocan el coste del plano.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre; el usuario dice Cierra (2026-12-25)

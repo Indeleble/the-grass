@@ -1,7 +1,7 @@
 # Historia 023b-1: Almacén de teselas de camino en el adaptador
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (sesión r647-023b1, 2026-12-22). 5 archivos de producción, recontados contra `main` en `3a7671a0`
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración (reparto de capas con test sin motor; el camino del motor se ve en la 023b-2)
 > **Estimación**: M
@@ -106,3 +106,6 @@ AChunkThatGetsATile_GetsTheFirstFreeLayer [FAIL]
 Veredicto de la autorrevisión: sin defectos abiertos; necesita la revisión independiente antes de integrar.
 
 **Revisión independiente previa** (r649-previa-023b1, 2026-12-22): CON DEFECTOS, 4 menores, arreglados en la rama (ver «Arreglos de la revisión previa r649» en Evidencias). Falta el repaso del revisor sobre `26460084..`.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

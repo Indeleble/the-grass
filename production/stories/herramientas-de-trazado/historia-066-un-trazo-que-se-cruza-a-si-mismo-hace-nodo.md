@@ -1,7 +1,7 @@
 # Historia 066: Un trazo que se cruza a sí mismo hace nodo
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada (primera de la cadena 066 → 067, sesión r505; después la 065a)
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -59,3 +59,6 @@ Autorrevisión tras el filtro sin modelo (premisas sin hallazgos; batería rápi
 - **Determinismo**: el `HashSet` de `WithoutRepeats` solo se consulta (`Add`), el orden lo da el `OrderBy` previo. `SameFromEitherSide` redondea igual el punto visto desde las dos cuerdas.
 - **Coste**: `SelfCrossings` es O(n²) en cuerdas del eje muestreado, como `PlanCrossings` con los otros trazos.
 - **Deuda** (`comprobar-deuda.ps1 -Archivos`): EXACTA **TD-468** («no se buscan solapes ni cruces entre tramos del mismo plano»): la parte de **cruces** queda cerrada por esta historia; la de **solapes** (pasar cerca de sí mismo sin cortarse) es la 065a. EXACTA **TD-467** (reutilización por trozo entero) no se toca. Las CARPETA no se ven afectadas.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

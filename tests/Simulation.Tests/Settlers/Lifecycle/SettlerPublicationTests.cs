@@ -1,13 +1,10 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text.Json;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Settlers.Lifecycle;
-using TheGrass.Simulation.Tests.Content;
 using TheGrass.Simulation.Tests.Guardado;
 using TheGrass.Simulation.Time;
 using Xunit;
@@ -190,21 +187,73 @@ public class SettlerPublicationTests
         Assert.Equal(untouched.Hash(), published.Hash());
     }
 
+    // CA-H030-3: the cadence of data/ decides the published form, not only its text.
     [Fact]
-    public void Data_DeclaresTheCadenceOfEachPublishedDatum()
+    public void Publish_TheLivingRowDaily_IsSharedOncePerDayAndNotCopied()
     {
-        var path = Path.Combine(DataFolderTests.Find(), LifecycleDataBindings.DataPath);
-        using var data = JsonDocument.Parse(
-            File.ReadAllText(path),
-            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var world = new World(Cadences(living: PublicationCadence.Daily));
+        var settler = world.Add(Sex.Female, -9_000);
+        LivingSettlers? first = null;
+        world.Take(1, publication =>
+        {
+            Assert.Equal(0, publication.Rows<LivingSettlerRow>().Length);
+            first = publication.Shared<LivingSettlers>()[0];
+            Assert.Equal(settler, Assert.Single(first.Rows).Id);
+        });
 
-        var cadences = data.RootElement.GetProperty("publication_cadence").EnumerateObject()
-            .ToDictionary(property => property.Name, property => property.Value.GetString());
-
-        Assert.All(["age", "stage", "pregnancy", "summary"], name => Assert.Equal("step", cadences[name]));
-        Assert.All(["identity", "death"], name => Assert.Equal("daily", cadences[name]));
-        Assert.Equal(6, cadences.Count);
+        world.Take(2, publication => Assert.Same(first, publication.Shared<LivingSettlers>()[0]));
+        world.Take(Close(1) + 1, publication => Assert.NotSame(first, publication.Shared<LivingSettlers>()[0]));
     }
+
+    // A birth or a death does not wait for the day to close (ADR-0010 D4, shape B).
+    [Fact]
+    public void Publish_TheLivingRowDaily_IsBuiltAgainWhenASheetChanges()
+    {
+        var world = new World(Cadences(living: PublicationCadence.Daily));
+        world.Add(Sex.Female, -9_000);
+        world.Take(1, _ => { });
+
+        world.Add(Sex.Male, -9_000);
+
+        world.Take(2, publication => Assert.Equal(2, publication.Shared<LivingSettlers>()[0].Rows.Count));
+    }
+
+    [Fact]
+    public void Publish_TheSummaryDaily_IsSharedOncePerDayAndNotCopied()
+    {
+        var world = new World(Cadences(summary: PublicationCadence.Daily));
+        world.Add(Sex.Female, -9_000);
+        LifecycleDaySummary? first = null;
+        world.Take(1, publication =>
+        {
+            Assert.Equal(0, publication.Rows<LifecycleSummaryRow>().Length);
+            Assert.Equal(1, publication.Rows<LivingSettlerRow>().Length);
+            first = publication.Shared<LifecycleDaySummary>()[0];
+            Assert.Equal(1, first.Row.Adulthood);
+        });
+
+        world.Take(2, publication => Assert.Same(first, publication.Shared<LifecycleDaySummary>()[0]));
+        world.Take(Close(1) + 1, publication => Assert.NotSame(first, publication.Shared<LifecycleDaySummary>()[0]));
+    }
+
+    [Fact]
+    public void Publish_WithTheBaseCadences_CopiesRowsAndSharesNoDailyForm()
+    {
+        var world = new World();
+        world.Add(Sex.Female, -9_000);
+
+        world.Take(1, publication =>
+        {
+            Assert.Equal(1, publication.Rows<LivingSettlerRow>().Length);
+            Assert.Equal(1, publication.Rows<LifecycleSummaryRow>().Length);
+            Assert.Equal(0, publication.Shared<LivingSettlers>().Length);
+            Assert.Equal(0, publication.Shared<LifecycleDaySummary>().Length);
+        });
+    }
+
+    private static LifecycleCadences Cadences(
+        PublicationCadence living = PublicationCadence.PerStep, PublicationCadence summary = PublicationCadence.PerStep) =>
+        new(PublicationCadence.Daily, living, living, living, PublicationCadence.Daily, summary);
 
     private static long Close(long day) => FirstDayClose + ((day - 1) * StepsPerDay);
 
@@ -230,12 +279,13 @@ public class SettlerPublicationTests
         private readonly PublisherRegistry _registry = new();
         private readonly LifecycleSavableState _state;
 
-        public World()
+        public World(LifecycleCadences? cadences = null)
         {
             _state = new LifecycleSavableState(Settlers, Pregnancies, Names);
             var stages = new LifeStageResolver(DeathRiskTests.DefinitionWith(new Ratio(1, 2)), new FakeDeclineAges());
             _registry.Register(new SettlerPublication(
-                new LifecycleViewSources(Settlers, Pregnancies, stages, Calendar, _state.NameOf)));
+                new LifecycleViewSources(
+                    Settlers, Pregnancies, stages, Calendar, _state.NameOf, cadences ?? Cadences())));
         }
 
         public SettlerTable Settlers { get; } = new();

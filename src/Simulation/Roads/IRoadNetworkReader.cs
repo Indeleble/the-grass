@@ -22,4 +22,8 @@ public interface IRoadNetworkReader
     /// give more than those (all the sections of the chunks the box touches), never fewer.
     /// </summary>
     IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max);
+
+    /// <summary>The pillars of a footbridge section, in the order the network was given them (roads rule 9);
+    /// none for any other section.</summary>
+    ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => default;
 }

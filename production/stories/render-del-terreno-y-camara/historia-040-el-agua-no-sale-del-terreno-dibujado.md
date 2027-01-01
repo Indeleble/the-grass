@@ -1,7 +1,7 @@
 # Historia 040: El agua no sale del terreno dibujado en el borde del mapa
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-23). Revisión del `godot-shaders-specialist` hecha; capturas CA-H040-2 y -3 pendientes del usuario
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: S
@@ -63,3 +63,6 @@ Revisión del `godot-shaders-specialist` (solo lectura): APROBADA con un matiz y
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

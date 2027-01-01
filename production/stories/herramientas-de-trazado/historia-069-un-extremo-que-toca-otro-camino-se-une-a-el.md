@@ -1,7 +1,7 @@
 # Historia 069: Un extremo que toca otro camino se une a él
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: `sesion/r566-069`
 > **Historial del estado**: Lista (condición previa cumplida el 2026-12-21: ADR-0016 D10 y la regla 11 ampliadas en modo admin, commit `19e461e9`; el umbral queda como `4·d² ≤ (w₁+w₂)²` en enteros con el ancho **guardado** del tramo existente y el del tipo del trazo nuevo, la igualdad cuenta como unión; un extremo en ángulo rasante se rechaza con `union_angulo`; cerca de un nodo manda la regla del nodo; casos en `pruebas.md` CU-21)
 > **Capa**: Simulación (topología del plano)
@@ -101,3 +101,6 @@ Autorrevisión (misma sesión; la revisión independiente previa a integrar la r
 - [x] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

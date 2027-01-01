@@ -23,6 +23,10 @@ public readonly ref struct StrataColumnView
 
     public Elevation BottomTop { get; internal init; }
 
+    /// <summary>The substrate that shows at the surface.</summary>
+    public byte SubstrateInSight =>
+        FillCount > 0 ? FillFromTop(0).Substrate : TopLayerThickness > 0 ? TopLayerSubstrate : BottomSubstrate;
+
     /// <summary>The fill at a depth, where zero is the one on top.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A depth outside the pile.</exception>
     public FillStratumRow FillFromTop(int depth)

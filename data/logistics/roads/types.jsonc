@@ -15,5 +15,18 @@
       "build_hours_per_m2": 0.5,
       "infiltration_factor": 0.5,
     },
+    // The wooden footbridge (rule 9). Its deck counts as a dirt road in slope and surface factor, so it copies
+    // those values; its own hours and wood are in movement.jsonc.
+    {
+      "id": "footbridge",
+      "footbridge": true,
+      "surface_factor": 1.25,
+      "max_slope_deg": 15,
+      "min_curve_radius_m": 3,
+      "min_width_m": 1.5,
+      "max_width_m": 4,
+      "build_hours_per_m2": 0.5,
+      "infiltration_factor": 0.5,
+    },
   ],
 }

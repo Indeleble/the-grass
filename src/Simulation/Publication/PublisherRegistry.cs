@@ -34,10 +34,12 @@ public sealed class PublisherRegistry : IStepPublisher
     public ISimulationView View => _pool;
 
     /// <summary>
-    /// Throws <see cref="InvalidOperationException"/> if a publisher with the same id is already registered.
+    /// Throws <see cref="InvalidOperationException"/> if a publisher with the same id is already registered, and
+    /// <see cref="ArgumentException"/> if it has none.
     /// </summary>
     public void Register(IStatePublisher publisher)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(publisher.PublisherId, nameof(publisher));
         var position = 0;
         while (position < _publishers.Count)
         {
@@ -86,8 +88,16 @@ public sealed class PublisherRegistry : IStepPublisher
         }
 
         _writer.StateOnly = true;
-        Write(in last, interest);
-        _writer.StateOnly = false;
+        try
+        {
+            Write(in last, interest);
+        }
+        finally
+        {
+            // Also when a publisher throws: the steps that follow would lose their events and chunks.
+            _writer.StateOnly = false;
+        }
+
         return true;
     }
 
@@ -106,11 +116,12 @@ public sealed class PublisherRegistry : IStepPublisher
     private void Write(in StepContext context, ViewInterest interest)
     {
         var publish = new PublishContext(context, ToolRegionChunks: interest.ToolRegionChunks);
-        _pool.Open(context.Step, context.Date, interest.ToolRegionChunks);
-        foreach (var publisher in _publishers)
+        if (!_pool.Open(context.Step, context.Date, interest.ToolRegionChunks))
         {
-            publisher.Publish(in publish, _writer);
+            _full.BufferLeft();
         }
+
+        CallPublishers(in publish);
 
         _layers.Share(interest, context.Step, _writer);
         if (_full.Pending is { } snapshot)
@@ -121,10 +132,23 @@ public sealed class PublisherRegistry : IStepPublisher
         _publishedInterest = interest;
         _pool.Submit();
 
-        // A buffer that stays loses what it shares when the next step is merged into it: share it again then.
-        if (!_pool.HoldsUnsent)
+        // A buffer that stays loses what it shares if the next step is merged into it: share it again then.
+        if (_pool.HoldsUnsent)
+        {
+            _full.Waits();
+        }
+        else
         {
             _full.Delivered();
+        }
+    }
+
+    private void CallPublishers(in PublishContext context)
+    {
+        foreach (var publisher in _publishers)
+        {
+            _writer.PublisherId = publisher.PublisherId;
+            publisher.Publish(in context, _writer);
         }
     }
 
@@ -133,13 +157,18 @@ public sealed class PublisherRegistry : IStepPublisher
         var snapshot = new FullSnapshot(context.Step, _arrays);
         var publish = new PublishContext(context, WholeLayers: true);
         _writer.WholeLayers = snapshot.Chunks;
-        foreach (var publisher in _publishers)
+        try
         {
-            publisher.Publish(in publish, _writer);
+            CallPublishers(in publish);
+        }
+        finally
+        {
+            // Also when a publisher throws: the steps that follow would be written into it.
+            _writer.WholeLayers = null;
         }
 
-        _writer.WholeLayers = null;
         snapshot.Chunks.SortHeaders();
+        _writer.Sent.ThrowIfMissingFrom(snapshot.Chunks.Headers);
         return snapshot;
     }
 }

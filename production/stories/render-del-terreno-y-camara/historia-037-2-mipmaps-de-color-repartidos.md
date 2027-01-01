@@ -1,13 +1,13 @@
 # Historia 037-2: Mipmaps de color repartidos entre fotogramas
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-19, sesión r317; CA-H037-2-5 sin captura y CA-H037-2-6 medido con la máquina cargada: ver Evidencias). Antes: Lista tras la 037-1 (2026-12-19, sesión r309). Parte 2 de 2 de la [037](historia-037-subida-repartida-entre-fotogramas.md). 4 archivos de producción contados contra `main` en `ee4e98e9` (≤ 5). En serie con la 036 (`Terrain3DView.cs`).
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/render-del-terreno-y-camara-037-2-mipmaps-de-color-repartidos
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-19
+> **Última actualización**: 2026-12-26
 
 ## Contexto
 La [028b-2](historia-028b-2-colores-por-sustrato-en-el-valle.md) puso `generate_mipmaps = true` en cada subida de color (`Terrain3DView.UpdateColourMap`), porque sin mips el valle salía blanco u obsoleto a lo lejos (CA-H028b-8). Desde entonces, en cada fotograma de una obra, Terrain3D regenera **todos** los mips de la imagen de color de cada región editada (1024² RGBA8). Con 4096 trozos sucios en una región son 128 regeneraciones de la misma imagen, y el p99 de `UploadFrame` pasa de ≈ 4,5 ms (color sin mips) a ≈ 7,0 ms (CA-H028b-6, Debug con la máquina cargada).
@@ -85,6 +85,8 @@ N/A: implementar contra los criterios de aceptación.
 
 **CA-H037-2-6 (medida)**: `production/informes/rendimiento/rendimiento-subida-037-2-2026-12-19.md`. p99 de todos los fotogramas ≈ 1,09 ms (≤ 2 ms), con la máquina cargada y con la limitación allí anotada (la sonda mide el coste de un fotograma de mips, no la cadencia). La principal debe remedir en reposo.
 
+**Nota (2026-12-26)**: desde la [023c-2](historia-023c-2-medida-de-las-teselas-de-camino.md) la sonda mide la cadencia real de los mips (ya no existe `MipmapFrameEveryChunkFrames`; son los fotogramas que pide la bomba). Lo dicho arriba y en la revisión sobre «el coste, no la cadencia» queda superado; CA-H037-2-6 se decide con la medida en reposo.
+
 ## Revisión de código
 Pasada propia tras el filtro (premisas sin hallazgos, batería rápida en verde); sin subagentes.
 - **Bomba** (`TerrainUploadPump.cs`): la política vive en `Presentation`; `IsMipmapFrameDue` es pequeña, sin números de diseño (topes de `UploadLimits`). Cuenta fotogramas de trozos solo si suben trozos y se reinicia al no haber mips pendientes y en `Clear`. Sin reservas.
@@ -103,3 +105,6 @@ Pasada propia tras el filtro (premisas sin hallazgos, batería rápida en verde)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: no cambia la simulación.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

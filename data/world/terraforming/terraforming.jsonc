@@ -30,6 +30,9 @@
   "max_batter_width_m": 50,
   "stockpile_capacity_m3": 2000,
   "stockpile_preparation_h": 8,
+  // The works stop with this much water plus the hysteresis on them, and go on below it. Apart from the depth water is
+  // seen at (visible_min_depth_m of hydrology), so that the bed of the river can be worked in summer (user, 2026-12-31).
+  "underwater_min_depth_m": 0.05,
   "underwater_hysteresis_m": 0.02,
   "plant_removal_h": 1, // Per plant. Shared by roads, mining and gathering.
   // Provisional (user, 2026-12-18): the tool region published for the plan tools.

@@ -1,0 +1,7 @@
+# PROTOTIPO — NO PARA PRODUCCIÓN
+godot/bin/
+godot/obj/
+godot/.godot/
+resultados/
+*.uid
+*.import

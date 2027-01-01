@@ -19,7 +19,7 @@ namespace TheGrass.Simulation.Tests.Roads;
 
 /// <summary>
 /// A network that builds, moves and deletes through its commands, on a map of 256 m (story 078). Every work order is
-/// accepted; the ground is flat unless a height is given.
+/// accepted unless another port is given; the ground is flat unless a height is given.
 /// </summary>
 internal sealed class CurveNodeGame
 {
@@ -40,16 +40,26 @@ internal sealed class CurveNodeGame
     private long _sent;
 
     /// <param name="heightAt">Metres times <see cref="Elevation.UnitsPerMetre"/> over the ground, by x and z in mm.</param>
-    public CurveNodeGame(Func<int, int, int>? heightAt = null, IRoadRulesReader? rules = null)
-        : this(RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types), heightAt, rules)
+    /// <param name="ordersOn">The port of the work orders, made on the ground of the game.</param>
+    public CurveNodeGame(
+        Func<int, int, int>? heightAt = null,
+        IRoadRulesReader? rules = null,
+        Func<TerrainGrid, IRoadWorkOrders>? ordersOn = null)
+        : this(
+            RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, rules ?? RoadRulesOfData.Rules), heightAt, rules, ordersOn)
     {
     }
 
-    private CurveNodeGame(RoadNetwork network, Func<int, int, int>? heightAt, IRoadRulesReader? rules)
+    private CurveNodeGame(
+        RoadNetwork network,
+        Func<int, int, int>? heightAt,
+        IRoadRulesReader? rules,
+        Func<TerrainGrid, IRoadWorkOrders>? ordersOn)
     {
         Network = network;
         _heightAt = heightAt ?? ((_, _) => 0);
         _terrain = Terrain(_heightAt);
+        Orders = ordersOn?.Invoke(_terrain) ?? new AcceptingOrders();
         _rules = rules ?? RoadRulesOfData.Rules;
         var types = new CommandTypeRegistry();
         BuildRoads.Register(types);
@@ -58,12 +68,12 @@ internal sealed class CurveNodeGame
         _queue.RegisterHandler(new BuildRoadHandler(Network, Orders, _terrain, _rules));
         _move = new MoveNodeHandler(Network, Orders, _terrain, _rules);
         _queue.RegisterHandler(_move);
-        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _rules));
+        _queue.RegisterHandler(new DeleteSegmentHandler(Network, Orders, _terrain, _rules));
     }
 
     public RoadNetwork Network { get; }
 
-    public AcceptingOrders Orders { get; } = new();
+    public IRoadWorkOrders Orders { get; }
 
     public IEnumerable<RoadSection> Live => Network.SectionIds.Select(Network.Section)
         .Where(section => !RoadSectionTransitions.IsFinal(section.Condition.State)
@@ -79,13 +89,7 @@ internal sealed class CurveNodeGame
     public RoadNodeId NodeAt(Mm2 position) => Live.SelectMany(section => new[] { section.Start, section.End })
         .First(node => Network.Node(node).Position == position);
 
-    public PlanEvaluation Preview(RoadPlan plan)
-    {
-        var evaluation = new PlanEvaluation();
-        new RoadPlanEvaluator(_rules).Evaluate(plan, new RoadStateReaders(Network, _terrain, Orders), evaluation);
-
-        return evaluation;
-    }
+    public PlanEvaluation Preview(RoadPlan plan) => Preview(plan, Network);
 
     /// <summary>The checks the evaluator makes of a plan on this network, to count what they cost.</summary>
     public RoadPlanChecks Checks(RoadPlan plan) => new(plan, new RoadStateReaders(Network, _terrain, Orders), _rules);
@@ -98,13 +102,42 @@ internal sealed class CurveNodeGame
         return Send(BuildRoads.CommandOf(plan, modes, Preview(plan).Fingerprint()));
     }
 
+    /// <summary>A plan evaluated over the network as another reader gives it, on the same ground.</summary>
+    public PlanEvaluation Preview(RoadPlan plan, IRoadNetworkReader roads)
+    {
+        var evaluation = new PlanEvaluation();
+        new RoadPlanEvaluator(_rules).Evaluate(plan, new RoadStateReaders(roads, _terrain, Orders), evaluation);
+
+        return evaluation;
+    }
+
+    /// <summary>Plans confirmed in pause, each with what the player saw of it: all of them applied in one step.</summary>
+    public CommandOutcome[] ConfirmInOneStep(params (RoadPlan Plan, PlanFingerprint Seen)[] confirmed)
+    {
+        var tickets = confirmed.Select(_ => new CommandTicket(CommandOrigin.Player, new EmitterId(0), ++_sent)).ToArray();
+        for (var i = 0; i < tickets.Length; i++)
+        {
+            var modes = confirmed[i].Plan.Sections.Select(_ => RoadPlanMode.Straight).ToImmutableArray();
+            _queue.Enqueue(tickets[i], BuildRoads.CommandOf(confirmed[i].Plan, modes, confirmed[i].Seen));
+        }
+
+        _queue.ApplyPending(_sent);
+
+        return [.. tickets.Select(ticket => _queue.Outcomes.TryGet(ticket, out var outcome)
+            ? outcome
+            : throw new InvalidOperationException("A confirmed plan had no outcome."))];
+    }
+
     public PlanEvaluation PreviewMove(RoadNodeId node, Mm2 to) => _move.Preview(node, to);
 
-    public CommandOutcome Move(RoadNodeId node, Mm2 to) => Send(new MoveNodeCommand(node, to, _move.Preview(node, to).Fingerprint()));
+    public CommandOutcome Move(RoadNodeId node, Mm2 to) => Move(node, to, _move.Preview(node, to).Fingerprint());
+
+    /// <summary>A move confirmed with what the player saw of it before.</summary>
+    public CommandOutcome Move(RoadNodeId node, Mm2 to, PlanFingerprint seen) => Send(new MoveNodeCommand(node, to, seen));
 
     public CommandOutcome Delete(RoadSectionId section) => Send(new DeleteSegmentCommand(section));
 
-    /// <summary>Every section whose works have not started, finished: a plan may only cut a finished road.</summary>
+    /// <summary>Every section whose works have not started, finished: the port of these tests cannot split an order.</summary>
     public void FinishAll()
     {
         foreach (var id in Network.SectionIds.Where(id => Network.Section(id).Condition.State == RoadSectionState.ConfirmedNotStarted).ToList())
@@ -129,14 +162,20 @@ internal sealed class CurveNodeGame
     /// <summary>The network saved and loaded into a new game on the same ground (CU-19).</summary>
     public CurveNodeGame SavedAndLoaded()
     {
+        var loaded = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types, _rules);
+        LoadInto(loaded);
+
+        return new(loaded, _heightAt, _rules, ordersOn: null);
+    }
+
+    /// <summary>The network saved and loaded over another one, which may have roads of its own.</summary>
+    public void LoadInto(RoadNetwork other)
+    {
         var writer = new CanonicalWriter();
         ((ISavableState)Network).ExportState(writer);
-        var loaded = RoadNetwork.Create(ChunksPerSide, ChunksPerSide, ChunkSideMm, Types);
         var context = new TypesLoadContext(Types);
-        ((ISavableState)loaded).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 1, context);
-        ((ISavableState)loaded).RebuildDerived(context);
-
-        return new(loaded, _heightAt, _rules);
+        ((ISavableState)other).ImportState(new CanonicalReader(writer.WrittenBytes.ToArray()), 2, context);
+        ((ISavableState)other).RebuildDerived(context);
     }
 
     private CommandOutcome Send<T>(T command)
@@ -176,12 +215,21 @@ internal sealed class CurveNodeGame
     {
         private readonly Dictionary<long, WorkOrderState> _states = [];
 
+        /// <summary>The work of the earthworks of every piece, without preparing stockpiles.</summary>
+        public Duration Earthworks { get; set; } = new(1_000);
+
+        /// <summary>The preparing of the stockpiles forecast, part of the work of every piece.</summary>
+        public Duration StockpilePreparation { get; set; }
+
         public WorkOrderEvaluation Evaluate(
             RoadGroupId group,
             ReadOnlySpan<TargetCell> surface,
             ImmutableArray<JunctionPlatform> platforms = default,
             ImmutableArray<RoadNodeCells> nodes = default) =>
-            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, new Duration(1_000))], []);
+            new(ReasonCode.None, [], [new SegmentDefinition(SegmentTask.Cut, Earthworks + StockpilePreparation)], [])
+            {
+                StockpilePreparation = StockpilePreparation,
+            };
 
         public WorkOrderId Create(
             RoadGroupId group,
@@ -204,6 +252,12 @@ internal sealed class CurveNodeGame
             _states.TryGetValue(order.Value, out var state) && state is WorkOrderState.ConfirmedNotStarted or WorkOrderState.Started;
 
         public void Cancel(WorkOrderId order) => _states[order.Value] = WorkOrderState.Cancelled;
+
+        public RoadOrderRequest AskedOf(WorkOrderId order, IReadOnlyCollection<CellIndex> strip) =>
+            throw new NotSupportedException();
+
+        public ReasonCode RejectionToReplace(IReadOnlyList<RoadOrderRequest> requests) =>
+            ReasonCode.None;
     }
 
     private sealed class RoadTypes : IContentTable<int>

@@ -54,6 +54,8 @@ public sealed class CaptureRoadReader : IRoadNetworkReader
 
     public ReadOnlyMemory<Mm2> Axis(RoadSectionId id) => _roads.Axis(id.Value);
 
+    public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => _roads.PiersOf(id.Value).Span;
+
     // A section with no length (its nodes coincide and its axis never got two distinct points) has no geometry to
     // query and no stroke to read, so the query leaves it out instead of handing consumers a section they cannot read.
     public IReadOnlyList<RoadSectionId> SectionsNear(Mm2 min, Mm2 max) =>

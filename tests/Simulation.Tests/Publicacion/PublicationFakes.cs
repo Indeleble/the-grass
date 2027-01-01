@@ -28,6 +28,13 @@ internal static class PublicationFakes
 {
     private const int StepSeconds = 60;
 
+#if DEBUG
+    // More than a publication and its set of chunks take without their arrays, and less than the array of a chunk.
+    private const int HandleBytes = 512;
+#else
+    private const int HandleBytes = 0;
+#endif
+
     public static StepContext ContextOf(long step) =>
         new(step, StepSeconds, default, default, step - 1, default, ClosesDay: false);
 
@@ -42,6 +49,26 @@ internal static class PublicationFakes
         {
             StepCount = completedSteps,
         };
+    }
+
+    /// <summary>
+    /// A release allocates nothing, except in Debug, where the released publication is replaced by a new one without
+    /// its arrays (publicacion 021).
+    /// </summary>
+    public static void AssertAllocatesNoArrays(long bytes, int releases) =>
+        Assert.InRange(bytes, 0, (long)releases * HandleBytes);
+
+    /// <summary>Gives back what comes before the first publication of several steps, and takes that one.</summary>
+    public static StepPublication TakeMerged(ISimulationView view)
+    {
+        var publication = Take(view);
+        while (publication.FirstStep == publication.Step)
+        {
+            view.Release(publication);
+            publication = Take(view);
+        }
+
+        return publication;
     }
 
     public static StepPublication Take(ISimulationView view)

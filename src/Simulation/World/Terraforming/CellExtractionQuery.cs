@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.World.Terrain;
@@ -20,11 +19,8 @@ public readonly record struct ExtractionAnswer(ReasonCode Reason, int LoweredUni
 /// </summary>
 public sealed class CellExtractionQuery(WorkOrderValidation validation, IStockpileWater water, double visibleMinDepthM)
 {
-    private const double MillimetresPerMetre = 1000;
-
-    // The entry criterion of rule 14: the visible minimum plus the hysteresis.
     private readonly int _entersWaterAtMm =
-        (int)Math.Round((visibleMinDepthM + validation.Parameters.UnderwaterHysteresisM) * MillimetresPerMetre);
+        Stockpiles.EntersWaterAtMm(Stockpiles.Millimetres(visibleMinDepthM), validation.Parameters);
 
     public ExtractionAnswer Ask(CellIndex cell, int depthUnits)
     {

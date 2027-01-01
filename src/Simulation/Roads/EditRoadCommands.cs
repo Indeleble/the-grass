@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
@@ -36,6 +37,34 @@ public readonly record struct DeleteSegmentCommand(RoadSectionId Section) : ICom
         command.Section.Value > 0 ? null : "it names no section";
 }
 
+/// <summary><c>roads.delete_segments</c>: eliminates several sections at once, or none.</summary>
+/// <param name="Sections">By ascending id and without repeats, so that the order they were marked in does not matter.</param>
+public readonly record struct DeleteSegmentsCommand(ImmutableArray<RoadSectionId> Sections) : ICommand<RoadNetwork>
+{
+    public static CommandDeclaration Declaration { get; } = EditRoads.DeclarationOf("roads.delete_segments");
+
+    public static string? CheckShape(in DeleteSegmentsCommand command)
+    {
+        if (command.Sections.IsDefaultOrEmpty)
+        {
+            return "it names no sections";
+        }
+
+        var last = 0L;
+        foreach (var section in command.Sections)
+        {
+            if (section.Value <= last)
+            {
+                return "its sections are not by ascending id, from 1 and without repeats";
+            }
+
+            last = section.Value;
+        }
+
+        return null;
+    }
+}
+
 /// <summary><c>roads.dismantle</c>: eliminates every section of a road.</summary>
 public readonly record struct DismantleRoadCommand(RoadId Road) : ICommand<RoadNetwork>
 {
@@ -57,6 +86,8 @@ public static class EditRoads
             SplitSectionCommand.Declaration, SplitSectionCommand.CheckShape);
         types.Register<DeleteSegmentCommand, RoadNetwork>(
             DeleteSegmentCommand.Declaration, DeleteSegmentCommand.CheckShape);
+        types.Register<DeleteSegmentsCommand, RoadNetwork>(
+            DeleteSegmentsCommand.Declaration, DeleteSegmentsCommand.CheckShape);
         types.Register<DismantleRoadCommand, RoadNetwork>(
             DismantleRoadCommand.Declaration, DismantleRoadCommand.CheckShape);
     }

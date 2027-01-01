@@ -66,7 +66,8 @@ public sealed class TerrainRenderGrid
     public void FillColourBlock(int chunkIndex, in RenderBlock block, ReadOnlySpan<PaintColour> chunk, Span<PaintColour> destination) =>
         FillBlock<PaintColour>(chunkIndex, in block, chunk, destination);
 
-    private void FillBlock<T>(int chunkIndex, in RenderBlock block, ReadOnlySpan<T> chunk, Span<T> destination)
+    /// <summary>The same rule for any value of the cells.</summary>
+    internal void FillBlock<T>(int chunkIndex, in RenderBlock block, ReadOnlySpan<T> chunk, Span<T> destination)
     {
         var offsetX = (block.RegionX * _regionSide) + block.CellX - (chunkIndex % _chunksX * _chunkSide);
         var offsetZ = (block.RegionZ * _regionSide) + block.CellZ - (chunkIndex / _chunksX * _chunkSide);

@@ -47,6 +47,21 @@ public sealed class RoadPlanPiecesCostTests(ITestOutputHelper output)
         Assert.Equal(18, pieces.Pieces.Count(piece => piece.Kind == RoadPieceKind.Junction));
     }
 
+    // Story 068 (previa r797, 2): an arc is one strip, the longest ring whose simplicity is checked: a half
+    // circle of 200 m of radius.
+    [Fact]
+    public void PiecesOfALongArc_AreMeasured()
+    {
+        var plan = RoadPlanPiecesTests.Plan(new RoadPlanSection(
+            new Stroke(
+                [new(RoadPlanPiecesTests.M(100, 300)), new(RoadPlanPiecesTests.M(500, 300))], [new Primitive(200_000)]),
+            4_000));
+
+        var pieces = Measured(plan);
+
+        Assert.Single(pieces.Pieces);
+    }
+
     private RoadPieces Measured(RoadPlan plan)
     {
         for (var i = 0; i < Warmups; i++)

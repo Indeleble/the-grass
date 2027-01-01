@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using System.Text.Json.Nodes;
 using TheGrass.ModApi.Numerics;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Roads;
 
 namespace TheGrass.Content;
@@ -25,7 +25,11 @@ public static class RoadTypeBinding
         MaxWidthM = Real(entry, "max_width_m", errors),
         BuildHoursPerM2 = Real(entry, "build_hours_per_m2", errors),
         InfiltrationFactor = Factor(entry, "infiltration_factor", errors),
+        IsFootbridge = IsMarkedAsFootbridge(entry.Value),
     };
+
+    /// <summary>Whether the entry of data/ lays footbridges: the mark is optional.</summary>
+    internal static bool IsMarkedAsFootbridge(JsonNode type) => type["footbridge"]?.GetValue<bool>() ?? false;
 
     private static double Real(SourceEntry entry, string name, ICollection<ContentError> errors)
     {

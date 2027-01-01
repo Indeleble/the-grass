@@ -26,19 +26,22 @@ internal static class RoadPlanEndJoins
         Closest(near.Select(road => (road, RoadPlanTopology.ClosestOn(road.Axis, end), road.Section.WidthMm)), widthMm);
 
     /// <summary>
-    /// The closest other section of the plan, on the same level, whose surface the end of section
-    /// <paramref name="index"/> touches, with the foot of the end on it.
+    /// The closest other section of the plan, on the same level, whose surface the end of this one touches, with the
+    /// foot of the end on it.
     /// </summary>
-    public static (int Section, Mm2 Foot)? OnThePlan(RoadPlan plan, Mm2[][] axes, int index, IRoadRulesReader rules, Mm2 end)
+    /// <param name="isWanted">Which sections count, by their index and the foot of the end on them.</param>
+    public static (int Section, Mm2 Foot)? OnThePlan(SectionContext context, Mm2 end, Func<int, Mm2, bool> isWanted)
     {
-        var section = plan.Sections[index];
+        var (plan, axes, index, rules) = (context.Plan, context.PlanAxes, context.Index, context.Rules);
+        var section = context.Section;
         var points = section.Stroke.Points;
         var opposite = points[0].Position == end ? points[^1].Position : points[0].Position;
         var spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         var others = Enumerable.Range(0, axes.Length)
             .Where(other => other != index && !FootbridgePlan.AreOnTwoLevels(rules, section.TypeId, plan.Sections[other].TypeId))
             .Select(other => (other, RoadPlanTopology.ClosestOn(axes[other], end), plan.Sections[other].WidthMm))
-            .Where(other => !IsBesideTheirNode(plan.Sections[other.other].Stroke, opposite, other.Item2.Position, spacingSquared));
+            .Where(other => !IsBesideTheirNode(plan.Sections[other.other].Stroke, opposite, other.Item2.Position, spacingSquared))
+            .Where(other => isWanted(other.other, other.Item2.Position));
 
         return Closest(others, section.WidthMm);
     }
@@ -66,7 +69,8 @@ internal static class RoadPlanEndJoins
         return best is { } found ? (found.Road, found.Foot.Position) : null;
     }
 
-    private static bool Touch(long squaredDistanceMm2, int widthMm, int otherWidthMm)
+    /// <summary>Whether two surfaces of these widths touch at this distance between their axes.</summary>
+    public static bool Touch(long squaredDistanceMm2, int widthMm, int otherWidthMm)
     {
         var widths = (Int128)widthMm + otherWidthMm;
 

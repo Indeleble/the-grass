@@ -1,0 +1,12 @@
+<Project>
+  <!-- SPIKE — NO PARA PRODUCCIÓN / Pieza de la base v1 -->
+  <!-- No importa el Directory.Build.props de la raíz: sin TreatWarningsAsErrors ni analizadores. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <LangVersion>12</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

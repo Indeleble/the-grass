@@ -1,6 +1,6 @@
 # Historia 036: Cargar una partida con otro `data/` pregunta (o rechaza) en vez de entrar sin aviso
 
-> **Épica**: montaje · **Estado**: Implementada · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
+> **Épica**: montaje · **Estado**: Hecha (2026-12-25) · **Capa**: Base · **Tipo**: Integración · **Estimación**: S
 > **Origen**: hallazgo M1 (medio) de `2026-12-19-montaje-guardado-revision-independiente.md` (r396): `ModSetCheck.AcceptData` (`src/Simulation/Saving/ModSetCheck.cs:76-86`) y `ILoadDecisions.EnterWithChangedData` (`ILoadDecisions.cs:13`) solo los llaman los tests; `SessionLoad.ModsRefusal` (`:119-137`) compara solo los mods; `SaveHeader.DataHash` no se lee en `Session`. La 027 lo dejó fuera de alcance sin abrir deuda.
 > **Especificación**: `partida/guardado` y `opciones-y-mods` (regla 20) (aprobadas) · **ADR**: ADR-0012 D12, ADR-0029
 
@@ -37,3 +37,6 @@ Depende de: 014 (guardado-y-carga, hecha), montaje 027 (hecha). Registro: `halla
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A: la carga rechaza o acepta; el hash del estado no cambia)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2026-12-25 (cierre en lote) · **Evidencias**: 2026-12-25-bateria.md (commit f39cc591), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Lista A del plan de cierre (2026-12-25)

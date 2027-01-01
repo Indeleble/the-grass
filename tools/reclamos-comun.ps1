@@ -20,7 +20,12 @@ $script:RutasDeLaPrincipal = @(
 
 function ConvertTo-RutaNormalizada {
     param([string]$Ruta)
-    return ($Ruta -replace '\\', '/').TrimEnd('/')
+    $limpia = ($Ruta -replace '\\', '/').TrimEnd('/')
+    # "src/Simulation/../../CLAUDE.md" must count as CLAUDE.md (AI-06).
+    if ($limpia -match '^[a-zA-Z]:/' -and $limpia -match '/\.{1,2}(/|$)') {
+        $limpia = ([System.IO.Path]::GetFullPath($limpia) -replace '\\', '/').TrimEnd('/')
+    }
+    return $limpia
 }
 
 function Get-RaizDelWorktree {

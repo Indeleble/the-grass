@@ -28,6 +28,7 @@
 - [ ] CA-MON019c1b-4: el agua de cada sitio lee la lámina montada en 018 con la cadencia de la 035: con agua sembrada por encima del umbral en una celda, ese sitio queda como dice caminos 023.
 - [ ] CA-MON019c1b-5: la rejilla lee terreno, red y agua reales, sin tableros: un tramo que pasa a `Built` (019b) cambia el coste de paso de sus celdas, y en un mundo cargado la rejilla es igual a la incremental.
 - [ ] CA-MON019c1b-6: `roads.daily` cierra el día del uso y del barro (019c-1a) y los costes diarios de la pasabilidad.
+- [ ] CA-MON019c1b-7 (hallazgo 6 de la revisión r768 de hidrología 032b, 2026-12-24): con el suelo montado (hidrología 033a), el factor de infiltración de cada celda (`RoadInfiltration`, caminos 015) llega a la gemela como `InfiltrationConditions.RoadFactorQ16`, en la tormenta y en la lámina, y se renueva cuando cambia la red o el uso. Test sobre la raíz real: con la misma lluvia, una celda con camino construido infiltra menos que su vecina igual sin camino; sin caminos, el agua es idéntica a la de antes.
 
 ## Hash montado
 **Lo cambia a propósito** (entran estados y secciones nuevas). Dos ejecuciones con el mismo hash nuevo; **la línea base se renueva con OK del usuario** (D18). Soak corto de 10 días, una vez para la tanda (ver 019c-1a).
@@ -38,6 +39,8 @@
 - `IRouteCellSource` lee por celda: ocupación, banda de agua, barro (019c-1a), `IsBuiltRoad` y factores de superficie y vegetación. Sin pasarelas (`UnderDeckRule` nula).
 - Los adaptadores van en `SessionRoadRoutes.cs`; las reglas del vadeo, la rejilla y el coste de paso, en `SessionRoadGround.cs` (de 019c-1a).
 - Si la carga necesita registrar otra tabla en `SessionLoad.Register`, o sale cualquier otro archivo, se para y se consulta.
+
+- **CA-7 no cabe en los 5 archivos de abajo**: añade la entrada del paso y el subpaso (`WaterStepInput.cs`, `SoilStep.cs`) y quien la rellena. Al repasar el recuento, cuando llegue el turno de esta historia, la principal lo separa en una historia propia (019c-1d); hasta entonces su sitio es este.
 
 ## Fuera de alcance
 - Rescate (019c-2). Rutas y colonos andando. Pasarelas. Vista de caminos, del uso o del barro.
@@ -59,7 +62,7 @@ N/A — implementar contra los criterios de aceptación.
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: [019c-1a](historia-019c-1a-uso-y-barro-en-la-raiz.md), [019b](historia-019b-obra-de-caminos-hasta-construido.md) (el tramo `Built` que cambia el coste; a su vez espera a la 019a-2) y [035](historia-035-cadencia-de-la-lamina-de-caminos-en-datos.md). Hechas: 018, 021b (al integrar). **No** espera a caminos 020.
+- Depende de: [019c-1a](historia-019c-1a-uso-y-barro-en-la-raiz.md), [019b](historia-019b-obra-de-caminos-hasta-construido.md) (el tramo `Built` que cambia el coste; a su vez espera a la 019a-2) y [035](historia-035-cadencia-de-la-lamina-de-caminos-en-datos.md). El CA-7, además, de hidrología 033a. Hechas: 018, 021b (al integrar). **No** espera a caminos 020.
 - Desbloquea: [019c-2](historia-019c-2-rescate-en-la-raiz.md). Fuera de la ruta crítica hacia ver un camino construido.
 
 ## Definición de hecho (copiada de CLAUDE.md)

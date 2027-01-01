@@ -101,6 +101,9 @@ public class WaterContractsTests
             "Boolean TryTakeSheet(WaterSheet ByRef)",
             "WaterSheet WaitSheet(Int64)",
             "WaterState ExportState()",
+            // Of ADR-0013 D2 and D10 (hidrología 032b), with a body for the solvers without soil moisture.
+            "Boolean get_RunsSoilMoisture()",
+            "IReadOnlyList`1 TakePercolation()",
         };
 
         var actual = typeof(IWaterSolver).GetMethods().Select(Signature);

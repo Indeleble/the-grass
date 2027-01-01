@@ -24,7 +24,8 @@ public class ToolSelectorTests
 
     [Theory]
     [InlineData(ToolKind.Roads, SubTool.Draw, "roads_draw")]
-    [InlineData(ToolKind.Terrain, SubTool.Level, "terrain_level")]
+    [InlineData(ToolKind.Terrain, SubTool.Excavate, "terrain_excavate")]
+    [InlineData(ToolKind.Ditches, SubTool.Ditch, "ditches_ditch")]
     public void ChoosingATool_ActivatesItsDefaultSubToolAndProfile(ToolKind tool, SubTool expected, string profile)
     {
         _selector.Select(tool);
@@ -39,10 +40,78 @@ public class ToolSelectorTests
     {
         _selector.Select(ToolKind.Terrain);
 
-        Assert.True(_selector.SelectSubTool(6));
+        Assert.True(_selector.SelectSubTool(3));
 
-        Assert.Equal(SubTool.Wall, _selector.ActiveSubTool);
-        Assert.Equal("terrain_wall", _selector.ActiveProfile.Id);
+        Assert.Equal(SubTool.Fill, _selector.ActiveSubTool);
+        Assert.Equal("terrain_fill", _selector.ActiveProfile.Id);
+    }
+
+    // CA-H152-1 and CA-H152-3: the only place that says it is the selector.
+    [Theory]
+    [InlineData(SubTool.Draw, true)]
+    [InlineData(SubTool.Edit, true)]
+    [InlineData(SubTool.Path, false)]
+    [InlineData(SubTool.Footbridge, true)]
+    [InlineData(SubTool.Level, false)]
+    [InlineData(SubTool.Excavate, true)]
+    [InlineData(SubTool.Fill, true)]
+    [InlineData(SubTool.SlopedPlane, false)]
+    [InlineData(SubTool.Terrace, false)]
+    [InlineData(SubTool.Wall, true)]
+    [InlineData(SubTool.Ditch, true)]
+    public void ASubToolNotMadeYet_HasAReasonAndCannotBeChosen(SubTool subTool, bool available)
+    {
+        var tool = Enum.GetValues<ToolKind>().Single(kind => ToolSelector.SubToolsOf(kind).Contains(subTool));
+        var number = ToolSelector.SubToolsOf(tool).ToList().IndexOf(subTool) + 1;
+        _selector.Select(tool);
+        var before = _selector.ActiveSubTool;
+
+        Assert.Equal(available, ToolSelector.DisabledReasonOf(subTool) is null);
+        Assert.Equal(available, _selector.HasSubTool(number));
+        Assert.Equal(available, _selector.SelectSubTool(number));
+        Assert.Equal(available ? subTool : before, _selector.ActiveSubTool);
+    }
+
+    [Fact]
+    public void ChoosingASubToolNotMadeYet_TouchesNothing()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        _selector.SelectSubTool(3);
+
+        Assert.Empty(_roads.Calls);
+    }
+
+    // CA-H108-1: the panel numbers its buttons from this list, so number n must be its n-th entry.
+    [Fact]
+    public void ChoosingNumberN_ActivatesTheNthSubToolOfThePublishedList()
+    {
+        foreach (var tool in Enum.GetValues<ToolKind>())
+        {
+            var published = ToolSelector.SubToolsOf(tool);
+            _selector.Select(tool);
+
+            Assert.NotEmpty(published);
+            for (var number = 1; number <= published.Count; number++)
+            {
+                if (ToolSelector.DisabledReasonOf(published[number - 1]) is null)
+                {
+                    Assert.True(_selector.SelectSubTool(number));
+                    Assert.Equal(published[number - 1], _selector.ActiveSubTool);
+                }
+            }
+
+            Assert.False(_selector.HasSubTool(published.Count + 1));
+        }
+    }
+
+    // A sub-tool in no list would have no button; one in two would have two.
+    [Fact]
+    public void EverySubTool_IsPublishedByExactlyOneTool()
+    {
+        var published = Enum.GetValues<ToolKind>().SelectMany(ToolSelector.SubToolsOf);
+
+        Assert.Equal(Enum.GetValues<SubTool>(), published.Order());
     }
 
     [Fact]
@@ -154,7 +223,7 @@ public class ToolSelectorTests
         _selector.Back(BackTrigger.RightClick);
 
         Assert.Equal(ToolKind.Roads, _selector.Active);
-        Assert.Equal(["back:True"], _roads.Calls);
+        Assert.Equal(["back"], _roads.Calls);
     }
 
     [Fact]
@@ -168,9 +237,9 @@ public class ToolSelectorTests
     }
 
     [Theory]
-    [InlineData(ToolKind.Roads, 4, true)]
+    [InlineData(ToolKind.Roads, 2, true)]
     [InlineData(ToolKind.Roads, 5, false)]
-    [InlineData(ToolKind.Terrain, 6, true)]
+    [InlineData(ToolKind.Terrain, 3, true)]
     [InlineData(ToolKind.Terrain, 7, false)]
     [InlineData(ToolKind.Terrain, 0, false)]
     public void ASubToolExists_OnlyWithinTheActiveTool(ToolKind tool, int number, bool exists)
@@ -207,20 +276,93 @@ public class ToolSelectorTests
         Assert.Equal("below", action);
     }
 
-    [Fact]
-    public void AMissingProfile_IsRejected()
+    [Theory]
+    [InlineData("roads_edit")]
+    [InlineData("ditches_ditch")]
+    public void AMissingProfile_IsRejected(string absent)
     {
-        var incomplete = Profiles().Where(profile => profile.Id != "roads_edit").ToList();
+        var incomplete = Profiles().Where(profile => profile.Id != absent).ToList();
 
         var error = Assert.Throws<ArgumentException>(() => new ToolSelector(_roads, _terrain, incomplete));
 
-        Assert.Contains("roads_edit", error.Message, StringComparison.Ordinal);
+        Assert.Contains(absent, error.Message, StringComparison.Ordinal);
+    }
+
+    // Story obras-hidraulicas 015c.
+    [Fact]
+    public void Ditches_HaveOneSubTool() =>
+        Assert.Equal([SubTool.Ditch], ToolSelector.SubToolsOf(ToolKind.Ditches));
+
+    [Fact]
+    public void ChoosingAndLeavingDitches_TouchesNeitherThePlansNorTheOptionsOfTheOthers()
+    {
+        var ditches = new FakePlan();
+        var selector = new ToolSelector(_roads, _terrain, Profiles(), ditches);
+        selector.Select(ToolKind.Roads);
+        selector.SelectSubTool(2);
+        selector.Select(ToolKind.Terrain);
+        selector.SelectSubTool(3);
+        selector.Select(ToolKind.Ditches);
+        _roads.Calls.Clear();
+        _terrain.Calls.Clear();
+
+        selector.Back(BackTrigger.RightClick);
+        selector.Back(BackTrigger.Escape);
+
+        Assert.Null(selector.Active);
+        Assert.Empty(_roads.Calls);
+        Assert.Empty(_terrain.Calls);
+        Assert.Equal(["back", "back", "release"], ditches.Calls);
+        Assert.Equal(SubTool.Edit, selector.Options(ToolKind.Roads).SubTool);
+        Assert.Equal(SubTool.Fill, selector.Options(ToolKind.Terrain).SubTool);
+    }
+
+    [Fact]
+    public void TheDitchPlan_IsItsOwnAndStaysAfterLeaving()
+    {
+        var ditches = new FakePlan { HasContent = true };
+        var selector = new ToolSelector(_roads, _terrain, Profiles(), ditches);
+
+        selector.Select(ToolKind.Ditches);
+        selector.Select(ToolKind.Roads);
+        selector.Exit();
+
+        Assert.True(selector.HasPendingPlan(ToolKind.Ditches));
+        Assert.False(selector.HasPendingPlan(ToolKind.Roads));
+        Assert.False(selector.HasPendingPlan(ToolKind.Terrain));
+        Assert.Equal(["release"], ditches.Calls);
+    }
+
+    [Fact]
+    public void DitchOptions_AreTheirOwnAndItsSafeguardsComeBackOnLeaving()
+    {
+        _selector.Select(ToolKind.Ditches);
+        _selector.Options(ToolKind.Ditches).Magnet = false;
+
+        Assert.True(_selector.Options(ToolKind.Roads).Magnet);
+        Assert.True(_selector.Options(ToolKind.Terrain).Magnet);
+        _selector.Exit();
+        Assert.True(_selector.Options(ToolKind.Ditches).Magnet);
+    }
+
+    [Fact]
+    public void WithoutADitchPlan_ThereIsNothingPendingNorToStepBackFrom()
+    {
+        _terrain.HasContent = true;
+        _selector.Select(ToolKind.Ditches);
+
+        Assert.False(_selector.HasPendingPlan(ToolKind.Ditches));
+        _selector.Back(BackTrigger.Escape);
+
+        Assert.Null(_selector.Active);
+        Assert.Empty(_terrain.Calls);
     }
 
     private static readonly string[] ProfileIds =
     [
         "no_tool", "roads_draw", "roads_edit", "roads_path", "roads_footbridge", "terrain_level",
         "terrain_excavate", "terrain_fill", "terrain_sloped_plane", "terrain_terrace", "terrain_wall",
+        "ditches_ditch",
     ];
 
     private static List<InputProfile> Profiles() => [.. ProfileIds.Select(id => new InputProfile(id, [id]))];
@@ -238,9 +380,9 @@ public class ToolSelectorTests
 
         public bool HasContent { get; set; }
 
-        public bool TryStepBack(bool undoesPoints)
+        public bool TryStepBack()
         {
-            Calls.Add($"back:{undoesPoints}");
+            Calls.Add("back");
             return StepsBack-- > 0;
         }
 

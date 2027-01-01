@@ -33,6 +33,12 @@ public static partial class GridResolve
             : ShareLength(walker.Faces, length, faces);
     }
 
+    /// <summary>The share of a length of piece <paramref name="index"/> of <paramref name="count"/>, in whole
+    /// millimetres: the shares add up to the length (ADR-0020 D2).</summary>
+    // The product does not fit in 32 bits.
+    internal static long ShareOfLength(int lengthMm, int index, int count) =>
+        ((long)lengthMm * (index + 1) / count) - ((long)lengthMm * index / count);
+
     private static ChannelChain ShareLength(IReadOnlyList<FaceIndex> crossed, int length, IFaceReader reader)
     {
         foreach (var face in crossed)
@@ -52,7 +58,7 @@ public static partial class GridResolve
         var shared = new ResolvedFace[crossed.Count];
         for (var k = 0; k < shared.Length; k++)
         {
-            var share = ((long)length * (k + 1) / shared.Length) - ((long)length * k / shared.Length);
+            var share = ShareOfLength(length, k, shared.Length);
             if (share > ushort.MaxValue)
             {
                 return Faulty(length, ChannelFault.FaceTooLong, crossed[k]);
@@ -69,8 +75,8 @@ public static partial class GridResolve
     private static bool IsInsideMap(Mm2 vertex, int cellsX, int cellsZ) =>
         vertex.X >= 0 && vertex.Z >= 0 && vertex.X < (long)cellsX * CellSizeMm && vertex.Z < (long)cellsZ * CellSizeMm;
 
-    // Straight parts give their two ends; arcs give the vertices of their halving.
-    private static List<Mm2> PolylineOf(Stroke stroke)
+    // Straight parts give their two ends; arcs give the vertices of their halving. The view follows the same line.
+    internal static List<Mm2> PolylineOf(Stroke stroke)
     {
         var points = stroke.Points;
         var polyline = new List<Mm2> { points[0].Position };
@@ -85,6 +91,19 @@ public static partial class GridResolve
 
         return polyline;
     }
+
+    /// <summary>The cell the chain of a polyline starts from. A vertex on a grid line belongs to the cell the line
+    /// leaves by, as in <see cref="ChannelWalker"/>.</summary>
+    /// <param name="polyline">Inside the map and with a length.</param>
+    internal static CellIndex StartCellOf(List<Mm2> polyline, int cellsX)
+    {
+        var from = polyline[0];
+        var to = polyline.Find(vertex => vertex != from);
+
+        return new CellIndex((LeadingCell(from.Z, to.Z) * cellsX) + LeadingCell(from.X, to.X));
+    }
+
+    private static int LeadingCell(int from, int to) => (to < from ? from - 1 : from) / CellSizeMm;
 
     private static int LengthOf(List<Mm2> polyline)
     {

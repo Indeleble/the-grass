@@ -284,14 +284,14 @@ public class CommittedEarthTests
     {
         var codecs = Codecs();
         var command = new ReleaseStalledEarthCommand(
-            [new StalledFill(new SegmentId(7), new Duration(9)), new StalledFill(new SegmentId(3), default)],
+            [new StalledSegment(new SegmentId(7), new Duration(9)), new StalledSegment(new SegmentId(3), default)],
             StallDays);
         var writer = new CanonicalWriter();
 
         codecs.Write(in command, writer);
         var read = (ReleaseStalledEarthCommand)codecs.Read(new CanonicalReader(writer.WrittenBytes.ToArray()));
 
-        Assert.Equal(command.Fills.ToArray(), read.Fills.ToArray());
+        Assert.Equal(command.Stalled.ToArray(), read.Stalled.ToArray());
         Assert.Equal(StallDays, read.StallAlertDays);
     }
 
@@ -322,7 +322,7 @@ public class CommittedEarthTests
         return codecs;
     }
 
-    private static StalledFill Stalled(SegmentId segment, long milliseconds) =>
+    private static StalledSegment Stalled(SegmentId segment, long milliseconds) =>
         new(segment, new Duration(milliseconds));
 
     private static CellIndex Cell(int x, int z) => new((z * Side) + x);
@@ -389,7 +389,8 @@ public class CommittedEarthTests
             ApplySegment.Register(types);
             _queue = new CommandQueue(types, new EmitterTable([Works], []));
             _queue.RegisterHandler(new ReserveEarthHandler(terrain, _orders, reservations, _storage));
-            _queue.RegisterHandler(new ReleaseStalledEarthHandler(_orders, _storage, materials));
+            _queue.RegisterHandler(new ReleaseStalledEarthHandler(
+                _orders, _storage, materials, TerraformingSamples.Parameters));
             _queue.RegisterHandler(new ApplySegmentHandler(
                 terrain, new TerrainEditor(terrain), _orders, surplus, _storage, TerraformingSamples.Parameters));
         }
@@ -439,8 +440,8 @@ public class CommittedEarthTests
             Send(_queue.SinkForSystem(Works).Emit(new ReserveEarthCommand([.. segments])));
 
         // The double of the works: they say what is stopped and for how long.
-        public CommandOutcome Release(params StalledFill[] fills) => Send(
-            _queue.SinkForSystem(Works).Emit(new ReleaseStalledEarthCommand([.. fills], StallDays)));
+        public CommandOutcome Release(params StalledSegment[] stalled) => Send(
+            _queue.SinkForSystem(Works).Emit(new ReleaseStalledEarthCommand([.. stalled], StallDays)));
 
         public SegmentState StateOf(SegmentId id)
         {

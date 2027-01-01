@@ -46,6 +46,8 @@ El valle es, al principio, casi un erial. Solo las orillas del antiguo río, que
 
 **Fantasía central (P):** ser el artífice de un sistema vivo. Decides dónde va el agua, qué se planta y cuánto se toma. Un valle seco vuelve a funcionar por lo que hiciste, y lo ves en el paisaje y en las generaciones que viven de él.
 
+**El arco de la partida:** el valle abre las puertas: cada ambiente que se recupera trae materiales, plantas y oficios nuevos, y construir un sitio bonito acompaña a sobrevivir y restaurar desde el primer día (`docs/10-sistemas/arco-de-la-partida.md`).
+
 **Idea central del lore:** el planeta no necesita volver a ser como era; necesita volver a funcionar como un sistema vivo (B: lore 13).
 
 **Sin objetivo impuesto (D4).** El juego es un sandbox puro: no hay hitos, escenarios ni victoria. La medida del progreso no es cuánto territorio, máquinas o población tienes, sino qué clase de mundo eres capaz de sostener (B: lore 14); eso es una filosofía de diseño, no una meta que el juego compruebe. Fracasar es la extinción de la colonia (D4).

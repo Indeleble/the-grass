@@ -68,18 +68,31 @@ public sealed class Calendar
     public WorldDate DateAt(long stepCount)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(stepCount);
-
-        // 128 bits because the seconds of a large counter do not fit in a long (ADR-0002 D1).
-        Int128 seconds = ((Int128)stepCount * _worldStepSeconds) + _startSecondOfDay;
-        (Int128 days, Int128 secondOfDay) = Int128.DivRem(seconds, SecondsPerDay);
+        var (days, secondOfDay) = MidnightsAt(stepCount);
 
         long daysPerYear = (long)_daysPerSeason * SeasonsPerYear;
-        (long years, long dayOfYear) = Math.DivRem((long)days, daysPerYear);
+        (long years, long dayOfYear) = Math.DivRem(days, daysPerYear);
 
         return new WorldDate(
             years,
             (Season)(dayOfYear / _daysPerSeason),
             (int)(dayOfYear % _daysPerSeason),
-            (int)secondOfDay);
+            secondOfDay);
+    }
+
+    /// <summary>The day of the game, counted from 1 and never starting again, in which a step runs.</summary>
+    /// <param name="step">From 1; the one that closes a day still belongs to it.</param>
+    public long DayOf(long step)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(step, 1);
+        return MidnightsAt(step - 1).Passed + 1;
+    }
+
+    // 128 bits because the seconds of a large counter do not fit in a long (ADR-0002 D1).
+    private (long Passed, int SecondOfDay) MidnightsAt(long stepCount)
+    {
+        Int128 seconds = ((Int128)stepCount * _worldStepSeconds) + _startSecondOfDay;
+        (Int128 passed, Int128 secondOfDay) = Int128.DivRem(seconds, SecondsPerDay);
+        return ((long)passed, (int)secondOfDay);
     }
 }

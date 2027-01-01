@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -20,16 +21,17 @@ public class TrenchSightTests
     private readonly ToolPlan _plan = new(SpacingMm);
     private readonly ToolSelector _selector;
     private readonly TrenchSight _sight;
+    private readonly TrenchOptions _trench;
 
     public TrenchSightTests()
     {
         _selector = new ToolSelector(new ToolPlan(SpacingMm), _plan, RoadToolInputTests.Profiles());
         _selector.Select(ToolKind.Terrain);
         Assert.True(_selector.SelectSubTool(2));
-        var trench = new TrenchOptions(_plan, new TrenchLimits(1, 5, 0.5, 2, 0.25, 1, 3));
+        _trench = new TrenchOptions(_plan, new TrenchLimits(1, 5, 0.5, 2, 0.25, 1, 3));
         var catalogue = Catalogue();
         _sight = new TrenchSight(
-            _selector, new GridShape(16, 16, 8), new TerrainTool(_plan, trench, _selector.Options(ToolKind.Terrain)), catalogue,
+            _selector, new GridShape(16, 16, 8), new TerrainTool(_plan, _trench, _selector.Options(ToolKind.Terrain)), catalogue,
             new QuantityFormatter(catalogue, Languages(), new HashSet<string> { "m" }));
     }
 
@@ -64,17 +66,129 @@ public class TrenchSightTests
         Assert.DoesNotContain(UndugKey, drawing.Marks.SelectMany(mark => mark.Texts));
     }
 
+    // CA-H096-2: the plan of the open tool is seen as a plan with every sub-tool (rule 7).
     [Fact]
-    public void WithAnotherSubTool_NothingIsDrawn()
+    public void WithAnotherSubTool_ThePlanStays_WithItsClassAndWarnings()
+    {
+        TraceUndug();
+        _sight.TakeDrawing();
+
+        Assert.True(_selector.SelectSubTool(3));
+        _sight.ShowResult(UndugAnswer());
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.False(drawing.IsPending);
+        Assert.Equal(PlanMarkClass.Buildable, Assert.Single(drawing.Marks).Class);
+        Assert.NotEmpty(drawing.Pieces.Pieces);
+        Assert.Single(drawing.Warnings);
+    }
+
+    // CA-H096-2: the ghost of a trench goes with another sub-tool.
+    [Fact]
+    public void WithAnotherSubTool_TheGhostGoes()
+    {
+        _plan.PlacePoint(5, 5);
+        var cursor = new Vector3(11f, 0f, 5f);
+        _sight.TakeGhost(cursor);
+
+        Assert.True(_selector.SelectSubTool(3));
+
+        Assert.Empty(_sight.TakeGhost(cursor)!.Pieces);
+    }
+
+    // CA-H089b3-6: the pending plan is evaluated with any sub-tool (089b2), so it is said as in its own.
+    [Fact]
+    public void WithAnotherSubTool_AChangedPlanHasNoClassAndSaysItIsCalculating()
+    {
+        Trace();
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        _plan.FinishStroke();
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, new PlanEvaluation()));
+        _selector.SelectSubTool(3);
+
+        _plan.Undo();
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.All(drawing.Marks, mark => Assert.Equal(PlanMarkClass.Unknown, mark.Class));
+        Assert.All(drawing.Marks, mark => Assert.Equal([new TextKey("tools.status.calculating")], mark.Texts));
+    }
+
+    // CA-H096-1, and CA-H096-2: whatever the last sub-tool of the terrain was.
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void FromTheRoads_TheTrenchIsPending_WithItsClassOneTextAndNoWarnings(int lastSubTool)
+    {
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        _plan.FinishStroke();
+        Trace();
+        var evaluation = new PlanEvaluation();
+        var undug = new PlanReason(TerraformingPlanEvaluator.SegmentNotExcavated, 116);
+        evaluation.AddPart(PlanPartClass.Buildable, undug);
+        evaluation.AddPart(PlanPartClass.NotBuildable, undug);
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
+        _selector.SelectSubTool(lastSubTool);
+        _sight.TakeDrawing();
+
+        _selector.Select(ToolKind.Roads);
+        var drawing = _sight.TakeDrawing();
+
+        Assert.NotNull(drawing);
+        Assert.True(drawing.IsPending);
+        Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], drawing.Marks.Select(mark => mark.Class));
+        Assert.Equal([new TextKey("tools.mark.pending_plan")], drawing.Marks.SelectMany(mark => mark.Texts));
+        Assert.NotEmpty(drawing.Marks[0].Texts);
+        Assert.NotEmpty(drawing.Pieces.Pieces);
+        Assert.Empty(drawing.Warnings);
+    }
+
+    // CA-H096-1
+    [Fact]
+    public void FromTheRoads_ThereIsNoGhost()
+    {
+        _plan.PlacePoint(5, 5);
+        var cursor = new Vector3(11f, 0f, 5f);
+        _sight.TakeGhost(cursor);
+
+        _selector.Select(ToolKind.Roads);
+        var gone = _sight.TakeGhost(cursor);
+
+        Assert.NotNull(gone);
+        Assert.Empty(gone.Pieces);
+    }
+
+    // CA-H096-3
+    [Fact]
+    public void GoingToTheRoadsAndBack_GivesANewDrawingEachTime()
     {
         Trace();
         _sight.TakeDrawing();
 
-        _selector.SelectSubTool(1);
-        var drawing = _sight.TakeDrawing();
+        _selector.Select(ToolKind.Roads);
+        var faint = _sight.TakeDrawing();
+        var unchanged = _sight.TakeDrawing();
+        _selector.Select(ToolKind.Terrain);
+        var back = _sight.TakeDrawing();
 
-        Assert.NotNull(drawing);
-        Assert.Empty(drawing.Marks);
+        Assert.NotNull(faint);
+        Assert.True(faint.IsPending);
+        Assert.Null(unchanged);
+        Assert.NotNull(back);
+        Assert.False(back.IsPending);
+        Assert.Null(_sight.TakeDrawing());
+    }
+
+    // CA-H096-4
+    [Fact]
+    public void FromTheRoads_WithNothingTraced_ThereIsNoMark()
+    {
+        _selector.Select(ToolKind.Roads);
+
+        Assert.Empty(_sight.TakeDrawing()!.Marks);
     }
 
     // Rule 7 of the layout tools: with no tool open, no unconfirmed plan is seen.
@@ -129,13 +243,129 @@ public class TrenchSightTests
         Assert.Empty(gone.Pieces);
     }
 
+    // CA-H100b-8: each stroke is drawn as wide as it was placed, whatever the option says now.
+    [Fact]
+    public void EachStroke_IsDrawnWithItsOwnWidth_AlsoAfterTheOptionChanges()
+    {
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        Widen(4);
+        _plan.PlacePoint(17, 10);
+        var drawn = _sight.TakeDrawing()!.Pieces;
+
+        Assert.Equal(1000, HalfWidthOf(drawn.Vertices.Where(vertex => vertex.X < 11_000)));
+        Assert.Equal(2000, HalfWidthOf(drawn.Vertices.Where(vertex => vertex.X > 11_000)));
+
+        Widen(1);
+
+        Assert.Equal(drawn.Vertices.AsEnumerable(), _sight.TakeDrawing()!.Pieces.Vertices.AsEnumerable());
+    }
+
+    // CA-H100b-8: the ghost is what is about to be drawn, also when the stroke in progress has another width.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TheGhost_HasTheWidthOfTheOption(int pointsPlaced)
+    {
+        _plan.PlacePoint(5, 10);
+        if (pointsPlaced == 2)
+        {
+            _plan.PlacePoint(11, 10);
+        }
+
+        Widen(4);
+
+        var ghost = _sight.TakeGhost(new Vector3(23f, 0f, 10f));
+
+        Assert.Equal(2000, HalfWidthOf(ghost!.Vertices));
+    }
+
+    // CA-H100b-9
+    [Fact]
+    public void AStrokeCutByTheOption_HasAMarkOfItsOwnClassForEachPart()
+    {
+        _plan.PlacePoint(5, 10);
+        _plan.PlacePoint(11, 10);
+        Widen(1);
+        _plan.PlacePoint(17, 10);
+        var evaluation = new PlanEvaluation();
+        evaluation.AddPart(PlanPartClass.Buildable);
+        evaluation.AddPart(PlanPartClass.NotBuildable);
+        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
+
+        var marks = _sight.TakeDrawing()!.Marks;
+
+        Assert.Equal([PlanMarkClass.Buildable, PlanMarkClass.NotBuildable], marks.Select(mark => mark.Class));
+    }
+
+    // Finding Z1: the drawing lays on the ground only the pieces it has not seen, so it needs other ones.
+    [Theory]
+    [InlineData(ToolKind.Terrain)]
+    [InlineData(ToolKind.Roads)]
+    public void AfterTheGroundChanges_ThePlanIsGivenOnceWithNewPieces(ToolKind open)
+    {
+        Trace();
+        _selector.Select(open);
+        var drawn = _sight.TakeDrawing()!;
+
+        _sight.GroundChanged();
+        var again = _sight.TakeDrawing();
+
+        Assert.NotNull(again);
+        Assert.NotSame(drawn.Pieces, again.Pieces);
+        Assert.NotEmpty(again.Pieces.Pieces);
+        Assert.Null(_sight.TakeDrawing());
+    }
+
+    // Finding Z1
+    [Fact]
+    public void AfterTheGroundChanges_TheGhostIsGivenOnceForTheSameCursor()
+    {
+        _plan.PlacePoint(5, 5);
+        var cursor = new Vector3(11f, 0f, 5f);
+        _sight.TakeGhost(cursor);
+
+        _sight.GroundChanged();
+        var again = _sight.TakeGhost(cursor);
+
+        Assert.NotNull(again);
+        Assert.NotEmpty(again.Pieces);
+        Assert.Null(_sight.TakeGhost(cursor));
+    }
+
+    // Finding Z1: a mark raised with no ghost shown gives nothing.
+    [Fact]
+    public void AfterTheGroundChanges_WithNoGhost_NoneIsGiven()
+    {
+        _sight.GroundChanged();
+
+        Assert.Null(_sight.TakeGhost(new Vector3(11f, 0f, 5f)));
+    }
+
+    private void Widen(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            _trench.Widen();
+        }
+    }
+
+    // Of a trench along z = 10 m.
+    private static int HalfWidthOf(IEnumerable<PlanPointMm> vertices) =>
+        vertices.Max(vertex => Math.Abs(vertex.Z - 10_000));
+
     private void TraceUndug()
     {
         Trace();
+        _sight.ShowResult(UndugAnswer());
+    }
+
+    private PreviewResult UndugAnswer()
+    {
         var evaluation = new PlanEvaluation();
         evaluation.AddPart(
             PlanPartClass.Buildable, new PlanReason(TerraformingPlanEvaluator.SegmentNotExcavated, 116));
-        _sight.ShowResult(PreviewResult.Success("trench", _plan.Version, 1, evaluation));
+        return PreviewResult.Success("trench", _plan.Version, 1, evaluation);
     }
 
     private void Trace()

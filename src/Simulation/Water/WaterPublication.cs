@@ -20,7 +20,10 @@ public sealed class WaterPublication
     /// <summary>The summary of step k − R, published by step k; null before the first step.</summary>
     public WaterChunkSummary? Summary { get; private set; }
 
-    /// <summary>The last sheet that has become usable, with the step it was asked on; null until then.</summary>
+    /// <summary>
+    /// The last sheet that has become usable, with the step it was asked on. Before that, the settled water of step 0;
+    /// null in a game without it.
+    /// </summary>
     public WaterSheet? Sheet { get; private set; }
 
     /// <summary>
@@ -28,6 +31,9 @@ public sealed class WaterPublication
     /// for is published; it is usable R steps later.
     /// </summary>
     public void RequestSheet() => _sheetWanted = true;
+
+    /// <summary>Publishes the water a game starts with, so that nobody takes the river for dry on the first day.</summary>
+    internal void PublishFirst(WaterSheet settled) => Sheet = settled;
 
     internal void Publish(long step, WaterSimulation water)
     {

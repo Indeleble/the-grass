@@ -94,9 +94,7 @@ public sealed class CaptureTerraformingReaderTests
         var plan = new TerraformingPlan(
             TerraformingAction.Excavate,
             TerraformingForm.Line,
-            [[new Mm2(10_000, 20_000), new Mm2(20_000, 20_000)]],
-            2_000,
-            Metre);
+            [new([new Mm2(10_000, 20_000), new Mm2(20_000, 20_000)], 2_000, Metre)]);
         var evaluation = new PlanEvaluation();
 
         evaluator.Evaluate(plan, readers, evaluation);

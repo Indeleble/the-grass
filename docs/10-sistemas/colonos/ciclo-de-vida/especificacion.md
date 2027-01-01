@@ -311,6 +311,8 @@ El corte es en seco, sin rampa: con los valores base, a los 29,99 años el riesg
 `fertilidad_mujer` es la tabla `fertilidad_por_edad` y `fertilidad_hombre`, la tabla `fertilidad_hombre_por_edad` de F5; las dos con edades crecientes y valores de 0 a 1. Una pareja concibe como máximo una vez al día y la gestante solo tiene una gestación a la vez (regla 15).
 
 ### F7. Sitio y especie del árbol del difunto
+> **Fuera del MVP** (cambio admin 2026-12-24, «Para MVP solo hierba»): el árbol del difunto se planta cuando entren los árboles. [PREGUNTA] Qué pasa en el MVP con el difunto (¿queda pendiente, como sin sitio, o hay otro recuerdo?): sin decidir.
+
 Sea `Z` el conjunto de celdas de las zonas Bosque de difuntos (regla 19; todas las zonas juntas: Q14):
 1. Candidatas: las celdas de `Z` libres para plantar. «Libre para plantar» es lo que exige el comando `plantar` de vegetación: la celda está libre para germinar (vegetación, regla 18) y el punto de plantado queda a `distancia_min_m` o más de cualquier tronco o tocón (vegetación, regla 17). Por eso la celda de un tocón no es candidata hasta que el tocón desaparece.
 2. `v_celda = máx sobre las especies funerarias de v(especie, celda)` (vegetación, F3).

@@ -18,7 +18,10 @@ public sealed class WaterCoreDataTests : IDisposable
 {
     private const string ChunkSide = "chunk_side_cells";
     private const string MinFlowDepth = "min_flow_depth_m";
+    private const string MinFaceLength = "min_channel_face_length_m";
     private const string SchemaPath = "water/core/core.schema.json";
+    private const string Budget = "gpu_budget_ms_per_frame";
+    private const string StormBudget = "storm_gpu_budget_ms_per_frame";
 
     private static readonly IReadOnlyDictionary<string, string> BaseValues = new Dictionary<string, string>
     {
@@ -26,12 +29,14 @@ public sealed class WaterCoreDataTests : IDisposable
         ["read_delay_steps"] = "8",
         ["cfl_alpha"] = "0.85",
         ["cfl_surface_factor"] = "0.7",
+        ["cfl_channel_factor"] = "0.8",
         ["diffusion_theta"] = "0.9",
         [MinFlowDepth] = "0.0001",
         ["activation_period_substeps"] = "8",
         ["min_substeps"] = "2",
         ["gpu_budget_ms_per_frame"] = "4",
         ["storm_gpu_budget_ms_per_frame"] = "10",
+        [MinFaceLength] = "1",
     };
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("thegrass-water-");
@@ -49,12 +54,14 @@ public sealed class WaterCoreDataTests : IDisposable
                 ReadDelaySteps: 8,
                 CflAlpha: new Ratio(85, 100),
                 CflSurfaceFactor: new Ratio(7, 10),
+                CflChannelFactor: new Ratio(8, 10),
                 DiffusionTheta: new Ratio(9, 10),
                 MinFlowDepthMetres: new Ratio(1, 10_000),
                 ActivationPeriodSubsteps: 8,
                 MinSubsteps: 2,
                 GpuBudgetMsPerFrame: new Ratio(4, 1),
-                StormGpuBudgetMsPerFrame: new Ratio(10, 1)),
+                StormGpuBudgetMsPerFrame: new Ratio(10, 1),
+                MinChannelFaceLengthMetres: new Ratio(1, 1)),
             parameters);
     }
 
@@ -78,10 +85,12 @@ public sealed class WaterCoreDataTests : IDisposable
             StepSeconds = 1,
             CflAlpha = core.CflAlpha,
             CflSurfaceFactor = core.CflSurfaceFactor,
+            CflChannelFactor = core.CflChannelFactor,
             DiffusionTheta = core.DiffusionTheta,
             MinSubsteps = core.MinSubsteps,
             ActivationPeriodSubsteps = core.ActivationPeriodSubsteps,
             MinFlowDepthMetres = core.MinFlowDepthMetres,
+            MinChannelFaceLengthMetres = core.MinChannelFaceLengthMetres,
             ManningRoughness = hydrology.Settlement.ManningN,
         };
 
@@ -155,6 +164,28 @@ public sealed class WaterCoreDataTests : IDisposable
         AssertRejected("cfl_alpha", "\"0.85\"");
     }
 
+    // TD-422: a storm never gives the water less time than a calm day.
+    [Theory]
+    [InlineData("4", "4")]
+    [InlineData("0.5", "1")]
+    [InlineData("16", "16")]
+    [InlineData("16", "33")]
+    public void Load_ABudgetNoHigherThanThatOfAStorm_IsAccepted(string normal, string storm)
+    {
+        Assert.NotNull(Load(Budget, normal, (StormBudget, storm)));
+    }
+
+    [Theory]
+    [InlineData("4.1", "4")]
+    [InlineData("16", "10")]
+    public void Load_ABudgetAboveThatOfAStorm_IsRejectedByName(string normal, string storm)
+    {
+        var errors = Assert.Throws<ContentLoadException>(() => Load(Budget, normal, (StormBudget, storm))).Errors;
+
+        var error = Assert.Single(errors);
+        Assert.Equal((WaterCoreBinding.DataPath, Budget), (error.File, error.Key));
+    }
+
     [Fact]
     public void ContentHash_AnotherChunkSide_Differs()
     {
@@ -173,11 +204,11 @@ public sealed class WaterCoreDataTests : IDisposable
         { "read_delay_steps", "1", "64" },
         { "cfl_alpha", "0.1", "1" },
         { "cfl_surface_factor", "0.1", "1" },
+        { "cfl_channel_factor", "0.1", "1" },
         { "diffusion_theta", "0.5", "1" },
         { "activation_period_substeps", "1", "16" },
         { "min_substeps", "1", "16" },
-        { "gpu_budget_ms_per_frame", "0.5", "16" },
-        { "storm_gpu_budget_ms_per_frame", "1", "33" },
+        { MinFaceLength, "0.1", "1.41" },
     };
 
     public static TheoryData<string, string> JustOutsideRanges() => new()
@@ -189,6 +220,8 @@ public sealed class WaterCoreDataTests : IDisposable
         { "cfl_alpha", "1.01" },
         { "cfl_surface_factor", "0.09" },
         { "cfl_surface_factor", "1.01" },
+        { "cfl_channel_factor", "0.09" },
+        { "cfl_channel_factor", "1.01" },
         { "diffusion_theta", "0.49" },
         { "diffusion_theta", "1.01" },
         { MinFlowDepth, "0" },
@@ -203,6 +236,8 @@ public sealed class WaterCoreDataTests : IDisposable
         { "gpu_budget_ms_per_frame", "17" },
         { "storm_gpu_budget_ms_per_frame", "0.9" },
         { "storm_gpu_budget_ms_per_frame", "34" },
+        { MinFaceLength, "0.09" },
+        { MinFaceLength, "1.42" },
     };
 
     public static TheoryData<string> Keys() => [.. BaseValues.Keys];
@@ -215,18 +250,20 @@ public sealed class WaterCoreDataTests : IDisposable
             baseline with { ReadDelaySteps = 9 },
             baseline with { CflAlpha = new Ratio(8, 10) },
             baseline with { CflSurfaceFactor = new Ratio(8, 10) },
+            baseline with { CflChannelFactor = new Ratio(7, 10) },
             baseline with { DiffusionTheta = new Ratio(8, 10) },
             baseline with { MinFlowDepthMetres = new Ratio(2, 10_000) },
             baseline with { ActivationPeriodSubsteps = 4 },
             baseline with { MinSubsteps = 4 },
             baseline with { GpuBudgetMsPerFrame = new Ratio(5, 1) },
             baseline with { StormGpuBudgetMsPerFrame = new Ratio(11, 1) },
+            baseline with { MinChannelFaceLengthMetres = new Ratio(1, 2) },
         ];
     }
 
     private static WaterCoreParameters Parameters() => new(
-        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(9, 10), new Ratio(1, 10_000), 8, 2, new Ratio(4, 1),
-        new Ratio(10, 1));
+        16, 8, new Ratio(85, 100), new Ratio(7, 10), new Ratio(8, 10), new Ratio(9, 10), new Ratio(1, 10_000), 8, 2,
+        new Ratio(4, 1), new Ratio(10, 1), new Ratio(1, 1));
 
     private static string HashOf(WaterCoreParameters parameters)
     {
@@ -255,8 +292,9 @@ public sealed class WaterCoreDataTests : IDisposable
         Assert.All(errors, error => Assert.Equal((WaterCoreBinding.DataPath, key), (error.File, error.Key)));
     }
 
-    // Every parameter is written; the one under test takes the given text, or is left out when it is null.
-    private ContentSet Load(string key, string? written)
+    // Every parameter is written; the one under test takes the given text, or is left out when it is null. A second one
+    // may take its own text too.
+    private ContentSet Load(string key, string? written, (string Key, string Value)? other = null)
     {
         var loader = new ContentLoader(_folder.FullName, [], [], parameters: [WaterCoreBinding.Parameters]);
         var data = Path.Combine(_folder.FullName, WaterCoreBinding.DataPath);
@@ -265,7 +303,7 @@ public sealed class WaterCoreDataTests : IDisposable
             Path.Combine(DataFolderTests.Find(), SchemaPath), Path.Combine(_folder.FullName, SchemaPath), overwrite: true);
         var parameters = BaseValues
             .Where(pair => pair.Key != key)
-            .Select(pair => $"\"{pair.Key}\": {pair.Value}")
+            .Select(pair => $"\"{pair.Key}\": {(other is { } given && given.Key == pair.Key ? given.Value : pair.Value)}")
             .Concat(written is null ? [] : [$"\"{key}\": {written}"]);
         string[] header = ["\"$schema\": \"core.schema.json\"", "\"schema_version\": 1"];
         File.WriteAllText(data, "{" + string.Join(",\n", header.Concat(parameters)) + "}");

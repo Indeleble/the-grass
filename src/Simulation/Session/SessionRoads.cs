@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Roads;
 using TheGrass.Simulation.World.Terraforming;
@@ -26,26 +24,30 @@ public sealed record RoadPlanning(
 /// <summary>
 /// The roads of one game, as the root mounts them (stories montaje-019a-1 and 019a-2): their rules, what of them
 /// goes into the hash and the save, the handlers of their commands and the footprints terraforming reads. It only
-/// connects. Nothing builds a road yet.
+/// connects.
 /// </summary>
 internal sealed class SessionRoads
 {
     private readonly ITerrainReader _terrain;
     private readonly IRoadWorkOrders _orders;
 
-    // The states and the terraforming come here for the 019b, which needs them for the work of the roads.
+    // What no deck may pass over. There is no system of buildings yet: with its source, the capture of the preview
+    // needs it too, or it would not give the fingerprint of the command.
+    private readonly RoadObstacles _obstacles;
+
     private SessionRoads(SessionBase game, SessionWorldStates states, SessionTerraforming terraforming)
     {
         var shape = states.Terrain.Shape;
         _terrain = states.Terrain;
         _orders = terraforming.RoadWorkOrders;
+        _obstacles = RoadObstacles.Over(terraforming.Stockpiles);
         Rules = SessionRoadRules.From(game);
         Network = RoadNetwork.Create(
-            shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>());
+            shape.ChunksX, shape.ChunksZ, shape.ChunkSideCells * GridResolve.CellSizeMm, game.Table<RoadType>(), Rules);
         Planning = PlanningOf(game, states, shape);
         States = [Network];
         Publisher = new RoadNetworkPublisher(Network);
-        Footprints = new RoadFootprints(Network, _orders, _terrain);
+        Footprints = new RoadFootprints(Network, _orders, _terrain, Rules);
         Processes =
         [
             new RoadWorkProcess(
@@ -75,8 +77,7 @@ internal sealed class SessionRoads
     // The earthworks of a capture are priced with the substrates in the order of the bytes of the terrain.
     private RoadPlanning PlanningOf(SessionBase game, SessionWorldStates states, GridShape shape)
     {
-        var table = game.Table<Substrate>();
-        var substrates = states.Terrain.SubstrateIds.Select(id => table.Get(table.IdOf(id))).ToArray();
+        var substrates = SessionTerraforming.SubstratesOf(game, states.Terrain);
         var parameters = game.Table<TerraformingParameters>().Get(0);
 
         var catalogue = new SubstrateCatalogue(substrates, states.Terrain.SubstrateIds);
@@ -90,11 +91,12 @@ internal sealed class SessionRoads
 
     public void Handle(CommandQueue queue)
     {
-        queue.RegisterHandler(new BuildRoadHandler(Network, _orders, _terrain, Rules));
-        queue.RegisterHandler(new CancelRoadHandler(Network, _orders));
-        queue.RegisterHandler(new MoveNodeHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new BuildRoadHandler(Network, _orders, _terrain, Rules, _obstacles));
+        queue.RegisterHandler(new CancelRoadHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new MoveNodeHandler(Network, _orders, _terrain, Rules, _obstacles));
         queue.RegisterHandler(new SplitSectionHandler(Network, _terrain, Rules));
-        queue.RegisterHandler(new DeleteSegmentHandler(Network, _orders, Rules));
-        queue.RegisterHandler(new DismantleRoadHandler(Network, _orders, Rules));
+        queue.RegisterHandler(new DeleteSegmentHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new DeleteSegmentsHandler(Network, _orders, _terrain, Rules));
+        queue.RegisterHandler(new DismantleRoadHandler(Network, _orders, _terrain, Rules));
     }
 }

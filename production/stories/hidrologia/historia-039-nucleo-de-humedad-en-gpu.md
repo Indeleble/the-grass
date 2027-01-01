@@ -17,6 +17,8 @@ El informe de preparación del 2026-12-16 no la dio por lista: era L, sin «Fuer
 ## En qué se partió
 - [039a](historia-039a-humedad-gpu-buferes-y-sombreador.md): búferes y sombreador del subpaso normal.
 - [039b](historia-039b-humedad-gpu-foto-y-percolacion.md): foto, sumas de percolación, guardado e hilo de render.
-- [039c](historia-039c-humedad-gpu-paridad.md): paridad de tormenta, cortes, aportes y películas, y activación de la humedad en la partida con GPU.
+- [039c](historia-039c-humedad-gpu-paridad.md): paridad de tormenta, cortes, aportes y películas.
+- [039d](historia-039d-acceso-publico-al-agua-del-suelo.md): acceso público al agua del suelo, antes de la 039a (2026-12-25).
+- [039e](historia-039e-humedad-en-la-partida-con-gpu.md): activación en la partida con GPU (2026-12-25).
 
 No se implementa nada desde esta ficha.

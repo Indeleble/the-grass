@@ -85,8 +85,20 @@ public sealed class CameraController
         Rig.ViewAspect = AspectOf(_viewport);
     }
 
+    /// <summary>
+    /// Takes the view to a point of the map, in metres (rule 7 of the camera). Ignored while a drag lasts: the drag
+    /// would bring the grabbed point back under the cursor.
+    /// </summary>
+    public void FlyTo(double x, double z, bool reduceMotion)
+    {
+        if (!_recognizer.IsDragging)
+        {
+            Rig.FlyTo(x, z, reduceMotion);
+        }
+    }
+
     /// <summary>A key goes down or up; the engine's repeat events of a key held must not be forwarded (each one would zoom).</summary>
-    public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false)
+    public void KeyChanged(KeyPress press, bool down, bool textFieldFocused = false, InputProfile? activeProfile = null)
     {
         // A release is always processed so no key stays held; only a press is swallowed by the text field.
         if (down && textFieldFocused)
@@ -94,7 +106,7 @@ public sealed class CameraController
             return;
         }
 
-        _actions.KeyChanged(press, down);
+        _actions.KeyChanged(press, down, activeProfile);
         if (down)
         {
             _zoomSteps += _actions.ZoomOfPress(press);
@@ -126,6 +138,9 @@ public sealed class CameraController
         _cursor = point;
         _gestures.Handle(_recognizer.Move(point), _viewport);
     }
+
+    /// <summary>Something over the world takes the mouse: what is held does nothing more until it is pressed again.</summary>
+    public void CancelGesture() => _gestures.Handle(_recognizer.Cancel(), _viewport);
 
     /// <summary>The pointer left the window: with no known position the edges cannot scroll.</summary>
     public void PointerLeft() => _cursor = null;

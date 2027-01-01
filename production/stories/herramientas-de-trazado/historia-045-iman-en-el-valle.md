@@ -1,7 +1,7 @@
 # Historia 045: El imán en el valle: anillo del radio real, anuncio y Alt
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2026-12-26)
 > **Rama**: sesion/r579-045
 > **Capa**: Presentación
 > **Tipo**: UI
@@ -116,3 +116,6 @@ Autorrevisión de la propia sesión (`/revisar-codigo` en dos pasos: filtro sin 
 - **menor m1 (pendiente, fuera del alcance)**: `RoadMagnet.Resolve` (043) y `MagnetAnnouncement.Of` (044) reservan memoria (LINQ, listas) en cada llamada. La 045 solo los llama en los fotogramas en que algo cambió (con todo quieto no reserva nada, test), pero mientras el cursor o la cámara se mueven se reserva en cada fotograma. Propuesta: historia de la 043/044 sin reservas (`src/Presentation/Tools/RoadMagnet.cs`, `src/Presentation/Tools/MagnetAnnouncement.cs`), con un test de memoria como `Frame_NothingMoved_ReservesNoMemory`.
 - **menor m2 (arreglado, `56531135`)**: la pose de la cámara que compara `Frame` es posición y dirección; un cambio de tamaño de la ventana o del campo de visión sin mover la cámara no vuelve a pedir el punto hasta que se mueve el cursor (el anillo queda con el radio anterior un instante). Arreglo propuesto: añadir el alto de la vista y el campo de visión a `MagnetCameraPose`.
 - Sin defectos serios ni medios encontrados. Veredicto propio: APROBADA con dos menores anotados.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aprobada por el usuario el 2026-12-26 sin revisar cada captura ni criterio visual uno a uno (decision suya); lo que falle en sus pruebas manuales saldra como historia nueva. Bateria 2026-12-26-bateria-b (PASS).

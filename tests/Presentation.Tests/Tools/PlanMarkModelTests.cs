@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -31,6 +32,15 @@ public class PlanMarkModelTests
 
             return data;
         }
+    }
+
+    // CA-H106-1: rules with types cut pieces, and whoever makes the model says in which worker.
+    [Fact]
+    public void AModelThatCutsPieces_IsRefusedWithNoWorker()
+    {
+        var refused = Assert.Throws<ArgumentNullException>(() => new PlanMarkModel(PlanOfStrokes(1), new PieceRules()));
+
+        Assert.Equal("worker", refused.ParamName);
     }
 
     [Fact]

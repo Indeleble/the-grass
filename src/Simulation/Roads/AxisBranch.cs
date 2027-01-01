@@ -16,7 +16,7 @@ public static class AxisBranch
 {
     // Technical value: every vertex of a sampled arc is rounded to the millimetre, and so is the sagitta read off
     // three of them; a vertex further than this from the arc is not one of its own.
-    private const double RoundingMm = 3;
+    internal const int RoundingMm = 3;
 
     /// <summary>The branch of an axis that starts at the node, of at least two vertices.</summary>
     /// <param name="strokePoints">Where two lines or arcs of its stroke meet: the branch ends at the first one.</param>

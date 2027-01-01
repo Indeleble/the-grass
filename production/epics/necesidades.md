@@ -72,6 +72,7 @@ Cobertura: 11 de 11 por ADRs aprobados.
 | 018 | [Las necesidades de un mod no matan mal ni tumban la partida](../stories/necesidades/historia-018-necesidades-de-mods-que-no-matan-mal-ni-tumban-la-partida.md) · S | Lógica | Lista | 0007 |
 | 019 | [El agua bebida sale del valle y lo servido sube el nivel](../stories/necesidades/historia-019-el-agua-bebida-sale-del-valle.md) · M | Lógica | Lista | 0020, 0012 |
 | 020 | [Los fundadores nacen con sus niveles](../stories/necesidades/historia-020-los-fundadores-tienen-niveles.md) · S | Integración | Lista | 0003, 0029 |
+| 021 | [Las necesidades validan los recursos que citan](../stories/necesidades/historia-021-referencias-de-recursos.md) · S | Datos | Bloqueada (por la 018) | 0007 |
 
 Sin historia (tras la 019, 2026-12-24): adaptador real de `IWaterSource` con hidrología (identificadores de sistema en `SessionWater`, lo servido por colono, puerto en `SessionPorts`; espera a r323); TD-321 (con 0 l, elegir en el paso siguiente); retirar `IHomeCellSource` y `IWaterSource.Deposit` si siguen sin consumidor (toca `SessionPorts.cs` y `AbsentPorts.cs`).
 
@@ -84,3 +85,6 @@ Revisión del qa-tester: no hecha (ahorro de tokens); los casos de prueba de cad
 - Todos los casos de `pruebas.md` del subsistema verificados (test o captura)
 - /soak-test sin regresiones si la épica toca la simulación (sin SimCli: desviación anotada hasta que exista)
 - CA-99 de ciclo de vida (muerte por privación con la causa de cada necesidad) verificado de extremo a extremo
+
+## Cambio de diseño del 2026-12-30 (comida que se estropea y nopal)
+La comida tiene un valor por kilo por alimento (CN4). Filas pendientes en [comida-y-nopal](comida-y-nopal.md). Ninguna historia cerrada se reabre.

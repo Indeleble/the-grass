@@ -53,12 +53,58 @@ public static class RoadPlanTopology
         ArgumentNullException.ThrowIfNull(roads);
         ArgumentNullException.ThrowIfNull(rules);
 
-        var axes = plan.Sections.Select(section => SampleAxis(section.Stroke)).ToArray();
-        var resolvers = plan.Sections.Select((_, i) => new SectionResolver(roads, rules, plan, axes, i)).ToArray();
-        // Every end first: a section passes through the ends of the others that join it.
-        var joins = resolvers.SelectMany(resolver => resolver.PlanJoins).ToList();
+        // Every tie goes to the first section, so they are resolved in an order given by what is drawn: the same
+        // nodes, and the same verdict, whatever order the strokes were drawn in (story 074).
+        var order = OrderAsDrawn(plan);
+        var ordered = new RoadPlan([.. order.Select(i => plan.Sections[i])]);
+        var resolved = ResolveInItsOrder(ordered, roads, rules);
+        var result = new RoadSectionTopology[resolved.Length];
+        for (var i = 0; i < order.Length; i++)
+        {
+            result[order[i]] = resolved[i];
+        }
 
-        return [.. resolvers.Select(resolver => resolver.Resolve(joins))];
+        return [.. result];
+    }
+
+    private static RoadSectionTopology[] ResolveInItsOrder(
+        RoadPlan plan, IRoadNetworkReader roads, IRoadRulesReader rules)
+    {
+        var sampled = SampledPlan.Of([.. plan.Sections.Select(section => SampleAxis(section.Stroke))]);
+        var sections = plan.Sections.Select((_, i) => new SectionContext(roads, rules, plan, sampled, i)).ToArray();
+        // Every end first: the joined ones agree on a stop, and a section passes through those that join it.
+        var spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
+        var stops = PlanEndGroups.Resolve([.. sections.Select(section => new SectionEnds(section))], spacingSquared);
+
+        return [.. sections.Select((section, i) => new SectionResolver(section).Resolve(stops.Ends[i], stops))];
+    }
+
+    // The indices of the sections, by their points, arcs and settings. Two that compare equal are the same section.
+    private static int[] OrderAsDrawn(RoadPlan plan)
+    {
+        var keys = plan.Sections.Select(KeyOf).ToArray();
+        var order = Enumerable.Range(0, keys.Length).ToArray();
+        Array.Sort(order, (first, second) =>
+        {
+            var compared = keys[first].AsSpan().SequenceCompareTo(keys[second]);
+            return compared != 0 ? compared : first.CompareTo(second);
+        });
+
+        return order;
+    }
+
+    private static long[] KeyOf(RoadPlanSection section)
+    {
+        var stroke = section.Stroke;
+        var points = stroke.Points.ToArray().SelectMany(point => new long[]
+        {
+            point.Position.X, point.Position.Z, (long)point.Anchor.Kind, point.Anchor.EntityId,
+            point.HeightTenthMm ?? long.MinValue,
+        });
+        var arcs = stroke.Primitives.ToArray().Select(primitive => (long)primitive.SagittaMm);
+
+        return [.. points, .. arcs, section.WidthMm, section.TypeId, (long)section.ProfileMode,
+            section.SlopeLimitPpm ?? long.MinValue, section.IsDeck ? 1 : 0];
     }
 
     /// <summary>The axis of a stroke as the network samples it (ADR-0016 D3).</summary>
@@ -86,13 +132,7 @@ public static class RoadPlanTopology
         IRoadNetworkReader roads, IRoadRulesReader rules, ReadOnlySpan<Mm2> axis, int widthMm)
     {
         var margin = Math.Max(rules.MinNodeSpacingMm, (widthMm + rules.MaxRoadWidthMm + 1) / 2);
-        var (minX, minZ, maxX, maxZ) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
-        foreach (var vertex in axis)
-        {
-            (minX, minZ) = (Math.Min(minX, vertex.X), Math.Min(minZ, vertex.Z));
-            (maxX, maxZ) = (Math.Max(maxX, vertex.X), Math.Max(maxZ, vertex.Z));
-        }
-
+        var (minX, minZ, maxX, maxZ) = AxisBox.Of(axis);
         var ids = roads.SectionsNear(new(minX - margin, minZ - margin), new(maxX + margin, maxZ + margin));
 
         return [.. ids.Select(id => new NearSection(roads.Section(id), roads.Axis(id)))];
@@ -119,7 +159,6 @@ internal sealed class RoadPlanGraph
 {
     private readonly IRoadNetworkReader _roads;
     private readonly IRoadRulesReader _rules;
-    private readonly long _spacingSquared;
 
     // Only looked up, never walked.
     private readonly Dictionary<(RoadStop, RoadStop), int> _pairs = [];
@@ -130,11 +169,9 @@ internal sealed class RoadPlanGraph
         _rules = rules;
         Asked = plan;
         Plan = FootbridgePlan.Normalised(RoadPlanLimits.Clamped(plan, rules), rules);
-        _spacingSquared = (long)rules.MinNodeSpacingMm * rules.MinNodeSpacingMm;
         Topology = RoadPlanTopology.Resolve(Plan, roads, rules);
         NewStops = [.. Topology.SelectMany(section => section.Stops).Where(IsNew).DistinctBy(stop => stop.Identity)];
-        Reused = [.. Topology.Select((topology, section) =>
-            Enumerable.Range(0, topology.Stops.Length - 1).Select(stop => FindReused(section, stop)).ToArray())];
+        Reused = RoadReuse.Of(this, rules);
         Pieces = [.. NonReusedPieces()];
         foreach (var (section, stop) in Pieces)
         {
@@ -212,7 +249,8 @@ internal sealed class RoadPlanGraph
 
     private PlanEdge EdgeOf((int Section, int Stop) piece) => new(
         piece.Section, Normal(StopOf(piece)), Normal(StopOf(piece with { Stop = piece.Stop + 1 })),
-        Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm, Plan.Sections[piece.Section].Stroke);
+        Piece(piece.Section, piece.Stop), Plan.Sections[piece.Section].WidthMm, Plan.Sections[piece.Section].Stroke,
+        Plan.Sections[piece.Section].TypeId, Plan.Sections[piece.Section].IsOfTheNetwork);
 
     private IEnumerable<(int Section, int Stop)> NonReusedPieces()
     {
@@ -248,34 +286,4 @@ internal sealed class RoadPlanGraph
 
     private static (RoadStopKind, long, int, int) Order(RoadStop stop) =>
         (stop.Kind, stop.EntityId, stop.Position.X, stop.Position.Z);
-
-    // Along an existing road, with every point closer to its axis than the spacing, the piece is that road.
-    private RoadSectionId? FindReused(int section, int stop)
-    {
-        var piece = Piece(section, stop);
-        if (piece.Length < 2)
-        {
-            return null;
-        }
-
-        var points = Probes(piece);
-        var reused = NearPiece(section, piece).FirstOrDefault(near => points.All(point =>
-            RoadPlanTopology.ClosestOn(near.Axis, point).SquaredDistanceMm2 < _spacingSquared));
-
-        return reused.Axis.IsEmpty ? null : reused.Section.Id;
-    }
-
-    private static List<Mm2> Probes(ReadOnlyMemory<Mm2> piece)
-    {
-        var vertices = piece.Span;
-        var probes = new List<Mm2> { vertices[0] };
-        for (var i = 1; i < vertices.Length; i++)
-        {
-            var (from, to) = (vertices[i - 1], vertices[i]);
-            probes.Add(new((int)(((long)from.X + to.X) / 2), (int)(((long)from.Z + to.Z) / 2)));
-            probes.Add(to);
-        }
-
-        return probes;
-    }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
@@ -16,6 +17,7 @@ public static class EditRoadCodecs
         codecs.Add(new MoveNode());
         codecs.Add(new SplitSection());
         codecs.Add(new DeleteSegment());
+        codecs.Add(new DeleteSegments());
         codecs.Add(new DismantleRoad());
     }
 
@@ -74,6 +76,32 @@ public static class EditRoadCodecs
             writer.Write(command.Section.Value);
 
         public DeleteSegmentCommand Read(ICanonicalReader reader, int version) => new(new RoadSectionId(ReadId(reader)));
+    }
+
+    private sealed class DeleteSegments : ICommandCodec<DeleteSegmentsCommand>
+    {
+        public void Write(in DeleteSegmentsCommand command, ICanonicalWriter writer)
+        {
+            writer.WriteCount(command.Sections.Length);
+            foreach (var section in command.Sections)
+            {
+                writer.Write(section.Value);
+            }
+        }
+
+        public DeleteSegmentsCommand Read(ICanonicalReader reader, int version)
+        {
+            var count = reader.ReadCount();
+
+            // Without a capacity: a corrupt count must not reserve memory.
+            var sections = ImmutableArray.CreateBuilder<RoadSectionId>();
+            for (var at = 0; at < count; at++)
+            {
+                sections.Add(new(ReadId(reader)));
+            }
+
+            return new(sections.ToImmutable());
+        }
     }
 
     private sealed class DismantleRoad : ICommandCodec<DismantleRoadCommand>

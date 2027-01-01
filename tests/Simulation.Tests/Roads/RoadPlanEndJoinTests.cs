@@ -209,11 +209,12 @@ public sealed class RoadPlanEndJoinTests
         Assert.Equal((RoadStopKind.OnSection, SectionOf(network).Value, new Mm2(110_500, 100_000)), (start.Kind, start.EntityId, start.Position));
     }
 
-    // Decision 2: between two sections of the plan at the same distance, the first of the plan wins.
+    // Decision 2, as story 074 left it: between two sections of the plan at the same distance, what is drawn decides,
+    // not which was drawn first.
     [Theory]
-    [InlineData(false, 100_000)]
-    [InlineData(true, 102_000)]
-    public void End_BetweenTwoSectionsOfThePlanAtTheSameDistance_JoinsTheFirst(bool isReversed, int footZ)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void End_BetweenTwoSectionsOfThePlanAtTheSameDistance_JoinsTheSameOneInEitherOrder(bool isReversed)
     {
         var below = Straight(new(100_000, 100_000), new(120_000, 100_000));
         var above = Straight(new(100_000, 102_000), new(120_000, 102_000));
@@ -222,7 +223,7 @@ public sealed class RoadPlanEndJoinTests
 
         var start = Resolve(new RoadTestNetwork(), plan)[2].Stops[0];
 
-        Assert.Equal(new Mm2(110_000, footZ), start.Position);
+        Assert.Equal(new Mm2(110_000, 100_000), start.Position);
     }
 
     // previa r567 M1: a single chord from a curved road to the same road, a shortcut across its arc, is not laid

@@ -6,7 +6,6 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Loop;
-using TheGrass.Simulation.MapGeneration;
 using TheGrass.Simulation.Publication;
 using TheGrass.Simulation.Resources;
 using TheGrass.Simulation.Saving;
@@ -66,7 +65,7 @@ public sealed class EarthworksPublisherTests
             StepDirection.North,
             0,
             [OfWall],
-            [new PlannedSection(OfWall, new Elevation(Ground), new Elevation(Ground + 100))]);
+            [new PlannedSection(OfWall, new Elevation(Ground), new Elevation(Ground + 100)) { LengthMm = 2_000 }]);
         _walled = _orders.Create(
             [new SegmentDefinition(SegmentTask.Wall, new Duration(1))], [OfWall], [wall], ThirdRoad);
         _orders.JoinNodes(_walled, [new RoadNodeCells(OtherNode, [OfWall])]);
@@ -149,6 +148,41 @@ public sealed class EarthworksPublisherTests
 
         Assert.True(_orders.GoesWith(_walled, OfWall, site));
         Assert.True(published.GoesWith(_walled, OfWall, site));
+    }
+
+    [Fact]
+    public void Publish_TheEndedOrderOfARoad_KeepsItsFootprint()
+    {
+        BuildTheWall();
+
+        var ended = Publish().Orders.Single(order => order.Id == _walled.Value);
+
+        Assert.False(ended.IsUnfinished);
+        Assert.Equal([OfWall.Value], ended.Footprint);
+    }
+
+    [Fact]
+    public void TheEndedOrderOfARoad_IsInNobodysWayAsInTheState()
+    {
+        BuildTheWall();
+        var stockpile = _stockpiles.Add([OfWall], _sites.Create());
+        _stockpiles.MarkPrepared(stockpile);
+        long[] cuts = [_stockpiles.Capacity.CubicCentimetres];
+        var surplus = SurplusDoubles.Surplus(Terrain(), _orders, _stockpiles, ["silt"], [], Side);
+
+        var published = Publish();
+
+        Assert.False(published.IsOverlapped(OfWall, default));
+        Assert.Equal(
+            Answers((cell, site) => _orders.IsOverlapped(cell, site)),
+            Answers((cell, site) => published.IsOverlapped(cell, site)));
+        Assert.Equal(
+            Answers((cell, site) => _orders.IsOfEarlierSegment(cell, site)),
+            Answers((cell, site) => published.IsOfEarlierSegment(cell, site)));
+        Assert.Equal(
+            Answers((cell, site) => _orders.IsPlannedByRoad(site, Target(cell))),
+            Answers((cell, site) => published.IsPlannedByRoad(site, Target(cell))));
+        Assert.Equal(surplus.AutomaticsFor(cuts, [Free]), published.AutomaticsFor(cuts, [Free]));
     }
 
     [Fact]
@@ -549,6 +583,7 @@ public sealed class EarthworksPublisherTests
 
         public bool IsWet(SiteId storage) => false;
 
-        public void Empty(SiteId storage, IReadOnlyCollection<CellIndex> footprint) => throw new NotSupportedException();
+        public void Empty(SiteId storage, IReadOnlyCollection<CellIndex> footprint) =>
+            throw new NotSupportedException();
     }
 }

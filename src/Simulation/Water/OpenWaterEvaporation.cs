@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.Water;
@@ -30,6 +32,11 @@ public sealed class OpenWaterEvaporation
 
     private readonly SoilWater _soil;
 
+    // Scratch of one run, not state: what each row evaporated, and the shore cover of each cell with a sheet, which
+    // is only kept on a map with cover.
+    private long[] _takenOfRow = [];
+    private int[] _shoreQ16 = [];
+
     public OpenWaterEvaporation(SoilWater soil)
     {
         ArgumentNullException.ThrowIfNull(soil);
@@ -38,28 +45,68 @@ public sealed class OpenWaterEvaporation
     }
 
     /// <returns>The water that left the map, in units f.</returns>
-    public long Run(int naturalDaysQ16, WaterState sheet, in EvaporationConditions conditions)
+    public long Run(int naturalDaysQ16, WaterState sheet, EvaporationConditions conditions, IPartitionRunner runner)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(runner);
         ArgumentOutOfRangeException.ThrowIfNegative(naturalDaysQ16);
 
-        long evaporated = 0;
-        for (var index = 0; index < sheet.Shape.CellCount; index++)
+        // One partition per row: the count comes from the map, never from the threads. The shores of the whole map
+        // are read before any cell dries, as the shore of a cell goes over other rows.
+        var shape = sheet.Shape;
+        if (_takenOfRow.Length != shape.HeightCells)
+        {
+            _takenOfRow = new long[shape.HeightCells];
+        }
+
+        var hasCover = !conditions.CoverQ16.IsEmpty;
+        if (hasCover)
+        {
+            _shoreQ16 = _shoreQ16.Length == shape.CellCount ? _shoreQ16 : new int[shape.CellCount];
+            runner.Run(shape.HeightCells, row => ReadShores(row, sheet, conditions));
+        }
+
+        runner.Run(
+            shape.HeightCells, row => _takenOfRow[row] = EvaporateRow(row, sheet, naturalDaysQ16, conditions, hasCover));
+
+        return _takenOfRow.Sum();
+    }
+
+    private void ReadShores(int row, WaterState sheet, in EvaporationConditions conditions)
+    {
+        var shape = sheet.Shape;
+        for (var index = row * shape.WidthCells; index < (row + 1) * shape.WidthCells; index++)
         {
             var cell = new CellIndex(index);
             if (sheet.WaterAt(cell) > 0)
             {
-                evaporated += Evaporate(cell, sheet, naturalDaysQ16, conditions);
+                _shoreQ16[index] = ShoreCover.At(
+                    shape, cell, conditions.ShoreRadiusCells, conditions.CoverQ16.Span, sheet, conditions.VisibleWaterUnits);
+            }
+        }
+    }
+
+    private long EvaporateRow(
+        int row, WaterState sheet, int naturalDaysQ16, in EvaporationConditions conditions, bool hasCover)
+    {
+        long evaporated = 0;
+        var width = sheet.Shape.WidthCells;
+        for (var index = row * width; index < (row + 1) * width; index++)
+        {
+            var cell = new CellIndex(index);
+            if (sheet.WaterAt(cell) > 0)
+            {
+                evaporated += Evaporate(cell, sheet, DemandOf(hasCover ? _shoreQ16[index] : 0, naturalDaysQ16, conditions));
             }
         }
 
         return evaporated;
     }
 
-    private long Evaporate(CellIndex cell, WaterState sheet, int naturalDaysQ16, in EvaporationConditions conditions)
+    private long Evaporate(CellIndex cell, WaterState sheet, long demand)
     {
         var held = (sheet.WaterAt(cell) * Unit) + _soil.Remainders[cell.Value];
-        var taken = Math.Min(held, DemandOf(cell, sheet, naturalDaysQ16, conditions));
+        var taken = Math.Min(held, demand);
         var left = held - taken;
 
         sheet.SetWater(cell, (int)(left >> Q16));
@@ -69,16 +116,9 @@ public sealed class OpenWaterEvaporation
     }
 
     // ET0 x (1 - shade x shore cover) over the natural days of the substep.
-    private static long DemandOf(CellIndex cell, WaterState sheet, int naturalDaysQ16, in EvaporationConditions conditions)
+    private static long DemandOf(long shoreQ16, int naturalDaysQ16, in EvaporationConditions conditions)
     {
-        long shore = 0;
-        if (!conditions.CoverQ16.IsEmpty)
-        {
-            shore = ShoreCover.At(
-                sheet.Shape, cell, conditions.ShoreRadiusCells, conditions.CoverQ16.Span, sheet, conditions.VisibleWaterUnits);
-        }
-
-        var open = Unit - ((conditions.ShadeShoreQ16 * shore) >> Q16);
+        var open = Unit - ((conditions.ShadeShoreQ16 * shoreQ16) >> Q16);
         var perDay = (conditions.Et0PerDay * open) >> Q16;
 
         return (perDay * naturalDaysQ16) >> Q16;

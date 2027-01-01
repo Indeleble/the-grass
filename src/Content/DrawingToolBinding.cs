@@ -11,6 +11,7 @@ public sealed record DrawingToolParameters(
     double SnapDistancePx,
     double MaxSnapDistanceM,
     double MaxLayoutMPerPx,
+    double MinSelectionRadiusPx,
     double AngleStepDeg,
     double GuideDistanceStepM,
     double AutoAngleSnapDeg,
@@ -24,7 +25,25 @@ public sealed record DrawingToolParameters(
     double DefaultTrenchDepthM,
     double MaxTrenchDepthM,
     double MinAreaM2,
-    string DefaultWallMaterial);
+    double MinTerrainPointSpacingM,
+    string DefaultWallMaterial,
+    double DefaultFootbridgeEndHeightM,
+    double DitchSlopeStepMPerM,
+    double DitchWidthStepM,
+    double DitchDepthStepM,
+    double DitchIntakeStepM,
+    double MaxDitchSlopeMPerM,
+    PlanViewParameters PlanView,
+    MagnetViewParameters MagnetView,
+    TrenchViewParameters TrenchView)
+{
+    /// <summary><see cref="MinTerrainPointSpacingM"/> in millimetres, as a tool plan takes it.</summary>
+    public int MinTerrainPointSpacingMm =>
+        (int)Math.Round(MinTerrainPointSpacingM * MillimetresPerMetre, MidpointRounding.AwayFromZero);
+
+    // A unit of measure.
+    private const int MillimetresPerMetre = 1000;
+}
 
 /// <summary>How the parameters of the drawing tools are loaded from data/.</summary>
 public static class DrawingToolBinding
@@ -48,12 +67,15 @@ public static class DrawingToolBinding
     private const string MaxDepthKey = "max_trench_depth_m";
     private const string HeightStepKey = "height_step_m";
     private const string WallMaterialKey = "default_wall_material";
+    private const string DitchWidthStepKey = "ditch_width_step_m";
+    private const string DitchDepthStepKey = "ditch_depth_step_m";
+    private const string DitchIntakeStepKey = "ditch_intake_step_m";
 
     /// <summary>Presentation data: it stays out of the content set and of its hash (ADR-0007, Decision 11).</summary>
     public static TableBinding Table =>
         TableBinding.Presentation(Name, DataPath, new SchemaMigrations(1), Typed);
 
-    /// <summary>The checks between the values of the file and of the others it depends on: snap, trench, wall.</summary>
+    /// <summary>The checks the schema cannot make: snap, trench, ditch steps, wall.</summary>
     public static ICrossValidator Validator => new DrawingRules();
 
     private static DrawingToolParameters Typed(SourceEntry entry, ICollection<ContentError> errors)
@@ -63,6 +85,7 @@ public static class DrawingToolBinding
             Number(values, "snap_distance_px"),
             Number(values, MaxSnapDistanceKey),
             Number(values, "max_layout_m_per_px"),
+            Number(values, "min_selection_radius_px"),
             Number(values, "angle_step_deg"),
             Number(values, "guide_distance_step_m"),
             Number(values, "auto_angle_snap_deg"),
@@ -76,7 +99,17 @@ public static class DrawingToolBinding
             Number(values, "default_trench_depth_m"),
             Number(values, "max_trench_depth_m"),
             Number(values, "min_area_m2"),
-            values["default_wall_material"]!.GetValue<string>());
+            Number(values, "min_terrain_point_spacing_m"),
+            values["default_wall_material"]!.GetValue<string>(),
+            Number(values, "default_footbridge_end_height_m"),
+            Number(values, "ditch_slope_step_m_m"),
+            Number(values, DitchWidthStepKey),
+            Number(values, DitchDepthStepKey),
+            Number(values, DitchIntakeStepKey),
+            Number(values, "max_ditch_slope_m_m"),
+            PlanViewParameters.Typed(values["plan_view"]!.AsObject()),
+            MagnetViewParameters.Typed(values["magnet_view"]!.AsObject()),
+            TrenchViewParameters.Typed(values["trench_view"]!.AsObject()));
     }
 
     // Read as decimal so that '0.1' is exactly that text and not a nearby binary value, then widened.
@@ -90,6 +123,9 @@ public static class DrawingToolBinding
     private sealed class DrawingRules : ICrossValidator
     {
         private const decimal CellM = GridResolve.CellSizeMm / 1000m;
+
+        // A unit of measure: what a ditch is measured in.
+        private const decimal CentimetreM = 0.01m;
 
         public string Id => "drawing.restrictions";
 
@@ -105,7 +141,24 @@ public static class DrawingToolBinding
             var report = new FileReport(drawing.File, drawing.Document);
             var minSpacing = Exact(tables[RoadLimitsBinding.Name].Document.Root!, MinNodeSpacingKey);
             var wallMaterials = tables[TerraformingBinding.Name].Document.Root!["wall_materials"]!.AsObject();
-            return [.. SnapErrors(report, entry, minSpacing), .. TrenchErrors(report, entry), .. WallErrors(report, entry, wallMaterials)];
+            return
+            [
+                .. SnapErrors(report, entry, minSpacing),
+                .. TrenchErrors(report, entry),
+                .. DitchStepErrors(report, entry),
+                .. WallErrors(report, entry, wallMaterials),
+            ];
+        }
+
+        private static IEnumerable<ContentError> DitchStepErrors(FileReport report, JsonNode entry)
+        {
+            foreach (var key in new[] { DitchWidthStepKey, DitchDepthStepKey, DitchIntakeStepKey })
+            {
+                if (Exact(entry, key) % CentimetreM != 0)
+                {
+                    yield return At(report, key, $"{key} must be a whole number of centimetres");
+                }
+            }
         }
 
         private static IEnumerable<ContentError> SnapErrors(FileReport report, JsonNode entry, decimal minSpacing)

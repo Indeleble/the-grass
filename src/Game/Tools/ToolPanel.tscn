@@ -54,6 +54,7 @@ layout_mode = 2
 
 [node name="Status" type="Label" parent="Panel/Box"]
 layout_mode = 2
+autowrap_mode = 3
 
 [node name="Costs" type="VBoxContainer" parent="Panel/Box"]
 layout_mode = 2

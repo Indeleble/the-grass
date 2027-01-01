@@ -53,6 +53,22 @@ public sealed class DeceasedRegister : SharedSnapshot
     public IReadOnlyList<DeceasedSheet> Sheets { get; }
 }
 
+/// <summary>The rows of the living as built for the day, when their cadence is daily.</summary>
+public sealed class LivingSettlers : SharedSnapshot
+{
+    internal LivingSettlers(IReadOnlyList<LivingSettlerRow> rows) => Rows = rows;
+
+    public IReadOnlyList<LivingSettlerRow> Rows { get; }
+}
+
+/// <summary>The summary as built for the day, when its cadence is daily.</summary>
+public sealed class LifecycleDaySummary : SharedSnapshot
+{
+    internal LifecycleDaySummary(LifecycleSummaryRow row) => Row = row;
+
+    public LifecycleSummaryRow Row { get; }
+}
+
 /// <summary>What the life cycle publishes from.</summary>
 /// <param name="NameOf">The given name behind a reference.</param>
 public sealed record LifecycleViewSources(
@@ -60,7 +76,8 @@ public sealed record LifecycleViewSources(
     PregnancyTable Pregnancies,
     LifeStageResolver Stages,
     Calendar Calendar,
-    Func<NameRef, string> NameOf);
+    Func<NameRef, string> NameOf,
+    LifecycleCadences Cadences);
 
 /// <summary>
 /// Publishes the data of the settlers (ciclo-de-vida, rule 25; ADR-0010 D3). No estimate of what is to come
@@ -73,15 +90,28 @@ public sealed class SettlerPublication : IStatePublisher
     private readonly LifecycleViewSources _sources;
     private readonly LifecycleSummary _summary;
 
+    private readonly SheetsDatum<LivingSheets> _livingSheets;
+    private readonly SheetsDatum<DeceasedRegister> _register;
+    private readonly DailyDatum<LivingSettlers> _livingRows;
+    private readonly DailyDatum<LifecycleDaySummary> _daySummary;
+
     private LivingSheets? _living;
     private DeceasedRegister? _deceased;
     private long _revision = -1;
+
+    // Of the step being published, for whichever datum is built or copied.
+    private Ratio _counter;
 
     public SettlerPublication(LifecycleViewSources sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
         _sources = sources;
         _summary = new LifecycleSummary(sources.Settlers, sources.Calendar, sources.Stages);
+        _livingSheets = new SheetsDatum<LivingSheets>(() => _living!);
+        _register = new SheetsDatum<DeceasedRegister>(() => _deceased!);
+        _livingRows = new DailyDatum<LivingSettlers>(BuildLivingRows, CopyLivingRows);
+        _daySummary = new DailyDatum<LifecycleDaySummary>(
+            () => new LifecycleDaySummary(_summary.At(_counter)), writer => writer.Add(_summary.At(_counter)));
     }
 
     public string PublisherId => _sources.Settlers.SystemId;
@@ -95,18 +125,42 @@ public sealed class SettlerPublication : IStatePublisher
             Rebuild();
         }
 
-        writer.Share(_living!);
-        writer.Share(_deceased!);
+        _counter = context.StepContext.NaturalDays;
+        var date = context.StepContext.Date;
+        var day = (date.Year, date.Season, date.Day);
+        _livingRows.At(day, _revision);
+        _daySummary.At(day, _revision);
 
-        var counter = context.StepContext.NaturalDays;
-        foreach (var id in settlers.LivingIds)
+        var cadences = _sources.Cadences;
+        writer.Publish(cadences.Identity, _livingSheets);
+        writer.Publish(cadences.Death, _register);
+        writer.Publish(cadences.Age, _livingRows); // Stage and pregnancy travel in the same row.
+        writer.Publish(cadences.Summary, _daySummary);
+    }
+
+    private LivingSettlerRow RowOf(SettlerId id)
+    {
+        var age = SettlerAge.YearsAt(_counter, _sources.Settlers.Get(id).BirthCounter);
+        return new LivingSettlerRow(id, age, _sources.Stages.StageAt(age), _sources.Pregnancies.IsPregnant(id));
+    }
+
+    private void CopyLivingRows(PublicationWriter writer)
+    {
+        foreach (var id in _sources.Settlers.LivingIds)
         {
-            var age = SettlerAge.YearsAt(counter, settlers.Get(id).BirthCounter);
-            writer.Add(new LivingSettlerRow(
-                id, age, _sources.Stages.StageAt(age), _sources.Pregnancies.IsPregnant(id)));
+            writer.Add(RowOf(id));
+        }
+    }
+
+    private LivingSettlers BuildLivingRows()
+    {
+        var rows = new List<LivingSettlerRow>(_sources.Settlers.AliveCount);
+        foreach (var id in _sources.Settlers.LivingIds)
+        {
+            rows.Add(RowOf(id));
         }
 
-        writer.Add(_summary.At(counter));
+        return new LivingSettlers(rows);
     }
 
     private void Rebuild()
@@ -170,4 +224,50 @@ public sealed class SettlerPublication : IStatePublisher
         new(
             SheetOf(record), record.Death.Counter, record.Death.AgeYears,
             CauseKeyPrefix + DeathCauses.IdOf(record.Death.CauseCode), FuneraryTreeState.None);
+
+    // Sheets carry text, which no row can copy: they only exist by reference.
+    private sealed class SheetsDatum<TSnapshot>(Func<TSnapshot> current) : ICadencedDatum<TSnapshot>
+        where TSnapshot : SharedSnapshot
+    {
+        public TSnapshot DailySnapshot => current();
+
+        public void CopyTo(PublicationWriter writer) =>
+            throw new InvalidOperationException("The sheets of the settlers have no per step form.");
+    }
+
+    // Built at most once per day, or again when a sheet changes (ADR-0010 D4, shape B).
+    private sealed class DailyDatum<TSnapshot>(Func<TSnapshot> build, Action<PublicationWriter> copy)
+        : ICadencedDatum<TSnapshot>
+        where TSnapshot : SharedSnapshot
+    {
+        private (long, Season, int) _day;
+        private long _revision;
+        private TSnapshot? _built;
+        private bool _stale = true;
+
+        public TSnapshot DailySnapshot
+        {
+            get
+            {
+                if (_stale)
+                {
+                    _built?.Retire();
+                    _built = build();
+                    _stale = false;
+                }
+
+                return _built!;
+            }
+        }
+
+        public void At((long, Season, int) day, long revision)
+        {
+            if ((day, revision) != (_day, _revision))
+            {
+                (_day, _revision, _stale) = (day, revision, true);
+            }
+        }
+
+        public void CopyTo(PublicationWriter writer) => copy(writer);
+    }
 }

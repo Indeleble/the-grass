@@ -4,6 +4,7 @@ using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
+using Xunit;
 
 namespace TheGrass.Simulation.Tests.Water;
 
@@ -24,12 +25,14 @@ internal sealed class WaterTestValley : IDisposable
         StepSeconds = 60,
         CflAlpha = new Ratio(17, 20),
         CflSurfaceFactor = new Ratio(7, 10),
+        CflChannelFactor = new Ratio(8, 10),
         MinSubsteps = 2,
         // The test maps have chunks of one cell, and the period cannot be longer than a chunk.
         ActivationPeriodSubsteps = 1,
         DiffusionTheta = new Ratio(9, 10),
         ManningRoughness = new Ratio(35, 1000),
         MinFlowDepthMetres = new Ratio(1, 10_000),
+        MinChannelFaceLengthMetres = new Ratio(1, 1),
     };
 
     private readonly CpuWaterSolver _solver;
@@ -80,6 +83,21 @@ internal sealed class WaterTestValley : IDisposable
             .Select(i => shape.CellAt(new CellIndex(i)))
             .Select(cell => new Elevation((int)Math.Round(bedMetres(cell.X, cell.Z) * 10_000)))
             .ToArray();
+
+    /// <summary>The same water, flows and remainders, cell by cell and face by face.</summary>
+    public static void AssertSameState(WaterState expected, WaterState actual)
+    {
+        for (var i = 0; i < expected.Shape.CellCount; i++)
+        {
+            Assert.Equal(expected.WaterAt(new CellIndex(i)), actual.WaterAt(new CellIndex(i)));
+        }
+
+        for (var i = 0; i < expected.Shape.FaceCount; i++)
+        {
+            Assert.Equal(expected.FlowAt(new FaceIndex(i)), actual.FlowAt(new FaceIndex(i)));
+            Assert.Equal(expected.RemainderAt(new FaceIndex(i)), actual.RemainderAt(new FaceIndex(i)));
+        }
+    }
 
     public void Run(int steps) => Run(steps, _ => new WaterStepInput());
 

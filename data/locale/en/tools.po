@@ -12,6 +12,10 @@ msgstr "Roads"
 msgid "tools.selector.terrain"
 msgstr "Terrain"
 
+#. Name of the ditches tool in the selector.
+msgid "tools.selector.ditches"
+msgstr "Ditches"
+
 #. Mark of a tool that has an unconfirmed plan, shown next to its icon.
 msgid "tools.selector.pending_plan"
 msgstr "Plan pending"
@@ -47,6 +51,27 @@ msgstr "Terrace"
 msgid "tools.sub.wall"
 msgstr "Wall"
 
+msgid "tools.sub.ditch"
+msgstr "Ditch"
+
+#. Modes in plan of the roads tool while drawing, each on a button of the panel with its icon.
+msgid "tools.mode.straight"
+msgstr "Straight"
+
+msgid "tools.mode.curve_tangent"
+msgstr "Tangent curve"
+
+msgid "tools.mode.curve_three_points"
+msgstr "Three-point curve"
+
+#. Said next to the cursor while a curve of three points waits for its end point.
+msgid "tools.gesture.curve_control_point"
+msgstr "Waiting for the end point of the curve"
+
+#. The same, after a click that found no ground under the cursor.
+msgid "tools.gesture.no_point"
+msgstr "That click had no ground under it: click on the ground for the end point"
+
 #. Buttons of the panel.
 msgid "tools.action.confirm"
 msgstr "Confirm"
@@ -59,6 +84,10 @@ msgstr "Undo"
 
 msgid "tools.action.redo"
 msgstr "Redo"
+
+#. Button of the terrain panel: gives up the last earthworks order at once, with no dialog.
+msgid "tools.action.cancel_order"
+msgstr "Cancel the last order"
 
 #. Counts shown with the confirm button. 'count' is the number of parts that cannot be built.
 msgid "tools.confirm.problems"
@@ -77,6 +106,13 @@ msgstr "Nothing to redo"
 
 msgid "tools.disabled.discard"
 msgstr "There is no plan to discard"
+
+msgid "tools.disabled.cancel_order"
+msgstr "There is no terrain order that can be cancelled now"
+
+#. Why the button of a sub-tool that does nothing yet is disabled.
+msgid "tools.disabled.not_available_yet"
+msgstr "Not available yet"
 
 #. State of the plan summary.
 msgid "tools.status.calculating"
@@ -105,7 +141,24 @@ msgid "tools.rejected.unknown_type"
 msgstr "Turned down: unknown road type"
 
 msgid "tools.rejected.result_changed"
-msgstr "Turned down: the ground changed since you confirmed"
+msgstr "Turned down: the plan no longer comes out as you saw it, because the ground or another work changed"
+
+#. Why an order that erases roads was turned down; nothing of it was erased.
+msgid "tools.rejected.erase.no_such_target"
+msgstr "Turned down: something you wanted to delete has changed or is no longer there"
+
+msgid "tools.rejected.erase.not_editable"
+msgstr "Turned down: something you wanted to delete cannot be removed now"
+
+#. Why the demolition of a built wall was turned down; the wall stays.
+msgid "tools.rejected.demolish.no_such_wall"
+msgstr "Turned down: that wall is no longer there"
+
+msgid "tools.rejected.demolish.unfinished"
+msgstr "Turned down: that wall is not finished yet"
+
+msgid "tools.rejected.demolish.holds_another"
+msgstr "Turned down: another wall would be left without support"
 
 #. The order was withdrawn before it was applied.
 msgid "tools.rejected.withdrawn"
@@ -115,9 +168,17 @@ msgstr "Withdrawn"
 msgid "tools.rejected.other"
 msgstr "Turned down"
 
+#. The last terrain order could not be cancelled: it had already ended or was ending.
+msgid "tools.cancel.rejected"
+msgstr "Not cancelled: that work can no longer be cancelled"
+
 #. Written over a confirmed road waiting in the queue.
 msgid "tools.mark.queued"
 msgstr "Queued"
+
+#. Written over the plan of a tool that is not the open one; it cannot be touched until going back to it.
+msgid "tools.mark.pending_plan"
+msgstr "pending"
 
 #. Class of a part of the plan, written over it next to its pattern (validity is never only a colour).
 msgid "tools.class.buildable"
@@ -154,11 +215,17 @@ msgstr "Too steep for this road"
 msgid "tools.reason.ramp_too_steep"
 msgstr "The ramp to the junction is too steep for this road"
 
+msgid "tools.reason.access_too_short"
+msgstr "The road is too short to join the footbridge to the ground: make it longer"
+
+msgid "tools.reason.access_off_ground"
+msgstr "The ground falls away too fast: the road cannot reach it this way"
+
 msgid "tools.reason.terrain_adjustment"
 msgstr "Too far from the ground"
 
 msgid "tools.reason.min_radius"
-msgstr "The curve is too tight for this road"
+msgstr "Limited by this road's minimum radius"
 
 msgid "tools.reason.earthworks_rejected"
 msgstr "The earthworks it needs cannot be done"
@@ -184,6 +251,50 @@ msgstr "The road it joins is going to be replaced"
 msgid "tools.reason.off_map"
 msgstr "It leaves the map"
 
+#. The road or its junction takes a cell that has a ditch on one side.
+msgid "tools.reason.on_ditch"
+msgstr "It runs onto a ditch or its edge: only a footbridge can cross one"
+
+#. Footbridge: it passes too low over a road.
+msgid "tools.reason.deck_clearance"
+msgstr "There is not enough headroom between the road and the footbridge"
+
+#. Footbridge: the road under it is wider than the longest span.
+msgid "tools.reason.span_over_road"
+msgstr "The road is too wide to span without a pillar"
+
+#. Footbridge: one of its pillars would stand on a road.
+msgid "tools.reason.pier_on_road"
+msgstr "A pillar would stand on a road"
+
+#. A road traced through a pillar of a footbridge.
+msgid "tools.reason.crosses_pier"
+msgstr "The road runs through a footbridge pillar"
+
+#. Footbridge: there is a building under it.
+msgid "tools.reason.deck_over_building"
+msgstr "A footbridge cannot cross over a building"
+
+#. Footbridge: there is a stockpile under it.
+msgid "tools.reason.deck_over_stockpile"
+msgstr "A footbridge cannot cross over a stockpile"
+
+#. Why a stockpile cannot be placed: a ditch runs along one of its cells.
+msgid "tools.stockpile_reason.ditch_in_footprint"
+msgstr "There is a ditch here: nothing can be stockpiled on it"
+
+#. A road or a footbridge that meets a footbridge away from its ends.
+msgid "tools.reason.junction_on_crossing"
+msgstr "A footbridge can only be met at its ends"
+
+#. Footbridge: a pillar above the maximum height.
+msgid "tools.reason.pillar_height"
+msgstr "A pillar would be too tall"
+
+#. Footbridge: the ground stands above the deck.
+msgid "tools.reason.deck_cuts_terrain"
+msgstr "The ground cuts through the deck"
+
 msgid "tools.reason.unknown"
 msgstr "It cannot be built for a reason that has no text yet"
 
@@ -193,7 +304,7 @@ msgstr "The plan does not change the ground"
 
 #. 'surface' is the surface left as it is, in square metres.
 msgid "tools.terrain_reason.segment_not_excavated"
-msgstr "Segment not excavated ({surface, number} m²)"
+msgstr "Segment not excavated ({surface, number} m²)"
 
 msgid "tools.terrain_reason.not_on_map"
 msgstr "It leaves the map"
@@ -254,13 +365,50 @@ msgstr "Zoom in to join"
 
 #. Lines of the cost. 'amount' is already rounded; 'item' is the id of an item without its own text.
 msgid "tools.summary.cost.road_work"
-msgstr "Work: {amount, number} h"
+msgstr "Work: {amount, number} h"
 
 msgid "tools.summary.cost.road_wood"
-msgstr "Wood: needs {amount, number} m³"
+msgstr "Wood: needs {amount, number} m³"
+
+#. Cost of a terrain plan. 'amount' is already rounded.
+msgid "tools.summary.cost.terraforming_work"
+msgstr "Work: {amount, number} h"
+
+#. 'substrate' is the name of the earth dug.
+msgid "tools.summary.cost.terraforming_cut"
+msgstr "{substrate}: {amount, number} m³ to dig out"
+
+msgid "tools.summary.cost.terraforming_fill"
+msgstr "Earth for filling: needs {amount, number} m³"
+
+msgid "tools.summary.cost.terraforming_stone"
+msgstr "Stone: {amount, number} m³ to dig out"
+
+#. 'resource' is the name of the material of the wall.
+msgid "tools.summary.cost.terraforming_wall"
+msgstr "Wall ({resource}): needs {amount, number} m³"
 
 msgid "tools.summary.cost.other"
 msgstr "{item}: needs {amount, number}"
+
+#. Said next to the cursor when something cannot be done while editing roads.
+msgid "tools.edit.two_branch_node"
+msgstr "This node only joins two sections: select one of them to delete it"
+
+msgid "tools.edit.whole_road"
+msgstr "Roads are deleted section by section: click again to select a section"
+
+msgid "tools.edit.not_erasable"
+msgstr "Cannot delete this: it includes a section being dismantled"
+
+msgid "tools.edit.pending_strokes"
+msgstr "Confirm or discard what you have drawn before deleting"
+
+msgid "tools.edit.marks_pending"
+msgstr "Confirm or discard the deletions marked in Edit before drawing"
+
+msgid "tools.edit.nothing_there"
+msgstr "There is nothing to delete here: point at a section of road or at a wall"
 
 #. Dialog for discarding the plan.
 msgid "tools.discard.title"
@@ -274,3 +422,167 @@ msgstr "Discard"
 
 msgid "tools.discard.keep"
 msgstr "Keep plan"
+
+#. What will be deleted, in the panel and in its dialog. 'count' is the number of sections.
+msgid "tools.erase.sections"
+msgstr "{count, plural, one {{count, number} section will be deleted} other {{count, number} sections will be deleted}}"
+
+#. 'amount' is the length of those sections, already rounded.
+msgid "tools.erase.length"
+msgstr "Length: {amount, number} m"
+
+#. 'count' is the number of junctions that stop being so; with none it is not said.
+msgid "tools.erase.junctions"
+msgstr "{count, plural, one {{count, number} junction will disappear} other {{count, number} junctions will disappear}}"
+
+#. Dialog for confirming the deletion.
+msgid "tools.erase.title"
+msgstr "Delete road sections"
+
+msgid "tools.erase.confirm"
+msgstr "Delete"
+
+#. Closes the dialog without deleting: the sections stay marked.
+msgid "tools.erase.cancel"
+msgstr "Cancel"
+
+#. Dialog for discarding what is marked to be deleted.
+msgid "tools.discard_marks.title"
+msgstr "Remove the deletion marks"
+
+msgid "tools.discard_marks.question"
+msgstr "The marked sections will lose their mark and stay as they are."
+
+msgid "tools.discard_marks.keep"
+msgstr "Keep marks"
+
+#. What will be demolished. 'count' is the number of walls.
+msgid "tools.demolish.walls"
+msgstr "{count, plural, one {{count, number} wall will be demolished} other {{count, number} walls will be demolished}}"
+
+#. Dialog for confirming the demolition.
+msgid "tools.demolish.title"
+msgstr "Demolish walls"
+
+msgid "tools.demolish.confirm"
+msgstr "Demolish"
+
+#. Closes the dialog without demolishing: the walls stay marked.
+msgid "tools.demolish.cancel"
+msgstr "Cancel"
+
+msgid "tools.discard_walls.question"
+msgstr "The marked walls will lose the mark and stay as they are."
+
+#. Something marked to be deleted lost its mark on its own. 'count' is the number of sections.
+msgid "tools.status.lost_marks"
+msgstr "{count, plural, one {{count, number} section lost its deletion mark because it changed} other {{count, number} sections lost their deletion mark because they changed}}"
+
+#. Why a ditch cannot be dug, said of the plan of the ditch tool.
+msgid "tools.ditch_reason.ditch_too_deep"
+msgstr "The ditch would be dug too deep here"
+
+msgid "tools.ditch_reason.ditch_faces_mismatch"
+msgstr "The ditch cannot follow this exact line. Draw the line a little differently"
+
+msgid "tools.ditch_reason.ditch_unknown_type"
+msgstr "This kind of ditch is not known"
+
+msgid "tools.ditch_reason.ditch_curve_too_tight"
+msgstr "The curve is too tight for a ditch"
+
+msgid "tools.ditch_reason.ditch_outside_map"
+msgstr "The ditch leaves the map"
+
+msgid "tools.ditch_reason.ditch_face_has_channel"
+msgstr "There is already a ditch here, or the line goes over the same place twice"
+
+msgid "tools.ditch_reason.ditch_face_occupied"
+msgstr "A dirt road or something built is in the way"
+
+msgid "tools.ditch_reason.ditch_face_too_long"
+msgstr "One stretch of the ditch is too long. Draw the line a little differently"
+
+msgid "tools.ditch_reason.ditch_face_too_short"
+msgstr "One stretch of the ditch is too short. Draw the line a little differently"
+
+msgid "tools.ditch_reason.ditch_without_faces"
+msgstr "The line is too short to make a ditch"
+
+msgid "tools.ditch_reason.ditch_negative_slope"
+msgstr "The slope of a ditch cannot be negative"
+
+msgid "tools.ditch_reason.ditch_fixed_beds_unsupported"
+msgstr "Only the depth of the intake can be set"
+
+msgid "tools.ditch_reason.ditch_refused_by_the_ground"
+msgstr "The ground does not allow a ditch here"
+
+msgid "tools.ditch_reason.ditch_face_under_works"
+msgstr "There is unfinished work in the way"
+
+msgid "tools.ditch_reason.ditch_face_in_wall"
+msgstr "A wall is in the way"
+
+msgid "tools.ditch_reason.ditch_width_out_of_range"
+msgstr "This kind of ditch does not allow that width"
+
+msgid "tools.ditch_reason.ditch_depth_out_of_range"
+msgstr "This kind of ditch does not allow that depth"
+
+msgid "tools.ditch_reason.ditch_intake_out_of_range"
+msgstr "The intake would be too shallow or too deep"
+
+msgid "tools.ditch_reason.ditch_mouth_without_hole"
+msgstr "This end of the ditch has no lower hollow to open into"
+
+msgid "tools.ditch_reason.ditch_face_in_stockpile"
+msgstr "There is a stockpile of dug earth here. Draw the ditch beside it"
+
+msgid "tools.ditch_reason.plan_changes_nothing"
+msgstr "The plan digs no new ditch"
+
+#. Names of the earths and of the wall materials, as the cost gives them.
+msgid "substrates.gravel.name"
+msgstr "Gravel"
+
+msgid "substrates.sand.name"
+msgstr "Sand"
+
+msgid "substrates.silt.name"
+msgstr "Silt"
+
+msgid "substrates.clay.name"
+msgstr "Clay"
+
+msgid "resources.stone.name"
+msgstr "Stone"
+
+msgid "resources.wood.name"
+msgstr "Wood"
+
+#. Names of the rows of the options of the next ditch in the panel, each between a button that lowers its
+#. value and one that raises it. "Depth" is that of the ditch; "intake" is its depth at the end water enters by.
+msgid "tools.ditch_option.width"
+msgstr "Width"
+
+msgid "tools.ditch_option.depth"
+msgstr "Depth"
+
+msgid "tools.ditch_option.intake"
+msgstr "Intake"
+
+msgid "tools.ditch_option.slope"
+msgstr "Slope"
+
+#. The button that puts the whole bed of the ditch at one height.
+msgid "tools.ditch_option.level"
+msgstr "Level"
+
+#. Why that button cannot be pressed.
+msgid "tools.disabled.level_needs_stroke"
+msgstr "Trace a ditch first"
+
+#. Written next to the cursor when the intake differs from the depth. 'depth' is a length with its unit.
+msgid "tools.ditch_option.cursor_intake"
+msgstr "intake {depth}"

@@ -21,7 +21,7 @@ namespace TheGrass.Presentation.Tests.Tools;
 
 /// <summary>Stories tools 018b-1b and 018b-2a: the roads tool between the valley and the publication, frame by
 /// frame, and its confirmation.</summary>
-public class RoadToolFeedTests
+public partial class RoadToolFeedTests
 {
     private const int ChunkSide = 16;
     private const int Cells = ChunkSide * ChunkSide;
@@ -38,29 +38,34 @@ public class RoadToolFeedTests
     private readonly PublisherRegistry _registry = new();
     private readonly RecordingView _view;
     private readonly CaptureBuilder _capture = new(Shape, Margin, FillDepths);
-    private readonly ToolPlan _plan = new(minNodeSpacingMm: 1000);
+    private readonly RoadNetwork _network = new(4, 4, ChunkSide * GridResolve.CellSizeMm);
+    private readonly ToolPlan _plan = new(minPointSpacingMm: 1000);
     private readonly HeldExecutor _executor = new();
     private readonly SwitchableEvaluator _evaluator = new();
     private readonly RecordingInbox _inbox = new();
     private readonly OrderTracker _orders;
     private readonly RoadToolFeed _feed;
+    private readonly RoadEditController _edit;
     private readonly List<CommandOutcome> _outcomes = [];
     private long _step = ReliefEditedAt;
 
     public RoadToolFeedTests()
     {
         _registry.Register(new FakePublisher(PublishTheWorld));
-        _registry.Register(new RoadNetworkPublisher(new RoadNetwork(4, 4, ChunkSide * GridResolve.CellSizeMm)));
-        _registry.Register(new EarthworksPublisher(new WorkOrders(), NewStockpiles(), () => []));
+        _registry.Register(new RoadNetworkPublisher(_network));
         _view = new RecordingView(_registry.View);
-        var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape)
+        var world = new RoadToolWorld(new TestRules(), _ => new NoReaders(), Shape, 0)
         {
             NewExecutor = () => _executor,
             EvaluatorFor = _ => _evaluator,
         };
         _orders = new OrderTracker(_inbox);
         var controller = new RoadPlanController(_plan, _capture, _orders, world);
-        _feed = new RoadToolFeed(_view, _capture, controller);
+        _edit = new RoadEditController(_plan, _inbox);
+        _wallMarks = new WallDemolitionController(_inbox, Shape);
+        _feed = new RoadToolFeed(_view, _capture, controller, _edit, () => _subTool) { Walls = _wallMarks };
+        _feed.EraseConfirmationRequested += _asked.Add;
+        _feed.DemolitionConfirmationRequested += _demolitions.Add;
 
         // As the valley does when it is built: it asks for the whole replica once.
         _feed.SetInterest(new ViewInterest([], NeedsFullSnapshot: true));
@@ -160,6 +165,45 @@ public class RoadToolFeedTests
 
         Assert.Contains(7, _view.Interests[^1].ToolRegionChunks);
         Assert.Equal((_plan.Version, true), (_feed.Result!.Version, _feed.Result.Succeeded));
+    }
+
+    // CA-H151-1: a single point draws no road, so nothing is asked and nothing calculates.
+    [Fact]
+    public void APlanOfASinglePoint_IsNotCalculating_AndHasNoSummary_UntilTheSecondPoint()
+    {
+        StartTheValley();
+        _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+        Assert.False(_feed.IsCalculating);
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+
+        Assert.False(_feed.State.IsCalculating);
+        Assert.Null(_feed.State.Summary);
+        Assert.True(_feed.HasPlan);
+
+        _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        _feed.Frame(toolOpen: true);
+
+        Assert.True(_feed.IsCalculating);
+    }
+
+    // CA-H151-2
+    [Fact]
+    public void APlanUndoneToASinglePoint_IsNotCalculating_AndLosesItsSummary()
+    {
+        AnsweredPlan(() =>
+        {
+            _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+            _plan.PlacePoint(InsideChunkFive + 10, InsideChunkFive);
+        });
+        Assert.NotNull(_feed.Summary);
+
+        _feed.Undo();
+
+        Assert.True(_feed.Frame(toolOpen: true));
+        Assert.False(_feed.IsCalculating);
+        Assert.Null(_feed.Summary);
     }
 
     // CA-H018b1-3
@@ -362,6 +406,29 @@ public class RoadToolFeedTests
         Assert.Equal(OrderState.Applied, Assert.Single(_orders.TakeSettled(PlanConfirmation.ToolId)).State);
     }
 
+    // CA-H133-9 and 11: Edit reads the network and what became of its orders in every publication, as the tracker of the
+    // plan does.
+    [Fact]
+    public void EveryPublication_ReachesTheMarksOfEdit_AlsoWithTheToolClosed()
+    {
+        Mm2[] ends = [new(10_000, 10_000), new(20_000, 10_000)];
+        var section = _network.AddSection(new RoadSectionDraft(
+            _network.AddRoad(), _network.AddNode(ends[0], 0), _network.AddNode(ends[1], 0), 0, 2_000,
+            RoadPlanMode.Straight, RoadProfileMode.FollowTerrain,
+            new Stroke([new StrokePoint(ends[0]), new StrokePoint(ends[1])], [default])));
+        StartTheValley();
+        _feed.Frame(toolOpen: false);
+
+        Assert.Equal(EraseRefusal.None, _edit.Mark(new(RoadSelectionKind.Section, section.Value)));
+        _edit.Confirm();
+        Assert.Equal([section.Value], _edit.Queued);
+        _outcomes.Add(new CommandOutcome(new(CommandOrigin.Player, default, 1), false, EditRoadRejections.NotEditable, 0));
+        PublishAndTake();
+
+        Assert.Equal([section.Value], _edit.Marked);
+        Assert.Equal(EditRoadRejections.NotEditable, _edit.Rejection);
+    }
+
     // CA-H018b2b1-2: the queue is of the work, so it is there with the tool closed; the outcome is of the open tool.
     [Fact]
     public void TheQueue_IsShownWithTheToolOpenOrClosed_AndTheOutcomeOnlyWithItOpen()
@@ -387,6 +454,77 @@ public class RoadToolFeedTests
 
         Assert.True(_feed.Frame(toolOpen: true));
         Assert.Empty(_feed.Queued);
+    }
+
+    // CA-H018b2b3-3: the mark of the queue in the world is drawn again only when this number changes.
+    [Fact]
+    public void TheQueuedVersion_ChangesWhenAnOrderJoinsOrLeaves_AndNotOtherwise()
+    {
+        var empty = _feed.QueuedVersion;
+        SentPlan();
+        var joined = _feed.QueuedVersion;
+
+        _feed.Frame(toolOpen: false);
+        var idle = _feed.QueuedVersion;
+        _outcomes.Add(new CommandOutcome(Assert.Single(_orders.Queued).Ticket, true, ReasonCode.None, 0));
+        PublishAndTake();
+        _feed.Frame(toolOpen: false);
+
+        Assert.NotEqual(empty, joined);
+        Assert.Equal(joined, idle);
+        Assert.NotEqual(joined, _feed.QueuedVersion);
+    }
+
+    // CA-H018b2b3-1: the mark follows the strokes of each queued plan, in metres of the map.
+    [Fact]
+    public void TheQueuedAxes_AreThoseOfTheStrokesOfEachOrder_InMetres()
+    {
+        SentPlan();
+
+        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+
+        var points = Assert.Single(Assert.Single(_feed.Queued)).Points;
+        Assert.Equal(points.Select(point => new System.Numerics.Vector2(point.X / 1000f, point.Z / 1000f)), axis);
+    }
+
+    // CA-H018b2b3-1: what is confirmed is what is built, so the mark has the kinks rounded as the order sent has them.
+    [Fact]
+    public void TheQueuedAxis_OfAPlanWithAKink_IsRounded_AndDoesNotGoThroughTheVertex()
+    {
+        SentPlan(() =>
+        {
+            _plan.PlacePoint(InsideChunkFive, InsideChunkFive);
+            _plan.PlacePoint(InsideChunkFive + 20, InsideChunkFive);
+            _plan.PlacePoint(InsideChunkFive + 20, InsideChunkFive + 20);
+            _plan.FinishStroke();
+        });
+
+        // The line, the arc and the line, one axis for each section of the plan (story 079).
+        var axes = Assert.Single(_feed.QueuedAxes());
+
+        Assert.Equal(3, axes.Count);
+        Assert.DoesNotContain(new System.Numerics.Vector2(60, 40), axes.SelectMany(axis => axis));
+        Assert.True(axes[1].Count > 3, "The kink is drawn as an arc, sampled.");
+        Assert.Equal(new System.Numerics.Vector2(40, 40), axes[0][0]);
+        Assert.Equal((axes[0][^1], axes[1][^1]), (axes[1][0], axes[2][0]));
+        Assert.Equal(new System.Numerics.Vector2(60, 60), axes[2][^1]);
+    }
+
+    // CA-H018b2b3-2: the text goes over the first point of the first line, so a lone point must not be one. The plan
+    // already drops it when its stroke is finished; this keeps the mark from depending on another source.
+    [Fact]
+    public void TheQueuedAxes_LeaveOutAStrokeOfASinglePoint()
+    {
+        SentPlan(() =>
+        {
+            _plan.PlacePoint(InsideChunkFive, InsideChunkFive + 10);
+            _plan.FinishStroke();
+            Draw();
+        });
+
+        var axis = Assert.Single(Assert.Single(_feed.QueuedAxes()));
+
+        Assert.Equal(new System.Numerics.Vector2(40, 40), axis[0]);
     }
 
     // CA-H018b2b1-2: an order turned down leaves the queue and gives back its plan, with the reason.
@@ -439,11 +577,37 @@ public class RoadToolFeedTests
         Assert.Single(_feed.Queued);
     }
 
+    // CA-H105-2: a returned plan declares its region before it is asked about, so it never fails over the chunks the
+    // replica forgot while the tool had no plan.
+    [Fact]
+    public void AReturnedPlan_WaitsForItsRegion_AndIsNeverAFailedQuery()
+    {
+        SentPlan();
+        var ticket = Assert.Single(_orders.Queued).Ticket;
+        _feed.Frame(toolOpen: true);
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+
+        _outcomes.Add(new CommandOutcome(ticket, false, BuildRoadRejections.NotBuildable, 0));
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+
+        Assert.True(_feed.HasPlan);
+        Assert.Null(_feed.Result);
+        PublishAndTake();
+        _feed.Frame(toolOpen: true);
+        _executor.Finish();
+        _feed.Frame(toolOpen: true);
+        Assert.True(_feed.Result!.Succeeded);
+    }
+
     // A plan with no problems, confirmed and sent: its order waits in the queue.
-    private void SentPlan()
+    private void SentPlan(Action? draw = null)
     {
         _evaluator.Problems = false;
-        AnsweredPlan();
+        AnsweredPlan(draw);
         _feed.Confirm();
         _feed.Frame(toolOpen: true);
         _executor.Finish();
@@ -475,10 +639,10 @@ public class RoadToolFeedTests
         TakeAll();
     }
 
-    private void AnsweredPlan()
+    private void AnsweredPlan(Action? draw = null)
     {
         StartTheValley();
-        Draw();
+        (draw ?? Draw)();
         _feed.Frame(toolOpen: true);
         TheQueryWaitsForTheRegion();
         PublishAndTake();
@@ -513,6 +677,7 @@ public class RoadToolFeedTests
         }
 
         _outcomes.Clear();
+        writer.Share(Earthworks([.. _standing]));
         if (context.WholeLayers)
         {
             for (var chunk = 0; chunk < AllChunks; chunk++)
@@ -552,6 +717,7 @@ public class RoadToolFeedTests
         MaxBatterWidthM = 50,
         StockpileCapacity = new Volume(2_000_000_000),
         StockpilePreparation = new Duration(28_800_000),
+        UnderwaterMinDepthM = 0.05,
         UnderwaterHysteresisM = 0.02,
         PlantRemoval = new Duration(3_600_000),
         ColumnFillsDepthMax = 8,

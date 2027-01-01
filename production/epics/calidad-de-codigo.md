@@ -1,0 +1,129 @@
+# Épica: Calidad de código
+> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 57
+> **Especificaciones**: ninguna (no cambia lo que hace el juego) · **Reglas**: `.claude/rules/codigo.md` · **ADR**: los que cita cada ficha, todos aprobados
+> Creada el 2027-01-01 con permiso del usuario. Decisiones: `production/informes/revisiones/medidas-calidad-2027-01-01.md`. Detalle: `auditoria-calidad-2027-01-01-arquitectura.md`, `-codigo.md` y `-tdd-flujo.md`, en la misma carpeta.
+
+## Visión general
+La auditoría vio que lo que un script o un test vigila se cumple, y lo que solo está escrito, no. Esta épica hace dos cosas: pone tests que impiden que el código empeore, y divide lo que ya es demasiado grande, está copiado o se usa en círculo.
+
+Ninguna historia cambia lo que hace el juego. En las que mueven o dividen código, los tests pasan antes y después y el hash es el mismo.
+
+## Decisiones del usuario
+- 2027-01-01, **medida 2**: nada nuevo pasa de los límites y lo existente no crece; además, se divide ya lo más grande: las herramientas de dibujo copiadas, `ValleyView.Start` y `WorkOrders`.
+- 2027-01-01, **medida 3**: un test impide círculos nuevos entre carpetas, o que crezcan; además, historias para deshacer los de hoy.
+- 2027-01-01, **medida 4**: cobertura como informe junto a la batería completa. No bloquea.
+- 2027-01-01, **medida 5**: **`src/Game` lo más fino posible: las decisiones van a `Presentation`, con tests, y los revisores lo comprueban. Sin proyecto de tests de `Game`.** Todo revisor de una rama que toque `src/Game` lo mira y lo dice en su informe.
+- 2027-01-01, **dependencias aprobadas**, solo en tests: `Microsoft.CodeAnalysis.CSharp` (Roslyn) y `coverlet.collector` (Coverlet).
+
+Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 4 parámetros y complejidad 10. La complejidad ya la para el build.
+
+## Pendiente
+| Id | Pendiente | Origen | Antes hace falta | Historias |
+|---|---|---|---|---|
+| P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | por escribir en la 036 |
+| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decisión del usuario. Recomendado: frase traducida y detalle técnico en inglés | montaje 049 |
+| P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f) | Q-A11 | Visto bueno del usuario | — (documentos, la principal) |
+| P4 | Ampliar las reglas de comandos a campos y propiedades (M6) | arquitectura, M6 | Decidir si un auxiliar de un manejador puede recibir el permiso de escritura | — |
+| P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
+| P6 | Scripts en `tools/`: avisar con más de 6 archivos sin permiso escrito, del manifiesto atrasado (M9) y de recorridos de diccionarios (M8); mirar test antes que código por historia y no por rama | Q-T; M8 y M9 | — | — (la principal) |
+| P7 | 34 archivos sin ningún tipo con su nombre, y la lista de puertos sin implementar | Q-H7 y Q-H8 | — | se arregla en la historia que toque cada archivo; no lleva ficha propia |
+
+## Historias
+| Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
+|---|---|---|---|---|---|---|
+| 001 | [Un test vigila el tamaño de métodos, clases y firmas](../stories/calidad-de-codigo/historia-001-test-de-tamanos.md) | Lógica | M | 0 | — | Lista |
+| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Bloqueada (001) |
+| 003 | [Informe de cobertura junto a la batería completa](../stories/calidad-de-codigo/historia-003-informe-de-cobertura.md) | Integración | S | 0 | 001 (mismo archivo) | Lista |
+| 004 | [Los tests de arquitectura vigilan los ensamblados que faltan](../stories/calidad-de-codigo/historia-004-guardas-de-arquitectura-que-faltan.md) | Lógica | M | 2 | — | Lista |
+| 005 | [El build para de verdad las faltas de estilo](../stories/calidad-de-codigo/historia-005-el-build-vigila-el-estilo.md) | Datos | S | 2 | — | Lista |
+| 006 | [Game no puede llegar al estado de trabajo de la simulación](../stories/calidad-de-codigo/historia-006-game-no-llega-al-estado-de-trabajo.md) | Lógica | S | 4 | herramientas 162-2 (mismo archivo) | Lista |
+| 007 | [La región del plano se declara y se espera en un solo sitio](../stories/calidad-de-codigo/historia-007-la-region-del-plano-una-sola-vez.md) | Lógica | S | 4 | — | Lista |
+| 008 | [Preguntar por el plano y caducar la respuesta, en un solo sitio](../stories/calidad-de-codigo/historia-008-la-pregunta-del-plano-una-sola-vez.md) | Lógica | M | 4 | 007 | Bloqueada (007) |
+| 009 | [Terreno y acequias confirman con el mismo código](../stories/calidad-de-codigo/historia-009-confirmar-terreno-y-acequias-igual.md) | Lógica | M | 3 | 008 | Bloqueada (008) |
+| 010 | [Caminos confirma con el mismo código que las demás](../stories/calidad-de-codigo/historia-010-caminos-confirma-con-el-mismo-codigo.md) | Lógica | M | 4 | 009 | Bloqueada (009) |
+| 011 | [El ratón y Enter de las herramientas, en un solo sitio](../stories/calidad-de-codigo/historia-011-el-raton-de-las-herramientas-una-sola-vez.md) | UI | M | 4 | herramientas 162 y 162-2 | Bloqueada (162 y 162-2 de herramientas) |
+| 012 | [Un solo árbitro decide quién escribe el panel](../stories/calidad-de-codigo/historia-012-un-solo-arbitro-del-panel.md) | Lógica | M | 5 | 011 | Bloqueada (011) |
+| 013 | [Una tabla describe cada herramienta](../stories/calidad-de-codigo/historia-013-una-tabla-describe-las-herramientas.md) | Lógica | M | 3 | herramientas 162 | Bloqueada (162 de herramientas) |
+| 014 | [La entrada común de trazos se llama StrokeInput](../stories/calidad-de-codigo/historia-014-la-entrada-comun-se-llama-strokeinput.md) | Lógica | S | 5 | 011 | Bloqueada (011) |
+| 015 | [Los muros y las pasarelas salen de ValleyView](../stories/calidad-de-codigo/historia-015-muros-y-pasarelas-fuera-de-valleyview.md) | UI | M | 2 | — | Lista |
+| 016 | [El agua sale de ValleyView](../stories/calidad-de-codigo/historia-016-el-agua-fuera-de-valleyview.md) | UI | S | 2 | 015 | Bloqueada (015) |
+| 017 | [El terreno sale de ValleyView](../stories/calidad-de-codigo/historia-017-el-terreno-fuera-de-valleyview.md) | UI | M | 2 | 016 | Bloqueada (016) |
+| 018 | [La sonda y los escenarios de prueba salen de ValleyView](../stories/calidad-de-codigo/historia-018-lo-de-desarrollo-fuera-de-valleyview.md) | UI | S | 2 | 017 | Bloqueada (017) |
+| 019 | [El orden de servicio sale de WorkOrders](../stories/calidad-de-codigo/historia-019-el-orden-de-servicio-fuera-de-workorders.md) | Lógica | M | 5 | — | Lista |
+| 020 | [Lo que se publica de las obras sale de WorkOrders](../stories/calidad-de-codigo/historia-020-lo-que-se-publica-fuera-de-workorders.md) | Lógica | M | 5 | 019 | Bloqueada (019) |
+| 021 | [Las preguntas sobre obras de camino salen de WorkOrders](../stories/calidad-de-codigo/historia-021-las-obras-de-camino-fuera-de-workorders.md) | Lógica | M | 5 | 020 | Bloqueada (020) |
+| 022 | [El formato de guardado sale de WorkOrders](../stories/calidad-de-codigo/historia-022-el-guardado-fuera-de-workorders.md) | Lógica | M | 2 | 021 | Bloqueada (021) |
+| 023 | [El terreno no usa el agua, ni el ciclo de vida las necesidades](../stories/calidad-de-codigo/historia-023-terreno-sin-agua-y-vida-sin-necesidades.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024 | Bloqueada (024) |
+| 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Bloqueada (002) |
+| 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Bloqueada (002) |
+| 028 | [Quien carga el mundo va con la sesión](../stories/calidad-de-codigo/historia-028-quien-carga-el-mundo-va-con-la-sesion.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
+| 029 | [El estado de la partida que se publica es de la publicación](../stories/calidad-de-codigo/historia-029-el-estado-publicado-de-la-partida.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
+| 030 | [La creación de la partida, en la carpeta que dice su nombre](../stories/calidad-de-codigo/historia-030-la-creacion-de-partida-en-su-carpeta.md) | Lógica | S | 5 | 029 | Bloqueada (029) |
+| 031 | [Los pilares publicados tienen su propio tipo](../stories/calidad-de-codigo/historia-031-los-pilares-publicados-tienen-su-tipo.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 032 | [El colono publicado lleva su número, no un tipo de colonos](../stories/calidad-de-codigo/historia-032-el-colono-publicado-con-su-numero.md) | Lógica | S | 3 | 002 | Bloqueada (002) |
+| 033 | [La acequia publicada lleva números de celda](../stories/calidad-de-codigo/historia-033-la-acequia-publicada-con-numeros.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 034 | [Las obras publicadas van con su sistema](../stories/calidad-de-codigo/historia-034-las-obras-publicadas-con-su-sistema.md) | Lógica | M | 5 | 002 y 020 | Bloqueada (002 y 020) |
+| 035 | [Lo excavado que se publica va con su sistema](../stories/calidad-de-codigo/historia-035-lo-excavado-publicado-con-su-sistema.md) | Lógica | S | 5 | 034 | Bloqueada (034) |
+| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 y decisión del usuario | Bloqueada (decisión del usuario: nota al ADR-0016) |
+| 037 | [Partir WaterProcesses y separar su formato de guardado](../stories/calidad-de-codigo/historia-037-partir-waterprocesses.md) | Lógica | M | 4 | — | Lista |
+| 038 | [Partir PlanPieceMesh](../stories/calidad-de-codigo/historia-038-partir-planpiecemesh.md) | Lógica | S | 5 | — | Lista |
+| 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Lista |
+| 040 | [Partir GpuChannelRecords](../stories/calidad-de-codigo/historia-040-partir-gpuchannelrecords.md) | Lógica | S | 3 | — | Lista |
+| 041 | [Un solo máximo común divisor en la simulación](../stories/calidad-de-codigo/historia-041-un-solo-maximo-comun-divisor.md) | Lógica | S | 5 | — | Lista |
+| 042 | [Una sola tangente en grados al generar el mapa](../stories/calidad-de-codigo/historia-042-una-sola-tangente-en-grados.md) | Lógica | S | 5 | — | Lista |
+| 043 | [Un solo polinomio de suavizado al generar el mapa](../stories/calidad-de-codigo/historia-043-un-solo-suavizado-del-relieve.md) | Lógica | S | 5 | 042 | Bloqueada (042) |
+| 044 | [Leer cantidades de los datos, en un solo sitio](../stories/calidad-de-codigo/historia-044-leer-cantidades-de-los-datos-una-sola-vez.md) | Lógica | S | 4 | — | Lista |
+| 045 | [La activación del agua se comprueba en un solo sitio](../stories/calidad-de-codigo/historia-045-la-activacion-del-agua-se-comprueba-una-vez.md) | Lógica | S | 4 | 041 | Bloqueada (041) |
+| 046 | [Si hay un acopio mojado en una celda lo dicen los acopios](../stories/calidad-de-codigo/historia-046-el-acopio-mojado-lo-dice-el-acopio.md) | Lógica | S | 3 | — | Lista |
+| 047 | [Barro y desgaste guardan sus celdas igual](../stories/calidad-de-codigo/historia-047-barro-y-desgaste-con-el-mismo-almacen.md) | Lógica | S | 3 | — | Lista |
+| 048 | [Quitar las copias del plano de caminos](../stories/calidad-de-codigo/historia-048-copias-en-el-plano-de-caminos.md) | Lógica | M | 5 | herramientas 090 | Bloqueada (090 de herramientas) |
+| 049 | [La vista no usa las herramientas ni la cámara](../stories/calidad-de-codigo/historia-049-vista-sin-herramientas-ni-camara.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
+| 050 | [En Game, el terreno no usa el valle](../stories/calidad-de-codigo/historia-050-el-terreno-de-game-no-usa-el-valle.md) | Lógica | S | 4 | 002 y 057 | Bloqueada (057) |
+| 051 | [El color del cielo y la luz ambiente salen de los datos](../stories/calidad-de-codigo/historia-051-el-cielo-sale-de-los-datos.md) | Datos | S | 5 | 017 y 054 | Bloqueada (017 y 054) |
+| 052 | [El disco de un camino toma su tamaño de los datos](../stories/calidad-de-codigo/historia-052-el-disco-de-un-camino-sale-de-los-datos.md) | Datos | S | 5 | 054 | Bloqueada (054) |
+| 053 | [Reservar tierra sin buscar por textos ni métodos largos](../stories/calidad-de-codigo/historia-053-reservar-tierra-sin-textos-ni-metodos-largos.md) | Lógica | M | 4 | 022 | Bloqueada (022) |
+| 054 | [Los datos de la vista, por temas y por nombre](../stories/calidad-de-codigo/historia-054-los-datos-de-la-vista-por-temas.md) | Lógica | M | 3 | — | Lista |
+| 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | decisión del usuario | Bloqueada (decisión del usuario: proyecto o carpeta nueva) |
+| 056 | [Los tests de tiempo van aparte y los omitidos se vigilan](../stories/calidad-de-codigo/historia-056-tests-de-tiempo-aparte-y-omitidos-vigilados.md) | Lógica | M | 0 | — | Lista |
+| 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
+
+Los cruces A1b (`StandingWall`), A1c (`Substrate`) y A1f (caminos usan terraformación) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
+
+### Orden de trabajo
+Nada que toque `tests/Simulation.Tests`, `Roads` o `World/Terraforming` empieza hasta integrar `r1330-escalon`, que los reclama.
+
+1. **Vigilantes:** 001 → 002 y 003. A la vez, 004, 005 y 056. Van primero para que lo demás no vuelva a crecer.
+2. **Lo que el usuario pidió dividir ya**, en tres filas que pueden ir a la vez:
+   - Herramientas: 007 → 008 → 009 → 010; y, tras las 162 y 162-2 de herramientas, 011 → 012 y 014. La 013, tras la 162 y antes de acequias 014.
+   - Valle: 015 → 016 → 017 → 018.
+   - Obras: 019 → 020 → 021 → 022 → 053.
+3. **Círculos:** 023, 024 → 025, 026, 027 → 028 y 029 → 030, 031, 032 y 033. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
+4. **Archivos grandes y copias,** sueltas, cuando nadie tenga abierto el archivo: 037 a 042, 044, 046, 047 y 054; después, 043, 045, 048, 057 → 050, 051, 052 y 049. La 055, cuando el usuario decida.
+5. La 006, tras la 162-2 de herramientas.
+
+**A la vez, sin pisarse:** una de herramientas, una del valle, una de obras y una de agua o de mapa. Como mucho dos compilando. Las de círculos comparten `folder-cycles-baseline.txt`, y las que encogen código, `size-baseline.txt`: si coinciden, el choque es de líneas borradas y se resuelve al integrar. Las muy pequeñas del mismo módulo se encadenan (027, 028 y 029; 031, 032 y 033).
+
+### Choques con otras historias abiertas
+| Historia abierta | Archivos que comparte | Historias de esta épica | Orden |
+|---|---|---|---|
+| herramientas 162 | `TerrainToolNode`, `ToolPanel` | 011, 012, 013, 014 | la 162 antes |
+| herramientas 162-2 | `RoadToolNode`, `DitchToolNode`, `ValleyTools` | 006, 011, 012, 014 | la 162-2 antes |
+| herramientas 160 | sin contar; previsible `TerrainToolNode` | 011, 012, 014 | recomendado: la 011 antes |
+| herramientas 090 | `RoadPlanEvaluator`, `RoadPlanJunctions` | 048 | la 090 antes; ya hace la división, aquí no se repite |
+| herramientas 154, 115, 076 y 052b | `ValleyView` y `ValleyTools`; controlador de caminos; `PlanPieceMesh` y `PlanGhost`; caminos publicados | 012 y 015 a 018; 007, 008 y 010; 014 y 038; 031 | nunca a la vez |
+| acequias 014, 031, 035 y 040 a 042 | `ToolSelector`, `ToolPanel`, `DitchPlanController`, `DitchToolNode` | 007 a 014 | mejor las de aquí antes |
+| obras 017i y 053-2; acequias 016, 017 y 032 | `ValleyView` | 015 a 018 | mejor las de aquí antes |
+| acequias 003, 009, 021 y 034; varias de hidrología | `WaterProcesses` | 037 | mejor la 037 antes |
+
+## Prácticas que le tocan
+- **Mover y cambiar, en commits distintos.** Un revisor tiene que poder ver que un movimiento no cambia nada.
+- **Arreglos, no trabajo nuevo:** cada ficha lleva `Arreglo de` y no cuenta para el tope de historias sin cerrar.
+- **Revisión:** independiente para todo lo de simulación. Cada 8-10 historias, la del módulo.
+- **Sin soak por historia:** el hash no cambia, así que basta el punto del día 1 12:00. Un soak corto al acabar cada grupo de obras, agua o círculos.
+
+## Definición de hecho de la épica
+- `folder-cycles-baseline.txt` está vacío, o solo queda lo que el usuario acepte tras la 036.
+- `size-baseline.txt` no contiene `ValleyView.Start` ni los controladores de las herramientas, y la cifra de `WorkOrders` es la que dejó la 022.
+- Cada fila de Pendiente tiene historia cerrada o decisión escrita del usuario.

@@ -73,3 +73,6 @@ Orden: 012 va antes que 009. Sin historia (otra épica): CA-18h y CA-24b (vegeta
 - Casos de `produccion/recursos-y-materiales/pruebas.md` que tocan este módulo verificados; F4 cuadra al final de cada fase
 - Criterios de ADR-0003 y ADR-0004 sobre traspasos y repartos verificados con test
 - /soak-test sin regresiones
+
+## Cambio de diseño del 2026-12-30 (comida que se estropea y nopal)
+Los tres alimentos se deterioran con vida media (CN1, CN2): el «avance del deterioro (fuera del MVP)» de arriba tiene ya regla. Filas pendientes en [comida-y-nopal](comida-y-nopal.md). Ninguna historia cerrada se reabre.

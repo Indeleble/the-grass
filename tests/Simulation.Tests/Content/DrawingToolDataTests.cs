@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using TheGrass.Content;
 using Xunit;
 
@@ -23,6 +25,7 @@ public sealed class DrawingToolDataTests : IDisposable
                 SnapDistancePx: 12,
                 MaxSnapDistanceM: 5,
                 MaxLayoutMPerPx: 1,
+                MinSelectionRadiusPx: 8,
                 AngleStepDeg: 15,
                 GuideDistanceStepM: 1,
                 AutoAngleSnapDeg: 4,
@@ -36,7 +39,18 @@ public sealed class DrawingToolDataTests : IDisposable
                 DefaultTrenchDepthM: 1,
                 MaxTrenchDepthM: 5,
                 MinAreaM2: 4,
-                DefaultWallMaterial: "stone"),
+                MinTerrainPointSpacingM: 2,
+                DefaultWallMaterial: "stone",
+                DefaultFootbridgeEndHeightM: 0.5,
+                DitchSlopeStepMPerM: 0.001,
+                DitchWidthStepM: 0.1,
+                DitchDepthStepM: 0.1,
+                DitchIntakeStepM: 0.05,
+                MaxDitchSlopeMPerM: 0.05,
+                // The values of these blocks are those of PlanViewDataTests and CursorViewDataTests.
+                PlanView: drawing.PlanView,
+                MagnetView: drawing.MagnetView,
+                TrenchView: drawing.TrenchView),
             drawing);
     }
 
@@ -66,6 +80,25 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("auto_angle_snap_deg", "11")]
     [InlineData("guide_visible_length_m", "9")]
     [InlineData("guide_visible_length_m", "101")]
+    // CA-H139-3: radio_seleccion_min_px of camera and controls, from 4 to 20.
+    [InlineData("min_selection_radius_px", "3")]
+    [InlineData("min_selection_radius_px", "21")]
+    // Story 110b: no higher than the lowest maximum a pillar may have.
+    [InlineData("default_footbridge_end_height_m", "-0.1")]
+    [InlineData("default_footbridge_end_height_m", "3.1")]
+    // CA-H015a-1: the steps of the buttons of the ditch; 0 would leave a button that changes nothing.
+    [InlineData("ditch_slope_step_m_m", "0")]
+    [InlineData("ditch_slope_step_m_m", "0.00009")]
+    [InlineData("ditch_slope_step_m_m", "0.0101")]
+    [InlineData("ditch_width_step_m", "0")]
+    [InlineData("ditch_width_step_m", "0.21")]
+    [InlineData("ditch_depth_step_m", "0")]
+    [InlineData("ditch_depth_step_m", "0.21")]
+    [InlineData("ditch_intake_step_m", "0")]
+    [InlineData("ditch_intake_step_m", "0.21")]
+    // CA-H015b-2: the highest slope the ditch tool lets the player choose.
+    [InlineData("max_ditch_slope_m_m", "-0.001")]
+    [InlineData("max_ditch_slope_m_m", "0.0501")]
     public void Load_ValueOutOfItsRange_IsRejectedNamingIt(string name, string value)
     {
         Write(overridden: (name, value));
@@ -91,6 +124,20 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("auto_angle_snap_deg", "10")]
     [InlineData("guide_visible_length_m", "10")]
     [InlineData("guide_visible_length_m", "100")]
+    [InlineData("min_selection_radius_px", "4")]
+    [InlineData("min_selection_radius_px", "20")]
+    [InlineData("default_footbridge_end_height_m", "0")]
+    [InlineData("default_footbridge_end_height_m", "3")]
+    [InlineData("ditch_slope_step_m_m", "0.0001")]
+    [InlineData("ditch_slope_step_m_m", "0.01")]
+    [InlineData("ditch_width_step_m", "0.01")]
+    [InlineData("ditch_width_step_m", "0.2")]
+    [InlineData("ditch_depth_step_m", "0.01")]
+    [InlineData("ditch_depth_step_m", "0.2")]
+    [InlineData("ditch_intake_step_m", "0.01")]
+    [InlineData("ditch_intake_step_m", "0.2")]
+    [InlineData("max_ditch_slope_m_m", "0")]
+    [InlineData("max_ditch_slope_m_m", "0.05")]
     public void Load_ValueAtTheEndOfItsRange_Loads(string name, string value)
     {
         Write(overridden: (name, value));
@@ -105,6 +152,13 @@ public sealed class DrawingToolDataTests : IDisposable
     [InlineData("auto_perpendicular_enabled")]
     [InlineData("snap_distance_px")]
     [InlineData("guide_visible_length_m")]
+    [InlineData("min_selection_radius_px")]
+    [InlineData("default_footbridge_end_height_m")]
+    [InlineData("ditch_slope_step_m_m")]
+    [InlineData("ditch_width_step_m")]
+    [InlineData("ditch_depth_step_m")]
+    [InlineData("ditch_intake_step_m")]
+    [InlineData("max_ditch_slope_m_m")]
     public void Load_ValueThatIsMissing_IsRejectedNamingIt(string name)
     {
         Write(missing: name);
@@ -150,16 +204,76 @@ public sealed class DrawingToolDataTests : IDisposable
         Assert.Equal(20, table.Get(table.IdOf(DrawingToolBinding.EntryId)).SnapDistancePx);
     }
 
+    // CA-H139-1
+    [Fact]
+    public void Load_SelectionRadiusChangedInData_IsWhatTheParametersCarry()
+    {
+        Write(overridden: ("min_selection_radius_px", "15"));
+
+        Assert.Equal(15, BaseGameContent.DrawingTool(Load()).MinSelectionRadiusPx);
+    }
+
+    // CA-H015a-2: the ditch is measured in whole centimetres, and so are the steps that move it.
+    [Theory]
+    [InlineData("ditch_width_step_m", "0.015")]
+    [InlineData("ditch_depth_step_m", "0.015")]
+    [InlineData("ditch_intake_step_m", "0.015")]
+    public void Load_StepThatIsNotWholeCentimetres_IsRejectedNamingIt(string name, string value)
+    {
+        Write(overridden: (name, value));
+
+        var error = Assert.Single(Assert.Throws<ContentLoadException>(Load).Errors);
+
+        Assert.Contains(name, error.Key + error.Reason, StringComparison.Ordinal);
+    }
+
+    // CA-H015a-3: the steps come from the data, not from the code.
+    [Fact]
+    public void Load_DitchStepsChangedInData_AreWhatTheParametersCarry()
+    {
+        Write(
+            ("ditch_slope_step_m_m", "0.002"),
+            ("ditch_width_step_m", "0.02"),
+            ("ditch_depth_step_m", "0.03"),
+            ("ditch_intake_step_m", "0.04"));
+
+        var drawing = BaseGameContent.DrawingTool(Load());
+
+        Assert.Equal(
+            (0.002, 0.02, 0.03, 0.04),
+            (drawing.DitchSlopeStepMPerM, drawing.DitchWidthStepM, drawing.DitchDepthStepM, drawing.DitchIntakeStepM));
+    }
+
+    // CA-H015b-3: the ceiling of the slope comes from the data, not from the code.
+    [Fact]
+    public void Load_MaxDitchSlopeChangedInData_IsWhatTheParametersCarry()
+    {
+        Write(overridden: ("max_ditch_slope_m_m", "0.03"));
+
+        Assert.Equal(0.03, BaseGameContent.DrawingTool(Load()).MaxDitchSlopeMPerM);
+    }
+
     private LoadedContent Load() => BaseGameContent.LoadWithPresentation(_folder.FullName);
 
     // The whole base data, with the file of the drawing tool and the limits of the roads written by the test.
-    private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2")
+    private void Write((string Name, string Value)? overridden = null, string? missing = null, string minNodeSpacingM = "2") =>
+        Write(overridden is { } one ? [one] : [], missing, minNodeSpacingM);
+
+    private void Write(params (string Name, string Value)[] overridden) => Write(overridden, null, "2");
+
+    private void Write((string Name, string Value)[] overridden, string? missing, string minNodeSpacingM)
     {
-        string Field(string name, string value) =>
-            name == missing ? string.Empty
-            : $"\"{name}\": {(overridden is { } set && set.Name == name ? set.Value : value)},";
+        string Field(string name, string value)
+        {
+            var changed = Array.Find(overridden, set => set.Name == name).Value;
+            return name == missing ? string.Empty : $"\"{name}\": {changed ?? value},";
+        }
 
         DataCopy.Of(DataFolderTests.Find(), _folder.FullName);
+        var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        var entry = JsonNode.Parse(
+            File.ReadAllText(Path.Combine(_folder.FullName, DrawingToolBinding.DataPath)), null, options)!["drawing"]![0]!;
+        string Block(string name) => entry[name]!.ToJsonString();
         File.WriteAllText(
             Path.Combine(_folder.FullName, RoadLimitsBinding.DataPath),
             $$"""
@@ -181,6 +295,7 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("snap_distance_px", "12")}}
                   {{Field("max_snap_distance_m", "5")}}
                   {{Field("max_layout_m_per_px", "1")}}
+                  {{Field("min_selection_radius_px", "8")}}
                   {{Field("angle_step_deg", "15")}}
                   {{Field("guide_distance_step_m", "1")}}
                   {{Field("auto_angle_snap_deg", "4")}}
@@ -194,7 +309,17 @@ public sealed class DrawingToolDataTests : IDisposable
                   {{Field("default_trench_depth_m", "1")}}
                   {{Field("max_trench_depth_m", "5")}}
                   {{Field("min_area_m2", "4")}}
+                  {{Field("min_terrain_point_spacing_m", "2")}}
                   {{Field("default_wall_material", "\"stone\"")}}
+                  {{Field("default_footbridge_end_height_m", "0.5")}}
+                  {{Field("ditch_slope_step_m_m", "0.001")}}
+                  {{Field("ditch_width_step_m", "0.1")}}
+                  {{Field("ditch_depth_step_m", "0.1")}}
+                  {{Field("ditch_intake_step_m", "0.05")}}
+                  {{Field("max_ditch_slope_m_m", "0.05")}}
+                  "plan_view": {{Block("plan_view")}},
+                  "magnet_view": {{Block("magnet_view")}},
+                  "trench_view": {{Block("trench_view")}},
                   "id": "default"
                 }
               ]

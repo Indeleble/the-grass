@@ -23,20 +23,45 @@ public partial class WaterSurfaceView : Node3D
     // Technical value: the lowest priority, so that the water never covers a mark (ADR-0019).
     private const int UnderTheMarks = (int)Material.RenderPriorityMin;
 
+    // The uniforms of water_look.gdshaderinc, which the ribbon of the ditches takes from the sheet.
+    private static readonly string[] LookUniforms =
+    [
+        "surface", "map_cells", "cell_side_m", "drawn_min_depth_m", "edge_fade_depth_m", "shallow_colour",
+        "deep_colour", "deep_colour_depth_m", "shallow_opacity", "deep_opacity",
+    ];
+
     private readonly Texture2Drd _texture = new();
     private ShaderMaterial? _material;
     private Rid _bound;
 
     /// <summary>Builds the blocks over the map once the ground is there, whose range of heights bounds each block.
     /// </summary>
-    public void Attach(TerrainHeightLayout layout, TerrainHeightSampler ground, WaterView view)
+    /// <returns>The material of the sheet, for what else it reads of the ground.</returns>
+    public ShaderMaterial Attach(TerrainHeightLayout layout, TerrainHeightSampler ground, WaterViewParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(ground);
-        ArgumentNullException.ThrowIfNull(view);
-        _material = MaterialOf(layout, view, _texture);
+        ArgumentNullException.ThrowIfNull(parameters);
+        _material = MaterialOf(layout, parameters, _texture);
         var (lowest, highest) = HeightRangeOf(layout, ground);
         BuildBlocks(layout, _material, lowest, highest);
         Visible = false;
+        return _material;
+    }
+
+    /// <summary>
+    /// Gives another material the texture and the look of the sheet (story obras-hidraulicas 017h), once attached. The
+    /// texture is the same object, so what <see cref="Show"/> binds reaches both.
+    /// </summary>
+    public void Share(ShaderMaterial other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        var own = _material ?? throw new InvalidOperationException("The sheet of water is not attached yet.");
+        foreach (var uniform in LookUniforms)
+        {
+            other.SetShaderParameter(uniform, own.GetShaderParameter(uniform));
+        }
+
+        other.RenderPriority = own.RenderPriority;
     }
 
     /// <summary>
@@ -73,17 +98,17 @@ public partial class WaterSurfaceView : Node3D
         _bound = default;
     }
 
-    private static ShaderMaterial MaterialOf(TerrainHeightLayout layout, WaterView view, Texture2Drd texture)
+    private static ShaderMaterial MaterialOf(
+        TerrainHeightLayout layout, WaterViewParameters parameters, Texture2Drd texture)
     {
         var shader = GD.Load<Shader>(ShaderPath)
             ?? throw new InvalidOperationException($"The water shader {ShaderPath} could not be loaded.");
-        var parameters = view.Parameters;
         var material = new ShaderMaterial { Shader = shader, RenderPriority = UnderTheMarks };
         material.SetShaderParameter("surface", texture);
         material.SetShaderParameter("map_cells", new Vector2I(layout.WidthCells, layout.HeightCells));
         material.SetShaderParameter("cell_side_m", layout.CellSideMetres);
         material.SetShaderParameter("shore_reach_cells", VertexStrideCells);
-        material.SetShaderParameter("visible_min_depth_m", (float)view.VisibleMinDepthM);
+        material.SetShaderParameter("drawn_min_depth_m", (float)parameters.DrawnMinDepthM);
         material.SetShaderParameter("edge_fade_depth_m", (float)parameters.EdgeFadeDepthM);
         material.SetShaderParameter("shallow_colour", ColourOf(parameters.ShallowColour));
         material.SetShaderParameter("deep_colour", ColourOf(parameters.DeepColour));

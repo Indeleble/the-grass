@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Geometry;
-using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.World.Terraforming;
 
 namespace TheGrass.Simulation.Roads;
@@ -29,6 +27,8 @@ public sealed partial class RoadNetwork
     private readonly Column<WorkOrderId> _workOrders;
     // The same for no replacement: only a section being replaced names one.
     private readonly Column<RoadSectionId> _replacements;
+    // Empty but for footbridges.
+    private readonly Column<ReadOnlyMemory<FootbridgePier>> _piers;
     // Replaced whole when a saved network is loaded.
     private NetworkChunkIndex _chunks;
     private readonly int _chunksX;
@@ -50,6 +50,7 @@ public sealed partial class RoadNetwork
         _axes = _sections.AddColumn<ReadOnlyMemory<Mm2>>(Owner);
         _workOrders = _sections.AddColumn<WorkOrderId>(Owner);
         _replacements = _sections.AddColumn<RoadSectionId>(Owner);
+        _piers = _sections.AddColumn<ReadOnlyMemory<FootbridgePier>>(Owner);
     }
 
     /// <summary>Every section, final ones included, in ascending id order.</summary>
@@ -59,8 +60,8 @@ public sealed partial class RoadNetwork
     internal ReadOnlySpan<RoadNodeId> NodeIds => _nodes.Ids;
 
     /// <summary>
-    /// Grows with every change of a node, of a section or of its condition, so that the publisher knows when
-    /// to build again. It is not state: it is neither hashed nor saved.
+    /// Grows with every change of a node, of a section, of its condition or of its order, so that the publisher knows
+    /// when to build again. It is not state: it is neither hashed nor saved.
     /// </summary>
     internal long Revision { get; private set; }
 
@@ -115,7 +116,35 @@ public sealed partial class RoadNetwork
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(order.Value, nameof(order));
         _workOrders[RowOf(_sections, id)] = order;
+        Revision++;
     }
+
+    /// <summary>The section leaves the ground as it is, or as the orders of others take it.</summary>
+    public void ForgetWorkOrder(RoadSectionId id)
+    {
+        _workOrders[RowOf(_sections, id)] = default;
+        Revision++;
+    }
+
+    /// <summary>The pillars of a footbridge section, in the order given (roads rule 9).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">A pillar is outside the map or before the start of its
+    /// section.</exception>
+    public void RememberPiers(RoadSectionId id, ReadOnlySpan<FootbridgePier> piers)
+    {
+        var row = RowOf(_sections, id);
+        foreach (var pier in piers)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(pier.DistanceTenthMm, nameof(piers));
+            ThrowIfOutsideTheMap(pier.Point);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pier.Cell.Value, CellCount, nameof(piers));
+        }
+
+        _piers[row] = piers.ToArray();
+        Revision++;
+    }
+
+    /// <summary>None for a section that was never given any.</summary>
+    public ReadOnlySpan<FootbridgePier> PiersOf(RoadSectionId id) => _piers[RowOf(_sections, id)].Span;
 
     /// <summary>Whether there is such a section and it is not in a final state.</summary>
     public bool HasLiveSection(RoadSectionId id) =>
@@ -153,6 +182,8 @@ public sealed partial class RoadNetwork
                 _replacements[row] = to;
             }
         }
+
+        Revision++;
     }
 
     /// <summary>The sections a road groups, in ascending id order.</summary>
@@ -174,6 +205,7 @@ public sealed partial class RoadNetwork
     public void Transition(RoadSectionId id, RoadSectionState target)
     {
         var row = RowOf(_sections, id);
+        var before = _conditions[row].State;
         var next = RoadSectionTransitions.Apply(_conditions[row], target);
 
         if (RoadSectionTransitions.IsFinal(next.State))
@@ -183,6 +215,11 @@ public sealed partial class RoadNetwork
 
         _conditions[row] = next;
         Revision++;
+        if (!RoadTerraformingRequest.AreDrawnTheSame(before, next.State))
+        {
+            _pieces?.Edit(id, _sectionData[row].Start, _sectionData[row].End);
+        }
+
         if (next.State != RoadSectionState.BeingReplaced)
         {
             _replacements[row] = default;
@@ -259,71 +296,10 @@ public sealed partial class RoadNetwork
             _chunks.Remove(id.Value);
         }
 
+        _pieces?.Edit(id, _sectionData[row].Start, _sectionData[row].End);
         _sections.MarkRemoved(row);
         _sections.Compact();
         Revision++;
-    }
-
-    /// <summary>The canonical export: tables in a fixed order, rows by id, no derived index.</summary>
-    public void WriteState<TContent>(ICanonicalWriter writer, IContentTable<TContent> types)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        TableExport.WriteOwnedRows(writer, _roads);
-        TableExport.WriteOwnedRows(writer, _nodes);
-        foreach (var node in _nodeData.Rows)
-        {
-            writer.Write(node.Position.X);
-            writer.Write(node.Position.Z);
-            writer.Write(node.HeightTenthMm);
-        }
-
-        TableExport.WriteOwnedRows(writer, _sections);
-        var typeIds = new int[_sections.Count];
-        for (var row = 0; row < typeIds.Length; row++)
-        {
-            typeIds[row] = _sectionData[row].TypeId;
-        }
-
-        ContentRefColumn.Write(writer, typeIds, types);
-        for (var row = 0; row < _sections.Count; row++)
-        {
-            Write(writer, _sectionData[row], _conditions[row]);
-            writer.Write(_workOrders[row].Value);
-            writer.Write(_replacements[row].Value);
-        }
-    }
-
-    private static void Write(ICanonicalWriter writer, in RoadSectionDraft data, RoadSectionCondition condition)
-    {
-        writer.Write(data.Road.Value);
-        writer.Write(data.Start.Value);
-        writer.Write(data.End.Value);
-        writer.Write(data.WidthMm);
-        writer.Write((byte)data.PlanMode);
-        writer.Write((byte)data.ProfileMode);
-        writer.Write((byte)condition.State);
-        writer.Write(condition.HasStarted);
-        writer.Write(condition.IsCut);
-        Write(writer, data.Stroke);
-    }
-
-    private static void Write(ICanonicalWriter writer, Stroke stroke)
-    {
-        writer.WriteCount(stroke.Points.Length);
-        foreach (var point in stroke.Points)
-        {
-            writer.Write(point.Position.X);
-            writer.Write(point.Position.Z);
-            writer.Write((byte)point.Anchor.Kind);
-            writer.Write(point.Anchor.EntityId);
-            writer.Write(point.HeightTenthMm.HasValue);
-            writer.Write(point.HeightTenthMm.GetValueOrDefault());
-        }
-
-        foreach (var primitive in stroke.Primitives)
-        {
-            writer.Write(primitive.SagittaMm);
-        }
     }
 
     private static int RowOf<TId>(EntityTable<TId> table, TId id)
@@ -342,8 +318,10 @@ public sealed partial class RoadNetwork
         _axes[row] = axis;
         _workOrders[row] = default;
         _replacements[row] = default;
+        _piers[row] = default;
         _chunks.Add(id.Value, axis);
         Revision++;
+        _pieces?.Edit(id, draft.Start, draft.End);
 
         return id;
     }
@@ -382,9 +360,11 @@ public sealed partial class RoadNetwork
         }
     }
 
+    private long CellCount => (_mapWidthMm / GridResolve.CellSizeMm) * (_mapDepthMm / GridResolve.CellSizeMm);
+
     private void ThrowIfOutsideTheMap(Mm2 point)
     {
-        if (point.X < 0 || point.Z < 0 || point.X > _mapWidthMm || point.Z > _mapDepthMm)
+        if (!IsOnTheMap(point))
         {
             throw new ArgumentOutOfRangeException(nameof(point), point, "The network leaves the map.");
         }

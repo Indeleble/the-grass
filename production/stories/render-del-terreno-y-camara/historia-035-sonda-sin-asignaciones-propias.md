@@ -1,7 +1,7 @@
 # Historia 035: Sonda sin asignaciones propias
 
 > **Épica**: render-del-terreno-y-camara (`production/epics/render-del-terreno-y-camara.md`)
-> **Estado**: Implementada (2026-12-19, r310; medida con carga, pendiente de remedir en reposo). Antes: Lista (1 archivo de producción, hasta 2, contados contra `main` en `ba1dad43` el 2026-12-18). Abierta por la revisión independiente de render (r295, hallazgo 9). Mejor después de la [033](historia-033-reloj-y-camara-sin-asignaciones-por-fotograma.md), para medir ya sin las reservas del reloj
+> **Estado**: Hecha (2026-12-26)
 > **Capa**: Presentación
 > **Tipo**: Integración
 > **Estimación**: S
@@ -70,3 +70,6 @@ Una pasada (r310, 2026-12-19), tras el filtro: `comprobar-premisas.ps1` sin hall
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2026-12-26 (cierre en lote) · **Evidencias**: 2026-12-26-bateria-b.md (commit 0d7a4b5f), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Sin parte visible; decisiones propias aceptadas por el usuario el 2026-12-26; bateria 2026-12-26-bateria-b (PASS).

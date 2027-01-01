@@ -16,17 +16,21 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "snap_distance_px", "max_snap_distance_m", "max_layout_m_per_px", "angle_step_deg",
+          "id", "snap_distance_px", "max_snap_distance_m", "max_layout_m_per_px", "min_selection_radius_px",
+          "angle_step_deg",
           "guide_distance_step_m", "auto_angle_snap_deg", "guide_visible_length_m", "auto_perpendicular_enabled",
           "height_step_m", "min_stroke_width_m", "max_stroke_width_m", "stroke_width_step_m",
           "default_trench_width_m", "default_trench_depth_m", "max_trench_depth_m", "min_area_m2",
-          "default_wall_material"
+          "default_wall_material", "plan_view", "magnet_view", "trench_view", "min_terrain_point_spacing_m",
+          "default_footbridge_end_height_m", "ditch_slope_step_m_m", "ditch_width_step_m", "ditch_depth_step_m",
+          "ditch_intake_step_m", "max_ditch_slope_m_m"
         ],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
           "snap_distance_px": { "type": "number", "minimum": 4, "maximum": 40, "x-class": "natural" },
           "max_snap_distance_m": { "type": "number", "minimum": 2, "maximum": 20, "x-class": "natural" },
           "max_layout_m_per_px": { "type": "number", "minimum": 0.2, "maximum": 5, "x-class": "natural" },
+          "min_selection_radius_px": { "type": "number", "minimum": 4, "maximum": 20, "x-class": "natural" },
           "angle_step_deg": { "type": "number", "minimum": 1, "maximum": 45, "x-class": "natural" },
           "guide_distance_step_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
           "auto_angle_snap_deg": { "type": "number", "minimum": 0, "maximum": 10, "x-class": "natural" },
@@ -40,7 +44,87 @@
           "default_trench_depth_m": { "type": "number", "minimum": 0.05, "maximum": 20, "x-class": "natural" },
           "max_trench_depth_m": { "type": "number", "minimum": 0.05, "maximum": 20, "x-class": "natural" },
           "min_area_m2": { "type": "number", "minimum": 1, "maximum": 50, "x-class": "natural" },
-          "default_wall_material": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+          "default_wall_material": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "min_terrain_point_spacing_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+          "default_footbridge_end_height_m": { "type": "number", "minimum": 0, "maximum": 3, "x-class": "natural" },
+          "ditch_slope_step_m_m": { "type": "number", "minimum": 0.0001, "maximum": 0.01, "x-class": "natural" },
+          "ditch_width_step_m": { "type": "number", "minimum": 0.01, "maximum": 0.2, "x-class": "natural" },
+          "ditch_depth_step_m": { "type": "number", "minimum": 0.01, "maximum": 0.2, "x-class": "natural" },
+          "ditch_intake_step_m": { "type": "number", "minimum": 0.01, "maximum": 0.2, "x-class": "natural" },
+          "max_ditch_slope_m_m": { "type": "number", "minimum": 0, "maximum": 0.05, "x-class": "natural" },
+          "plan_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unknown_colour", "buildable_colour", "adjusted_colour", "not_buildable_colour", "changing_colour",
+              "plan_opacity", "border_shade", "pattern_shade", "pattern_tile_m", "pattern_min_tile_px",
+              "ghost_border_opacity",
+              "pending_opacity_factor", "label_lift_m", "label_pixel_size_ratio", "label_font_size_px", "label_outline_px",
+              "orbit_mark_colour", "orbit_mark_opacity", "orbit_mark_radius_px", "orbit_mark_thickness_ratio",
+              "dash_length_m", "dash_gap_m"
+            ],
+            "properties": {
+              "unknown_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "buildable_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "adjusted_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "not_buildable_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "changing_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "plan_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "border_shade": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+              "pattern_shade": { "type": "number", "minimum": 0, "maximum": 1, "x-class": "natural" },
+              "pattern_tile_m": { "type": "number", "minimum": 0.1, "maximum": 10, "x-class": "natural" },
+              "pattern_min_tile_px": { "type": "number", "minimum": 4, "maximum": 64, "x-class": "natural" },
+              "ghost_border_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "pending_opacity_factor": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "label_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
+              "label_pixel_size_ratio": { "type": "number", "minimum": 0.0001, "maximum": 0.01, "x-class": "natural" },
+              "label_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
+              "label_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },
+              "orbit_mark_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "orbit_mark_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "orbit_mark_radius_px": { "type": "number", "minimum": 4, "maximum": 100, "x-class": "natural" },
+              "orbit_mark_thickness_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "dash_length_m": { "type": "number", "minimum": 0.1, "maximum": 5, "x-class": "natural" },
+              "dash_gap_m": { "type": "number", "minimum": 0.05, "maximum": 5, "x-class": "natural" }
+            }
+          },
+          "magnet_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ring_colour", "ring_opacity", "ring_width_ratio", "icon_colour", "refused_icon_colour", "icon_lift_m",
+              "icon_size_ratio", "label_pixel_size_ratio", "label_font_size_px", "label_outline_px", "label_offset_px"
+            ],
+            "properties": {
+              "ring_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "ring_opacity": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "x-class": "natural" },
+              "ring_width_ratio": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1, "x-class": "natural" },
+              "icon_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "refused_icon_colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "icon_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
+              "icon_size_ratio": { "type": "number", "minimum": 0.005, "maximum": 0.2, "x-class": "natural" },
+              "label_pixel_size_ratio": { "type": "number", "minimum": 0.0001, "maximum": 0.01, "x-class": "natural" },
+              "label_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
+              "label_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },
+              "label_offset_px": { "type": "integer", "minimum": 0, "maximum": 500, "x-class": "natural" }
+            }
+          },
+          "trench_view": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "warning_lift_m", "warning_pixel_size_ratio", "warning_font_size_px", "warning_outline_px",
+              "cursor_offset_px", "cursor_outline_px"
+            ],
+            "properties": {
+              "warning_lift_m": { "type": "number", "minimum": 0, "maximum": 20, "x-class": "natural" },
+              "warning_pixel_size_ratio": { "type": "number", "minimum": 0.0001, "maximum": 0.01, "x-class": "natural" },
+              "warning_font_size_px": { "type": "integer", "minimum": 8, "maximum": 128, "x-class": "natural" },
+              "warning_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" },
+              "cursor_offset_px": { "type": "integer", "minimum": 0, "maximum": 200, "x-class": "natural" },
+              "cursor_outline_px": { "type": "integer", "minimum": 0, "maximum": 64, "x-class": "natural" }
+            }
+          }
         }
       }
     }

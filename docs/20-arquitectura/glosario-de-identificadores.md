@@ -298,9 +298,11 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `ancho_talud_max_m` (de terraformación) | `max_batter_width_m` | T |
 | `ancho_cauce_m` (de hidrología) | `channel_width_m` | C |
 | `ancho_rambla_max_m` (de hidrología) | `max_wadi_width_m` | C |
-| `ancho_acequia_m` (de obras hidráulicas) | `ditch_width_m` | E |
+| `ancho_min_acequia_m` / `ancho_max_acequia_m` / `ancho_defecto_acequia_m` (de obras hidráulicas; 2026-12-29, sustituyen a `ancho_acequia_m`, `ditch_width_m`) | `min_ditch_width_m` / `max_ditch_width_m` / `default_ditch_width_m` | E |
+| `paso_ancho_acequia_m` | `ditch_width_step_m` | E |
 | `separacion_pilares_m` | `pillar_spacing_m` | C, T |
 | `separacion_bordes_min_m` | `min_edge_spacing_m` | T |
+| `separacion_puntos_terreno_min_m` | `min_terrain_point_spacing_m` | historia 091 de herramientas de trazado |
 | `radio_rescate_max_m` | `max_rescue_radius_m` | C |
 | `longitud_visible_guia_m` | `guide_visible_length_m` | T, E |
 | `paso_distancia_guia_m` | `guide_distance_step_m` | T, E |
@@ -324,14 +326,29 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | acciones de la herramienta de terreno: excavar / rellenar / muro (088a) | `terrain_excavate` / `terrain_fill` / `terrain_wall` | T |
 | acciones de paso de altura: subir / bajar (088a) | `height_step_up` / `height_step_down` | T |
 | acciones de ancho de trazo: rueda / subir / bajar (088a) | `stroke_width_wheel` / `stroke_width_up` / `stroke_width_down` | T |
+| acción de cancelar el último encargo de la herramienta (088d3b3) | `cancel_last_order` | T |
 | `altura_max_shaduf_m` (de obras hidráulicas) | `max_shaduf_lift_height_m` | E |
 | `altura_vertido_m` (de obras hidráulicas) | `discharge_height_m` | E |
 | `margen_propuesta_pasarela_m` | `footbridge_proposal_margin_m` | T |
 | `profundidad_vadeable_max_m` | `max_wading_depth_m` | C, T |
-| `profundidad_visible_min_m` (de hidrología) | `min_visible_depth_m` | C, T, E |
+| `profundidad_visible_min_m` (de hidrología) | `visible_min_depth_m` | C, T, E |
+| `profundidad_bajo_agua_min_m` (de terraformación) | `underwater_min_depth_m` | C, T, E |
 | `profundidad_cauce_m` (de hidrología) | `channel_depth_m` | C |
 | `profundidad_rambla_m` (de hidrología) | `wadi_depth_m` | C |
-| `profundidad_acequia_m` / `profundidad_max_acequia_m` (de obras hidráulicas) | `ditch_depth_m` / `max_ditch_depth_m` | E |
+| `profundidad_min_acequia_m` / `profundidad_elegible_max_acequia_m` / `profundidad_defecto_acequia_m` (de obras hidráulicas; 2026-12-29, sustituyen a `profundidad_acequia_m`, `ditch_depth_m`) | `min_ditch_depth_m` / `max_chosen_ditch_depth_m` / `default_ditch_depth_m` | E |
+| `profundidad_max_acequia_m` (de obras hidráulicas; tope del corte) | `max_ditch_depth_m` | E |
+| `profundidad_toma_min_m` (de obras hidráulicas) | `min_ditch_intake_depth_m` | E |
+| `paso_profundidad_acequia_m` / `paso_toma_acequia_m` | `ditch_depth_step_m` / `ditch_intake_step_m` | E |
+| tabla de tipos de acequia (obras hidráulicas 001; 035) | `ditch_types`, con el id `earth` (hasta la 035, `narrow` y `wide`) | C |
+| boca de una acequia (obras hidráulicas 037 y 044) | `mouth` | C |
+| rechazo por acequia más honda que su tope (obras hidráulicas 003) | `ditch_too_deep` | C |
+| comando de construir una acequia (obras hidráulicas 005) | `ditches.build` | C |
+| rechazos al construir una acequia (obras hidráulicas 005) | `ditch_face_under_works`, `ditch_face_in_wall`, `ditch_face_occupied`, `ditch_face_in_stockpile` (058b), `ditch_without_faces`, `ditch_negative_slope`, `ditch_fixed_beds_unsupported` | C |
+| rechazos del tamaño y la toma de una acequia (obras hidráulicas 040) | `ditch_width_out_of_range`, `ditch_depth_out_of_range`, `ditch_intake_out_of_range`, `ditch_mouth_without_hole` | C |
+| extremo abierto: la cara por la que una acequia desagua (obras hidráulicas 046) | `open_end` | C |
+| orden para cambiar la apertura de una compuerta (propuesto, acequias que riegan 006) | `gates.set_opening` | C |
+| rechazos al poner una compuerta: ya hay una / no hay acequia (propuesto, acequias que riegan 004) | `gate_already_there`, `no_ditch_here` | C |
+| tipo de acequia de piedra, en `ditch_types` (propuesto, acequias que riegan 033) | `stone` | C |
 | `profundidad_pozo_m` (de obras hidráulicas) | `well_depth_m` | E |
 | `desnivel_max_huella_m` (de edificios) | `max_footprint_height_difference_m` | E |
 | `histeresis_agua_m` | `water_hysteresis_m` | C, T |
@@ -399,6 +416,9 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | `activacion_automatica_perpendicular` | `auto_perpendicular_enabled` | T, E |
 | `umbral_arrastre_px` (de cámara y controles) | `drag_threshold_px` | T |
 | `area_min_m2` | `min_area_m2` | T, E |
+| `radio_seleccion_min_px` (de cámara y controles; 139) | `min_selection_radius_px` | T, E |
+| contexto de controles de Editar (139) | `edit` | T |
+| acción de borrar el nodo o el tramo seleccionado (139) | `edit_delete` | T |
 
 **Retirados por las especificaciones, no usar ni traducir:** `profundidad_hondonada_min_m`, `luz_pasarela_max_m`, `longitud_vado_max_m`, `altura_pasarela_min_m` y `altura_pasarela_max_m`.
 
@@ -435,6 +455,7 @@ Recogidos del código, de `data/` y de las notas de las historias. Los marcados 
 | Qué es | Identificador | Origen |
 |---|---|---|
 | tabla de tipos de camino | `road_types` | `data/logistics/roads/types.jsonc` |
+| sección del guardado de las acequias | `ditches` | `src/Simulation/HydraulicWorks/` |
 | parámetros de desplazamiento, uso, barro y pasarela | `road_movement` | `data/logistics/roads/movement.jsonc` |
 | tabla de factor de superficie campo a través, con id = sustrato | `road_surfaces` (campo `surface_factor`) | `data/logistics/roads/surfaces.jsonc`; sustituye a `substrate_surface_factor` |
 | límites de caminos | `road_limits` | `data/logistics/roads/limits.jsonc` |
@@ -482,12 +503,13 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 | proceso del agua de cada sitio de camino (con histéresis y cadencia) | `roads.site_water` | código (caminos 023) |
 | nota del plano: sitio intransitable ahora | `impassable_now` | código (caminos 023) |
 | editar un camino | `roads.move_node`, `roads.split_section`, `roads.delete_segment`, `roads.dismantle` | código (caminos 011); se registran en el montaje 019 |
+| borrar varios tramos, todos o ninguno | `roads.delete_segments` | herramientas 137 |
 | borrar una curva generada entera (provisional) | `roads.delete_curve` | herramientas 080; ADR-0016, nota del 2026-12-22 |
 | comando y proceso de rescate (propuesto) | `roads.rescue` | caminos 020 |
 | procesos de caminos (propuesto) | `roads.daily`, `roads.route_grid` | caminos 014 a 016 |
-| confirmar un encargo de terraformación (versión 6: muros de contención; en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero; y la huella de lo visto, `WorkOrderFingerprint`, opcional) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1, 019-3 y herramientas 093) |
+| confirmar un encargo de terraformación (versión 9: muros de contención, con el largo opcional de la línea de cada uno; forma de lo excavado, `ExcavationShape`, en el encargo y en cada parte; en `Batch`, las demás partes `WorkOrderPart` de un lote que se valida entero; y la huella de lo visto, `WorkOrderFingerprint`, opcional) | `terraforming.confirm` | código (terraformación 007, 012-1, 019-1, 019-3 y herramientas 093 y terraformación 050) |
 | colocar un acopio / dar por preparado / recibir material / vaciar / retirar | `terraforming.place_stockpile`, `terraforming.prepare_stockpile`, `terraforming.stockpile_receive`, `terraforming.empty_stockpile`, `terraforming.retire_stockpile` | código |
-| reservar la tierra de los rellenos / liberar la de un relleno parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
+| reservar la tierra de los rellenos / liberar la tierra o la piedra de un tramo parado | `terraforming.reserve_earth`, `terraforming.release_stalled_earth` | código |
 | sistema del estado de los acopios | `world.terraforming.stockpiles` | código |
 | bit de ocupación de una celda cerrada al paso | `NoWalking` (`CellOccupancy`) | código |
 | demoler un muro | `terraforming.demolish_wall` | código (terraformación 012b) |
@@ -501,7 +523,7 @@ Estos nombres de `data/` no coinciden con las filas de «Caminos y trazado». Ma
 
 ### Motivos de los evaluadores y rechazos (2026-12-13, del código)
 
-Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 7):
+Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 a 12; los 9 a 11, en la tabla siguiente):
 
 | Qué es | Identificador |
 |---|---|
@@ -513,13 +535,14 @@ Motivos de rechazo de `terraforming.confirm` (`WorkOrderRejections`, códigos 1 
 | pendiente excesiva (la misma que la fila `talud` de «Motivos, avisos y notas») | `slope_too_steep` |
 | el material de un muro no existe (`UnknownWallMaterial`, código 7) | `unknown_wall_material` |
 | el encargo quita el apoyo a un muro o una pared de roca (`WallWithoutSupport`, código 8) | `wall_without_support` |
+| el encargo está mal formado y el comando no se puede enviar: nada trazado, celdas repetidas, muro sin celdas u orientación, altura y coronación a la vez (`MalformedOrder`, código 12; sin texto propio) | `malformed_order` |
 
 Motivos de los muros editables y apilados (propuestos, terraformación 027 a 035):
 
 | Qué es | Identificador |
 |---|---|
 | la altura pedida o la de la pila pasa del máximo del material | `wall_too_high` |
-| bajar un muro dejaría algún segmento a 0 (D96, terraformación 032-1) | `wall_too_low` |
+| bajar un muro dejaría algún segmento a 0 (D96, terraformación 032-1); en el encargo, altura 0 o menor, o línea de menos de 1 mm por celda | `wall_too_low` |
 | muro nuevo sobre las celdas de otro | `cell_already_walled` |
 | piedra apilada sobre madera | `stone_over_wood` |
 | editar o demoler un segmento que sostiene otro muro | `wall_carries_load` |
@@ -529,7 +552,7 @@ Motivos «no construible» del evaluador de caminos (`RoadPlanReasons`, del cód
 | Qué es | Identificador |
 |---|---|
 | terraformación no admite las obras de tierra del tramo (parámetro: su motivo) | `earthworks_rejected` |
-| unión en T o en X sobre un tramo con la obra sin terminar (parámetro: tramo) | `unfinished_road` |
+| unión en T o en X sobre un tramo con la obra empezada o bloqueada, o sobre la obra nueva de un tramo En reemplazo; sin empezar, se parte (parámetro: tramo) | `unfinished_road` |
 | unión sobre un tramo En reemplazo, o en un nodo cuyo único tramo vivo lo es (parámetro: tramo En reemplazo; texto `tools.reason.road_being_replaced`) | `road_being_replaced` |
 | el eje se sale del mapa | `off_map` |
 
@@ -577,6 +600,20 @@ Claves que escribirá la historia 015a de render-del-terreno-y-camara; todavía 
 | puerto ausente: agua para beber de necesidades (propuesto; hoy `water`) | `needs_water_source` (montaje 018) |
 | sección del registro de órdenes en el guardado | `command-log` |
 | autoload de `Game` que monta la partida (propuesto) | `SessionHost` (montaje 013) |
+
+## Comida que se estropea y nopal (propuesto, 2026-12-30)
+De las especificaciones aprobadas; todavía sin código ni datos. Épica: `production/epics/comida-y-nopal.md`.
+
+| Qué es | Identificador | Origen |
+|---|---|---|
+| vida media de un recurso (días) / factor de la condición de guarda | `half_life_days` / `storage_life_factor` | recursos, regla 11; almacenamiento |
+| tuna / tuna seca (la planta es `prickly_pear`) | `prickly_pear_fruit` / `dried_prickly_pear` | recursos, regla 12 |
+| proceso de secar la tuna | `dry_prickly_pear` | procesos, regla 14 |
+| despensa / secadero (subzona) | `pantry` / `drying_yard` | edificios, regla 2; zonas |
+| zona de desbroce / tipo de trabajo de retirar plantas | `clearing` / `clear_plants` | zonas, regla 14; recolección |
+| dispersión lejana por fruta no cosechada | `fruit_kg_per_far_seed`, `far_dispersal_radius_m`, `far_establishment_probability` | vegetación, regla 28 |
+| plaga del nopal | `pest_radius_m`, `pest_min_hosts`, `pest_host_share`, `pest_annual_probability`, `pest_years_to_kill`, `pest_spread_m` | vegetación, regla 30 |
+| propósitos de azar | `vegetation.far_dispersal`, `vegetation.prickly_pear_pest` | vegetación, reglas 28 y 30 |
 
 ## Preguntas abiertas
 

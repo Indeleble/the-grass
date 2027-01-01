@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.Publication;
@@ -22,17 +21,54 @@ public sealed record TerrainToolWorld(
     TerraformingPlanEvaluator Evaluator, Func<WorldCapture, IWorldReaders> ReadersOf, GridShape Shape,
     double MaxBatterWidthM)
 {
-    /// <summary>Where a query runs; each of the two queries of the tool asks for its own.</summary>
-    public Func<IPreviewExecutor> NewExecutor { get; init; } = () => new ThreadPreviewExecutor();
+    /// <summary>Where a query runs; each of the two queries of the tool asks for its own. The controller needs it.
+    /// </summary>
+    public Func<IPreviewExecutor>? NewExecutor { get; init; }
 }
 
 /// <summary>What the terrain tool holds of the player: the plan, the trench options and the sub-tool.</summary>
-public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOptions Options);
+public sealed record TerrainTool(ToolPlan Plan, TrenchOptions Trench, ToolOptions Options)
+{
+    /// <summary>The options of the areas to fill; null while the game has not mounted them.</summary>
+    public FillOptions? Fill { get; init; }
+
+    /// <summary>The options of the free wall; null while the game has not mounted them.</summary>
+    public WallOptions? Wall { get; init; }
+
+    /// <summary>The plan of some strokes, all of one sub-tool: a free wall, a fill of areas or an excavation of lines;
+    /// null with none.</summary>
+    internal TerraformingPlan? PlanOf(IReadOnlyList<PlanStroke> strokes)
+    {
+        if (strokes.Count == 0)
+        {
+            return null;
+        }
+
+        if (strokes[0].SubTool == SubTool.Wall)
+        {
+            // Only the wall options draw strokes of wall, so they are here.
+            return new(
+                TerraformingAction.FreeWall, TerraformingForm.Line, [.. strokes.Select(WallOptions.StrokeOf)],
+                Wall!.Material, Wall.Height);
+        }
+
+        return IsArea(strokes[0])
+            ? new(TerraformingAction.Fill, TerraformingForm.Area, [.. strokes.Select(AreaOf)])
+            : new(TerraformingAction.Excavate, TerraformingForm.Line, [.. strokes.Select(Trench.StrokeOf)]);
+    }
+
+    /// <summary>Only an area has a target level.</summary>
+    internal static bool IsArea(PlanStroke stroke) => stroke.Level is not null;
+
+    private static TerraformingStroke AreaOf(PlanStroke area) =>
+        new([.. area.Points], 0, area.Level.GetValueOrDefault());
+}
 
 /// <summary>
-/// Joins what the terrain tool needs to show and confirm a trench (story 088b): it turns the strokes of the plan into a
-/// <see cref="TerraformingPlan"/>, evaluates it against the capture of the latest publication, keeps only the answer of
-/// the plan it has now, and confirms revalidating it (tools rules 4 and 8). It belongs to the view thread.
+/// Joins what the terrain tool needs to show and confirm a trench or a fill (stories 088b and 089b2): it turns the
+/// strokes of the plan into a <see cref="TerraformingPlan"/>, evaluates it against the capture of the latest
+/// publication, keeps only the answer of the plan it has now, and confirms revalidating it (tools rules 4 and 8), with
+/// any sub-tool: the button acts on the plan that is seen. It belongs to the view thread.
 /// </summary>
 public sealed class TerrainPlanController
 {
@@ -54,7 +90,7 @@ public sealed class TerrainPlanController
 
     // The strokes of the plan and their chunks, kept for the version they were worked out for.
     private int _strokesVersion = -1;
-    private ImmutableArray<ImmutableArray<Mm2>> _strokes = [];
+    private ImmutableArray<PlanStroke> _strokes = [];
     private ImmutableArray<int> _chunks = [];
 
     public TerrainPlanController(TerrainTool tool, CaptureBuilder capture, OrderTracker orders, TerrainToolWorld world)
@@ -63,23 +99,29 @@ public sealed class TerrainPlanController
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(world);
+        var newExecutor = world.NewExecutor
+            ?? throw new ArgumentException("The terrain world needs an executor.", nameof(world));
         (_tool, _capture, _world, Orders) = (tool, capture, world, orders);
-        _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
-        var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, world.NewExecutor());
+        _seen = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
+        var revalidation = new PreviewQuery<TerraformingPlan>(world.Evaluator, newExecutor());
         _confirmation = new TerrainConfirmation(this, _seen, revalidation, world.Evaluator);
+        Cancellation = new TerrainOrderCancel(orders, () => _confirmation.IsRevalidating);
     }
 
     public ToolPlan Plan => _tool.Plan;
 
+    /// <summary>The way out of the last order accepted.</summary>
+    public TerrainOrderCancel Cancellation { get; }
+
     internal OrderTracker Orders { get; }
 
-    /// <summary>Only the excavation draws a plan until the other sub-tools come (089b, 088d).</summary>
-    private bool Excavates => _tool.Options.SubTool == SubTool.Excavate;
+    public bool HasEvaluatedPlan => !Strokes().IsEmpty;
 
-    /// <summary>The version of the plan the tool evaluates and declares; -1 with a sub-tool that has no plan.</summary>
-    internal int PlanStamp => Excavates ? Plan.Version : -1;
+    /// <summary>The class of the plan: that of what it holds, or of the sub-tool chosen while it is empty. A click of
+    /// another sub-tool does not add to it.</summary>
+    public SubTool PlanSubTool => Plan.SubTool ?? _tool.Options.SubTool;
 
-    public bool HasEvaluatedPlan => Excavates && !Strokes().IsEmpty;
+    internal TerrainTool Tool => _tool;
 
     /// <summary>The answer to the plan as it is now; null while it is not here.</summary>
     public PreviewResult? View =>
@@ -113,9 +155,14 @@ public sealed class TerrainPlanController
         _seen.Collect();
     }
 
-    /// <summary>Takes the revalidation of a confirmed plan and the orders that came back: what the frame of a closed
-    /// tool still does.</summary>
-    public void PollConfirmation() => _confirmation.Poll();
+    /// <summary>Takes the revalidation of a confirmed plan, the orders that came back and an answer on its way when the
+    /// tool was left: what the frame of a closed tool still does.</summary>
+    public void PollConfirmation()
+    {
+        _seen.Collect();
+        _confirmation.Poll();
+        Cancellation.Poll(Plan.Version);
+    }
 
     /// <summary>The view took a publication: what the plan is evaluated against may have changed.</summary>
     /// <param name="builtFor">The region of the tool the publication was built for.</param>
@@ -126,18 +173,20 @@ public sealed class TerrainPlanController
     }
 
     /// <summary>What the orders of the player became; every publication, also with the tool closed.</summary>
-    public void ReadOrders(StepPublication publication) => Orders.Read(publication);
+    public void ReadOrders(StepPublication publication)
+    {
+        Orders.Read(publication);
+        Cancellation.Read(publication);
+    }
 
     public void Confirm()
     {
-        if (Excavates)
-        {
-            _confirmation.Confirm();
-        }
+        Cancellation.Forget();
+        _confirmation.Confirm();
     }
 
-    /// <returns>The region of the plan, so that the replica receives it: the chunks of its band and of its widest
-    /// banks, and the margin of the capture around them. It also leaves it in the capture builder.</returns>
+    /// <returns>The region of the plan, so that the replica receives it: the chunks of its bands and areas and of its
+    /// widest banks, and the margin of the capture around them. It also leaves it in the capture builder.</returns>
     public ImmutableArray<int> DeclareRegion()
     {
         _ = Strokes();
@@ -146,15 +195,8 @@ public sealed class TerrainPlanController
         return _region;
     }
 
-    /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to dig.</summary>
-    internal TerraformingPlan? Assemble()
-    {
-        var strokes = Strokes();
-        return strokes.IsEmpty
-            ? null
-            : new TerraformingPlan(
-                TerraformingAction.Excavate, TerraformingForm.Line, strokes, _tool.Trench.WidthMm, _tool.Trench.Depth);
-    }
+    /// <summary>The plan of the strokes as they are now, the one in progress included; null with nothing to do.</summary>
+    internal TerraformingPlan? Assemble() => _tool.PlanOf(Strokes());
 
     // With no capture possible the query still runs and fails with the reason: never an evaluation over missing data.
     internal PreviewCapture LatestCapture()
@@ -195,14 +237,15 @@ public sealed class TerrainPlanController
         return true;
     }
 
-    // [PREGUNTA: aplicada la recomendada] A stroke of one point is not yet a polyline: it is not evaluated, so the
-    // first click does not show a plan that digs nothing. Its chunks are declared, to have them when the second comes.
-    private ImmutableArray<ImmutableArray<Mm2>> Strokes()
+    // [PREGUNTA: aplicada la recomendada] What finishing would drop, a line of one point or an area too small, is not
+    // evaluated, so the first click does not show a plan that does nothing. Its chunks are declared, to have them when
+    // the next point comes.
+    private ImmutableArray<PlanStroke> Strokes()
     {
         if (_strokesVersion != Plan.Version)
         {
             var seen = PlanConfirmation.StrokesSeen(Plan);
-            _strokes = [.. seen.Where(stroke => stroke.Points.Count > 1).Select(stroke => stroke.Points.ToImmutableArray())];
+            _strokes = [.. seen.Where(Plan.WouldKeep)];
             _chunks = ChunksOf(seen);
             _strokesVersion = Plan.Version;
         }
@@ -210,29 +253,43 @@ public sealed class TerrainPlanController
         return _strokes;
     }
 
-    // The chunks of the box of each stroke, widened by all a query may read around it: half the width of the band,
-    // the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
+    // All a query may read around the strokes: half the width of the widest band, of a stroke or of what is about to be
+    // drawn, the widest bank and one cell more, as the evaluator reads a cell before it sees that it is too far.
     private ImmutableArray<int> ChunksOf(IReadOnlyList<PlanStroke> strokes)
     {
         var chunks = new SortedSet<int>();
-        var reach = (_tool.Trench.WidthMm / 2) + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000)
-            + GridResolve.CellSizeMm;
-        var shape = _world.Shape;
-        var side = shape.ChunkSideCells * GridResolve.CellSizeMm;
-        foreach (var points in strokes.Select(stroke => stroke.Points))
+        var widthMm = strokes.Max(stroke => stroke.Size?.WidthMm) ?? 0;
+        var reach = _capture.ReachBeyondMargin((Math.Max(widthMm, _tool.Trench.WidthMm) / 2)
+            + (int)Math.Ceiling(_world.MaxBatterWidthM * 1000) + GridResolve.CellSizeMm);
+        foreach (var stroke in strokes)
         {
-            var (firstX, lastX) = Span(points.Min(point => point.X), points.Max(point => point.X), shape.ChunksX);
-            var (firstZ, lastZ) = Span(points.Min(point => point.Z), points.Max(point => point.Z), shape.ChunksZ);
-            for (var z = firstZ; z <= lastZ; z++)
+            if (TerrainTool.IsArea(stroke))
             {
-                chunks.UnionWith(Enumerable.Range((z * shape.ChunksX) + firstX, lastX - firstX + 1));
+                AddBox(chunks, stroke.Points, reach);
+            }
+            else
+            {
+                AddAlong(chunks, stroke.Points, reach);
             }
         }
 
         return [.. chunks];
+    }
 
-        (int First, int Last) Span(int min, int max, int count) =>
-            (Math.Clamp((min - reach) / side, 0, count - 1), Math.Clamp((max + reach) / side, 0, count - 1));
+    // An area is read inside too: the whole box around it.
+    private void AddBox(SortedSet<int> chunks, IReadOnlyList<Mm2> points, int reachMm)
+    {
+        var least = new Mm2(points.Min(point => point.X), points.Min(point => point.Z));
+        var most = new Mm2(points.Max(point => point.X), points.Max(point => point.Z));
+        ChunkBoxes.Add(chunks, _world.Shape, least, most, reachMm);
+    }
+
+    private void AddAlong(SortedSet<int> chunks, IReadOnlyList<Mm2> points, int reachMm)
+    {
+        for (var index = 0; index < points.Count; index++)
+        {
+            ChunkBoxes.AddAlong(chunks, _world.Shape, points[Math.Max(0, index - 1)], points[index], reachMm);
+        }
     }
 
     // What a query reads when there is no capture: the evaluator reads the ground first and fails with the reason.
@@ -242,182 +299,4 @@ public sealed class TerrainPlanController
 
         public ITerrainReader Terrain => throw new InvalidOperationException(reason);
     }
-}
-
-/// <summary>
-/// Confirms the trench: revalidates it and sends its order, and gives the plan back if the owner turns it down (tools
-/// rules 4 and 8). The same pattern as <see cref="PlanConfirmation"/>, which is tied to the roads plan.
-/// </summary>
-internal sealed class TerrainConfirmation(
-    TerrainPlanController controller,
-    PreviewQuery<TerraformingPlan> seen,
-    PreviewQuery<TerraformingPlan> revalidation,
-    TerraformingPlanEvaluator evaluator)
-{
-    // What a confirmation waits for: the plan sent to revalidate, what it reads and what the player saw of it.
-    private sealed record Pending(long Version, PreviewResult? Seen, TerraformingPlan Plan, IWorldReaders Readers);
-
-    // The strokes of each order in the queue, so that a plan can come back; the ticket of each is at the same index.
-    private readonly List<IReadOnlyList<PlanStroke>> _queued = [];
-    private readonly List<CommandTicket> _queuedTickets = [];
-    private Pending? _pending;
-    private ConfirmationOutcome? _outcome;
-    private long _ordersGiven;
-
-    private ToolPlan Plan => controller.Plan;
-
-    public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _queued;
-
-    public long QueuedVersion { get; private set; }
-
-    public ConfirmationOutcome? Outcome => _outcome is { } outcome && outcome.PlanVersion == Plan.Version ? outcome : null;
-
-    /// <summary>Finishes the stroke in progress, and revalidates unless the view already shows a problem.</summary>
-    public void Confirm()
-    {
-        if (_pending is not null)
-        {
-            return;
-        }
-
-        _outcome = null;
-
-        // What the player saw is the preview from before the stroke in progress is finished, as with the roads.
-        var shown = seen.Current is { Succeeded: true } current && current.Version == Plan.Version ? current : null;
-        Plan.FinishStroke();
-        if (controller.Assemble() is not { } plan)
-        {
-            return;
-        }
-
-        var problems = shown?.Evaluation is { } evaluation
-            ? evaluation.Parts.Count(part => part.Class == PlanPartClass.NotBuildable)
-            : 0;
-        if (problems > 0)
-        {
-            _outcome = new(ConfirmationResult.Problems, Plan.Version)
-            {
-                ProblemCount = problems,
-                Position = StartOf(plan, FirstProblem(shown!.Evaluation!)),
-            };
-            return;
-        }
-
-        var capture = controller.LatestCapture();
-        _pending = new Pending(Plan.Version, shown, plan, capture.Readers);
-        revalidation.Request(TerrainPlanController.ToolId, Plan.Version, plan, capture);
-    }
-
-    /// <summary>Called every frame: takes the revalidation and the orders that left the queue.</summary>
-    public void Poll()
-    {
-        // Only an order of this tool can come back, so a frame with none sent asks the tracker for nothing.
-        if (_queued.Count > 0)
-        {
-            TakeBackSettledOrders();
-        }
-
-        if (_pending is not { } pending)
-        {
-            return;
-        }
-
-        revalidation.Collect();
-        if (revalidation.IsCalculating)
-        {
-            return;
-        }
-
-        _pending = null;
-        if (Plan.Version == pending.Version && revalidation.LastReceived is { } answer
-            && answer.Version == pending.Version)
-        {
-            Settle(pending, answer);
-        }
-    }
-
-    private void Settle(Pending pending, PreviewResult answer)
-    {
-        if (!answer.Succeeded)
-        {
-            _outcome = new(ConfirmationResult.QueryFailed, pending.Version);
-        }
-        else if (pending.Seen is null)
-        {
-            _outcome = new(ConfirmationResult.NotSeen, pending.Version);
-        }
-        else if (pending.Seen.Fingerprint.Matches(answer.Fingerprint))
-        {
-            Send(pending, answer.Evaluation!.OrderFingerprint);
-        }
-        else
-        {
-            var part = FirstDifference(pending.Seen.Evaluation!, answer.Evaluation!);
-            _outcome = new(ConfirmationResult.Differs, pending.Version)
-            {
-                PartIndex = part,
-                Position = part is { } index ? StartOf(pending.Plan, index) : null,
-            };
-        }
-    }
-
-    private void Send(Pending pending, PlanFingerprint revalidated)
-    {
-        var command = evaluator.CommandOf(pending.Plan, pending.Readers, revalidated);
-        var ticket = controller.Orders.Submit(in command, new OrderLabel(TerrainPlanController.ToolId, ++_ordersGiven));
-        _queued.Add([.. Plan.Strokes]);
-        _queuedTickets.Add(ticket);
-        QueuedVersion++;
-        Plan.TryDiscard(confirmed: true);
-        _outcome = new(ConfirmationResult.Sent, Plan.Version);
-    }
-
-    private void TakeBackSettledOrders()
-    {
-        foreach (var order in controller.Orders.TakeSettled(TerrainPlanController.ToolId))
-        {
-            var index = _queuedTickets.IndexOf(order.Ticket);
-            if (index < 0)
-            {
-                continue;
-            }
-
-            var strokes = _queued[index];
-            _queued.RemoveAt(index);
-            _queuedTickets.RemoveAt(index);
-            QueuedVersion++;
-            if (order.State == OrderState.Applied)
-            {
-                continue;
-            }
-
-            Plan.Return(strokes);
-            _outcome = new(ConfirmationResult.Returned, Plan.Version) { Reason = order.Reason };
-        }
-    }
-
-    private static Mm2? StartOf(TerraformingPlan plan, int part) =>
-        part < plan.Strokes.Length ? plan.Strokes[part][0] : null;
-
-    private static int FirstProblem(PlanEvaluation evaluation) =>
-        Enumerable.Range(0, evaluation.Parts.Count)
-            .First(i => evaluation.Parts[i].Class == PlanPartClass.NotBuildable);
-
-    // Class and codes, as the fingerprint reads them; null if only the cost, or the number of parts, differs.
-    private static int? FirstDifference(PlanEvaluation before, PlanEvaluation now)
-    {
-        var shared = Math.Min(before.Parts.Count, now.Parts.Count);
-        for (var i = 0; i < shared; i++)
-        {
-            if (before.Parts[i].Class != now.Parts[i].Class || CodesOf(before.Parts[i]) != CodesOf(now.Parts[i]))
-            {
-                return i;
-            }
-        }
-
-        return before.Parts.Count == now.Parts.Count ? null : shared;
-    }
-
-    private static string CodesOf(PlanPart part) =>
-        string.Join('|', part.Reasons.Select(reason => reason.Code).Order(StringComparer.Ordinal));
 }

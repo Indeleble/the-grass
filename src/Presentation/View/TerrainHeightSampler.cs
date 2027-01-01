@@ -24,7 +24,6 @@ public sealed class TerrainHeightSampler
     private readonly MirrorLayer<int> _relief;
     private readonly int _widthCells;
     private readonly int _heightCells;
-    private readonly TerrainHeightLayout _layout;
     private readonly float _cellSideMetres;
 
     /// <exception cref="ArgumentException">The map is not whole chunks, or the replica has another number of them.</exception>
@@ -48,9 +47,12 @@ public sealed class TerrainHeightSampler
         }
 
         _relief = relief;
-        (_widthCells, _heightCells, _layout) = (layout.WidthCells, layout.HeightCells, layout);
+        (_widthCells, _heightCells, Layout) = (layout.WidthCells, layout.HeightCells, layout);
         _cellSideMetres = layout.CellSideMetres;
     }
+
+    /// <summary>The size of the map the replica covers.</summary>
+    internal TerrainHeightLayout Layout { get; }
 
     /// <returns>The height in metres; outside the map, that of the nearest edge cell.</returns>
     public float HeightAt(WorldPoint point)
@@ -80,6 +82,6 @@ public sealed class TerrainHeightSampler
 
     private int UnitsAt(int column, int row)
     {
-        return _relief.Chunk(_layout.ChunkOf(column, row))[_layout.IndexInChunk(column, row)];
+        return _relief.Chunk(Layout.ChunkOf(column, row))[Layout.IndexInChunk(column, row)];
     }
 }

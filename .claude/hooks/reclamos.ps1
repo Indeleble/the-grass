@@ -52,7 +52,9 @@ try {
     }
 
     $comun = Get-DirectorioComunDeGit $raiz
-    $reclamos = @(Read-Reclamos $comun)
+    # Without the registry nobody knows whose the path is: this one fails closed (AI-06).
+    try { $reclamos = @(Read-Reclamos $comun) }
+    catch { Write-Deny "No se puede leer el registro de reclamos (.git/$script:NombreRegistro): $_ No escribas nada; avisa al usuario para que lo repare." }
 
     foreach ($otro in @($reclamos | Where-Object { $_.sesion -ne $sesion })) {
         if (Test-RutaCoincide $relativa @($otro.rutas)) {

@@ -23,6 +23,8 @@ public enum StockpileObstacle
 }
 
 /// <summary>Where the buildings, storages and footbridges are.</summary>
+/// <remarks>The grass asks it cell by cell from several threads at once: its answers must not change anything in it,
+/// not even a cache filled at the first question.</remarks>
 public interface IStockpileObstacles
 {
     StockpileObstacle At(CellIndex cell);

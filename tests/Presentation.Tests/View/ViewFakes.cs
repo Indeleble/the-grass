@@ -1,4 +1,5 @@
-using System;
+using System.Collections.Generic;
+using TheGrass.Presentation.View;
 using TheGrass.Simulation.Loop;
 using TheGrass.Simulation.Publication;
 using Xunit;
@@ -26,6 +27,19 @@ internal static class ViewFakes
         var registry = new PublisherRegistry();
         registry.Register(new FakePublisher(body));
         return registry;
+    }
+
+    /// <summary>Gives back what comes before the first publication of several steps, and takes that one.</summary>
+    public static StepPublication TakeMerged(ISimulationView view)
+    {
+        var publication = Take(view);
+        while (publication.FirstStep == publication.Step)
+        {
+            view.Release(publication);
+            publication = Take(view);
+        }
+
+        return publication;
     }
 
     public static StepPublication Take(ISimulationView view)
@@ -70,5 +84,36 @@ internal sealed class FakeGrid<T>(LayerId layer, int chunkCount)
         }
 
         return chunks;
+    }
+}
+
+/// <summary>Remembers what the road field asked to draw.</summary>
+internal sealed class RecordingRoadTarget : IRoadFieldTarget
+{
+    public List<int> Written { get; } = [];
+
+    public List<int> Removed { get; } = [];
+
+    public Dictionary<int, RoadFieldTile> Tiles { get; } = [];
+
+    public int Commits { get; private set; }
+
+    public int Calls => Written.Count + Removed.Count + Commits;
+
+    public void WriteTile(int chunkIndex, RoadFieldTile tile)
+    {
+        Written.Add(chunkIndex);
+        Tiles[chunkIndex] = tile;
+    }
+
+    public void RemoveTile(int chunkIndex) => Removed.Add(chunkIndex);
+
+    public void CommitTiles() => Commits++;
+
+    public void Clear()
+    {
+        Written.Clear();
+        Removed.Clear();
+        Commits = 0;
     }
 }
