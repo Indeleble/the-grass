@@ -18,6 +18,8 @@ Respuestas del usuario al paso 3 (2026-12-31, sin aplicar aún a documentos apro
 
 Repasadas el 2027-01-01, con las mismas respuestas y estos matices, que mandan: cada árbol bebe en un radio que crece con su edad y tamaño; las balsas se sellan con una herramienta que detecta la hondonada bajo el cursor, marca la zona y enseña horas y material; acolchar es un ajuste de la zona de plantación (se activa o no).
 
+Paso 4 (2027-01-01, borradores): [rastros del valle](paso-4-rastros-del-valle.md), [ficha del sitio](paso-4-ficha-del-sitio.md) y [lectura desde la cámara](paso-4-lectura-desde-la-camara.md).
+
 ## Reglas
 - Todo en español, cabecera YAML y `estado: borrador`. Nombres sin tildes ni eñes, sin prefijos numéricos.
 - Solo se escribe en esta carpeta. No se tocan la visión, documentos aprobados, ADR, historias, código ni datos. Nada se convierte en ADR, épica ni historia sin aprobación del usuario.
