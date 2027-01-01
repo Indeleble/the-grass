@@ -20,7 +20,7 @@ public sealed record DitchOptionRow(DitchOption Option, TextKey Name, string Val
 /// <summary>
 /// What is shown of a plan of ditches (story obras-hidraulicas 016b): one mark per ditch of the answer, with its class
 /// and the text of each reason, the band of each one by its stroke, the rows of its options in the panel (016d) and,
-/// while the tool is open, the size and slope of the next ditch written next to the cursor. While the answer is not here, the strokes drawn with no class. It says
+/// while the tool is open, the size and slope of the next ditch written next to the cursor and the ghost of what the click there would dig (016c), which draws the stroke in progress instead of its band in the plan. While the answer is not here, the strokes drawn with no class. It says
 /// nothing of the water (rule 29 of the extension). It gives each only when it changes.
 /// </summary>
 public sealed class DitchSight(

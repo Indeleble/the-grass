@@ -121,7 +121,7 @@ public partial class DitchToolNode : Node3D
         var active = world.Selector.Active;
         var open = active == ToolKind.Ditches;
         var over = PointerOverGround;
-        world.Feed.PointAt(open && over is { } pointer ? GroundUnder(new ScreenPoint(pointer.X, pointer.Y)) : null);
+        PointFeed(world, open ? over : null);
         var changed = world.Feed.Frame(active);
 
         // Written on getting the turn too, although nothing changed. On losing it the panel is emptied, unless another
@@ -141,16 +141,7 @@ public partial class DitchToolNode : Node3D
             _queued.Draw(world.Feed.QueuedAxes());
         }
 
-        if (world.Sight.TakeDrawing() is { } drawing)
-        {
-            _drawing.Redraw(drawing.Marks, drawing.Pieces, ghost: false, drawing.IsPending);
-        }
-
-        if (world.Sight.TakeGhost() is { } ghost)
-        {
-            _overlay.DrawGhost(ghost);
-        }
-
+        DrawWhatChanged(world);
         WriteAtCursor(world, over);
     }
 
@@ -200,6 +191,22 @@ public partial class DitchToolNode : Node3D
         if (open)
         {
             world.Panel.CloseDiscard();
+        }
+    }
+
+    private void PointFeed(DitchToolSetup world, Vector2? pointer) =>
+        world.Feed.PointAt(pointer is { } over ? GroundUnder(new ScreenPoint(over.X, over.Y)) : null);
+
+    private void DrawWhatChanged(DitchToolSetup world)
+    {
+        if (world.Sight.TakeDrawing() is { } drawing)
+        {
+            _drawing.Redraw(drawing.Marks, drawing.Pieces, ghost: false, drawing.IsPending);
+        }
+
+        if (world.Sight.TakeGhost() is { } ghost)
+        {
+            _overlay.DrawGhost(ghost);
         }
     }
 
