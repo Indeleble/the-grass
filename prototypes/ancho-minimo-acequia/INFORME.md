@@ -6,7 +6,9 @@
 ## Pregunta
 ¿Se puede dibujar bien una acequia de 0,2 m sin gastar más memoria? Los criterios se fijaron en la historia, antes de medir.
 
-## Veredicto: PENDIENTE (lo decide el usuario). Propuesta: PROCEED con una variante de A
+## Veredicto: PROCEED, decidido por el usuario el 2027-01-01
+Con la variante «A con dirección». Las puntas rectas y las paredes casi verticales se aceptan; se pueden mirar más adelante.
+
 - **Sí se puede, con la misma memoria (8 bytes por muestra, cada 0,25 m).** El borde se desvía 13 mm como mucho.
 - **La opción A tal como estaba escrita falla.** En puntas y uniones el signo cambia entre muestras y salen espolones de hasta 1 m.
 - **La variante «A con dirección» lo arregla.** En vez del hondo, cada muestra guarda hacia dónde va el eje, así que describe un trozo recto de acequia. Los trozos de acequias distintas se unen, nunca se promedian. La opción C no ha hecho falta y no se ha probado.
@@ -70,15 +72,15 @@
 - En terreno quebrado, la acequia se corta donde el suelo baja de la solera, igual que hoy.
 
 ## Preguntas para el usuario
-1. `[PREGUNTA]` **¿PROCEED con «A con dirección»?** Recomendada: sí.
+1. **¿PROCEED con «A con dirección»?** Sí (usuario, 2027-01-01).
 2. `[PREGUNTA: aplicada la recomendada: se acepta y se arregla en la 017j]` ¿Valen a puntos las finas a 40 m con la cámara baja?
-3. `[PREGUNTA: aplicada la recomendada: sí]` ¿Talud casi vertical en las estrechas y hondas? Con 0,2 m de ancho, el pie entra 6 cm por lado.
+3. ¿Talud casi vertical en las estrechas y hondas? Con 0,2 m de ancho, el pie entra 6 cm por lado. Se acepta (usuario, 2027-01-01), igual que las puntas rectas.
 
 ## Repetirlo
 Desde `godot/`: copiar `src/Game/addons/terrain_3d` a `addons/`, `dotnet build -m:1`, importar con `--headless --import` y `sh ../scripts/correr.sh <capturas|borde|cpu|gpu> "0 1 2"` (0 hoy, 1 A literal, 2 A con dirección). Las hojas, con `scripts/hoja.py`.
 
 ## Destino
-Historias en `production/stories/obras-hidraulicas/`. Las fichas 043, 045 y 017j ya existen, pero 043 y 045 están escritas para la A literal: la principal las ajusta si el usuario da el PROCEED.
+Historias en `production/stories/obras-hidraulicas/`. PROCEED dado el 2027-01-01. Las fichas 043, 045 y 017j ya existen, pero 043 y 045 están escritas para la A literal: la principal tiene que ajustarlas.
 
 | Id | Decisión | ADR o especificación (ruta:ancla) | Épica | Historia(s) | Estado |
 |---|---|---|---|---|---|
@@ -91,5 +93,6 @@ Historias en `production/stories/obras-hidraulicas/`. Las fichas 043, 045 y 017j
 | AM7 | Recorrido aparte donde no hay acequias; toca `terrain_surface.gdshader`, así que la 045 pasa de 5 archivos y se parte (045a) | `docs/40-decisiones/adr-0017-render-del-terreno.md`, criterio de validación 3 | obras-hidraulicas | 045 | A |
 | AM8 | Repetir la GPU en reposo y en el valle: el margen es de 0,05 ms | `docs/40-decisiones/adr-0017-render-del-terreno.md`, criterio de validación 3 | obras-hidraulicas | 045 | A |
 | AM9 | Las finas a puntos a 40 m con la cámara baja | `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md`, «Requisitos visuales y sonoros» | obras-hidraulicas | 017j | A |
+| AM12 | Puntas rectas y paredes casi verticales aceptadas (usuario, 2027-01-01); se pueden mirar más adelante | `docs/10-sistemas/agua/obras-hidraulicas/especificacion.md`, «Requisitos visuales y sonoros» | obras-hidraulicas | 043, 045 | A |
 | AM10 | A literal (con el hondo) | — | obras-hidraulicas | — | D — motivo: espolones de hasta 1 m en puntas y uniones |
 | AM11 | C, muestra de 0,125 m; y D, sin relieve | — | obras-hidraulicas | — | D — motivo: no hacen falta; C sin probar |
