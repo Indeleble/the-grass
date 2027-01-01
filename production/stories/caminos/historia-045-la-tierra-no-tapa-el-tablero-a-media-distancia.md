@@ -12,6 +12,8 @@
 ## Contexto
 En llano, a media distancia, la tierra tapa una esquina del tablero; de cerca no (`production/informes/evidencias/caminos-043/07-DEFECTO-llano-esquina-tapada-a-media-distancia.png`).
 
+**También de cerca** (capturas 2027-01-01, tras el arreglo del escalón): la tierra y el borde del camino tapan una esquina del tablero en la segunda pasarela en ladera y en llano (`11-d`, `11-e`, `11-f`); la esquina tapada cambia al mover la cámara. En ladera queda además un escalón de unos centímetros en el extremo alto de la primera pasarela (`11-a`, sin medir). CA-H045-1 mide también esos casos: la causa del detalle por distancia puede no explicar el de cerca.
+
 **Causa probable, sin comprobar:** el suelo se dibuja con menos detalle según la distancia. `src/Game/Terrain/terrain_surface.gdshader` (función `vertex`, `_mesh_size` = 48) funde cada nivel con el siguiente, que toma un vértice de cada dos, y `Terrain3DView` no fija `mesh_size`. La malla gruesa puede pasar por encima de la rampa que apoya el extremo (historia 042b), que solo está garantizada contra el relieve fino. El cambio de nivel empieza a unos 100 m: si el defecto se ve bastante más cerca, la causa es otra.
 
 ## Criterios de aceptación
