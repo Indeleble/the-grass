@@ -1,0 +1,30 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- PROTOTIPO (historia obras-hidraulicas 042) - NO PARA PRODUCCION -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>AnchoMinimo</RootNamespace>
+    <AssemblyName>AnchoMinimo</AssemblyName>
+    <!-- El coste de rehacer una tesela se mide con el código optimizado. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Content\Content.csproj" />
+    <ProjectReference Include="..\..\..\src\Simulation\Simulation.csproj" />
+    <ProjectReference Include="..\..\..\src\ModApi\ModApi.csproj" />
+    <ProjectReference Include="..\..\..\src\Presentation\Presentation.csproj" />
+  </ItemGroup>
+  <!-- Lo del juego que no cambia se compila de su sitio (commit 650546242); lo que cambia está copiado en Terrain/. -->
+  <ItemGroup>
+    <Compile Include="..\..\..\src\Game\Terrain\DugTileTextures.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\FieldTileTextures.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\GreeneryTextures.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\ITerrainView.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\RoadTileTextures.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\TerrainBlockImages.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\TerrainBuildSource.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\TerrainGreeneryBinding.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Terrain\TerrainRoadBinding.cs" LinkBase="Juego" />
+    <Compile Include="..\..\..\src\Game\Valley\GreeneryLookConversion.cs" LinkBase="Juego" />
+  </ItemGroup>
+</Project>
