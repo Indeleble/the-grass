@@ -78,9 +78,9 @@ Requisitos cubiertos por ADRs aprobados: todos (TR-ciclo-004 y TR-ciclo-008 desd
 | 027 | [Umbral de edad sin riesgo](../stories/ciclo-de-vida/historia-027-umbral-de-edad-sin-riesgo.md) | Lógica | Hecha (sin soak) | 0007, 0004 |
 | 028 | [Causa `natural_causes`](../stories/ciclo-de-vida/historia-028-causa-natural-causes.md) | Lógica | Hecha (sin soak) | 0003, 0026 |
 | 029 | [Textos de las causas de muerte](../stories/ciclo-de-vida/historia-029-textos-de-las-causas.md) | Datos | Hecha | 0027 |
-| 030 | [La cadencia de publicación se lee de `data/` y se usa (hallazgo 1 de r397)](../stories/ciclo-de-vida/historia-030-cadencia-de-publicacion-conectada.md) | Integración | Lista | 0007, 0029 |
-| 031 | [`funerary_species` validada con `x-ref` (hallazgo 2 de r397)](../stories/ciclo-de-vida/historia-031-especies-del-difunto-validadas-con-x-ref.md) | Datos | Lista | 0007 |
-| 032 | [La carga comprueba la coherencia entre fichas (menor 5 de r397)](../stories/ciclo-de-vida/historia-032-carga-coherente-entre-fichas.md) | Lógica | Lista | 0012, 0029 |
+| 030 | [La cadencia de publicación se lee de `data/` y se usa (hallazgo 1 de r397)](../stories/ciclo-de-vida/historia-030-cadencia-de-publicacion-conectada.md) | Integración | Implementada | 0007, 0029 |
+| 031 | [`funerary_species` validada con `x-ref` (hallazgo 2 de r397)](../stories/ciclo-de-vida/historia-031-especies-del-difunto-validadas-con-x-ref.md) | Datos | Implementada | 0007 |
+| 032 | [La carga comprueba la coherencia entre fichas (menor 5 de r397)](../stories/ciclo-de-vida/historia-032-carga-coherente-entre-fichas.md) | Lógica | Implementada | 0012, 0029 |
 | 040 | [Las probabilidades diarias no desbordan](../stories/ciclo-de-vida/historia-040-probabilidades-sin-desbordamiento.md) | Lógica | Lista | 0005, 0012 |
 | 041 | [Las tiradas y fracciones del ciclo de vida, cada cosa en un sitio](../stories/ciclo-de-vida/historia-041-orden-en-las-tiradas.md) | Lógica | Bloqueada (por la 040) | 0005 |
 
