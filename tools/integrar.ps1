@@ -7,7 +7,8 @@
 #       [-SinEvidencias]        merges although a story marked Implementada lacks its evidence or its
 #                               code review (tools/comprobar-historia.ps1); only after asking the user
 #       [-SinRevision]          merges without the approved independent review previa-<session>.md
-#                               (rule of 2026-12-19); only after asking the user
+#                               (rule of 2026-12-19), or with changes after the commit it reviewed;
+#                               only after asking the user
 #       [-SinTope]              merges a new story although 20 or more are not closed or the module
 #                               review is overdue (rule of 2027-01-01); only after asking the user.
 #                               A fix story ("> **Arreglo de**:" in its header) is exempt on its own.
@@ -112,14 +113,34 @@ function Test-RevisionPrevia {
     $motivo = $null
     if ([string]::IsNullOrWhiteSpace($texto)) { $motivo = "falta la revision independiente previa ($ruta)." }
     elseif ($texto -notmatch '(?m)^\**Veredicto\**:\s*\**APROBADA') { $motivo = "$ruta no dice 'Veredicto: APROBADA'." }
-    elseif ($texto -match '(?m)^\**Hallazgos abiertos\**:\s*[1-9]') { $motivo = "$ruta tiene hallazgos abiertos." }
+    elseif ($texto -notmatch '(?m)^\**Hallazgos abiertos\**:\s*\**0\b') { $motivo = "$ruta no dice 'Hallazgos abiertos: 0'." }
     # Rule of 2026-12-24: whatever can be solved is solved on the branch, debt included.
     elseif ($texto -notmatch '(?m)^\**Deuda solucionable pendiente\**:\s*\**0\b') { $motivo = "$ruta no dice 'Deuda solucionable pendiente: 0'." }
+    else { $motivo = Get-MotivoDeCommitRevisado $texto $ruta }
     # Rule of 2027-01-01: the main session only reviews small changes outside the simulation.
-    elseif ($texto -match '(?i)Revisi.n de la principal') { $motivo = Get-MotivoDeRevisionPropia $Archivos }
+    if ($null -eq $motivo -and $texto -match '(?i)Revisi.n de la principal') { $motivo = Get-MotivoDeRevisionPropia $Archivos }
     if ($null -eq $motivo) { return }
     if (-not $SinRevision) { Stop-SinCambios $motivo }
     Write-Host "AVISO, permitido: $motivo"
+}
+
+# The approval only covers the commit it names (AI-02). Documents may change afterwards; nothing else.
+function Get-MotivoDeCommitRevisado {
+    param([string]$Texto, [string]$Ruta)
+    $lineas = [regex]::Matches($Texto, '(?m)^\**Commit revisado\**:\s*[\*`]*([0-9a-f]{7,40})\b')
+    if ($lineas.Count -eq 0) { return "$Ruta no dice 'Commit revisado: <hash>'." }
+    # A later short review may add its own line: the last one counts.
+    $revisado = $lineas[$lineas.Count - 1].Groups[1].Value
+    & git -C $Raiz merge-base --is-ancestor $revisado $rama 2>$null
+    if ($LASTEXITCODE -ne 0) { return "el 'Commit revisado' de $Ruta ($revisado) no es un commit de $rama." }
+    # Files only main changed (main merged into the branch) are in neither diff against main.
+    # --no-renames: code moved into docs/ must still show its old path.
+    $propios = @(& git -C $Raiz -c core.quotepath=off diff --name-only --no-renames "main...$revisado") +
+        @(& git -C $Raiz -c core.quotepath=off diff --name-only --no-renames "main...$rama")
+    $despues = @(& git -C $Raiz -c core.quotepath=off diff --name-only --no-renames $revisado $rama |
+        Where-Object { $_ -notmatch '^(production|docs)/' -and $propios -contains $_ })
+    if ($despues.Count -eq 0) { return $null }
+    return "cambios posteriores al commit revisado ($revisado):`n  $($despues -join "`n  ")"
 }
 
 function Get-MotivoDeRevisionPropia {
