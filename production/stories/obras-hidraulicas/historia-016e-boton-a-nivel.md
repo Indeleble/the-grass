@@ -68,7 +68,7 @@ Nada (de `data/` solo cambian textos).
 **Capturas**: pendientes, las toma la principal. Mirar: el botón «A nivel» bajo las filas, puesto en el trazo 1 y quitado en el 2; desactivado con texto emergente sin trazo en curso; la barra dice «Acequias».
 
 ## Revisión de código
-Pendiente de la principal (rama de presentación).
+Revisión de la principal (2027-01-01): `production/informes/revisiones/previa-r1297-016e.md`, aprobada. Probada en el juego.
 
 ## Decisiones propias
 - «Sin trazo en curso» desactivado, pero enseña lo que es el último trazo terminado (concilia los criterios 1 y 3).
