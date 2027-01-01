@@ -167,12 +167,14 @@ public partial class ValleyView : Node3D
 
         var roads = TerrainRoadBinding.SourceFrom(view, layout);
         var dugSource = TerrainDugSource.From(view.Dug);
+        var ditchSource = TerrainDitchSource.From(view.Ditch);
         var source = new TerrainBuildSource(layout, relief, RegionSizeCells)
         {
             Colours = colours,
             Roads = roads,
             Greenery = greenery,
             Dug = dugSource,
+            Ditches = ditchSource,
         };
         var dug = new ValleyDug(
             new ValleyDugSettings(
@@ -218,6 +220,8 @@ public partial class ValleyView : Node3D
         };
         var grass = new GreeneryFeed(greenery, grassLimits, _uploader.Layout, _terrain) { Drawn = dug };
         var builtWalls = new BuiltWalls(layout);
+        var ground = new TerrainHeightSampler(relief, layout);
+        var ditches = new ValleyDitches(ditchSource.Field, ground, _terrain.Ditches, view.Ditch.TilesPerFrameMax);
         var consumers = new ValleyConsumers
         {
             Water = water,
@@ -225,6 +229,7 @@ public partial class ValleyView : Node3D
             Walls = builtWalls,
             Greenery = grass,
             Dug = dug,
+            Ditches = ditches,
         };
         _feed = new ValleyTerrainFeed(tools.RoadsFeed, mirror, draw, consumers);
 
@@ -241,13 +246,18 @@ public partial class ValleyView : Node3D
         _camera.BackRequested += dialogGuard.Back;
         _camera.DialogGuard = dialogGuard;
         tools.OpenByKey(GetNode<GodotInputAdapter>("Input"), dialogGuard);
-        var ground = new TerrainHeightSampler(relief, layout);
         var palette = SubstratePaletteConversion.PaletteOf(view, game.Session.SubstrateIds);
         var viewDistance = (float)CameraDataConversion.SettingsOf(BaseGameContent.Camera(game.Content)).ViewDistanceM;
         var drawn = new MapSkirt.DrawnCells(
             RegionsToCover(layout.WidthCells) * RegionSizeCells, RegionsToCover(layout.HeightCells) * RegionSizeCells);
         _skirtSource = () => MapSkirt.Create(ground, substrate, palette, layout, drawn, viewDistance);
-        _attachWater = () => _terrain.ShareDug(_water.Attach(layout, ground, BaseGameContent.WaterView(game.Content)));
+        // The sheet is cut by what is dug and by the ditches: else the river would show inside a dry one beside it.
+        _attachWater = () =>
+        {
+            var sheet = _water.Attach(layout, ground, BaseGameContent.WaterView(game.Content));
+            _terrain.ShareDug(sheet);
+            _terrain.ShareDitches(sheet);
+        };
         _roadTool.Curves = RoadCurves.Of(game.Session.RoadPlanning.Rules, layout);
         var mounted = tools.Mount(ground, dialogGuard, _roadTool, _roadEdit, _terrainTool);
         // The terrain plan and the elevation of a wall stand on the ground: they are laid on it again when a work moves
