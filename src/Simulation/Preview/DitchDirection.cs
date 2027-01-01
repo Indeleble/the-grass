@@ -18,6 +18,13 @@ internal static class DitchDirection
     {
         /// <summary>Whether it leaves a step where it carries on from another ditch.</summary>
         public bool MissesJoint { get; init; }
+
+        /// <summary>Whether its first bed, if it has one fixed, is there to meet the ditch it carries on from.</summary>
+        public bool IsMatching { get; init; }
+
+        /// <summary>The intake it was given to meet the ditch it carries on from; null if it was given none.</summary>
+        public int? JointIntakeUnits =>
+            IsMatching && Order.Pins is [var first] ? Result.RunGrounds[0].Units - first.Bed.Units : null;
     }
 
     /// <summary>The same trace walked the other way, each mouth with its end.</summary>
@@ -60,6 +67,25 @@ internal static class DitchDirection
         return grounds[0].Units < grounds[^1].Units || CostOf(back).CompareTo(CostOf(ahead)) < 0 ? back : ahead;
     }
 
+    /// <summary>The intake that meets the ditch a trace carries on from, whatever was chosen for it; null if there is
+    /// none to meet.</summary>
+    /// <param name="built">The trace as it is built.</param>
+    public static int? JointIntakeOf(DitchTrace trace, Run built, DitchSurvey survey, DitchJoints joints)
+    {
+        if (!joints.Of(trace).Continues)
+        {
+            return null;
+        }
+
+        // With nothing chosen it may even be walked the other way.
+        var isUntouched = trace.IntakeDepthUnits is null && !built.IsLevel;
+        var untouched = isUntouched
+            ? built
+            : Downhill(trace with { IntakeDepthUnits = null, AtLevel = false }, survey, joints);
+
+        return untouched.JointIntakeUnits;
+    }
+
     // A way that cannot be built costs more than any that can, and among those one that leaves a step at a joint.
     private static (bool IsRefused, bool MissesJoint, long ExcavatedCm3, bool IsBackwards) CostOf(Run run) =>
         (run.Result.Findings.Count > 0, run.MissesJoint, run.Result.Excavated.CubicCentimetres,
@@ -92,6 +118,7 @@ internal static class DitchDirection
         return new(trace, order, result, isLevel)
         {
             MissesJoint = isMatching && joint.IsMissedBy(result.Levels),
+            IsMatching = isMatching,
         };
     }
 

@@ -63,7 +63,11 @@ public sealed class DitchSight(
     private PlanPieceSet _pieces = PlanPieceSet.Empty;
     private bool _pending;
     private bool _stale;
-    private (int Version, string Text)? _cursor;
+    private ((int Plan, int? Intake) Options, string Text)? _cursor;
+
+    // What the version of the options was last counted for.
+    private (int Plan, int? Intake) _options = (-1, null);
+    private int _optionsVersion;
     private (DitchGhostView? View, long Ground) _ghost;
 
     /// <summary>What is written next to the cursor, the same object while it does not change; null with the tool
@@ -77,10 +81,9 @@ public sealed class DitchSight(
                 return null;
             }
 
-            // Every change of an option is a step of the plan, so its version tells when to write again.
-            if (_cursor is not { } written || written.Version != feed.PlanVersion)
+            if (_cursor is not { } written || written.Options != OptionsNow)
             {
-                _cursor = (feed.PlanVersion, SizeAndSlope());
+                _cursor = (OptionsNow, SizeAndSlope());
             }
 
             return _cursor.Value.Text;
@@ -88,7 +91,22 @@ public sealed class DitchSight(
     }
 
     /// <summary>Changes when the values of the options may have.</summary>
-    public int OptionsVersion => feed.PlanVersion;
+    public int OptionsVersion
+    {
+        get
+        {
+            if (_options != OptionsNow)
+            {
+                _options = OptionsNow;
+                _optionsVersion++;
+            }
+
+            return _optionsVersion;
+        }
+    }
+
+    // Every change of an option is a step of the plan; the intake of a joint comes later, with the answer.
+    private (int Plan, int? Intake) OptionsNow => (feed.PlanVersion, options.JointIntake);
 
     /// <summary>The rows of the options, in the order of the panel.</summary>
     public IReadOnlyList<DitchOptionRow> OptionRows() =>
@@ -278,7 +296,7 @@ public sealed class DitchSight(
             width.AsSpan(0, width.Length - MetreSymbol.Length - 1), SizeSeparator, ValueText(DitchOption.Depth));
         var text = size + PartSeparator + ValueText(DitchOption.Slope);
 
-        return feed.ChosenIntake is { } intake && intake != options.Depth
+        return (feed.ChosenIntake ?? options.JointIntake) is { } intake && intake != options.Depth
             ? text + PartSeparator + CursorIntake(intake)
             : text;
     }

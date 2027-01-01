@@ -88,15 +88,15 @@ public enum StrokeEnd
 public readonly record struct StrokeSize(int WidthMm, int Depth);
 
 /// <summary>The intake and slope of a stroke of a ditch.</summary>
-/// <param name="IntakeDepth">Under the shore at the face of its high side, in units of elevation; null while it is the depth of
-/// the stroke.</param>
+/// <param name="IntakeDepth">Under the shore at the face of its high side, in units of elevation; null while the player
+/// does not touch it: the depth of the stroke, or what meets the bed of the ditch it carries on from.</param>
 public readonly record struct StrokeBed(int? IntakeDepth, Ratio Slope)
 {
     /// <summary>Whether the player put or took off "at one height"; null while it is left to the ends of the ditch.
     /// </summary>
     public bool? LevelChoice { get; init; }
 
-    /// <summary>The same slope, with the intake at the depth of the stroke, as a ditch that starts.</summary>
+    /// <summary>The same slope, with the intake untouched, as a ditch that starts.</summary>
     internal StrokeBed AtItsDepth => AsNew with { IntakeDepth = null };
 
     /// <summary>The same intake and slope, left to the ends of a new stroke.</summary>
