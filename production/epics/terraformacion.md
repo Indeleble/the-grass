@@ -121,6 +121,7 @@ Permisos: **P-F** `src/Simulation/World/Terraforming/` + `tests/Simulation.Tests
 | [053](../stories/terraformacion/historia-053-el-minimo-de-las-obras-con-su-nombre.md) | El mínimo de las obras con su nombre | Lógica | Lista | 0016 | P-F |
 | [054](../stories/terraformacion/historia-054-el-monton-automatico-no-nace-en-agua-visible.md) | El montón automático no nace en agua visible | Lógica | Implementada | 0016 | P-F |
 | [055](../stories/terraformacion/historia-055-la-partida-nace-con-su-lamina-publicada.md) | La partida nace con su lámina publicada | Lógica | Implementada | 0016 | P-F |
+| [056](../stories/terraformacion/historia-056-herramienta-de-acopios.md) | Herramienta de acopios: poner, mover y quitar | UI | Bloqueada (por detallar) | 0016 | P-F |
 
 «Estado: Lista» no significa lanzable: cada historia dice sus dependencias.
 

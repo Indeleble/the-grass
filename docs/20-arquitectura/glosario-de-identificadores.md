@@ -343,7 +343,7 @@ Forma de ADR-0026: `[min_|max_]<frase>_<unidad>`. Una cantidad «por algo» llev
 | boca de una acequia (obras hidráulicas 037 y 044) | `mouth` | C |
 | rechazo por acequia más honda que su tope (obras hidráulicas 003) | `ditch_too_deep` | C |
 | comando de construir una acequia (obras hidráulicas 005) | `ditches.build` | C |
-| rechazos al construir una acequia (obras hidráulicas 005) | `ditch_face_under_works`, `ditch_face_in_wall`, `ditch_face_occupied`, `ditch_without_faces`, `ditch_negative_slope`, `ditch_fixed_beds_unsupported` | C |
+| rechazos al construir una acequia (obras hidráulicas 005) | `ditch_face_under_works`, `ditch_face_in_wall`, `ditch_face_occupied`, `ditch_face_in_stockpile` (058b), `ditch_without_faces`, `ditch_negative_slope`, `ditch_fixed_beds_unsupported` | C |
 | rechazos del tamaño y la toma de una acequia (obras hidráulicas 040) | `ditch_width_out_of_range`, `ditch_depth_out_of_range`, `ditch_intake_out_of_range`, `ditch_mouth_without_hole` | C |
 | extremo abierto: la cara por la que una acequia desagua (obras hidráulicas 046) | `open_end` | C |
 | orden para cambiar la apertura de una compuerta (propuesto, acequias que riegan 006) | `gates.set_opening` | C |
