@@ -23,10 +23,14 @@ Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su s
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 ## Evidencias
-**Fallo inicial:** `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Settlers.Lifecycle.LifecycleD"` -> Con error: 2, Superado: 104.
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Settlers.Lifecycle.LifecycleD"` -> Con error: 2, Superado: 104.
 - `Load_UnknownFuneraryTree_IsRejectedByNameWithItsLine("popler"/"baobab")`: `Assert.Throws() Failure: No exception was thrown`.
 
-**Verde final:** `dotnet test tests/Simulation.Tests -m:1` filtrado a `Settlers|Session|Content|Guardado|SimCli`, con las lentas -> 3488 pasan, 0 fallan; `dotnet format --verify-no-changes` de lo tocado limpio. CA-H031-4: el cambio solo afecta a la validación de carga.
+**Verde final**: `dotnet test tests/Simulation.Tests -m:1` filtrado a `Settlers|Session|Content|Guardado|SimCli`, con las lentas -> 3488 pasan, 0 fallan; `dotnet format --verify-no-changes` de lo tocado limpio. CA-H031-4: el cambio solo afecta a la validación de carga.
+
+Tras traer `main` (2027-01-01): rápidas de la solución en verde (simulación: 12464 pasan, 0 fallan, 1 omitida); lentas de `Settlers`, `Session`, `Content` y `SimCli` en Release, 452 pasan, 0 fallan; `dotnet format` de lo tocado limpio; SimCli con río `--seed 1 --days 1`: 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin cambios.
 
 ## Revisión de código
-Autorrevisión (2026-12-24), `tools/comprobar-premisas.ps1` sin hallazgos. APPROVED: la referencia la comprueba `ReferenceValidator` y no queda código propio; `BaseGameContent.cs` no necesitó cambios (ya cargaba la tabla `species`). Sin sugerencias. Pendiente la revisión independiente previa a la integración.
+Autorrevisión (2026-12-24), `tools/comprobar-premisas.ps1` sin hallazgos. APPROVED: la referencia la comprueba `ReferenceValidator` y no queda código propio; `BaseGameContent.cs` no necesitó cambios (ya cargaba la tabla `species`). Sin sugerencias.
+
+Revisión independiente (`previa-r748-errores-ciclo.md`, 2026-12-24): sin defectos de comportamiento. Falta su repaso de los arreglos.

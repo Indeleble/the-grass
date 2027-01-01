@@ -31,12 +31,16 @@ Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su s
 Producción (5): `LifecycleCoherence.cs` (nuevo), `LifecycleStateCodec.cs`, `PregnancyTable.cs`, `SessionStates.cs`, `LifecycleBinding.cs` (TD-127).
 
 ## Evidencias
-**Fallo inicial:** `dotnet test tests/Simulation.Tests -m:1` filtrado a `LifecycleSaveTests|LifecycleDeathTests`:
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1` filtrado a `LifecycleSaveTests|LifecycleDeathTests`:
 - `Import_OfSheetsThatDoNotAgree_RejectsAndLoadsNothing` (6 casos): `Assert.Throws() Failure: No exception was thrown`.
 - `ADeathInTheMiddleOfADay_EndsThePregnancyOfTheMother`: `Assert.False() Failure, Expected: False, Actual: True`.
 - TD-127, `Load_ANameThatIsNotInFormC_IsRejectedByName` (3 casos): `Assert.Throws() Failure: No exception was thrown`.
 
-**Verde final:** `dotnet test tests/Simulation.Tests -m:1` filtrado a `Settlers|Session|Content|Guardado|SimCli`, con las lentas -> 3488 pasan, 0 fallan; `dotnet format --verify-no-changes` de lo tocado limpio.
+**Verde final**: `dotnet test tests/Simulation.Tests -m:1` filtrado a `Settlers|Session|Content|Guardado|SimCli`, con las lentas -> 3488 pasan, 0 fallan; `dotnet format --verify-no-changes` de lo tocado limpio.
+
+Tras traer `main` (2027-01-01): rápidas de la solución en verde (simulación: 12464 pasan, 0 fallan, 1 omitida); lentas de `Settlers`, `Session`, `Content` y `SimCli` en Release, 452 pasan, 0 fallan; `dotnet format` de lo tocado limpio; SimCli con río `--seed 1 --days 1`: 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin cambios.
 
 ## Revisión de código
-Autorrevisión (2026-12-24), `tools/comprobar-premisas.ps1` sin hallazgos. APPROVED: la carga valida antes de aplicar (no cambia el estado al rechazar); las reglas viven en `LifecycleCoherence` y no engordan el códec; el orden de los suscriptores de muerte sigue siendo el de sus ids. Sin sugerencias. Pendiente la revisión independiente previa a la integración.
+Autorrevisión (2026-12-24), `tools/comprobar-premisas.ps1` sin hallazgos. APPROVED: la carga valida antes de aplicar (no cambia el estado al rechazar); las reglas viven en `LifecycleCoherence` y no engordan el códec; el orden de los suscriptores de muerte sigue siendo el de sus ids. Sin sugerencias.
+
+Revisión independiente (`previa-r748-errores-ciclo.md`, 2026-12-24): sin defectos de comportamiento. Sus dos hallazgos, menores y de texto (esta ficha y el comentario de `SessionStates.cs`), están corregidos. Falta su repaso de los arreglos.

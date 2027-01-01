@@ -24,12 +24,14 @@ Depende de: ciclo-de-vida 026 (`Lista`, no hecha; esta historia no necesita su s
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
 
 ## Evidencias
-**Fallo inicial:** `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~LifecycleDefinitionTests|FullyQualifiedName~SettlerPublicationTests"` -> Con error: 8, Superado: 67.
+**Fallo inicial**: `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~LifecycleDefinitionTests|FullyQualifiedName~SettlerPublicationTests"` -> Con error: 8, Superado: 67.
 - `Publish_TheLivingRowDaily_*` y `Publish_TheSummaryDaily_*`: `Assert.Equal() Failure: Expected: 0, Actual: 1` (se copian filas aunque la cadencia sea diaria).
 - `BaseData_Typed_ExposesThePublicationCadences`: `Expected: ... Identity = Daily ... Actual: ... Identity = None`.
 - `Load_ADifferentCadenceWithinTheLivingRow_IsRejectedByName`, `...TheDatumDoesNotHave(summary, "step")`: `Assert.Throws() Failure: No exception was thrown`.
 
-**Verde final:** `dotnet test tests/Simulation.Tests -m:1` filtrado a `Settlers|Publicacion|Content|Session` -> 3246 pasan, 0 fallan; `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpio. Tras el refactor de TD-252, `Settlers|Publicacion` -> 1001 pasan.
+**Verde final**: `dotnet test tests/Simulation.Tests -m:1` filtrado a `Settlers|Publicacion|Content|Session` -> 3246 pasan, 0 fallan; `dotnet build` sin warnings y `dotnet format --verify-no-changes` limpio. Tras el refactor de TD-252, `Settlers|Publicacion` -> 1001 pasan.
+
+Tras traer `main` (2027-01-01): rápidas de la solución en verde (simulación: 12464 pasan, 0 fallan, 1 omitida); lentas de `Settlers`, `Session`, `Content` y `SimCli` en Release, 452 pasan, 0 fallan; `dotnet format` de lo tocado limpio; SimCli con río `--seed 1 --days 1`: 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`, sin cambios.
 
 Archivos de producción (6): `lifecycle.jsonc`, `lifecycle.schema.json`, `LifecycleBinding.cs`, `LifecycleDefinition.cs`, `SettlerPublication.cs`, `SessionProcesses.cs`.
 Deuda: TD-380 queda resuelta por esta historia; TD-252 pagada en `refactor` aparte.
@@ -46,3 +48,5 @@ Autorrevisión sobre `de61f9be..HEAD`, tras el filtro sin modelo (`comprobar-pre
 - Arquitectura y determinismo: la publicación solo lee; `Publish_DoesNotChangeTheHash` sigue en verde.
 - TDD: `test` antes que `feat`.
 - Menor, sin cambio: `SheetsDatum.CopyTo` es inalcanzable desde `data/` (el esquema lo impide) y lanza.
+
+Revisión independiente (`previa-r748-errores-ciclo.md`, 2026-12-24): sin defectos de comportamiento. Falta su repaso de los arreglos.
