@@ -2,7 +2,7 @@
 Lanza una sesión de Claude Code sin ventana (claude -p) y registra lo que consume.
 
 Uso (desde la sesión principal):
-  powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo-del-prompt> -Salida <archivo-del-informe> [-Modelo sonnet|fable|opus|haiku] [-Admin] [-SoloFormato]
+  powershell -NoProfile -File "C:\GameDev\The Grass\tools\lanzar-sesion.ps1" -Nombre <sesion> -Prompt <archivo-del-prompt> -Salida <archivo-del-informe> [-Modelo sonnet|fable|opus|haiku] [-Admin] [-SoloFormato] [-MinutosMaximo 360]
 
 - Con -SoloFormato (experimento): el hook compilar-y-formatear.ps1 solo formatea el .cs editado, sin compilar la solución
   (variable GRASS_HOOK_SOLO_FORMATO=1). La fila del CSV lleva la sesión como «<Nombre>+solo-formato». Sin el parámetro,
@@ -22,7 +22,9 @@ Uso (desde la sesión principal):
 - Con -Admin: corre en la raíz, en main y con GRASS_ADMIN=1 (modo admin: edita documentos aprobados). Solo la sesión principal.
 - El texto final de la sesión (su «Informe de sesión») se guarda en -Salida.
 - Cada lanzamiento añade una fila a production/informes/metricas/uso-de-sesiones.csv con tokens, coste y turnos
-  (los lee del JSON que devuelve claude -p --output-format json).
+  (coste, del JSON que devuelve claude -p; tokens y turnos, del mismo JSON). Si la sesión falla o se
+  corta también hay fila: la columna «motivo» dice por qué y el coste queda vacío si no se conoce (AI-16).
+- Pasados -MinutosMaximo (360 por defecto), se cierra la sesión con sus procesos. Sus commits y su worktree se conservan.
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Nombre,
@@ -30,7 +32,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Salida,
     [string]$Modelo = 'sonnet',
     [switch]$Admin,
-    [switch]$SoloFormato
+    [switch]$SoloFormato,
+    [ValidateRange(1, 1440)][int]$MinutosMaximo = 360
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,54 +61,102 @@ $env:CLAUDE_CONFIG_DIR = 'C:\GameDev\.claude-grass'
 # Siempre se asigna, para que no se herede de la sesión que lanza.
 $env:GRASS_HOOK_SOLO_FORMATO = if ($SoloFormato) { '1' } else { '' }
 
+# Varias sesiones pueden terminar a la vez: la cabecera y la fila se escriben de una en una.
+function Add-Fila {
+    param([object[]]$Celdas)
+    $cabecera = 'fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_usd,duracion_s,subagentes,motivo,id_sesion'
+    $csv = Join-Path $raiz 'production\informes\metricas\uso-de-sesiones.csv'
+    [System.IO.Directory]::CreateDirectory((Split-Path -Parent $csv)) | Out-Null
+    $cerrojo = New-Object System.Threading.Mutex($false, 'grass-uso-de-sesiones')
+    try { [void]$cerrojo.WaitOne(30000) } catch [System.Threading.AbandonedMutexException] { }
+    try {
+        if (-not (Test-Path -LiteralPath $csv)) { [System.IO.File]::WriteAllText($csv, "$cabecera`n", $utf8) }
+        else {
+            $texto = [System.IO.File]::ReadAllText($csv)
+            $primera = ($texto -split "`r?`n", 2)[0]
+            # Las filas antiguas se quedan con sus once columnas.
+            if ($primera -ne $cabecera -and $cabecera.StartsWith($primera)) {
+                [System.IO.File]::WriteAllText($csv, $cabecera + $texto.Substring($primera.Length), $utf8)
+            }
+        }
+        [System.IO.File]::AppendAllText($csv, ($Celdas -join ',') + "`n", $utf8)
+    } finally { $cerrojo.ReleaseMutex(); $cerrojo.Dispose() }
+}
+
 $inicio = Get-Date
-Push-Location $dir
+$idSesion = [guid]::NewGuid().ToString()
+$copias = Join-Path $env:TEMP 'grass-lanzamientos'
+[System.IO.Directory]::CreateDirectory($copias) | Out-Null
+$copia = Join-Path $copias ('{0}-{1}' -f $inicio.ToString('yyyy-MM-dd-HHmmss'), $Nombre)
+# ReadAllText quita el BOM: la copia es también la entrada de claude.
+[System.IO.File]::WriteAllText("$copia.prompt.md", [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Prompt).ProviderPath), $utf8)
+
+$argumentos = "-p -n `"grass-$Nombre`" --session-id $idSesion --model $Modelo --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions --output-format json"
+# Salida a archivos y no a tuberías: un servidor de compilación que quede vivo las mantendría abiertas.
+$archivoSalida = "$copia.salida.tmp"
+$archivoErrores = "$copia.errores.tmp"
+$motivo = ''
 try {
-    $bruto = Get-Content -Raw -Encoding UTF8 -LiteralPath $Prompt |
-        & claude -p -n "grass-$Nombre" --model $Modelo --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --permission-mode bypassPermissions --output-format json 2>&1 |
-        Out-String
+    $proceso = Start-Process -FilePath 'claude' -ArgumentList $argumentos -WorkingDirectory $dir -NoNewWindow -PassThru `
+        -RedirectStandardInput "$copia.prompt.md" -RedirectStandardOutput $archivoSalida -RedirectStandardError $archivoErrores
+    if (-not $proceso.WaitForExit($MinutosMaximo * 60000)) {
+        $motivo = "tope de $MinutosMaximo min"
+        $ErrorActionPreference = 'Continue'
+        & taskkill.exe /PID $proceso.Id /T /F 2>&1 | Out-Null
+        $ErrorActionPreference = 'Stop'
+        [void]$proceso.WaitForExit(15000)
+    }
+} catch {
+    $motivo = 'no se pudo lanzar claude'
+    [System.IO.File]::AppendAllText($archivoErrores, "$_", $utf8)
 } finally {
-    Pop-Location
     $env:GRASS_ADMIN = ''
     $env:GRASS_HOOK_SOLO_FORMATO = ''
 }
+$segundos = [math]::Round(((Get-Date) - $inicio).TotalSeconds)
 
-try {
-    $r = $bruto | ConvertFrom-Json
-} catch {
-    [System.IO.File]::WriteAllText($Salida, "No se pudo leer la salida de claude como JSON:`n`n$bruto", $utf8)
-    Write-Output "ERROR: salida no valida; guardada tal cual en $Salida"
-    exit 1
+$bruto = ''
+foreach ($archivo in $archivoSalida, $archivoErrores) {
+    if (Test-Path -LiteralPath $archivo) {
+        $flujo = New-Object System.IO.FileStream($archivo, 'Open', 'Read', 'ReadWrite, Delete')
+        $lector = New-Object System.IO.StreamReader($flujo, $utf8)
+        $texto = $lector.ReadToEnd()
+        $lector.Dispose()
+        if ($archivo -eq $archivoSalida) { $salidaEstandar = $texto }
+        $bruto += $texto
+        Remove-Item -LiteralPath $archivo -Force -ErrorAction SilentlyContinue
+    }
 }
 
-[System.IO.File]::WriteAllText($Salida, [string]$r.result, $utf8)
+$r = $null
+if (-not $motivo) {
+    try { $r = $salidaEstandar | ConvertFrom-Json } catch { $r = $null }
+    if ($null -eq $r -or $null -eq $r.usage) { $r = $null; $motivo = 'salida no valida' }
+    elseif ($r.is_error) { $motivo = if ($r.subtype -and $r.subtype -ne 'success') { [string]$r.subtype } else { 'error de claude' } }
+}
+$informe = if ($r) { [string]$r.result } else { "La sesion no termino bien ($motivo). Sus commits y su worktree se conservan. Salida de claude:`n`n$bruto" }
+[System.IO.File]::WriteAllText($Salida, $informe, $utf8)
 
-$u = $r.usage
+$uso = @{}
+if ($r) {
+    $uso = @{ turnos = $r.num_turns }
+    foreach ($campo in 'input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens') { $uso[$campo] = $r.usage.$campo }
+}
 $subagentes = 0
-if ($r.subagent_stats -and $r.subagent_stats.spawned) { $subagentes = $r.subagent_stats.spawned }
+if ($r -and $r.subagent_stats -and $r.subagent_stats.spawned) { $subagentes = $r.subagent_stats.spawned }
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
-$fila = @(
+$coste = if ($r) { ([double]$r.total_cost_usd).ToString('0.0000', $inv) } else { '' }
+Add-Fila @(
     $inicio.ToString('yyyy-MM-dd HH:mm'),
     $(if ($SoloFormato) { "$Nombre+solo-formato" } else { $Nombre }),
-    $Modelo,
-    $r.num_turns,
-    $u.input_tokens,
-    $u.cache_creation_input_tokens,
-    $u.cache_read_input_tokens,
-    $u.output_tokens,
-    ([double]$r.total_cost_usd).ToString('0.0000', $inv),
-    [math]::Round($r.duration_ms / 1000),
-    $subagentes
-) -join ','
+    $Modelo, $uso.turnos, $uso.input_tokens, $uso.cache_creation_input_tokens, $uso.cache_read_input_tokens, $uso.output_tokens,
+    $coste, $segundos, $subagentes, ($motivo -replace '[,\r\n]', ' '), $idSesion
+)
 
-$csv = Join-Path $raiz 'production\informes\metricas\uso-de-sesiones.csv'
-$carpeta = Split-Path -Parent $csv
-if (-not (Test-Path -LiteralPath $carpeta)) { New-Item -ItemType Directory -Path $carpeta | Out-Null }
-if (-not (Test-Path -LiteralPath $csv)) {
-    [System.IO.File]::WriteAllText($csv, "fecha,sesion,modelo,turnos,entrada,cache_escritura,cache_lectura,salida,coste_usd,duracion_s,subagentes`n", $utf8)
+if ($null -eq $r) {
+    Write-Output "ERROR: la sesion $Nombre no termino bien ($motivo) tras $segundos s. Lo que devolvio esta en $Salida"
+    exit 1
 }
-[System.IO.File]::AppendAllText($csv, $fila + "`n", $utf8)
-
-Write-Output ("Sesion {0} terminada: {1} turnos, entrada {2}, cache escrita {3}, cache leida {4}, salida {5}, coste {6} USD. Informe en {7}" -f `
-    $Nombre, $r.num_turns, $u.input_tokens, $u.cache_creation_input_tokens, $u.cache_read_input_tokens, $u.output_tokens, ([double]$r.total_cost_usd).ToString('0.00', $inv), $Salida)
-if ($r.is_error) { Write-Output "AVISO: claude marco la sesion como error ($($r.subtype))." }
+Write-Output ("Sesion {0} terminada: {1} turnos, entrada {2}, cache escrita {3}, cache leida {4}, salida {5}, coste {6} USD, {7} s. Informe en {8}" -f `
+    $Nombre, $uso.turnos, $uso.input_tokens, $uso.cache_creation_input_tokens, $uso.cache_read_input_tokens, $uso.output_tokens, ([double]$r.total_cost_usd).ToString('0.00', $inv), $segundos, $Salida)
+if ($r.is_error) { Write-Output "AVISO: claude marco la sesion como error ($motivo)." }
