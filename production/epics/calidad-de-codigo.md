@@ -22,7 +22,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | Id | Pendiente | Origen | Antes hace falta | Historias |
 |---|---|---|---|---|
 | P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | por escribir en la 036 |
-| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decisión del usuario. Recomendado: frase traducida y detalle técnico en inglés | montaje 049 |
+| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decidido (2027-01-01): frase traducida y detalle técnico en inglés | montaje 049 |
 | P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f). **Cerrado el 2027-01-01:** propuesta aplicada entera (`propuesta-manifiesto-2027-01-01.md`), manifiesto en la versión 2027-01-01 | Q-A11 | — (el usuario la aprobó el 2027-01-01, opción B) | documentos, hecho; el código que obliga a mover, 058 |
 | P4 | Ampliar las reglas de comandos a campos y propiedades (M6) | arquitectura, M6 | Decidir si un auxiliar de un manejador puede recibir el permiso de escritura | — |
 | P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
@@ -67,7 +67,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 033 | [La acequia publicada lleva números de celda](../stories/calidad-de-codigo/historia-033-la-acequia-publicada-con-numeros.md) | Lógica | S | 5 | 002 | Bloqueada (002) |
 | 034 | [Las obras publicadas van con su sistema](../stories/calidad-de-codigo/historia-034-las-obras-publicadas-con-su-sistema.md) | Lógica | M | 5 | 002 y 020 | Bloqueada (002 y 020) |
 | 035 | [Lo excavado que se publica va con su sistema](../stories/calidad-de-codigo/historia-035-lo-excavado-publicado-con-su-sistema.md) | Lógica | S | 5 | 034 | Bloqueada (034) |
-| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 y decisión del usuario | Bloqueada (decisión del usuario: nota al ADR-0016) |
+| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 y decisión del usuario | Bloqueada (002) |
 | 037 | [Partir WaterProcesses y separar su formato de guardado](../stories/calidad-de-codigo/historia-037-partir-waterprocesses.md) | Lógica | M | 4 | — | Lista |
 | 038 | [Partir PlanPieceMesh](../stories/calidad-de-codigo/historia-038-partir-planpiecemesh.md) | Lógica | S | 5 | — | Lista |
 | 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Lista |
@@ -86,7 +86,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 052 | [El disco de un camino toma su tamaño de los datos](../stories/calidad-de-codigo/historia-052-el-disco-de-un-camino-sale-de-los-datos.md) | Datos | S | 5 | 054 | Bloqueada (054) |
 | 053 | [Reservar tierra sin buscar por textos ni métodos largos](../stories/calidad-de-codigo/historia-053-reservar-tierra-sin-textos-ni-metodos-largos.md) | Lógica | M | 4 | 022 | Bloqueada (022) |
 | 054 | [Los datos de la vista, por temas y por nombre](../stories/calidad-de-codigo/historia-054-los-datos-de-la-vista-por-temas.md) | Lógica | M | 3 | — | Lista |
-| 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | decisión del usuario | Bloqueada (decisión del usuario: proyecto o carpeta nueva) |
+| 055 | [Los bancos de prueba salen de src](../stories/calidad-de-codigo/historia-055-los-bancos-de-prueba-fuera-de-src.md) | Lógica | M | 4 y 2 escenas | — | Lista |
 | 056 | [Los tests de tiempo van aparte y los omitidos se vigilan](../stories/calidad-de-codigo/historia-056-tests-de-tiempo-aparte-y-omitidos-vigilados.md) | Lógica | M | 0 | — | Lista |
 | 057 | [El lado del trozo de mapa, en un solo sitio](../stories/calidad-de-codigo/historia-057-el-lado-del-trozo-en-un-solo-sitio.md) | Lógica | S | 5 | 040 y geometría compartida 024 | Bloqueada (024 de geometría compartida y 040) |
 | 058 | [La vegetación no conoce los caminos](../stories/calidad-de-codigo/historia-058-la-vegetacion-no-conoce-los-caminos.md) | Lógica | S | 3 | 002 | Bloqueada (002) |

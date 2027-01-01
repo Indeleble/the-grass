@@ -452,6 +452,7 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | PJ-8 | medio | «En cola» no respeta los anchos de cada tramo | obras 066 | Abierto (historia Lista) |
 | PJ-9 | menor | El panel cambia de altura y los botones se mueven bajo el cursor | herramientas 163 | Abierto (historia Lista) |
 | PJ-10 | menor | Sombra de la acequia con borde dentado y a trozos en 0,2 m con sol bajo | obras 067 | Abierto (historia Lista) |
+| PJ-11 | serio | La pasarela en ladera sigue con un escalón de unos 15 cm en el extremo de arriba: la 043 solo lo quitaba con el extremo a ras, y la herramienta lo pone a 0,5 m ([diagnóstico](../diagnostico/escalon-pasarela-2027-01-01.md)) | caminos 043 (`sesion/r1355-escalon-visible`); el segundo camino en el mismo extremo, caminos 042d | Arreglado en la rama; falta revisión independiente, integrar y captura |
 
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 

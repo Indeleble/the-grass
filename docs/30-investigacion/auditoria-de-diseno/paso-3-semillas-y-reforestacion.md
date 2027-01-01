@@ -86,16 +86,16 @@ Cuesta unas 24 horas de vivero al año, más plantar y regar. El límite no es e
 **Una duda que resolver con números:** un aliso solo puede quedar donde el agua no falte ni en un año seco, y en un año seco el río no trae agua en verano. Puede que solo viva junto a la charca o el meandro viejo.
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿Se puede perder una especie para siempre?**
+1. **Decidido por el usuario, 2027-01-01: A.** ¿Se puede perder una especie para siempre?
    - **A (recomendada):** sí; solo las aves o una ruina podrían devolverla. Hace valiosos esos árboles.
    - B: no; siempre queda al menos un ejemplar que no muere.
-2. **[PREGUNTA] ¿Cómo encuentra el jugador los árboles viejos?**
+2. **Decidido por el usuario, 2027-01-01: A.** ¿Cómo encuentra el jugador los árboles viejos?
    - **A (recomendada):** mirando el valle. Son grandes y distintos, y se ven desde lejos.
    - B: un colono que sale a explorar vuelve con la noticia.
-3. **[PREGUNTA] ¿Qué especies hay en cada valle?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿Qué especies hay en cada valle?
    - **A (recomendada):** cambia de una partida a otra, con cuatro o cinco especies cada vez.
    - B: siempre las mismas seis.
-4. **[PREGUNTA] ¿Hace falta vivero para plantar?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿Hace falta vivero para plantar?
    - **A (recomendada):** no. La semilla también se puede sembrar directamente, pero prende mucho menos; el vivero es la forma segura.
    - B: sí, siempre se planta desde vivero.
 

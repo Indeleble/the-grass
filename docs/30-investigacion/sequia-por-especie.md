@@ -98,7 +98,7 @@ Convención: **[D]** = dato de la fuente; **[I]** = inferencia de esta sesión. 
 | F18 | Pereira, L. S.; Paredes, P.; Espírito-Santo, D. (2024). Coeficientes de cultivo de humedales y vegetación de ribera. *Irrigation Science* | https://link.springer.com/content/pdf/10.1007/s00271-024-00923-9.pdf | portada |
 
 ## Preguntas abiertas
-- [PREGUNTA: aplicada la recomendada — `dano_estres_dia` por especie en vez de global (campo nuevo del esquema de especie)].
-- [PREGUNTA: ¿rebrote tras muerte por sed en especies que rebrotan? Sin aplicar.]
+- **Decidido por el usuario, 2027-01-01:** cada especie aguanta la sequía a su manera (`dano_estres_dia` por especie, campo nuevo del esquema, y los valores de la tabla de propuestas), ajustable y a afinar jugando.
+- **Decidido por el usuario, 2027-01-01:** un árbol muerto de sed de una especie que rebrota queda como cepa viva y rebrota si vuelve el agua (estado nuevo).
 - [PREGUNTA: verificar en texto completo F1 y F18 antes de citar sus cifras en la especificación.]
 - Los valores propuestos se calibran con el soak (CA-36) como el resto del catálogo (pregunta 14 de la especificación).

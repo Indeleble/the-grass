@@ -11,7 +11,7 @@ Hasta unos cientos de colonos simulados como individuos: atributos, ciclo de vid
 | [ciclo-de-vida/](ciclo-de-vida/README.md) | 2 aprobado · 2 borrador | 2026-12-06 | 0 (la `[PREGUNTA]` del README, decidida, es texto manual) |
 | [necesidades/](necesidades/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
 | [trabajo/](trabajo/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |
-| [salud/](salud/README.md) | sin documentos | | 0 |
+| [salud/](salud/README.md) | 2 borrador | | — |
 | [nutricion/](nutricion/README.md) | sin documentos | | 0 |
 | [animo/](animo/README.md) | sin documentos | | 0 |
 | [ocio/](ocio/README.md) | 2 aprobado · 1 borrador | 2026-11-29 | 0 |

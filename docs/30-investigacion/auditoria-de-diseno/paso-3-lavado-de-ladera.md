@@ -79,16 +79,16 @@ La cuenta cuadra. Supone que el 30 % acaba en el río [supuesto].
 | ADR-0013 (humedad) y ADR-0001 (método del agua) | Comprobar el efecto: habrá bastante más agua corriendo en las tormentas, que es lo más caro de calcular |
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿Hacemos que la tierra desnuda se selle con la lluvia y el agua corra?** Hoy, sobre el papel, casi toda se la traga.
+1. **Decidido por el usuario, 2027-01-01: A**, con la condición de medir y valorar bien qué se aplica antes de cambiar nada (coste del agua en las tormentas y cifras de 10 y 40 mm). ¿Hacemos que la tierra desnuda se selle con la lluvia y el agua corra? Hoy, sobre el papel, casi toda se la traga.
    - **A (recomendada):** sí, con 10 mm por tormenta en suelo desnudo y 40 en suelo cubierto. Sin esto, ni el lavado ni las obras para recoger lluvia funcionan.
    - B: no; el lavado dependería solo de cuánto llueve, y las medias lunas y zanjas de ladera quedarían sin sentido.
-2. **[PREGUNTA] ¿A qué ritmo se estropea la ladera?**
+2. **Decidido por el usuario, 2027-01-01: A**, con el ritmo ajustable en `data/`; se mide y se termina de ajustar en pruebas y jugando. ¿A qué ritmo se estropea la ladera?
    - **A (recomendada):** que se vea en unos tres años, aunque sea decenas de veces más rápido que en la realidad.
    - B: ritmo real; el daño solo se vería tras décadas.
-3. **[PREGUNTA] ¿Dejar las ramas y la hierba seca en el suelo lo protege?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿Dejar las ramas y la hierba seca en el suelo lo protege?
    - **A (recomendada):** sí, igual que la planta viva. El jugador elige entre llevarse la leña menuda o proteger la ladera.
    - B: no, solo protege lo verde. Más simple, pero cada verano dejaría el valle entero sin protección.
-4. **[PREGUNTA] ¿Qué pasa con la tierra fértil que llega al río?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿Qué pasa con la tierra fértil que llega al río?
    - **A (recomendada):** se va del valle con el agua, salvo la que se posa detrás de una presa o en una charca, que se puede recuperar excavando.
    - B: se reparte por las orillas cuando el río se desborda. Más bonito y más caro; puede añadirse después.
 

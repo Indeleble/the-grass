@@ -98,16 +98,16 @@ Los plazos son una hipótesis para probar.
 Podar y dejar la poda en el sitio; plantar varias especies de una vez; que las terrazas abandonadas se caigan. Las tres son reales y ninguna queda cerrada por lo que se propone aquí.
 
 ## Preguntas abiertas
-1. **[PREGUNTA] ¿El arbusto protege al arbolito con una regla propia?**
+1. **Decidido por el usuario, 2027-01-01: A.** ¿El arbusto protege al arbolito con una regla propia?
    - **A (recomendada):** sí: la planta recién nacida sufre más la sed a pleno sol. Convierte el matorral en aliado.
    - B: no; que baste con la sombra y la humedad actuales. Sobre papel, casi no se notaría.
-2. **[PREGUNTA] ¿Acolchar es un trabajo que el jugador puede pedir?**
+2. **Decidido por el usuario, 2027-01-01: A**, como ajuste de la zona de plantación: se activa o no que los colonos la acolchen. ¿Acolchar es un trabajo que el jugador puede pedir?
    - **A (recomendada):** sí, pintando una zona, con hierba seca o restos.
    - B: no; solo protege lo que cae de las propias plantas.
-3. **[PREGUNTA] ¿Las medias lunas entran como patrón que se pinta en una ladera?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿Las medias lunas entran como patrón que se pinta en una ladera?
    - **A (recomendada):** primero solo la zanja a nivel, que casi está hecha y rinde igual o más; las medias lunas, después, si se echan en falta.
    - B: las dos desde el principio.
-4. **[PREGUNTA] ¿Aceptas que ninguna obra de ladera dé verde en pleno verano?**
+4. **Decidido por el usuario, 2027-01-01: A.** ¿Aceptas que ninguna obra de ladera dé verde en pleno verano?
    - **A (recomendada):** sí; para agosto hacen falta río, agua guardada o árboles de raíz honda.
    - B: no; hacer que las obras de ladera basten también en verano.
 

@@ -19,7 +19,7 @@ relacionados:
 ## Resumen
 
 - 50 subsistemas en el árbol (`partida/opciones-y-mods` añadido el 2026-11-21 tras aceptarlo el usuario; `interfaz/ciclo-de-luz`, el 2026-11-25, al sacar el sol y la luz de `partida/tiempo` por decisión del usuario; `colonos/transporte`, el 2026-11-26, y `produccion/mineria`, el 2026-11-27, por decisión del usuario).
-- Capas: Base 3, Núcleo 18, Funcionalidad 21, Presentación 8.
+- Capas: Base 3, Núcleo 17, Funcionalidad 22, Presentación 8.
 - Prioridad: MVP 31, Vertical slice 14, Alpha 4, Visión completa 1. Algunas partes de subsistemas se aplazan dentro de ellos (ver "Partes aplazadas").
 - Especificaciones escritas (2026-11-30): el diseño del MVP está completo y aprobado: 36 especificaciones (32 subsistemas más panel del colono, pantallas de creación y final, extensión de trazado y opciones y mods). Revisión cruzada del 2026-11-30 (`revision-cruzada-2026-11-30.md`) con sus bloqueos resueltos por el usuario y propagados en admin; el detalle, en la tabla.
 - Desde el 2026-12-01: `partida/guardado` aprobada (2026-12-03), con parte en el MVP; con ella son 37 especificaciones aprobadas. Los ADR 0009, 0012, 0013, 0016, 0022 y 0023 se han propagado a las especificaciones ya aprobadas que dice cada fila.
@@ -62,7 +62,7 @@ Estado de la especificación leído de las cabeceras.
 | 16 | produccion/recoleccion | Núcleo | MVP | aprobado (2026-11-29) (tipos de explotación `tala` y `recoleccion`; el campamento acorta el camino crítico del día 31) | generación, vegetación, zonas (fuerte: zonas de explotación, capacidad y destino por zona urbana), recursos, almacenamiento, trabajo, transporte, edificios; terraformación, atributos, necesidades y tiempo (débiles). Recolección es la superficie y lo suelto (plantas); el subsuelo es de `produccion/mineria`. Requisito de necesidades: en el MVP no hay otra fuente de comida; unos 18 kg/día para 12 colonos y la primera fuente antes del día 31; sin ella la colonia muere hacia el día 41 |
 | 16b | produccion/mineria | Núcleo | MVP | aprobado (2026-11-29) | terraformación (`extraer_celda`), generación, suelo, zonas (tipo `extraccion`, dominio minería), recursos, almacenamiento (`pila_de_material`), hidrología, trabajo, edificios; atributos (categoría Minería). Canteras, arcilla y grava; el subsuelo es de minería y la superficie de recolección |
 | 17 | logistica/almacenamiento | Núcleo | MVP | aprobado (2026-11-27) | recursos (fuerte); zonas (contrato confirmado por su borrador); obras (preparación y vaciados; borrador); comida admitida en la pila exterior (decisión del usuario, 2026-11-27); hidrología (débil: lámina); terraformación y tiempo (débiles). Frontera propuesta con transporte (`logistica/almacenamiento`, «Frontera propuesta») |
-| 18 | logistica/caminos | Núcleo | MVP (fundacional) | aprobado (2026-11-26; propagado ADR-0016 el 2026-12-02) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
+| 18 | logistica/caminos | Funcionalidad | MVP (fundacional) | aprobado (2026-11-26; propagado ADR-0016 el 2026-12-02) | generación, terraformación, hidrología, obras; ciclo de luz (débil: señal de Cortado) |
 | 19 | logistica/transporte | Núcleo | MVP (a pie) | aprobado (2026-11-29) | almacenamiento, caminos, trabajo |
 | 20 | mundo/terraformacion | Funcionalidad | MVP (fundacional, completa) | aprobado (2026-11-25; propagado ADR-0016 el 2026-12-02) | obras, generación (tipo tierra o roca del sustrato), hidrología; ciclo de luz (débil: marca de tramo bajo agua); comparte `horas_retirar_planta` con recolección |
 | 21 | agua/obras-hidraulicas | Funcionalidad | MVP (acequia, compuerta, pozo y shaduf; N1) | aprobado (2026-11-30); ADR-0020 aprobado el 2026-12-03, sin propagar | hidrología, terraformación, obras, tiempo. Lo leen riego, necesidades, la extensión de herramientas de trazado y minería (desagüe, aplazado) |
@@ -125,8 +125,8 @@ Estado de la especificación leído de las cabeceras.
 ## Dependencias (por capas)
 
 - **Base:** tiempo, recursos y materiales, generación del mapa (relieve, río y yacimientos; sin manantial desde D37).
-- **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, recolección, minería, almacenamiento, caminos, transporte; atributos, necesidades, trabajo, ciclo de vida, transporte de colonos.
-- **Funcionalidad:** lo que se apoya en el núcleo: terraformación, procesos (desde su especificación, 2026-11-30), obras hidráulicas, riego, cultivos, ganadería, reforestación, fauna, estado ecológico; nutrición, cocina, salud, ánimo, ocio, herramientas; energía; progresión; inicio y fin.
+- **Núcleo:** la columna de la simulación: clima, hidrología, suelo, vegetación; zonas, obras, edificios, recolección, minería, almacenamiento, transporte; atributos, necesidades, trabajo, ciclo de vida, transporte de colonos.
+- **Funcionalidad:** lo que se apoya en el núcleo: terraformación, caminos (por encima de la terraformación; decisión del usuario, 2027-01-01), procesos (desde su especificación, 2026-11-30), obras hidráulicas, riego, cultivos, ganadería, reforestación, fauna, estado ecológico; nutrición, cocina, salud, ánimo, ocio, herramientas; energía; progresión; inicio y fin.
 - **Presentación:** cámara y controles, herramientas de trazado, capas de información, avisos, ayuda, guardado, opciones y mods.
 - **Pulido:** ningún subsistema propio; cada especificación lo recoge en su sección de respuesta visual.
 
@@ -174,7 +174,7 @@ Esfuerzo relativo de diseño: S, M, L.
 | 1 | mundo/generacion-del-mapa | MVP (fundacional) | Base | world-builder (+ technical-director, R-01) | L |
 | 2 | agua/hidrologia (junto con 1) | MVP (fundacional) | Núcleo | world-builder (+ technical-director, R-04) | L |
 | 3 | mundo/terraformacion | MVP (fundacional) | Funcionalidad | world-builder | L |
-| 4 | logistica/caminos | MVP (fundacional) | Núcleo | economy-designer (+ world-builder) | M |
+| 4 | logistica/caminos | MVP (fundacional) | Funcionalidad | economy-designer (+ world-builder) | M |
 | 5 | interfaz/herramientas-de-trazado (base: caminos y terreno) | MVP | Presentación | ux-designer | M |
 | 6 | interfaz/camara-y-controles | MVP | Presentación | ux-designer | S |
 | 7 | partida/tiempo (tras el `/prototype` de D18) | MVP | Base | systems-designer | L (revisión del 2026-11-24; era S) |

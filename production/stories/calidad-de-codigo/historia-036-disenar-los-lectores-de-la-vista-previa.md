@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1: A1g)
-> **Estado**: Bloqueada (decisión del usuario: nota al ADR-0016)
+> **Estado**: Bloqueada (002)
 > **Capa**: Base
 > **Tipo**: Datos (documento)
 > **Estimación**: S
@@ -15,7 +15,7 @@
 **Qué hace**: propone una nota al ADR-0016 con la separación de los contratos y cuenta los archivos de las historias de código que salgan.
 **Especificación**: N/A (calidad interna) · **ADR**: ADR-0016 D1, D7 y D8 (aprobado; es el que se anota) · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
-`[PREGUNTA: opción recomendada, sin aplicar]` Lo común (`PreviewResult`, avisos) se queda en `Preview`, sin conocer a nadie. Cada sistema define en su carpeta el contrato de lo que lee. Lo que junta todos los lectores (`IWorldReaders`, `WorldCapture` y los `Capture…`) pasa a una carpeta por encima de los sistemas, `Preview/Captures`. Carpeta nueva: la autoriza el usuario.
+**Decidido por el usuario, 2027-01-01** (carpeta nueva autorizada; el texto de la nota al ADR-0016 se le enseña antes de aplicarlo): lo común (`PreviewResult`, avisos) se queda en `Preview`, sin conocer a nadie. Cada sistema define en su carpeta el contrato de lo que lee. Lo que junta todos los lectores (`IWorldReaders`, `WorldCapture` y los `Capture…`) pasa a una carpeta por encima de los sistemas, `Preview/Captures`. Carpeta nueva: la autoriza el usuario.
 
 ## Criterios de aceptación
 - [ ] CA-H036-1: la propuesta lista cada tipo de `Preview/` con su carpeta de destino y sus usuarios, medidos en el código.

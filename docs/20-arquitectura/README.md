@@ -9,10 +9,10 @@ Estado: en construcción. Existen el registro TR, la visión general y los docum
 |---|---|---|---|
 | [Visión general](vision-general.md) | borrador | 2026-12-04 | 5 |
 | [Registro de requisitos técnicos (TR)](requisitos-tecnicos.md) (298 TR vigentes) | borrador | 2026-12-07 | 3 |
-| [Trazabilidad TR → ADR](trazabilidad.md) (anterior a la aprobación del 2026-12-07) | borrador | 2026-12-06 | 0 |
+| [Trazabilidad TR → ADR](trazabilidad.md) (anterior a la aprobación del 2026-12-07) | borrador | 2026-12-07 | 0 |
 | [Glosario de identificadores](glosario-de-identificadores.md) | borrador | 2026-12-13 | 0 |
-| [Manifiesto de control](manifiesto-de-control.md) | borrador | 2026-12-12 | 0 |
-| [Ensamblados, capas y dueños](capas.md) | borrador | 2026-12-07 | 1 |
+| [Manifiesto de control](manifiesto-de-control.md) | borrador | 2027-01-01 | 0 |
+| [Ensamblados, capas y dueños](capas.md) | borrador | 2027-01-01 | 1 |
 | [Bucle de pasos, comandos y determinismo](determinismo.md) | borrador | 2026-12-03 | 3 |
 | [Datos, registro de contenido y ajustes](datos.md) | borrador | 2026-12-03 | 1 |
 | [Rejilla del terreno y generación](rejilla-del-terreno.md) | borrador | 2026-12-03 | 1 |
