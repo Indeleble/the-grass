@@ -60,7 +60,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 015g | [El fondo lo decide el terreno](../stories/obras-hidraulicas/historia-015g-el-fondo-lo-decide-el-terreno.md) | Lógica | S | 4 | 015 | Implementada |
 | 015h | [Acequia a nivel](../stories/obras-hidraulicas/historia-015h-acequia-a-nivel.md) | Lógica | M | 5 | 015g | Implementada |
 | 015i | [Continuar una acequia construida](../stories/obras-hidraulicas/historia-015i-continuar-una-acequia-construida.md) | Lógica | S | 3 | 015g, 015h | Implementada |
-| 015e | [El tramo nuevo no queda más alto](../stories/obras-hidraulicas/historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) | Lógica | S | 5 | 015g, 015h, 015i | Bloqueada (015g, 015h y 015i) |
+| 015e | [El tramo nuevo no queda más alto](../stories/obras-hidraulicas/historia-015e-el-tramo-nuevo-no-empieza-mas-alto.md) | Lógica | S | 5 | 015g, 015h, 015i | Implementada |
 | 015 | [Controlador de la herramienta](../stories/obras-hidraulicas/historia-015-controlador-de-la-herramienta-de-acequias.md) | Lógica | M | 4 | 015b, 015c, 015d | Implementada |
 | 016 | [Trazar en el valle](../stories/obras-hidraulicas/historia-016-trazar-una-acequia-en-el-valle.md) | Visual | — | — | — | Partida (2026-12-31) en 016a a 016g; no se ejecuta |
 | 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Implementada |
