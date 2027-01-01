@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
@@ -20,10 +21,19 @@ public sealed partial class FootbridgeAccessTests
     // A millimetre, that lengths along the deck are rounded to.
     private const int RoundingTenthMm = 10;
 
+    private const int SteepestHillFall = 2_600;
+
+    // What the ground may be under the end where the slope falls 10 % across the deck, whose border on the higher side
+    // is the one that touches it. Under it by 0.076 m before any road (story caminos 042d, CA-H042d-8).
+    private const int SideFallTolerance = 900;
+
     private static Mm2[] HillNodes => [AtCentre, OnASide, OnACorner, OffTheGrid];
 
     // Tenths of a millimetre in a metre: 10, 20 and 26 %, the last just under the steepest deck.
-    private static readonly int[] HillFalls = [1_000, 2_000, 2_600];
+    private static readonly int[] HillFalls = [1_000, 2_000, SteepestHillFall];
+
+    // The same across the deck, to one side and to the other: 5 and 10 %.
+    private static readonly int[] SideFalls = [500, -500, 1_000, -1_000];
 
     // Thousandths of the length each way: east, south, at 30 and at 45 degrees.
     private static readonly Mm2 East = new(1_000, 0);
@@ -112,6 +122,51 @@ public sealed partial class FootbridgeAccessTests
         }
     }
 
+    // A slope that falls across the deck too, to either side: the ground on its higher side is over the deck beyond its
+    // border.
+    [Trait("Category", "Slow")]
+    [Theory]
+    [MemberData(nameof(AllHillsides))]
+    public void Hillside_ThatFallsAcrossTheDeckToo_LeavesNoEarthOverItsBorders(Mm2 end, int fall, Mm2 way) =>
+        AssertNone(
+            from sideFall in SideFalls
+            from isLower in Either
+            from access in AccessWays
+            from fault in FaultsAcross(new Hill(end, fall, way, sideFallPerM: sideFall), access, isLower)
+            select $"{sideFall} across, access {access}, lower {isLower}: {fault}");
+
+    // A road from each end of the same, whichever is laid first, before its works begin and once they are done: neither
+    // digs what the other needs.
+    [Trait("Category", "Slow")]
+    [Theory]
+    [MemberData(nameof(AllHillsides))]
+    public void Hillside_ThatFallsAcrossTheDeckToo_TakesARoadAtEachEnd(Mm2 end, int fall, Mm2 way) =>
+        AssertNone(
+            from sideFall in SideFalls
+            // On the steepest the banks of two works not yet done may meet.
+            from isFirstDone in fall < SteepestHillFall ? Either : [true]
+            from isLowerFirst in Either
+            from fault in FaultsWithBoth(new Hill(end, fall, way, sideFallPerM: sideFall), isLowerFirst, isFirstDone)
+            select $"{sideFall} across, lower first {isLowerFirst}, done {isFirstDone}: {fault}");
+
+    private static IEnumerable<string> FaultsWithBoth(Hill hill, bool isLowerFirst, bool isFirstDone)
+    {
+        hill.BuildAccess(Across, isLowerFirst);
+        hill.Game.Run(isFirstDone ? StepsToShape : 0);
+        hill.BuildAccess(Straight, !isLowerFirst);
+        hill.Game.Run(StepsToShape);
+
+        return Either.SelectMany(hill.ShortOfItsEnd).Concat(hill.OverItsDeck());
+    }
+
+    private static IEnumerable<string> FaultsAcross(Hill hill, Mm2 access, bool isLower)
+    {
+        hill.BuildAccess(access, isLower);
+        hill.Game.Run(StepsToShape);
+
+        return hill.OverItsDeck().Concat(hill.ShortOfItsEnd(isLower));
+    }
+
     public static TheoryData<int, Mm2, Mm2> TwoRoads => new()
     {
         { 1_000, Oblique, Straight }, { 1_000, Across, Straight },
@@ -170,18 +225,22 @@ public sealed partial class FootbridgeAccessTests
         private readonly Mm2 _far;
         private readonly Mm2 _way;
         private readonly int _farRise;
+        private readonly int _sideFallPerM;
         private readonly RoadSection _deck;
         private readonly Func<int, int, int> _lift;
 
-        public Hill(Mm2 end, int fallPerM, Mm2 way, Foot foot = Foot.None)
+        public Hill(Mm2 end, int fallPerM, Mm2 way, Foot foot = Foot.None, int sideFallPerM = 0)
         {
             (_end, _way, _far) = (end, way, At(end, way, HillDeckMm));
             _farRise = -HillDeckMm * fallPerM / 1_000;
-            var gap = way.X == 0 || way.Z == 0 ? 0 : ObliqueGap;
+            _sideFallPerM = Math.Abs(sideFallPerM);
+            // The border of the deck on the higher side is the one that touches the ground.
+            var gap = (way.X == 0 || way.Z == 0 ? 0 : ObliqueGap) + (sideFallPerM == 0 ? 0 : ObliqueGap + (_sideFallPerM * (Width / 2) / 1_000));
             _lift = (x, z) =>
             {
                 var along = (((x - end.X) * (long)way.X) + ((z - end.Z) * (long)way.Z)) / 1_000;
-                var slope = (int)(-along * fallPerM / 1_000);
+                var across = (((z - end.Z) * (long)way.X) - ((x - end.X) * (long)way.Z)) / 1_000;
+                var slope = (int)(((-along * fallPerM) - (across * sideFallPerM)) / 1_000);
                 var past = _farRise - slope;
 
                 return foot switch
@@ -229,7 +288,17 @@ public sealed partial class FootbridgeAccessTests
             where dug > RoundingTenthMm
             select $"{centre} dug {dug}");
 
-        public void AssertUnderItsDeck() => AssertNone(OverTheDeck(_end, _far, 0, _farRise, Game));
+        public void AssertUnderItsDeck() => AssertNone(OverItsDeck());
+
+        public IEnumerable<string> OverItsDeck() => OverTheDeck(_end, _far, 0, _farRise, Game);
+
+        public IEnumerable<string> ShortOfItsEnd(bool isLower)
+        {
+            var (end, height) = isLower ? (_far, Ground + _farRise) : (_end, Ground);
+            var under = height - ((double)new GroundSurface(Game.Terrain).FineAt(end) / GroundSurface.FinePerTenthMm);
+
+            return under > (_sideFallPerM <= SideFalls[0] ? Tolerance : SideFallTolerance) ? [$"the ground is {under} under its end"] : [];
+        }
 
         private static Mm2 At(Mm2 from, Mm2 way, int lengthMm) =>
             new(from.X + (lengthMm * way.X / 1_000), from.Z + (lengthMm * way.Z / 1_000));
