@@ -46,9 +46,9 @@ Hallazgo 2 de la previa: filas para la principal, que es quien escribe las épic
 
 | Id | Pendiente | Dónde va | Estado |
 |---|---|---|---|
-| a | Señalar en el plano la cara que falla: `DitchFinding` ya la lleva y `DitchSight` marca la acequia entera | Historia nueva de [obras-hidraulicas](../../epics/obras-hidraulicas.md); no espera a nada | Por crear (la principal) |
+| a | Señalar en el plano la cara que falla: `DitchFinding` ya la lleva y `DitchSight` marca la acequia entera | [obras-hidraulicas 061](historia-061-el-plano-senala-la-cara-que-falla.md) | Con historia |
 | b | Dibujar los acopios | [render-de-instancias](../../epics/render-de-instancias.md), fila RI5 | Con fila |
-| c | Herramienta para colocar, vaciar y retirar acopios. Conecta el texto `tools.stockpile_reason.ditch_in_footprint` (058) y paga TD-511 | Historia nueva de [herramientas-de-trazado](../../epics/herramientas-de-trazado.md) | Por crear (la principal) |
+| c | Herramienta para colocar, vaciar y retirar acopios. Conecta el texto `tools.stockpile_reason.ditch_in_footprint` (058) y paga TD-511 | [terraformacion 056](../terraformacion/historia-056-herramienta-de-acopios.md) | Con historia |
 
 ## Evidencias
 **Fallo inicial** (2027-01-01, `dc3789f08`), con el motivo declarado y numerado pero sin usar. `dotnet test -m:1` filtrado: 4 fallan en `BuildDitchTests` y `DitchPlanEvaluatorTests`, y 6 en `DitchReasonTextsTests`:
@@ -70,7 +70,6 @@ EveryDitchReason_HasItsText(ditch_face_in_stockpile, en / es)  Assert.False() Ex
 ## Decisiones propias
 - Con varias cosas en la cara manda la primera celda, y en una misma celda, el camino o edificio antes que el acopio, y este antes que una obra, como hasta ahora.
 - Texto: «Aquí hay un acopio de tierra excavada. Traza la acequia por al lado» / «There is a stockpile of dug earth here. Draw the ditch beside it».
-- Falta en el glosario `ditch_face_in_stockpile`: lo añade la principal.
 
 ## Revisión de código
 Pendiente de la revisión independiente.
