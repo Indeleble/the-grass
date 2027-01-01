@@ -114,12 +114,14 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 163 | [Los botones del panel no se mueven](../stories/herramientas-de-trazado/historia-163-los-botones-del-panel-no-se-mueven.md) | Game | UI | Lista | — |
 | 112 | [Las horas de preparar acopios no frenan la confirmación de un camino](../stories/herramientas-de-trazado/historia-112-las-horas-de-preparar-acopios-no-frenan-la-confirmacion-de-un-camino.md) | Simulation | Lógica | Hecha | 079b |
 | 114 | [Cruzar un camino con la obra sin empezar lo parte y se construye](../stories/herramientas-de-trazado/historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | — |
-| 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (114, 119, render 023c) | 114, 119 |
+| 115 | [La vista previa cuenta los caminos en cola](../stories/herramientas-de-trazado/historia-115-la-vista-previa-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Partida | en 115a y 115b |
+| 115a | [Los lectores cuentan los caminos en cola](../stories/herramientas-de-trazado/historia-115a-los-lectores-cuentan-los-caminos-en-cola.md) | Simulation | Lógica | Lista | 114, 119 |
+| 115b | [La herramienta cuenta los planos en cola](../stories/herramientas-de-trazado/historia-115b-la-herramienta-cuenta-los-caminos-en-cola.md) | Presentation | Lógica | Bloqueada (115a) | 115a |
 | 116 | [El rechazo no culpa siempre al terreno](../stories/herramientas-de-trazado/historia-116-el-rechazo-no-culpa-siempre-al-terreno.md) | Presentation | Datos | Hecha | — |
 | 117 | [La zanja en cola se ve en el mundo](../stories/herramientas-de-trazado/historia-117-la-zanja-en-cola-se-ve-en-el-mundo.md) | Presentation | Visual | Hecha | 018b-2b-3 |
 | 118 | [Cruzar un camino con la obra empezada](../stories/herramientas-de-trazado/historia-118-cruzar-un-camino-con-la-obra-empezada.md) | Simulation | Integración | Bloqueada (114, terraformación 014b-4) | 114 |
 | 119 | [Un ancla a un tramo partido vale para su parte](../stories/herramientas-de-trazado/historia-119-un-ancla-a-un-tramo-partido-vale-para-su-parte.md) | Simulation | Lógica | Hecha | — |
-| 120 | [Un tramo no nace construido con la tierra de otro sin mover](../stories/herramientas-de-trazado/historia-120-un-tramo-no-nace-construido-con-la-tierra-de-otro-sin-mover.md) | Simulation | Lógica | Bloqueada (114) | 114 |
+| 120 | [Un tramo no nace construido con la tierra de otro sin mover](../stories/herramientas-de-trazado/historia-120-un-tramo-no-nace-construido-con-la-tierra-de-otro-sin-mover.md) | Simulation | Lógica | Lista | 114 |
 | 121 | [Unirse a un nodo con la obra sin terminar se construye en cualquier punto de la rejilla](../stories/herramientas-de-trazado/historia-121-unirse-a-un-nodo-con-la-obra-sin-terminar.md) | Simulation | Lógica | Hecha | 114 |
 | 122 | [Mover un nodo con la obra sin empezar replanifica su encargo](../stories/herramientas-de-trazado/historia-122-mover-un-nodo-con-la-obra-sin-empezar.md) | Simulation | Lógica | Hecha | 114 |
 | 123 | [Quitar un tramo no deja a su vecino sin taludes](../stories/herramientas-de-trazado/historia-123-quitar-un-tramo-no-deja-a-su-vecino-sin-taludes.md) | Simulation | Lógica | Hecha | 114 |
@@ -239,7 +241,7 @@ Las rutas van en `production/stories/herramientas-de-trazado/`. Permisos: **P-T*
 | 068c | [Un quiebro junto a un arco no se da por construible](../stories/herramientas-de-trazado/historia-068c-un-quiebro-junto-a-un-arco-no-es-construible-sin-mas.md) | Simulation | Lógica | Borrador | 068 |
 | 069 | [Un extremo que toca otro camino se une a él](../stories/herramientas-de-trazado/historia-069-un-extremo-que-toca-otro-camino-se-une-a-el.md) | Simulation | Lógica | Hecha | 065a |
 | 074 | [Los extremos del plano que se unen entre sí comparten una parada](../stories/herramientas-de-trazado/historia-074-los-extremos-que-se-unen-entre-si-comparten-una-parada.md) | Simulation | Lógica | Hecha | 069 |
-| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Bloqueada | 069, 079b, 079, 079b-5, 074 |
+| 075 | [Reutilizar solo la parte del trazo que va junto a un camino](../stories/herramientas-de-trazado/historia-075-reutilizar-la-parte-del-trazo-que-va-junto-a-un-camino.md) | Simulation | Lógica | Lista | 069, 079b, 079, 079b-5, 074 |
 | 018b-2 ★ | [Confirmar en el valle y seguir la orden](../stories/herramientas-de-trazado/historia-018b-2-confirmar-en-el-valle.md) | Game | UI | Partida | en 018b-2a, 018b-2b y 018b-2c |
 | 018b-2a ★ | [Cablear «Confirmar» en el valle](../stories/herramientas-de-trazado/historia-018b-2a-cablear-confirmar.md) | Game + Presentation | UI | Hecha | 018b-1b |
 | 018b-2b | [Marca «en cola» y motivo del rechazo](../stories/herramientas-de-trazado/historia-018b-2b-marca-en-cola-y-rechazo.md) | Presentation + Game | UI | Partida | en 2b-1, 2b-2 y 2b-3 |
@@ -307,7 +309,7 @@ Excepción al alcance congelado admitida por el usuario. Se borra por tramos: bo
 | # | Historia | Tipo | Estado | Permiso |
 |---|---|---|---|---|
 | 001 | Altura y cota de coronación: el campo común de muro y rellenar | Lógica | Hecha | P-T (concedido) |
-| 002 | Muro libre en la herramienta: sigue el terreno o plano | UI | **Bloqueada** (espera a 011, 017 y la herramienta de terreno) | P-T, P-G |
+| 002 | Muro libre en la herramienta: sigue el terreno o plano | UI | **Bloqueada** (la 088d2 cubre el muro libre y «plana»; falta «sigue el terreno», sin historia) | P-T, P-G |
 | 003 | Pipeta de cota en muro y en rellenar | UI | **Bloqueada** (002 y rellenar) | P-T |
 | 004 | Vista previa de las zonas no construibles | Visual | **Bloqueada** (002, 012, terraformación 021 y 036) | P-T |
 | 005 | Editar un muro desde su ficha | UI | **Bloqueada** (019 y 020, y la selección de un muro) | P-T |

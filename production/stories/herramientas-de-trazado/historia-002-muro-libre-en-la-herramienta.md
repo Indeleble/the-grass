@@ -1,13 +1,25 @@
 # Historia 002: Muro libre en la herramienta, «sigue el terreno» o «plana»
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: **Bloqueada**
+> **Estado**: Bloqueada (solo queda «sigue el terreno»; ver «Cubierto por la 088d2»)
 > **Capa**: Presentación
 > **Tipo**: UI
 > **Estimación**: L (probable partición al desbloquear)
 > **Rama**: sesion/dev-herramientas-002
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-14
+> **Última actualización**: 2027-01-01
+
+## Cubierto por la 088d2 (comprobado leyendo el código, 2027-01-01, sin ejecutar tests)
+Cubierta **en parte**. No está `Hecha`.
+| Criterio | Cubierto | Prueba |
+|---|---|---|
+| CA-100 (muro libre, sin cotas de lados, un encargo) | Sí | [088d2](historia-088d2-muro-libre-en-la-herramienta.md), CA-H088d2-1: `TerrainPlanControllerWallTests.TheClicks_AreAnOpenLine_AndThePlanIsAFreeWall` |
+| «Plana por arriba» sobre el suelo del primer punto | Sí | `TerraformingPlanEvaluator.FaultOfFreeWall`; `TerraformingPlanEvaluatorTests.CommandOf_TwoStrokes_ShareTheCrownOfTheFirstPointOfTheFirst`; `WallProfileTests.TheCrown_IsOverTheGroundOfTheCellOfTheFirstPoint` |
+| Sin lado alto; forma libre; textos | Sí | 088d2 y 088d3 |
+| CA-101 (cambiar entre «sigue el terreno» y «plana») | **No** | `TerraformingPlan` no lleva modo de coronación y `OfFreeWall` usa una sola cota; `WallOptions` solo tiene altura |
+| Ajustar `CrownHeightField` y retirar `HighestBase` | **No** | `CrownHeightField` (modo inicial `FollowsTerrain`) solo lo usan sus tests; `WorkOrderValidation.HighestBase` sigue |
+
+Lo que queda pide cambiar la simulación (modo de coronación en el plano y el comando) y el panel: sin historia. Los bloqueos de abajo ya no valen.
 
 ## Bloqueada por
 - El plano común de las herramientas (trazo, confirmar, descartar, deshacer): [011](historia-011-plano-de-una-herramienta.md) y [016](historia-016-confirmar-un-plano-de-caminos.md) (escritas el 2026-12-14, D114).

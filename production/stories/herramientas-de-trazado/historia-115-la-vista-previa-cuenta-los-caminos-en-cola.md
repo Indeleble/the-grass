@@ -1,7 +1,7 @@
 # Historia 115: La vista previa cuenta los caminos en cola
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`) · **MVP**: sí
-> **Estado**: Bloqueada (espera a la [114](historia-114-cruzar-un-camino-con-la-obra-sin-terminar.md), la [119](historia-119-un-ancla-a-un-tramo-partido-vale-para-su-parte.md) y, para CA-H115-7, la render 023c; recontar los archivos al desbloquearla)
+> **Estado**: Partida (2027-01-01) en [115a](historia-115a-los-lectores-cuentan-los-caminos-en-cola.md) y [115b](historia-115b-la-herramienta-cuenta-los-caminos-en-cola.md): salían más de 5 archivos. No se ejecuta; los criterios de abajo mandan en las dos
 > **Capa**: Presentación (con lectores en Simulación) · **Tipo**: Lógica · **Estimación**: M · **Modelo**: Opus
 > **Origen**: hallazgo J2 de `production/informes/revisiones/hallazgos-abiertos.md` (flujo F3 de `tests/visual/flujos-mcp.md`); parte 2 de 2
 > **Especificación**: `docs/10-sistemas/interfaz/herramientas-de-trazado/especificacion.md` (aprobada), reglas 4 y 8 y casos límite; `docs/10-sistemas/partida/tiempo/especificacion.md` (aprobada), regla 8 · **ADR**: ADR-0003 (aprobado) D7, ADR-0016 (aprobado) D7 y D8

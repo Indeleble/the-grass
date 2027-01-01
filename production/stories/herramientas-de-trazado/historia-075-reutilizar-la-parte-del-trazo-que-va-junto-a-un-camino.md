@@ -1,7 +1,7 @@
 # Historia 075: Reutilizar solo la parte del trazo que va junto a un camino
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Bloqueada (por la 079 y la 079b-5, en curso en `r863-herr-079`, que reclama `RoadPlanTopology.cs` y `SectionEnds.cs`; la 079b, la 074 y `r847` ya están en `main`). Ficha completa: al integrarse la 079 se comprueban sus criterios ejecutándolos contra ese código y pasa a `Lista`. CA-H075-0 y P1 a P4 con la recomendada aplicada. Criterios revisados por `qa-tester` (r769, 2026-12-25), solo sobre el texto y el código actual
+> **Estado**: Lista (079 y 079b-5 hechas). Criterios revisados por `qa-tester` (r769) sobre el texto; no se han ejecutado contra el código actual: la sesión lo hace con sus tests (Fallo inicial) y, si un número o una clase esperada no sale, para y lo dice. CA-H075-0 y P1 a P4 con la recomendada aplicada
 > **Capa**: Simulación (topología del plano)
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -56,6 +56,7 @@
 
 ## Archivos
 Producción: 4, contados contra `main` `124e3655` y recontados por r856 contra `42b37fe0` (con la 079b y la 074: `FindReused` sigue en `RoadPlanTopology.cs:300-313`, con la misma condición; `SectionResolver.cs` 298 líneas). Recontado por r864 contra `07349c36` (con `r847`): siguen siendo 4; `FindReused` sigue en `RoadPlanTopology.cs:300`, `SectionResolver.cs` 298 líneas y `SectionEnds.cs` 279. Recontar tras la 079. En serie con la 079b-5 (`RoadPlanTopology.cs`, `SectionEnds.cs`).
+Recontado el 2027-01-01 con la 079 y la 079b-5 hechas: siguen siendo 4 (la condición «todo el trozo a menos de la separación» está ahora en `RoadReuse.StaysBeside`; `SectionResolver.cs` 318 líneas, `SectionEnds.cs` 397).
 - src/Simulation/Roads/ReuseBoundaries.cs (nuevo: dónde el trazo se arrima o se aparta)
 - src/Simulation/Roads/SectionResolver.cs (añade esas paradas)
 - src/Simulation/Roads/SectionEnds.cs (P4: el extremo de una parte reutilizada va a su pie)
@@ -71,8 +72,7 @@ N/A — implementar contra los criterios de aceptación (revisados por `qa-teste
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: 079 (abierta); 069, 079b y 074 (integradas).
-- Antes de `Lista`: con la 079 integrada, comprobar los criterios ejecutando contra ese código y recontar «Archivos».
+- Depende de: 069, 074, 079, 079b y 079b-5 (todas hechas).
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

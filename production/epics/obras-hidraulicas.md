@@ -98,7 +98,11 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 043 | [Campo con eje y ancho](../stories/obras-hidraulicas/historia-043-campo-de-la-acequia-con-eje-y-ancho.md) | Lógica | M | 5 | 039, 042 | Hecha |
 | 044 | [Marca de boca en la rejilla](../stories/obras-hidraulicas/historia-044-la-marca-de-boca-en-la-rejilla.md) | Lógica | S | 6 | — | Hecha |
 | 045a | [Datos del dibujo de la acequia estrecha](../stories/obras-hidraulicas/historia-045a-datos-del-dibujo-de-la-acequia-estrecha.md) | Datos | S | 4 | 043 | Hecha |
-| 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | M | 5 | 043 | Bloqueada (043) |
+| 045 | [El terreno talla las estrechas](../stories/obras-hidraulicas/historia-045-el-terreno-talla-acequias-estrechas.md) | Visual | — | — | — | Partida (2027-01-01) en 045b a 045e; no se ejecuta |
+| 045b | [Las teselas nuevas van a la tarjeta](../stories/obras-hidraulicas/historia-045b-las-teselas-del-campo-nuevo-van-a-la-tarjeta.md) | Integración | S | 4 | 043, 045a | Lista |
+| 045c | [El agua no sabe la forma del campo](../stories/obras-hidraulicas/historia-045c-el-agua-pregunta-a-la-acequia-sin-saber-su-forma.md) | Visual | S | 4 | — | Lista |
+| 045d | [El terreno talla con el campo nuevo](../stories/obras-hidraulicas/historia-045d-el-terreno-talla-con-el-campo-nuevo.md) | Visual | M | 5 | 045b, 045c | Bloqueada (045b y 045c) |
+| 045e | [Retirar el campo antiguo](../stories/obras-hidraulicas/historia-045e-retirar-el-campo-antiguo-de-la-acequia.md) | Lógica | S | por contar | 045d | Bloqueada (045d) |
 | 046 | [Desagua en terreno más bajo](../stories/obras-hidraulicas/historia-046-la-acequia-desagua-en-terreno-mas-bajo.md) | Lógica | M | 4 | 037, 038, 044 | Hecha |
 | 056 | [Cancelar junto a una acequia termina](../stories/obras-hidraulicas/historia-056-cancelar-una-obra-junto-a-una-acequia-termina.md) | Integración | S | 2 | — | Hecha |
 | 057 | [Continuar un plano en cola](../stories/obras-hidraulicas/historia-057-continuar-un-plano-todavia-en-cola.md) | Lógica | M | 4 | — | Hecha |
@@ -106,7 +110,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 058a | [No se traza sobre un acopio](../stories/obras-hidraulicas/historia-058a-no-se-traza-una-acequia-sobre-un-acopio.md) | Lógica | S | 4 | 057 | Hecha |
 | 058b | [El motivo del acopio, aparte](../stories/obras-hidraulicas/historia-058b-el-motivo-del-acopio-se-dice-aparte.md) | Lógica | S | 5 | 058a | Hecha |
 | 059 | [La acequia no corta un cruce](../stories/obras-hidraulicas/historia-059-una-acequia-no-corta-la-explanada-de-un-cruce.md) | Lógica | S | 3 | 057, 058a | Hecha |
-| 060 | [El soak construye obras](../stories/obras-hidraulicas/historia-060-el-soak-construye-zanjas-muros-y-acequias.md) | Integración | M | por contar | 056, 057, 058, 058a, 059 | Bloqueada (059) |
+| 060 | [El soak construye obras](../stories/obras-hidraulicas/historia-060-el-soak-construye-zanjas-muros-y-acequias.md) | Integración | M | 0 (tests) | 056, 057, 058, 058a, 059 | Lista |
 | 061 | [El plano señala la cara que falla](../stories/obras-hidraulicas/historia-061-el-plano-senala-la-cara-que-falla.md) | Visual | por estimar | por contar | — | Bloqueada (por detallar) |
 | 062 | [Aviso del punto demasiado cercano](../stories/obras-hidraulicas/historia-062-avisar-del-punto-demasiado-cercano.md) | UI | S | — | — | Partida (la recoge la 065) |
 | 063 | [Tests de que el agua se invierte](../stories/obras-hidraulicas/historia-063-tests-de-que-el-agua-se-invierte.md) | Lógica | S | 0 | — | Lista |

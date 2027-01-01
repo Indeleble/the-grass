@@ -1,7 +1,7 @@
 # Historia 045: El terreno talla acequias de 0,2 a 1 m (tarjeta y sombreador)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), fila OH2 («Vista»)
-> **Estado**: Bloqueada (043)
+> **Estado**: Partida (2027-01-01) en [045b](historia-045b-las-teselas-del-campo-nuevo-van-a-la-tarjeta.md), [045c](historia-045c-el-agua-pregunta-a-la-acequia-sin-saber-su-forma.md), [045d](historia-045d-el-terreno-talla-con-el-campo-nuevo.md) y [045e](historia-045e-retirar-el-campo-antiguo-de-la-acequia.md): salían más de 5 archivos. No se ejecuta; sus criterios se reparten entre las cuatro
 > **Capa**: Presentación
 > **Tipo**: Visual
 > **Estimación**: M
