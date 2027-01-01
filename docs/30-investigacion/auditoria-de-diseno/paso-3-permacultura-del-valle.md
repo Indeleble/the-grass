@@ -104,7 +104,7 @@ Podar y dejar la poda en el sitio; plantar varias especies de una vez; que las t
 2. **Decidido por el usuario, 2027-01-01: A**, como ajuste de la zona de plantación: se activa o no que los colonos la acolchen. ¿Acolchar es un trabajo que el jugador puede pedir?
    - **A (recomendada):** sí, pintando una zona, con hierba seca o restos.
    - B: no; solo protege lo que cae de las propias plantas.
-3. **[PREGUNTA] ¿Las medias lunas entran como patrón que se pinta en una ladera?**
+3. **Decidido por el usuario, 2027-01-01: A.** ¿Las medias lunas entran como patrón que se pinta en una ladera?
    - **A (recomendada):** primero solo la zanja a nivel, que casi está hecha y rinde igual o más; las medias lunas, después, si se echan en falta.
    - B: las dos desde el principio.
 4. **[PREGUNTA] ¿Aceptas que ninguna obra de ladera dé verde en pleno verano?**
