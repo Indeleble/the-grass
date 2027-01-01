@@ -77,3 +77,5 @@ Están aprobadas: los cambios irían por `/propagate-design-change`, con permiso
 - [9] Irlanda: https://duchas.ie/en/cbes/4922161/4857204; Canadá: https://www.communitystories.ca/v2/beachville-limestone-quarries_carrieres-calcaire/?p=40 · [10] Cal y arcilla (extracto): https://www.wikipedia.com/wiki/Lime_(mineral)
 - [11] Suelos y especies mediterráneas, pág. 10: https://eforown.ctfc.cat/pdf/Fitxa%2010%20-%20castella_FINAL5_R2.pdf · [12] Tomillo y jara: resumen del buscador sobre varios artículos, sin abrir el original; por confirmar
 - [13] https://www.lowimpact.org/posts/infoarticle/burning-lime/ · [14] Morón: 120 t de leña para 90 t de cal (extracto): https://www.idealista.com/news/node/774604
+
+**Decidido por el usuario (2027-01-01): A,** la caliza aparece en algunos afloramientos de roca (de 3 a 5, uno asegurado y nunca el del inicio). Se aplica a las especificaciones al llegar la fase de cal y horno.
