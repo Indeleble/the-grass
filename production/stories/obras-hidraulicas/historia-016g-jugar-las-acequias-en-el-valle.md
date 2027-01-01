@@ -25,6 +25,7 @@ Todos con el MCP, valle con semilla 1, y con una captura cada uno para el usuari
 - [ ] **Desaguar**: una acequia que acaba en una ladera con la celda siguiente más baja que su fondo derrama el agua sin llenarse; tras rellenar esa celda, deja de hacerlo. Ni el plano ni el panel lo avisan (046).
 - [ ] **Cruce de una rambla o zanja poco profunda** (041): donde la orilla de abajo no queda más alta que el fondo, la acequia pasa por dentro sin cortarse (9 % de los cruces de rambla y 1,3 % de los del río). El usuario decidió el 2026-12-31 dejarlo así y revisarlo aquí; si no lo acepta, historia de arreglo.
 - [ ] **Coste del agua en el valle real** (revisión de la 012): con 0 y con 200 acequias, el sobrecoste del agua en la GPU no pasa del 5 % (los topes de la 012 y de ADR-0020). La máquina, en reposo; se anota cuál. La 012 midió terreno irregular; con terreno liso salió +76 %.
+- [ ] **Texto junto al cursor** (previa r1287): cerca del panel o del borde derecho se lee entero; hoy queda tapado o cortado. Si sigue así, historia de arreglo. Con él, las capturas de los botones (016d) y del fantasma (016c).
 
 ## Preguntas para el usuario, con su captura
 - `[PREGUNTA]` (de la 015f) **Cambiar el ancho dentro de una zanja y salir.** El trozo de dentro se conserva y se lleva la toma elegida; la acequia que sale toma a su hondo. El botón de la toma enseña ese valor nuevo. Recomendada: dejarlo así si al jugarlo se entiende; si no, historia de arreglo.
