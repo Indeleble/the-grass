@@ -49,8 +49,10 @@ public sealed partial class DitchPlanEvaluatorTests
 
         var preview = Assert.Single(world.Evaluate(FlatTrace(EastOfTheMiddle(), 8_000)));
 
-        AssertBeds(preview, first: OldBed, rest: preview.Levels[1].Bed.Units);
-        Assert.Equal(Ground - 2_000 - 8_000, preview.Levels[^1].Bed.Units);
+        // The second face is its depth under the ground, and the last two under the lower ground.
+        const int Flat = Ground - 8_000;
+        Assert.Equal(
+            [OldBed, Flat, Flat - 2_000, Flat - 2_000], preview.Levels.Select(level => level.Bed.Units));
         Assert.True(world.Send(preview.Order!.Value).Applied);
     }
 
