@@ -106,7 +106,7 @@ Con esto, la presa que infiltra cambia el paisaje entero del tramo, y despacio. 
 1. **Decidido por el usuario, 2027-01-01: A**, y además cada árbol bebe en un radio que crece con su edad y tamaño (o una mecánica parecida): a la hondura de la raíz se suma el alcance a los lados. Falta concretarlo. ¿Los árboles de ribera beben del agua subterránea que recargan las presas?
    - **A (recomendada):** sí. Una presa que infiltra acaba haciendo crecer sotos lejos de su orilla.
    - B: no; infiltrar solo sirve para que el río dure más, y la humedad de una presa se queda en su borde.
-2. **[PREGUNTA] ¿Se puede forrar una balsa con arcilla apisonada?**
+2. **Decidido por el usuario, 2027-01-01: A**, y con una herramienta propia: al poner el cursor detecta que hay una hondonada; al hacer clic abre un menú con los datos de la obra (sellar con arcilla: horas de trabajo, material, etc.) y enseña en el terreno la zona que se va a sellar. Idea pendiente de especificar en interfaz y terraformación. ¿Se puede forrar una balsa con arcilla apisonada?
    - **A (recomendada):** sí, como opción al rellenar. Sin ella, casi en ningún sitio del llano se puede guardar agua para el verano.
    - B: no; para guardar agua hay que buscar un meandro viejo o una vaguada de roca.
 3. **[PREGUNTA] ¿El fondo de presas y charcas se ciega con barro?**
