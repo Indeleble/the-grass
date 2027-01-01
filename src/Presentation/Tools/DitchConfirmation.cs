@@ -21,9 +21,10 @@ internal sealed class DitchConfirmation(
     // What a confirmation waits for: the strokes sent to revalidate and what the player saw of them.
     private sealed record Pending(long Version, DitchPlanPreview? Seen, ImmutableArray<PlanStroke> Strokes);
 
-    // An order in the queue: its strokes, to give them back, and for each of its ditches the stroke it comes from and
-    // where it starts.
-    private sealed record Order(CommandTicket Ticket, ImmutableArray<(int Stroke, Mm2 Start)> Ditches);
+    // An order in the queue: for each of its ditches the stroke it comes from and where it starts, and the beds it
+    // will dig, for the plans traced before it is applied.
+    private sealed record Order(
+        CommandTicket Ticket, ImmutableArray<(int Stroke, Mm2 Start)> Ditches, ImmutableArray<DitchBedLevel> Beds);
 
     // The strokes and the order of each queued command are at the same index.
     private readonly List<IReadOnlyList<PlanStroke>> _queued = [];
@@ -37,6 +38,8 @@ internal sealed class DitchConfirmation(
     public IReadOnlyList<IReadOnlyList<PlanStroke>> Queued => _queued;
 
     public long QueuedVersion { get; private set; }
+
+    public IEnumerable<DitchBedLevel> QueuedBeds => _queuedOrders.SelectMany(order => order.Beds);
 
     public ConfirmationOutcome? Outcome => _outcome is { } outcome && outcome.PlanVersion == Plan.Version ? outcome : null;
 
@@ -150,7 +153,10 @@ internal sealed class DitchConfirmation(
     {
         var ticket = orders.Submit(in command, new OrderLabel(DitchPlanController.ToolId, ++_ordersGiven));
         _queued.Add(pending.Strokes);
-        _queuedOrders.Add(new(ticket, [.. detail.Traces.Select(trace => (trace.Source, StartOf(trace)))]));
+        _queuedOrders.Add(new(
+            ticket,
+            [.. detail.Traces.Select(trace => (trace.Source, StartOf(trace)))],
+            [.. detail.Traces.SelectMany(trace => trace.Levels)]));
         QueuedVersion++;
         Plan.TryDiscard(confirmed: true);
         _outcome = new(ConfirmationResult.Sent, Plan.Version);
@@ -197,8 +203,9 @@ internal sealed class DitchConfirmation(
 
     private static Mm2 StartOf(DitchTracePreview ditch) => ditch.Stroke.Points[0].Position;
 
-    // Class and codes, as the fingerprint reads them, and the faces: a ditch over other faces is not the one seen.
-    // [PREGUNTA: aplicada la recomendada] A change of the faces alone is not sent.
+    // Class and codes, as the fingerprint reads them, and what would be dug: a ditch over other faces, with other beds
+    // or mouths is not the one seen.
+    // [PREGUNTA: aplicada la recomendada] A change of any of these alone is not sent.
     private static DitchTracePreview? FirstDifference(DitchPlanPreview before, DitchPlanPreview now)
     {
         var shared = Math.Min(before.Traces.Length, now.Traces.Length);
@@ -222,10 +229,15 @@ internal sealed class DitchConfirmation(
         before.Class == now.Class
         && before.Source == now.Source
         && CodesOf(before) == CodesOf(now)
-        && FacesOf(before).SequenceEqual(FacesOf(now));
+        && FacesOf(before).SequenceEqual(FacesOf(now))
+        && BedsOf(before).SequenceEqual(BedsOf(now))
+        && before.Order?.Profile == now.Order?.Profile;
 
     private static string CodesOf(DitchTracePreview ditch) =>
         string.Join('|', ditch.Findings.Select(finding => finding.Reason).Order(StringComparer.Ordinal));
 
     private static ImmutableArray<FaceIndex> FacesOf(DitchTracePreview ditch) => ditch.Order?.Faces ?? [];
+
+    // Not the ground: the same bed under another ground is the same ditch.
+    private static IEnumerable<Elevation> BedsOf(DitchTracePreview ditch) => ditch.Levels.Select(level => level.Bed);
 }

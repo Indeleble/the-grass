@@ -127,7 +127,7 @@ public sealed class DitchGhost
         _asked = _inputs;
         _askedSignature = _controller.SignatureOf(_chunks);
         _query.Request(
-            DitchPlanController.ToolId, _inputs, new DitchPlan(View.Traces), _controller.CaptureOf(_chunks));
+            DitchPlanController.ToolId, _inputs, _controller.AfterTheQueue(View.Traces), _controller.CaptureOf(_chunks));
         _query.Collect();
     }
 

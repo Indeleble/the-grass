@@ -87,6 +87,8 @@ public sealed class DitchPlanEvaluator(IContentTable<DitchType> types, IRoadRule
         var survey = new DitchSurvey(types, terrain, faces);
         var holes = new DitchHoles(capture, terrain);
         var joints = new DitchJoints(types, capture, holes);
+        planned.UnionWith(plan.Queued.Select(level => level.Face));
+        joints.Plan(plan.Queued);
         var previews = new List<DitchTracePreview>[plan.Traces.Length];
         foreach (var source in CutOnesFirst(plan.Traces))
         {

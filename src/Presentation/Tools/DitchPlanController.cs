@@ -47,6 +47,7 @@ public sealed class DitchPlanController
     private readonly DitchConfirmation _confirmation;
 
     private long _askedVersion = -1;
+    private long _askedQueuedVersion;
     private CaptureSignature _askedSignature;
     private bool _stale;
 
@@ -142,7 +143,7 @@ public sealed class DitchPlanController
             return;
         }
 
-        if (HasArrived(_region) && (_askedVersion != Plan.Version || (_stale && WhatItReadsChanged())))
+        if (HasArrived(_region) && (IsAnotherPlan() || (_stale && WhatItReadsChanged())))
         {
             Ask();
         }
@@ -196,8 +197,12 @@ public sealed class DitchPlanController
     {
         PlanStroke[] kept = [.. strokes.Where(Plan.WouldKeep)];
 
-        return new([.. kept.Select(stroke => TraceOf(stroke) with { CutFrom = CutFromIn(kept, stroke) })]);
+        return AfterTheQueue([.. kept.Select(stroke => TraceOf(stroke) with { CutFrom = CutFromIn(kept, stroke) })]);
     }
+
+    /// <summary>The plan of those traces, which the ditches still queued count for.</summary>
+    internal DitchPlan AfterTheQueue(ImmutableArray<DitchTrace> traces) =>
+        new(traces) { Queued = [.. _confirmation.QueuedBeds] };
 
     // None if the one that was cut is no longer in the plan.
     private static DitchCutPoint? CutFromIn(PlanStroke[] strokes, PlanStroke stroke)
@@ -319,10 +324,13 @@ public sealed class DitchPlanController
 
     private void Ask()
     {
-        _askedVersion = Plan.Version;
+        (_askedVersion, _askedQueuedVersion) = (Plan.Version, QueuedVersion);
         _askedSignature = _capture.Signature(_chunks.AsSpan());
         _seen.Request(ToolId, Plan.Version, Assemble()!.Plan, LatestCapture());
     }
+
+    // An order that leaves the queue changes what is evaluated without touching the plan.
+    private bool IsAnotherPlan() => _askedVersion != Plan.Version || _askedQueuedVersion != QueuedVersion;
 
     private bool WhatItReadsChanged() => _capture.Signature(_chunks.AsSpan()) != _askedSignature;
 
