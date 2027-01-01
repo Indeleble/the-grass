@@ -407,6 +407,18 @@ Flujos y resultados en `tests/visual/flujos-mcp.md`. Ningún test ni revisión l
 | OM5 | menor | Al confirmar no se compara el fondo visto | obras 057 | Lista |
 | OM6 | menor | La cinta rehecha no avisa a quien la dibuja (igual que M1 de Godot) | criterios de obras 017i | Apuntado |
 
+## Auditoría integral (r1317, 2027-01-01)
+
+Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las historias se escriben según lo que decida el usuario. AI-01 (sin copia): `main` subido el 2027-01-01; el usuario deja el repositorio público; queda decidir cada cuánto se sube.
+
+| Id | Gravedad | Hallazgo | Destino | Estado |
+|---|---|---|---|---|
+| AI-02, AI-03, AI-05 | alto | La aprobación no está atada al código; no se prueba lo fusionado; carpetas de sesión sobrantes | sesión de herramientas, por decidir | Por decidir |
+| AI-04 | alto | Línea base del soak caducada y sin acequias, zanjas ni muros | por decidir (tras obras 056-059) | Por decidir |
+| AI-07 | alto | El juego no guarda ni carga | por decidir | Por decidir |
+| AI-08 | alto | El agua honda congela la imagen | hidrología 046b | Apuntado |
+| AI-06 y AI-09 a AI-26 | medio y menor | Ver el detalle | plan de la auditoría | Por decidir |
+
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
 El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo}.md`. Las historias se escriben cuando el usuario decida las medidas (en curso; pidió auditar y decidir después).
