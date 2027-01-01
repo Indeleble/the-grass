@@ -2,7 +2,7 @@
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`), arreglo de la revisión de módulo
 > **Arreglo de**: modulo-obras-hidraulicas-2027-01-01.md, M4 (medio)
-> **Estado**: Lista
+> **Estado**: Bloqueada (057)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: S
