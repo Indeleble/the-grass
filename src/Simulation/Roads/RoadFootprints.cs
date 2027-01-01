@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.World.Terraforming;
 using TheGrass.Simulation.World.Terrain;
 
@@ -45,6 +46,15 @@ public sealed class RoadFootprints(
 
         return LiveOrdered().Any(id => Takes(TakenBy(id).Cells, cell));
     }
+
+    /// <summary>The cells under the platforms of the junctions among some pieces of the roads. A platform reaches
+    /// past the strips of its roads, and no order of theirs need keep it.</summary>
+    internal static IEnumerable<CellIndex> JunctionCells(GridShape shape, RoadPieces pieces) => pieces.Pieces
+        .Where(piece => piece.Kind == RoadPieceKind.Junction)
+        .Select(piece => piece.Contour.Select(index => pieces.Vertices[index]).ToArray())
+        .SelectMany(contour => RoadPlanSurface.CellsOf(
+            GridResolve.ShapeCells(contour, shape.WidthCells, shape.HeightCells), shape))
+        .Select(cell => cell.Index);
 
     private static bool Takes(ImmutableArray<CellIndex> cells, CellIndex cell) => cells.BinarySearch(cell, ByCell) >= 0;
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Roads;
@@ -87,12 +88,32 @@ public sealed class DitchFaceUse : IFaceReader
         return _terrain.Effective(cell).Units > _terrain.Surface(cell).Units ? DitchReasons.FaceInWall : null;
     }
 
-    // The roads of the state: the footprints of the sections and, for a flat one not begun, its strip.
+    // The roads of the state: the footprints of the sections, the platforms of their junctions and, for a flat one
+    // not begun, its strip.
     private sealed class StateDirtRoads(
         ITerrainReader terrain, IRoadFootprintReader roads, RoadNetwork network, IRoadDecks decks)
     {
+        // The platforms are kept for one revision of the network. Only looked up, never walked.
+        private HashSet<CellIndex> _platforms = [];
+        private long? _revision;
+
         public bool Has(CellIndex cell) =>
-            roads.At(cell).Any(segment => !decks.IsFootbridge(new(segment.SegmentId))) || IsPlannedUnder(cell);
+            roads.At(cell).Any(segment => !decks.IsFootbridge(new(segment.SegmentId)))
+            || IsPlannedUnder(cell)
+            || IsOnAPlatform(cell);
+
+        private bool IsOnAPlatform(CellIndex cell)
+        {
+            if (_revision != network.Revision)
+            {
+                _platforms = network.HasPieces
+                    ? [.. RoadFootprints.JunctionCells(terrain.Shape, network.Pieces())]
+                    : [];
+                _revision = network.Revision;
+            }
+
+            return _platforms.Contains(cell);
+        }
 
         // A flat road asks for no order, so its footprint does not show it until its works begin, at the end of the
         // step it was confirmed in: a ditch sent in that same step must find it too.

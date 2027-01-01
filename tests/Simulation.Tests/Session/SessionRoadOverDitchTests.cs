@@ -17,6 +17,7 @@ public sealed class SessionRoadOverDitchTests
     private const int Ground = 100_000;
     private const int Deck = Ground + (2 * Elevation.UnitsPerMetre);
     private const int RoadWidthMm = 2_000;
+    private const int WideRoadWidthMm = 4_000;
 
     // The centre of the row 16 of cells, and of the column 15, which the ditch runs along.
     private const int RoadZ = 33_000;
@@ -119,6 +120,72 @@ public sealed class SessionRoadOverDitchTests
         var seen = Evaluate(session, plan, StateReaders(session));
 
         Assert.Contains(Assert.Single(seen.Parts).Reasons, reason => reason.Code == RoadPlanReasons.OnDitch);
+    }
+
+    // A footbridge goes over a ditch, but the platform of the junction it makes with two roads is ground.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Evaluate_AFootbridgeWhoseJunctionReachesACellWithACanal_IsNotBuildable(bool hasCanal)
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        var node = session.Roads.Network.AddNode(new(32_000, RoadZ), Ground);
+        AddWideRoad(session, node, new(20_000, RoadZ));
+        AddWideRoad(session, node, new(44_000, RoadZ));
+        var plan = FootbridgeFromTheGround(session, new(32_000, RoadZ), new(44_000, 45_000));
+        if (hasCanal)
+        {
+            PlaceACanalUnderThePlatformOnly(session, plan);
+        }
+
+        var seen = Evaluate(session, plan, StateReaders(session));
+
+        Assert.Equal(
+            hasCanal, Assert.Single(seen.Parts).Reasons.Any(reason => reason.Code == RoadPlanReasons.OnDitch));
+    }
+
+    private static void AddWideRoad(GameSession session, RoadNodeId node, Mm2 end)
+    {
+        var network = session.Roads.Network;
+        var section = network.AddSection(new(
+            network.AddRoad(), node, network.AddNode(end, Ground), 0, WideRoadWidthMm, RoadPlanMode.Straight,
+            RoadProfileMode.FollowTerrain, SessionDitchesTests.Line(network.Node(node).Position, end)));
+        network.Transition(section, RoadSectionState.UnderConstruction);
+        network.Transition(section, RoadSectionState.Built);
+    }
+
+    private static RoadPlan FootbridgeFromTheGround(GameSession session, Mm2 from, Mm2 to)
+    {
+        var type = Enumerable.Range(0, session.Roads.Rules.Types.Length)
+            .Single(id => session.Roads.Rules.Types[id].IsFootbridge);
+
+        return new([new RoadPlanSection(
+            new Stroke(
+                [new StrokePoint(from, HeightTenthMm: Ground), new StrokePoint(to, HeightTenthMm: Ground)],
+                [default(Primitive)]),
+            session.Roads.Rules.Types[type].MinWidthMm,
+            type,
+            RoadProfileMode.FixedGrade)]);
+    }
+
+    // On a face with no cell of the strips, of the roads or of the footbridge.
+    private static void PlaceACanalUnderThePlatformOnly(GameSession session, RoadPlan plan)
+    {
+        var network = session.Roads.Network;
+        var shape = session.Terrain.Shape;
+        var deck = plan.Sections[0];
+        var strips = network.SectionIds
+            .SelectMany(id => RoadPlanSurface.StripCells(shape, network.Axis(id), WideRoadWidthMm))
+            .Concat(RoadPlanSurface.StripCells(
+                shape, new[] { deck.Stroke.Points[0].Position, deck.Stroke.Points[1].Position }, deck.WidthMm))
+            .ToHashSet();
+        var face = RoadFootprints.JunctionCells(shape, RoadPlanPieces.Of(plan, network, session.Roads.Rules))
+            .SelectMany(cell => new[] { shape.EastFace(cell), shape.SouthFace(cell) })
+            .First(face => new FaceChannels(shape).CellsOf(face) is var cells
+                && !strips.Contains(cells.Owner) && !strips.Contains(cells.Neighbour));
+        new TerrainEditor(session.Terrain).Apply(TerrainEdit.ChannelPlacement(
+            new[] { new FaceChannelRow(face, 50, 90_000, 2_000, 1_000, false) }));
+        Assert.DoesNotContain(strips, session.Terrain.IsColumnLocked);
     }
 
     // The queue keeps what it was sent, rejected or not.

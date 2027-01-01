@@ -302,17 +302,21 @@ internal sealed partial class RoadPlanChecks
     }
 
     // A flat road asks terraforming nothing, so the columns a canal locks are looked at here (hydraulic works, rule 10).
-    // The platforms of its junctions reach past its strip.
+    // The platforms of its junctions reach past its strip, and are ground even where a footbridge joins them: only its
+    // deck goes over a ditch.
     private IEnumerable<ClassedReason> DitchReasonsOf(int section)
     {
         var source = StripSourceOf(section);
-        if (source.Pieces.Count == 0 || IsFootbridge(section))
+        if (source.Pieces.Count == 0)
         {
             return [];
         }
 
-        var strip = RoadPlanSurface.Strip(_shape, source, (_, _) => 0);
-        var cells = RoadPlanSurface.Bearing(_shape, strip, DecksOfSection(section)).Select(target => target.Cell)
+        var strip = IsFootbridge(section)
+            ? []
+            : RoadPlanSurface.Bearing(
+                _shape, RoadPlanSurface.Strip(_shape, source, (_, _) => 0), DecksOfSection(section));
+        var cells = strip.Select(target => target.Cell)
             .Concat(_junctions.PlatformsOf(section).SelectMany(platform => platform.Cells));
 
         return cells.Any(_terrain.IsColumnLocked)
