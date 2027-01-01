@@ -247,7 +247,7 @@ internal sealed partial class RoadPlanChecks
             return new([], []);
         }
 
-        var decks = DecksOfSection(section);
+        var decks = DeckBearings.AsBorneBy(DecksOfSection(section), PiecesOf(section));
         var strip = RoadPlanSurface.Bearing(_terrain, RoadPlanSurface.Strip(_shape, source, LevelAt(section)), decks);
 
         return new(RoadPlanSurface.Under(strip, UndersidesOf(decks)), _junctions.PlatformsOf(section));

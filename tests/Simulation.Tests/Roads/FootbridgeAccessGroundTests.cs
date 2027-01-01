@@ -63,8 +63,8 @@ public sealed partial class FootbridgeAccessTests
         AssertGroundAt(falling.Game, end, rise, SteepTolerance);
     }
 
-    // CA-H042b-3: the earth laid under the deck is next to the node. Past it there is only the bank of that earth, as
-    // of any fill, which falls away from it.
+    // CA-H042b-3: the earth laid under the deck is next to the node, as far to each side as its width reads the ground
+    // from (story 046). Past it there is only the bank of that earth, as of any fill, which falls away from it.
     [Theory]
     [MemberData(nameof(Ends))]
     public void Ground_UnderTheDeckIsLaidOnlyNextToTheNode(Mm2 end, int rise)
@@ -72,7 +72,7 @@ public sealed partial class FootbridgeAccessTests
         var game = new Game();
         var node = game.Network.Section(game.Build(game.Footbridge(end, LevelDeckMm, Ground + rise, Ground + rise))).Start;
         var shape = game.Terrain.Shape;
-        bool IsNextToTheNode(Mm2 centre) => Math.Abs(centre.X - end.X) < CellMm && Math.Abs(centre.Z - end.Z) < CellMm;
+        bool IsNextToTheNode(Mm2 centre) => Math.Abs(centre.X - end.X) < CellMm && Math.Abs(centre.Z - end.Z) < CellMm + (Width / 2);
         var laid = game.PreviewSurface(Game.Access(node, end, Ground + rise)).Strip
             .Where(target => target.Target.Units != Ground)
             .Select(target => CentreOf(shape, target.Cell));

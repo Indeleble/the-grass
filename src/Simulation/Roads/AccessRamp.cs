@@ -30,6 +30,9 @@ internal readonly record struct DeckEnd(
     // Where the width of an end is looked at: a technical value, an eighth of a cell.
     private const int SpacingMm = CellMm / 8;
 
+    /// <summary>Whether the earth bears the end all across its width, or only the cells next to its node.</summary>
+    public bool IsBorneAcross { get; init; } = true;
+
     /// <summary>Whether the height of the ground under the deck is read from a cell centre: whether some point of the
     /// deck, its ends too, is less than a cell from it each way.</summary>
     public bool IsOver(Mm2 centre)
@@ -86,12 +89,12 @@ internal readonly record struct DeckEnd(
     }
 
     /// <summary>
-    /// The cells the height of the ground at the end is read from, those less than a cell from it each way: the earth of
-    /// the ramp reaches the deck and never passes it (roads rule 9). The ground at the end is their mean, so that those
-    /// on its higher side make up for the lower ones. They follow the line of the deck, continued behind its end, where
+    /// The cells the height of the ground is read from at the end, all across its width: the earth of the ramp reaches
+    /// the deck, its borders too, and never passes it (roads rule 9). The ground at a point is their mean, so that those
+    /// on the higher side make up for the lower ones. They follow the line of the deck, continued behind its end, where
     /// the ground behind does; where it is flat, all are at the height of the end, or of the deck if lower. It does not
-    /// depend on the road, so that all those of an end ask the same of a cell. The others its width reads the ground from
-    /// are only dug, where they are over that line.
+    /// depend on the road, so that all those of an end ask the same of a cell. Where the earth does not bear the whole
+    /// width, the cells beside those next to its node are only dug, where they are over that line.
     /// </summary>
     public IEnumerable<TargetCell> Bearing(ITerrainReader terrain)
     {
@@ -103,7 +106,7 @@ internal readonly record struct DeckEnd(
 
         return cells
             .Zip(targets, (cell, height) => (Cell: cell, Height: height))
-            .Where(at => at.Cell.Bears || at.Height < terrain.Surface(at.Cell.Index).Units)
+            .Where(at => deck.IsBorneAcross || at.Cell.Bears || at.Height < terrain.Surface(at.Cell.Index).Units)
             .Select(at => new TargetCell(at.Cell.Index, new Elevation(at.Height)));
     }
 
@@ -218,7 +221,8 @@ internal readonly record struct DeckEnd(
     /// <param name="Bears">Whether it is less than a cell from the end each way.</param>
     private readonly record struct EndCell(CellIndex Index, Mm2 Centre, long Behind, bool Bears);
 
-    // Those the ground is read from at the width of the end: the ones that bear it and the ones beside them.
+    // Those the ground is read from at the width of the end: the ones that bear it, less than a cell from it each way,
+    // and the ones beside them.
     private IEnumerable<EndCell> CellsAtTheEnd(GridShape shape)
     {
         var deck = this;

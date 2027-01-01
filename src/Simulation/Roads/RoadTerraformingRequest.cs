@@ -26,6 +26,9 @@ internal readonly record struct PlannedPiece(
 {
     /// <summary>Its ends, and after them the other nodes whose roads its order goes with.</summary>
     public IEnumerable<RoadStop> Nodes => new[] { From, To }.Concat(Under).DistinctBy(stop => stop.Identity);
+
+    /// <summary>Whether terraforming cannot bear the whole width of the decks it leaves.</summary>
+    public bool IsBorneByItsEndOnly { get; init; }
 }
 
 internal static class RoadTerraformingRequest
@@ -411,25 +414,23 @@ internal sealed partial class RoadPlanChecks
             ImmutableArray<TargetCell> strip = IsFootbridge(section)
                 ? []
                 : RoadPlanSurface.Strip(_shape, source, levelAt);
-            var decks = DecksOf(section, stop);
-            var (road, undersides) = (strip, UndersidesOf(decks));
-            strip = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_terrain, road, decks), undersides);
-            var cells = strip.Select(cell => cell.Cell).ToHashSet();
-            var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
+            var bare = DeckBearings.BarePiece(topology, stop, source, (lengths, heightAt));
+            PlannedPiece Over(DeckEnd[] decks)
+            {
+                var under = UndersidesOf(decks);
+                var borne = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_terrain, strip, decks), under);
+                var piece = DeckBearings.WithEarth(bare, borne, platforms);
 
-            var piece = new PlannedPiece(
-                topology.Stops[stop],
-                topology.Stops[stop + 1],
-                axis,
-                heightAt(lengths[topology.StopVertices[stop]]),
-                heightAt(lengths[topology.StopVertices[stop + 1]]),
-                new(strip, [.. reached.Select(over => over.Platform)]),
-                source.BuiltLengthMm * source.WidthMm,
-                [.. reached.SelectMany(over => over.Nodes)]);
+                return decks.Length == 0 ? piece : WithBanksUnder(section, piece, strip, under);
+            }
 
-            yield return decks.Length == 0 ? piece : WithBanksUnder(section, piece, road, undersides);
+            yield return DeckBearings.AsFarAsItCan(DecksOf(section, stop), Over, piece => IsRefused(section, piece));
         }
     }
+
+    private bool IsRefused(int section, PlannedPiece piece) => _world.Earthworks.Evaluate(
+        _asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece))
+        .Reason != ReasonCode.None;
 
     // The decks a piece leaves in a ramp: those at its ends that are ends of a road that follows the terrain.
     private DeckEnd[] DecksOf(int section, int stop)
