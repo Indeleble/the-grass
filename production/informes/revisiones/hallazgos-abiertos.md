@@ -419,7 +419,13 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | AI-04 | alto | Línea base del soak caducada y sin acequias, zanjas ni muros | obras 060 (usuario 2027-01-01) | Apuntado |
 | AI-07 | alto | El juego no guarda ni carga | tras hidrología 046b, antes de sistemas nuevos (usuario 2027-01-01) | Apuntado |
 | AI-08 | alto | El agua honda congela la imagen | hidrología 046b | Apuntado |
-| AI-06 y AI-09 a AI-26 | medio y menor | Ver el detalle | plan de la auditoría | Por decidir |
+| AI-06, 09, 13, 14, 16, 22, 25 | medio y menor | Herramientas y apuntes | sesión de herramientas tras integrar obras 059 (usuario 2027-01-01) | Apuntado |
+| AI-10, 11, 12 | medio | Arranque y cierre con fallo | montaje 049, antes de sistemas nuevos | Apuntado |
+| AI-18 | medio | Hash del guardado sobre la copia | con AI-07 | Apuntado |
+| AI-17, 19 | medio | Otro PC; rendimiento con colonos | cuando haya otro PC; primera historia de fundadores | Apuntado |
+| AI-21, 23, 24 | menor | Deudas antiguas, resumen de ADR, limpieza de GPU | próximo cierre; con permiso al tocar el ADR; antes de mapas mayores | Apuntado |
+| AI-15 | medio | Seis ramas paradas | preguntar al usuario una a una | Por decidir |
+| AI-20, 26 | menor | Agentes sin uso; coste de revisar | — | Descartado (usuario 2027-01-01: no estorban; revisar compensa) |
 
 ## Auditoría de calidad (r1306-r1308, 2027-01-01)
 
