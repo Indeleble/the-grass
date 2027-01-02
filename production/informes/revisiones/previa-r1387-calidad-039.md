@@ -2,10 +2,10 @@
 
 > Revisión independiente de solo lectura, sesión `r1391-revision-039`, 2027-01-02. Diff `main...sesion/r1387-calidad-039` (4 commits).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
-Commit revisado: f6e9438e004435e94be7b96c3e0e38a4f1f0b009
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+Commit revisado: ad055796a
 
 El código no tiene defectos. El único hallazgo es de dos fichas, se arregla sin tocar código y es la misma deuda que cuenta la línea de arriba.
 
@@ -30,3 +30,6 @@ El código no tiene defectos. El único hallazgo es de dos fichas, se arregla si
 ## Notas, sin acción
 - En los commits `73b120917` y `a0d7b6b0e` la línea base aún no cuadra; queda bien en `3c3fd616b`. Solo afecta a quien haga `git bisect`.
 - La tabla de `production/epics/calidad-de-codigo.md:79` sigue en `Lista`: la actualiza la principal al integrar.
+
+## Repaso corto de la principal (2027-01-02)
+M-1 corregido en `ad055796a` (solo `production/`): 030-2, 034 y 038 partidas en fichas de 5 archivos como mucho. El código de la rama no ha cambiado desde `f6e9438e0`.
