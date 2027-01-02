@@ -38,6 +38,11 @@ public sealed record WorkOrderEvaluation(
     /// room in the stockpiles, so what was seen is compared without it (trace tools, rule 4).</summary>
     public Duration StockpilePreparation { get; init; }
 
+    /// <summary>The part of <see cref="Work"/> in the cells where the order lies beside those of another one, which may do
+    /// it first (<see cref="RoadNodeCells.IsOnlyBeside"/>), without that preparation: also left out of what is compared.
+    /// </summary>
+    public Duration WorkBeside { get; init; }
+
     public bool IsBuildable => Reason == ReasonCode.None;
 
     public Duration Work => new(Segments.Sum(segment => segment.Work.Milliseconds));
@@ -166,7 +171,7 @@ public sealed class WorkOrderValidation
             return new WorkOrderEvaluation(reason, surface.Footprint.Cells, [], []);
         }
 
-        var earthworks = SegmentsOf(OwnCells(surface, area, road), surface.Footprint, out var preparation);
+        var earthworks = SegmentsOf(OwnCells(surface, area, WorksBeside.SharingWorks(road)), surface.Footprint, out var preparation);
         return new WorkOrderEvaluation(
             reason,
             surface.Footprint.Cells,
@@ -398,7 +403,7 @@ public sealed class WorkOrderValidation
         new(segment.Cells.Sum(cell => Math.Abs((long)cell.Target.Units - cell.Current.Units)) * Cm3PerElevationUnit);
 
     // Every cut counts as earth: the rock under it needs the depth references of the generation (story 013).
-    private SegmentDefinition Definition(PlannedSegment segment, int stockpilesToPrepare)
+    internal SegmentDefinition Definition(PlannedSegment segment, int stockpilesToPrepare)
     {
         var volume = VolumeOf(segment);
         var (task, quantities) = segment.Kind == SegmentKind.Cut

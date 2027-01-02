@@ -30,6 +30,13 @@ internal readonly record struct DeckEnd(
     // Where the width of an end is looked at: a technical value, an eighth of a cell.
     private const int SpacingMm = CellMm / 8;
 
+    // How many cells past those that bear an end its banks, or what the profile of its road reads, may go: a technical
+    // value, measured on slopes of up to 20 % each way, where with three the price still changed.
+    private const int ReachCells = 4;
+
+    /// <summary>Whether the earth bears the end all across its width, or only the cells next to its node.</summary>
+    public bool IsBorneAcross { get; init; } = true;
+
     /// <summary>Whether the height of the ground under the deck is read from a cell centre: whether some point of the
     /// deck, its ends too, is less than a cell from it each way.</summary>
     public bool IsOver(Mm2 centre)
@@ -86,12 +93,12 @@ internal readonly record struct DeckEnd(
     }
 
     /// <summary>
-    /// The cells the height of the ground at the end is read from, those less than a cell from it each way: the earth of
-    /// the ramp reaches the deck and never passes it (roads rule 9). The ground at the end is their mean, so that those
-    /// on its higher side make up for the lower ones. They follow the line of the deck, continued behind its end, where
+    /// The cells the height of the ground is read from at the end, all across its width: the earth of the ramp reaches
+    /// the deck, its borders too, and never passes it (roads rule 9). The ground at a point is their mean, so that those
+    /// on the higher side make up for the lower ones. They follow the line of the deck, continued behind its end, where
     /// the ground behind does; where it is flat, all are at the height of the end, or of the deck if lower. It does not
-    /// depend on the road, so that all those of an end ask the same of a cell. The others its width reads the ground from
-    /// are only dug, where they are over that line.
+    /// depend on the road, so that all those of an end ask the same of a cell. Where the earth does not bear the whole
+    /// width, the cells beside those next to its node are only dug, where they are over that line.
     /// </summary>
     public IEnumerable<TargetCell> Bearing(ITerrainReader terrain)
     {
@@ -103,7 +110,7 @@ internal readonly record struct DeckEnd(
 
         return cells
             .Zip(targets, (cell, height) => (Cell: cell, Height: height))
-            .Where(at => at.Cell.Bears || at.Height < terrain.Surface(at.Cell.Index).Units)
+            .Where(at => deck.IsBorneAcross || at.Cell.Bears || at.Height < terrain.Surface(at.Cell.Index).Units)
             .Select(at => new TargetCell(at.Cell.Index, new Elevation(at.Height)));
     }
 
@@ -215,10 +222,28 @@ internal readonly record struct DeckEnd(
         }
     }
 
+    /// <summary>The cells of a deck that the earth of the roads at both its ends may reach, in ascending order; none if it
+    /// is long. They do not depend on the ground nor on the roads, so that they are the same once one of them is there.
+    /// </summary>
+    public static ImmutableArray<CellIndex> BetweenTheEnds(GridShape shape, ReadOnlySpan<Mm2> axis, int widthMm)
+    {
+        var atOne = ReachOf(shape, AcrossTheEnd(axis[1], axis[0], widthMm));
+        var atTheOther = ReachOf(shape, AcrossTheEnd(axis[^2], axis[^1], widthMm));
+
+        return [.. atOne.Intersect(atTheOther).OrderBy(cell => cell.Value)];
+    }
+
+    private static IEnumerable<CellIndex> ReachOf(GridShape shape, IEnumerable<Mm2> end) => end
+        .SelectMany(point => GroundShares.At(shape, point))
+        .Select(share => share.Cell)
+        .Distinct()
+        .SelectMany(cell => GroundShares.Around(shape, cell, ReachCells));
+
     /// <param name="Bears">Whether it is less than a cell from the end each way.</param>
     private readonly record struct EndCell(CellIndex Index, Mm2 Centre, long Behind, bool Bears);
 
-    // Those the ground is read from at the width of the end: the ones that bear it and the ones beside them.
+    // Those the ground is read from at the width of the end: the ones that bear it, less than a cell from it each way,
+    // and the ones beside them.
     private IEnumerable<EndCell> CellsAtTheEnd(GridShape shape)
     {
         var deck = this;
@@ -373,6 +398,19 @@ internal static class GroundShares
             foreach (var (column, east) in Along(point.X, shape.WidthCells))
             {
                 yield return (shape.IndexOf(new(column, row)), south * east);
+            }
+        }
+    }
+
+    /// <summary>A cell and those around it, as many each way.</summary>
+    public static IEnumerable<CellIndex> Around(GridShape shape, CellIndex cell, int cells)
+    {
+        var at = shape.CellAt(cell);
+        for (var z = Math.Max(0, at.Z - cells); z <= Math.Min(shape.HeightCells - 1, at.Z + cells); z++)
+        {
+            for (var x = Math.Max(0, at.X - cells); x <= Math.Min(shape.WidthCells - 1, at.X + cells); x++)
+            {
+                yield return shape.IndexOf(new(x, z));
             }
         }
     }
@@ -538,6 +576,71 @@ internal sealed class DeckBanks
 
         return Math.Sqrt((x * x) + (z * z)) * CellM * (1 - (0.5 / Math.Max(Math.Abs(x), Math.Abs(z))));
     }
+}
+
+/// <summary>A piece of a plan over the earth that bears the decks it leaves (roads rule 9). Pure.</summary>
+internal static class DeckBearings
+{
+    /// <summary>The piece between a stop of a section and the next one, its earth not yet laid.</summary>
+    public static PlannedPiece BarePiece(
+        RoadSectionTopology topology, int stop, StripSource source, (long[] Lengths, Func<long, int> At) heights) => new(
+        topology.Stops[stop],
+        topology.Stops[stop + 1],
+        source.Pieces[0],
+        heights.At(heights.Lengths[topology.StopVertices[stop]]),
+        heights.At(heights.Lengths[topology.StopVertices[stop + 1]]),
+        new([], []),
+        source.BuiltLengthMm * source.WidthMm,
+        []);
+
+    /// <summary>The piece with its earth, and the platforms it reaches.</summary>
+    public static PlannedPiece WithEarth(
+        PlannedPiece bare, ImmutableArray<TargetCell> strip, IReadOnlyList<PlatformOverNodes> platforms)
+    {
+        var cells = strip.Select(cell => cell.Cell).ToHashSet();
+        var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
+
+        return bare with
+        {
+            Surface = new(strip, [.. reached.Select(over => over.Platform)]),
+            Under = [.. reached.SelectMany(over => over.Nodes)],
+        };
+    }
+
+    /// <summary>The earth all across the width of the decks, unless terraforming cannot do it: then only next to their
+    /// nodes, so that no footbridge is left without its road for its borders.</summary>
+    public static PlannedPiece AsFarAsItCan(
+        DeckEnd[] decks, Func<DeckEnd[], PlannedPiece> over, Func<PlannedPiece, bool> isRefused)
+    {
+        var across = over(decks);
+
+        return decks.Length == 0 || !isRefused(across)
+            ? across
+            : over(ByTheirEndOnly(decks)) with { IsBorneByItsEndOnly = true };
+    }
+
+    /// <summary>The nodes at the other ends of the footbridges of the network a piece leaves, with the cells where its earth
+    /// may lie over that of the roads there. Those of the plan need none: the roads at both their ends go together already.
+    /// </summary>
+    public static ImmutableArray<RoadNodeCells> FarEndsOf(
+        PlannedPiece piece, IRoadNetworkReader roads, IRoadRulesReader rules, GridShape shape) =>
+    [
+        .. from stop in new[] { piece.From, piece.To }
+           where stop.Kind == RoadStopKind.ExistingNode
+           let node = new RoadNodeId(stop.EntityId)
+           from road in RoadTerraformingRequest.SectionsEndingAt(roads, node)
+           where road.TypeId == rules.Footbridge?.TypeId
+           let cells = DeckEnd.BetweenTheEnds(shape, roads.Axis(road.Id).Span, road.WidthMm)
+           where !cells.IsEmpty
+           select new RoadNodeCells((road.Start == node ? road.End : road.Start).Value, cells) { IsOnlyBeside = true },
+    ];
+
+    /// <summary>The decks of a section as its pieces bear them, for what is drawn of the whole of it.</summary>
+    public static DeckEnd[] AsBorneBy(DeckEnd[] decks, IEnumerable<PlannedPiece> pieces) =>
+        decks.Length > 0 && pieces.Any(piece => piece.IsBorneByItsEndOnly) ? ByTheirEndOnly(decks) : decks;
+
+    private static DeckEnd[] ByTheirEndOnly(DeckEnd[] decks) =>
+        [.. decks.Select(deck => deck with { IsBorneAcross = false })];
 }
 
 /// <summary>The ramp a road that follows the terrain leaves a deck with (roads rule 9). Pure.</summary>

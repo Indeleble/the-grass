@@ -26,6 +26,9 @@ internal readonly record struct PlannedPiece(
 {
     /// <summary>Its ends, and after them the other nodes whose roads its order goes with.</summary>
     public IEnumerable<RoadStop> Nodes => new[] { From, To }.Concat(Under).DistinctBy(stop => stop.Identity);
+
+    /// <summary>Whether terraforming cannot bear the whole width of the decks it leaves.</summary>
+    public bool IsBorneByItsEndOnly { get; init; }
 }
 
 internal static class RoadTerraformingRequest
@@ -265,6 +268,7 @@ internal sealed class BuildRequests(
             .. piece.Nodes.Where(stop => stop.Kind == RoadStopKind.ExistingNode)
                 .Select(stop => RoadTerraformingRequest.JoinedNodeCells(
                     network, NearestCellsOf(EndOf(new(stop.EntityId))), shape, piece.Surface)),
+            .. DeckBearings.FarEndsOf(piece, network, rules, shape),
         ];
 
         return new(
@@ -275,7 +279,8 @@ internal sealed class BuildRequests(
     }
 
     // The ends and the other nodes under the platforms, which every piece, part and road that reaches them lays; and those
-    // of the order it had whose cells it still takes, for the platform of another junction close by.
+    // of the order it had whose cells it still takes, for the platform of another junction close by. Those it only lies
+    // beside are taken by its banks, not by its surface.
     private ImmutableArray<RoadNodeCells> NodesOf(
         PlannedNode from, PlannedNode to, ImmutableArray<JunctionPlatform> platforms, ImmutableArray<RoadNodeCells> known,
         IEnumerable<TargetCell> surface)
@@ -287,7 +292,8 @@ internal sealed class BuildRequests(
         return
         [
             .. joined.Select(node => CellsOf(node, known)),
-            .. known.Where(old => Array.TrueForAll(joined, node => node.Id != old.NodeId) && old.Cells.Any(taken.Contains)),
+            .. known.Where(old => Array.TrueForAll(joined, node => node.Id != old.NodeId)
+                && (old.IsOnlyBeside || old.Cells.Any(taken.Contains))),
         ];
     }
 
@@ -411,25 +417,23 @@ internal sealed partial class RoadPlanChecks
             ImmutableArray<TargetCell> strip = IsFootbridge(section)
                 ? []
                 : RoadPlanSurface.Strip(_shape, source, levelAt);
-            var decks = DecksOf(section, stop);
-            var (road, undersides) = (strip, UndersidesOf(decks));
-            strip = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_terrain, road, decks), undersides);
-            var cells = strip.Select(cell => cell.Cell).ToHashSet();
-            var reached = platforms.Where(over => over.Platform.Cells.Any(cells.Contains)).ToList();
+            var bare = DeckBearings.BarePiece(topology, stop, source, (lengths, heightAt));
+            PlannedPiece Over(DeckEnd[] decks)
+            {
+                var under = UndersidesOf(decks);
+                var borne = RoadPlanSurface.Under(RoadPlanSurface.Bearing(_terrain, strip, decks), under);
+                var piece = DeckBearings.WithEarth(bare, borne, platforms);
 
-            var piece = new PlannedPiece(
-                topology.Stops[stop],
-                topology.Stops[stop + 1],
-                axis,
-                heightAt(lengths[topology.StopVertices[stop]]),
-                heightAt(lengths[topology.StopVertices[stop + 1]]),
-                new(strip, [.. reached.Select(over => over.Platform)]),
-                source.BuiltLengthMm * source.WidthMm,
-                [.. reached.SelectMany(over => over.Nodes)]);
+                return decks.Length == 0 ? piece : WithBanksUnder(section, piece, strip, under);
+            }
 
-            yield return decks.Length == 0 ? piece : WithBanksUnder(section, piece, road, undersides);
+            yield return DeckBearings.AsFarAsItCan(DecksOf(section, stop), Over, piece => IsRefused(section, piece));
         }
     }
+
+    private bool IsRefused(int section, PlannedPiece piece) => _world.Earthworks.Evaluate(
+        _asked.GroupOf(section), piece.Surface.Strip.AsSpan(), piece.Surface.Platforms, SharedNodesOf(piece))
+        .Reason != ReasonCode.None;
 
     // The decks a piece leaves in a ramp: those at its ends that are ends of a road that follows the terrain.
     private DeckEnd[] DecksOf(int section, int stop)
@@ -464,11 +468,11 @@ internal sealed partial class RoadPlanChecks
 
     /// <summary>The price of a section, or why terraforming cannot do one of its pieces. Asked in the order of
     /// the sections: the surface of a cell an earlier piece prices is not priced again (TD-493).</summary>
-    /// <remarks>The preparing of stockpiles forecast is part of the work, and is given apart as well.</remarks>
-    public (ReasonCode Rejection, Duration Work, Duration StockpilePreparation) WorkOf(int section, IWorldReaders world)
+    /// <remarks>Apart, what of it is not compared: preparing stockpiles and the earth the road past a deck may lay.</remarks>
+    public (ReasonCode Rejection, Duration Work, Duration NotCompared) WorkOf(int section, IWorldReaders world)
     {
         var work = default(Duration);
-        var preparation = default(Duration);
+        var notCompared = default(Duration);
         var perM2 = _rules.SurfaceWorkPerM2[_plan.Sections[section].TypeId];
         var cells = new HashSet<CellIndex>();
         foreach (var piece in PiecesOf(section).Where(piece => !piece.Surface.Strip.IsEmpty))
@@ -484,11 +488,11 @@ internal sealed partial class RoadPlanChecks
             }
 
             work += pieceWork;
-            preparation += piecePreparation;
+            notCompared += piecePreparation + earthworks.WorkBeside;
         }
 
         _priced.UnionWith(cells);
-        return (ReasonCode.None, work, preparation);
+        return (ReasonCode.None, work, notCompared);
     }
 
     // Its area less that of the cells under its width that the pieces before it noted as theirs.
@@ -515,7 +519,7 @@ internal sealed partial class RoadPlanChecks
                 && platforms.Any(platform => RoadTerraformingRequest.Holds(platform, cut.Node)))
             .Select(cut => RoadTerraformingRequest.WithPlatforms(cut.Node, platforms) with { CutGroup = new(cut.Road.Road.Value) });
 
-        return [.. existing, .. cuts];
+        return [.. existing, .. cuts, .. DeckBearings.FarEndsOf(piece, _roads, _rules, _shape)];
     }
 
     private RoadNodeCells NodeCellsOf(RoadStop stop, long id) =>

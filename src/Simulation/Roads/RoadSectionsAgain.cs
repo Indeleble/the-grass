@@ -236,7 +236,10 @@ internal sealed class RoadSectionsAgain(
             new(section.Road.Value),
             pieces[i].Surface.Strip,
             pieces[i].Surface.Platforms,
-            [.. pieces[i].Nodes.Select(stop => NodeCellsOf(stop, i, pieces, readers, moved))],
+            [
+                .. pieces[i].Nodes.Select(stop => NodeCellsOf(stop, i, pieces, readers, moved)),
+                .. DeckBearings.FarEndsOf(pieces[i], readers.Roads, rules, terrain.Shape),
+            ],
             replaced))];
     }
 

@@ -102,6 +102,25 @@ public class SharedNodeTests
         Assert.DoesNotContain(Cell(24, 20), game.CellsOf(second));
     }
 
+    // Story caminos 046: the roads at the two ends of a footbridge share no works. Each order makes all of its own, so that
+    // it does not change with the other one, and says which of them that one may do first.
+    [Fact]
+    public void Evaluate_AnOrderOnlyBesideThoseOfANode_MakesItsOwnBanksAndDoesNotOverlap()
+    {
+        var game = new Game();
+        ImmutableArray<RoadNodeCells> beside = [new RoadNodeCells(Node, Around) { IsOnlyBeside = true }];
+        var alone = game.Roads.Evaluate(OtherRoad, Strip(25, -Depth).AsSpan(), nodes: beside);
+        game.Roads.Create(Road, Strip(20, -Depth), nodes: At(Node, Elsewhere));
+
+        var other = game.Roads.Evaluate(OtherRoad, Strip(25, -Depth).AsSpan(), nodes: beside);
+
+        Assert.Equal(ReasonCode.None, other.Reason);
+        Assert.Equal(alone.Work, other.Work);
+        Assert.Contains(other.Segments, segment => segment.Cells.Any(cell => cell.Cell == Cell(24, 20)));
+        Assert.InRange(other.WorkBeside.Milliseconds, 1, other.Work.Milliseconds);
+        Assert.Equal(default, game.Roads.Evaluate(OtherRoad, Strip(40, -Depth).AsSpan()).WorkBeside);
+    }
+
     // CA-78 and CA-67 of roads: neither takes the support of a wall of the other inside the node.
     [Theory]
     [InlineData(true)]

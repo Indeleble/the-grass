@@ -218,22 +218,24 @@ internal sealed class CutUnfinishedRoadGame
         return outcome;
     }
 
+    private WorldCapture Capture() => CaptureOf(_session);
+
     // The whole map with what the last step published of the roads and the orders.
-    private WorldCapture Capture()
+    internal static WorldCapture CaptureOf(GameSession session)
     {
         PublishedRoadNetwork? roads = null;
         PublishedEarthworks? earthworks = null;
-        while (_session.View.TryTakeNext(out var publication))
+        while (session.View.TryTakeNext(out var publication))
         {
             roads = Last(publication.Shared<PublishedRoadNetwork>(), roads);
             earthworks = Last(publication.Shared<PublishedEarthworks>(), earthworks);
-            _session.View.Release(publication);
+            session.View.Release(publication);
         }
 
         Assert.NotNull(roads);
         Assert.NotNull(earthworks);
-        var shape = _session.Terrain.Shape;
-        var chunks = Enumerable.Range(0, shape.ChunkCount).Select(chunk => ChunkOf(_session.Terrain, new(chunk)));
+        var shape = session.Terrain.Shape;
+        var chunks = Enumerable.Range(0, shape.ChunkCount).Select(chunk => ChunkOf(session.Terrain, new(chunk)));
 
         return new(1, shape, [.. chunks], new CapturedObjects(roads, earthworks));
     }

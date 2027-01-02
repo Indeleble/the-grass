@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Commands;
 using TheGrass.Simulation.Preview;
 using TheGrass.Simulation.World.Terrain;
@@ -18,7 +19,13 @@ public readonly record struct RoadGroupId(long Value);
 /// <param name="CutGroup">For a node that splits a road whose works have not begun, that road: its orders go with those
 /// of the node in its cells, although they were confirmed without it. The default value for any other node.</param>
 public readonly record struct RoadNodeCells(
-    long NodeId, ImmutableArray<CellIndex> Cells, RoadGroupId CutGroup = default);
+    long NodeId, ImmutableArray<CellIndex> Cells, RoadGroupId CutGroup = default)
+{
+    /// <summary>Whether the order only lies there beside those of the node and makes all its own works, as the roads at
+    /// the two ends of a footbridge do: a cell both change ends at the higher of their fills or the lower of their cuts,
+    /// whichever comes first. It is not recorded with the order.</summary>
+    public bool IsOnlyBeside { get; init; }
+}
 
 /// <summary>What terraforming needs to know of how far a road segment is. A blocked one keeps what it
 /// was.</summary>
@@ -141,6 +148,40 @@ public interface IRoadWorkOrders : IRoadWorkOrderReader, IRoadEarthworksReader, 
     void Cancel(WorkOrderId order);
 }
 
+/// <summary>What an order lays where it is only beside another one (<see cref="RoadNodeCells.IsOnlyBeside"/>).</summary>
+internal static class WorksBeside
+{
+    /// <summary>The site with only the nodes where its order shares works with others.</summary>
+    public static RoadSite SharingWorks(RoadSite site) =>
+        site.Nodes.IsDefault ? site : site with { Nodes = [.. site.Nodes.Where(node => !node.IsOnlyBeside)] };
+
+    /// <summary>What all the cells of the order take less what those that no other one may have done take.</summary>
+    public static Duration Of(WorkOrderValidation validation, in RoadSite site, WorkOrderEvaluation order)
+    {
+        var beside = (site.Nodes.IsDefault ? [] : site.Nodes)
+            .Where(node => node.IsOnlyBeside)
+            .SelectMany(node => node.Cells)
+            .ToHashSet();
+        if (beside.Count == 0)
+        {
+            return default;
+        }
+
+        PlannedCell[] own =
+        [
+            .. order.Segments.Where(segment => segment.Task is SegmentTask.Cut or SegmentTask.Fill)
+                .SelectMany(segment => segment.Cells)
+                .Select(cell => new PlannedCell(cell.Cell, validation.Terrain.Surface(cell.Cell), cell.Target)),
+        ];
+
+        return new(WorkOf(validation, own) - WorkOf(validation, [.. own.Where(cell => !beside.Contains(cell.Cell))]));
+    }
+
+    private static long WorkOf(WorkOrderValidation validation, PlannedCell[] cells) =>
+        SegmentPlan.Of(validation.Shape, validation.Parameters, cells).Segments
+            .Sum(segment => validation.Definition(segment, stockpilesToPrepare: 0).Work.Milliseconds);
+}
+
 /// <summary>The port of <see cref="IRoadWorkOrders"/>.</summary>
 public sealed class RoadWorkOrders(
     WorkOrderValidation validation, WorkOrders orders, CancelWorkOrderHandler cancellation) : IRoadWorkOrders
@@ -202,7 +243,7 @@ public sealed class RoadWorkOrders(
         var isTooSteep = !platforms.IsDefault && platforms.Any(platform => platform.IsTooSteep);
         return evaluation.IsBuildable && isTooSteep
             ? new WorkOrderEvaluation(WorkOrderRejections.SlopeTooSteep, evaluation.Footprint, [], [])
-            : evaluation;
+            : evaluation with { WorkBeside = WorksBeside.Of(validation, site, evaluation) };
     }
 
     // Every road at a node lays its platform, and with it the same banks: they are of the node as the platform is, and the
@@ -219,6 +260,12 @@ public sealed class RoadWorkOrders(
 
     private static RoadNodeCells WithBanks(WorkOrderValidation validation, RoadNodeCells node, TargetCell[] area)
     {
+        // What it makes there is its own, banks too.
+        if (node.IsOnlyBeside)
+        {
+            return node;
+        }
+
         var cells = node.Cells.ToHashSet();
         TargetCell[] laid = [.. area.Where(target => cells.Contains(target.Cell))];
 
@@ -260,7 +307,7 @@ public sealed class RoadWorkOrders(
 
         // Without its footprint an order would block nothing.
         var order = orders.Create([.. evaluation.Segments], [.. evaluation.Footprint], group: group);
-        orders.JoinNodes(order, nodes);
+        orders.JoinNodes(order, WorksBeside.SharingWorks(new(group, nodes)).Nodes);
         return order;
     }
 

@@ -28,7 +28,7 @@ class-lines TheGrass.Simulation.Preview.DitchPlanEvaluator 312
 class-lines TheGrass.Simulation.Resources.ResourceSites 358
 class-lines TheGrass.Simulation.Roads.PlanJunctionSet 373
 class-lines TheGrass.Simulation.Roads.RoadNetwork 627
-class-lines TheGrass.Simulation.Roads.RoadPlanChecks 780
+class-lines TheGrass.Simulation.Roads.RoadPlanChecks 778
 class-lines TheGrass.Simulation.Roads.SectionResolver 308
 class-lines TheGrass.Simulation.Water.CpuWaterSolver 575
 class-lines TheGrass.Simulation.Water.GpuChannelRecords 337
@@ -159,7 +159,7 @@ method-lines TheGrass.Simulation.Roads.PlanEndGroups.Grouping.Candidates(int[]) 
 method-lines TheGrass.Simulation.Roads.PlanJunctionSet..ctor(IRoadNetworkReader, IRoadRulesReader, IReadOnlyList<RoadStop>, IReadOnlyList<PlanEdge>) 32
 method-lines TheGrass.Simulation.Roads.RoadPlanChecks.CrossingReasonsOf(int) 36
 method-lines TheGrass.Simulation.Roads.RoadPlanChecks.FootbridgeReasonsOf(int) 36
-method-lines TheGrass.Simulation.Roads.RoadPlanChecks.PiecesOf(int) 39
+method-lines TheGrass.Simulation.Roads.RoadPlanChecks.PiecesOf(int) 33
 method-lines TheGrass.Simulation.Roads.RoadPlanEvaluator.EvaluateFirst(int, RoadPlan, IWorldReaders, PlanEvaluation, ClassedReason?) 43
 method-lines TheGrass.Simulation.Roads.RoadPlanJunctions.LayPlatform(CompoundJunction, List<RoadStop>, IReadOnlyList<RoadStop>, List<int>, PlatformCheck) 37
 method-lines TheGrass.Simulation.Roads.RoadPlanLimits.ReasonsOf(RoadPlan, RoadPlan, int, IRoadRulesReader) 38
