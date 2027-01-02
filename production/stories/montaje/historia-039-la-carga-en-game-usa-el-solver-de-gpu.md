@@ -15,7 +15,7 @@ La entrada propia del solver de GPU está en `NewGameRequest`; la carga recibe u
 `Session/SessionCreation.cs` y el anfitrión de `src/Game` que cargue.
 
 ## Dependencias
-La primera historia que ponga la carga de partidas en `Game`; puede absorber este criterio.
+guardado-y-carga 028 pone la carga en `Game` y absorbe este criterio (CA-H028g-2, 2027-01-02). Esta ficha se cierra con ella.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

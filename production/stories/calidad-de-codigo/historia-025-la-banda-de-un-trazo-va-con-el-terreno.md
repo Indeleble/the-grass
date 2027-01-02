@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1: A1e)
-> **Estado**: Bloqueada (024)
+> **Estado**: Bloqueada (024a y 024e)
 > **Capa**: Base
 > **Tipo**: Lógica (refactor puro)
 > **Estimación**: S
@@ -33,7 +33,7 @@ Los demás usuarios (`RoadPlanSurface`, `RoadSurfaceCells`, `TerraformingPlanEva
 Partir `StrokeBand`.
 
 ## Dependencias
-Depende de: 024.
+Depende de: 024a y 024e (las partes de la 024).
 
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.

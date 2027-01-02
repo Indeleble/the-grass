@@ -1,5 +1,5 @@
 # Épica: Montaje de la partida
-> **Capa**: Base · **Estado**: Lista · **Historias**: 49 (27 hechas, 2 implementadas, 6 listas, 9 bloqueadas y 5 partidas; contadas en la tabla el 2026-12-18, tras partir la 019c-1 en 019c-1a y 019c-1b y añadir la 035) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
+> **Capa**: Base · **Estado**: Lista · **Historias**: 67 filas (46 hechas, 6 listas, 9 bloqueadas y 6 partidas; contadas en la tabla el 2027-01-02, tras partir la 049) · **Manifiesto**: 2026-12-12b · **Orden**: [PREGUNTA: aplicada la recomendada: la pone la principal al indexar]
 > **Especificación**: transversal; `partida/tiempo` (regla 6), `colonos/ciclo-de-vida`, `colonos/necesidades`, `produccion/recursos-y-materiales` y `partida/guardado` (aprobadas) · **Módulo**: raíz de composición (`TheGrass.Simulation.Session`, carpeta `src/Simulation/Session/`, autorizada en ADR-0029 D1) y lista del juego base (`TheGrass.Content`)
 
 ## Visión general
@@ -96,7 +96,10 @@ Fuera de esta épica: los sistemas que aún no tienen código (trabajo, transpor
 | 046 | [El juego graba cada partida](../stories/montaje/historia-046-el-juego-graba-cada-partida.md) | Integración | Hecha | — | 044 |
 | 047 | [Diagnóstico del agua junto a la grabación](../stories/montaje/historia-047-diagnostico-del-agua-junto-a-la-grabacion.md) | Integración | Hecha | — | 044 |
 | 048 | [No se pone un acopio bajo una pasarela hecha](../stories/montaje/historia-048-no-se-pone-un-acopio-bajo-una-pasarela.md) | Integración | Hecha | 0029 | 031a |
-| 049 | [Arrancar y cerrar con fallos](../stories/montaje/historia-049-arrancar-y-cerrar-con-fallos.md) | Integración | Bloqueada (contar archivos) | 0029 | — |
+| 049 | [Arrancar y cerrar con fallos](../stories/montaje/historia-049-arrancar-y-cerrar-con-fallos.md) (partida en 049a, 049b y 049c el 2027-01-02) | — | Partida | — | — |
+| 049a | [El aviso de fallo, traducido](../stories/montaje/historia-049a-aviso-de-fallo-traducido.md) | UI | Lista | normal | — |
+| 049b | [El agua pasa al procesador si falla la GPU](../stories/montaje/historia-049b-el-agua-pasa-al-procesador-si-falla-la-gpu.md) | Integración | Lista | normal | — |
+| 049c | [Fallo del valle y cierre durante la creación](../stories/montaje/historia-049c-fallo-del-valle-y-cierre-durante-la-creacion.md) | Integración | Bloqueada (049a) | normal | 049a |
 
 001–014 son las de ADR-0029 D10 (la 8 y la 10 se parten por tamaño); 015–017 cubren lo que la [revisión del cableado](../../production/informes/revisiones/cableado-2026-12-12.md) y el [plan de corrección](../../production/informes/plan-correccion-2026-12-12.md) dejan sin historia (M1, M3, fase 3 punto 4). 018, 019 y 020 conectan el agua, los caminos y la terraformación a la raíz cuando sus épicas entregan el código. 021 sale de la [revisión de código de montaje](../../production/informes/revisiones/codigo-montaje-2026-12-12.md) (I-1) y va antes de 010a. 022 y 023 salen de D15 y D16 (2026-12-12): conectan el orquestador de ADR-0024 con la raíz.
 

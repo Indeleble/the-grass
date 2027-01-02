@@ -1,5 +1,5 @@
 # Épica: Calidad de código
-> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 59
+> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 81
 > **Especificaciones**: ninguna (no cambia lo que hace el juego) · **Reglas**: `.claude/rules/codigo.md` · **ADR**: los que cita cada ficha, todos aprobados
 > Creada el 2027-01-01 con permiso del usuario. Decisiones: `production/informes/revisiones/medidas-calidad-2027-01-01.md`. Detalle: `auditoria-calidad-2027-01-01-arquitectura.md`, `-codigo.md` y `-tdd-flujo.md`, en la misma carpeta.
 
@@ -21,13 +21,14 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 ## Pendiente
 | Id | Pendiente | Origen | Antes hace falta | Historias |
 |---|---|---|---|---|
-| P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | por escribir en la 036 |
-| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decidido (2027-01-01): frase traducida y detalle técnico en inglés | montaje 049 |
+| P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | 060 a 075 |
+| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decidido (2027-01-01): frase traducida y detalle técnico en inglés | montaje 049a |
 | P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f). **Cerrado el 2027-01-01:** propuesta aplicada entera (`propuesta-manifiesto-2027-01-01.md`), manifiesto en la versión 2027-01-01 | Q-A11 | — (el usuario la aprobó el 2027-01-01, opción B) | documentos, hecho; el código que obliga a mover, 058 |
 | P4 | Ampliar las reglas de comandos a campos y propiedades (M6) | arquitectura, M6 | Decidir si un auxiliar de un manejador puede recibir el permiso de escritura | — |
-| P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
-| P6 | Scripts en `tools/`: avisar con más de 6 archivos sin permiso escrito, del manifiesto atrasado (M9) y de recorridos de diccionarios (M8); mirar test antes que código por historia y no por rama | Q-T; M8 y M9 | — | — (la principal) |
+| P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26): **hecho**, está `Lista`. Falta probar su test omitido (`CurveNodeCrossTests.Network.cs:188`), que es su primer criterio | Q-T4 | — | herramientas 083 |
+| P6 | **Cerrado (2027-01-01, `2deb3757f`).** Scripts que solo avisan: `comprobar-archivos-y-orden.ps1` (más de 6 archivos sin permiso escrito, y test antes que código, por historia), `comprobar-manifiesto.ps1` (M9) y `comprobar-recorridos.ps1` (M8). Los llama `comprobar-antes-de-revisar.ps1`. Sus 15 avisos de recorridos están revisados y son seguros (`recorridos-de-diccionarios-2027-01-01.md`). De M8 no está hecho el aviso de constantes nuevas sin comentario | Q-T3; M8 y M9 | — | hecho en `tools/` |
 | P7 | 34 archivos sin ningún tipo con su nombre, y la lista de puertos sin implementar | Q-H7 y Q-H8 | — | se arregla en la historia que toque cada archivo; no lleva ficha propia |
+| P8 | **Resuelta (2027-01-02, el usuario: sí, anotar).** Nota a ADR-0016 D5 y ADR-0020 (y al manifiesto): dicen «formas a celdas o caras solo con `GridResolve`», y para sacar los canales de `Geometry` la resolución pasa a `World/Terrain.ChannelResolve`. Recomendada: anotar que ese es el único camino de trazo a caras de acequia. La otra opción: dejar el cruce en la línea base | Partición de la 024 (2027-01-02) | Aprobada | 024c a 024e |
 
 ## Historias
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
@@ -55,8 +56,13 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 021 | [Las preguntas sobre obras de camino salen de WorkOrders](../stories/calidad-de-codigo/historia-021-las-obras-de-camino-fuera-de-workorders.md) | Lógica | M | 5 | 020 | Bloqueada (020) |
 | 022 | [El formato de guardado sale de WorkOrders](../stories/calidad-de-codigo/historia-022-el-guardado-fuera-de-workorders.md) | Lógica | M | 2 | 021 | Bloqueada (021) |
 | 023 | [El terreno no usa el agua, ni el ciclo de vida las necesidades](../stories/calidad-de-codigo/historia-023-terreno-sin-agua-y-vida-sin-necesidades.md) | Lógica | S | 5 | 002 | Lista |
-| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) | Lógica | S | 5 | 002 | Bloqueada (partir) |
-| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024 | Bloqueada (024) |
+| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) (partida en 024a a 024e) | — | — | — | — | Partida |
+| 024a | [El índice por trozo de la red va con los caminos](../stories/calidad-de-codigo/historia-024a-el-indice-de-la-red-va-con-los-caminos.md) | Lógica | S | 1 | 002 | Lista |
+| 024b | [La cadena de caras y quien la recorre van con el terreno](../stories/calidad-de-codigo/historia-024b-los-tipos-de-canal-van-con-el-terreno.md) | Lógica | S | 5 | 002 | Lista |
+| 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Lista |
+| 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Lista |
+| 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Lista |
+| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Bloqueada (024a y 024e) |
 | 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Lista |
 | 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Lista |
 | 028 | [Quien carga el mundo va con la sesión](../stories/calidad-de-codigo/historia-028-quien-carga-el-mundo-va-con-la-sesion.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
@@ -107,7 +113,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 073 | [La captura del mundo, en su carpeta](../stories/calidad-de-codigo/historia-073-la-captura-del-mundo-en-su-carpeta.md) | Lógica | S | — | 033, 034, 072 | Bloqueada (033, 034, 072) |
 | 074 | [IWorldReaders, por encima de los sistemas](../stories/calidad-de-codigo/historia-074-iworldreaders-por-encima-de-los-sistemas.md) | Lógica | S | — | 065, 073 | Bloqueada (065, 073) |
 | 075 | [La vista previa no conoce ningún sistema](../stories/calidad-de-codigo/historia-075-la-vista-previa-no-conoce-ningun-sistema.md) | Lógica | S | — | 074 | Bloqueada (074) |
-| 076 | [El análisis de textos ve un `new("…")` de tipo no evidente](../stories/calidad-de-codigo/historia-076-textos-con-tipo-no-evidente.md) | Lógica | M | 0 | — | Lista |
+| 076 | [El análisis de textos ve un `new("…")` de tipo no evidente](../stories/calidad-de-codigo/historia-076-textos-con-tipo-no-evidente.md) | Lógica | M | 0 | — | Implementada |
 
 Los cruces A1b (`StandingWall`) y A1c (`Substrate`) no llevan ficha: son en un solo sentido y, calculado sobre el código, no hacen falta para deshacer el círculo. A1f (caminos usan terraformación) queda cerrado: el usuario decidió el 2027-01-01 que los caminos van por encima de la terraformación, así que ese uso es correcto; lo que obliga a mover es la 058. Q-A8 (`SubscriberPhase`) lo cierra montaje 014, que ya está `Lista`.
 
@@ -119,7 +125,7 @@ Nada que toque `tests/Simulation.Tests`, `Roads` o `World/Terraforming` empieza 
    - Herramientas: 007 → 008 → 009 → 010; y, tras las 162 y 162-2 de herramientas, 011 → 012 y 014. La 013, tras la 162 y antes de acequias 014.
    - Valle: 015 → 016 → 017 → 018.
    - Obras: 019 → 020 → 021 → 022 → 053.
-3. **Círculos:** 023, 024 → 025, 026, 027 → 028 y 029 → 030, 031, 032, 033 y 058. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
+3. **Círculos:** 023, 024a, 024b → 024c → 024d → 024e → 025, 026, 027 → 028 y 029 → 030, 031, 032, 033 y 058. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
 4. **Archivos grandes y copias,** sueltas, cuando nadie tenga abierto el archivo: 037 a 042, 044, 046, 047 y 054; después, 043, 045, 048, 057 → 050, 051, 052 y 049. La 055, cuando el usuario decida.
 5. La 006, tras la 162-2 de herramientas.
 

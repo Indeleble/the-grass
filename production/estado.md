@@ -28,7 +28,7 @@ Una página con el estado de hoy; la actualiza la sesión principal al integrar.
 - Montaje 049 (arrancar y cerrar con fallos): antes de sistemas nuevos; faltan contar sus archivos.
 - Obras 060 (el soak construye zanjas, muros y acequias): falta contar sus archivos.
 - Acequias: agua visible (045 → 017i) y jugarlas (016g). La 045 figura bloqueada por obras 043, que ya está hecha.
-- Por escribir: pasarela que atraviesa un muro, dos fallos del plano de acequias, panel que salta y sombra dentada (PJ-6 a PJ-10).
+- Escritas y `Lista`, sin lanzar: caminos 044, obras 064 a 067 y herramientas 163 (hallazgos PJ-6 a PJ-10).
 
 ## Bloqueos y riesgos
 - La línea base del soak está caducada y no cubre acequias, zanjas ni muros.

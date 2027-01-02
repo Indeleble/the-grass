@@ -2,7 +2,7 @@
 titulo: Manifiesto de control
 sistema: transversal
 estado: borrador
-fecha: 2027-01-01
+fecha: 2027-01-02
 relacionados:
   - docs/40-decisiones/adr-0001-metodo-del-agua.md
   - docs/40-decisiones/adr-0002-bucle-fases-orden-y-hash.md
@@ -43,7 +43,7 @@ relacionados:
 
 # Manifiesto de control
 
-> **Versión del manifiesto:** 2027-01-01 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
+> **Versión del manifiesto:** 2027-01-02 (las historias guardan esta versión; `/story-readiness` detecta las escritas con reglas antiguas). Cambios en «Cambios por versión», al final.
 > **ADRs incluidos (29, todos aprobados):** 0001 a 0029 · **ADRs fuera:** ninguno de los escritos · **Regenerar con:** `/create-control-manifest actualizar`
 > Documento derivado: no se edita a mano. El porqué de cada regla está en su ADR. Las «Notas posteriores» de cada ADR mandan sobre su texto antiguo.
 > «A-0004» = ADR-0004; «D5» = punto de su Decisión; «nota» = nota posterior. Regenerado entero el 2026-12-06 (versión «b»): reglas por ensamblado y capa para A-0025, A-0026 y A-0027.
@@ -275,9 +275,9 @@ Bucle, comandos, azar, números, entidades, registro de contenido, geometría, p
 - **Trazos = rectas y arcos (flecha entera)**; solo nodos y tramos con sus primitivas son estado; lo demás de la red es derivado — fuente: A-0016 D3
 - **Uniones en forma canónica con lista de vértices compartida** — fuente: A-0016 D4
 - **Nodos al empezar y al acabar cada curva generada o ajustada, como puntos del `Stroke`** (el manejador no los deduce; las excepciones por distancia, en las notas); los extremos cuya superficie toca otro camino se unen, también sin imán; borrar una curva la quita entera. Solo caminos: acequias, `[PREGUNTA]` (13) — fuente: A-0016 (notas 2026-12-21 y 2026-12-22)
-- **Formas a celdas o caras solo con `GridResolve`** (E1 semiabierta, supercubierta, E2 4-conexa; **la diagonal de E2 sigue apagada**) — fuente: A-0016 D5
+- **Formas a celdas o caras solo con `GridResolve`** (E1 semiabierta, supercubierta, E2 4-conexa; **la diagonal de E2 sigue apagada**); salvo el trazo de acequia, que va solo en `World/Terrain.ChannelResolve` — fuente: A-0016 D5 (nota 2027-01-02)
 - **Un evaluador puro por dueño de plano**, que solo recibe interfaces de lectura; lo llaman el manejador (`CanApply`) y la vista previa; huella solo de la parte estructural; todo lo que lee está publicado — fuente: A-0016 D8
-- **Trazo de acequia a caras:** E2 sobre la polilínea del trazo canónico (arcos hasta 10 mm), cadena 4-conexa con la regla de ida y vuelta, largo por cara `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm, sin largo mínimo ni fusión; solo en `GridResolve` — fuente: A-0020 D2, A-0016 (nota 2026-12-03)
+- **Trazo de acequia a caras:** E2 sobre la polilínea del trazo canónico (arcos hasta 10 mm), cadena 4-conexa con la regla de ida y vuelta, largo por cara `L_k = ⌊T·(k+1)/n⌋ − ⌊T·k/n⌋` mm, sin largo mínimo ni fusión; solo en `World/Terrain.ChannelResolve` — fuente: A-0020 D2, A-0016 (notas 2026-12-03 y 2027-01-02)
 - **Límites y tolerancias de `data/`, convertidos a enteros al cargar** — fuente: A-0016
 - **`Preview` solo guarda lo común a los planos y no usa ningún sistema; cada dueño define en su carpeta lo que lee su evaluador; lo que los junta vive en `Preview/Captures`, que ningún sistema usa** — fuente: A-0016 (nota 2027-01-01)
 
@@ -845,3 +845,4 @@ Contradicciones o huecos entre ADR detectados al redactar. Los ADR no se han toc
 - **2026-12-03c:** dos reglas de las decisiones del usuario del 2026-12-03: guardado mínimo del MVP en modo congelado con parada aceptada (Base) y presupuesto propio de memoria del microclima, con el tope de 128 MB solo para la rejilla (Núcleo).
 - **2026-12-03b:** cerradas las preguntas 1, 3, 4, 5 y 6 con las decisiones del usuario del 2026-12-03. Reglas nuevas en la Base (ids `long`; lectura del agua al guardar en el hilo principal) y en el Núcleo (enlace del aviso de inundación en la fase 6; lista e historial en `presentacion`); precisada la de la semilla (NFC en la entrada). Queda abierta la 2 (A-0021).
 - **2026-12-03:** primera versión, a partir de los 16 ADR aprobados.
+- **2027-01-02:** el trazo de acequia a caras se resuelve solo en `World/Terrain.ChannelResolve` (A-0016 D5 y A-0020 D2, notas del 2027-01-02).

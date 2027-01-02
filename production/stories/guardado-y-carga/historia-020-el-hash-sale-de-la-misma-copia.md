@@ -1,0 +1,47 @@
+# Historia 020: El hash del guardado sale de la misma copia que sus secciones
+
+> **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
+> **Arreglo de**: auditoria-integral-detalle.md, AI-18
+> **Estado**: Lista (archivos contados el 2027-01-02)
+> **Capa**: Base
+> **Tipo**: Lógica
+> **Estimación**: S
+> **Rama**: por asignar
+> **Versión del manifiesto**: 2026-12-12b
+> **Última actualización**: 2027-01-02
+
+## Contexto
+**Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (aprobada), regla 9
+**ADR**: ADR-0012 (aprobado), D2, D4 y D9 · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
+**Comprobado en el código (2027-01-02)**: `StateSectionSet` lleva paso, secciones y marca de terminada, pero no el hash. Quien escribe el archivo lo pide aparte con `World.ComputeHash()` (así lo hacen los tests), sobre el mundo vivo. Si entre medias corre un paso, el hash del pie no es el de las secciones y el archivo no se puede cargar.
+**Ojo**: el hash no se puede sacar de los bytes exportados. Varios sistemas exportan algo distinto de lo que entra en el hash (cola de comandos, agua, terreno, obras, acopios, mods). Hay que usar `ISaveSnapshot.WriteState` de la copia.
+
+## Criterios de aceptación
+- [ ] CA-H020-1: `StateSectionSet` lleva el `StateHash` de su frontera, igual al `ComputeHash()` del mundo en ese momento, en los modos `Frozen` y `Background`.
+- [ ] CA-H020-2: en `Background`, si el mundo avanza un paso entre la copia y la serialización, el hash sigue siendo el de la copia; un archivo escrito con él carga con estado `Loaded`.
+- [ ] CA-H020-3: la combinación del hash total está escrita una sola vez y la usan `StateHasher` y el guardado.
+- [ ] CA-H020-4: el hash de la partida no cambia (día 1 12:00 igual que `main`).
+
+## Archivos
+Contados sobre el código (2027-01-02), 2 de producción (`src/Simulation/`):
+- Saving/StateSectionSet.cs
+- Hashing/StateHasher.cs
+
+Tests: `tests/Simulation.Tests/Guardado/ThreadedSaveTests.cs` y `ContinuityTests.cs`.
+
+## Fuera de alcance
+Guardar en segundo plano en el juego (vertical slice): el MVP usa `Frozen`.
+
+## Dependencias
+- Ninguna. No comparte archivos con calidad-de-codigo 027, que mueve `SaveCoordinator.cs`; sí con la 018 (`StateSectionSet.cs`): en serie.
+- Desbloquea: 022.
+
+## Evidencias
+**Fallo inicial** (lo rellena /dev-story):
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Basta el punto del día 1 12:00.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
