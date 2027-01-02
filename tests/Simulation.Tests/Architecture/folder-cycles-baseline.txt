@@ -120,14 +120,14 @@ Simulation Water -> World/Terraforming 1
 Simulation Water -> World/Terrain 42
 Simulation World/Terraforming -> Commands 31
 Simulation World/Terraforming -> Entities 11
-Simulation World/Terraforming -> Geometry 16
+Simulation World/Terraforming -> Geometry 18
 Simulation World/Terraforming -> Loop 2
 Simulation World/Terraforming -> MapGeneration 12
 Simulation World/Terraforming -> Preview 6
 Simulation World/Terraforming -> Publication 3
 Simulation World/Terraforming -> Resources 18
 Simulation World/Terraforming -> Saving 3
-Simulation World/Terraforming -> World/Terrain 56
+Simulation World/Terraforming -> World/Terrain 58
 Simulation World/Terrain -> Commands 4
 Simulation World/Terrain -> Entities 3
 Simulation World/Terrain -> Geometry 3
