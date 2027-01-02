@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using TheGrass.Simulation.World.Terrain;
 
-namespace TheGrass.Simulation.Geometry;
+namespace TheGrass.Simulation.World.Terrain;
 
 /// <summary>What already holds a face, as far as a new ditch cares.</summary>
 public enum FaceUse

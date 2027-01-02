@@ -20,7 +20,10 @@ public readonly record struct DitchCut(DitchStretch Stretch, DitchPiece? Piece);
 /// <summary>Where a trace stops at the shore of a hole (rule 32 of the trace tools).</summary>
 public static class DitchMouths
 {
-    // How many cuts further than the first the two ends of a stretch may go between them.
+    // How many cuts further than the first the two ends of a stretch may go between them. A bound on the time of the
+    // search, not a rule of the game: in the tests of the mouths a cut that serves is almost always one of the first
+    // and never further than 99. Past the bound that pair of shores is given up and the next one is tried; if none
+    // serves, the stretch has no piece (DitchCut).
     private const int MaxTries = 200;
 
     /// <param name="chain">The cells of a trace from its start: one more than its faces.</param>
@@ -61,7 +64,7 @@ public static class DitchMouths
     internal static List<CellIndex> CellsOf(Stroke stroke, IReadOnlyList<FaceIndex> faces, GridShape shape)
     {
         var grid = new FaceChannels(shape);
-        var cells = new List<CellIndex> { GridResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
+        var cells = new List<CellIndex> { ChannelResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
         foreach (var face in faces)
         {
             var (owner, neighbour) = grid.CellsOf(face);

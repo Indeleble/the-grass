@@ -79,7 +79,7 @@ public sealed class DitchMouthsTests
 
     private static List<CellIndex> CellsOf(Stroke stroke, List<FaceIndex> faces, GridShape shape)
     {
-        var cells = new List<CellIndex> { GridResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
+        var cells = new List<CellIndex> { ChannelResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
         foreach (var face in faces)
         {
             var owner = face.Value / 2;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using TheGrass.Simulation.World.Terrain;
+using TheGrass.Simulation.Geometry;
 
-namespace TheGrass.Simulation.Geometry;
+namespace TheGrass.Simulation.World.Terrain;
 
 /// <summary>
 /// Walks a polyline over the cells of the grid and keeps the faces it crosses, in order (ADR-0020 D2).

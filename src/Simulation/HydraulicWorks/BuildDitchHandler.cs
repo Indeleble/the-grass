@@ -316,7 +316,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
     private void CheckMouths(
         Stroke stroke, ChannelChain chain, DitchProfile profile, Elevation[] runGrounds, List<DitchFinding> findings)
     {
-        var start = GridResolve.StartCellOf(GridResolve.PolylineOf(stroke), terrain.Shape.WidthCells);
+        var start = ChannelResolve.StartCellOf(GridResolve.PolylineOf(stroke), terrain.Shape.WidthCells);
         var end = chain.Faces.Aggregate(start, (cell, face) => Across(face.Face, cell));
         if (profile.OpensAtStart)
         {
