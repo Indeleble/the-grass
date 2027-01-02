@@ -55,10 +55,10 @@ El estado de cada sistema (mapa-005, terra-009, agua-008, veg-006, rec-001, cult
 | 015 | [Guardado mínimo a disco en SimCli](../stories/guardado-y-carga/historia-015-guardado-minimo-a-disco-en-simcli.md) | Integración | Bloqueada (022, 023) | 0012 |
 | 016 | [Gancho de estado de mod](../stories/guardado-y-carga/historia-016-gancho-de-estado-de-mod.md) · vertical slice | Integración | Hecha | 0021, 0012 |
 | 017 | [Carpeta de usuario propia y barrido de temporales al arrancar](../stories/guardado-y-carga/historia-017-carpeta-de-usuario-y-barrido-al-arrancar.md) · `Game` | Integración | Hecha | 0025, 0012 |
-| 018 | [La cabecera y las secciones se validan enteras](../stories/guardado-y-carga/historia-018-cabecera-y-secciones-se-validan-enteras.md) · deuda (TD-372, 373, 403) | Lógica | Lista | 0012 (antes o junto a la 015) |
+| 018 | [La cabecera y las secciones se validan enteras](../stories/guardado-y-carga/historia-018-cabecera-y-secciones-se-validan-enteras.md) · deuda (TD-372, 373, 403) | Lógica | Implementada | 0012 (antes o junto a la 015) |
 | 019 | [Los fallos de mods se guardan con la partida](../stories/guardado-y-carga/historia-019-los-fallos-de-mods-se-guardan.md) · deuda (TD-445) | Integración | Bloqueada (cambia formato y hash: OK del usuario) | 0029, 0012 |
-| 020 | [El hash sale de la misma copia que las secciones (AI-18)](../stories/guardado-y-carga/historia-020-el-hash-sale-de-la-misma-copia.md) | Lógica | Lista | 0012 |
-| 021 | [La cabecera dice si hay río y qué sistemas faltan](../stories/guardado-y-carga/historia-021-la-cabecera-dice-con-que-se-jugo.md) | Lógica | Bloqueada (018) | 0012, 0029 |
+| 020 | [El hash sale de la misma copia que las secciones (AI-18)](../stories/guardado-y-carga/historia-020-el-hash-sale-de-la-misma-copia.md) | Lógica | Implementada | 0012 |
+| 021 | [La cabecera dice si hay río y qué sistemas faltan](../stories/guardado-y-carga/historia-021-la-cabecera-dice-con-que-se-jugo.md) | Lógica | Implementada | 0012, 0029 |
 | 022 | [La partida prepara su guardado](../stories/guardado-y-carga/historia-022-la-partida-prepara-su-guardado.md) | Integración | Bloqueada (020, 021, montaje 015) | 0012, 0029 |
 | 023 | [La carga rehace y comprueba el valle (TD-440)](../stories/guardado-y-carga/historia-023-la-carga-rehace-y-comprueba-el-valle.md) | Integración | Bloqueada (022) | 0012, 0029 |
 | 024 | [Escribir la partida en un archivo](../stories/guardado-y-carga/historia-024-escribir-la-partida-en-un-archivo.md) | Integración | Bloqueada (022) | 0012, 0025 |
