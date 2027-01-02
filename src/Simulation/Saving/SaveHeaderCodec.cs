@@ -170,13 +170,18 @@ public static class SaveHeaderCodec
             AbsentSystems = ReadList(reader, reader.ReadString),
         };
 
+        ReadEnd(reader);
+
+        return RangeError(header) is not { } error ? header
+            : throw new InvalidDataException($"The header of the save is out of range. {error}");
+    }
+
+    private static void ReadEnd(CanonicalReader reader)
+    {
         if (reader.ReadBoolean())
         {
             throw new InvalidDataException("A save with standalone terrain cannot be loaded.");
         }
-
-        return RangeError(header) is not { } error ? header
-            : throw new InvalidDataException($"The header of the save is out of range. {error}");
     }
 
     // One rule for both directions: what is written can always be read.
