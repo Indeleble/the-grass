@@ -118,6 +118,23 @@ public class ContinuityTests
         AssertSame(first, world.Save(SaveMode.Background));
     }
 
+    // guardado-y-carga 020: the hash travels with the sections it belongs to.
+    [Theory]
+    [InlineData(SaveMode.Frozen)]
+    [InlineData(SaveMode.Background)]
+    public void Save_CarriesTheHashOfItsBoundary(SaveMode mode)
+    {
+        var world = new FakeWorld();
+        world.RunTo(ClosingStep);
+        world.Order(100);
+        var expected = world.World.ComputeHash();
+
+        var save = world.Save(mode);
+
+        Assert.Equal(expected.Total, save.Hash.Total);
+        Assert.Equal(expected.Systems, save.Hash.Systems);
+    }
+
     [Fact]
     public void Save_HasOneSectionPerSystemInOrdinalOrder()
     {

@@ -8,16 +8,14 @@ namespace TheGrass.Simulation.Tests.Guardado;
 /// <summary>The file of a save of a <see cref="FakeWorld"/>, whole, as a host would write it.</summary>
 internal static class SavedGame
 {
-    public static SaveFileContent Content(FakeWorld world)
+    public static SaveFileContent Content(FakeWorld world) => Content(world.Save());
+
+    public static SaveFileContent Content(StateSectionSet state) => SaveFiles.Content() with
     {
-        var state = world.Save();
-        return SaveFiles.Content() with
-        {
-            Header = SaveFiles.Content().Header with { Step = state.Step },
-            StateSections = state.Sections,
-            Hash = world.World.ComputeHash(),
-        };
-    }
+        Header = SaveFiles.Content().Header with { Step = state.Step },
+        StateSections = state.Sections,
+        Hash = state.Hash,
+    };
 
     public static byte[] Of(FakeWorld world) => SaveFiles.Written(Content(world));
 

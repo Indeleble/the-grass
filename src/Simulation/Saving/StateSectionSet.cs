@@ -18,6 +18,9 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
 
     public IReadOnlyList<StateSection> Sections { get; } = sections;
 
+    /// <summary>The hash of the state at the boundary the sections were taken on.</summary>
+    public StateHash Hash { get; } = new(0, []);
+
     /// <summary>Whether the game was finished when the state was taken.</summary>
     public bool Finished { get; private init; }
 

@@ -2,11 +2,11 @@
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
 > **Arreglo de**: auditoria-integral-detalle.md, AI-18
-> **Estado**: Lista (archivos contados el 2027-01-02)
+> **Estado**: En curso
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1401-guardado-018
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-02
 
@@ -45,7 +45,11 @@ Lo que sigue precisa los criterios de arriba y manda donde difiera.
 - Dependencias: ninguna que la bloquee; nunca a la vez que la 018.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** — `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Guardado.ContinuityTests|FullyQualifiedName~Guardado.ThreadedSaveTests"` (4 fallan, 21 pasan):
+- `Save_CarriesTheHashOfItsBoundary` (`Frozen` y `Background`): `Assert.Equal() Failure: Expected: 15853739942701688832, Actual: 0`.
+- `BackgroundSave_SerialisedAfterAStep_LoadsWithTheHashOfItsCopy`: `Expected: 4451415810073679502, Actual: 0`.
+- `BackgroundSave_CopiesOnTheSimulationThreadAndSerialisesOnTheCaller`: `Actual: ["copy:simulation", "write:caller"]`, falta la segunda escritura.
+
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
