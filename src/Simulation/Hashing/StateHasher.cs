@@ -33,7 +33,21 @@ public sealed class StateHasher
             hashes[i] = new SystemHash(_systems[i].Id, _writer.ComputeHash());
         }
 
-        return new StateHash(Combine(hashes), Array.AsReadOnly(hashes));
+        return Combine(hashes, _writer);
+    }
+
+    /// <summary>The total of the hashes of the systems, given in ordinal order of their ids.</summary>
+    internal static StateHash Combine(SystemHash[] hashes, CanonicalWriter writer)
+    {
+        writer.Reset();
+        writer.WriteCount(hashes.Length);
+        foreach (var (id, hash) in hashes)
+        {
+            writer.Write(id);
+            writer.Write(unchecked((long)hash));
+        }
+
+        return new StateHash(writer.ComputeHash(), Array.AsReadOnly(hashes));
     }
 
     private static (string Id, IHashableState State)[] SortById(IEnumerable<IHashableState> systems)
@@ -54,18 +68,5 @@ public sealed class StateHasher
         }
 
         return sorted;
-    }
-
-    private ulong Combine(SystemHash[] hashes)
-    {
-        _writer.Reset();
-        _writer.WriteCount(hashes.Length);
-        foreach (var (id, hash) in hashes)
-        {
-            _writer.Write(id);
-            _writer.Write(unchecked((long)hash));
-        }
-
-        return _writer.ComputeHash();
     }
 }

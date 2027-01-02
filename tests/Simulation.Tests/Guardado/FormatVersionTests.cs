@@ -78,7 +78,8 @@ public class FormatVersionTests
             save.Step,
             save.Sections.Select(section => section.SystemId == "stock"
                 ? section with { StateVersion = version }
-                : section).ToList());
+                : section).ToList(),
+            save.Hash);
         var target = new FakeWorld();
         var before = target.Runner.HashState();
 

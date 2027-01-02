@@ -38,7 +38,7 @@ public static class WorldLoader
         string? section = null;
         try
         {
-            new StateSectionSet(file.Header.Step, file.StateSections).Restore(
+            new StateSectionSet(file.Header.Step, file.StateSections, file.Hash).Restore(
                 world.SavableStates(),
                 system =>
                 {

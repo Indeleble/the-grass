@@ -12,14 +12,14 @@ public sealed record StateSection(string SystemId, int StateVersion, ReadOnlyMem
 /// <summary>
 /// The state of a world at a step boundary: one section per system, in ordinal order of their ids (ADR-0012 D4).
 /// </summary>
-public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> sections)
+public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> sections, StateHash hash)
 {
     public long Step { get; } = step;
 
     public IReadOnlyList<StateSection> Sections { get; } = sections;
 
     /// <summary>The hash of the state at the boundary the sections were taken on.</summary>
-    public StateHash Hash { get; } = new(0, []);
+    public StateHash Hash { get; } = hash;
 
     /// <summary>Whether the game was finished when the state was taken.</summary>
     public bool Finished { get; private init; }
@@ -33,31 +33,15 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
     internal static Func<StateSectionSet> Capture(
         IReadOnlyList<ISavableState> systems, long step, SaveMode mode, bool finished)
     {
-        // Read now: the systems go on changing once the world moves.
-        var headers = systems.Select(system => (system.SystemId, system.StateVersion)).ToArray();
-        var writers = mode == SaveMode.Frozen ? FromLiveState(systems) : FromCopies(systems);
+        // Ids and versions are read now: the systems go on changing once the world moves.
+        var sources = mode == SaveMode.Frozen ? FromLiveState(systems) : FromCopies(systems);
         if (mode == SaveMode.Frozen)
         {
-            var taken = Serialise();
+            var taken = Serialise(sources, step, finished);
             return () => taken;
         }
 
-        return Serialise;
-
-        StateSectionSet Serialise()
-        {
-            var writer = new CanonicalWriter();
-            var sections = new StateSection[headers.Length];
-            for (var i = 0; i < sections.Length; i++)
-            {
-                writer.Reset();
-                writers[i](writer);
-                sections[i] = new StateSection(
-                    headers[i].SystemId, headers[i].StateVersion, writer.WrittenBytes.ToArray());
-            }
-
-            return new StateSectionSet(step, sections) { Finished = finished };
-        }
+        return () => Serialise(sources, step, finished);
     }
 
     /// <param name="systems">In ordinal order of their ids.</param>
@@ -88,19 +72,40 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
         }
     }
 
-    private static Action<ICanonicalWriter>[] FromLiveState(IReadOnlyList<ISavableState> systems) =>
-        systems.Select<ISavableState, Action<ICanonicalWriter>>(system => system.ExportState).ToArray();
+    // The hash comes from what the sections come from: the exported bytes are not always the hashed ones.
+    private static StateSectionSet Serialise(IReadOnlyList<Source> sources, long step, bool finished)
+    {
+        var writer = new CanonicalWriter();
+        var sections = new StateSection[sources.Count];
+        var hashes = new SystemHash[sources.Count];
+        for (var i = 0; i < sources.Count; i++)
+        {
+            var source = sources[i];
+            // Exported first: a mod that cannot save cancels here, and its failure is told once.
+            writer.Reset();
+            source.WriteExported(writer);
+            sections[i] = new StateSection(source.SystemId, source.StateVersion, writer.WrittenBytes.ToArray());
+            writer.Reset();
+            source.WriteHashed(writer);
+            hashes[i] = new SystemHash(source.SystemId, writer.ComputeHash());
+        }
+
+        return new StateSectionSet(step, sections, StateHasher.Combine(hashes, writer)) { Finished = finished };
+    }
+
+    private static Source[] FromLiveState(IReadOnlyList<ISavableState> systems) => systems
+        .Select(system => new Source(system.SystemId, system.StateVersion, system.WriteState, system.ExportState))
+        .ToArray();
 
     // Every copy is taken before the first one is serialised: it is what the save thread will receive.
-    private static Action<ICanonicalWriter>[] FromCopies(IReadOnlyList<ISavableState> systems)
+    private static Source[] FromCopies(IReadOnlyList<ISavableState> systems)
     {
         var arena = new SnapshotArena();
-        return systems
-            .Select(system => system.CaptureForSave(arena))
-            .ToArray()
-            .Select<ISaveSnapshot, Action<ICanonicalWriter>>(snapshot => snapshot.ExportState)
-            .ToArray();
+        return systems.Select(system => Copied(system, system.CaptureForSave(arena))).ToArray();
     }
+
+    private static Source Copied(ISavableState system, ISaveSnapshot copy) =>
+        new(system.SystemId, system.StateVersion, copy.WriteState, copy.ExportState);
 
     private void ThrowIfOtherSystems(IReadOnlyList<ISavableState> systems)
     {
@@ -118,4 +123,11 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
 
     private static string Missing(IEnumerable<string> wanted, IEnumerable<string> present) =>
         string.Join(", ", wanted.Except(present, StringComparer.Ordinal));
+
+    // Where the section of one system and its hash come from: the live system or its copy.
+    private sealed record Source(
+        string SystemId,
+        int StateVersion,
+        Action<ICanonicalWriter> WriteHashed,
+        Action<ICanonicalWriter> WriteExported);
 }

@@ -197,7 +197,8 @@ public class ContinuityTests
     public void Restore_WithoutTheSectionOfASystem_IsRejected()
     {
         var save = new FakeWorld().Save();
-        var incomplete = new StateSectionSet(save.Step, save.Sections.Take(save.Sections.Count - 1).ToList());
+        var incomplete = new StateSectionSet(
+            save.Step, save.Sections.Take(save.Sections.Count - 1).ToList(), save.Hash);
 
         var error = Assert.Throws<InvalidDataException>(
             () => SaveCoordinator.Restore(incomplete, new FakeWorld().World, new NoContext()));
