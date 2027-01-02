@@ -96,6 +96,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 044 | [La pasarela no atraviesa un muro](../stories/caminos/historia-044-la-pasarela-no-atraviesa-un-muro.md) | Integración | Lista | 0016 | — |
 | 042d | [Varios caminos en un extremo](../stories/caminos/historia-042d-varios-caminos-en-un-extremo-de-pasarela.md) | Lógica | Bloqueada (042b) | 0016 | 042b |
 | 042e | [Los rótulos no se pisan](../stories/caminos/historia-042e-los-rotulos-del-plano-y-del-iman-no-se-pisan.md) | Visual | Lista | normal | herramientas 157-4 |
+| 046 | [Sin escalón en los bordes del tablero](../stories/caminos/historia-046-sin-escalon-en-los-bordes-del-tablero.md) | Integración | Implementada | 0016 | 043 |
 | 010d-1 | [Pasarela: se construye en rasante fija](../stories/caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) | Integración | Hecha | 0003, 0016 | P-R |
 | 010d-2 | [Pasarela: reservar la madera y editarla](../stories/caminos/historia-010d-2-pasarela-madera-y-edicion.md) | Integración | Bloqueada (después del MVP) | 0003, 0014 | P-R |
 | 029c-1 | [Pasarela: la red guarda los pilares](../stories/caminos/historia-029c-1-pasarela-la-red-guarda-los-pilares.md) | Lógica | Hecha | 0016, 0012 | P-R |
