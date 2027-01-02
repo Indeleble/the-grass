@@ -36,6 +36,14 @@ Guardar en segundo plano en el juego (vertical slice): el MVP usa `Frozen`.
 - Ninguna. No comparte archivos con calidad-de-codigo 027, que mueve `SaveCoordinator.cs`; sí con la 018 (`StateSectionSet.cs`): en serie.
 - Desbloquea: 022.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-1: total y hash de cada sistema.
+- CA-3: el resultado lo prueba CA-1; que no haya dos copias lo mira la revisión.
+- Archivos: `WorldLoader.cs` construye `StateSectionSet` sin hash; si el hash es obligatorio en el constructor, es el tercer archivo.
+- Tests: CA-1 en `ContinuityTests`, CA-2 en `ThreadedSaveTests`. `BackgroundSave_CopiesOnTheSimulationThreadAndSerialisesOnTheCaller` espera una sola escritura y habrá dos: se ajusta, manteniendo que ambas van en el hilo de quien llama.
+- Dependencias: ninguna que la bloquee; nunca a la vez que la 018.
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):

@@ -49,3 +49,10 @@ Tests: `tests/Simulation.Tests/Guardado/SaveHeaderTests.cs`, `tests/Simulation.T
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones (basta el punto del día 1).
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-5: el hash del día 1 a las 12:00 es el mismo que da `main` al empezar la rama (se anotan los dos); no vale un hash escrito en la ficha.
+- CA-4: si con eso se pasa de 5 archivos de producción, se para y se consulta.
+- Tests: `SaveHeaderTests.ReadHeader_RejectsAnotherChunkSide` y el caso `(32, 8)` de `Session/SessionLoadModsTests.Load_OfASaveOfAnotherMapOrChunkSide_IsRefusedWithThatReason` escriben con `Write` un lado que CA-1 prohíbe: pasan a cabecera escrita a mano, sin perder el caso.
+- La 015 está bloqueada, no `Lista`. TD-440 va en la 022 y la 023. Desbloquea la 021; en serie con la 020 (`StateSectionSet.cs`).

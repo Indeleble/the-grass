@@ -31,6 +31,14 @@ Tests: `tests/Presentation.Tests/Hosting/StartupAttemptTests.cs` y `PendingCreat
 ## Dependencias
 - Depende de: 049a (frase del aviso y `SessionHost.cs`).
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-1: un solo aviso y salida con código 1.
+- CA-2: se libera una sola vez, y después el agua.
+- CA-4 (nuevo): si la creación acaba en fallo o cancelada mientras se espera, se sale sin error y se libera el agua (`_ExitTree` cierra antes el hilo de dibujo, y eso cancela la creación del agua en GPU).
+- Tests: CA-1 en `StartupAttemptTests`; CA-2 a CA-4 en `PendingCreationTests`, con el tope dado por el test. En el juego se miran el aviso y cerrar nada más arrancar. Desbloquea guardado-y-carga 029.
+- Definición de hecho: si cambia la simulación, soak (N/A).
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):

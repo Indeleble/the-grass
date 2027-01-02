@@ -32,6 +32,14 @@ Tests: `tests/Presentation.Tests/Hosting/GpuFallbackTests.cs` (nuevo), con `GpuF
 ## Dependencias
 - Ninguna. El aviso que se ve lo traduce la 049a.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-2: ni un objeto ya liberado: `ObjectDisposedException` es una `InvalidOperationException`, el tipo que usan los fallos de la GPU.
+- CA-3: lo que hoy se pierde es lo creado dentro de `GpuWaterCore` y `GpuWaterSummary` si falla un búfer en su constructor; las lecturas aún no han creado nada y la lámina se crea la última.
+- Archivos (5): `GpuFallback.cs`, `GpuWaterPort.cs`, `GpuCompute.cs`, `GpuWaterCore.cs` y `GpuWaterSummary.cs`. No entra `GpuWaterSolver.cs`.
+- Tests: CA-3 y CA-4 con casos en `tests/WaterGpu.Harness/` forzando el fallo con una costura interna; sin GPU, quedan pendientes en la ficha.
+- Definición de hecho: si cambia la simulación, soak (N/A).
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
