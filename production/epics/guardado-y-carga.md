@@ -100,3 +100,7 @@ Sin historia (vertical slice o de otra épica): compresión Deflate, 4 hilos y f
 - Todas las historias cerradas con /story-done
 - Casos de `partida/guardado/pruebas.md` que tocan este módulo y criterios de ADR-0012 verificados (continuidad: N pasos = N/2 + guardar + cargar + N/2)
 - /soak-test sin regresiones
+
+## Decisiones del usuario (2027-01-02)
+- El menú de pausa sale primero con lo que funciona: Continuar, Guardar, Guardar como, Cargar y Salir del juego.
+- Permiso para crear `data/game/saves/`, `src/Presentation/Saves/` y `src/Game/Saves/`.
