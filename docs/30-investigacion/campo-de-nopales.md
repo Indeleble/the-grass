@@ -89,6 +89,27 @@ Es un punto de partida: en la realidad la fruta puede bajar más, porque las pun
 ## Fuentes (consultadas el 2027-01-02)
 [1] Ochoa y Liguori, *Good Agricultural Practices in Cactus Pear Crop*, 2016: https://mel.cgiar.org/reporting/downloadmelspace/hash/37ed8f6e1e78952663861d5589aff16c/v/924078674d78d9b95c81adc5ada162a2 · [2] FAO, *Cactus (Opuntia spp.) as forage*, México: https://www.fao.org/4/Y2808E/y2808e0g.htm · [3] Inglese y otros, *Acta Horticulturae* 581: https://ishs.org/ishs-article/581_19/ · [4] *Opuntia stricta*, intensidades de corte: https://agris.fao.org/search/ar/records/6474784bbf943c8c79848e79 · [5] SIAP, México, ficha de la tuna: https://www.gob.mx/cms/uploads/attachment/file/874038/Tuna_monografia_2023.pdf
 
+## Qué pasa en la realidad: el corte y la fruta
+Amplía la tabla del principio para responder a la pregunta 2. **[E]**: visto solo en un resumen o citado por otro trabajo. **[C]**: deducción mía.
+
+- **Cuándo se nota: en la cosecha siguiente.** El 90 % de la fruta sale de pencas de un año, casi todas en las puntas [6]. Si se cortan en otoño, falta su fruta el verano siguiente [C].
+- **Cuánto tarda una penca nueva: un año.** Brota en primavera, florece la primavera siguiente y da fruta ese verano [1][6]. Un nopal recién plantado empieza a los 2-3 años y llega al máximo a los 6-8 [6].
+
+| Corte | Qué pasa con la fruta |
+|---|---|
+| Ligero, cada año (pencas sombreadas, enfermas o de más) | No baja la cosecha [7]; quitar sombra hasta la mejora [6] |
+| Normal: entre el 20 y el 50 % de las pencas de las puntas | Es lo que se recomienda en huertos de fruta; mantiene la planta productiva [6] |
+| Excesivo | Menos fruta, y al año siguiente la planta se dedica a echar pencas [6] |
+| Casi todo: dejarla a medio metro del suelo | Vuelve a dar fruta a los 2-3 años, gracias a sus raíces ya grandes [6]; otra guía de la FAO dice «al menos un año» [7] |
+
+- **No hay una tabla exacta de «corto tanto, pierdo tanto».** Lo más parecido: recortar un 25, 50 o 75 % de cada penca de un año bajó la fruta un 32, 67 y 93 % [8][E]. Es recortar pencas, no quitarlas enteras.
+- **La época importa.** Lo mejor es tras recoger la fruta y, como tarde, dos meses antes de que broten las flores [6]. Quitar en primavera todas las pencas nuevas ayuda a la fruta de ese año, pero deja pocas para el siguiente: años buenos y malos alternos [3][E][6]. Quitar en primavera pencas nuevas y flores retrasó la cosecha 45 días y la bajó un 65 % ese mismo año (un solo ensayo, con riego) [9].
+- **Fruta y pencas a la vez: sí, es lo habitual.** La poda de los huertos de fruta da muchas pencas para el ganado [6], unas 10 t de materia seca por hectárea al año [6]. Pero compiten: pencas nuevas y frutos se reparten las reservas [6]. Para sacar muchas pencas tiernas hay campos aparte, muy densos y cortados sin parar [6]. No encontré ningún ensayo que mida cuánta fruta cuesta cada kilo de pencas.
+
+**¿Se mantiene la recomendada de la pregunta 2? Sí, la A:** el corte se paga el verano siguiente porque lo rebrotado tarda un año en dar fruta. Dos matices para cuando se fijen los números: un corte ligero debería salir casi gratis, y uno casi total debería costar 2 o 3 veranos, no uno.
+
+**Fuentes:** [6] FAO e ICARDA, *Crop ecology, cultivation and uses of cactus pear*, 2017: https://mel.cgiar.org/reporting/downloadmelspace/hash/BG2lt4H1/v/f88f611ec8803b2a706a226a15f1f6d4 · [7] FAO, manual del nopal para Eritrea: https://www.fao.org/4/y5182e/y5182e0b.htm · [8] Martínez y otros, 2001, citado en *Rev. Mex. Cienc. Agríc.* 11(3), 2020: https://dialnet.unirioja.es/descarga/articulo/7407108.pdf · [9] Zegbe y Mena (INIFAP), *Rev. Chapingo* 14(1), 2008: https://www.scielo.org.mx/pdf/rcsh/v14n1/v14n1a12.pdf
+
 ## Decisiones del usuario (2027-01-02)
 - Plantar un nopal gasta una penca (pregunta 3: A).
 - La cosecha por partes es una regla general, estrenada con el nopal (pregunta 5: A).
