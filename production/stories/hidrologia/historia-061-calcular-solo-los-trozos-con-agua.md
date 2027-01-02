@@ -50,7 +50,7 @@ Para ir a 1x, un paso tiene que caber en **70 ms de GPU**: 600 s por día y 1440
 - [ ] CA-HID061-5 (medida, antes y después, máquina en reposo, tres pasadas intercaladas; caso nuevo `measure-reservoir-share`): ms de GPU por paso con un embalse de 30 m sobre el 1, 5 y 25 % del mapa y el resto seco, con el mapa entero y con `channel-valley-cost`. Se cumple si el caso del 5 % baja al menos un 5 % y ni el mapa entero ni el valle empeoran más de un 5 %. Si no se cumple, el cambio no se integra y se consulta.
 - [ ] CA-HID061-6 (dato, no bloquea): la ficha anota, para cada caso, subpasos, ms por paso, segundos por paso con 2,8 ms por fotograma y si cabe en 70 ms. Con eso se decide la 062.
 
-`[PREGUNTA: aplicada la recomendada: embalses del 1, 5 y 25 % del mapa. Ningún documento fija el tamaño del mayor embalse que se podrá construir]`
+Decisión del usuario (2027-01-02): TD-490 se juzga con el embalse de 30 m sobre el **5 %** del mapa; el 1 y el 25 % se miden como referencia.
 
 ## Archivos (5 de producción)
 - src/WaterGpu/water_step.glsl (lista de trozos y recorrido por trozo)
