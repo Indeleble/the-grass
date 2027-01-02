@@ -58,7 +58,7 @@ internal static class GpuWaterLimits
 /// (ADR-0012, «Determinismo»). A step runs as in the twin: the edits and the sources once, then the substeps,
 /// each with the activation of its chunks, the faces, the movements and the outlets.
 /// </summary>
-public sealed class GpuWaterSolver : IWaterSolver
+public sealed class GpuWaterSolver : ISplitWaterSolver
 {
     private readonly GridShape _shape;
     private readonly GpuWaterBed _bed;
@@ -73,6 +73,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private long _step;
     private int _substeps;
+    private int _pendingSubsteps;
     private long _riverInflow;
     private bool _disposed;
 
@@ -120,10 +121,6 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
     }
 
-    /// <summary>The substeps of the step under way still to run. A load that replaces the state sets it to 0 to
-    /// drop them (hydrology 046b).</summary>
-    internal int PendingSubsteps { get; set; }
-
     /// <summary>A seam for the harness: every chunk is computed, the reference of the activation.</summary>
     internal bool ComputeEveryChunk { get; init; }
 
@@ -159,25 +156,43 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// valid, as the twin. Nothing changes on the GPU.</exception>
     public void Load(WaterState state)
     {
+        if (_failure is null)
+        {
+            ThrowIfMidStep();
+        }
+
+        Replace(state, []);
+    }
+
+    void ISplitWaterSolver.LoadDropping(WaterState state, IReadOnlyList<BedElevationEdit> edits) =>
+        Replace(state, edits);
+
+    void ISplitWaterSolver.ThrowIfRejected(WaterStepInput input) => ThrowIfRejected(input);
+
+    private void Replace(WaterState state, IReadOnlyList<BedElevationEdit> edits)
+    {
         ArgumentNullException.ThrowIfNull(state);
         if (state.Shape != _shape)
         {
             throw new ArgumentException("The state is of another grid.", nameof(state));
         }
 
-        if (_failure is null)
-        {
-            ThrowIfMidStep();
-        }
-
         var water = new int[_shape.CellCount];
         var flowBits = new uint[_shape.FaceCount];
         var remainders = new int[_shape.FaceCount];
         state.CopyTo(water, flowBits, remainders);
-        _bed.ThrowIfASurfaceOverflows(water);
+        _bed.ChangeUnder(water, GpuWaterBed.UnitsOf(edits));
 
         // From here a failure leaves part of each state on the GPU (TD-488); the end of the load clears this.
         _failure = "A load failed half way. Load a state to go on.";
+        if (edits.Count > 0)
+        {
+            // The channels keep a bed of their own. Without their ditches first: the ground beside one could rise
+            // beyond what its record holds.
+            _channels.Load(state);
+            _channels.Apply(new WaterStepInput { ElevationEdits = edits }, _buffers.Current);
+        }
+
         _buffers.Upload(water, flowBits, remainders);
         _channels.Load(state);
         StartOver();
@@ -200,19 +215,10 @@ public sealed class GpuWaterSolver : IWaterSolver
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
         ThrowIfFailed();
         ThrowIfMidStep();
-        GpuWaterLimits.ThrowIfUnsupported(input);
-        _channels.ThrowIfUnsupported(input.ChannelEdits);
-
-        // Every cell before anything changes, as the twin. Arrivals that overflow a cell are only flagged later, by
-        // the summary of the step (sources-overflow).
-        WaterSources.ThrowIfBeyondTheMap(_shape, input);
-        var edits = input.ElevationEdits
-            .Select(edit => (edit.Cell.Value, Units: GpuWaterBed.UnitsOf(edit.Bed)))
-            .ToArray();
-        StartOnTheGpu(worldStep, input, substeps, edits);
+        StartOnTheGpu(worldStep, input, substeps, ThrowIfRejected(input));
         _step = worldStep;
         _sheet.StepBegun(worldStep);
-        _substeps = PendingSubsteps = substeps;
+        _substeps = _pendingSubsteps = substeps;
         _riverInflow = input.RiverInflows.Sum(inflow => (long)inflow.Units);
     }
 
@@ -258,7 +264,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     public void RequestSheet(long worldStep)
     {
         ThrowIfFailed();
-        _sheet.Request(worldStep, PendingSubsteps == 0 ? _sheet.BegunStep : null);
+        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _sheet.BegunStep : null);
     }
 
     public bool TryTakeSheet(out WaterSheet sheet)
@@ -373,6 +379,18 @@ public sealed class GpuWaterSolver : IWaterSolver
         _buffers.Dispose();
     }
 
+    // Every cell before anything changes, as the twin. Arrivals that overflow a cell are only flagged later, by the
+    // summary of the step (sources-overflow). It reads nothing that changes, so any thread may ask. Returns the edits
+    // of the bed in the units of the GPU.
+    private (int Cell, int Units)[] ThrowIfRejected(WaterStepInput input)
+    {
+        GpuWaterLimits.ThrowIfUnsupported(input);
+        _channels.ThrowIfUnsupported(input.ChannelEdits);
+        WaterSources.ThrowIfBeyondTheMap(_shape, input);
+
+        return GpuWaterBed.UnitsOf(input.ElevationEdits);
+    }
+
     // Every rejection of the input has come before. The bed goes first, as in the twin, so that it follows the
     // terrain whatever happens next (TD-489).
     private void StartOnTheGpu(long worldStep, WaterStepInput input, int substeps, (int Cell, int Units)[] edits)
@@ -398,19 +416,19 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private int Run(int maxSubsteps)
     {
-        var run = Math.Min(maxSubsteps, PendingSubsteps);
+        var run = Math.Min(maxSubsteps, _pendingSubsteps);
         if (run > 0)
         {
-            _core.Run(_substeps - PendingSubsteps, run, ComputeEveryChunk);
-            PendingSubsteps -= run;
+            _core.Run(_substeps - _pendingSubsteps, run, ComputeEveryChunk);
+            _pendingSubsteps -= run;
             _surface?.MarkChanged();
-            if (PendingSubsteps == 0)
+            if (_pendingSubsteps == 0)
             {
                 FinishStep();
             }
         }
 
-        return PendingSubsteps;
+        return _pendingSubsteps;
     }
 
     private void FinishStep()
@@ -454,7 +472,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     // A new state: nothing read before it is of it.
     private void StartOver()
     {
-        PendingSubsteps = 0;
+        _pendingSubsteps = 0;
         UploadBed();
         _surface?.MarkChanged();
         _failure = null;
@@ -472,7 +490,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private void ThrowIfMidStep()
     {
-        if (PendingSubsteps > 0)
+        if (_pendingSubsteps > 0)
         {
             throw new InvalidOperationException($"Step {_step} still has substeps to run.");
         }

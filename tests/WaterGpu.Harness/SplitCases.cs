@@ -631,7 +631,7 @@ internal static class SplitCases
     }
 
     /// <summary>A solver without a GPU, which notes what the pump asks of it.</summary>
-    private sealed class FakeSolver : IWaterSolver
+    private sealed class FakeSolver : ISplitWaterSolver
     {
         private long _step;
         private int _pending;
@@ -641,6 +641,12 @@ internal static class SplitCases
         public long FailingStep { get; set; }
 
         public void Load(WaterState state) => _pending = 0;
+
+        public void LoadDropping(WaterState state, IReadOnlyList<BedElevationEdit> edits) => Load(state);
+
+        public void ThrowIfRejected(WaterStepInput input)
+        {
+        }
 
         public void BeginStep(long worldStep, WaterStepInput input, int substeps)
         {

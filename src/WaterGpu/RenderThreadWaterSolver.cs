@@ -5,8 +5,22 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using TheGrass.Simulation.Water;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.WaterGpu;
+
+/// <summary>What a solver gives to whoever queues its steps (hydrology 046b).</summary>
+internal interface ISplitWaterSolver : IWaterSolver
+{
+    /// <summary>A load that drops the step half way and takes the bed of the steps never begun: the terrain keeps
+    /// their edits (TD-489). A rejected one changes nothing, as <see cref="IWaterSolver.Load"/>.</summary>
+    /// <param name="edits">One per cell, in cell order.</param>
+    void LoadDropping(WaterState state, IReadOnlyList<BedElevationEdit> edits);
+
+    /// <summary>Throws what <see cref="IWaterSolver.BeginStep"/> would for an input it cannot take; on any thread.
+    /// </summary>
+    void ThrowIfRejected(WaterStepInput input);
+}
 
 /// <summary>
 /// The GPU solver as a game holds it: every call that reaches it runs on the render thread and the simulation thread
@@ -21,12 +35,13 @@ namespace TheGrass.WaterGpu;
 internal sealed class RenderThreadWaterSolver : IWaterSolver
 {
     private readonly GpuRenderThread _thread;
-    private readonly IWaterSolver _gpu;
+    private readonly ISplitWaterSolver _gpu;
     private readonly bool _splitsSteps;
 
     // Guards what follows; a pulse tells that a step has left the queue or that the waits have to end. Only the
     // render thread takes steps off the queue.
     private readonly object _gate = new();
+    // After a failure it runs no more, but stays for the load that follows: it holds edits of the bed.
     private readonly Queue<QueuedStep> _queue = new();
     private long? _lastBegun;
 
@@ -34,7 +49,7 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
     private long? _wantedSheet;
     private Exception? _failure;
 
-    public RenderThreadWaterSolver(GpuRenderThread thread, IWaterSolver gpu, bool splitsSteps)
+    public RenderThreadWaterSolver(GpuRenderThread thread, ISplitWaterSolver gpu, bool splitsSteps)
     {
         (_thread, _gpu, _splitsSteps) = (thread, gpu, splitsSteps);
         if (splitsSteps)
@@ -50,24 +65,23 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
         {
             lock (_gate)
             {
-                return _queue.Count > 0;
+                return _failure is null && _queue.Count > 0;
             }
         }
     }
 
-    /// <summary>A load drops the steps still queued: none of their substeps touches the state loaded.</summary>
+    /// <summary>A load drops the steps still queued, but for their edits of the bed: none of their substeps touches
+    /// the state loaded. A rejected one leaves them queued.</summary>
     public void Load(WaterState state) => _thread.Run(() =>
     {
-        if (_splitsSteps)
+        if (!_splitsSteps)
         {
-            Drop();
-            if (_gpu is GpuWaterSolver dropped)
-            {
-                dropped.PendingSubsteps = 0;
-            }
+            _gpu.Load(state);
+            return;
         }
 
-        _gpu.Load(state);
+        _gpu.LoadDropping(state, QueuedEdits());
+        Drop();
     });
 
     public void BeginStep(long worldStep, WaterStepInput input, int substeps)
@@ -80,6 +94,7 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
 
         ArgumentNullException.ThrowIfNull(input);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
+        _gpu.ThrowIfRejected(input);
         _thread.ThrowIfClosed();
         lock (_gate)
         {
@@ -109,7 +124,7 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
 
     /// <summary>
     /// Runs at most <paramref name="maxSubsteps"/> of the oldest queued step, which begins here if it had not. On the
-    /// render thread. A failure is kept for whoever reads the water, and drops the queue.
+    /// render thread. A failure is kept for whoever reads the water, and stops the queue.
     /// </summary>
     /// <returns>The substeps run.</returns>
 #pragma warning disable CA1031 // Do not catch general exception types: it goes to the next call of the simulation.
@@ -118,7 +133,7 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
         QueuedStep? step;
         lock (_gate)
         {
-            if (!_queue.TryPeek(out step))
+            if (_failure is not null || !_queue.TryPeek(out step))
             {
                 return 0;
             }
@@ -262,8 +277,15 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
         lock (_gate)
         {
             _failure = failure;
-            _queue.Clear();
             Monitor.PulseAll(_gate);
+        }
+    }
+
+    private BedElevationEdit[] QueuedEdits()
+    {
+        lock (_gate)
+        {
+            return QueuedStep.EditsOf(_queue);
         }
     }
 
@@ -332,6 +354,16 @@ internal sealed class QueuedStep(long step, WaterStepInput input, int substeps)
     public bool Begun { get; private set; }
 
     public bool WantsSheet { get; set; }
+
+    private IReadOnlyList<BedElevationEdit> Edits => input.ElevationEdits;
+
+    /// <summary>The last edit of each cell, in cell order. Those of a step already begun are among them: setting the
+    /// same bed again is harmless.</summary>
+    public static BedElevationEdit[] EditsOf(IEnumerable<QueuedStep> steps) =>
+        [.. steps.SelectMany(step => step.Edits)
+            .GroupBy(edit => edit.Cell.Value)
+            .Select(edits => edits.Last())
+            .OrderBy(edit => edit.Cell.Value)];
 
     /// <summary>Starts the step in the solver, the first time only.</summary>
     public void BeginOn(IWaterSolver gpu)
