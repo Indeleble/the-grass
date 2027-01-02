@@ -107,6 +107,7 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 029c-3 | [Pasarela: construir fija los pilares](../stories/caminos/historia-029c-3-pasarela-construir-fija-los-pilares.md) | Integración | Hecha | 0016 | P-R |
 | 029d-1 | [Pasarela: su tipo de camino en `data/`](../stories/caminos/historia-029d-1-pasarela-el-tipo-de-camino-en-datos.md) | Lógica | Hecha | 0016, 0007 | P-R |
 | 029d-2 | [Pasarela: obstáculos del plano](../stories/caminos/historia-029d-2-pasarela-obstaculos-del-plano.md) | Integración | Hecha | 0016, 0029 | P-R |
+| 047 | [El índice de la red no copia los ejes ni mira todo el rectángulo (TD-166, TD-167)](../stories/caminos/historia-047-el-indice-de-la-red-no-copia-ejes-ni-mira-todo-el-rectangulo.md) | Lógica | Lista (calidad-de-codigo 024a) | 0015, 0016 | — |
 
 **Recorte del 2026-12-16 (decisión del usuario, tras el `/scope-check`):** la pasarela (018, 029a a 029g y 010d) pasa a la épica [pasarelas](pasarelas.md), aplazada; sus fichas siguen en `production/stories/caminos/`. Incluye la 029c (pilares en el tramo), movida el mismo día: el guardado (021a) se hace sin pilares. Esta épica queda **congelada**; la 021 se partió en 021a y 021b sin añadir alcance. El primer camino no cruza el río (sin vados). Montaje 019 ya no depende de la pasarela.
 
