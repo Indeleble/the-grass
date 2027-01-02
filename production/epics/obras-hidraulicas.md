@@ -66,11 +66,11 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 016a | [Trazar y confirmar con el botón](../stories/obras-hidraulicas/historia-016a-trazar-y-confirmar-una-acequia.md) | Integración | M | 5 | 031, 032 | Hecha |
 | 054 | [Los subpasos y la velocidad del agua](../stories/obras-hidraulicas/historia-054-los-subpasos-y-la-velocidad-del-agua.md) | Lógica | M | 9 (aprobado) | 031 | Hecha |
 | 055 | [Una acequia no es mayor que su celda](../stories/obras-hidraulicas/historia-055-una-acequia-no-es-mayor-que-su-celda.md) | Lógica | S | 1 | 032 | Hecha |
-| 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Implementada |
+| 016b | [El plano dibujado](../stories/obras-hidraulicas/historia-016b-el-plano-de-acequias-dibujado.md) | Visual | M | 4 | 016a | Hecha |
 | 016c | [Fantasma recortado](../stories/obras-hidraulicas/historia-016c-fantasma-de-la-acequia-recortado.md) | Visual | M | 5 | 016b | Hecha |
 | 016d | [Botones de tamaño, toma y pendiente](../stories/obras-hidraulicas/historia-016d-botones-de-tamano-toma-y-pendiente.md) | UI | S | 5 | 016a | Hecha |
 | 016e | [Botón «A nivel»](../stories/obras-hidraulicas/historia-016e-boton-a-nivel.md) | UI | S | 5 | 015h, 016d | Hecha |
-| 016f | [Acequias en curva](../stories/obras-hidraulicas/historia-016f-acequias-en-curva.md) | Integración | M | 5 | 016c | Implementada |
+| 016f | [Acequias en curva](../stories/obras-hidraulicas/historia-016f-acequias-en-curva.md) | Integración | M | 5 | 016c | Hecha |
 | 016g | [Jugar las acequias y medir](../stories/obras-hidraulicas/historia-016g-jugar-las-acequias-en-el-valle.md) | Visual | M | 0 | 015e, 015g, 015h, 015i, 016b a 016f, 017i | Bloqueada (015e, 015g, 015h, 015i, 016b a 016f y 017i) |
 | 017 | [Ver la acequia y su agua](../stories/obras-hidraulicas/historia-017-ver-la-acequia-y-su-agua.md) | Visual | — | — | — | Partida (2026-12-29) en 017a a 017j; no se ejecuta |
 | 017a | [Hueco en la GPU](../stories/obras-hidraulicas/historia-017a-hueco-de-gpu-para-la-acequia.md) | Visual | M | 4 | — | Hecha |
@@ -78,7 +78,7 @@ El usuario autorizó las carpetas nuevas el 2026-12-23. Detalle: [propuesta de r
 | 017c | [Campo de la acequia](../stories/obras-hidraulicas/historia-017c-campo-de-la-acequia.md) | Lógica | M | 5 | 013, 017b | Hecha |
 | 017d | [Teselas en la tarjeta](../stories/obras-hidraulicas/historia-017d-teselas-de-la-acequia-en-la-tarjeta.md) | Integración | S | 4 | 017b, 017c | Hecha |
 | 017e | [El terreno la talla](../stories/obras-hidraulicas/historia-017e-el-terreno-talla-la-acequia.md) | Visual | M | 4 | 017a, 017d | Hecha |
-| 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016a, 017e | Implementada |
+| 017f | [Se ve en el valle](../stories/obras-hidraulicas/historia-017f-la-acequia-se-ve-en-el-valle.md) | Visual | S | 3 | 013, 016a, 017e | Hecha |
 | 017g | [Malla de la cinta](../stories/obras-hidraulicas/historia-017g-malla-de-la-cinta-de-agua.md) | Lógica | S | 2 | 013, 017c | Hecha |
 | 017h | [El agua dentro](../stories/obras-hidraulicas/historia-017h-la-cinta-de-agua-dibujada.md) | Visual | M | 5 | 012b, 017d, 017e, 017g | Hecha |
 | 017i | [El agua en el valle](../stories/obras-hidraulicas/historia-017i-el-agua-de-la-acequia-en-el-valle.md) | Visual | S | 2 | 012, 012a, 016a, 017f, 017h, 045 | Bloqueada (017f, 017h y 045) |

@@ -1,7 +1,7 @@
 # Historia 016b: El plano de acequias dice qué se puede excavar y por qué no
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`); extensión de trazado, reglas 27, 29 y 32
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Capa**: Presentación
 > **Tipo**: Visual (con lógica en Presentation)
 > **Estimación**: M
@@ -88,3 +88,6 @@ Revisión de la principal en `production/informes/revisiones/previa-r1278-016b.m
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Capturas vistas y aceptadas por el usuario (2027-01-02, todo bien), incluida la curva cerrada; la sombra dentada queda en obras 067
