@@ -113,6 +113,9 @@ public partial class ArchitectureTests
         // The cells of a band, as the command digs them, are what the drawing of the trench shows (088b3): a plain
         // index of the grid.
         "TheGrass.Simulation.World.Terrain.CellIndex",
+
+        // The band of a stroke with a width, as drawn and as dug: pure functions of an axis (calidad 025).
+        "TheGrass.Simulation.World.Terrain.StrokeBand",
     ];
 
     // What the view needs to confirm a plan of ditches (obras-hidraulicas 015, ADR-0020 D2): the command the

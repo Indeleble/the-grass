@@ -19,7 +19,6 @@ class-lines TheGrass.Simulation.Commands.CommandQueue 543
 class-lines TheGrass.Simulation.Geometry.BranchAxis 381
 class-lines TheGrass.Simulation.Geometry.CompoundJunction 408
 class-lines TheGrass.Simulation.Geometry.StraightStroke 342
-class-lines TheGrass.Simulation.Geometry.StrokeBand 329
 class-lines TheGrass.Simulation.Geometry.StrokeFitting 371
 class-lines TheGrass.Simulation.Geometry.StrokeFitting.Fitting 321
 class-lines TheGrass.Simulation.HydraulicWorks.Ditches 322
@@ -40,6 +39,7 @@ class-lines TheGrass.Simulation.World.Terraforming.EarthReservations 349
 class-lines TheGrass.Simulation.World.Terraforming.Stockpiles 316
 class-lines TheGrass.Simulation.World.Terraforming.WorkOrderValidation 358
 class-lines TheGrass.Simulation.World.Terraforming.WorkOrders 1226
+class-lines TheGrass.Simulation.World.Terrain.StrokeBand 327
 class-lines TheGrass.Simulation.World.Terrain.TerrainGrid 543
 class-lines TheGrass.WaterGpu.GpuWaterChannels 305
 class-lines TheGrass.WaterGpu.GpuWaterSolver 383

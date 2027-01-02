@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TheGrass.Simulation.World.Terrain;
+using TheGrass.Simulation.Geometry;
 
-namespace TheGrass.Simulation.Geometry;
+namespace TheGrass.Simulation.World.Terrain;
 
 /// <summary>The band a stroke with a width covers, from its axis (ADR-0016 D4 and D5). Pure.</summary>
 public static class StrokeBand
@@ -87,7 +87,10 @@ public static class StrokeBand
         // Technical values: twice the rounding, plus what it adds with each split of a side as long as the half width.
         var thinMm = 2 + (halfMm / 500);
 
-        return [.. rings.Where(ring => ring.Length > 2 && DoubleArea(ring) > (Int128)thinMm * LongestSide(ring))];
+        return
+        [
+            .. rings.Where(ring => ring.Length > 2 && RingArea.DoubleArea(ring) > (Int128)thinMm * LongestSide(ring)),
+        ];
     }
 
     private static long LongestSide(Mm2[] ring) => (long)Exact.Root((UInt128)Enumerable.Range(0, ring.Length)
@@ -241,12 +244,7 @@ public static class StrokeBand
         && JunctionOverlap.AreClear(ring, [.. Enumerable.Range(0, ring.Length).Select(i => (i, (i + 1) % ring.Length))]);
 
     private static Mm2[] TurnedPositive(Mm2[] polygon) =>
-        DoubleArea(polygon) < 0 ? [.. Enumerable.Reverse(polygon)] : polygon;
-
-    // Twice the area, positive for a ring turned as the pieces of the drawing are: clockwise on the map.
-    internal static long DoubleArea(Mm2[] polygon) =>
-        Enumerable.Range(0, polygon.Length)
-            .Sum(i => Predicates.Cross(default, polygon[i], polygon[(i + 1) % polygon.Length]));
+        RingArea.DoubleArea(polygon) < 0 ? [.. Enumerable.Reverse(polygon)] : polygon;
 
     private static IEnumerable<Chord> ChordsOf(ReadOnlyMemory<Mm2> axis, int halfMm)
     {
