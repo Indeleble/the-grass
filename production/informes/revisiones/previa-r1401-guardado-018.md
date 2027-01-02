@@ -2,9 +2,9 @@
 
 > Revisión independiente de solo lectura, sesión `r1403-revision-guardado`, 2027-01-02. Diff `main...sesion/r1401-guardado-018` (10 commits).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
 Commit revisado: bd8458580ee91117cad4b38a214d630a1b05f27c
 
 Los tres hallazgos de la primera ronda están cerrados. Queda uno menor, de orden de campos, que aparece al cruzar la rama con la tabla de ADR-0012 D3 que ya está en `main`. La deuda solucionable es ese mismo hallazgo.
@@ -47,3 +47,6 @@ Repaso (`f5b6167a3..bd8458580`), en otro clon temporal:
 - **Río al cargar**: `SessionRequest.River` vale `true` por defecto y la carga no aplica la cabecera, así que una partida sin río cargada dice que lo tiene. Lo recoge la 023 (CA-H023g-3); conviene que ese criterio compruebe también `session.River`.
 - **Mods en `Frozen`**: `Save` se llama dos veces, para la sección y para el hash. Un mod que falle solo en la segunda dejaría un archivo que no carga. Ya era así y exige un mod no determinista; no cuenta como hallazgo.
 - **Deudas EXACTAS** TD-437, TD-445, TD-486 y TD-526: de acuerdo con la ficha, ningún disparador cumplido. Al integrar se cierran TD-372, TD-373 y TD-403.
+
+## Repaso corto de la principal (2027-01-02)
+Hallazgo 4 (orden de la fila en ADR-0012 D3) corregido en `main`, con el sí del usuario. La rama no cambia desde el commit revisado.
