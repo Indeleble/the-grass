@@ -69,6 +69,7 @@ Los esquemas de cada sistema (recur-004, alm-004, edif-002, rec-005, min-005, zo
 | 034 | [Marcas de esquema en inglés](../stories/registro-de-contenido/historia-034-marcas-de-esquema-en-ingles.md) · M · migración (M-3) | Lógica | Hecha | 0026, 0007 |
 | 035 | [Datos del tiempo en inglés](../stories/registro-de-contenido/historia-035-datos-del-tiempo-en-ingles.md) · S · migración (M-4) | Integración | Hecha | 0026 |
 | 036a | [Capas y recursos en inglés](../stories/registro-de-contenido/historia-036a-capas-y-recursos-en-ingles.md) · S · migración (M-5) | Lógica | Hecha | 0026 |
+| 038 | [Los datos incoherentes de especies y del presupuesto del agua no se aceptan](../stories/registro-de-contenido/historia-038-datos-incoherentes-de-especies-y-presupuesto-del-agua.md) | Lógica | Lista | 0007 |
 | 036b | [Propósito de azar `game.founder`](../stories/registro-de-contenido/historia-036b-proposito-de-azar-game-founder.md) · S · migración (M-5) | Lógica | Hecha | 0026, 0005 |
 | 037 | [Tests en inglés y test de restos](../stories/registro-de-contenido/historia-037-tests-en-ingles-y-test-de-restos.md) · M · migración (M-6) | Lógica | Hecha | 0026 |
 

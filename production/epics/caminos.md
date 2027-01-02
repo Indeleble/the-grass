@@ -88,6 +88,8 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 036 | [El giro suave usa el radio mínimo de su tipo](../stories/caminos/historia-036-giro-suave-con-el-radio-de-su-tipo.md) | Lógica | Hecha | 0001 | — |
 | 039 | [Partir un arco conserva el arco](../stories/caminos/historia-039-partir-un-arco-conserva-el-arco.md) | Lógica | Lista | 0029 | — |
 | 040 | [Una pasarela puesta se borra al instante](../stories/caminos/historia-040-pasarela-se-borra-al-instante.md) | Integración | Hecha | 0016, 0029 | 038 |
+| 034 | [La exención del nodo de curva vale también contra lo construido](../stories/caminos/historia-034-exencion-en-caminos-ya-redondeados.md) | Lógica | Bloqueada | 0016 | — |
+| 038 | [Pasarela: se ve en el valle](../stories/caminos/historia-038-pasarela-se-ve-en-el-valle.md) | Integración | Hecha | 0016 | — |
 | 041 | [Un camino no se traza sobre una acequia](../stories/caminos/historia-041-un-camino-no-se-traza-sobre-una-acequia.md) | Lógica | Hecha | normal | obras-hidraulicas 006 |
 | 042 | [Rampa desde una pasarela](../stories/caminos/historia-042-rampa-automatica-desde-una-pasarela.md) | Lógica | Hecha | 0016 | 010d-1 |
 | 042b | [El extremo se apoya en la rampa](../stories/caminos/historia-042b-el-extremo-de-la-pasarela-se-apoya-en-la-rampa.md) | Integración | Hecha | 0016 | 042 |
