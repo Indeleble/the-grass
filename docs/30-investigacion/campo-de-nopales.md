@@ -115,3 +115,4 @@ Amplía la tabla del principio para responder a la pregunta 2. **[E]**: visto so
 - La cosecha por partes es una regla general, estrenada con el nopal (pregunta 5: A).
 - Pregunta 2: antes hay que investigar cómo ocurre en el mundo real.
 - Pregunta 1: el usuario pregunta si puede esperar al diseño de agricultura. Sí: queda aparcada hasta entonces.
+- Pregunta 2 (2027-01-02): como en la realidad. Un corte ligero no quita fruta, uno fuerte se nota el verano siguiente y dejar la planta casi pelada cuesta 2 o 3 veranos.
