@@ -76,7 +76,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 | Hecha |
 | 037 | [Partir WaterProcesses y separar su formato de guardado](../stories/calidad-de-codigo/historia-037-partir-waterprocesses.md) | Lógica | M | 4 | — | Lista |
 | 038 | [Partir PlanPieceMesh](../stories/calidad-de-codigo/historia-038-partir-planpiecemesh.md) | Lógica | S | 5 | — | Lista |
-| 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Lista |
+| 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Implementada |
 | 040 | [Partir GpuChannelRecords](../stories/calidad-de-codigo/historia-040-partir-gpuchannelrecords.md) | Lógica | S | 3 | — | Lista |
 | 041 | [Un solo máximo común divisor en la simulación](../stories/calidad-de-codigo/historia-041-un-solo-maximo-comun-divisor.md) | Lógica | S | 5 | — | Lista |
 | 042 | [Una sola tangente en grados al generar el mapa](../stories/calidad-de-codigo/historia-042-una-sola-tangente-en-grados.md) | Lógica | S | 5 | — | Lista |
