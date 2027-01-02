@@ -3,23 +3,22 @@
 > Revisión independiente de solo lectura, sesión `r1403-revision-guardado`, 2027-01-02. Diff `main...sesion/r1401-guardado-018` (10 commits).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
-Deuda solucionable pendiente: 3
-Commit revisado: f5b6167a3b5eac011df023216b2cbc1eacd12f19
+Hallazgos abiertos: 1
+Deuda solucionable pendiente: 1
+Commit revisado: bd8458580ee91117cad4b38a214d630a1b05f27c
 
-Las tres historias cumplen sus criterios. Lo abierto son huecos de la misma clase que la 018 cierra, y dos tests que siguen el patrón que la 020 corrige. La deuda solucionable son esos mismos tres hallazgos.
+Los tres hallazgos de la primera ronda están cerrados. Queda uno menor, de orden de campos, que aparece al cruzar la rama con la tabla de ADR-0012 D3 que ya está en `main`. La deuda solucionable es ese mismo hallazgo.
 
-## Hallazgos
-1. **[MEDIO] Una cabecera íntegra con un retardo del agua imposible hace saltar la carga en vez de darla por dañada.** `SaveHeaderCodec.cs:183` (`RangeError`), `SessionLoad.cs:46` y `:176`.
-   - `WaterDelaySteps` no se valida, ni al escribir ni al leer, y pasa directo a `DeferredDelaySteps`. Comprobado con una sonda sobre `SessionLoad.Load`: con −1, 0 y 5000 sale `ArgumentOutOfRangeException` sin capturar; con 8 carga. ADR-0012 D14 pide rechazar la carga.
-   - Ya pasaba en `main`, pero es la clase de fallo que la 018 cierra, y el comentario nuevo «what is written can always be read» no se cumple: `Write` también acepta esos valores.
-   - Arreglo: `WaterDelaySteps` ≤ 0 en `RangeError`. El límite superior (menor que los pasos de un día) depende del calendario: se comprueba en `ClockRefusal`, que ya convierte ese error en «dañado». De paso, `SubstepsPerNaturalDay` ≤ 0 en `RangeError`; hoy no lo lee nadie (TD-439). Un caso de test por campo y sentido, y uno de carga con 5000.
-2. **[MENOR] Una cabecera con bytes de más se acepta.** `SaveHeaderCodec.cs:173-179`.
-   - Comprobado: un byte añadido al final del cuerpo, con longitud y hash recalculados, se lee sin error. Las secciones ya lo rechazan desde esta rama; la cabecera no, aunque el título de la 018 habla de las dos.
-   - Arreglo: comprobar `reader.AtEnd` tras `terreno_autonomo` y lanzar `InvalidDataException`, con su test. `AtEnd` ya existe.
-3. **[MENOR] Dos ayudas de test siguen tomando el hash del mundo vivo.** `SessionContinuityTests.cs:254` y `FinishedGameSaveTests.cs:98`.
-   - Escriben el pie con `World.ComputeHash()`, que es lo que la 020 quita. Por eso ningún test compara el hash del guardado con el de una partida con los sistemas reales: los nuevos usan `FakeWorld`.
-   - Arreglo: `sections.Hash` y `state.Hash`. Además, el caso de `Save_CarriesTheHashOfItsBoundary` sobre una `GameSession`, en los dos modos. Mi sonda (3 colonos, 30 pasos) pasa en ambos, así que es cobertura, no un fallo.
+## Hallazgo abierto
+4. **[MENOR] El orden de la cabecera ya no es el de la tabla que cita.** `SaveHeaderCodec.cs:117` y `HandWrittenHeader.cs:32`.
+   - Los dos comentarios dicen que el orden de los campos es el de la tabla de ADR-0012 D3. El código escribe el río y los sistemas ausentes **antes** de `terreno_autonomo`; la fila nueva de la tabla (`1111aa3a6`) está **después**.
+   - Escenario: quien escriba un lector a partir de la tabla leerá el río como `terreno_autonomo` y rechazará un guardado bueno. El juego no falla: escribe y lee en el mismo orden.
+   - Arreglo recomendado: la principal sube esa fila una posición en el ADR (documento aprobado: con el sí del usuario). La rama no cambia. Alternativa: mover los dos campos detrás de `terreno_autonomo` en `WriteBody`, `ReadBody` y `HandWrittenHeader`.
+
+## Hallazgos cerrados
+1. **[MEDIO] Retardo del agua imposible**: cerrado en `c9e3d82af`. `RangeError` rechaza `WaterDelaySteps` y `SubstepsPerNaturalDay` ≤ 0 al escribir y al leer; `ClockRefusal` construye `DeferredDayState`, con la misma regla que la partida, y un retardo de un día o más da `Damaged`. Tests en los dos sentidos y de carga con 1440 (el límite) y 5000.
+2. **[MENOR] Bytes de más en la cabecera**: cerrado en `c9e3d82af` con `AtEnd` y su test.
+3. **[MENOR] Hash del mundo vivo en dos ayudas de test**: cerrado en `8a3e09426`. No queda ningún pie con `World.ComputeHash()` en `Guardado` ni en `Session`, y hay un caso sobre `GameSession` en los dos modos, que compara el total y el de cada sistema.
 
 ## Lo que se pidió mirar
 - **Formato 2**: escritura y lectura en el mismo orden; la lista de ausentes se ordena al escribir. La versión se mira después del hash y antes del cuerpo, así que un archivo de la versión 1 da `OlderVersionUnsupported` sin intentar leerlo. No hace falta lector de la 1: ADR-0012 D10 no promete compatibilidad antes del vertical slice.
@@ -37,8 +36,14 @@ Pasadas por mí en un clon temporal, fuera del worktree:
 - `comprobar-premisas`, `comprobar-historia` y `comprobar-tests-aflojados`: sin avisos. Test antes que implementación en las tres, con fallo inicial por aserción.
 - No he repetido la batería rápida entera ni la búsqueda de `using` sin uso: constan en la ficha 021. La rama se fusiona con `main` sin conflictos.
 
+Repaso (`f5b6167a3..bd8458580`), en otro clon temporal:
+- Las mismas carpetas de tests, más `Architecture`, con sus lentas, en Debug: 1077 superados, 0 fallos.
+- SimCli Release, `--seed 1 --days 1`, con río: 12:00 `535b9d6f9013378b` y 24:00 `4196cf8193ad2ac0`, los de referencia.
+- `comprobar-antes-de-revisar`: 0 `using` sin uso en los archivos de la rama, tests sin aflojar, sin recorridos sin orden. Su único aviso, ficha anterior al último código, es por `bd8458580`, que solo quita un `using`: las evidencias siguen valiendo.
+- Test antes que arreglo (`f458eefe2`). La rama se fusiona con `main` sin conflictos. La batería rápida entera no la he repetido: consta en la ficha 018.
+
 ## Apuntado, no se puede cerrar en la rama
-- **ADR-0012 D3**: su tabla no tiene el río ni los sistemas ausentes, y el comentario de `WriteBody` remite a ella. Es un documento aprobado: la principal lo lleva al usuario, junto con la `[PREGUNTA]` de la 021.
+- **ADR-0012 D3**: su tabla ya recoge en `main` el río y los sistemas ausentes; solo falta el orden (hallazgo 4).
 - **Río al cargar**: `SessionRequest.River` vale `true` por defecto y la carga no aplica la cabecera, así que una partida sin río cargada dice que lo tiene. Lo recoge la 023 (CA-H023g-3); conviene que ese criterio compruebe también `session.River`.
 - **Mods en `Frozen`**: `Save` se llama dos veces, para la sección y para el hash. Un mod que falle solo en la segunda dejaría un archivo que no carga. Ya era así y exige un mod no determinista; no cuenta como hallazgo.
 - **Deudas EXACTAS** TD-437, TD-445, TD-486 y TD-526: de acuerdo con la ficha, ningún disparador cumplido. Al integrar se cierran TD-372, TD-373 y TD-403.
