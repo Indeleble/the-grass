@@ -126,6 +126,8 @@ Las rutas van en `production/stories/hidrologia/`. «Permiso» = condición prev
 | 058 | [Las pruebas de «cero reservas» no miden una sola vez](../stories/hidrologia/historia-058-las-medidas-de-reservas-de-una-sola-vez.md) | Lógica | Lista | 0001 | P-W |
 | 059 | [El río no sube a sus orillas](../stories/hidrologia/historia-059-el-rio-no-sube-a-sus-orillas.md) | Integración | Implementada | 0001 | P-W |
 | 060 | [Medir si los subpasos del agua llegan tarde](../stories/hidrologia/historia-060-los-subpasos-no-llegan-tarde.md) | Lógica | Lista | 0001 | P-W |
+| 061 | [La GPU lanza solo los trozos con agua (TD-490; tras la 046b)](../stories/hidrologia/historia-061-calcular-solo-los-trozos-con-agua.md) | Integración | Lista | 0001 | P-G |
+| 062 | [Una sola pasada de GPU por subpaso (TD-490)](../stories/hidrologia/historia-062-una-sola-pasada-por-subpaso.md) | Integración | Bloqueada (061 y su medida) | 0001, 0020 | P-G |
 
 **Orden del solver de GPU (D39 a D42):** 040 → 043 → 042 → 029 → 029d → 029b → 029c → 029e (029f, sin orden propio). Las tres primeras van después de la 015 (tocan los mismos archivos de `Simulation`).
 
