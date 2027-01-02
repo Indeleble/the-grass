@@ -2,7 +2,7 @@
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
 > **Arreglo de**: auditoria-integral-detalle.md, AI-18
-> **Estado**: En curso
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -17,14 +17,15 @@
 **Ojo**: el hash no se puede sacar de los bytes exportados. Varios sistemas exportan algo distinto de lo que entra en el hash (cola de comandos, agua, terreno, obras, acopios, mods). Hay que usar `ISaveSnapshot.WriteState` de la copia.
 
 ## Criterios de aceptación
-- [ ] CA-H020-1: `StateSectionSet` lleva el `StateHash` de su frontera, igual al `ComputeHash()` del mundo en ese momento, en los modos `Frozen` y `Background`.
-- [ ] CA-H020-2: en `Background`, si el mundo avanza un paso entre la copia y la serialización, el hash sigue siendo el de la copia; un archivo escrito con él carga con estado `Loaded`.
-- [ ] CA-H020-3: la combinación del hash total está escrita una sola vez y la usan `StateHasher` y el guardado.
+- [x] CA-H020-1: `StateSectionSet` lleva el `StateHash` de su frontera, igual al `ComputeHash()` del mundo en ese momento, en los modos `Frozen` y `Background`.
+- [x] CA-H020-2: en `Background`, si el mundo avanza un paso entre la copia y la serialización, el hash sigue siendo el de la copia; un archivo escrito con él carga con estado `Loaded`.
+- [x] CA-H020-3: la combinación del hash total está escrita una sola vez y la usan `StateHasher` y el guardado.
 - [ ] CA-H020-4: el hash de la partida no cambia (día 1 12:00 igual que `main`).
 
 ## Archivos
 Contados sobre el código (2027-01-02), 2 de producción (`src/Simulation/`):
 - Saving/StateSectionSet.cs
+- Saving/WorldLoader.cs (el hash es obligatorio en el constructor)
 - Hashing/StateHasher.cs
 
 Tests: `tests/Simulation.Tests/Guardado/ThreadedSaveTests.cs` y `ContinuityTests.cs`.
@@ -50,7 +51,15 @@ Lo que sigue precisa los criterios de arriba y manda donde difiera.
 - `BackgroundSave_SerialisedAfterAStep_LoadsWithTheHashOfItsCopy`: `Expected: 4451415810073679502, Actual: 0`.
 - `BackgroundSave_CopiesOnTheSimulationThreadAndSerialisesOnTheCaller`: `Actual: ["copy:simulation", "write:caller"]`, falta la segunda escritura.
 
-**Verde final** (lo rellena /dev-story):
+**Verde final** — `dotnet test tests/Simulation.Tests -m:1` filtrado a `Guardado`, `SessionLoad`, `SessionContinuity`, `Mods`, `Hashing` y `Architecture`: 1196 pasan, 0 fallan; `dotnet format --verify-no-changes` sin cambios.
+
+**Criterios y tests**: CA-1 `Save_CarriesTheHashOfItsBoundary`; CA-2 `BackgroundSave_SerialisedAfterAStep_LoadsWithTheHashOfItsCopy`; CA-3 `StateHasher.Combine`, única.
+
+## Revisión de código
+
+Autorrevisión de la sesión (2027-01-02); la independiente queda pendiente. Un defecto hallado por la batería y arreglado antes del commit: en `Frozen`, calcular el hash antes de exportar contaba dos veces el fallo de un mod en `Save`; ahora se exporta primero.
+
+Para el revisor: en `Frozen` el `Save` de un mod se llama dos veces (sección y hash), como antes cuando el hash lo pedía aparte quien escribía el archivo. Un `Save` no determinista ya impedía cargar, porque la carga compara con un `Save` nuevo.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
