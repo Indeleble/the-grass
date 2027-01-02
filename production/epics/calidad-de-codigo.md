@@ -60,9 +60,9 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 024a | [El índice por trozo de la red va con los caminos](../stories/calidad-de-codigo/historia-024a-el-indice-de-la-red-va-con-los-caminos.md) | Lógica | S | 1 | 002 | Implementada |
 | 024b | [La cadena de caras y quien la recorre van con el terreno](../stories/calidad-de-codigo/historia-024b-los-tipos-de-canal-van-con-el-terreno.md) | Lógica | S | 5 | 002 | Implementada |
 | 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Implementada |
-| 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Lista |
-| 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Lista |
-| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Bloqueada (024a y 024e) |
+| 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Implementada |
+| 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Implementada |
+| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Implementada |
 | 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Lista |
 | 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 5 | 002 | Lista |
 | 028 | [Quien carga el mundo va con la sesión](../stories/calidad-de-codigo/historia-028-quien-carga-el-mundo-va-con-la-sesion.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
