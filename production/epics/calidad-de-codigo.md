@@ -84,7 +84,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 044 | [Leer cantidades de los datos, en un solo sitio](../stories/calidad-de-codigo/historia-044-leer-cantidades-de-los-datos-una-sola-vez.md) | Lógica | S | 4 | — | Lista |
 | 045 | [La activación del agua se comprueba en un solo sitio](../stories/calidad-de-codigo/historia-045-la-activacion-del-agua-se-comprueba-una-vez.md) | Lógica | S | 4 | 041 | Bloqueada (041) |
 | 046 | [Si hay un acopio mojado en una celda lo dicen los acopios](../stories/calidad-de-codigo/historia-046-el-acopio-mojado-lo-dice-el-acopio.md) | Lógica | S | 3 | — | Lista |
-| 047 | [Barro y desgaste guardan sus celdas igual](../stories/calidad-de-codigo/historia-047-barro-y-desgaste-con-el-mismo-almacen.md) | Lógica | S | 3 | — | Lista |
+| 047 | [Barro y desgaste guardan sus celdas igual](../stories/calidad-de-codigo/historia-047-barro-y-desgaste-con-el-mismo-almacen.md) | Lógica | S | 3 | — | Implementada |
 | 048 | [Quitar las copias del plano de caminos](../stories/calidad-de-codigo/historia-048-copias-en-el-plano-de-caminos.md) | Lógica | M | 5 | herramientas 090 | Bloqueada (090 de herramientas) |
 | 049 | [La vista no usa las herramientas ni la cámara](../stories/calidad-de-codigo/historia-049-vista-sin-herramientas-ni-camara.md) | Lógica | S | 5 | 002 | Lista |
 | 050 | [En Game, el terreno no usa el valle](../stories/calidad-de-codigo/historia-050-el-terreno-de-game-no-usa-el-valle.md) | Lógica | S | 4 | 002 y 057 | Bloqueada (057) |
