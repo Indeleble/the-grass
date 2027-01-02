@@ -37,6 +37,11 @@ Los demás usuarios y borrar la línea de paso (024e).
 Depende de: 024c.
 Desbloquea: 024e.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base: no cambian.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde y el hash.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

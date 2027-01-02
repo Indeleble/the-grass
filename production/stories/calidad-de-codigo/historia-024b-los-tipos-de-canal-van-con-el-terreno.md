@@ -38,6 +38,11 @@ Los demás usuarios ya tienen el `using` de `World.Terrain`.
 Depende de: 002 (Hecha). En serie con acequias 020 si cambia la resolución de canales.
 Desbloquea: 024c.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, `Geometry -> World/Terrain` de 4 a 2; `HydraulicWorks -> Geometry` de 9 a 7; `HydraulicWorks -> World/Terrain` de 8 a 9; `World/Terrain -> Geometry` de 3 a 4.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

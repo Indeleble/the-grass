@@ -35,6 +35,12 @@ Los solucionadores (`CpuWaterSolver`, `GpuWaterSolver`).
 ## Dependencias
 Ninguna de esta épica. Conviene antes de las muchas que tocan el archivo: acequias 003, 009, 021 y 034; hidrología 027, 033b, 033d, 034b, 037, 038 y 046b. Nunca a la vez que una de ellas.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- CA-3: un test previo, en verde con el código de `main`, fija el hash de un guardado con peticiones pendientes de los cuatro tipos; CA-5 admite ese commit `test(...)`.
+- `WriteState` y `ReadState` quedan como línea de paso para seguir en 4 archivos; el formato va en métodos de 30 líneas o menos.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, `Water -> World/Terrain` de 42 a 45. En `size-baseline.txt` se borran `WaterRequests 326`, `ReadState 36` y `WriteState 47`.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde y los hashes.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

@@ -64,7 +64,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Lista |
 | 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Bloqueada (024a y 024e) |
 | 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Lista |
-| 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Lista |
+| 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 5 | 002 | Lista |
 | 028 | [Quien carga el mundo va con la sesión](../stories/calidad-de-codigo/historia-028-quien-carga-el-mundo-va-con-la-sesion.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
 | 029 | [El estado de la partida que se publica es de la publicación](../stories/calidad-de-codigo/historia-029-el-estado-publicado-de-la-partida.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
 | 030 | [La creación de la partida, en la carpeta que dice su nombre](../stories/calidad-de-codigo/historia-030-la-creacion-de-partida-en-su-carpeta.md) | Lógica | S | 5 | 029 | Bloqueada (029) |

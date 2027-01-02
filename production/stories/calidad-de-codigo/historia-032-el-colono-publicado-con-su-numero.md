@@ -35,6 +35,10 @@ Publicar colonos de verdad.
 ## Dependencias
 Depende de: 002. Conviene hacerla antes de la primera historia que publique colonos.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, se borra `Publication -> Settlers/Lifecycle`.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

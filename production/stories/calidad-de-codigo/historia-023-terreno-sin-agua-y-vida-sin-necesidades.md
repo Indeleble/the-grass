@@ -35,6 +35,10 @@ Contados sobre el código (2027-01-01), 5 de producción (`src/Simulation/`):
 ## Dependencias
 Depende de: 002.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, se borran `World/Terrain -> Water` y `Settlers/Lifecycle -> Settlers/Needs`; `Settlers/Needs -> Settlers/Lifecycle` de 27 a 26.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

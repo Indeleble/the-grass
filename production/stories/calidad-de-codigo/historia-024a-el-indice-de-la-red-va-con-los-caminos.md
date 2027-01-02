@@ -34,6 +34,11 @@ Los tipos de canal (024b) y `StrokeBand` (025).
 Depende de: 002 (Hecha).
 Desbloquea: 025 (con 024e).
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, `Geometry -> Indexing 1` pasa a `Roads -> Indexing 1`; `Roads -> Geometry` de 56 a 57.
+- CA-1 precisado: `Indexing -> Geometry` se queda hasta la 025, porque `NearestSearch.cs` usa `Mm2`. El usuario acepta hacer la 024a ya (2027-01-02).
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

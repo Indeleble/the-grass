@@ -34,6 +34,12 @@ Mover `ContentRefColumn`.
 ## Dependencias
 Depende de: 002.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Depende de la 027 (va después: al revés aparece un cruce nuevo).
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, se borran `Commands -> Publication` y `Saving -> Entities`; tras la 027, también las entradas que deja.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

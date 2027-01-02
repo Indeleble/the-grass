@@ -38,6 +38,12 @@ Contados sobre el código (2027-01-02), 5 de producción (`src/Simulation/`):
 Depende de: 024b y la nota a los ADR (P8).
 Desbloquea: 024d.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, `World/Terrain -> Geometry` de 4 a 5.
+- La nota de P8 ya está en ADR-0016 y ADR-0020: la pregunta queda cerrada. En serie con la 033 (`DitchPublisher.cs`). Recibe de la 031 el comentario de `MaxTries`.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde y el hash.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

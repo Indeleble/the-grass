@@ -38,6 +38,11 @@ Contados sobre el código (2027-01-01), 3 de producción (`src/Simulation/`):
 ## Dependencias
 Depende de: 002 y de integrar `r1355-escalon-visible`, que reclama `src/Simulation/Roads`.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, se borra `Vegetation -> Roads`.
+- Las esperas a `r1330-escalon` y `r1355` ya no valen.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

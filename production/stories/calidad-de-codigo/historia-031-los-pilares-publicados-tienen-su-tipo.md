@@ -38,6 +38,15 @@ Cambiar lo que se publica de un camino.
 ## Dependencias
 Depende de: 002 y de integrar `r1330-escalon` (reclama `Roads`). En serie con herramientas 052b, que toca `PublishedRoadNetwork` y `RoadNetworkPublisher`.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- Reajustada a 5 archivos (decisión del usuario, 2027-01-02): `PublishedRoadNetwork.cs` (con `PublishedPier` dentro), `RoadNetworkPublisher.cs`, `CaptureRoadReader.cs`, `Geometry/ChunkRange.cs` (nuevo) y `RoadNetwork.Reader.cs`, que conserva una línea de paso. El comentario de `MaxTries` pasa a la 024c.
+- CA-3: se prueba con dos lectores de la misma publicación (`DitchPreview` y `PlanGhost` crean uno cada vez: no basta guardar la conversión en el lector).
+- CA-4: se admite el cambio en `FootbridgePierPublicationTests`, que hoy compara lo publicado con `FootbridgePier`.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, se borra `Publication -> Roads`. En `size-baseline.txt`, la clave del constructor de `PublishedRoadNetwork` cambia a `PublishedPier[][]?`.
+- Espera a integrar la 047 (reclama `tests/Simulation.Tests/Roads/*`). Las esperas a `r1330-escalon` y `r1355` ya no valen.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: el test de CA-H031-2, los existentes en verde y el hash.
 **Fallo inicial** (lo rellena /dev-story, con aserción):

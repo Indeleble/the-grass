@@ -34,6 +34,14 @@ El cargador (028) y el resto de `GameStatus/` (029 y 030).
 ## Dependencias
 Depende de: 002. En serie con montaje 049, que toca los fallos al arrancar y al salir.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- CA-1 precisado: el cruce es `Saving -> GameStatus` (la línea base nombra carpetas).
+- Archivos: son 5; añade `Session/GameSession.cs`, al que le sobra un `using`.
+- Líneas base (a confirmar con el test): en `folder-cycles-baseline.txt`, se borran `Saving -> GameStatus`, `GameStatus -> Saving` y `GameStatus -> Publication`; `Saving -> Loop` de 3 a 2; `GameStatus -> Session` de 1 a 3; `Session ->` `GameStatus` 6, `Saving` 7, `Loop` 10 y `Publication` 5.
+- En serie con montaje 015 (`SaveCoordinator.cs`). Va antes que la 026.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)

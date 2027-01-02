@@ -35,6 +35,13 @@ Otros tipos publicados.
 ## Dependencias
 Depende de: 002. En serie con acequias 012 y 024, que amplían lo que se publica de una acequia.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa la ficha y manda donde difiera.
+- CA-1 precisado: el cruce `Publication -> World/Terrain` baja de 2 a 1; queda `PublishedEarthworks.cs` (034 y 035).
+- En `size-baseline.txt`, `DitchWaterTrial` de 468 a 467 si se quita el comentario que deja de ser cierto.
+- En serie con la 024c.
+- Pruebas lentas: las carpetas que cita la ficha para `HydraulicWorks`, `Preview` o `Commands` no existen o se llaman de otro modo (`Guardado`, sin lentas; `Publicacion`); se pasan las de esos nombres reales que toque el cambio.
+
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)
