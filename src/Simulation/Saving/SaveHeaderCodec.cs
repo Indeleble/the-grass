@@ -170,18 +170,13 @@ public static class SaveHeaderCodec
             AbsentSystems = ReadList(reader, reader.ReadString),
         };
 
-        ReadEnd(reader);
+        if (reader.ReadBoolean() || !reader.AtEnd)
+        {
+            throw new InvalidDataException("The save has standalone terrain, or bytes left at the end of its header.");
+        }
 
         return RangeError(header) is not { } error ? header
             : throw new InvalidDataException($"The header of the save is out of range. {error}");
-    }
-
-    private static void ReadEnd(CanonicalReader reader)
-    {
-        if (reader.ReadBoolean())
-        {
-            throw new InvalidDataException("A save with standalone terrain cannot be loaded.");
-        }
     }
 
     // One rule for both directions: what is written can always be read.
@@ -193,6 +188,9 @@ public static class SaveHeaderCodec
         { MapSideCells: <= 0 } => $"{nameof(header.MapSideCells)} is not positive ({header.MapSideCells}).",
         { WorldStepSeconds: <= 0 } =>
             $"{nameof(header.WorldStepSeconds)} is not positive ({header.WorldStepSeconds}).",
+        { SubstepsPerNaturalDay: <= 0 } =>
+            $"{nameof(header.SubstepsPerNaturalDay)} is not positive ({header.SubstepsPerNaturalDay}).",
+        { WaterDelaySteps: <= 0 } => $"{nameof(header.WaterDelaySteps)} is not positive ({header.WaterDelaySteps}).",
         _ => null,
     };
 

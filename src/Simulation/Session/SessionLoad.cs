@@ -101,8 +101,8 @@ public static class SessionLoad
                 StartSecondOfDay = startSecondOfDay,
             };
 
-            // Built only to reject a time no calendar can follow.
-            _ = new Calendar(time.WorldStepSeconds, time.DaysPerSeason, time.StartSecondOfDay);
+            // Built only to reject a time no calendar can follow, or a wait of the water of a day of it or longer.
+            _ = new DeferredDayState(time, request.DeferredDelaySteps);
             request = request with { SavedTime = time };
             return null;
         }
