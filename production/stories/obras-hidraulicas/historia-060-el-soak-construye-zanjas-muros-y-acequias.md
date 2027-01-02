@@ -19,8 +19,8 @@ La línea base del soak está caducada y su partida no construye zanjas, muros n
 - [ ] Se crea la línea base nueva de 30 días y la de 10 días con esa partida.
 
 ## Archivos
-Producción: 0. SimCli ya repite una partida con `--recording` (montaje 045).
-- tests/Simulation.Tests/soak/works-s1.rec (nuevo; el nombre exacto, como grabe `GameRecordingWriter`)
+Producción: 0, comprobado sobre el código (2027-01-02): SimCli ya repite una partida con `--recording` (montaje 045), las órdenes de acequia y de obras de tierra y muro tienen códec en la raíz, y los muros se levantan sin colonos.
+- tests/Simulation.Tests/soak/works-s1.tgrec (nuevo; `GameRecordingWriter` pone la extensión)
 - tests/Simulation.Tests/SimCli/SoakWorksRecordingTests.cs (nuevo: la graba y la comprueba)
 - tests/Simulation.Tests/soak/baseline-s1-d10.json y baseline-s1-d30.json
 

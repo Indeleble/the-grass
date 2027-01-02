@@ -22,7 +22,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | Id | Pendiente | Origen | Antes hace falta | Historias |
 |---|---|---|---|---|
 | P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | por escribir en la 036 |
-| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decidido (2027-01-01): frase traducida y detalle técnico en inglés | montaje 049 |
+| P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decidido (2027-01-01): frase traducida y detalle técnico en inglés | montaje 049a |
 | P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f). **Cerrado el 2027-01-01:** propuesta aplicada entera (`propuesta-manifiesto-2027-01-01.md`), manifiesto en la versión 2027-01-01 | Q-A11 | — (el usuario la aprobó el 2027-01-01, opción B) | documentos, hecho; el código que obliga a mover, 058 |
 | P4 | Ampliar las reglas de comandos a campos y propiedades (M6) | arquitectura, M6 | Decidir si un auxiliar de un manejador puede recibir el permiso de escritura | — |
 | P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |

@@ -2,31 +2,15 @@
 
 > **Épica**: montaje (`production/epics/montaje.md`)
 > **Arreglo de**: auditoria-integral-detalle.md, AI-10, AI-11 y AI-12
-> **Estado**: Bloqueada (falta contar archivos; partir si pasa de 5)
-> **Capa**: Presentación
-> **Tipo**: Integración
-> **Estimación**: M
-> **Rama**: por asignar
-> **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2027-01-01
+> **Estado**: Partida (2027-01-02) en 049a, 049b y 049c; no se ejecuta, este archivo queda como índice
+> **Última actualización**: 2027-01-02
 
-## Contexto
-Aprobada por el usuario el 2027-01-01, antes de sistemas nuevos.
+## Por qué se parte
+El recuento sobre el código de `main` (2027-01-02) da 10 archivos de producción distintos, más de 5.
 
-## Criterios de aceptación
-- [ ] AI-10: si falla la creación del agua en la GPU por cualquier causa de GPU, se usa el procesador y se avisa.
-- [ ] AI-11: si el valle falla al cargar, se avisa y se sale; no se reintenta cada fotograma.
-- [ ] Avisos de fallo al arrancar (decisión del usuario, 2027-01-01; Q-A7): una frase traducida (data/locale) que dice qué ha pasado y debajo el detalle técnico en inglés (hoy todo en inglés: SessionHost.cs, GameTexts.cs).
-- [ ] AI-12: cerrar mientras se crea la partida espera con tope o cancela, y libera el agua.
+## Historias resultantes
+1. [049a](historia-049a-aviso-de-fallo-traducido.md): el aviso de fallo, con la frase traducida y el detalle en inglés (5). Lista.
+2. [049b](historia-049b-el-agua-pasa-al-procesador-si-falla-la-gpu.md): AI-10, el agua pasa al procesador ante cualquier fallo de la GPU (4). Lista.
+3. [049c](historia-049c-fallo-del-valle-y-cierre-durante-la-creacion.md): AI-11 y AI-12, fallo del valle y cierre durante la creación (4). Espera a 049a.
 
-## Dependencias
-- Ninguna.
-
-## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
-**Verde final** (lo rellena /dev-story):
-
-## Definición de hecho (copiada de CLAUDE.md)
-- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
-- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
-- [ ] /revisar-codigo aprobado.
+Los criterios originales se reparten así: Q-A7 a 049a, AI-10 a 049b, AI-11 y AI-12 a 049c.
