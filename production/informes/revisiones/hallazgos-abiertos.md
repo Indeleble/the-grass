@@ -430,7 +430,7 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | AI-18 | medio | Hash del guardado sobre la copia | con AI-07 | Apuntado |
 | AI-17, 19 | medio | Otro PC; rendimiento con colonos | cuando haya otro PC; primera historia de fundadores | Apuntado |
 | AI-21, 23, 24 | menor | Deudas antiguas, resumen de ADR, limpieza de GPU | próximo cierre; con permiso al tocar el ADR; antes de mapas mayores | Apuntado |
-| AI-15 | medio | Seis ramas paradas | preguntar al usuario una a una | Por decidir |
+| AI-15 | medio | Seis ramas paradas | preguntar al usuario una a una | Decidido (2027-01-02, usuario): r748 y r754 ya integradas; r1021-056 se recupera y termina; r323 se rehace desde la ficha 019c-1a y después se descarta; r1032 y r487 se descartan (las borra el usuario); 7 ramas sin trabajo propio, borradas |
 | AI-20, 26 | menor | Agentes sin uso; coste de revisar | — | Descartado (usuario 2027-01-01: no estorban; revisar compensa) |
 
 ## Prueba en el juego de pasarelas, muros y hierba (2027-01-01)
@@ -460,28 +460,28 @@ El detalle está en `auditoria-calidad-2027-01-01-{arquitectura,codigo,tdd-flujo
 
 | Id | Gravedad | Hallazgo | Destino | Estado |
 |---|---|---|---|---|
-| Q-A1 | media | 21 carpetas de `Simulation` en círculo contra `capas.md` | calidad 002 (test), 023 a 029 y 031 a 035; 036 y P1 (vista previa) | Con historia; la 036 espera decisión del usuario |
+| Q-A1 | media | 21 carpetas de `Simulation` en círculo contra `capas.md` | calidad 002 (test), 023 a 035 y 058; 036 y, de ella, 060 a 075 (vista previa) | Con historia. 002 y 036 Hechas: el test impide círculos nuevos y el usuario aprobó la nota al ADR-0016 (2027-01-01). Falta deshacer los de hoy |
 | Q-A2 | media | `Game` llega al estado de trabajo por `GameSession.World` | calidad 006 | Lista |
-| Q-A3 | menor | `Stopwatch` en Presentation y guardas que faltan | calidad 004 | Lista |
-| Q-A4 | menor | Círculos pequeños en Presentation y en Game | calidad 049 y 050 | Con historia (bloqueadas por 002 y 057) |
+| Q-A3 | menor | `Stopwatch` en Presentation y guardas que faltan | calidad 004 | Cerrado (004 Hecha, 2027-01-02) |
+| Q-A4 | menor | Círculos pequeños en Presentation y en Game | calidad 049 y 050 | 049 Lista; 050 bloqueada por la 057 |
 | Q-A5 | menor | Valores de aspecto fuera de `data/` | calidad 051 y 052 | Con historia (bloqueadas por 017 y 054) |
 | Q-A6 | menor | Lado de trozo y de celda repetidos | calidad 057 y 050 (trozo); geometria-compartida 024 (celda) | Con historia |
-| Q-A7 | menor | Avisos de fallo al arrancar escritos en inglés | P2; montaje 049 | Espera decisión del usuario |
+| Q-A7 | menor | Avisos de fallo al arrancar escritos en inglés | P2; montaje 049a | Lista. Decidido por el usuario (2027-01-01): frase traducida y detalle técnico en inglés |
 | Q-A8 | menor | `SubscriberPhase` sigue en el código | montaje 014 (reapuntar TD-310) | Lista |
-| Q-A9 | menor | Carpeta `GameStatus/` con otro `namespace` | calidad 027, 029 y 030 | Con historia (bloqueadas por 002) |
-| Q-A10 | menor | `MaxTries = 200` sin su motivo | calidad 031 | Con historia (bloqueada por 002) |
-| Q-A11 | menor | Manifiesto y `capas.md` desfasados | P3 (la principal, con visto bueno del usuario) | Abierto |
-| Q-H1 | media | Herramientas de terreno y acequias copiadas | calidad 007 a 011 | 007 Lista; resto, en cadena |
+| Q-A9 | menor | Carpeta `GameStatus/` con otro `namespace` | calidad 027, 029 y 030 | 027 Lista; 029 y 030, en cadena |
+| Q-A10 | menor | `MaxTries = 200` sin su motivo | calidad 031 | Lista |
+| Q-A11 | menor | Manifiesto y `capas.md` desfasados | P3 (la principal, con visto bueno del usuario) | Cerrado (2027-01-01, aprobado por el usuario) |
+| Q-H1 | media | Herramientas de terreno y acequias copiadas | calidad 007 a 011 | 007 y 008 Hechas; 009 Lista; resto, en cadena |
 | Q-H2 | media | Una herramienta nueva obliga a tocar varios `switch`; panel sin árbitro único | calidad 012 y 013 | Con historia (bloqueadas por 011 y herramientas 162) |
-| Q-H3 | media | `ValleyView.Start` monta todo el valle | calidad 015 a 018 | 015 Lista; resto, en cadena |
+| Q-H3 | media | `ValleyView.Start` monta todo el valle | calidad 015 a 018 | 015 y 016 Hechas; 017 Lista; 018 bloqueada por la 017 |
 | Q-H4 | media | Archivos con varias clases grandes | calidad 037 a 040; herramientas 090 y, después, calidad 048 | Lista (048, bloqueada por la 090) |
 | Q-H5 | media | `WorkOrders` en 7 partes | calidad 019 a 022 | 019 Lista; resto, en cadena |
 | Q-H6 | menor | Copias literales | calidad 041 a 048 | 041, 042, 044, 046 y 047 Lista; resto, en cadena |
 | Q-H7 | menor | Nombres que engañan | calidad 010, 014 y 038; P7 (archivos sin un tipo con su nombre) | Con historia |
 | Q-H8 | menor | `IStorageSites` mezcla consulta y escritura; puertos sin lista | calidad 053; P7 (puertos) | Con historia (bloqueada por 022) |
-| Q-H9 | menor | Métodos largos, registros por posición y bancos de prueba en `src/` | calidad 053, 054 y 055 | 054 Lista; 055 espera decisión del usuario |
-| Q-H10 | media | El build no vigila tamaños ni estilo (sección 4 del informe de código) | calidad 001 y 005 | Lista |
+| Q-H9 | menor | Métodos largos, registros por posición y bancos de prueba en `src/` | calidad 053, 054 y 055 | 054 y 055 Listas; 053 bloqueada por la 022. Decidido por el usuario (2027-01-01): los bancos van a `tests/visual/` |
+| Q-H10 | media | El build no vigila tamaños ni estilo (sección 4 del informe de código) | calidad 001 y 005 | 001 Hecha (tamaños); 005 Lista (estilo) |
 | Q-T1 | media | Tope de sin cerrar, revisión de módulo, revisión solo de la principal y fallo inicial falso, sin vigilar | `integrar.ps1` y `comprobar-historia.ps1` (medida 1) | Cerrado (2027-01-01) |
 | Q-T2 | menor | Sin cobertura, duraciones ni recuento de omitidos; tests de tiempo inestables | calidad 003 y 056 | Lista |
-| Q-T3 | menor | Más de 6 archivos sin avisar; orden de los tests mirado por rama | P6 (la principal, en `tools/`) | Abierto |
-| Q-T4 | menor | Herramientas 083 sigue `Bloqueada` por una rama ya integrada | P5 (la principal) | Abierto |
+| Q-T3 | menor | Más de 6 archivos sin avisar; orden de los tests mirado por rama | P6: `tools/comprobar-archivos-y-orden.ps1` | Cerrado (2027-01-01, `2deb3757f`): avisa por historia, sin bloquear |
+| Q-T4 | menor | Herramientas 083 sigue `Bloqueada` por una rama ya integrada | P5; herramientas 083 | Cerrado (2027-01-01): está `Lista`. Su test omitido sigue sin probar; es el CA-H083-1 de la ficha |

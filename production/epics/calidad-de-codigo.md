@@ -21,12 +21,12 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 ## Pendiente
 | Id | Pendiente | Origen | Antes hace falta | Historias |
 |---|---|---|---|---|
-| P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | por escribir en la 036 |
+| P1 | Deshacer el círculo entre `Preview`, `Roads` y `Terraforming` en el código | Q-A1 (A1g) | La nota al ADR-0016 (036) | 060 a 075 |
 | P2 | Los avisos de fallo al arrancar salen en inglés (`SessionHost.cs:156,192`, `GameTexts.cs:67`) | Q-A7 | Decidido (2027-01-01): frase traducida y detalle técnico en inglés | montaje 049a |
 | P3 | Manifiesto de control y `capas.md` desfasados; `capas.md` debe decir también que los caminos van por encima de la terraformación (A1f). **Cerrado el 2027-01-01:** propuesta aplicada entera (`propuesta-manifiesto-2027-01-01.md`), manifiesto en la versión 2027-01-01 | Q-A11 | — (el usuario la aprobó el 2027-01-01, opción B) | documentos, hecho; el código que obliga a mover, 058 |
 | P4 | Ampliar las reglas de comandos a campos y propiedades (M6) | arquitectura, M6 | Decidir si un auxiliar de un manejador puede recibir el permiso de escritura | — |
-| P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
-| P6 | Scripts en `tools/`: avisar con más de 6 archivos sin permiso escrito, del manifiesto atrasado (M9) y de recorridos de diccionarios (M8); mirar test antes que código por historia y no por rama | Q-T; M8 y M9 | — | — (la principal) |
+| P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26): **hecho**, está `Lista`. Falta probar su test omitido (`CurveNodeCrossTests.Network.cs:188`), que es su primer criterio | Q-T4 | — | herramientas 083 |
+| P6 | **Cerrado (2027-01-01, `2deb3757f`).** Scripts que solo avisan: `comprobar-archivos-y-orden.ps1` (más de 6 archivos sin permiso escrito, y test antes que código, por historia), `comprobar-manifiesto.ps1` (M9) y `comprobar-recorridos.ps1` (M8). Los llama `comprobar-antes-de-revisar.ps1`. Sus 15 avisos de recorridos están revisados y son seguros (`recorridos-de-diccionarios-2027-01-01.md`). De M8 no está hecho el aviso de constantes nuevas sin comentario | Q-T3; M8 y M9 | — | hecho en `tools/` |
 | P7 | 34 archivos sin ningún tipo con su nombre, y la lista de puertos sin implementar | Q-H7 y Q-H8 | — | se arregla en la historia que toque cada archivo; no lleva ficha propia |
 | P8 | **Resuelta (2027-01-02, el usuario: sí, anotar).** Nota a ADR-0016 D5 y ADR-0020 (y al manifiesto): dicen «formas a celdas o caras solo con `GridResolve`», y para sacar los canales de `Geometry` la resolución pasa a `World/Terrain.ChannelResolve`. Recomendada: anotar que ese es el único camino de trazo a caras de acequia. La otra opción: dejar el cruce en la línea base | Partición de la 024 (2027-01-02) | Aprobada | 024c a 024e |
 

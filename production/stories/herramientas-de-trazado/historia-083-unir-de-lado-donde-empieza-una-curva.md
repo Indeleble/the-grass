@@ -1,7 +1,7 @@
 # Historia 083: Unir de lado justo donde empieza una curva cerrada
 
 > **Épica**: herramientas-de-trazado (`production/epics/herramientas-de-trazado.md`)
-> **Estado**: Lista (2027-01-01: `r863-herr-079` integrada; `r1021-056`, sin integrar, toca `RoadPlanJunctions.cs`). El primer paso es la medida
+> **Estado**: Lista (comprobado el 2027-01-02: `r863-herr-079` está en `main` desde el 2026-12-26, `f3625e1a0`). El primer paso es la medida (CA-H083-1): nadie ha ejecutado aún el test omitido, que sigue con su `Skip`. En serie con la 056: `r1021-056`, aparcada y sin integrar, cambia `RoadPlanJunctions.cs` y `RoadPlanPieces.cs`; la medida no los toca, el arreglo sí
 > **Capa**: Simulación (geometría de uniones)
 > **Tipo**: Lógica · **Estimación**: M (Opus)
 > **Versión del manifiesto**: 2026-12-12b
