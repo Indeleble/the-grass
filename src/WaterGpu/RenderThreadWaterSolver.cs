@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using TheGrass.Simulation.Water;
-using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.WaterGpu;
 
