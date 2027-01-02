@@ -27,6 +27,7 @@
 - [ ] CA-MON019c1b-3: el agua de cada sitio, `RouteGridStep` y `DailyChangeStep` entran en el hash y en el guardado (021b); guardar, cargar y continuar da el mismo hash.
 - [ ] CA-MON019c1b-4: el agua de cada sitio lee la lámina montada en 018 con la cadencia de la 035: con agua sembrada por encima del umbral en una celda, ese sitio queda como dice caminos 023.
 - [ ] CA-MON019c1b-5: la rejilla lee terreno, red y agua reales, sin tableros: un tramo que pasa a `Built` (019b) cambia el coste de paso de sus celdas, y en un mundo cargado la rejilla es igual a la incremental.
+- [ ] CA-MON019c1b-8 (revisión de calidad 024e, 2027-01-02): la rejilla montada lee también las paredes de roca (`IWallFaces`): una pared de roca corta el paso igual que un muro.
 - [ ] CA-MON019c1b-6: `roads.daily` cierra el día del uso y del barro (019c-1a) y los costes diarios de la pasabilidad.
 - [ ] CA-MON019c1b-7 (hallazgo 6 de la revisión r768 de hidrología 032b, 2026-12-24): con el suelo montado (hidrología 033a), el factor de infiltración de cada celda (`RoadInfiltration`, caminos 015) llega a la gemela como `InfiltrationConditions.RoadFactorQ16`, en la tormenta y en la lámina, y se renueva cuando cambia la red o el uso. Test sobre la raíz real: con la misma lluvia, una celda con camino construido infiltra menos que su vecina igual sin camino; sin caminos, el agua es idéntica a la de antes.
 
