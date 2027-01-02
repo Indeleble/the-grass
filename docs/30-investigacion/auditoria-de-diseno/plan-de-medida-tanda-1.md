@@ -84,3 +84,6 @@ Total: de 3 a 5 horas, 2,5 a 4 de ellas sin compilar ni jugar a la vez. Se dan l
 - Se acepta que la arcilla cubierta en pendiente escurra un 5,5 %.
 - La cubierta seca solo protege del sellado; no hace que el suelo trague como con planta viva.
 - El suelo rico tiene que notarse en todos los sustratos. Antes, investigar con datos reales cuánta materia orgánica puede tener un suelo y cómo cambia lo que retiene (la grava es difícil de mejorar).
+- **2027-01-02:** el sellado no entra en el juego hasta acelerar el agua y volver a medir.
+- **2027-01-02:** el repaso del suelo es un barrido continuo, un trozo en cada paso de simulación (orden y tamaño fijos, sin tirones), y se optimiza al máximo.
+- **2027-01-02:** la inundación medida es demasiada. El juego es un reto de gestión del agua: tormentas pequeñas al principio; con la regeneración vegetal, el suelo guarda más, fuentes y río llevan más y más tiempo, y llueve algo más. Hay que volver a fijar las tormentas y repetir P2, P3 y el sellado con ellas.
