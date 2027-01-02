@@ -1,7 +1,7 @@
 # Historia 042b: El extremo de la pasarela se apoya en la tierra de la rampa
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Rama**: sesion/r1171-apoyo
 > **Capa**: Funcionalidad · **Tipo**: Integración · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2026-12-12b · **Última actualización**: 2026-12-30
@@ -68,3 +68,6 @@ Primera pasada, `production/informes/revisiones/previa-r1171-apoyo.md` (r1174, 2
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Captura de caminos 046 aceptada por el usuario (2027-01-02) como estado actual de las pasarelas; el canto queda en 042d

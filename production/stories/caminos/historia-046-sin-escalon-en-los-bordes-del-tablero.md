@@ -2,7 +2,7 @@
 
 > **Épica**: pasarelas (`production/epics/pasarelas.md`) · **MVP**: sí
 > **Arreglo de**: diagnostico/esquina-pasarela-2027-01-01.md
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Rama**: sesion/r1372-pasarelas-046
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2027-01-01
@@ -110,3 +110,6 @@ Pendiente de la revisión independiente previa a la integración (`src/Simulatio
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Captura de caminos 046 aceptada por el usuario (2027-01-02) como estado actual de las pasarelas; el canto queda en 042d

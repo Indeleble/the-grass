@@ -2,7 +2,7 @@
 
 > **Épica**: caminos (`production/epics/caminos.md`)
 > **Arreglo de**: prueba en el juego de caminos 042b (2027-01-01)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: S
@@ -98,3 +98,6 @@ Revisión independiente (`previa-r1330-escalon.md`, 2027-01-01): CON DEFECTOS, 3
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario.
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Captura de caminos 046 aceptada por el usuario (2027-01-02) como estado actual de las pasarelas; el canto queda en 042d

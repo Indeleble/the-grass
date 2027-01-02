@@ -90,13 +90,13 @@ Rutas en `production/stories/caminos/`. «Permiso» P-R = crear `src/Simulation/
 | 040 | [Una pasarela puesta se borra al instante](../stories/caminos/historia-040-pasarela-se-borra-al-instante.md) | Integración | Hecha | 0016, 0029 | 038 |
 | 041 | [Un camino no se traza sobre una acequia](../stories/caminos/historia-041-un-camino-no-se-traza-sobre-una-acequia.md) | Lógica | Hecha | normal | obras-hidraulicas 006 |
 | 042 | [Rampa desde una pasarela](../stories/caminos/historia-042-rampa-automatica-desde-una-pasarela.md) | Lógica | Hecha | 0016 | 010d-1 |
-| 042b | [El extremo se apoya en la rampa](../stories/caminos/historia-042b-el-extremo-de-la-pasarela-se-apoya-en-la-rampa.md) | Integración | Implementada | 0016 | 042 |
-| 042c | [Motivo del camino corto](../stories/caminos/historia-042c-motivo-del-camino-corto-para-bajar.md) | Lógica | Implementada | 0016 | 042 |
-| 043 | [Pasarela en ladera sin escalón](../stories/caminos/historia-043-sin-escalon-en-la-pasarela-en-ladera.md) | Integración | Implementada | 0016 | 042b |
+| 042b | [El extremo se apoya en la rampa](../stories/caminos/historia-042b-el-extremo-de-la-pasarela-se-apoya-en-la-rampa.md) | Integración | Hecha | 0016 | 042 |
+| 042c | [Motivo del camino corto](../stories/caminos/historia-042c-motivo-del-camino-corto-para-bajar.md) | Lógica | Hecha | 0016 | 042 |
+| 043 | [Pasarela en ladera sin escalón](../stories/caminos/historia-043-sin-escalon-en-la-pasarela-en-ladera.md) | Integración | Hecha | 0016 | 042b |
 | 044 | [La pasarela no atraviesa un muro](../stories/caminos/historia-044-la-pasarela-no-atraviesa-un-muro.md) | Integración | Lista | 0016 | — |
 | 042d | [Varios caminos en un extremo](../stories/caminos/historia-042d-varios-caminos-en-un-extremo-de-pasarela.md) | Lógica | Bloqueada (042b) | 0016 | 042b |
 | 042e | [Los rótulos no se pisan](../stories/caminos/historia-042e-los-rotulos-del-plano-y-del-iman-no-se-pisan.md) | Visual | Lista | normal | herramientas 157-4 |
-| 046 | [Sin escalón en los bordes del tablero](../stories/caminos/historia-046-sin-escalon-en-los-bordes-del-tablero.md) | Integración | Implementada | 0016 | 043 |
+| 046 | [Sin escalón en los bordes del tablero](../stories/caminos/historia-046-sin-escalon-en-los-bordes-del-tablero.md) | Integración | Hecha | 0016 | 043 |
 | 010d-1 | [Pasarela: se construye en rasante fija](../stories/caminos/historia-010d-1-pasarela-construir-sin-tocar-el-terreno.md) | Integración | Hecha | 0003, 0016 | P-R |
 | 010d-2 | [Pasarela: reservar la madera y editarla](../stories/caminos/historia-010d-2-pasarela-madera-y-edicion.md) | Integración | Bloqueada (después del MVP) | 0003, 0014 | P-R |
 | 029c-1 | [Pasarela: la red guarda los pilares](../stories/caminos/historia-029c-1-pasarela-la-red-guarda-los-pilares.md) | Lógica | Hecha | 0016, 0012 | P-R |
