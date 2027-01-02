@@ -2,11 +2,11 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1: A1e)
-> **Estado**: Lista (024d)
+> **Estado**: Implementada
 > **Capa**: Base
 > **Tipo**: Lógica (refactor puro)
 > **Estimación**: S
-> **Rama**: por asignar (encadenada con la 024d)
+> **Rama**: sesion/r1402-calidad-024de025
 > **Versión del manifiesto**: 2027-01-01
 > **Última actualización**: 2027-01-02
 
@@ -44,10 +44,21 @@ Lo que sigue precisa la ficha y manda donde difiera.
 ## Evidencias
 **Exigido**: los tests existentes en verde, el hash y la línea base más corta.
 **Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)
-**Verde final** (lo rellena /dev-story):
+**Verde final** (commit `9435ad51d`):
+
+- Antes del cambio: la batería de la 024d (`03de8eea2`).
+- Después: rápidas de `Geometry`, `HydraulicWorks`, `Preview` y `Architecture` en verde; lentas en Release de `Geometry`, `HydraulicWorks`, `Preview` y `World`: 53 pasan. La batería rápida entera se pasa al final de la cadena (ver 025).
+- Build sin avisos y `dotnet format --verify-no-changes` limpio.
+- SimCli `--seed 1 --days 1` en Release, 8 hilos: día 1 12:00 `535b9d6f9013378b`, el de `main`.
+- Además de `using` y nombres: `ArchitectureTests.ConfirmsADitchPlan` declara `World.Terrain.ChannelResolve` (función pura que `Presentation` llama ahora por ese nombre) y `folder-cycles-baseline.txt` baja de 2 a 1.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Refactor: sin test nuevo.)
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Punto del día 1 12:00.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Revisión de código
+Autorrevisión de la sesión (2027-01-02) sobre `9435ad51d`. No sustituye a la revisión independiente previa a la integración.
+- `PolylineOf` y `ShareOfLength` se han movido sin cambios; los tres usuarios llaman a la misma función que antes a través de la línea de paso.
+- Veredicto: sin defectos.
