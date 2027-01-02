@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Godot;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Water;
 using TheGrass.Simulation.World.Terrain;
@@ -36,6 +39,7 @@ internal static class SplitCases
         ["split-save"] = Save,
         ["split-failure"] = Failure,
         ["split-exit"] = Exit,
+        ["measure-split"] = Measure,
     };
 
     // CA-HID046-1: one, seven and an irregular number of substeps a frame give, bit by bit, the state, the summaries
@@ -253,6 +257,56 @@ internal static class SplitCases
             : null;
     }
 
+    // A step of the reservoir of 30 m at 4 km (TD-490) pumped with the budget of data/ and the cost the GPU measures:
+    // the substeps each frame runs, its GPU time and how long the frame takes.
+    private static string? Measure()
+    {
+        const double BudgetMs = 2.8;
+        const int MostFrames = 1_500;
+        var shape = new GridShape(ReadbackCases.MapSideCells, ReadbackCases.MapSideCells, ReadbackCases.MapChunkSide);
+        var (bed, start) = ReadbackCases.Reservoir(shape);
+        var thread = new GpuRenderThread();
+        using var port = new GpuWaterPort(thread, splitsSteps: true);
+        using var solver = port.Into(new SessionPorts()).WaterSolver(shape, bed, CoreValley.TwinParameters);
+        solver.Load(start);
+        var substeps = new CoreValley(shape, bed, start, CoreValley.TwinParameters).SubstepsAfter(start);
+        solver.BeginStep(1, new WaterStepInput(), substeps);
+
+        var (ran, frameMs, gpuMs) = (new List<int>(), new List<double>(), new List<double>());
+        var marks = new PumpMarks(gpuMs);
+        var clock = Stopwatch.StartNew();
+        var left = substeps;
+        while (left > 0 && ran.Count < MostFrames)
+        {
+            var before = clock.Elapsed.TotalMilliseconds;
+            var done = thread.Run(() =>
+            {
+                marks.Collect();
+
+                return port.Pump(BudgetMs);
+            });
+            frameMs.Add(clock.Elapsed.TotalMilliseconds - before);
+            ran.Add(done);
+            left -= done;
+        }
+
+        GD.Print(string.Create(CultureInfo.InvariantCulture,
+            $"measure: reservoir of 30 m, 4 km, {substeps} substeps a step, {substeps - left} run in {ran.Count} "
+            + $"frames and {clock.Elapsed.TotalSeconds:F1} s; substeps a frame {Describe([.. ran.Select(n => (double)n)])}; "
+            + $"ms of GPU of the pump {Describe(gpuMs)}; ms of frame {Describe(frameMs)}"));
+
+        return gpuMs.Count == 0 ? "no time of the GPU was captured" : null;
+
+        static string Describe(List<double> values)
+        {
+            var sorted = values.Order().ToArray();
+
+            return sorted.Length == 0 ? "none" : string.Create(CultureInfo.InvariantCulture,
+                $"median {sorted[(sorted.Length - 1) / 2]:F2}, p99 {sorted[(sorted.Length - 1) * 99 / 100]:F2}, "
+                + $"max {sorted[^1]:F2}");
+        }
+    }
+
     private static void Queue(RenderThreadWaterSolver solver, int[] substeps)
     {
         for (var step = 1; step <= substeps.Length; step++)
@@ -288,6 +342,38 @@ internal static class SplitCases
         ElevationEdits = step == EditStep ? [new BedElevationEdit(valley.Cell(8, 12), new Elevation(200_000))] : [],
         Outlets = CoreValley.EastColumn(valley.Shape),
     };
+
+    /// <summary>The GPU time the marks of the pump take, frame by frame; on the render thread.</summary>
+    private sealed class PumpMarks(List<double> milliseconds)
+    {
+        private const double NanosecondsPerMillisecond = 1_000_000;
+
+        private ulong _seen;
+
+        public void Collect()
+        {
+            var device = RenderingServer.GetRenderingDevice();
+            if (device.GetCapturedTimestampsFrame() == _seen)
+            {
+                return;
+            }
+
+            _seen = device.GetCapturedTimestampsFrame();
+            var begun = 0UL;
+            for (uint i = 0; i < device.GetCapturedTimestampsCount(); i++)
+            {
+                var name = device.GetCapturedTimestampName(i);
+                if (name.EndsWith("pump.begin", StringComparison.Ordinal))
+                {
+                    begun = device.GetCapturedTimestampGpuTime(i);
+                }
+                else if (name.Contains("pump.end", StringComparison.Ordinal))
+                {
+                    milliseconds.Add((device.GetCapturedTimestampGpuTime(i) - begun) / NanosecondsPerMillisecond);
+                }
+            }
+        }
+    }
 
     private sealed record Outcome(
         WaterState State, List<WaterChunkSummary> Summaries, List<WaterSheet> Sheets, int Frames);

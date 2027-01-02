@@ -114,6 +114,16 @@ public sealed class GpuWaterSolver : IWaterSolver
     /// <summary>For the harness only: a flow not finite in a channel, between two steps.</summary>
     internal void SpoilChannelFlow(FaceIndex face, float flow) => _channels.SpoilFlow(face, flow, _buffers.Current);
 
+    /// <summary>Drops the substeps still to run of the step under way, for a load that replaces the state
+    /// (hydrology 046b). Half a step is no state: the solver is invalid until that load.</summary>
+    internal void Abandon()
+    {
+        if (_pendingSubsteps > 0)
+        {
+            _failure = $"Step {_step} was dropped half way. Load a state to go on.";
+        }
+    }
+
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>
     /// <exception cref="InvalidOperationException">The step under way still has substeps to run and the solver is

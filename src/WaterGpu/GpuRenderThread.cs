@@ -24,6 +24,9 @@ public sealed class GpuRenderThread
     /// <summary>The works queued for the render thread that it has not taken yet.</summary>
     public int Owed => Volatile.Read(ref _owed);
 
+    /// <summary>Completes on <see cref="Close"/>, for a wait that is not for a work queued here.</summary>
+    internal Task Closed => _closed.Task;
+
     /// <exception cref="OperationCanceledException">Closed before the work ran.</exception>
     public T Run<T>(Func<T> work)
     {
@@ -101,7 +104,8 @@ public sealed class GpuRenderThread
     }
 #pragma warning restore CA1031
 
-    private void ThrowIfClosed()
+    /// <exception cref="OperationCanceledException">It was closed.</exception>
+    internal void ThrowIfClosed()
     {
         if (_closed.Task.IsCompleted)
         {

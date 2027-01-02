@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
+using TheGrass.Content;
 using TheGrass.Game.Text;
 using TheGrass.WaterGpu;
 
@@ -27,6 +28,9 @@ public partial class SessionHost : Node
     private GpuWaterPort? _water;
     private Task<HostedGame>? _creation;
 
+    // None until the game is created: the pump then runs a substep a frame, if there is any.
+    private double _solverBudgetMs;
+
     /// <summary>The game once it is created, paused; null until then.</summary>
     public HostedGame? Game { get; private set; }
 
@@ -41,7 +45,7 @@ public partial class SessionHost : Node
 
         // Off the main thread so that the window stays alive (ADR-0024 D3); the GPU solver is made on the render
         // thread meanwhile.
-        var water = new GpuWaterPort(_renderThread);
+        var water = new GpuWaterPort(_renderThread, splitsSteps: true);
         _water = water;
         var host = new HostServices(new EngineRealTime(), water.Solver, _renderThread.Close, NewRecording());
         _creation = Task.Run(() => HostedGame.Create(dataFolder, seed, host));
@@ -60,12 +64,20 @@ public partial class SessionHost : Node
             Advance(Game);
             WarnOfTheRecording(Game);
 
+            // The substeps of the water that fit in the frame (hydrology 046b), before they are painted.
+            _water?.Pump(_solverBudgetMs);
+
             // Once per frame, not per step: at 50x a frame runs several steps and the render shows one (render 024).
             _water?.RefreshSurface();
         }
         else if (_creation is { IsCompleted: true })
         {
             TakeTheCreatedGame(_creation);
+        }
+        else
+        {
+            // A creation that waited for the water would otherwise never end.
+            _water?.Pump(_solverBudgetMs);
         }
     }
 
@@ -116,6 +128,7 @@ public partial class SessionHost : Node
         }
 
         Game = creation.Result;
+        _solverBudgetMs = BaseGameContent.WaterView(Game.Content).SolverGpuBudgetMsPerFrame;
         GD.Print(string.Create(
             CultureInfo.InvariantCulture,
             $"session: created and paused at step {Game.Session.World.StepCount}"));
