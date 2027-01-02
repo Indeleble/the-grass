@@ -94,3 +94,8 @@ Cuánta agua menos absorbe la cal con nopal; cuánto filtra con agua encima; cu�
 - [7] FAO, *Utilización agroindustrial del nopal*, cap. 7, que cita a Cárdenas y otros, 1998: http://www.fao.org/4/a0534s/a0534s01.pdf · [8] *WIT Transactions* 203, 2021 (solo resumen): https://doi.org/10.2495/STR210091 · [9] *Journal of Materials Science*, 2020 (buscador): https://link.springer.com/doi/10.1007/s10853-020-05514-5
 - [10] Cardiff, *Materials and Structures*, 2026 (buscador): https://orca.cardiff.ac.uk/id/eprint/185568/1/s11527-026-03007-6.pdf; mecanismo (buscador): https://orca.cardiff.ac.uk/173462/1/nag.3870.pdf · [11] Cal aérea y cal hidráulica (buscador): https://www.lime.org.uk/products/lime.html · [12] Aranda y Suárez, *Nova Scientia*, 2013: https://www.redalyc.org/pdf/2033/203329578017.pdf
 - [13] Revista *Annals of Arid Zone*, India (buscador): https://epubs.icar.org.in/index.php/AAZ/article/view/134376/49560 · [14] CONAZA, México, ficha de nopal forrajero: https://www.gob.mx/cms/uploads/attachment/file/831882/Ficha_Tecnica_de_Nopal_Forrajero.pdf · [15] FAO, *Cactus (Opuntia spp.) as forage*, México: https://www.fao.org/4/Y2808E/y2808e0g.htm
+
+## Decisiones del usuario (2027-01-02)
+- **Nopales con dos productos:** pencas y frutos. En un campo de nopales se configura qué y cuánto se cosecha y cuánto se deja crecer. Las pencas sirven para varios usos, incluida la propagación; los frutos son alimento. Cortar mucho da muchas pencas ahora y poca fruta. El sistema hay que diseñarlo bien (pendiente).
+- **Acequias:** la cal con nopal solo vale con teja molida.
+- **Grietas:** se curan solas solo las finas.
