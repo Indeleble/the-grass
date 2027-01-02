@@ -2,13 +2,13 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H6)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Núcleo
 > **Tipo**: Lógica (refactor)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1390-calidad-047
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2027-01-01
+> **Última actualización**: 2027-01-02
 
 ## Contexto
 **Origen**: `MudState` y `WearLayer` llevan el mismo almacén (lista ordenada por celda más un índice) y el mismo `ImportState` (`:88` y `:123`).
@@ -36,6 +36,18 @@ Espera a `r1330-escalon` (reclama `Roads`).
 ## Evidencias
 **Exigido**: test de `CellSites`, los existentes en verde y los hashes.
 **Fallo inicial** (lo rellena /dev-story, con aserción):
+
+`dotnet test tests/Simulation.Tests --filter "FullyQualifiedName~Simulation.Tests.Roads&Category!=Slow" -m:1`, con `CellSites` vacío: 5 fallan, 1987 pasan, 1 omitido. Las cuatro pruebas de `CellStateSavingTests` (bytes guardados y carga fallida) pasan contra `MudState` y `WearLayer` de `main`: fijan el formato antes del cambio.
+
+```
+CellSitesTests.Set_OnANewCell_AddsItsSite: Assert.Equal() Expected: 1  Actual: 0
+CellSitesTests.Set_OnACellAlreadyHeld_ReplacesItsSite: Expected: 1  Actual: 0
+CellSitesTests.Sweep_RemovingFromTheMiddle_KeepsTheOthersFindable: Expected: 3  Actual: 0
+CellSitesTests.InCellOrder_DoesNotDependOnTheOrderOfArrival: Expected: [10, 20, 30]  Actual: []
+CellSitesTests.ReplaceAll_LeavesOnlyTheGivenSites: Expected: [Site { Cell = 10, Value = 8 }, ...]  Actual: []
+```
+
+Lentas de `Roads` en Release antes del cambio: 270 pasan, 0 fallan.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
