@@ -1,10 +1,10 @@
 # Estado del proyecto
 
 Una página con el estado de hoy; la actualiza la sesión principal al integrar. Lo anterior está en `production/informes/historial-de-estado.md`.
-Última actualización: **2027-01-01, 19:00**, sobre `main` en `962c682e2`.
+Última actualización: **2027-01-02**, sobre `main` en `55014fd68`.
 
 ## Recuento
-1281 historias: 872 hechas, **15 sin cerrar** (15 implementadas, 0 en curso; tope 20), 135 listas, 192 bloqueadas y 51 partidas.
+1314 historias: 889 hechas, **7 sin cerrar** (7 implementadas, 0 en curso; tope 20), 169 listas, 179 bloqueadas y 54 partidas.
 `tools/contar-historias.ps1` avisa además de 16 con otro estado.
 
 ## Qué hay jugable
