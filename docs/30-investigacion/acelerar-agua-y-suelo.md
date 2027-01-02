@@ -91,3 +91,7 @@ Carpeta propuesta: `prototypes/spike-acelerar-agua-y-suelo/`. Valle del juego, s
 3. [PREGUNTA] ¿Puede bajar el juego a 30 fps durante una tormenta grande (A3)? **Recomendado:** dejarlo como último recurso.
 4. [PREGUNTA] ¿Las tormentas pequeñas traen menos lluvia al año, o se permiten más tormentas por estación? Es diseño: sin recomendación hasta medir E6.
 5. [PREGUNTA] ¿Se abre el cambio de ADR-0002 para permitir el barrido? **Recomendado:** sí, tras E5.
+
+## Decisiones del usuario (2027-01-02)
+- Primero las mejoras que dan el mismo resultado; si no llega, se vuelve a preguntar antes de que el agua cambie.
+- No se baja a 30 fps en las tormentas: hay que buscar otra forma.
