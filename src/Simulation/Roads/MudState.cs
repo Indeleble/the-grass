@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using TheGrass.Simulation.Hashing;
 using TheGrass.Simulation.Saving;
@@ -41,16 +40,13 @@ public interface IMudGround
 /// <summary>The muddy sites and the days each one still needs to dry (roads rule 8).</summary>
 public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess) : ISavableState
 {
-    private readonly List<Site> _sites = [];
-
-    // Cell to row in _sites; only looked up, never iterated.
-    private readonly Dictionary<int, int> _rows = [];
+    private readonly CellSites<Site> _sites = new();
 
     public string SystemId => "roads.mud";
 
     public int SiteCount => _sites.Count;
 
-    public bool IsMuddy(CellIndex cell) => _rows.ContainsKey(cell.Value);
+    public bool IsMuddy(CellIndex cell) => _sites.TryGet(cell.Value, out _);
 
     /// <summary>
     /// The daily change: every muddy site dries by a day, and those the water of this day exceeds start again. It
@@ -63,7 +59,7 @@ public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess)
         {
             if (micrometres > rule.ExcessThresholdUm && TurnsToMud(ground.At(cell)))
             {
-                Soak(cell.Value);
+                _sites.Set(new(cell.Value, rule.DryingDays));
             }
         }
     }
@@ -71,8 +67,7 @@ public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess)
     public void WriteState(ICanonicalWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        var sorted = _sites.ToArray();
-        Array.Sort(sorted, static (left, right) => left.Cell.CompareTo(right.Cell));
+        var sorted = _sites.InCellOrder();
         writer.WriteCount(sorted.Length);
         foreach (var site in sorted)
         {
@@ -92,13 +87,7 @@ public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess)
         var sites = ReadSites(reader);
 
         // Last, so that a load that fails changes nothing.
-        _sites.Clear();
-        _rows.Clear();
-        foreach (var site in sites)
-        {
-            _rows.Add(site.Cell, _sites.Count);
-            _sites.Add(site);
-        }
+        _sites.ReplaceAll(sites);
     }
 
     // The rows are filled by the import: nothing is left to rebuild.
@@ -130,38 +119,10 @@ public sealed class MudState(MudRule rule, IMudGround ground, IDayExcess excess)
     private static bool TurnsToMud(MudGround ground) =>
         !ground.IsFootbridge && (ground.IsDirtRoad || ground.IsMudSubstrate);
 
-    private void DryOneDay()
-    {
-        var kept = 0;
-        for (var row = 0; row < _sites.Count; row++)
-        {
-            var site = _sites[row] with { DaysLeft = _sites[row].DaysLeft - 1 };
-            if (site.DaysLeft <= 0)
-            {
-                _rows.Remove(site.Cell);
-                continue;
-            }
+    private void DryOneDay() => _sites.Sweep(
+        1,
+        static (days, site) => site with { DaysLeft = site.DaysLeft - days },
+        static site => site.DaysLeft > 0);
 
-            _sites[kept] = site;
-            _rows[site.Cell] = kept;
-            kept++;
-        }
-
-        _sites.RemoveRange(kept, _sites.Count - kept);
-    }
-
-    private void Soak(int cell)
-    {
-        var site = new Site(cell, rule.DryingDays);
-        if (_rows.TryGetValue(cell, out var row))
-        {
-            _sites[row] = site;
-            return;
-        }
-
-        _rows.Add(cell, _sites.Count);
-        _sites.Add(site);
-    }
-
-    private readonly record struct Site(int Cell, int DaysLeft);
+    private readonly record struct Site(int Cell, int DaysLeft) : ICellSite;
 }
