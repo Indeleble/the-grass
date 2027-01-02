@@ -57,9 +57,9 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 022 | [El formato de guardado sale de WorkOrders](../stories/calidad-de-codigo/historia-022-el-guardado-fuera-de-workorders.md) | Lógica | M | 2 | 021 | Bloqueada (021) |
 | 023 | [El terreno no usa el agua, ni el ciclo de vida las necesidades](../stories/calidad-de-codigo/historia-023-terreno-sin-agua-y-vida-sin-necesidades.md) | Lógica | S | 5 | 002 | Lista |
 | 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) (partida en 024a a 024e) | — | — | — | — | Partida |
-| 024a | [El índice por trozo de la red va con los caminos](../stories/calidad-de-codigo/historia-024a-el-indice-de-la-red-va-con-los-caminos.md) | Lógica | S | 1 | 002 | Lista |
-| 024b | [La cadena de caras y quien la recorre van con el terreno](../stories/calidad-de-codigo/historia-024b-los-tipos-de-canal-van-con-el-terreno.md) | Lógica | S | 5 | 002 | Lista |
-| 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Lista |
+| 024a | [El índice por trozo de la red va con los caminos](../stories/calidad-de-codigo/historia-024a-el-indice-de-la-red-va-con-los-caminos.md) | Lógica | S | 1 | 002 | Implementada |
+| 024b | [La cadena de caras y quien la recorre van con el terreno](../stories/calidad-de-codigo/historia-024b-los-tipos-de-canal-van-con-el-terreno.md) | Lógica | S | 5 | 002 | Implementada |
+| 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Implementada |
 | 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Lista |
 | 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Lista |
 | 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Bloqueada (024a y 024e) |
