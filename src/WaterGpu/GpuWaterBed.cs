@@ -31,6 +31,10 @@ internal sealed class GpuWaterBed
         return (int)units;
     }
 
+    /// <exception cref="ArgumentOutOfRangeException">A bed beyond the 32 bits of the GPU.</exception>
+    public static (int Cell, int Units)[] UnitsOf(IReadOnlyList<BedElevationEdit> edits) =>
+        [.. edits.Select(edit => (edit.Cell.Value, UnitsOf(edit.Bed)))];
+
     // The water of an edited cell stays in it: its surface moves with the bed and leaves through the faces.
     // The whole copy changes before any upload, so that a load can upload what a failure left behind.
     public void Change((int Cell, int Units)[] edits)
@@ -39,6 +43,24 @@ internal sealed class GpuWaterBed
         {
             _units[cell] = units;
             _toUpload.Add(cell);
+        }
+    }
+
+    /// <summary>Changes the bed under the water of a load.</summary>
+    /// <exception cref="ArgumentException">The water does not fit the changed bed: the bed is the one it was.
+    /// </exception>
+    public void ChangeUnder(int[] water, (int Cell, int Units)[] edits)
+    {
+        var before = edits.Select(edit => (edit.Cell, _units[edit.Cell])).ToArray();
+        Change(edits);
+        try
+        {
+            ThrowIfASurfaceOverflows(water);
+        }
+        catch (ArgumentException)
+        {
+            Change(before);
+            throw;
         }
     }
 
@@ -55,7 +77,7 @@ internal sealed class GpuWaterBed
 
     // The GPU adds bed and water in int32 (I5 of the equivalence review); water is never negative, so only the
     // top can overflow.
-    public void ThrowIfASurfaceOverflows(int[] water)
+    private void ThrowIfASurfaceOverflows(int[] water)
     {
         for (var cell = 0; cell < water.Length; cell++)
         {

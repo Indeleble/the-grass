@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Godot;
 using TheGrass.Simulation.Session;
@@ -12,7 +13,9 @@ namespace TheGrass.WaterGpu;
 /// The GPU water as the host gives it to a game, through the port of the twin (hydrology 029e). Without a GPU that
 /// can compute it, the game computes the water with the solver its ports had, the twin, and says why (D71, D80).
 /// </summary>
-public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
+/// <param name="splitsSteps">Whether the substeps of a step are spread over frames (hydrology 046b): whoever asks for
+/// it has to call <see cref="Pump"/> once per frame, or no step would ever run.</param>
+public sealed class GpuWaterPort(GpuRenderThread thread, bool splitsSteps = false) : IDisposable
 {
     private readonly List<IWaterSolver> _made = [];
 
@@ -22,6 +25,10 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
 
     // Made once, so that a refresh on the render thread allocates nothing per frame.
     private Func<bool>? _refresh;
+    private Func<int>? _pump;
+
+    private readonly SubstepCost _cost = new();
+    private double _budgetMs;
 
     /// <summary>Why the water of the game is computed on the processor; null while it is on the GPU.</summary>
     public string? Warning { get; private set; }
@@ -54,6 +61,50 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     /// <returns>Whether it painted.</returns>
     /// <exception cref="OperationCanceledException">Called off the render thread once it was closed.</exception>
     public bool RefreshSurface() => thread.Run(_refresh ??= RefreshLatest);
+
+    /// <summary>For the harness only: the cost of a substep, instead of the measured one.</summary>
+    internal double? SubstepCostMs { get; set; }
+
+    /// <summary>
+    /// Runs the substeps of the queued steps that fit in the budget of a frame, by their cost as the GPU measured it
+    /// in earlier ones, and at least one if there is any; once per frame (hydrology 046b). The budget and the cost
+    /// decide only in which frame a substep runs.
+    /// </summary>
+    /// <returns>The substeps run.</returns>
+    /// <exception cref="OperationCanceledException">Called off the render thread once it was closed.</exception>
+    public int Pump(double budgetMs)
+    {
+        _budgetMs = budgetMs;
+
+        return thread.Run(_pump ??= PumpLatest);
+    }
+
+    /// <summary>One frame of the pump over a solver, with a known cost of a substep.</summary>
+    internal static int PumpFrame(RenderThreadWaterSolver solver, double budgetMs, double substepCostMs)
+    {
+        var ran = 0;
+        var leftMs = budgetMs;
+        while (solver.HasWork)
+        {
+            var fits = leftMs / substepCostMs;
+            var most = fits >= 1 ? (int)Math.Min(fits, int.MaxValue) : 0;
+            if (most == 0 && ran > 0)
+            {
+                break;
+            }
+
+            var done = solver.RunHead(Math.Max(most, 1));
+            if (done == 0)
+            {
+                break;
+            }
+
+            ran += done;
+            leftMs -= done * substepCostMs;
+        }
+
+        return ran;
+    }
 
     /// <summary>
     /// Lets frames go by, on the main thread, until the engine has made every call it owes (TD-514): one made after
@@ -96,6 +147,42 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
         }
     }
 
+    // On the render thread.
+    private int PumpLatest()
+    {
+        if (LatestSolver() is not { } solver)
+        {
+            return 0;
+        }
+
+        if (SubstepCostMs is { } injected)
+        {
+            return PumpFrame(solver, _budgetMs, injected);
+        }
+
+        var device = RenderingServer.GetRenderingDevice();
+        var substepMs = _cost.Of(solver, device);
+        if (!solver.HasWork)
+        {
+            return 0;
+        }
+
+        SubstepCost.Begin(device);
+        var ran = PumpFrame(solver, _budgetMs, substepMs);
+        SubstepCost.End(device, ran);
+
+        return ran;
+    }
+
+    // That of the last game made with GPU water, until it is released.
+    private RenderThreadWaterSolver? LatestSolver()
+    {
+        lock (_gate)
+        {
+            return _made.Count > 0 ? _made[^1] as RenderThreadWaterSolver : null;
+        }
+    }
+
     // On the render thread: the solver is released there too, so it cannot go while it paints.
     private bool RefreshLatest() => Latest()?.Surface?.Refresh() ?? false;
 
@@ -114,7 +201,7 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
         try
         {
             var gpu = thread.Run(() => new GpuWaterSolver(shape, bed, parameters));
-            var solver = new RenderThreadWaterSolver(thread, gpu);
+            var solver = new RenderThreadWaterSolver(thread, gpu, splitsSteps);
             lock (_gate)
             {
                 _made.Add(solver);
@@ -127,6 +214,79 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
         {
             Warning = noCompute.Message;
             return fallback(shape, bed, parameters);
+        }
+    }
+
+    // The cost of a substep, measured by the GPU around what a frame pumps: the sources of a step and its summary
+    // are in it, so it errs on the dear side. The marks of a frame come back some frames later.
+    private sealed class SubstepCost
+    {
+        private const string BeginMark = "the_grass.water.pump.begin";
+        private const string EndMark = "the_grass.water.pump.end:";
+        private const double NanosecondsPerMillisecond = 1_000_000;
+
+        // Technical value: how much of a cheaper sample is taken. A dearer one is taken whole.
+        private const double ShareOfACheaperSample = 0.25;
+
+        private RenderThreadWaterSolver? _solver;
+        private ulong _frame;
+
+        // Unknown until the first sample: a substep a frame.
+        private double _ms = double.PositiveInfinity;
+
+        public static void Begin(RenderingDevice device) => device.CaptureTimestamp(BeginMark);
+
+        public static void End(RenderingDevice device, int substeps) =>
+            device.CaptureTimestamp(EndMark + substeps.ToString(CultureInfo.InvariantCulture));
+
+        /// <summary>The milliseconds a substep of this solver takes.</summary>
+        public double Of(RenderThreadWaterSolver solver, RenderingDevice device)
+        {
+            if (!ReferenceEquals(solver, _solver))
+            {
+                (_solver, _ms) = (solver, double.PositiveInfinity);
+            }
+
+            var frame = device.GetCapturedTimestampsFrame();
+            if (frame != _frame)
+            {
+                _frame = frame;
+                Read(device);
+            }
+
+            return _ms;
+        }
+
+        private void Read(RenderingDevice device)
+        {
+            ulong? begun = null;
+            for (uint i = 0; i < device.GetCapturedTimestampsCount(); i++)
+            {
+                var name = device.GetCapturedTimestampName(i);
+                if (name == BeginMark)
+                {
+                    begun = device.GetCapturedTimestampGpuTime(i);
+                }
+                else if (begun is { } begin && name.StartsWith(EndMark, StringComparison.Ordinal))
+                {
+                    var substeps = int.Parse(name.AsSpan(EndMark.Length), CultureInfo.InvariantCulture);
+                    Take((device.GetCapturedTimestampGpuTime(i) - begin) / NanosecondsPerMillisecond, substeps);
+                    begun = null;
+                }
+            }
+        }
+
+        private void Take(double ms, int substeps)
+        {
+            if (substeps == 0 || ms <= 0)
+            {
+                return;
+            }
+
+            var sample = ms / substeps;
+            _ms = sample >= _ms || double.IsPositiveInfinity(_ms)
+                ? sample
+                : _ms + ((sample - _ms) * ShareOfACheaperSample);
         }
     }
 }
