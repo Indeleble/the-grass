@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1: A1e)
-> **Estado**: Bloqueada (partir)
+> **Estado**: Partida (2027-01-02) en [024a](historia-024a-el-indice-de-la-red-va-con-los-caminos.md), [024b](historia-024b-los-tipos-de-canal-van-con-el-terreno.md), [024c](historia-024c-la-celda-de-arranque-sale-de-gridresolve.md), [024d](historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) y [024e](historia-024e-gridresolve-deja-de-resolver-canales.md); no se ejecuta. `ChannelResolve.cs` es parte de `GridResolve` y moverlo eran más de 5 archivos
 > **Capa**: Base
 > **Tipo**: Lógica (refactor puro)
 > **Estimación**: S

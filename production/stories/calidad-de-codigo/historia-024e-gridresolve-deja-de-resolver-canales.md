@@ -1,0 +1,48 @@
+# Historia 024e: GridResolve deja de resolver canales
+
+> **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
+> **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1: A1e)
+> **Estado**: Bloqueada (024d)
+> **Capa**: Base
+> **Tipo**: Lógica (refactor puro)
+> **Estimación**: S
+> **Rama**: por asignar (encadenada con la 024d)
+> **Versión del manifiesto**: 2027-01-01
+> **Última actualización**: 2027-01-02
+
+## Contexto
+**Origen**: tras la 024d queda en `GridResolve` una línea de paso hacia `World/Terrain`.
+**Qué hace**: los tres últimos usuarios llaman a `ChannelResolve`, la línea se borra, `PolylineOf` y `ShareOfLength` pasan a `GridResolve.cs` y `Geometry/ChannelResolve.cs` desaparece. `GridResolve` deja de ser parcial. Última parte de la 024.
+**Especificación**: N/A (sin comportamiento nuevo) · **ADR**: ADR-0016 D5 y ADR-0020 D2, con la nota de P8 · **Ensamblado**: Simulation y Presentation · **APIs de Godot**: ninguna
+
+## Criterios de aceptación
+- [ ] CA-H024e-1: `GridResolve.ResolveChannel` y `Geometry/ChannelResolve.cs` no existen.
+- [ ] CA-H024e-2: en `folder-cycles-baseline.txt`, `Geometry → World/Terrain` queda en 1 (`StrokeBand.cs`, 025); ningún cruce nuevo.
+- [ ] CA-H024e-3: sin cambio de comportamiento: batería rápida y lentas de `Geometry`, `HydraulicWorks`, `Preview` y `World` en verde antes y después, sin tocar aserciones (solo `using` y el nombre de la clase, también en `tests/WaterGpu.Harness`); SimCli día 1 12:00 con el mismo hash que `main`.
+- [ ] CA-H024e-4: commits solo `refactor(...)`.
+
+## Archivos
+Contados sobre el código (2027-01-02), 5 de producción:
+- src/Presentation/Tools/PlanStroke.cs
+- src/Simulation/HydraulicWorks/BuildDitchHandler.cs
+- src/Simulation/HydraulicWorks/Ditches.Saving.cs
+- src/Simulation/Geometry/GridResolve.cs
+- src/Simulation/Geometry/ChannelResolve.cs (se borra)
+
+## Fuera de alcance
+`StrokeBand` (025).
+
+## Dependencias
+Depende de: 024d.
+Desbloquea: 025 (con 024a).
+
+## Evidencias
+**Exigido**: los tests existentes en verde, el hash y la línea base más corta.
+**Fallo inicial**: N/A (refactor puro, sin comportamiento nuevo)
+**Verde final** (lo rellena /dev-story):
+
+## Definición de hecho (copiada de CLAUDE.md)
+- [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación. (Refactor: sin test nuevo.)
+- [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (Punto del día 1 12:00.)
+- [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
+- [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.

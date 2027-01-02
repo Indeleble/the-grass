@@ -1,5 +1,5 @@
 # Épica: Calidad de código
-> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 59
+> **Capa**: transversal · **Estado**: Abierta · **MVP**: no cambia el juego; va antes de otra herramienta de trazado · **Historias**: 81
 > **Especificaciones**: ninguna (no cambia lo que hace el juego) · **Reglas**: `.claude/rules/codigo.md` · **ADR**: los que cita cada ficha, todos aprobados
 > Creada el 2027-01-01 con permiso del usuario. Decisiones: `production/informes/revisiones/medidas-calidad-2027-01-01.md`. Detalle: `auditoria-calidad-2027-01-01-arquitectura.md`, `-codigo.md` y `-tdd-flujo.md`, en la misma carpeta.
 
@@ -28,6 +28,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
 | P6 | Scripts en `tools/`: avisar con más de 6 archivos sin permiso escrito, del manifiesto atrasado (M9) y de recorridos de diccionarios (M8); mirar test antes que código por historia y no por rama | Q-T; M8 y M9 | — | — (la principal) |
 | P7 | 34 archivos sin ningún tipo con su nombre, y la lista de puertos sin implementar | Q-H7 y Q-H8 | — | se arregla en la historia que toque cada archivo; no lleva ficha propia |
+| P8 | **[PREGUNTA]** Nota a ADR-0016 D5 y ADR-0020 (y al manifiesto): dicen «formas a celdas o caras solo con `GridResolve`», y para sacar los canales de `Geometry` la resolución pasa a `World/Terrain.ChannelResolve`. Recomendada: anotar que ese es el único camino de trazo a caras de acequia. La otra opción: dejar el cruce en la línea base | Partición de la 024 (2027-01-02) | Aprobación del usuario | 024c a 024e |
 
 ## Historias
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
@@ -55,8 +56,13 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 021 | [Las preguntas sobre obras de camino salen de WorkOrders](../stories/calidad-de-codigo/historia-021-las-obras-de-camino-fuera-de-workorders.md) | Lógica | M | 5 | 020 | Bloqueada (020) |
 | 022 | [El formato de guardado sale de WorkOrders](../stories/calidad-de-codigo/historia-022-el-guardado-fuera-de-workorders.md) | Lógica | M | 2 | 021 | Bloqueada (021) |
 | 023 | [El terreno no usa el agua, ni el ciclo de vida las necesidades](../stories/calidad-de-codigo/historia-023-terreno-sin-agua-y-vida-sin-necesidades.md) | Lógica | S | 5 | 002 | Lista |
-| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) | Lógica | S | 5 | 002 | Bloqueada (partir) |
-| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024 | Bloqueada (024) |
+| 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) (partida en 024a a 024e) | — | — | — | — | Partida |
+| 024a | [El índice por trozo de la red va con los caminos](../stories/calidad-de-codigo/historia-024a-el-indice-de-la-red-va-con-los-caminos.md) | Lógica | S | 1 | 002 | Lista |
+| 024b | [La cadena de caras y quien la recorre van con el terreno](../stories/calidad-de-codigo/historia-024b-los-tipos-de-canal-van-con-el-terreno.md) | Lógica | S | 5 | 002 | Lista |
+| 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Bloqueada (P8) |
+| 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Bloqueada (024c) |
+| 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Bloqueada (024d) |
+| 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Bloqueada (024a y 024e) |
 | 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Lista |
 | 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Lista |
 | 028 | [Quien carga el mundo va con la sesión](../stories/calidad-de-codigo/historia-028-quien-carga-el-mundo-va-con-la-sesion.md) | Lógica | S | 5 | 027 | Bloqueada (027) |
@@ -119,7 +125,7 @@ Nada que toque `tests/Simulation.Tests`, `Roads` o `World/Terraforming` empieza 
    - Herramientas: 007 → 008 → 009 → 010; y, tras las 162 y 162-2 de herramientas, 011 → 012 y 014. La 013, tras la 162 y antes de acequias 014.
    - Valle: 015 → 016 → 017 → 018.
    - Obras: 019 → 020 → 021 → 022 → 053.
-3. **Círculos:** 023, 024 → 025, 026, 027 → 028 y 029 → 030, 031, 032, 033 y 058. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
+3. **Círculos:** 023, 024a, 024b → 024c → 024d → 024e → 025, 026, 027 → 028 y 029 → 030, 031, 032, 033 y 058. Con la 020 hecha, 034 → 035. Al final, 036 y P1.
 4. **Archivos grandes y copias,** sueltas, cuando nadie tenga abierto el archivo: 037 a 042, 044, 046, 047 y 054; después, 043, 045, 048, 057 → 050, 051, 052 y 049. La 055, cuando el usuario decida.
 5. La 006, tras la 162-2 de herramientas.
 
