@@ -88,3 +88,9 @@ Es un punto de partida: en la realidad la fruta puede bajar más, porque las pun
 
 ## Fuentes (consultadas el 2027-01-02)
 [1] Ochoa y Liguori, *Good Agricultural Practices in Cactus Pear Crop*, 2016: https://mel.cgiar.org/reporting/downloadmelspace/hash/37ed8f6e1e78952663861d5589aff16c/v/924078674d78d9b95c81adc5ada162a2 · [2] FAO, *Cactus (Opuntia spp.) as forage*, México: https://www.fao.org/4/Y2808E/y2808e0g.htm · [3] Inglese y otros, *Acta Horticulturae* 581: https://ishs.org/ishs-article/581_19/ · [4] *Opuntia stricta*, intensidades de corte: https://agris.fao.org/search/ar/records/6474784bbf943c8c79848e79 · [5] SIAP, México, ficha de la tuna: https://www.gob.mx/cms/uploads/attachment/file/874038/Tuna_monografia_2023.pdf
+
+## Decisiones del usuario (2027-01-02)
+- Plantar un nopal gasta una penca (pregunta 3: A).
+- La cosecha por partes es una regla general, estrenada con el nopal (pregunta 5: A).
+- Pregunta 2: antes hay que investigar cómo ocurre en el mundo real.
+- Pregunta 1: el usuario pregunta si puede esperar al diseño de agricultura. Sí: queda aparcada hasta entonces.
