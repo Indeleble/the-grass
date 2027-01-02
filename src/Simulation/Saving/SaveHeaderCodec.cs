@@ -24,7 +24,7 @@ public sealed class UnsupportedSaveVersionException(int savedVersion)
 /// </summary>
 public static class SaveHeaderCodec
 {
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
 
     // Constants of the file format, not design values.
     private const int RequiredChunkSideCells = 16; // ADR-0008.
@@ -130,17 +130,15 @@ public static class SaveHeaderCodec
         WriteList(
             writer,
             header.SchemaVersions.OrderBy(schema => schema.Schema, StringComparer.Ordinal),
-            schema =>
-            {
-                writer.Write(schema.Schema);
-                writer.Write(schema.Version);
-            });
+            schema => WriteSchema(writer, schema));
         WriteList(writer, header.Mods, mod => WriteMod(writer, mod));
         writer.Write(header.WorldStepSeconds);
         writer.Write(header.SubstepsPerNaturalDay);
         writer.Write(header.WaterDelaySteps);
         writer.Write(header.Step);
         writer.Write(header.Finished);
+        writer.Write(header.River);
+        WriteList(writer, header.AbsentSystems.Order(StringComparer.Ordinal), writer.Write);
 
         // Standalone terrain: the snapshot of the terrain is not written in the MVP (ADR-0012, note of 2026-12-03).
         writer.Write(false);
@@ -168,6 +166,8 @@ public static class SaveHeaderCodec
             WaterDelaySteps = reader.ReadInt32(),
             Step = reader.ReadInt64(),
             Finished = reader.ReadBoolean(),
+            River = reader.ReadBoolean(),
+            AbsentSystems = ReadList(reader, reader.ReadString),
         };
 
         if (reader.ReadBoolean())
@@ -175,10 +175,8 @@ public static class SaveHeaderCodec
             throw new InvalidDataException("A save with standalone terrain cannot be loaded.");
         }
 
-        return RangeError(header) is { } error
-            ? throw new InvalidDataException(
-                $"The header of the save is out of range. {error}")
-            : header;
+        return RangeError(header) is not { } error ? header
+            : throw new InvalidDataException($"The header of the save is out of range. {error}");
     }
 
     // One rule for both directions: what is written can always be read.
@@ -192,6 +190,12 @@ public static class SaveHeaderCodec
             $"{nameof(header.WorldStepSeconds)} is not positive ({header.WorldStepSeconds}).",
         _ => null,
     };
+
+    private static void WriteSchema(CanonicalWriter writer, SavedSchemaVersion schema)
+    {
+        writer.Write(schema.Schema);
+        writer.Write(schema.Version);
+    }
 
     private static void WriteMod(CanonicalWriter writer, SavedMod mod)
     {

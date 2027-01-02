@@ -51,7 +51,10 @@ public static class SessionCreation
         var orchestrator = new CreationOrchestrator<GameSession>(
             steps,
             terrain => mounted = mount(new SessionRequest(
-                request.Content, request.Seed, request.Mods, ports, terrain, request.DeferredDelaySteps)));
+                request.Content, request.Seed, request.Mods, ports, terrain, request.DeferredDelaySteps)
+            {
+                River = request.River,
+            }));
         var session = orchestrator.Create(new CreationRequest(request.Seed, request.MapSizeM));
         return new NewGameResult(session, steps.OfType<ValidationStep>().Single().Rejection);
     }

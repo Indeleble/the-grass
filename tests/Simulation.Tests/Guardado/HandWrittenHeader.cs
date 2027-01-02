@@ -53,6 +53,13 @@ internal static class HandWrittenHeader
         writer.Write(header.WaterDelaySteps);
         writer.Write(header.Step);
         writer.Write(header.Finished);
+        writer.Write(header.River);
+        writer.WriteCount(header.AbsentSystems.Count);
+        foreach (var system in header.AbsentSystems)
+        {
+            writer.Write(system);
+        }
+
         writer.Write(false); // Standalone terrain.
     }
 

@@ -42,6 +42,9 @@ public sealed record SessionRequest(
     /// <summary>The world is mounted to restore a save into it, so no game is started on it.</summary>
     public bool LoadsASave { get; init; }
 
+    /// <summary>False if the river of the game brings no water; the solver of <see cref="Ports"/> says how.</summary>
+    public bool River { get; init; } = true;
+
     /// <summary>The time of a save, which rules over that of <see cref="Content"/>; null when creating.</summary>
     internal WorldTimeParameters? SavedTime { get; init; }
 }
@@ -165,7 +168,8 @@ public sealed class GameSession : ICreationWorld
     /// <summary>Throws, naming the piece, on a set that is not complete.</summary>
     public static GameSession Build(SessionRequest request) => Build(request, new AsListed());
 
-    internal static GameSession Build(SessionRequest request, IRegistrationOrder order) => new(request, order);
+    internal static GameSession Build(SessionRequest request, IRegistrationOrder order) =>
+        new(request, order) { River = request.River };
 
     public SimulationWorld World { get; }
 
@@ -235,7 +239,8 @@ public sealed class GameSession : ICreationWorld
 
     public SaveCoordinator Saves { get; }
 
-    public bool River { get; }
+    /// <summary>Whether its river brings water, as asked for.</summary>
+    public bool River { get; private init; }
 
     /// <summary>The systems a neutral stands for, in ordinal order.</summary>
     public IReadOnlyList<string> AbsentSystems { get; }
