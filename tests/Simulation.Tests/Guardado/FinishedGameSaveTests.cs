@@ -1,5 +1,4 @@
 using System.IO;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
@@ -95,7 +94,7 @@ public class FinishedGameSaveTests
         {
             Header = content.Header.StampedWith(state),
             StateSections = state.Sections,
-            Hash = world.World.ComputeHash(),
+            Hash = state.Hash,
         });
     }
 }

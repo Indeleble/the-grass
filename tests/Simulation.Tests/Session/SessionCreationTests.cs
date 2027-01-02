@@ -70,6 +70,18 @@ public sealed class SessionCreationTests
         Assert.Equal((Seed, 0L, false), (seen.Seed, seen.CompletedSteps, seen.LoadsASave));
     }
 
+    // guardado-y-carga 021: a load has to know whether to bring the river back.
+    [Trait("Category", "Slow")]
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheGame_SaysWhetherItsRiverBringsWater(bool river)
+    {
+        var session = SessionCreation.Create(Request() with { River = river }).Session!;
+
+        Assert.Equal(river, session.River);
+    }
+
     // CA-MON023-3: a neutral touches nothing of what it is given.
     [Fact]
     public void NeutralSteps_EndWellWithoutUsingTheContext()

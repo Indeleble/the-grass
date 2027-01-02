@@ -2,6 +2,7 @@ using System.IO;
 using TheGrass.Simulation.Mods;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
+using TheGrass.Simulation.Tests.Guardado;
 using Xunit;
 
 namespace TheGrass.Simulation.Tests.Session;
@@ -74,9 +75,8 @@ public sealed class SessionLoadModsTests
     [InlineData(32, 8)]
     public void Load_OfASaveOfAnotherMapOrChunkSide_IsRefusedWithThatReason(int mapSide, int chunkSide)
     {
-        var save = SessionContinuityTests.SaveFile(
-            GameSession.Build(SessionFixture.Request()),
-            header => header with { MapSideCells = mapSide, ChunkSideCells = chunkSide });
+        var save = WithHeader(
+            Saved(), header => header with { MapSideCells = mapSide, ChunkSideCells = chunkSide });
 
         var load = Load(save, decisions: null);
 
@@ -125,6 +125,14 @@ public sealed class SessionLoadModsTests
     private static byte[] SavedWithDataHash(string hash) =>
         SessionContinuityTests.SaveFile(
             GameSession.Build(SessionFixture.Request()), header => header with { DataHash = hash });
+
+    // Written by hand: the codec would not write a header like some of these.
+    private static byte[] WithHeader(byte[] save, System.Func<SaveHeader, SaveHeader> change)
+    {
+        var source = new MemoryStream(save);
+        var header = change(SaveHeaderCodec.ReadHeader(source));
+        return [.. HandWrittenHeader.Frame(header), .. save[(int)source.Position..]];
+    }
 
     private static LoadedMod Mod(string id, string version, System.Action? started = null) =>
         new(id, version, new ScriptedMod(_ => started?.Invoke()));

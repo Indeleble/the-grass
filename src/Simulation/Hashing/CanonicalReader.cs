@@ -12,6 +12,9 @@ public sealed class CanonicalReader(ReadOnlyMemory<byte> bytes) : ICanonicalRead
 
     private int BytesLeft => bytes.Length - _position;
 
+    /// <summary>Whether everything has been read.</summary>
+    internal bool AtEnd => BytesLeft == 0;
+
     public long ReadInt64() => BinaryPrimitives.ReadInt64LittleEndian(Take(sizeof(long)));
 
     public int ReadInt32() => BinaryPrimitives.ReadInt32LittleEndian(Take(sizeof(int)));

@@ -86,6 +86,7 @@ public class SaveHeaderTests
         {
             RollPurposes = [.. Header().RollPurposes.Reverse()],
             SchemaVersions = [.. Header().SchemaVersions.Reverse()],
+            AbsentSystems = [.. Header().AbsentSystems.Reverse()],
         };
 
         Assert.Equal(Written(Header()), Written(Header()));
@@ -93,7 +94,7 @@ public class SaveHeaderTests
     }
 
     [Theory]
-    [InlineData(2, true)]
+    [InlineData(SaveHeaderCodec.FormatVersion + 1, true)]
     [InlineData(int.MaxValue, true)]
     [InlineData(0, false)]
     public void ReadHeader_TellsAnIntactSaveOfAnotherVersionFromADamagedOne(int version, bool newer)
@@ -146,10 +147,114 @@ public class SaveHeaderTests
     [InlineData(32)]
     public void ReadHeader_RejectsAnotherChunkSide(int side)
     {
-        var bytes = Written(Header() with { ChunkSideCells = side });
+        var bytes = HandWrittenHeader.Frame(Header() with { ChunkSideCells = side });
 
         Assert.Throws<InvalidDataException>(() => Read(bytes));
     }
+
+    // guardado-y-carga 021: what a load needs to mount the same game.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadHeader_GivesBackTheRiverAndTheAbsentSystemsInOrdinalOrder(bool river)
+    {
+        var header = Header() with { River = river, AbsentSystems = ["alerts", "Work", "climate"] };
+
+        var read = Read(Written(header));
+
+        Assert.Equal(river, read.River);
+        Assert.Equal(["Work", "alerts", "climate"], read.AbsentSystems);
+    }
+
+    [Fact]
+    public void ReadHeader_GivesBackAnEmptyListOfAbsentSystems()
+    {
+        var read = Read(Written(Header() with { AbsentSystems = [] }));
+
+        Assert.Empty(read.AbsentSystems);
+        Assert.True(read.River);
+    }
+
+    // guardado-y-carga 018: the codec does not write what it would reject.
+    [Theory]
+    [MemberData(nameof(OutOfRange))]
+    public void Write_RejectsAFieldOutOfRangeAndWritesNothing(string field)
+    {
+        var destination = new MemoryStream();
+
+        var error = Assert.Throws<ArgumentException>(
+            () => SaveHeaderCodec.Write(destination, With(field)));
+
+        Assert.Contains(field, error.Message, StringComparison.Ordinal);
+        Assert.Equal(0, destination.Length);
+    }
+
+    // guardado-y-carga 018: an intact header with an impossible value is damaged. The chunk side is above.
+    [Theory]
+    [InlineData(nameof(SaveHeader.Step))]
+    [InlineData(nameof(SaveHeader.MapSideCells))]
+    [InlineData(nameof(SaveHeader.WorldStepSeconds))]
+    [InlineData(nameof(SaveHeader.SubstepsPerNaturalDay))]
+    [InlineData(nameof(SaveHeader.WaterDelaySteps))]
+    public void ReadHeader_RejectsAFieldOutOfRange(string field)
+    {
+        var bytes = HandWrittenHeader.Frame(With(field));
+
+        var error = Assert.Throws<InvalidDataException>(() => Read(bytes));
+
+        Assert.Contains(field, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ReadHeader_TakesTheLowestValuesInRange()
+    {
+        var lowest = Header() with
+        {
+            Step = 0,
+            MapSideCells = 1,
+            WorldStepSeconds = 1,
+            SubstepsPerNaturalDay = 1,
+            WaterDelaySteps = 1,
+        };
+
+        var read = Read(Written(lowest));
+
+        Assert.Equal((0L, 1, 1), (read.Step, read.MapSideCells, read.WorldStepSeconds));
+        Assert.Equal((1, 1), (read.SubstepsPerNaturalDay, read.WaterDelaySteps));
+    }
+
+    // guardado-y-carga 018: a header is read whole, as a section is.
+    [Fact]
+    public void ReadHeader_RejectsBytesLeftAfterTheLastField()
+    {
+        var written = Written(Header());
+        byte[] longer = [.. written[..^HashBytes], 0, .. new byte[HashBytes]];
+        BinaryPrimitives.WriteInt32LittleEndian(
+            longer.AsSpan(LengthOffset), ReadInt32(written, LengthOffset) + 1);
+        Rehash(longer);
+
+        Assert.Throws<InvalidDataException>(() => Read(longer));
+    }
+
+    public static TheoryData<string> OutOfRange() => new(
+        nameof(SaveHeader.ChunkSideCells),
+        nameof(SaveHeader.Step),
+        nameof(SaveHeader.MapSideCells),
+        nameof(SaveHeader.WorldStepSeconds),
+        nameof(SaveHeader.SubstepsPerNaturalDay),
+        nameof(SaveHeader.WaterDelaySteps));
+
+    // The first value past the limit of each field.
+    private static SaveHeader With(string field) => field switch
+    {
+        nameof(SaveHeader.ChunkSideCells) => Header() with { ChunkSideCells = 32 },
+        nameof(SaveHeader.Step) => Header() with { Step = -1 },
+        nameof(SaveHeader.MapSideCells) => Header() with { MapSideCells = 0 },
+        nameof(SaveHeader.WorldStepSeconds) => Header() with { WorldStepSeconds = 0 },
+        nameof(SaveHeader.SubstepsPerNaturalDay) => Header() with { SubstepsPerNaturalDay = 0 },
+        nameof(SaveHeader.WaterDelaySteps) => Header() with { WaterDelaySteps = 0 },
+        _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+    };
 
     [Theory]
     [InlineData(0)]
@@ -197,6 +302,8 @@ public class SaveHeaderTests
         WaterDelaySteps = 8,
         Step = 123_456_789_012,
         Finished = true,
+        River = true,
+        AbsentSystems = ["campsite", "founders"],
     };
 
     private static byte[] Fingerprint(byte value) => Enumerable.Repeat(value, 32).ToArray();

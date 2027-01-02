@@ -1,12 +1,13 @@
 # Historia 018: La cabecera y las secciones se validan enteras
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista (comprobar los tres casos mínimos primero)
+> **Estado**: Implementada
+> **Rama**: sesion/r1401-guardado-018
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2026-12-21
+> **Última actualización**: 2027-01-02
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), validación al cargar
@@ -22,11 +23,11 @@
 **Qué hace**: el códec no escribe una cabecera que él mismo rechazaría, la lectura rechaza valores fuera de rango como «dañado» y una sección con bytes de más se rechaza nombrando su sistema.
 
 ## Criterios de aceptación
-- [ ] CA-H018-1 (TD-372): `SaveHeaderCodec.Write` con `ChunkSideCells` ≠ 16, `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `ArgumentException` con el campo en el mensaje y no escribe nada en el flujo; un caso por campo, cuatro en total (fallo inicial: escribe el marco y la aserción `Assert.Throws<ArgumentException>` falla).
-- [ ] CA-H018-2 (TD-373): `ReadHeader` de una cabecera con hash correcto y `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `InvalidDataException` con el campo en el mensaje; un caso por campo (fallo inicial: devuelve la cabecera). La cabecera mala de estos casos se escribe a mano en el test, porque `Write` ya la rechaza (CA-H018-1).
-- [ ] CA-H018-3 (TD-403): `Restore` de una sección con un byte de más tras lo que lee `ImportState` lanza `InvalidDataException` que nombra el sistema, y la carga acaba `Damaged` con `Section` = ese sistema (fallo inicial: carga y solo falla el hash, o carga).
-- [ ] CA-H018-4: todas las pruebas de ida y vuelta existentes (`SavableStateContractTests`, `ContinuityTests`, `SaveFileLayoutTests`) siguen en verde: ningún `ImportState` actual deja bytes sin leer. Si alguno los deja, se corrige en esta historia y se anota.
-- [ ] CA-H018-5: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+- [x] CA-H018-1 (TD-372): `SaveHeaderCodec.Write` con `ChunkSideCells` ≠ 16, `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `ArgumentException` con el campo en el mensaje y no escribe nada en el flujo; un caso por campo, cuatro en total (fallo inicial: escribe el marco y la aserción `Assert.Throws<ArgumentException>` falla).
+- [x] CA-H018-2 (TD-373): `ReadHeader` de una cabecera con hash correcto y `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `InvalidDataException` con el campo en el mensaje; un caso por campo (fallo inicial: devuelve la cabecera). La cabecera mala de estos casos se escribe a mano en el test, porque `Write` ya la rechaza (CA-H018-1).
+- [x] CA-H018-3 (TD-403): `Restore` de una sección con un byte de más tras lo que lee `ImportState` lanza `InvalidDataException` que nombra el sistema, y la carga acaba `Damaged` con `Section` = ese sistema (fallo inicial: carga y solo falla el hash, o carga).
+- [x] CA-H018-4: todas las pruebas de ida y vuelta existentes (`SavableStateContractTests`, `ContinuityTests`, `SaveFileLayoutTests`) siguen en verde: ningún `ImportState` actual deja bytes sin leer. Si alguno los deja, se corrige en esta historia y se anota.
+- [x] CA-H018-5: hash del día 1 sin cambios: `535b9d6f9013378b` a las 12:00, igual que `main` (ver «Revisión de criterios»), comprobado con la cadena entera en `17a36f814`.
 
 ## Archivos
 Producción (contados contra `main` el 2026-12-21, 3 de 5):
@@ -43,6 +44,24 @@ Tests: `tests/Simulation.Tests/Guardado/SaveHeaderTests.cs`, `tests/Simulation.T
 ## Dependencias
 - Depende de: nada sin integrar. No choca con reclamos vigentes (r323 y r531 no tocan `Saving/` ni `Hashing/`).
 - Orden con la 015: antes o en la misma tanda; la 015 no toca estos tres archivos.
+
+## Evidencias
+**Fallo inicial** — `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Guardado.SaveHeaderTests|FullyQualifiedName~Guardado.CorruptionTests|FullyQualifiedName~SessionLoadModsTests"` (11 fallan, 55 pasan):
+- `Write_RejectsAFieldOutOfRangeAndWritesNothing` (4 casos): `Assert.Throws() Failure: No exception was thrown. Expected: typeof(System.ArgumentException)`.
+- `ReadHeader_RejectsAFieldOutOfRange` (`Step`, `MapSideCells`, `WorldStepSeconds`): no se lanza `InvalidDataException`.
+- `SectionWithAByteTooMany_IsRejectedByName` (4 casos): `Expected: Damaged, Actual: Loaded`.
+
+**Referencia de `main`** (`05ec03379`, SimCli semilla 1, 1 día, con río): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`.
+
+**Verde final** — `f2caf2f64`: `dotnet test tests/Simulation.Tests -m:1` filtrado a `Guardado`, `SessionLoad`, `SessionContinuity`, `ModSaveHook`, `Commands` y `Architecture`: 1339 pasan, 0 fallan; `dotnet format --verify-no-changes` sin cambios.
+
+**Criterios y tests**: CA-1 `Write_RejectsAFieldOutOfRangeAndWritesNothing`; CA-2 `ReadHeader_RejectsAFieldOutOfRange`; CA-3 `SectionWithAByteTooMany_IsRejectedByName`; CA-4 los de ida y vuelta existentes, sin cambios en ningún `ImportState`.
+
+**Arreglos de la revisión previa (r1403)** — fallo inicial, 7 casos: `Write` y `ReadHeader` no rechazaban `WaterDelaySteps` ni `SubstepsPerNaturalDay` a 0 (`No exception was thrown`), la cabecera con un byte de más se aceptaba y un retardo de 1440 o 5000 hacía saltar la carga (`ArgumentOutOfRangeException`). Verde: rápidas de la solución (4292 y 12909, 0 fallos) y SimCli semilla 1, 1 día, con río, igual que la referencia. El tercer hallazgo es de tests: su caso sobre `GameSession` es cobertura y pasó desde el principio.
+
+## Revisión de código
+
+Autorrevisión de la sesión (2027-01-02, commit `f2caf2f64`); la independiente queda pendiente. Sin defectos: la regla de rangos es una sola (`RangeError`) para escribir y leer; la comprobación va antes de serializar; `ReadBody` conserva sus 34 líneas (línea base de tamaños sin tocar); los tres archivos de producción son los de la ficha.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

@@ -24,7 +24,7 @@ public sealed class UnsupportedSaveVersionException(int savedVersion)
 /// </summary>
 public static class SaveHeaderCodec
 {
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
 
     // Constants of the file format, not design values.
     private const int RequiredChunkSideCells = 16; // ADR-0008.
@@ -42,6 +42,11 @@ public static class SaveHeaderCodec
     /// <summary>Writes the frame; nothing reaches the destination if the header is not valid.</summary>
     public static void Write(Stream destination, SaveHeader header)
     {
+        if (RangeError(header) is { } error)
+        {
+            throw new ArgumentException(error, nameof(header));
+        }
+
         var body = new CanonicalWriter();
         WriteBody(body, header);
 
@@ -125,17 +130,15 @@ public static class SaveHeaderCodec
         WriteList(
             writer,
             header.SchemaVersions.OrderBy(schema => schema.Schema, StringComparer.Ordinal),
-            schema =>
-            {
-                writer.Write(schema.Schema);
-                writer.Write(schema.Version);
-            });
+            schema => WriteSchema(writer, schema));
         WriteList(writer, header.Mods, mod => WriteMod(writer, mod));
         writer.Write(header.WorldStepSeconds);
         writer.Write(header.SubstepsPerNaturalDay);
         writer.Write(header.WaterDelaySteps);
         writer.Write(header.Step);
         writer.Write(header.Finished);
+        writer.Write(header.River);
+        WriteList(writer, header.AbsentSystems.Order(StringComparer.Ordinal), writer.Write);
 
         // Standalone terrain: the snapshot of the terrain is not written in the MVP (ADR-0012, note of 2026-12-03).
         writer.Write(false);
@@ -163,17 +166,38 @@ public static class SaveHeaderCodec
             WaterDelaySteps = reader.ReadInt32(),
             Step = reader.ReadInt64(),
             Finished = reader.ReadBoolean(),
+            River = reader.ReadBoolean(),
+            AbsentSystems = ReadList(reader, reader.ReadString),
         };
 
-        if (reader.ReadBoolean())
+        if (reader.ReadBoolean() || !reader.AtEnd)
         {
-            throw new InvalidDataException("A save with standalone terrain cannot be loaded.");
+            throw new InvalidDataException("The save has standalone terrain, or bytes left at the end of its header.");
         }
 
-        return header.ChunkSideCells == RequiredChunkSideCells
-            ? header
-            : throw new InvalidDataException(
-                $"The save has chunks of {header.ChunkSideCells} cells a side, not {RequiredChunkSideCells}.");
+        return RangeError(header) is not { } error ? header
+            : throw new InvalidDataException($"The header of the save is out of range. {error}");
+    }
+
+    // One rule for both directions: what is written can always be read.
+    private static string? RangeError(SaveHeader header) => header switch
+    {
+        { ChunkSideCells: not RequiredChunkSideCells } =>
+            $"{nameof(header.ChunkSideCells)} is {header.ChunkSideCells}; the side is {RequiredChunkSideCells}.",
+        { Step: < 0 } => $"{nameof(header.Step)} is negative ({header.Step}).",
+        { MapSideCells: <= 0 } => $"{nameof(header.MapSideCells)} is not positive ({header.MapSideCells}).",
+        { WorldStepSeconds: <= 0 } =>
+            $"{nameof(header.WorldStepSeconds)} is not positive ({header.WorldStepSeconds}).",
+        { SubstepsPerNaturalDay: <= 0 } =>
+            $"{nameof(header.SubstepsPerNaturalDay)} is not positive ({header.SubstepsPerNaturalDay}).",
+        { WaterDelaySteps: <= 0 } => $"{nameof(header.WaterDelaySteps)} is not positive ({header.WaterDelaySteps}).",
+        _ => null,
+    };
+
+    private static void WriteSchema(CanonicalWriter writer, SavedSchemaVersion schema)
+    {
+        writer.Write(schema.Schema);
+        writer.Write(schema.Version);
     }
 
     private static void WriteMod(CanonicalWriter writer, SavedMod mod)

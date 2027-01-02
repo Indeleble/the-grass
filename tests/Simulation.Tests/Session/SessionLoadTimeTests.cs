@@ -78,6 +78,22 @@ public sealed class SessionLoadTimeTests
         Assert.Equal("loop.clock", load.Result.Section);
     }
 
+    // guardado-y-carga 018: the wait of the water must be shorter than a day of the calendar of the save.
+    [Theory]
+    [InlineData(1_440)]
+    [InlineData(5_000)]
+    public void Load_OfASaveWithADelayOfADayOrMore_IsRefused(int delaySteps)
+    {
+        var save = SessionContinuityTests.SaveFile(
+            GameSession.Build(SessionFixture.Request()),
+            header => header with { WaterDelaySteps = delaySteps });
+
+        var load = Load(save, SessionFixture.Content);
+
+        Assert.Equal(LoadStatus.Damaged, load.Result.Status);
+        Assert.Null(load.Session);
+    }
+
     private static void GoesOnAsIfNeverSaved(
         Func<WorldTimeParameters, WorldTimeParameters> inData,
         Func<WorldTimeParameters, WorldTimeParameters>? ofTheSave = null)

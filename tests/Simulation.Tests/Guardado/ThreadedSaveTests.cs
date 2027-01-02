@@ -45,7 +45,8 @@ public class ThreadedSaveTests
 
         world.Coordinator.TakeBetweenSteps(runner, SaveMode.Background);
 
-        Assert.Equal(["copy:simulation", "write:caller"], recorder.Log);
+        // Two writes of the copy: one for its hash and one for its section.
+        Assert.Equal(["copy:simulation", "write:caller", "write:caller"], recorder.Log);
     }
 
     // The live state is only read with the world standing still.
@@ -72,6 +73,27 @@ public class ThreadedSaveTests
         var save = world.Coordinator.TakeBetweenSteps(world.Runner, mode);
 
         Assert.Equal(Flat(world.Save()), Flat(save));
+    }
+
+    // guardado-y-carga 020: the world may move on before the copy is serialised.
+    [Fact]
+    public void BackgroundSave_SerialisedAfterAStep_LoadsWithTheHashOfItsCopy()
+    {
+        var world = new FakeWorld();
+        world.RunTo(3);
+        var serialise = StateSectionSet.Capture(
+            world.World.SavableStates(), world.World.StepCount, SaveMode.Background, finished: false);
+        var copied = world.World.ComputeHash();
+
+        world.RunTo(4);
+        var save = serialise();
+        var result = WorldLoader.Load(
+            SavedGame.Stream(SaveFiles.Written(SavedGame.Content(save))),
+            _ => new FakeWorld().World,
+            new ContentIdResolver(new ContentAliasTable([])));
+
+        Assert.Equal(copied.Total, save.Hash.Total);
+        Assert.Equal(LoadStatus.Loaded, result.Status);
     }
 
     private static List<string> Flat(StateSectionSet save) => save.Sections

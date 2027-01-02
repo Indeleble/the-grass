@@ -44,6 +44,11 @@ public class FormatVersionTests
         Assert.False(string.IsNullOrEmpty(result.Detail));
     }
 
+    // guardado-y-carga 021: the header of version 1 says neither the river nor the absent systems.
+    [Fact]
+    public void ASaveOfVersionOne_IsAnOlderOneAndNotADamagedOne() =>
+        Assert.Equal(LoadStatus.OlderVersionUnsupported, Read(OfVersion(1, intact: true)).Status);
+
     [Theory]
     [InlineData(SaveHeaderCodec.FormatVersion + 1)]
     [InlineData(SaveHeaderCodec.FormatVersion)]
@@ -78,7 +83,8 @@ public class FormatVersionTests
             save.Step,
             save.Sections.Select(section => section.SystemId == "stock"
                 ? section with { StateVersion = version }
-                : section).ToList());
+                : section).ToList(),
+            save.Hash);
         var target = new FakeWorld();
         var before = target.Runner.HashState();
 
