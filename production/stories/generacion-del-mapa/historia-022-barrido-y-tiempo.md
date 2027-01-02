@@ -26,6 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-22 y CA-23: ninguna excepción y garantías en todas.
 - [ ] CA-24: mediana de 5 por fases, y pico de memoria anotado.
+- [ ] CA-TD418 (de TD-418): en la misma medida se anotan el remate y los dos drenajes, el hueco de cancelación de `MapFinishing.Pieces`, los estratos, la transformada de distancias, las dispersas, un trozo regenerado, el pico de memoria del hash del valle, la memoria de la rejilla (≤ 128 MB) y el coste por trazo de `ChannelResolve`.
 
 ## Notas de implementación
 - CA-25 (capturas) es de la épica de render.
