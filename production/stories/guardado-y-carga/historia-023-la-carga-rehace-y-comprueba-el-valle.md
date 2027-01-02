@@ -40,6 +40,16 @@ La instantánea del terreno (D6, vertical slice). Los subpasos guardados (TD-439
 - Depende de: 022.
 - Desbloquea: 015 y 028.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-1: con la petición común, una partida guardada carga `Loaded` con el mismo hash; que la usen SimCli y el juego se comprueba en la 015 y la 028.
+- CA-2: un caso por versión y otro por hash; el detalle dice los guardados y los actuales (opciones-y-mods, regla 20).
+- CA-4: uno de más y uno de menos; se rechaza antes de importar ninguna sección, con **motivo propio** (decisión del usuario, 2027-01-02), no «dañado».
+- CA-5: con un solver de prueba; sin río no le llega caudal.
+- CA-6 (nuevo): el valle se comprueba después de mods y datos (ADR-0012 D13): si difieren datos y valle, sin permiso sale `DataDiffers`; con permiso, «valle distinto».
+- Tests: CA-2, CA-4, CA-5 y CA-6 en `SessionLoadModsTests.cs`. `SessionContinuityTests.SaveFile` escribe `GeneratorVersion = 1` y `ValleyHash = 0`; con CA-2 dejarían de cargar los tests que lo usan: se corrige ahí una vez.
+- CA-4 cabe en `SessionLoad.cs` si la partida se monta dentro del último rechazo; si no, `WorldLoader.cs` es el cuarto archivo.
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):

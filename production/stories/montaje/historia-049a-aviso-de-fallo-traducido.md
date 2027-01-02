@@ -33,6 +33,13 @@ Tests: `tests/Presentation.Tests/Text/FailureNoticeTests.cs` (nuevo) y `Architec
 ## Dependencias
 - Ninguna. La 049c va después (comparten `SessionHost.cs`).
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-2: cada fallo con su frase; si falta, nunca sale la marca `[[clave]]`. Si fallan los propios textos, la frase sale en **inglés** (decisión del usuario, 2027-01-02).
+- CA-4: sin poner otras excepciones en su lugar; un `OS.Alert` con texto a mano sigue fallando.
+- Tests: `Architecture/SourceLiteralScanner.cs` solo admite en `OS.Alert` una llamada directa al catálogo; tiene que admitir `FailureNotice`, con caso bueno y caso malo, explicado en la revisión (AI-09). Qué frase usa cada aviso lo miran la revisión y la captura.
+- Definición de hecho: si cambia la simulación, soak (N/A).
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):

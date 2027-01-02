@@ -40,6 +40,14 @@ Escribir el archivo (024), el nombre y el identificador de la partida, que los p
 - Depende de: 020, 021 y montaje 015 (registro de órdenes en el guardado).
 - Desbloquea: 023, 015 y 024.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-2: además, versión del azar y de `DetMath` (`DetMath.Version` ya existe), río y sistemas ausentes (021) y marca de terminada. La versión del juego la da quien pide el guardado. En una partida cargada mandan los segundos por paso y el retardo guardados; se prueba con valores distintos de los de `data/`.
+- CA-3: con la partida en marcha en su hilo, al pedir el guardado desde otro, cabecera, secciones y hash son del mismo paso terminado, y al cargar da ese hash. Pedido a mitad de un paso, no vuelve hasta que acaba. Se ordena con señales entre hilos, sin reloj.
+- CA-4: con semilla fija, el hash tras un día es el mismo con un guardado cada hora de juego que sin ninguno.
+- CA-5: y el mismo hash; la petición de carga la da el test (la de producción es de la 023). Etiqueta `Slow` si pasa de 10 s.
+- Archivos: son 5 justos; si hace falta otro, se para y se consulta.
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):

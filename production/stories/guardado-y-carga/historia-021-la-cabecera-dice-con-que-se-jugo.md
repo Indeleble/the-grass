@@ -39,6 +39,11 @@ Aplicarlo al cargar: 023.
 - Depende de: 018.
 - Desbloquea: 022 y 023.
 
+## Revisión de criterios (qa-tester, 2027-01-02)
+Lo que sigue precisa los criterios de arriba y manda donde difiera.
+- CA-1: ida y vuelta exacta con río y sin él, con la lista vacía y con varios; la misma lista desordenada da los mismos bytes.
+- Tests: CA-1 `SaveHeaderTests`, CA-2 `FormatVersionTests`, CA-3 `SessionCreationTests`. `ReadHeader_TellsAnIntactSaveOfAnotherVersionFromADamagedOne` usa el 2 como versión más nueva: pasa a `FormatVersion + 1`. Necesitan los campos nuevos `SaveHeaderTests`, `SaveFileLayoutTests`, `ModSetCheckTests` y `SessionContinuityTests.SaveFile`.
+
 ## Evidencias
 **Fallo inicial** (lo rellena /dev-story):
 **Verde final** (lo rellena /dev-story):
