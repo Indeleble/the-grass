@@ -50,7 +50,7 @@ Repartir no cambia el hash: N se fija en `BeginStep` con el resumen k − R, las
 - [x] CA-HID046-2 (`split-hash`): GIVEN una partida con agua en GPU, semilla fija, 200 pasos WHEN se corre con un presupuesto que obliga a partir todos los pasos y con uno que no parte ninguno THEN el hash del estado es igual en los pasos 1, R, R + 1 y 200.
 - [x] CA-HID046-3 (`split-budget`): GIVEN un paso de N subpasos, un coste por subpaso inyectado c y un presupuesto B WHEN se bombea un fotograma THEN corren max(1, ⌊B / c⌋) subpasos o los que queden; con pasos cortos en cola, un fotograma acaba varios pasos sin pasar de B. Coste inyectado, sin depender de la GPU.
 - [x] CA-HID046-4 (`split-order`): con tres pasos en cola, ningún `BeginStep(k + 1)` llega al solver antes del último subpaso de k; `WaitSummary(k)` y `WaitSheet(k)` pedidos con k a medias devuelven lo mismo que sin reparto y no lanzan «has not finished».
-- [x] CA-HID046-5 (`split-save`): guardar con un paso a medias y otros en cola espera a la frontera y da el mismo estado que guardar sin reparto; cargar con trabajo en cola lo descarta y ningún subpaso viejo toca el estado cargado.
+- [x] CA-HID046-5 (`split-save`): guardar con un paso a medias y otros en cola espera a la frontera y da el mismo estado que guardar sin reparto; cargar con trabajo en cola lo descarta y ningún subpaso viejo toca el estado cargado; una carga rechazada no cambia nada y la aceptada conserva las ediciones de cama de los pasos descartados (TD-489).
 - [x] CA-HID046-6 (`split-failure`, `split-exit`): un fallo en un subpaso bombeado llega a la simulación en su siguiente llamada o espera (hidrología 041) y nadie se queda esperando; cerrar con trabajo en cola cancela las esperas y deja 0 llamadas debidas (los casos `owed-on-exit` y `closed-queues-nothing` de la 045 siguen en verde).
 - [ ] CA-HID046-8 (medida, con ventana): partida de 4 km a 1080p, 1x, sin tormenta, misma semilla y mismos pasos, antes y después, con agua honda (la que hoy da tirones; anotar semilla y paso), al menos 600 fotogramas con pasos en marcha. Se anota, por fotograma, GPU del solver, del refresco y de la superficie por separado (marcas de `CaptureTimestamp`) y el tiempo de fotograma. Se cumple si: solver + refresco + superficie ≤ 4 ms en p99; refresco + superficie ≤ 1,2 ms en p99; y ningún fotograma con pasos en marcha pasa de 100 ms. `[PREGUNTA: aplicada la recomendada: 100 ms como tope de «sin tirones»; TD-485 solo cita los de más de 1 s]` Además se mide un paso con un embalse de 30 m a 4 km (subpasos, ms de GPU y velocidad real a 1x) contra el presupuesto de ADR-0001 (TD-490).
 - [ ] CA-HID046-9 (visible): grabación del río a 1x reanudado, antes y después, revisada por el usuario: el agua se mueve dentro del paso en vez de saltar una vez por paso, y en pausa termina lo pendiente y se queda quieta.
@@ -58,7 +58,8 @@ Repartir no cambia el hash: N se fija en `BeginStep` con el resumen k − R, las
 ## Archivos
 - src/WaterGpu/RenderThreadWaterSolver.cs (cola de pasos, esperas y vaciados)
 - src/WaterGpu/GpuWaterPort.cs (bomba por fotograma y coste por subpaso)
-- src/WaterGpu/GpuWaterSolver.cs (`PendingSubsteps`: una carga descarta el paso a medias)
+- src/WaterGpu/GpuWaterSolver.cs (carga que descarta el paso a medias y toma las ediciones de cama pendientes)
+- src/WaterGpu/GpuWaterBed.cs (cambio de cama que se deshace si el agua cargada no cabe)
 - src/WaterGpu/GpuRenderThread.cs (`Closed` y `ThrowIfClosed` internos, para las esperas)
 - src/Game/SessionHost.cs (bomba una vez por fotograma, antes del refresco)
 - Test: tests/WaterGpu.Harness/SplitCases.cs (nuevo), tests/WaterGpu.Harness/GpuHarness.cs, tests/Simulation.Tests/Architecture/size-baseline.txt
@@ -94,15 +95,20 @@ case split-save: FAIL - the save did not wait for the queue
 case split-failure: FAIL - InvalidOperationException: A substep of the fake failed.
 case split-exit: FAIL - the wait did not wait
 ```
+Arreglos de la previa `r1396` (commit `test` anterior al `fix`):
+```
+case split-save: FAIL - after rejecting another grid: water 0 is 73024, expected 5; a load of too much water for the edited bed was not rejected; a load with queued edits: water 239 is 72, expected 73; a load with edits queued behind a failure: water 239 is 72, expected 73; an input the GPU cannot take was queued
+```
 **Verde final** (2027-01-02):
 - Arnés con ventana, 23 casos en PASS: los 7 `split-*`, `render-thread`, `game-ports`, `invalid-in-game`, `summary-equals-twin`, `summary-served`, `sheet`, `late-readback`, `save-gpu-load-cpu`, `owed-on-exit`, `closed-queues-nothing` y los 6 `surface-*`.
 - `dotnet build` sin avisos; `dotnet format --verify-no-changes` limpio.
 - Rápidas: Presentation 4292/4292; Simulation 12870, con un solo fallo (límites de tamaño), arreglado en el commit `refactor`; después `Architecture` 673/673.
+- Tras los arreglos de la previa `r1396`: 52 casos del arnés en PASS (los 7 `split-*`, contrato, cargas, canales y `surface-*`); rápidas de la solución sin fallos (Presentation 4292, Simulation 12871 y 1 omitida).
 
 **Medida del arnés** (`measure-split`, embalse de 30 m a 4 km, presupuesto 2,8 ms, coste medido por la GPU; `measure-step` para el «antes»):
 - Antes: 1095 ms de fotograma por paso (865 subpasos en una sola lista).
 - Después: 1 o 2 subpasos por fotograma; bomba 1,09 ms de mediana y 2,0 a 3,1 ms de p99; fotograma 4,6 ms de mediana y 6 a 10 ms de p99. Un paso ocupa unos 830 a 860 fotogramas (unos 14 s a 60 fps): con ese embalse el agua va mucho más lenta que 1x (TD-490). Una pasada con otra sesión compilando dio p99 de 12,9 ms de GPU.
-- Hay fotogramas sueltos de unos 500 ms también sin trabajo en la bomba (arnés).
+- Hay fotogramas sueltos de unos 500 ms también sin trabajo en la bomba (arnés): no son del juego ni del agua (ver CA-HID046-8).
 
 **Juego a 1080p, 60 s a 1x, semilla `development`** (instrumentación temporal, sin commit; agua somera; antes y después):
 
@@ -111,22 +117,23 @@ case split-exit: FAIL - the wait did not wait
 | Sin reparto | 4,6 ms | 12,5 ms | 149 ms | 33 | 79 |
 | Con reparto | 4,6 ms | 5,8 ms | 150 ms | 31 | 79 |
 
-**CA-HID046-8, pendiente:** falta el caso de agua honda dentro del juego, la GPU del refresco y de la superficie por separado y los 4 ms y 1,2 ms en p99. El tope de 100 ms no se cumple en el juego ni antes ni después (unos 150 ms cada 2 s, causa sin identificar, ajena al paso del agua).
+**CA-HID046-8, pendiente:** falta el caso de agua honda dentro del juego, la GPU del refresco y de la superficie por separado y los 4 ms y 1,2 ms en p99. El tope de 100 ms no se cumple en el juego ni antes ni después (unos 150 ms cada 2 s). **Los parones no son del juego ni del agua** (previa `r1396`): salen en pausa, con la bomba a 0 subpasos y sin recolección de memoria, y un proyecto de Godot vacío da parones de unos 505 ms cada 1 a 4 s en esta máquina, con Vulkan, con D3D12 y sin sincronización vertical. Que los 150 ms del juego sean lo mismo es probable, no está probado. Queda por saber si es el controlador, el portátil con dos gráficas o la ventana sin escritorio visible; lo mira el usuario con la ventana delante. El tope de 100 ms se juzga descontándolos.
 **CA-HID046-9, pendiente:** grabación y revisión del usuario.
 
 **Decisiones propias** (`[PREGUNTA: aplicada la recomendada]`):
 - El reparto es opcional en `GpuWaterPort` (`splitsSteps`); solo lo activa `SessionHost`.
 - Coste por subpaso: una muestra más cara se toma entera y de una más barata, un cuarto. Hasta la primera, un subpaso por fotograma. Con los subpasos de activación (el doble de caros) suele quedarse en 1.
 - `split-hash` usa el bucle real de `WaterSimulation` sobre el valle de 32 × 32, sin extracciones y con R = 4, no una partida completa.
-- Un rechazo de `BeginStep` en un paso encolado llega en la siguiente llamada, no en el propio `BeginStep`.
+- Una entrada que la GPU no admite se rechaza en el propio `BeginStep` y no entra en la cola (antes llegaba en la llamada siguiente): así las ediciones que conserva una carga siempre caben. Un fallo al ejecutar sí llega en la llamada siguiente.
+- Tras un fallo, la cola se para pero se guarda hasta la carga, por sus ediciones de cama.
 
 **Deuda:** TD-485 queda pagada. TD-490: medido aquí, sigue abierta. TD-535: su disparador (teclas de mods) no se da.
 
 ## Revisión de código
-Autorrevisión de la sesión; falta la independiente.
+Autorrevisión de la sesión. Independiente: `production/informes/revisiones/previa-r1394-hidrologia-046b.md`, 2 hallazgos medios en `Load`, arreglados en la rama; falta el repaso del revisor.
 - Hilos: solo el de render saca pasos de la cola y toca el solver; el resto espera con el cerrojo, y `Close` lo despierta (`split-exit`).
 - Determinismo: `src/Simulation` no cambia; `split-equals-whole` y `split-hash` comparan bit a bit.
-- Para el revisor: `RunBetweenSteps` u `HashState` pedidos desde el hilo principal mientras la simulación espera la bomba se bloquearían (ya ocurría con la espera al hilo de render; hoy `Game` no los llama). Una carga rechazada tras descartar la cola deja el solver en un estado que ya no corresponde a la simulación.
+- Para el revisor: `RunBetweenSteps` u `HashState` pedidos desde el hilo principal mientras la simulación espera la bomba se bloquearían (ya ocurría con la espera al hilo de render; hoy `Game` no los llama).
 
 ## Dependencias
 - Depende de: 046a; production/stories/render-del-terreno-y-camara/historia-026-superficie-del-agua.md (**lanzar tras la 026**: la medida incluye la superficie y la revisión visual la necesita dibujada), production/stories/render-del-terreno-y-camara/historia-024-puente-de-la-lamina-al-render.md (hecha), hidrología 029e y 045 (cola del hilo de render y cierre).
