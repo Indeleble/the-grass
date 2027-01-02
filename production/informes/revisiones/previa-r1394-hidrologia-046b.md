@@ -2,22 +2,35 @@
 
 > Revisión independiente de solo lectura, sesión `r1396-revision-046b`, 2027-01-02. Diff `main...sesion/r1394-hidrologia-046b` (4 commits).
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
-Deuda solucionable pendiente: 0
-Commit revisado: 96a21f7bcb6a8873e9ba343ca411ccd38ef66bee
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 1
+Commit revisado: 50f77f6d5ccfd346246ab7af487f5098f5bb8231
 
+## Repaso de los arreglos (96a21f7bc..50f77f6d5)
+- **Hallazgo 1, arreglado**: `LoadDropping` valida la rejilla y el agua sobre la cama ya editada antes de tocar la GPU, y deshace la cama si no cabe. La cola solo se vacía con la carga aceptada.
+- **Hallazgo 2, arreglado**: la carga aplica a la cama y a las acequias la última edición de cada celda en cola. Tras un fallo, la cola se para pero se guarda hasta la carga.
+- **`BeginStep` rechaza al momento**: correcto. Usa la misma comprobación que el solver, que solo lee la entrada, la forma de la rejilla y constantes, así que vale desde el hilo de la simulación. Lo rechazado no entra en la cola. Una acequia demasiado honda porque sube el terreno solo se ve al ejecutar: llega en la llamada siguiente, como cualquier fallo.
+- **6 archivos de producción**: en el tope de `CLAUDE.md` (se consulta con más de 6). El sexto, `GpuWaterBed`, lo pide el arreglo del hallazgo 1.
+- **TDD**: test (`0f7b486b1`), refactor (`29705141e`) y arreglo (`03b3445dc`), en ese orden; la ficha anota fallos por aserción.
+- **Pasado en 50f77f6d5**: 45 casos del arnés en PASS (los 7 `split-*`, lecturas, cierre, cargas, fallos, rechazos, canales y superficie) y `Architecture` rápidas, 667 de 667. Premisas, ficha y documentos sin avisos. No he repetido la batería rápida entera.
+- **Tests aflojados**: un aviso, `size-baseline.txt`; baja `GpuWaterSolver` de 394 a 383 líneas y quita la excepción de `BeginStep`. Aprieta el límite.
+- **Deuda pendiente (1)**: `using Godot;` sin uso en `tests/WaterGpu.Harness/ExitCases.cs:4`. Es anterior a la rama y en la primera pasada lo cité sin contarlo; la regla «Antes de integrar, todo lo solucionable» incluye lo que encuentra el revisor. Es una línea y cabe en la vía corta.
+
+Lo que sigue es la primera pasada, sobre 96a21f7bc.
+
+## Primera pasada
 El reparto en sí es correcto: resultado idéntico bit a bit y sin bloqueos en lo que `Game` hace hoy. Los dos defectos están en `Load` con pasos en cola. Hoy ninguna partida llega a ellos (una carga entra en una sesión nueva, sin pasos), pero rompen contratos escritos de `GpuWaterSolver` y el caso que pide CA-HID046-5.
 
 ## Hallazgos
 
-### 1. Medio: una carga rechazada destruye el paso en curso
+### 1. Medio (arreglado): una carga rechazada destruye el paso en curso
 `src/WaterGpu/RenderThreadWaterSolver.cs`, `Load`: vacía la cola y pone `PendingSubsteps = 0` **antes** de que `_gpu.Load` valide el estado. `GpuWaterSolver.Load` promete que un rechazo no cambia nada en la GPU.
 - **Escenario**: dos pasos en cola, el primero a medias, y una carga de otra rejilla (`ArgumentException`). El solver queda con medio paso dado, sin los pasos pendientes y sin marcarse inválido.
 - **Comprobado** con una sonda: tras el rechazo, `ExportState` da 74250 unidades en la celda 0; sin reparto, 39808.
 - **Arreglo**: descartar solo cuando la carga se ha aceptado. Por ejemplo, validar antes de soltar nada, o restaurar `PendingSubsteps` y conservar la cola si se rechaza. Mejor como operación del solver que con `_gpu is GpuWaterSolver` y un `set` interno.
 
-### 2. Medio: una carga pierde las ediciones de cama de los pasos en cola
+### 2. Medio (arreglado): una carga pierde las ediciones de cama de los pasos en cola
 Mismo método y `Drop()`, también tras un fallo (`Fail` vacía la cola). Las `ElevationEdits` de un paso descartado no llegan nunca a `GpuWaterBed`. El contrato de `GpuWaterSolver.BeginStep` y TD-489 dicen lo contrario: la carga conserva la cama editada, porque el terreno la conserva y la entrada ya se consumió.
 - **Escenario**: paso en cola con una edición de cama, carga y paso siguiente: la GPU calcula sobre la cama vieja.
 - **Comprobado** con una sonda: el estado difiere del que da sin reparto (celda 100: 83175 frente a 83591).
@@ -52,6 +65,6 @@ Un **proyecto de Godot vacío** da lo mismo en esta máquina: parones de unos 50
 - **TDD**: el commit de test va antes, con firmas que compilan y fallos por aserción.
 
 ## Para la principal
-- **TD-490** apunta a la 046b, que la mide pero no la paga: un paso del embalse tarda unos 14 s a 60 fps. Necesita otra historia como destino.
+- **TD-490**: ya tiene destino en `main`, las historias 061 y 062 de hidrología.
 - El primer subpaso tras reanudar tardó unos 50 ms en la bomba, una sola vez. Está bajo el tope; sin comparar con `main`.
 - Siguen pendientes CA-HID046-8 con agua honda en el juego y CA-HID046-9, la grabación que revisa el usuario.
