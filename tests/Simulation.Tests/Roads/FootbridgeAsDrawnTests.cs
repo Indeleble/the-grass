@@ -35,6 +35,10 @@ public sealed class FootbridgeAsDrawnTests
     private const int SteepestFall = 2_600;
     private const double SteepestTolerance = 0.08;
 
+    // Story 046, seen by the user in its screenshots: on a hillside the deck is flush with the earth, without an edge
+    // that shows. Two millimetres are the rounding of the heights and of the way of the deck.
+    private const double FlushTolerance = 0.002;
+
     // Story 045: how much of the top of the deck must show over the ground, in metres.
     private const double LeastClearance = 0.009;
 
@@ -125,6 +129,24 @@ public sealed class FootbridgeAsDrawnTests
         let drawn = Built(new(end, way, slope), isLowerFirst, isFirstDone)
         from fault in drawn.BorderFaults(fall < SteepestFall)
         select $"{end} to {way}, lower first {isLowerFirst}, done {isFirstDone}: {fault}");
+
+    // Story 046: with the ground falling across the slope too, the cells behind the end on the lower side were left at its
+    // height, and the edge of the deck showed there as a dark wedge. On the ground as it is drawn and as it is read.
+    [Theory]
+    [InlineData(1_000, 0)]
+    [InlineData(1_000, 1_000)]
+    [InlineData(1_000, 2_000)]
+    [InlineData(2_000, 0)]
+    [InlineData(2_000, 1_000)]
+    [InlineData(2_000, 2_000)]
+    public void OnAHillsideThatFallsAcrossToo_TheDeckIsFlushAllAcrossItsHigherEnd(int fall, int across) => AssertNone(
+        from end in Ends
+        from way in Ways
+        from isLowerFirst in Either
+        let drawn = Built(new(end, way, new(fall, fall, across)), isLowerFirst, isFirstDone: true)
+        let edge = drawn.EdgeShownAtTheHigherEndM()
+        where edge > FlushTolerance
+        select $"{end} to {way}, lower first {isLowerFirst}: an edge of {edge:F3} m shows");
 
     // Story 046, CA-H046-3: given one after the other, or both in one plan, the two roads are built at any length.
     [Theory]
@@ -330,6 +352,18 @@ public sealed class FootbridgeAsDrawnTests
                 from across in Enumerable.Range(0, 13).Select(step => (step * half / 6) - half)
                 let point = At(At(_end, _way, distance), new(-_way.Z, _way.X), across)
                 select near + ((far - near) * distance / _deckMm) - DrawnGroundAt(point)).Min();
+        }
+
+        // The most the top of the deck is over the earth anywhere across its higher end, without the lift of the drawing.
+        public double EdgeShownAtTheHigherEndM()
+        {
+            var top = DrawnEnds().Near - (Shape.DeckLiftMm / 1_000.0);
+            var half = _deck.WidthMm / 2;
+
+            return (
+                from across in Enumerable.Range(0, 13).Select(step => (step * half / 6) - half)
+                let point = At(_end, new(-_way.Z, _way.X), across)
+                select top - Math.Min(GroundAt(point), DrawnGroundAt(point))).Max();
         }
 
         // Where the ground is steepest the bank of that earth lowers it, as on the axis: here 0.054 m at 26 %,
