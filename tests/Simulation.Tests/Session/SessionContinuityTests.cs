@@ -245,6 +245,8 @@ public sealed class SessionContinuityTests
             WaterDelaySteps = 8,
             Step = sections.Step,
             Finished = false,
+            River = session.River,
+            AbsentSystems = session.AbsentSystems,
         };
         SaveFileWriter.Write(file, new SaveFileContent
         {

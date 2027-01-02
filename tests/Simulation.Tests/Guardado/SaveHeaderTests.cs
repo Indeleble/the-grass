@@ -86,6 +86,7 @@ public class SaveHeaderTests
         {
             RollPurposes = [.. Header().RollPurposes.Reverse()],
             SchemaVersions = [.. Header().SchemaVersions.Reverse()],
+            AbsentSystems = [.. Header().AbsentSystems.Reverse()],
         };
 
         Assert.Equal(Written(Header()), Written(Header()));
@@ -93,7 +94,7 @@ public class SaveHeaderTests
     }
 
     [Theory]
-    [InlineData(2, true)]
+    [InlineData(SaveHeaderCodec.FormatVersion + 1, true)]
     [InlineData(int.MaxValue, true)]
     [InlineData(0, false)]
     public void ReadHeader_TellsAnIntactSaveOfAnotherVersionFromADamagedOne(int version, bool newer)
@@ -149,6 +150,29 @@ public class SaveHeaderTests
         var bytes = HandWrittenHeader.Frame(Header() with { ChunkSideCells = side });
 
         Assert.Throws<InvalidDataException>(() => Read(bytes));
+    }
+
+    // guardado-y-carga 021: what a load needs to mount the same game.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadHeader_GivesBackTheRiverAndTheAbsentSystemsInOrdinalOrder(bool river)
+    {
+        var header = Header() with { River = river, AbsentSystems = ["alerts", "Work", "climate"] };
+
+        var read = Read(Written(header));
+
+        Assert.Equal(river, read.River);
+        Assert.Equal(["Work", "alerts", "climate"], read.AbsentSystems);
+    }
+
+    [Fact]
+    public void ReadHeader_GivesBackAnEmptyListOfAbsentSystems()
+    {
+        var read = Read(Written(Header() with { AbsentSystems = [] }));
+
+        Assert.Empty(read.AbsentSystems);
+        Assert.True(read.River);
     }
 
     // guardado-y-carga 018: the codec does not write what it would reject.
@@ -251,6 +275,8 @@ public class SaveHeaderTests
         WaterDelaySteps = 8,
         Step = 123_456_789_012,
         Finished = true,
+        River = true,
+        AbsentSystems = ["campsite", "founders"],
     };
 
     private static byte[] Fingerprint(byte value) => Enumerable.Repeat(value, 32).ToArray();

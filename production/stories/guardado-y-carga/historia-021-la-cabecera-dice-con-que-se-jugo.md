@@ -2,11 +2,11 @@
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
 > **Arreglo de**: M2 de la revisión r396 (era el criterio CA-GUA015-R1 de la 015, primera parte)
-> **Estado**: Bloqueada (018: comparten `SaveHeaderCodec.cs`; archivos contados el 2027-01-02)
+> **Estado**: En curso (la 018 queda implementada en esta rama)
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1401-guardado-018
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2027-01-02
 
@@ -45,7 +45,10 @@ Lo que sigue precisa los criterios de arriba y manda donde difiera.
 - Tests: CA-1 `SaveHeaderTests`, CA-2 `FormatVersionTests`, CA-3 `SessionCreationTests`. `ReadHeader_TellsAnIntactSaveOfAnotherVersionFromADamagedOne` usa el 2 como versión más nueva: pasa a `FormatVersion + 1`. Necesitan los campos nuevos `SaveHeaderTests`, `SaveFileLayoutTests`, `ModSetCheckTests` y `SessionContinuityTests.SaveFile`.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial** — `dotnet test tests/Simulation.Tests -m:1` filtrado a `SaveHeaderTests`, `FormatVersionTests` y `TheGame_SaysWhether` (5 fallan, 44 pasan):
+- `ASaveOfVersionOne_IsAnOlderOneAndNotADamagedOne`: `Expected: OlderVersionUnsupported, Actual: Damaged`.
+- `ReadHeader_GivesBackTheRiverAndTheAbsentSystemsInOrdinalOrder` (2 casos) y `ReadHeader_GivesBackAnEmptyListOfAbsentSystems`: `Expected: ["Work", "alerts", "climate"], Actual: []` y `Expected: True, Actual: False`.
+- `TheGame_SaysWhetherItsRiverBringsWater(river: True)`: `Expected: True, Actual: False`.
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)

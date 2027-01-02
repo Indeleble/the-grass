@@ -76,6 +76,10 @@ public sealed record SaveHeader
 
     public required bool Finished { get; init; }
 
+    public bool River { get; init; }
+
+    public IReadOnlyList<string> AbsentSystems { get; init; } = [];
+
     /// <summary>This header with the step and the mark of a finished game of a state that has been taken.</summary>
     public SaveHeader StampedWith(StateSectionSet state) => this with { Step = state.Step, Finished = state.Finished };
 }

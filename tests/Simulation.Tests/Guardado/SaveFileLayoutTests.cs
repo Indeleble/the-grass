@@ -235,6 +235,8 @@ internal static class SaveFiles
             WaterDelaySteps = 8,
             Step = 20,
             Finished = false,
+            River = true,
+            AbsentSystems = [],
         },
         Metadata = Encoding.UTF8.GetBytes(Metadata),
 

@@ -261,6 +261,8 @@ public class ModSetCheckTests
         WaterDelaySteps = 8,
         Step = 5,
         Finished = false,
+        River = true,
+        AbsentSystems = [],
     };
 
     private sealed class Player(bool answer) : ILoadDecisions

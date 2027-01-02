@@ -235,6 +235,8 @@ public sealed class GameSession : ICreationWorld
 
     public SaveCoordinator Saves { get; }
 
+    public bool River { get; }
+
     /// <summary>The systems a neutral stands for, in ordinal order.</summary>
     public IReadOnlyList<string> AbsentSystems { get; }
 
