@@ -2,13 +2,13 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-H4)
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica (refactor puro)
 > **Estimación**: S
-> **Rama**: por asignar
+> **Rama**: sesion/r1387-calidad-039
 > **Versión del manifiesto**: 2026-12-12b
-> **Última actualización**: 2027-01-01
+> **Última actualización**: 2027-01-02
 
 ## Contexto
 **Origen**: `Walls.cs` tiene 511 líneas y 9 tipos: los datos de un muro, el registro `Walls` (`:132`) y el cálculo `WallPlan` (`:403`).
