@@ -136,6 +136,9 @@ public partial class ArchitectureTests
         "TheGrass.Simulation.World.Terrain.ChannelFault",
         "TheGrass.Simulation.World.Terrain.FaceUse",
         "TheGrass.Simulation.World.Terrain.IFaceReader",
+
+        // The pure function that resolves them with that reader, for the drawing of a stroke (calidad 024e).
+        "TheGrass.Simulation.World.Terrain.ChannelResolve",
     ];
 
     private static readonly string[] ConfirmsAPlan =

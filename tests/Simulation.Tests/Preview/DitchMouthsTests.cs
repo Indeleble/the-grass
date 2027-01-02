@@ -41,7 +41,7 @@ public sealed class DitchMouthsTests
         {
             var stroke = new Stroke(
                 [new(new(11_000, 11_000)), new(new(49_000, endZ))], [new Primitive(sagittaMm)]);
-            var faces = GridResolve.ResolveChannel(stroke, 32, 32, free).Faces.Select(face => face.Face).ToList();
+            var faces = ChannelResolve.ResolveChannel(stroke, 32, 32, free).Faces.Select(face => face.Face).ToList();
             var cells = CellsOf(stroke, faces, shape);
             var holes = Enumerable.Range(0, shape.CellCount).Select(cell => new CellIndex(cell))
                 .Where(cell => shape.CellAt(cell).X is 8 or 15 or 16).ToHashSet();
@@ -55,7 +55,7 @@ public sealed class DitchMouthsTests
                 var (stretch, piece) = cut;
 
                 Assert.True(piece is not null, $"to z {endZ}: {Told(stretch)} of {faces.Count}");
-                var given = GridResolve.ResolveChannel(piece.Stroke, 32, 32, free).Faces;
+                var given = ChannelResolve.ResolveChannel(piece.Stroke, 32, 32, free).Faces;
                 var ends = CellsOf(piece.Stroke, [.. given.Select(face => face.Face)], shape);
                 Assert.Equal(
                     (cells[stretch.FirstFace], cells[stretch.FirstFace + stretch.FaceCount]), (ends[0], ends[^1]));
@@ -69,7 +69,7 @@ public sealed class DitchMouthsTests
     {
         var shape = new GridShape(32, 32, 16);
         var stroke = new Stroke([new(new(11_000, 11_000)), new(new(49_000, 11_000))], [default(Primitive)]);
-        var faces = GridResolve.ResolveChannel(stroke, 32, 32, new Free()).Faces.Select(face => face.Face).ToList();
+        var faces = ChannelResolve.ResolveChannel(stroke, 32, 32, new Free()).Faces.Select(face => face.Face).ToList();
         var stretch = new DitchStretch(2, 5, OpensAtStart: true, OpensAtEnd: true);
 
         var cut = Assert.Single(DitchMouths.Cut(stroke, faces, [stretch], shape, minRadiusMm: 2_000, _ => true));

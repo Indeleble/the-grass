@@ -172,7 +172,7 @@ internal sealed class StrokeRules
         var drawn = new Stroke(
             stroke.Points.Select(point => new StrokePoint(point)).ToArray(),
             stroke.Spans.Select(span => span.Primitive).ToArray());
-        var chain = GridResolve.ResolveChannel(
+        var chain = ChannelResolve.ResolveChannel(
             drawn, CellsUpTo(stroke.Points.Max(point => point.X)), CellsUpTo(stroke.Points.Max(point => point.Z)),
             new FreeFaces());
 

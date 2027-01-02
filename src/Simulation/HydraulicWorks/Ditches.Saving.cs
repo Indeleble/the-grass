@@ -133,7 +133,7 @@ public sealed partial class Ditches : ISavableState
     {
         try
         {
-            var chain = GridResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, taken);
+            var chain = ChannelResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, taken);
             var where = chain.FaultFace is { } face ? $" on face {face.Value}" : string.Empty;
             Require(chain.Fault == ChannelFault.None, id, $"has a stroke that is no ditch ({chain.Fault}{where})");
             Require(chain.Faces.Count > 0, id, "has a stroke that crosses no face");

@@ -424,7 +424,7 @@ internal static class ChannelWaterMaps
     {
         var (placed, cellsX, cellsZ) = OnAMap(StrokeOf(name));
         var polyline = PolylineOf(placed);
-        var chain = GridResolve.ResolveChannel(placed, cellsX, cellsZ, new Free());
+        var chain = ChannelResolve.ResolveChannel(placed, cellsX, cellsZ, new Free());
         var shape = new GridShape(cellsX, cellsZ, ChunkSide);
         var valley = Valley(
             shape, (x, z) => FallingGround(polyline, x, z), (_, _) => 0,

@@ -892,7 +892,8 @@ public sealed class BuildDitchTests
         public HashSet<CellIndex> Stockpiled { get; } = [];
 
         // On a bare grid of the same size, whatever the game already holds.
-        public static ChannelChain ChainOf(Stroke stroke) => GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
+        public static ChannelChain ChainOf(Stroke stroke) =>
+            ChannelResolve.ResolveChannel(stroke, Side, Side, new Bare());
 
         public static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) =>
             [.. ChainOf(stroke).Faces.Select(face => face.Face)];

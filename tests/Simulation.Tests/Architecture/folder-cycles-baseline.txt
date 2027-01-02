@@ -15,7 +15,7 @@ Simulation GameStatus -> Publication 1
 Simulation GameStatus -> Saving 1
 Simulation GameStatus -> Session 1
 Simulation GameStatus -> World/Terrain 2
-Simulation Geometry -> World/Terrain 2
+Simulation Geometry -> World/Terrain 1
 Simulation HydraulicWorks -> Commands 4
 Simulation HydraulicWorks -> Entities 3
 Simulation HydraulicWorks -> Geometry 8

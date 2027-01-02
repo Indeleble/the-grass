@@ -230,7 +230,7 @@ internal sealed class DitchSurvey(IContentTable<DitchType> types, ITerrainReader
         {
             IFaceReader use = taken is { Count: > 0 } ? new TakenFaces(faces, taken) : faces;
 
-            return GridResolve.ResolveChannel(stroke, terrain.Shape.WidthCells, terrain.Shape.HeightCells, use);
+            return ChannelResolve.ResolveChannel(stroke, terrain.Shape.WidthCells, terrain.Shape.HeightCells, use);
         }
         catch (ArgumentException)
         {

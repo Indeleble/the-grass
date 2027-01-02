@@ -402,7 +402,7 @@ public sealed partial class DitchPlanEvaluatorTests
     // asked of a trace refused as drawn, such as one that doubles back.
     private static DitchPlanPreview AssertParted(Func<GridCell, bool> isRiver, Stroke stroke)
     {
-        var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Bare());
+        var chain = ChannelResolve.ResolveChannel(stroke, Side, Side, new Bare());
         if (chain.Faces.Count == 0 || chain.LengthMm > chain.Faces.Count * LongestMeanFaceMm)
         {
             return new([], null);

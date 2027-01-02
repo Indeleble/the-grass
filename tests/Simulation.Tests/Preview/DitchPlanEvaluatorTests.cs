@@ -388,7 +388,7 @@ public sealed partial class DitchPlanEvaluatorTests
     private static Stroke Straight() => Line(new(1_000, 11_000), new(17_000, 11_000));
 
     private static ImmutableArray<FaceIndex> FacesOf(Stroke stroke) =>
-        [.. GridResolve.ResolveChannel(stroke, Side, Side, new Bare()).Faces.Select(face => face.Face)];
+        [.. ChannelResolve.ResolveChannel(stroke, Side, Side, new Bare()).Faces.Select(face => face.Face)];
 
     private static DitchTrace Trace(Stroke stroke) => Trace(stroke, Standard);
 

@@ -140,7 +140,7 @@ public sealed class SessionDitchesTests
         return BuildDitches.TraceOf(stroke, Earth, profile, Slope, [], [.. chain.Faces.Select(face => face.Face)]);
     }
 
-    internal static ChannelChain ChainOf(GameSession session, Stroke stroke) => GridResolve.ResolveChannel(
+    internal static ChannelChain ChainOf(GameSession session, Stroke stroke) => ChannelResolve.ResolveChannel(
         stroke, session.Terrain.Shape.WidthCells, session.Terrain.Shape.HeightCells, new BareFaces());
 
     internal static void Send(GameSession session, DitchTraceOrder trace)
