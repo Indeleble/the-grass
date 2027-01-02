@@ -66,13 +66,22 @@ public sealed class StateSectionSet(long step, IReadOnlyList<StateSection> secti
         FormatVersionCheck.ThrowIfStateVersionsDiffer(Sections, systems);
         for (var i = 0; i < systems.Count; i++)
         {
-            var section = Sections[i];
-            systems[i].ImportState(new CanonicalReader(section.State), section.StateVersion, contextFor(systems[i]));
+            Import(systems[i], Sections[i], contextFor(systems[i]));
         }
 
         foreach (var system in systems)
         {
             system.RebuildDerived(contextFor(system));
+        }
+    }
+
+    private static void Import(ISavableState system, StateSection section, ILoadContext context)
+    {
+        var reader = new CanonicalReader(section.State);
+        system.ImportState(reader, section.StateVersion, context);
+        if (!reader.AtEnd)
+        {
+            throw new InvalidDataException($"The system '{section.SystemId}' does not read all of its section.");
         }
     }
 

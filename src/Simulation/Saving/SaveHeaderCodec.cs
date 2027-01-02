@@ -42,6 +42,11 @@ public static class SaveHeaderCodec
     /// <summary>Writes the frame; nothing reaches the destination if the header is not valid.</summary>
     public static void Write(Stream destination, SaveHeader header)
     {
+        if (RangeError(header) is { } error)
+        {
+            throw new ArgumentException(error, nameof(header));
+        }
+
         var body = new CanonicalWriter();
         WriteBody(body, header);
 
@@ -170,11 +175,23 @@ public static class SaveHeaderCodec
             throw new InvalidDataException("A save with standalone terrain cannot be loaded.");
         }
 
-        return header.ChunkSideCells == RequiredChunkSideCells
-            ? header
-            : throw new InvalidDataException(
-                $"The save has chunks of {header.ChunkSideCells} cells a side, not {RequiredChunkSideCells}.");
+        return RangeError(header) is { } error
+            ? throw new InvalidDataException(
+                $"The header of the save is out of range. {error}")
+            : header;
     }
+
+    // One rule for both directions: what is written can always be read.
+    private static string? RangeError(SaveHeader header) => header switch
+    {
+        { ChunkSideCells: not RequiredChunkSideCells } =>
+            $"{nameof(header.ChunkSideCells)} is {header.ChunkSideCells}; the side is {RequiredChunkSideCells}.",
+        { Step: < 0 } => $"{nameof(header.Step)} is negative ({header.Step}).",
+        { MapSideCells: <= 0 } => $"{nameof(header.MapSideCells)} is not positive ({header.MapSideCells}).",
+        { WorldStepSeconds: <= 0 } =>
+            $"{nameof(header.WorldStepSeconds)} is not positive ({header.WorldStepSeconds}).",
+        _ => null,
+    };
 
     private static void WriteMod(CanonicalWriter writer, SavedMod mod)
     {
