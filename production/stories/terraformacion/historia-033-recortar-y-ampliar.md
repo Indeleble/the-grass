@@ -22,7 +22,7 @@
 - [ ] CA-109: ampliar 4 celdas por un extremo deja un solo muro, mismo material y orientación; cada segmento nuevo mide lo que el del extremo del que sale; paga solo las 4. Sin salir de un extremo ni del borde de un hueco, volviendo sobre el muro o pisando otro, se rechaza. Torcer es de la [038](historia-038-ampliar-torciendo.md): aquí todavía se rechaza.
 - [ ] CA-123: ampliar desde el borde de un hueco hasta cerrarlo es construible; un segmento nuevo de más del máximo da `wall_too_high` (sin talud encima: no hay área).
 - [ ] CA-110: con el encargo del muro sin terminar, ampliar se rechaza.
-- [ ] CA-119: un muro de coronación plana sigue plano al subirlo (030-2) y al ampliarlo; una celda nueva con la base a su cota o por encima no lleva segmento.
+- [ ] CA-119: un muro de coronación plana sigue plano al subirlo (030-2b) y al ampliarlo; una celda nueva con la base a su cota o por encima no lleva segmento.
 - [ ] CA-122 (ampliar): cancelada a medias, los segmentos nuevos terminados se quedan y lo reservado vuelve como en la 031.
 - [ ] La huella de la ampliación incluye las celdas nuevas y las del extremo del que sale (CA-121).
 
@@ -44,8 +44,8 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-030-2-ejecutar-la-subida.md, production/stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md, production/stories/terraformacion/historia-036-coronacion-del-muro-libre.md. No va a la vez que la 032-1 ni la 032-2.
-- Desbloquea: 035, 038
+- Depende de: production/stories/terraformacion/historia-030-2b-terminar-la-subida.md, production/stories/terraformacion/historia-031-cancelar-la-edicion-de-un-muro.md, production/stories/terraformacion/historia-036-coronacion-del-muro-libre.md. No va a la vez que la 032-1 ni la 032-2.
+- Desbloquea: 035, 038-1
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

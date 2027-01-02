@@ -42,7 +42,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-030-1-pedir-subir-un-muro.md (y la 028, por el talud simétrico). No va a la vez que la 030-2 ni la 033.
+- Depende de: production/stories/terraformacion/historia-030-1-pedir-subir-un-muro.md (y la 028, por el talud simétrico). No va a la vez que la 030-2a, 030-2b ni la 033.
 - Desbloquea: 032-2
 
 ## Definición de hecho (copiada de CLAUDE.md)
