@@ -1,63 +1,67 @@
 # Revisión previa: r1372-pasarelas-046 (caminos 046)
 
-> Revisión independiente de solo lectura, sesión `r1375-revision-046`, 2027-01-01. Diff `main...sesion/r1372-pasarelas-046`, 4 commits.
+> Revisión independiente de solo lectura, sesión `r1383-revision-046`, 2027-01-02. Segunda ronda: diff `main...sesion/r1372-pasarelas-046`, sobre todo lo posterior a `67abfdbe8`. La primera fue de `r1375-revision-046` (2027-01-01; su texto está en el historial de este archivo).
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 3
+Hallazgos abiertos: 4
 Deuda solucionable pendiente: 0
-Commit revisado: 67abfdbe8324559b6b21c2825f5eed85e43009c2
+Commit revisado: b9eeea2c3
 
-El arreglo hace lo que promete: los bordes quedan apoyados y la tierra no pasa del tablero. El problema es su precio. Se pierden más segundos caminos de los que dice la ficha, sobre todo al dibujar en pausa, y el usuario decidiría la `[PREGUNTA]` con cifras equivocadas.
+El código hace lo que promete y no le he encontrado fallos: el segundo camino ya no se pierde, y el orden, el guardado y las cancelaciones no cambian el resultado. Los cuatro hallazgos son de la ficha y de un test. El primero importa porque el usuario decidiría la `[PREGUNTA]` con un alcance equivocado.
+
+## Primera ronda
+M1 (segundos caminos perdidos), m1 (cifras del escalón) y m2 (TD-497): cerrados.
 
 ## Cómo se ha medido
-Con una sonda temporal, fuera del repositorio, que usa las órdenes de la sesión, como `FootbridgeAsDrawnTests`, sobre `main` y sobre la rama: tableros de 4, 6, 8 y 12 m, 4 posiciones en la rejilla, 6 direcciones, caída a lo largo de 0 a 26 % y lateral de 0 a 20 %.
+Sonda temporal fuera del repositorio, con las órdenes de la sesión, sobre `main`, `67abfdbe8` y la rama. 180 casos: tableros de 4, 6 y 8 m, 4 posiciones, 3 direcciones y 5 laderas (0, 10 y 20 % a lo largo; 10 y 20 % también de través).
 
 ## Hallazgos
 
-### M1 (medio, abierto): el segundo camino se pierde en más casos que los de la ficha
-La ficha lo limita a pasarelas de 8 m en oblicuo **y** con caída lateral. También pasa alineadas, sin caída lateral y en llano. Casos que `main` acepta y la rama rechaza:
+### N1 (medio, abierto): la excepción a la regla 4 abarca más de lo que dice la ficha
+Ficha, línea 62. La excepción hace falta: en pausa, ninguna de las dos vistas previas sabe de la otra orden, así que no basta con aplicarla cuando ya hay obra en el otro extremo. Pero la ficha no dice bien su alcance:
+- **Longitud:** no es «hasta unos 18 m». Llega a 19,25 m alineada, 20,75 m a 15°, 23,5 m a 30° y 27,75 m a 45° (`AccessRamp.cs:35`, 4 celdas por eje).
+- **Cuánto queda sin comparar** del trabajo que se muestra, en un camino de 16 m, con la preparación de acopios que ya se excluía: de media entre el 48 y el 62 % según tablero y ladera, y hasta el 73 %. En `main`: 0 % en llano, 12-18 % de media en ladera y 31 % como máximo.
+- **Cuándo:** en todo camino que sale de una pasarela así, aunque en el otro extremo no haya ninguno (`AccessRamp.cs:625`).
+- **Consecuencia:** si otra obra cambia el terreno de esas celdas entre la vista previa y la orden, el camino se acepta con otro trabajo sin avisar. Clases y motivos sí se comparan.
 
-| Tablero | En pausa (las dos órdenes en el mismo paso) | Segunda orden un paso después de la primera |
+**Arreglo:** poner estas cifras en la `[PREGUNTA]`. La decide el usuario.
+
+### N2 (menor, abierto): la tierra compartida se cobra dos veces, y la ficha no da cifras
+Dando las dos órdenes en pausa, la suma de sus trabajos supera a la de un solo plano con los dos caminos:
+
+| Tablero | Media | Máximo |
 |---|---|---|
-| 4 m | 8 de 22 | 4 de 12 |
-| 6 m | **160 de 258** | 8 de 56 |
-| 8 m | 58 de 392 | 26 de 270 |
-| 12 m | 0 de 432 | 0 de 96 |
+| 4 m | 3,7 % | 23,5 % |
+| 6 m | 1,5 % | 13,8 % |
+| 8 m | 0,3 % | 6,0 % |
 
-- **En pausa es donde importa.** El jugador dibuja los dos caminos, ambos salen válidos en la vista previa y al reanudar el segundo se rechaza (`ResultChanged`); tiene que volver a dibujarlo. Con 6 m pasa en 18 de 24 casos en llano. Con 8 m: 2 de 144 sin caída lateral, 16 de 142 al 10 % y 40 de 106 al 20 %.
-- **Con el juego en marcha afecta poco.** En todos los casos perdidos, la misma orden se acepta un paso después (60 s de juego). Construyendo uno tras otro no se pierde ninguno (576 de 576).
-- **Nuevo en la rama:** 24 órdenes con la vista previa válida se rechazan al aplicarse un paso después; en `main`, ninguna.
-- Los dos caminos en un solo plan se aceptan siempre (48 de 48). `main` ya rechazaba en pausa muchos casos de 4 y 6 m (410 y 174 de 432): la rama lo agrava, no lo crea.
+En `main` es 0 en los casos que se construyen. El relleno pedido se repite igual (hasta 27 % con 4 m). Hoy no se gasta de más: cada celda solo recibe lo que le falta (`ApplySegmentHandler.LeftToGo`). Pero el trabajo de la segunda orden queda fijado al crearla, y los colonos lo harían dos veces.
+**Arreglo:** poner las cifras en la ficha y ampliar «Sin efecto hoy, a vigilar» (línea 64) al trabajo, con la historia en que los colonos hagan las obras como disparador.
 
-**Causa:** el relleno ancho del primer extremo (`AccessRamp.cs:109`) ocupa celdas que necesita el segundo. La vuelta al relleno estrecho (`AccessRamp.cs:576-586`) solo actúa sobre la orden que se evalúa; la primera ya está puesta.
-**No sobra relleno:** en los 36 casos perdidos en pausa con escalón medido, `main` deja de 0,136 a 0,211 m. Es una elección real entre escalón y orden simultánea.
-**Arreglo:** corregir la ficha y la `[PREGUNTA]` con esta tabla, y que la decida el usuario antes de integrar. Si elige conservar los bordes, cambiar CA-H046-3 y convertir el test saltado en uno que fije lo aceptado (uno tras otro, y los dos en un plan). Si no, hay que evitar el solape en tableros de menos de 12 m.
+### N3 (menor, abierto): se pierden algunos segundos caminos en el mismo extremo
+Con la primera obra hecha, en 360 casos (segundo camino a 45° o 90°), `main` construye 174 y la rama 169: se pierden 23 y se ganan 18. Viene de la primera versión; lo posterior a `67abfdbe8` no lo cambia. Ejemplo: tablero de 4 m, extremo en 25 000/33 000, dirección 866/500, caída del 10 %, segundo camino a 45°. No incumple CA-H046-3, que habla de un camino por extremo, pero la ficha no lo dice.
+**Arreglo:** ponerlo en la ficha. Destino: caminos 042d, cuyos criterios 6 y 9 tratan este caso; la principal añade allí la cifra de partida.
 
-### m1 (menor, abierto): las cifras del escalón que queda son cortas
-La ficha da como máximo 0,054 m al 26 % y 0,052 m al 20 % con 10 % lateral. En otras posiciones hay 0,063 m al 20 % con 10 % lateral (extremo en 24 000/24 000, dirección 966/259) y 0,088 m al 20 % con 20 % lateral, por encima de los 0,08 m que admite el test. En esos dos casos el escalón es el mismo que en `main`: no empeora, pero tampoco mejora.
-**Arreglo:** poner esas cifras en la ficha y en el comentario de `BorderFaults`.
+### N4 (menor, abierto): CA-H046-2 está marcado sin excepción, y ningún test la fija
+El criterio dice «en ningún punto», pero la línea 63 de la ficha admite hasta 4 mm de tierra sobre el tablero (4 m, 20 % de través, en pausa). El test no mide los bordes con esa caída (`FootbridgeAsDrawnTests.cs:209`), así que podría crecer sin que nada avise. Los 4 mm son de la ficha: no los he medido.
+**Arreglo:** citar la excepción en CA-H046-2 y comprobar en ese test que la tierra no pasa del tablero más de un límite menor que los 10 mm que sube el dibujo.
 
-### m2 (menor, abierto): la ficha dice que toda la deuda es de CARPETA
-`comprobar-deuda.ps1` da una EXACTA: TD-497 (`RoadPlanEvaluator.cs`, esfuerzo M, ya con la historia herramientas-de-trazado 090). No hay que pagarla aquí; solo corregir la frase.
+## Lo que se pidió mirar
+- **Determinismo:** en los 180 casos, el suelo final es idéntico dando antes el extremo alto o el bajo. Las celdas compartidas dependen solo de la geometría y van ordenadas. `comprobar-premisas.ps1`: limpio. SimCli `--seed 1 --days 1`: día 1 12:00 = `535b9d6f9013378b`, sin cambio (esa partida no construye pasarelas).
+- **Vista previa y orden:** mismo código. La rama prueba que la vista sobre la captura y sobre el estado dan la misma huella. En mis casos, ninguna de las dos órdenes en pausa se rechaza.
+- **Cancelar o borrar una:** dando las dos órdenes y el borrado en el mismo paso, el suelo queda idéntico al de construir solo la otra (360 de 360). Borrando 0, 1 o 30 pasos después no queda ninguna obra a medias ni crece el escalón del otro extremo; lo ya excavado se queda, como en `main`.
+- **Guardado a medias:** guardar y cargar entre las dos órdenes, o con las dos dadas, da el mismo hash, la misma vista previa y el mismo resultado (180 casos, guardando en dos momentos).
+- **Un solo plano frente a dos órdenes:** el suelo puede diferir (32 de 180 casos, hasta 1,17 m). La diferencia entre un plano y dos obras seguidas ya existía en `main` (hasta 0,77 m). No he mirado en qué celdas.
 
-## Tierra y tablero
-- Bordes, construyendo uno tras otro (576 casos): peor escalón de 0,211 a 0,088 m; por encima de 0,05 m en el extremo alto, de 312 a 28 casos; en el bajo, de 228 a 0.
-- La tierra pasa del tablero como mucho 0,8 mm en todo su ancho, igual que en `main` y dentro del redondeo de 1 mm.
-- Dos caminos en el mismo extremo, uno tras otro (288 casos): la rama acepta 36 que `main` rechazaba y rechaza 8 que aceptaba.
-
-## Determinismo y hash
-- `IsRefused` solo lee, y la vista previa y la orden pasan por el mismo código. Sin azar, reloj ni recorridos de diccionarios nuevos. `comprobar-premisas.ps1`: limpio.
-- SimCli `--seed 1 --days 1`: día 1 12:00 = `535b9d6f9013378b`, sin cambio. Esa partida no construye pasarelas, así que no prueba el relleno nuevo; lo cubren los tests de `Roads`.
-- Coste: una evaluación más de terraformación por trozo con pasarela (dos si vuelve al estrecho). No medido.
-
-## Tests que cambian (`comprobar-tests-aflojados.ps1`)
-- **Línea base de tamaños:** las dos cifras bajan (780 a 778 y 39 a 33). Más estricta.
-- **CA-H042b-3:** admite media anchura más solo hacia los lados; a lo largo del tablero el límite no cambia. Lo exige CA-H046-1. Justificado.
-- **Test saltado:** `AcrossAHillside_BothRoadsAreGivenAtOnce` cubre un solo caso, y el test de los bordes deja fuera la orden simultánea con caída lateral. Ninguno prueba 6 m ni la pausa: por eso no se vio M1.
-- Tolerancia de 0,08 m: la que ya se usaba en el eje al 26 %, ahora también al 20 % con caída lateral (ver m1).
+## Tests que cambian
+`comprobar-tests-aflojados.ps1` solo avisa de la línea base de tamaños, que baja (780 a 778 y 39 a 33). Neto: 11 aserciones y 38 casos más. La excepción de 4 m con 20 % de través un paso después está explicada en el test y en la ficha.
 
 ## Pruebas pasadas en el commit revisado (Release)
-`Roads` rápidas 1967 y lentas 258; `Architecture` 590. Sin fallos. `comprobar-historia.ps1` y `validar-docs.ps1`: sin problemas.
+`Roads` y `Architecture` enteras, y las rápidas de `Terraforming` y `Session`: 4330 pasan, 0 fallan, 1 saltada (ajena). Build sin warnings. `comprobar-historia.ps1` y `validar-docs.ps1`: sin problemas. No he repetido las lentas de `Terraforming`, `Session` y `SimCli`, que la ficha da en verde.
 
-## Pendiente, no es hallazgo
-CA-H046-4: captura del extremo alto, que revisa el usuario.
+## Apuntado, no es hallazgo
+- CA-H046-4: captura del extremo alto, que revisa el usuario.
+- La `[PREGUNTA]` de la regla 4, una vez corregida (N1).
+- Reserva doble de tierra: sin efecto hasta que las obras reserven (`ReserveEarth.cs`); el disparador está en la ficha.
+- TD-497 (EXACTA, esfuerzo M): ya tiene historia, herramientas-de-trazado 090.
+- Conflicto con `main` solo en la ficha 042d: vale borrar la nota CA-H042d-10, porque la rama ya lo cumple.

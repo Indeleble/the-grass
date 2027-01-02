@@ -24,6 +24,8 @@ Añadidos por la revisión previa de la 043 (`production/informes/revisiones/pre
 
 - [ ] CA-H042d-9 (PJ-11; pérdida aceptada por el usuario el 2027-01-01 hasta esta historia): los criterios 2 y 6 se prueban también con los extremos a la altura de `default_footbridge_end_height_m` (0,5 m), y el 6 también en el extremo alto al 10 %. De partida, dos caminos en el extremo alto a 0,5 m con la primera obra hecha (320 parejas por caída), construidas antes → tras la 043: 183 → 145 (10 %), 147 → 69 (20 %), 126 → 31 (26 %, tierra máxima 0,217 → 0,259 m). Vuelven a construirse las 46 parejas buenas perdidas (29 al 10 %, 17 al 20 %). Ejemplo al 10 %: nodo (24000, 33000), tablero a 30°, un camino recto hacia atrás (180°) y el segundo a 135°. Con un solo camino al 26 % queda un escalón de 0,076 m.
 
+- [ ] CA-H042d-10 (de la 046): vuelven a construirse los segundos caminos en el mismo extremo que la 046 dejó de construir, sin volver al escalón en los bordes. De partida, con la primera obra hecha, 360 casos con el segundo camino a 45° o 90° (tableros de 4, 6 y 8 m): antes de la 046 se construían 174 y ahora 169; se pierden 23 y se ganan 18. Ejemplo: tablero de 4 m, extremo en (25000, 33000), dirección (866, 500), caída del 10 %, segundo camino a 45°. Medido en `production/informes/revisiones/previa-r1372-pasarelas-046.md` (N3).
+
 El CA-H042d-7 (tierra sobre el borde del tablero a 30° con un camino por extremo) se retira: lo ha cerrado la 043.
 
 ## Fallo esperado
