@@ -38,6 +38,10 @@ public sealed class FootbridgeAsDrawnTests
     // Story 045: how much of the top of the deck must show over the ground, in metres.
     private const double LeastClearance = 0.009;
 
+    // Story 046: where the ground falls 20 % across a deck of 4 m and both roads are ordered in pause, their banks meet up
+    // to 3.5 mm over it. It has to stay well under the lift of the drawing, which hides it.
+    private const double EarthOverAShortDeck = 0.005;
+
     private const int CellMm = 2_000;
 
     private static readonly LoadedContent Content = BaseGameContent.LoadWithPresentation(DataFolderTests.Find());
@@ -205,8 +209,10 @@ public sealed class FootbridgeAsDrawnTests
 
         drawn.Run(StepsToShape);
 
-        // The step that stays where the ground falls 20 % across is that of a single road: see BorderFaults.
-        return drawn.Slope.AcrossPerM > 1_000 ? [] : drawn.BorderFaults(hasLower: true);
+        // The step that stays where the ground falls 20 % across is that of a single road: see BorderTolerance.
+        return drawn.Slope.AcrossPerM > 1_000
+            ? drawn.EarthOverTheDeck()
+            : drawn.EarthOverTheDeck().Concat(drawn.BorderFaults(hasLower: true));
     }
 
     private static DrawnFootbridge WithBothAccesses(DrawnFootbridge drawn, AccessOrder order)
@@ -273,6 +279,7 @@ public sealed class FootbridgeAsDrawnTests
         private readonly int _deckMm;
         private readonly RoadSection _deck;
         private int _ordered;
+        private PublishedRoadNetwork? _drawn;
 
         public DrawnFootbridge(Mm2 end, Mm2 way, Slope slope, int deckMm = DeckMm)
         {
@@ -359,6 +366,23 @@ public sealed class FootbridgeAsDrawnTests
             }
         }
 
+        // All over the deck, its borders too, without the lift of the drawing.
+        public IEnumerable<string> EarthOverTheDeck()
+        {
+            var lift = Shape.DeckLiftMm / 1_000.0;
+            var (near, far) = DrawnEnds();
+            var half = _deck.WidthMm / 2;
+            var over = (
+                from distance in Enumerable.Range(0, (_deckMm / 100) + 1).Select(step => step * 100)
+                from across in Enumerable.Range(0, 13).Select(step => (step * half / 6) - half)
+                let point = At(At(_end, _way, distance), new(-_way.Z, _way.X), across)
+                select GroundAt(point) - (near + ((far - near) * distance / _deckMm) - lift)).Max();
+            if (over > (_deckMm == 4_000 && Slope.AcrossPerM == 2_000 ? EarthOverAShortDeck : Rounding))
+            {
+                yield return $"the ground is {over:F4} m over the deck";
+            }
+        }
+
         public IEnumerable<string> Faults(bool hasLower)
         {
             var lift = Shape.DeckLiftMm / 1_000.0;
@@ -388,15 +412,14 @@ public sealed class FootbridgeAsDrawnTests
         // The top of the mesh at each end, from the network the view was given last.
         private (double Near, double Far) DrawnEnds()
         {
-            PublishedRoadNetwork? network = null;
             while (_session.View.TryTakeNext(out var publication))
             {
-                network = publication.Shared<PublishedRoadNetwork>().ToArray().LastOrDefault() ?? network;
+                _drawn = publication.Shared<PublishedRoadNetwork>().ToArray().LastOrDefault() ?? _drawn;
                 _session.View.Release(publication);
             }
 
-            Assert.NotNull(network);
-            var vertices = Assert.Single(FootbridgeMesh.Of(network, _deck.TypeId, Shape, _ => float.MaxValue)).Vertices;
+            Assert.NotNull(_drawn);
+            var vertices = Assert.Single(FootbridgeMesh.Of(_drawn, _deck.TypeId, Shape, _ => float.MaxValue)).Vertices;
             double TopAt(Mm2 end) => vertices
                 .Where(vertex => Math.Pow(vertex.X - (end.X / 1_000.0), 2) + Math.Pow(vertex.Z - (end.Z / 1_000.0), 2) < 4)
                 .Max(vertex => vertex.Y);
