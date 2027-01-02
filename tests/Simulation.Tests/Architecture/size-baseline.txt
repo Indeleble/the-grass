@@ -42,7 +42,7 @@ class-lines TheGrass.Simulation.World.Terraforming.WorkOrderValidation 358
 class-lines TheGrass.Simulation.World.Terraforming.WorkOrders 1226
 class-lines TheGrass.Simulation.World.Terrain.TerrainGrid 543
 class-lines TheGrass.WaterGpu.GpuWaterChannels 305
-class-lines TheGrass.WaterGpu.GpuWaterSolver 394
+class-lines TheGrass.WaterGpu.GpuWaterSolver 363
 method-lines TheGrass.Content.CameraBinding.Typed(SourceEntry, ICollection<ContentError>) 31
 method-lines TheGrass.Content.DrawingToolBinding.DrawingRules.TrenchErrors(FileReport, JsonNode) 36
 method-lines TheGrass.Content.DrawingToolBinding.Typed(SourceEntry, ICollection<ContentError>) 33
@@ -210,7 +210,6 @@ method-lines TheGrass.Simulation.World.Terraforming.WorkOrders.Create(ReadOnlySp
 method-lines TheGrass.Simulation.World.Terraforming.WorkOrders.StillPublishesExcavations(ImmutableArray<PublishedExcavation>) 31
 method-lines TheGrass.WaterGpu.GpuWaterChannels.UploadLoadedFlows() 31
 method-lines TheGrass.WaterGpu.GpuWaterSolver..ctor(GridShape, IReadOnlyList<Elevation>, WaterSolverParameters) 34
-method-lines TheGrass.WaterGpu.GpuWaterSolver.BeginStep(long, WaterStepInput, int) 32
 parameters TheGrass.Content.ContentLoader..ctor(string, IReadOnlyList<TableBinding>, IReadOnlyList<ICrossValidator>, IReadOnlyList<SourcedLayer>?, IReadOnlyList<ParameterBinding>?) 5
 parameters TheGrass.Content.LinkedSchema..ctor(ContentFile, bool, IReadOnlyList<ContentError>, IReadOnlyList<string>, IReadOnlyList<(string File, int Line)>, IReadOnlyList<string>) 6
 parameters TheGrass.Content.MapGenerationRules.Values.Below(string, string, double, string, string[]) 5

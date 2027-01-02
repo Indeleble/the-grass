@@ -13,6 +13,45 @@ namespace TheGrass.WaterGpu;
 /// <summary>What the sources of a step served, and the cell sums of its inputs that overflowed int32.</summary>
 internal sealed record GpuServedWater(int[] Withdrawals, int[] Transfers, uint Overflows);
 
+/// <summary>What the GPU solver refuses before anything changes.</summary>
+internal static class GpuWaterLimits
+{
+    // The one climate region of the valley (StormRain.ValleyRegion of the twin, which is internal to Simulation).
+    private const int ValleyRegion = 0;
+
+    public static void ThrowIfUnsupported(WaterStepInput input)
+    {
+        if (input.Rain.Any(rain => rain.Region != ValleyRegion))
+        {
+            throw new NotSupportedException("The GPU only takes the rain of the one climate region of the valley.");
+        }
+
+        // Ignoring its soil work would lose water too: it would neither enter the map nor be missed (hydrology 039c
+        // brings it).
+        if (HasSoilWork(input))
+        {
+            throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");
+        }
+    }
+
+    // Water crosses at most one face per substep: within a period no longer than a chunk it cannot leave the
+    // chunks around the ones that held it. The same check and error as the twin (rule 6 of the activation).
+    public static void ThrowIfWaterCouldOutrunTheActiveChunks(GridShape shape, WaterSolverParameters parameters)
+    {
+        var period = parameters.ActivationPeriodSubsteps;
+        if (period < 1 || period > shape.ChunkSideCells)
+        {
+            throw new ArgumentException(
+                $"An activation period of {period} substeps does not fit chunks of {shape.ChunkSideCells} cells.",
+                nameof(parameters));
+        }
+    }
+
+    private static bool HasSoilWork(WaterStepInput input) =>
+        input.SoilGround is not null || input.SoilSubstep is not null || input.Storm is not null
+        || input.SoilAdditions.Count > 0 || input.PercolationFactorsQ16.Count > 0;
+}
+
 /// <summary>
 /// The water solver on the main rendering device of Godot (ADR-0001 D2 and D13). It holds the working copy only:
 /// no rules, no parameters of its own, no decisions. The state it exports is the state it was loaded with
@@ -21,9 +60,6 @@ internal sealed record GpuServedWater(int[] Withdrawals, int[] Transfers, uint O
 /// </summary>
 public sealed class GpuWaterSolver : IWaterSolver
 {
-    // The one climate region of the valley (StormRain.ValleyRegion of the twin, which is internal to Simulation).
-    private const int ValleyRegion = 0;
-
     private readonly GridShape _shape;
     private readonly GpuWaterBed _bed;
     private readonly GpuWaterBuffers _buffers;
@@ -55,7 +91,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         ArgumentNullException.ThrowIfNull(bed);
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentOutOfRangeException.ThrowIfNotEqual(bed.Count, shape.CellCount, nameof(bed));
-        ThrowIfWaterCouldOutrunTheActiveChunks(shape, parameters);
+        GpuWaterLimits.ThrowIfWaterCouldOutrunTheActiveChunks(shape, parameters);
 
         _shape = shape;
         _bed = new GpuWaterBed(bed);
@@ -164,19 +200,8 @@ public sealed class GpuWaterSolver : IWaterSolver
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(substeps);
         ThrowIfFailed();
         ThrowIfMidStep();
-        if (input.Rain.Any(rain => rain.Region != ValleyRegion))
-        {
-            throw new NotSupportedException("The GPU only takes the rain of the one climate region of the valley.");
-        }
-
+        GpuWaterLimits.ThrowIfUnsupported(input);
         _channels.ThrowIfUnsupported(input.ChannelEdits);
-
-        // Ignoring its soil work would lose water too: it would neither enter the map nor be missed (hydrology 039c
-        // brings it).
-        if (HasSoilWork(input))
-        {
-            throw new NotSupportedException("The GPU solver has no soil moisture yet: use the twin for a map with it.");
-        }
 
         // Every cell before anything changes, as the twin. Arrivals that overflow a cell are only flagged later, by
         // the summary of the step (sources-overflow).
@@ -348,10 +373,6 @@ public sealed class GpuWaterSolver : IWaterSolver
         _buffers.Dispose();
     }
 
-    private static bool HasSoilWork(WaterStepInput input) =>
-        input.SoilGround is not null || input.SoilSubstep is not null || input.Storm is not null
-        || input.SoilAdditions.Count > 0 || input.PercolationFactorsQ16.Count > 0;
-
     // Every rejection of the input has come before. The bed goes first, as in the twin, so that it follows the
     // terrain whatever happens next (TD-489).
     private void StartOnTheGpu(long worldStep, WaterStepInput input, int substeps, (int Cell, int Units)[] edits)
@@ -448,19 +469,6 @@ public sealed class GpuWaterSolver : IWaterSolver
         ?? throw new NotSupportedException(
             "The water needs a GPU with compute shaders (Vulkan or Direct3D 12): this renderer has no rendering "
             + "device. Start the game with the Forward+ or Mobile renderer on a GPU that supports them.");
-
-    // Water crosses at most one face per substep: within a period no longer than a chunk it cannot leave the
-    // chunks around the ones that held it. The same check and error as the twin (rule 6 of the activation).
-    private static void ThrowIfWaterCouldOutrunTheActiveChunks(GridShape shape, WaterSolverParameters parameters)
-    {
-        var period = parameters.ActivationPeriodSubsteps;
-        if (period < 1 || period > shape.ChunkSideCells)
-        {
-            throw new ArgumentException(
-                $"An activation period of {period} substeps does not fit chunks of {shape.ChunkSideCells} cells.",
-                nameof(parameters));
-        }
-    }
 
     private void ThrowIfMidStep()
     {
