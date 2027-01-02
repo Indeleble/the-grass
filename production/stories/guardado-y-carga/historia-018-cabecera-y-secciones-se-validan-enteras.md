@@ -27,7 +27,7 @@
 - [x] CA-H018-2 (TD-373): `ReadHeader` de una cabecera con hash correcto y `Step` < 0, `MapSideCells` ≤ 0 o `WorldStepSeconds` ≤ 0 lanza `InvalidDataException` con el campo en el mensaje; un caso por campo (fallo inicial: devuelve la cabecera). La cabecera mala de estos casos se escribe a mano en el test, porque `Write` ya la rechaza (CA-H018-1).
 - [x] CA-H018-3 (TD-403): `Restore` de una sección con un byte de más tras lo que lee `ImportState` lanza `InvalidDataException` que nombra el sistema, y la carga acaba `Damaged` con `Section` = ese sistema (fallo inicial: carga y solo falla el hash, o carga).
 - [x] CA-H018-4: todas las pruebas de ida y vuelta existentes (`SavableStateContractTests`, `ContinuityTests`, `SaveFileLayoutTests`) siguen en verde: ningún `ImportState` actual deja bytes sin leer. Si alguno los deja, se corrige en esta historia y se anota.
-- [ ] CA-H018-5: hash del día 1 sin cambios (`b8dd4e089ab7259d` a las 12:00).
+- [x] CA-H018-5: hash del día 1 sin cambios: `535b9d6f9013378b` a las 12:00, igual que `main` (ver «Revisión de criterios»), comprobado con la cadena entera en `17a36f814`.
 
 ## Archivos
 Producción (contados contra `main` el 2026-12-21, 3 de 5):

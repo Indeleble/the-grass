@@ -20,7 +20,7 @@
 - [x] CA-H020-1: `StateSectionSet` lleva el `StateHash` de su frontera, igual al `ComputeHash()` del mundo en ese momento, en los modos `Frozen` y `Background`.
 - [x] CA-H020-2: en `Background`, si el mundo avanza un paso entre la copia y la serialización, el hash sigue siendo el de la copia; un archivo escrito con él carga con estado `Loaded`.
 - [x] CA-H020-3: la combinación del hash total está escrita una sola vez y la usan `StateHasher` y el guardado.
-- [ ] CA-H020-4: el hash de la partida no cambia (día 1 12:00 igual que `main`).
+- [x] CA-H020-4: el hash de la partida no cambia (día 1 12:00 igual que `main`: `535b9d6f9013378b`, comprobado con la cadena entera en `17a36f814`).
 
 ## Archivos
 Contados sobre el código (2027-01-02), 2 de producción (`src/Simulation/`):
