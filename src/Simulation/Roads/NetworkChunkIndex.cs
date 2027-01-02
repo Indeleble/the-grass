@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using TheGrass.Simulation.Geometry;
 using TheGrass.Simulation.Indexing;
 
-namespace TheGrass.Simulation.Geometry;
+namespace TheGrass.Simulation.Roads;
 
 /// <summary>
 /// Derived index from a chunk to the stretches of the network whose axis touches it (ADR-0015 D1,

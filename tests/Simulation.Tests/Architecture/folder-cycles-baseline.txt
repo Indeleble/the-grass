@@ -15,7 +15,6 @@ Simulation GameStatus -> Publication 1
 Simulation GameStatus -> Saving 1
 Simulation GameStatus -> Session 1
 Simulation GameStatus -> World/Terrain 2
-Simulation Geometry -> Indexing 1
 Simulation Geometry -> World/Terrain 4
 Simulation HydraulicWorks -> Commands 4
 Simulation HydraulicWorks -> Entities 3
@@ -57,7 +56,8 @@ Simulation Resources -> Saving 1
 Simulation Resources -> World/Terrain 9
 Simulation Roads -> Commands 11
 Simulation Roads -> Entities 4
-Simulation Roads -> Geometry 56
+Simulation Roads -> Geometry 57
+Simulation Roads -> Indexing 1
 Simulation Roads -> Loop 4
 Simulation Roads -> Preview 14
 Simulation Roads -> Publication 2
