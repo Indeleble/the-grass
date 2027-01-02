@@ -23,6 +23,8 @@ internal static class SplitCases
     private const int ReadDelaySteps = 4;
     private const int SheetEvery = 4;
     private const int EditStep = 10;
+    private const int EditedX = 8;
+    private const int EditedZ = 12;
     private const int MillisecondsToEnd = 60_000;
 
     // Long enough for a wait that does not block to have returned.
@@ -198,7 +200,133 @@ internal static class SplitCases
         var ran = split.Port.Pump(int.MaxValue);
 
         return ran != 0 ? $"{ran} old substeps ran after the load"
-            : HarnessCases.Difference(valley.Start, split.Solver.ExportState(), "loaded with work queued");
+            : HarnessCases.Difference(valley.Start, split.Solver.ExportState(), "loaded with work queued")
+                ?? AllOf(
+                    RejectedLoad(valley, new WaterState(new GridShape(8, 8, 8)), "another grid"),
+                    RejectedLoad(valley, TooDeepForTheEdit(valley), "too much water for the edited bed"),
+                    LoadKeepsTheQueuedEdits(valley), LoadKeepsTheEditsAfterAFailure(valley), RejectedInput(valley));
+    }
+
+    private static string? AllOf(params string?[] outcomes) =>
+        outcomes.All(outcome => outcome is null) ? null : string.Join("; ", outcomes.OfType<string>());
+
+    // A rejected load changes nothing: neither the step half way nor the ones queued.
+    private static string? RejectedLoad(CoreValley valley, WaterState state, string what)
+    {
+        using var whole = new Game(valley, splits: false);
+        using var split = new Game(valley, splits: true);
+        whole.Queue(1, EditStep);
+        split.Queue(1, EditStep);
+        split.Port.Pump(1);
+        if (!Throws<ArgumentException>(() => split.Solver.Load(state)))
+        {
+            return $"a load of {what} was not rejected";
+        }
+
+        var saving = Task.Run(split.Solver.ExportState);
+
+        return !split.PumpUntil(saving) ? "the save after a rejected load never ended"
+            : HarnessCases.Difference(whole.Solver.ExportState(), saving.Result, $"after rejecting {what}");
+    }
+
+    // It fits the bed without the edit of the step queued: a load is checked against the bed it will have.
+    private static WaterState TooDeepForTheEdit(CoreValley valley)
+    {
+        var state = new WaterState(valley.Shape);
+        state.SetWater(EditedCell(valley), int.MaxValue - 600_000);
+
+        return state;
+    }
+
+    // TD-489: the terrain keeps the edits of the steps dropped, so the bed does too; the ditch is hung from it.
+    private static string? LoadKeepsTheQueuedEdits(CoreValley valley)
+    {
+        using var whole = new Game(valley, splits: false);
+        using var split = new Game(valley, splits: true);
+        foreach (var game in (Game[])[whole, split])
+        {
+            game.Queue(1, EditStep);
+            game.Port.Pump(1);
+            game.Solver.Load(valley.Start);
+        }
+
+        return AfterTheLoad(valley, whole.Solver, split.Solver, () => split.Port.Pump(int.MaxValue), "queued edits");
+    }
+
+    // The same when the step before the edit fails: the queue it drops keeps its edits for the load.
+    private static string? LoadKeepsTheEditsAfterAFailure(CoreValley valley)
+    {
+        using var whole = new Game(valley, splits: false);
+        whole.Queue(1, EditStep);
+        whole.Solver.Load(valley.Start);
+
+        var fails = true;
+        var thread = new GpuRenderThread();
+        var gpu = thread.Run(() => new GpuWaterSolver(valley.Shape, valley.Bed, valley.Parameters)
+        {
+            AfterSources = () =>
+            {
+                if (fails)
+                {
+                    throw new InvalidOperationException("The sources failed.");
+                }
+            },
+        });
+        using var solver = new RenderThreadWaterSolver(thread, gpu, splitsSteps: true);
+        solver.Load(valley.Start);
+        solver.BeginStep(1, InputOf(valley, 1), 2);
+        solver.BeginStep(EditStep, InputOf(valley, EditStep), 2);
+        Pump();
+        if (!Throws<InvalidOperationException>(() => solver.ExportState()))
+        {
+            return "the failing step did not fail";
+        }
+
+        fails = false;
+        solver.Load(valley.Start);
+
+        return AfterTheLoad(valley, whole.Solver, solver, Pump, "edits queued behind a failure");
+
+        void Pump() => thread.Run(() => GpuWaterPort.PumpFrame(solver, int.MaxValue, 1));
+    }
+
+    private static string? AfterTheLoad(
+        CoreValley valley, IWaterSolver whole, IWaterSolver split, Action pump, string what)
+    {
+        const long Next = EditStep + 1;
+        var substeps = valley.SubstepsAfter(valley.Start);
+        var ditch = ChannelWaterMaps.East(valley, EditedX, EditedZ);
+        var input = InputOf(valley, Next) with
+        {
+            Deposits = [new WaterDeposit(EditedCell(valley), 50_000)],
+            ChannelEdits = [new ChannelEdit(ditch, new ChannelFace(50, 3_000, 200, 1_000, false))],
+        };
+        whole.BeginStep(Next, input, substeps);
+        whole.Advance(int.MaxValue);
+        split.BeginStep(Next, input, substeps);
+        pump();
+
+        return HarnessCases.Difference(whole.ExportState(), split.ExportState(), $"a load with {what}");
+    }
+
+    // What a load keeps has to fit the GPU: an input it cannot take is refused at once and never queued.
+    private static string? RejectedInput(CoreValley valley)
+    {
+        using var split = new Game(valley, splits: true);
+        var beyond = new CellIndex(valley.Shape.CellCount);
+        foreach (var input in new WaterStepInput[]
+            {
+                new() { ElevationEdits = [new BedElevationEdit(beyond, new Elevation(0))] },
+                new() { ElevationEdits = [new BedElevationEdit(EditedCell(valley), new Elevation(int.MaxValue))] },
+            })
+        {
+            if (!Throws<ArgumentOutOfRangeException>(() => split.Solver.BeginStep(1, input, 2)))
+            {
+                return "an input the GPU cannot take was queued";
+            }
+        }
+
+        return split.Port.Pump(1) == 0 ? null : "a rejected input ran";
     }
 
     // CA-HID046-6: a substep that fails in the pump reaches whoever waits and every call after it, until a load.
@@ -316,6 +444,8 @@ internal static class SplitCases
         }
     }
 
+    private static CellIndex EditedCell(CoreValley valley) => valley.Cell(EditedX, EditedZ);
+
     private static bool Ends(Task task) => ((IAsyncResult)task).AsyncWaitHandle.WaitOne(MillisecondsToEnd);
 
     private static bool Throws<T>(Action call)
@@ -339,7 +469,7 @@ internal static class SplitCases
         RiverInflows = [new WaterDeposit(valley.Cell(3, 1), 4_000), new WaterDeposit(valley.Cell(20, 1), 2_500)],
         Rain = step % 5 == 0 ? [new RegionalRain(0, 40)] : [],
         Withdrawals = [new WaterWithdrawal(valley.Cell(4, 2), 0, step, 900)],
-        ElevationEdits = step == EditStep ? [new BedElevationEdit(valley.Cell(8, 12), new Elevation(200_000))] : [],
+        ElevationEdits = step == EditStep ? [new BedElevationEdit(EditedCell(valley), new Elevation(200_000))] : [],
         Outlets = CoreValley.EastColumn(valley.Shape),
     };
 
