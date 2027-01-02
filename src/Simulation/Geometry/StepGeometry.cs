@@ -16,7 +16,8 @@ public enum StepDirection
 }
 
 /// <summary>
-/// Which faces carry a wall. Each cell owns its east and south faces; east is +X and south is +Z (ADR-0008 D4).
+/// Which faces carry a wall: the finished walls and the rock faces, as both cut a step (ADR-0014 D2). Each cell owns
+/// its east and south faces; east is +X and south is +Z (ADR-0008 D4).
 /// </summary>
 public interface IWallFaces
 {
