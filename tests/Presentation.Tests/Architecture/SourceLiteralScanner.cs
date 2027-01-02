@@ -87,14 +87,17 @@ internal static partial class SourceLiteralScanner
     {
         var constants = StringConstant().Matches(source.Code)
             .ToLookup(match => match.Groups["name"].Value, match => source.Restore(match.Groups["value"].Value));
-        foreach (Match match in AnyKeyCreation().Matches(source.Code))
+        var starts = AnyKeyCreation().Matches(source.Code)
+            .Select(match => match.Index + match.Length)
+            .Concat(TargetTypedKeyCreations(source, constants));
+        foreach (var start in starts)
         {
-            var argument = source.ExpressionAt(match.Index + match.Length);
+            var argument = source.ExpressionAt(start);
             var written = source.Restore(argument);
             var values = constants.Contains(argument) ? constants[argument] : [written];
             if (!values.All(value => IsEnglishKey(value, englishKeys)))
             {
-                yield return new LiteralFinding(file, source.LineAt(match.Index), written, "not a known English text key");
+                yield return new LiteralFinding(file, source.LineAt(start), written, "not a known English text key");
             }
         }
     }

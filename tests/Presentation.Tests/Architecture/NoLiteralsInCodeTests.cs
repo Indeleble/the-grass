@@ -25,6 +25,9 @@ public class NoLiteralsInCodeTests
         ("src/Presentation/Text/TextKey.cs", "value"),
         ("src/Presentation/Text/TextCatalogue.cs", "key"),
 
+        // The key of a reason of the evaluator: 'RoadToolInputReasonTextsTests' checks that every code has its text.
+        ("src/Presentation/Tools/MagnetAnnouncement.cs", "$\"tools.reason.{code}\""),
+
         // The warnings of a failed start are in English until row P2 of the epic 'calidad-de-codigo' translates them.
         ("src/Game/SessionHost.cs", "warning"),
         ("src/Game/SessionHost.cs", "string.Join(' ', lines)"),
@@ -184,6 +187,36 @@ public class NoLiteralsInCodeTests
     [InlineData("""const string Start = "ui.menu.start"; var k = new TextKey(Start);""")]
     [InlineData("""var t = catalogue.Format(new("ui.menu.start"), arguments);""")]
     public void AnEnglishKeyWrittenOrNamedByAConstant_IsAccepted(string source) => Assert.Empty(Scan(source).Findings);
+
+    // A bare 'new(…)' whose type is said further away: by the collection, the declaration or the member around it.
+    [Theory]
+    [InlineData("""TextKey[] keys = [new("ui.menu.start"), new("ui.menu.missing")];""")]
+    [InlineData("""IReadOnlyList<TextKey> Keys = [new("ui.menu.missing")];""")]
+    [InlineData("""Dictionary<int, TextKey> Keys = new() { [1] = new("ui.menu.missing") };""")]
+    [InlineData("""var keys = new List<TextKey> { new("ui.menu.missing") };""")]
+    [InlineData("""(string Name, TextKey Key)[] rows = [("a", new("ui.menu.missing"))];""")]
+    [InlineData("""TextKey k = open ? new("ui.menu.start") : new("ui.menu.missing");""")]
+    [InlineData("""TextKey k = open ? new("ui.menu.missing") : default;""")]
+    [InlineData("""TextKey Of(int x) { return new("ui.menu.missing"); }""")]
+    [InlineData("""TextKey? Of(int x) { if (x > 0) { return new("ui.menu.missing"); } return null; }""")]
+    [InlineData("""static TextKey Of(int x) => new("ui.menu.missing");""")]
+    [InlineData("""TextKey Of(int x) => x switch { 1 => new("ui.menu.missing"), _ => default };""")]
+    [InlineData("""public TextKey Key { get; } = new("ui.menu.missing");""")]
+    [InlineData("""TextKey Of(string code) => new($"ui.{code}");""")]
+    [InlineData("""const string Missing = "ui.menu.missing"; TextKey[] keys = [new(Missing)];""")]
+    public void AnUnknownKeyCreatedWhereTheTypeIsNotEvident_Fails(string source) => Assert.Single(Scan(source).Findings);
+
+    [Theory]
+    [InlineData("""TextKey[] keys = [new("ui.menu.start")];""")]
+    [InlineData("""TextKey Of(int x) { return new("ui.menu.start"); }""")]
+    [InlineData("""TextKey k = open ? new("ui.menu.start") : new("ui.menu.start");""")]
+    [InlineData("""Uri Of(TextKey key) { return new("ui.menu.missing"); }""")]
+    [InlineData("""Uri Of(TextKey key) => new("ui.menu.missing");""")]
+    [InlineData("""TextKey Of() { Uri address = new("ui.menu.missing"); return default; }""")]
+    [InlineData("""TextKey[] keys = []; Uri[] addresses = [new("ui.menu.missing")];""")]
+    [InlineData("""class Menu : IShows<TextKey> { Uri[] addresses = [new("ui.menu.missing")]; }""")]
+    [InlineData("""TextKey Of() { return default; } Uri To() { return new("ui.menu.missing"); }""")]
+    public void ABareCreationOfSomethingElse_IsNotTakenForAKey(string source) => Assert.Empty(Scan(source).Findings);
 
     [Fact]
     public void AMarkedLineUnderADebugFolder_IsListedAsAnExceptionAndDoesNotFail()
