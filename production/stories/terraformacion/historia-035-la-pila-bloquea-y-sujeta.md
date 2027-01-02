@@ -1,7 +1,7 @@
 # Historia 035: La pila bloquea lo de abajo y se apoya en su base
 
 > **Épica**: terraformacion (`production/epics/terraformacion.md`)
-> **Estado**: Lista (tras 032-2, 033 y 034)
+> **Estado**: Lista (tras 032-2, 033 y 034-3)
 > **Capa**: Funcionalidad
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -37,7 +37,7 @@
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/terraformacion/historia-032-2-ejecutar-la-bajada.md, production/stories/terraformacion/historia-033-recortar-y-ampliar.md, production/stories/terraformacion/historia-034-apilar-muros.md
+- Depende de: production/stories/terraformacion/historia-032-2-ejecutar-la-bajada.md, production/stories/terraformacion/historia-033-recortar-y-ampliar.md, production/stories/terraformacion/historia-034-3-apilar-desde-el-comando.md
 - Desbloquea: 022 (el guardado cubre lo nuevo de los muros)
 
 ## Definición de hecho (copiada de CLAUDE.md)

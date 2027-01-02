@@ -47,7 +47,7 @@
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-027-muro-libre.md
-- No va a la vez que la 036, 030-2, 032-1, 033 ni 035 (`Walls.cs`, `WorkOrderValidation.cs`, `WallDemolition.cs`). Mejor antes de la 030-2, que cambia cómo un tramo encuentra su sección.
+- No va a la vez que la 036, 030-2a, 030-2b, 032-1, 033, 034-1 ni 035 (`Walls.cs`, `WorkOrderValidation.cs`, `WallDemolition.cs`). Mejor antes de la 030-2a, que cambia cómo un tramo encuentra su sección.
 - Desbloquea: ninguna
 
 ## Definición de hecho (copiada de CLAUDE.md)

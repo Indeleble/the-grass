@@ -29,7 +29,7 @@
 - Subir no cambia el material (M4, aplicada la recomendada). Un muro plano sigue plano porque todo sube lo mismo.
 
 ## Fuera de alcance
-- Ejecutar (030-2). El registro del comando en la raíz de composición es de su historia de cableado.
+- Ejecutar (030-2a y 030-2b). El registro del comando en la raíz de composición es de su historia de cableado.
 
 ## Archivos
 - src/Simulation/World/Terraforming/EditWall.cs
@@ -45,7 +45,7 @@
 
 ## Dependencias
 - Depende de: production/stories/terraformacion/historia-027-muro-libre.md (y, a través de ella, la 028)
-- Desbloquea: 030-2, 032-1, 033
+- Desbloquea: 030-2a, 032-1, 033
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.
