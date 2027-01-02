@@ -4,8 +4,8 @@
 
 Veredicto: APROBADA
 Hallazgos abiertos: 0
-Deuda solucionable pendiente: 1
-Commit revisado: 50f77f6d5ccfd346246ab7af487f5098f5bb8231
+Deuda solucionable pendiente: 0
+Commit revisado: e113ba9997b1f76791a8a80adf504a6748a5e30f
 
 ## Repaso de los arreglos (96a21f7bc..50f77f6d5)
 - **Hallazgo 1, arreglado**: `LoadDropping` valida la rejilla y el agua sobre la cama ya editada antes de tocar la GPU, y deshace la cama si no cabe. La cola solo se vacía con la carga aceptada.
@@ -68,3 +68,6 @@ Un **proyecto de Godot vacío** da lo mismo en esta máquina: parones de unos 50
 - **TD-490**: ya tiene destino en `main`, las historias 061 y 062 de hidrología.
 - El primer subpaso tras reanudar tardó unos 50 ms en la bomba, una sola vez. Está bajo el tope; sin comparar con `main`.
 - Siguen pendientes CA-HID046-8 con agua honda en el juego y CA-HID046-9, la grabación que revisa el usuario.
+
+## Repaso corto de la principal (2027-01-02)
+Quitado el `using Godot;` sin uso de `ExitCases.cs` (única deuda). Nada más cambia desde `50f77f6d5`.
