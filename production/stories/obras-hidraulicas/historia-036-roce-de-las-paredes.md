@@ -1,7 +1,7 @@
 # Historia 036: El agua de la acequia roza también con las paredes (gemela y GPU)
 
 > **Épica**: obras-hidraulicas (`production/epics/obras-hidraulicas.md`)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Capa**: Núcleo
 > **Tipo**: Lógica
 > **Estimación**: M
@@ -104,3 +104,6 @@ La de 1 m, solo anotada: 10 min y 55,8 m³ antes; 12 min y 62,5 m³ ahora.
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones.
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A)
 - [ ] /revisar-codigo aprobado.
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aceptado por el usuario (2027-01-02): tarea interna, no visible
