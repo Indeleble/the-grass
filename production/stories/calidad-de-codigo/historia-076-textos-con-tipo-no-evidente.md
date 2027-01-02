@@ -2,11 +2,11 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: TD-197
-> **Estado**: Lista
+> **Estado**: En curso
 > **Capa**: Presentación
 > **Tipo**: Lógica
 > **Estimación**: M
-> **Rama**: por asignar
+> **Rama**: sesion/r1388-calidad-076
 > **Versión del manifiesto**: 2027-01-01
 > **Última actualización**: 2027-01-01
 
@@ -24,7 +24,12 @@
 Ninguna.
 
 ## Evidencias
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `dotnet test tests/Presentation.Tests --filter "FullyQualifiedName~NoLiteralsInCodeTests" -m:1`
+```
+AnUnknownKeyCreatedWhereTheTypeIsNotEvident_Fails(source: "TextKey Of(int x) { return new(\"ui.menu.missing\");"···) [FAIL]
+   Assert.Single() Failure: The collection was empty
+Con error! - Con error: 14, Superado: 96, Total: 110
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Definición de hecho (copiada de CLAUDE.md)
