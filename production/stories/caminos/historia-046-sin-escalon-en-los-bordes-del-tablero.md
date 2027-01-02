@@ -7,7 +7,7 @@
 > **Capa**: Funcionalidad · **Tipo**: Lógica · **Estimación**: M · **Cambia la simulación**: sí
 > **Versión del manifiesto**: 2027-01-01
 > **Especificación**: `docs/10-sistemas/logistica/caminos/especificacion.md` (aprobada), regla 9 · **ADR**: ADR-0016 (aprobado) D4
-> **Última actualización**: 2027-01-01
+> **Última actualización**: 2027-01-02
 
 ## Contexto
 En el extremo alto de una pasarela en ladera la tierra llega al tablero en el eje, pero no en los bordes de su ancho (captura `11-a`). Solo se rellenan las celdas a menos de una celda del nodo; las de al lado solo se excavan (`src/Simulation/Roads/AccessRamp.cs:104-107`). Cuentas, sin la franja del camino: hasta 0,19 m en el borde con la pasarela alineada con la rejilla y 0,34 m en oblicuo con un 10 % de caída lateral (máximos). `FootbridgeAsDrawnTests.cs:157` y `:168` miden solo el eje.
@@ -16,7 +16,7 @@ En el extremo alto de una pasarela en ladera la tierra llega al tablero en el ej
 
 ## Criterios de aceptación
 - [x] CA-H046-1 (`OnAHillside_TheGroundReachesBothBordersOfTheDrawnDeck`, con las excepciones de «Cifras»): test antes: con la altura de `default_footbridge_end_height_m`, la tierra queda a 0,05 m o menos del tablero también en los dos bordes de su ancho, al 10, 20 y 26 %, alineada y en oblicuo. Si el talud no lo permite, se demuestra con cifras.
-- [x] CA-H046-2 (mismo test; `OnAHillside_TheGroundReachesTheDrawnDeck` y las lentas de `Roads`): la tierra no sobrepasa el tablero en ningún punto.
+- [x] CA-H046-2 (mismo test; `OnAHillside_TheGroundReachesTheDrawnDeck` y las lentas de `Roads`): la tierra no sobrepasa el tablero en ningún punto. **Excepción:** tablero de 4 m con 20 % de caída de través y las dos órdenes en pausa, hasta 3,5 mm; `OnEverySlope_TheSecondRoadIsBuiltWhereverTheFirstIs` no deja pasar de 5 mm (ver «Cifras»).
 - [x] CA-H046-3 (`WithTheFirstRoadNotDone_TheOneOfTheOtherEndIsBuilt`, `OnEverySlope_TheSecondRoadIsBuiltWhereverTheFirstIs`, `OnAnySlope_ARoadAtEachEndIsBuiltOneAfterTheOtherOrInOnePlan`): no se construyen menos pasarelas con un camino por extremo que antes de la 046, tampoco si las dos órdenes llegan en el mismo paso (en pausa) o con la primera obra sin terminar, con tableros de 4, 6, 8 y 12 m. Lo que se ve válido y antes se aceptaba no se rechaza al aplicarse.
 - [ ] CA-H046-4: captura del extremo alto, revisada por el usuario.
 
@@ -59,9 +59,26 @@ Evaluate_AnOrderOnlyBesideThoseOfANode_...: Assert.Equal() Expected 1311978240, 
 
   No se pierde ningún caso de los que se aceptaban antes, y en ninguno de ellos crece el escalón. «Un paso después» es la orden dada en el paso siguiente a la primera, cuando su obra mueve tierra. Los 6 que faltan (4 m con 20 % de través) tampoco se aceptaban antes y se aceptan un paso más tarde.
 - **Cómo:** en las celdas a las que llegan los dos extremos, cada orden hace toda su tierra y no estorba a la otra; donde coinciden queda el relleno más alto. Antes la segunda se rechazaba por solape, o dejaba sus taludes a la primera y cambiaba de precio.
-- **[PREGUNTA: aplicada la recomendada]** El trabajo de tierra en esas celdas se muestra entero en el precio, pero no cuenta al comprobar si el resultado ha cambiado, como ya pasa con preparar acopios: la primera obra puede adelantar parte. Solo en pasarelas cortas (hasta unos 18 m); clases, motivos, superficie y el resto de la tierra se siguen comparando. La regla 4 de `interfaz/herramientas-de-trazado` (aprobada) dice que se compara el coste necesario: hay que añadirle esta excepción.
-- Con tablero de 4 m y 20 % de través, en pausa, la tierra pasa del tablero hasta 4 mm (32 casos, ninguno se construía antes). El dibujo sube el tablero 10 mm, así que no se ve.
-- **Sin efecto hoy, a vigilar:** si dos rellenos de la misma celda reservan tierra antes de que se haga el primero, la celda quedaría alta. Nadie envía todavía `terraforming.reserve_earth`; por lectura del código, dos caminos que se unen con cotas distintas ya podían darlo. Disparador: la historia que haga que las obras reserven tierra (`ReserveEarth.cs`, `ApplySegmentHandler.cs`).
+- **[PREGUNTA 1, para el usuario: aplicada la recomendada] Excepción a la regla 4.** El trabajo de tierra en las celdas a las que pueden llegar los dos extremos se muestra entero en el precio, pero no cuenta al comprobar si el resultado ha cambiado, como ya pasa con preparar acopios: la primera obra puede adelantar parte. La regla 4 de `interfaz/herramientas-de-trazado` (aprobada) dice que se compara el coste necesario: habría que añadirle esta excepción. Alcance:
+  - **Longitud del tablero:** hasta 19,5 m alineado con la rejilla, 20,75 m a 15°, 23,75 m a 30° y 28 m a 45° (los mayores, según dónde caiga en la rejilla; los menores, 17,75, 19, 21,75 y 26 m; longitudes de 0,25 en 0,25 m).
+  - **Cuándo:** en todo camino que sale de una pasarela así, aunque en el otro extremo no haya ninguno: en pausa la vista previa no sabe de la otra orden.
+  - **Cuánto queda sin comparar** del trabajo mostrado, contando la preparación de acopios que ya se excluía (camino de 16 m, medido por la revisión): de media entre el 48 y el 62 %, hasta el 73 %. En `main`: 0 % en llano, 12-18 % de media en ladera, 31 % como máximo.
+  - **Consecuencia:** si otra obra cambia el terreno de esas celdas entre la vista previa y la orden, el camino se acepta con otro trabajo sin avisar. Clases, motivos, superficie y el resto de la tierra se siguen comparando.
+  - **Opciones:** (a) **recomendada:** aceptar la excepción. (b) Quitarla: dando la segunda orden un paso después de la primera se rechazan 274 de 288 segundos caminos con tablero de 4 m, 334 de 432 con 6 m y 98 de 432 con 8 m; en pausa y con 12 m, ninguno.
+- Con tablero de 4 m y 20 % de través, en pausa, la tierra pasa del tablero hasta 3,5 mm (32 casos de 432, ninguno se construía antes). El dibujo sube el tablero 10 mm, así que no se ve. En los demás casos del test, 1 mm o menos (redondeo).
+- **[PREGUNTA 2, para el usuario: aplicada la recomendada] La tierra compartida se cobra dos veces.** Con las dos órdenes en pausa, cada una lleva el trabajo de toda su tierra. Lo que suman de más sobre un solo plano con los dos caminos (medido por la revisión, 180 casos; en `main`, 0 en los que se construyen):
+
+  | Tablero | Media | Máximo |
+  |---|---|---|
+  | 4 m | 3,7 % | 23,5 % |
+  | 6 m | 1,5 % | 13,8 % |
+  | 8 m | 0,3 % | 6,0 % |
+
+  El relleno pedido se repite igual (hasta un 27 % con 4 m). Hoy solo se nota en el precio que se ve: nada gasta ese trabajo y cada celda recibe solo la tierra que le falta (`ApplySegmentHandler.LeftToGo`). **Cobrarla una vez es posible sin perder caminos**, porque esa parte ya no se compara (depende de la PREGUNTA 1); por lectura del código, sin probarlo:
+  - (a) **Recomendada:** dejarlo así y, en la historia en que los colonos hagan las obras, contar el trabajo de cada tramo con la tierra que falta al empezarlo. Vale en cualquier orden y al cancelar una de las dos. El precio mostrado en pausa seguiría sumando de más.
+  - (b) Ahora: descontar de la segunda orden lo que ya hará la primera, y devolvérselo si la primera se cancela. Unos 4 archivos de simulación (`WorkOrderValidation.cs`, `RoadWorkOrders.cs`, `Segments.cs`, `CancelWorkOrderHandler.cs`), con sus tests, las lentas y otra revisión. Lo mostrado en pausa también seguiría sumando de más.
+- **Sin efecto hoy, a vigilar:** (1) el trabajo doble de la PREGUNTA 2: queda fijado al crear la orden y los colonos lo harían dos veces. Disparador: la historia en que los colonos hagan las obras, la primera que gaste `Segment.Work` (`Segments.cs`, `WorkOrders.WorkOf`). (2) Si dos rellenos de la misma celda reservan tierra antes de que se haga el primero, la celda quedaría alta. Nadie envía todavía `terraforming.reserve_earth`; por lectura del código, dos caminos que se unen con cotas distintas ya podían darlo. Disparador: la historia que haga que las obras reserven tierra (`ReserveEarth.cs`, `ApplySegmentHandler.cs`).
+- **Dos caminos en el mismo extremo** (fuera de CA-H046-3, que habla de uno por extremo): con la primera obra hecha, en 360 casos con el segundo a 45° o 90°, `main` construye 174 y la 046 169: se pierden 23 y se ganan 18 (medido por la revisión). Destino: CA-H042d-10 de la 042d.
 - Test cambiado: `Ground_UnderTheDeckIsLaidOnlyNextToTheNode` (CA-H042b-3) admite a los lados media anchura más.
 - Línea base de tamaños rebajada (`RoadPlanChecks` 780→778, `PiecesOf` 39→33).
 - Deuda: `comprobar-deuda.ps1` da una EXACTA, TD-497 (`RoadPlanEvaluator.cs`, esfuerzo M), que ya tiene historia (herramientas-de-trazado 090) y no se paga aquí. Las demás son de CARPETA; ningún disparador cumplido.
