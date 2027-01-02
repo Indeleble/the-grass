@@ -199,7 +199,7 @@ Informe: `retro-nucleo-2026-12-20.md` (numeros-exactos, rejilla-del-terreno, geo
 | # | Hallazgo | Gravedad | Historia o destino | Estado |
 |---|---|---|---|---|
 | S1 | El bit `NoWalking` no entra en el hash ni en el guardado de la rejilla; tras cargar, las celdas de un montón lleno quedan abiertas (rejilla 010 y 011, terraformación 010a) | serio | rejilla-del-terreno 013 (`Lista`, cierra TD-390) | Cerrado (rejilla 013, r448, previa r450 APROBADA) |
-| m1 | `StepGeometry.cs:33-34` copia a mano el lado de la celda (2000 mm) en vez de `GridResolve.CellSizeMm` (TD-142) | menor | agrupado con la próxima historia de geometría que toque `StepGeometry` (TD-142, disparador cumplido) | Abierto |
+| m1 | `StepGeometry.cs:33-34` copia a mano el lado de la celda (2000 mm) en vez de `GridResolve.CellSizeMm` (TD-142) | menor | agrupado con la próxima historia de geometría que toque `StepGeometry` (TD-142, disparador cumplido) | Cerrado (calidad 024e-025, 2027-01-02) |
 
 ## Previa de caminos 038 (r447, 2026-12-20)
 Informe: `previa-r434-caminos-038.md` (rama `sesion/r434-caminos-038`, sin integrar: se arregla en la rama antes de integrar).
