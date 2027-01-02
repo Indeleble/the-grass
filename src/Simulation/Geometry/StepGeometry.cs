@@ -28,9 +28,7 @@ public interface IWallFaces
 /// <summary>The primitives of a step between neighbouring cells (ADR-0016 D10, ADR-0014 D2).</summary>
 public static class StepGeometry
 {
-    // The side of a cell is a technical constant, not balance: changing it invalidates the water calibration
-    // (ADR-0001 D1, ADR-0008 D1). The diagonal is 2000 * sqrt 2 rounded to the millimetre (ADR-0016 D10).
-    private const int CellSizeMm = 2000;
+    // GridResolve.CellSizeMm * sqrt 2 rounded to the millimetre (ADR-0016 D10).
     private const int DiagonalLengthMm = 2828;
 
     public static ReadOnlySpan<StepDirection> Directions =>
@@ -59,7 +57,7 @@ public static class StepGeometry
     {
         var (dx, dz) = Offset(direction);
 
-        return dx == 0 || dz == 0 ? CellSizeMm : DiagonalLengthMm;
+        return dx == 0 || dz == 0 ? GridResolve.CellSizeMm : DiagonalLengthMm;
     }
 
     /// <summary>
