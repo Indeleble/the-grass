@@ -16,7 +16,8 @@ public enum StepDirection
 }
 
 /// <summary>
-/// Which faces carry a wall. Each cell owns its east and south faces; east is +X and south is +Z (ADR-0008 D4).
+/// Which faces carry a wall: the finished walls and the rock faces, as both cut a step (ADR-0014 D2). Each cell owns
+/// its east and south faces; east is +X and south is +Z (ADR-0008 D4).
 /// </summary>
 public interface IWallFaces
 {
@@ -28,10 +29,8 @@ public interface IWallFaces
 /// <summary>The primitives of a step between neighbouring cells (ADR-0016 D10, ADR-0014 D2).</summary>
 public static class StepGeometry
 {
-    // The side of a cell is a technical constant, not balance: changing it invalidates the water calibration
-    // (ADR-0001 D1, ADR-0008 D1). The diagonal is 2000 * sqrt 2 rounded to the millimetre (ADR-0016 D10).
-    private const int CellSizeMm = 2000;
-    private const int DiagonalLengthMm = 2828;
+    // 1414 / 1000 is sqrt 2, a universal constant: the diagonal of the cell to the millimetre (ADR-0016 D10).
+    private const int DiagonalLengthMm = GridResolve.CellSizeMm * 1414 / 1000;
 
     public static ReadOnlySpan<StepDirection> Directions =>
     [
@@ -59,7 +58,7 @@ public static class StepGeometry
     {
         var (dx, dz) = Offset(direction);
 
-        return dx == 0 || dz == 0 ? CellSizeMm : DiagonalLengthMm;
+        return dx == 0 || dz == 0 ? GridResolve.CellSizeMm : DiagonalLengthMm;
     }
 
     /// <summary>

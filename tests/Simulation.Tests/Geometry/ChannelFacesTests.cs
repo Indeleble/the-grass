@@ -219,7 +219,7 @@ public class ChannelFacesTests
         new Primitive[points.Length - 1]);
 
     private static ChannelChain Resolve(Stroke stroke, Dictionary<FaceIndex, FaceUse>? taken = null) =>
-        GridResolve.ResolveChannel(stroke, Width, Depth, new Taken(taken ?? []));
+        ChannelResolve.ResolveChannel(stroke, Width, Depth, new Taken(taken ?? []));
 
     private static IEnumerable<FaceIndex> Faces(ChannelChain chain) => chain.Faces.Select(face => face.Face);
 

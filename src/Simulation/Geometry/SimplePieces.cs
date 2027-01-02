@@ -15,8 +15,8 @@ namespace TheGrass.Simulation.Geometry;
 public static class SimplePieces
 {
     /// <summary>
-    /// Rings that cover the area without overlapping, each with a positive cross product as those of
-    /// <see cref="StrokeBand.Outline"/>. Two of them only meet at points or share whole sides, walked opposite ways.
+    /// Rings that cover the area without overlapping, each with a positive cross product as those of the drawn band
+    /// of a stroke. Two of them only meet at points or share whole sides, walked opposite ways.
     /// Crossings are rounded to the millimetre. A trace that covers nothing gives no ring.
     /// </summary>
     public static Mm2[][] Of(ReadOnlySpan<Mm2> polygon)
@@ -27,7 +27,7 @@ public static class SimplePieces
     }
 
     /// <summary>The area covered, in square millimetres, rounded down.</summary>
-    public static long AreaSquareMm(ReadOnlySpan<Mm2> polygon) => Of(polygon).Sum(StrokeBand.DoubleArea) / 2;
+    public static long AreaSquareMm(ReadOnlySpan<Mm2> polygon) => Of(polygon).Sum(RingArea.DoubleArea) / 2;
 
     private static List<(Mm2 From, Mm2 To)> SidesOf(ReadOnlySpan<Mm2> polygon)
     {
@@ -189,7 +189,7 @@ public static class SimplePieces
         private bool[] Inside(List<Mm2[]> faces, Dictionary<(Mm2, Mm2), int> faceOf)
         {
             var inside = new bool?[faces.Count];
-            var outer = faces.FindIndex(face => StrokeBand.DoubleArea(face) <= 0);
+            var outer = faces.FindIndex(face => RingArea.DoubleArea(face) <= 0);
             inside[outer] = false;
             var pending = new Stack<int>([outer]);
             while (pending.TryPop(out var face))

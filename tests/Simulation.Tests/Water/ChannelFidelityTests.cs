@@ -81,7 +81,7 @@ public sealed class ChannelFidelityTests(ITestOutputHelper output)
     {
         var (placed, cellsX, cellsZ) = OnAMap(stroke);
         var polyline = PolylineOf(placed);
-        var chain = GridResolve.ResolveChannel(placed, cellsX, cellsZ, new Free());
+        var chain = ChannelResolve.ResolveChannel(placed, cellsX, cellsZ, new Free());
         Assert.Equal(ChannelFault.None, chain.Fault);
 
         var shape = new GridShape(cellsX, cellsZ, ChunkSide);

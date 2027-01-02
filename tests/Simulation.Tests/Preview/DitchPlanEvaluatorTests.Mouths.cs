@@ -146,7 +146,7 @@ public sealed partial class DitchPlanEvaluatorTests
             // A sagitta in whole millimetres tells the radius of a short arc only roughly.
             Assert.InRange(pieceRadius, radius * 0.995, radius * 1.005);
             Assert.InRange(Distance(x - centreX, z - centreZ), 0, radius * 0.01);
-            var length = GridResolve.ResolveChannel(piece.Stroke, Side, Side, new Bare()).LengthMm;
+            var length = ChannelResolve.ResolveChannel(piece.Stroke, Side, Side, new Bare()).LengthMm;
             var between = LengthBetween(drawn, Math.Min(start.X, end.X), Math.Max(start.X, end.X));
             Assert.InRange(length - between, -ArcLengthToleranceMm, ArcLengthToleranceMm);
         }
@@ -181,7 +181,7 @@ public sealed partial class DitchPlanEvaluatorTests
         piece == drawn || (piece.Points[0] == drawn.Points[^1] && piece.Points[^1] == drawn.Points[0]);
 
     private static double ChordsLength(Stroke stroke) =>
-        GridResolve.ResolveChannel(stroke, Side, Side, new Bare()).LengthMm;
+        ChannelResolve.ResolveChannel(stroke, Side, Side, new Bare()).LengthMm;
 
     private static double ArcLength(Stroke arc)
     {

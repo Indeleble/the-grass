@@ -485,7 +485,7 @@ public sealed class DitchesTests
     // What the handler of the command does: resolve the faces, dig them and register the ditch.
     private DitchId Dig(Ditches ditches, Stroke stroke, string type, params PinnedBed[] pins)
     {
-        var chain = GridResolve.ResolveChannel(stroke, Side, Side, new Faces(_terrain));
+        var chain = ChannelResolve.ResolveChannel(stroke, Side, Side, new Faces(_terrain));
         Assert.Equal(ChannelFault.None, chain.Fault);
         var typeId = _types.IdOf(type);
         var width = _types.Get(typeId).WidthCm;
@@ -503,7 +503,7 @@ public sealed class DitchesTests
 
     // On a bare grid, whatever the terrain of the test already holds.
     private static ChannelChain ChainOf(Stroke stroke) =>
-        GridResolve.ResolveChannel(stroke, Side, Side, new Faces(GentleTerrain()));
+        ChannelResolve.ResolveChannel(stroke, Side, Side, new Faces(GentleTerrain()));
 
     private static PinnedBed[] PinsAt(int[] places) =>
         places.Select(place => new PinnedBed(place, new Elevation(90_000))).ToArray();
@@ -532,7 +532,7 @@ public sealed class DitchesTests
                 Profile,
                 Slope,
                 [],
-                GridResolve.ResolveChannel(command.Stroke, Side, Side, new Faces(terrain)))));
+                ChannelResolve.ResolveChannel(command.Stroke, Side, Side, new Faces(terrain)))));
         foreach (var (mod, stroke, type) in sent)
         {
             queue.SinkForMod(mod).Emit(new Trace(stroke, type));

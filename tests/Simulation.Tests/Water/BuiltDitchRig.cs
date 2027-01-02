@@ -381,7 +381,7 @@ internal sealed class BuiltDitchRig : IDisposable
             cell => new Mm2((cell.X * CellMm) + (CellMm / 2), (cell.Z * CellMm) + (CellMm / 2)));
         var points = (trace.Points ?? [.. centres]).Select(point => new StrokePoint(point)).ToArray();
         var stroke = new Stroke(points, new Primitive[points.Length - 1]);
-        var chain = GridResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, new Bare());
+        var chain = ChannelResolve.ResolveChannel(stroke, shape.WidthCells, shape.HeightCells, new Bare());
 
         return BuildDitches.TraceOf(
             stroke, 0,
