@@ -118,8 +118,8 @@ Sin comprimir, escrita con el escritor canónico, con su xxHash64 al final. Se l
 | `subpasos_por_dia_natural` | ADR-0013 | **Manda el guardado** |
 | R (retardo del agua) | ADR-0001, nota de R = 8 | **Manda el guardado**: el número de resúmenes pendientes depende de R. decisión del usuario (2026-12-02), P14 |
 | Contador de paso k y marca de partida Terminada | ADR-0002, inicio y fin | Menú de carga |
-| `terreno_autonomo` (sí/no) | D6 | Si es sí, el valle no se regenera: se lee de la instantánea |
 | Río encendido (sí/no) y sistemas ausentes (lista de ID) (nota admin 2027-01-02, decisión del usuario; guardado 021, `version_formato` 2) | composición de la partida (ADR-0029 D7) | La partida se monta con la misma composición; no entran en el hash |
+| `terreno_autonomo` (sí/no) | D6 | Si es sí, el valle no se regenera: se lee de la instantánea |
 
 - El calendario (`dias_por_estacion`, `duracion_dia_real_s`, `hora_inicio_h`, franjas, contador) es estado del sistema de tiempo y va en su sección; al cargar manda sobre `data/` (tiempo, caso 11). Las `velocidades` no se guardan.
 - **La cabecera no lleva fecha ni hora reales** ni nada que cambie entre dos guardados del mismo estado: la fecha de un guardado es la del archivo. Los datos que el menú quiera mostrar (nombre, día de juego, población) van en un bloque `metadatos` sin comprimir tras la cabecera, cuyo contenido fija `partida/guardado` (sin especificación).
