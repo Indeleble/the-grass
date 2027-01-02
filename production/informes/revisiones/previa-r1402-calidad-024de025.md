@@ -2,10 +2,10 @@
 
 > Revisión independiente de solo lectura, sesión `r1405-revision-024de025`, 2027-01-02. Diff `main...sesion/r1402-calidad-024de025` (8 commits). Segunda pasada: solo lo cambiado desde `71e2e1a4a`.
 
-Veredicto: CON DEFECTOS
-Hallazgos abiertos: 1
-Deuda solucionable pendiente: 1
-Commit revisado: 9c04bb9c3a81bbe60af98a2d44796ca5ac3b8b4e
+Veredicto: APROBADA
+Hallazgos abiertos: 0
+Deuda solucionable pendiente: 0
+Commit revisado: 0004af22061571d698169dcccbb37560729ab558
 
 El código se comporta igual que en `main` y no tiene defectos. m1 y m2 están cerrados. Queda m3, menor: un comentario en un archivo que toca la rama.
 
@@ -64,3 +64,6 @@ Añade dos nombres, `World.Terrain.StrokeBand` y `World.Terrain.ChannelResolve`.
 ## Notas, sin acción en la rama
 - `StrokeBandTests` y `ChannelFacesTests` siguen en `tests/Simulation.Tests/Geometry/`: el filtro `~World` no los incluye.
 - Al integrar se actualizan las tablas de `production/epics/calidad-de-codigo.md:63-65` y `geometria-compartida.md:62`.
+
+## Repaso corto de la principal (2027-01-02)
+m3 corregido: solo el comentario de `IWallFaces` y el cierre de TD-141.
