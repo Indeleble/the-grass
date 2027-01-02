@@ -50,6 +50,23 @@ public sealed class SessionContinuityTests
         Assert.Equal(continuous.World.ComputeHash().Total, loaded.World.ComputeHash().Total);
     }
 
+    // guardado-y-carga 020: the same with the systems of a real game, not those of a fake world.
+    [Theory]
+    [InlineData(SaveMode.Frozen)]
+    [InlineData(SaveMode.Background)]
+    public void Save_OfAGame_CarriesTheHashOfItsBoundary(SaveMode mode)
+    {
+        var session = GameSession.Build(SessionFixture.Request());
+        SessionFixture.CreateSettlers(session, 3);
+        SessionFixture.Run(session, StepsBeforeTheSave);
+        var expected = session.World.ComputeHash();
+
+        var sections = session.Saves.RequestSave(mode).Sections!;
+
+        Assert.Equal(expected.Total, sections.Hash.Total);
+        Assert.Equal(expected.Systems, sections.Hash.Systems);
+    }
+
     // CA-MON011-3: the host starts the mods at the step of the header, before the world is built.
     [Fact]
     public void Load_StartsTheModsAtTheStepOfTheHeader()
@@ -251,7 +268,7 @@ public sealed class SessionContinuityTests
             Header = change?.Invoke(header) ?? header,
             Metadata = new byte[] { 0 },
             StateSections = sections.Sections,
-            Hash = session.World.ComputeHash(),
+            Hash = sections.Hash,
         });
         return file.ToArray();
     }

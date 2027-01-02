@@ -95,7 +95,7 @@ public class FinishedGameSaveTests
         {
             Header = content.Header.StampedWith(state),
             StateSections = state.Sections,
-            Hash = world.World.ComputeHash(),
+            Hash = state.Hash,
         });
     }
 }
