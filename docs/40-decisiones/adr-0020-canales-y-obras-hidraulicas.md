@@ -537,3 +537,8 @@ Fuente: obras-hidraulicas 055 (hallazgo de la 032).
 - **D1, superficie en planta.** La fórmula de la superficie en planta de la zanja se acota a la superficie de la celda (40.000 cm² con celdas de 2 m), en uniones y en extremos. Por debajo del tope no cambia.
 - **Motivo.** Un trazo en zigzag daba a las caras más largo del que cabe en la celda: una cruz de 1 m llegaba a 98.800 cm² y guardaba más agua de la que cabe.
 - **Alcance.** Se aplica en la zanja derivada: no rechaza ningún trazo, vale para las acequias ya guardadas y la gemela y la GPU reciben el mismo valor. El hash solo cambia si alguna celda pasaba del tope.
+
+### 2027-01-02: dónde se resuelve el trazo a caras (D2). Decisión del usuario; sin cambiar el texto anterior
+
+Fuente: calidad de código 024; ADR-0016, nota del 2027-01-02.
+- Donde D2 y las interfaces dicen `GridResolve` para el trazo de acequia a caras y su largo `L_k`, vale `World/Terrain.ChannelResolve`, como único camino. Las reglas no cambian.

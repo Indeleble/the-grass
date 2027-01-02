@@ -28,7 +28,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | P5 | Desbloquear herramientas 083 (`r863` está integrada desde el 2026-12-26) y probar su test omitido | Q-T | — | herramientas 083 (la principal cambia su estado) |
 | P6 | Scripts en `tools/`: avisar con más de 6 archivos sin permiso escrito, del manifiesto atrasado (M9) y de recorridos de diccionarios (M8); mirar test antes que código por historia y no por rama | Q-T; M8 y M9 | — | — (la principal) |
 | P7 | 34 archivos sin ningún tipo con su nombre, y la lista de puertos sin implementar | Q-H7 y Q-H8 | — | se arregla en la historia que toque cada archivo; no lleva ficha propia |
-| P8 | **[PREGUNTA]** Nota a ADR-0016 D5 y ADR-0020 (y al manifiesto): dicen «formas a celdas o caras solo con `GridResolve`», y para sacar los canales de `Geometry` la resolución pasa a `World/Terrain.ChannelResolve`. Recomendada: anotar que ese es el único camino de trazo a caras de acequia. La otra opción: dejar el cruce en la línea base | Partición de la 024 (2027-01-02) | Aprobación del usuario | 024c a 024e |
+| P8 | **Resuelta (2027-01-02, el usuario: sí, anotar).** Nota a ADR-0016 D5 y ADR-0020 (y al manifiesto): dicen «formas a celdas o caras solo con `GridResolve`», y para sacar los canales de `Geometry` la resolución pasa a `World/Terrain.ChannelResolve`. Recomendada: anotar que ese es el único camino de trazo a caras de acequia. La otra opción: dejar el cruce en la línea base | Partición de la 024 (2027-01-02) | Aprobada | 024c a 024e |
 
 ## Historias
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
@@ -59,9 +59,9 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 024 | [La geometría no conoce los canales ni los índices](../stories/calidad-de-codigo/historia-024-geometria-sin-canales-ni-indices.md) (partida en 024a a 024e) | — | — | — | — | Partida |
 | 024a | [El índice por trozo de la red va con los caminos](../stories/calidad-de-codigo/historia-024a-el-indice-de-la-red-va-con-los-caminos.md) | Lógica | S | 1 | 002 | Lista |
 | 024b | [La cadena de caras y quien la recorre van con el terreno](../stories/calidad-de-codigo/historia-024b-los-tipos-de-canal-van-con-el-terreno.md) | Lógica | S | 5 | 002 | Lista |
-| 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Bloqueada (P8) |
-| 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Bloqueada (024c) |
-| 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Bloqueada (024d) |
+| 024c | [La celda de arranque de un trazo sale de GridResolve](../stories/calidad-de-codigo/historia-024c-la-celda-de-arranque-sale-de-gridresolve.md) | Lógica | S | 5 | 024b y P8 | Lista |
+| 024d | [La resolución de un trazo a caras va con el terreno](../stories/calidad-de-codigo/historia-024d-la-resolucion-de-canales-va-con-el-terreno.md) | Lógica | S | 4 | 024c | Lista |
+| 024e | [GridResolve deja de resolver canales](../stories/calidad-de-codigo/historia-024e-gridresolve-deja-de-resolver-canales.md) | Lógica | S | 5 | 024d | Lista |
 | 025 | [La banda de un trazo va con el terreno](../stories/calidad-de-codigo/historia-025-la-banda-de-un-trazo-va-con-el-terreno.md) | Lógica | S | 3 | 024a y 024e | Bloqueada (024a y 024e) |
 | 026 | [Los comandos no usan la publicación, ni el guardado las entidades](../stories/calidad-de-codigo/historia-026-comandos-sin-publicacion-y-guardado-sin-entidades.md) | Lógica | S | 4 | 002 | Lista |
 | 027 | [Quien coordina el guardado va con la sesión](../stories/calidad-de-codigo/historia-027-quien-coordina-el-guardado-va-con-la-sesion.md) | Lógica | S | 4 | 002 | Lista |
