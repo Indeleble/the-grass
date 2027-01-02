@@ -1,7 +1,8 @@
 # Historia 018: La cabecera y las secciones se validan enteras
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista (comprobar los tres casos mínimos primero)
+> **Estado**: En curso
+> **Rama**: sesion/r1401-guardado-018
 > **Capa**: Base
 > **Tipo**: Lógica
 > **Estimación**: S
@@ -43,6 +44,14 @@ Tests: `tests/Simulation.Tests/Guardado/SaveHeaderTests.cs`, `tests/Simulation.T
 ## Dependencias
 - Depende de: nada sin integrar. No choca con reclamos vigentes (r323 y r531 no tocan `Saving/` ni `Hashing/`).
 - Orden con la 015: antes o en la misma tanda; la 015 no toca estos tres archivos.
+
+## Evidencias
+**Fallo inicial** — `dotnet test tests/Simulation.Tests -m:1 --filter "FullyQualifiedName~Guardado.SaveHeaderTests|FullyQualifiedName~Guardado.CorruptionTests|FullyQualifiedName~SessionLoadModsTests"` (11 fallan, 55 pasan):
+- `Write_RejectsAFieldOutOfRangeAndWritesNothing` (4 casos): `Assert.Throws() Failure: No exception was thrown. Expected: typeof(System.ArgumentException)`.
+- `ReadHeader_RejectsAFieldOutOfRange` (`Step`, `MapSideCells`, `WorldStepSeconds`): no se lanza `InvalidDataException`.
+- `SectionWithAByteTooMany_IsRejectedByName` (4 casos): `Expected: Damaged, Actual: Loaded`.
+
+**Referencia de `main`** (`05ec03379`, SimCli semilla 1, 1 día, con río): 12:00 `535b9d6f9013378b`, 24:00 `4196cf8193ad2ac0`.
 
 ## Definición de hecho (copiada de CLAUDE.md)
 - [ ] Build sin warnings y tests en verde. El historial de la rama muestra el test antes que la implementación.

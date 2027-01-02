@@ -131,6 +131,20 @@ public class CorruptionTests
         Assert.Equal(section, result.Section);
     }
 
+    // guardado-y-carga 018: a system that does not read its whole section is not reading what was saved.
+    [Theory]
+    [MemberData(nameof(StateSystems))]
+    public void SectionWithAByteTooMany_IsRejectedByName(string section)
+    {
+        var bytes = SavedGame.WithSection(Played(), section, state => [.. state, 0]);
+
+        var result = Load(bytes);
+
+        AssertDamaged(result);
+        Assert.Equal(section, result.Section);
+        Assert.Contains(section, result.Detail, StringComparison.Ordinal);
+    }
+
     private static FakeWorld Played()
     {
         var world = new FakeWorld();
