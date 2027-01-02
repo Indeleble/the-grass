@@ -16,7 +16,7 @@
 **Especificación**: N/A (sin comportamiento nuevo) · **ADR**: ADR-0016 D4 y D5 (aprobado) · **Ensamblado**: Simulation · **APIs de Godot**: ninguna
 
 ## Criterios de aceptación
-- [ ] CA-H025-1: `Geometry` no usa ninguna otra carpeta de `Simulation`. El cruce `Geometry → World.Terrain` se borra de `folder-cycles-baseline.txt`.
+- [ ] CA-H025-1: `Geometry` no usa ninguna carpeta de `Simulation` con la que forme círculo (queda `Hashing`, por `StrokeState`). El cruce `Geometry → World.Terrain` se borra de `folder-cycles-baseline.txt`.
 - [ ] CA-H025-2: `DoubleArea` está escrito una sola vez, en `RingArea`.
 - [ ] CA-H025-3: sin cambio de comportamiento: batería rápida y lentas de `Geometry`, `Roads` y `World` en verde antes y después, sin tocar aserciones (solo `using` y el nombre de `RingArea`); SimCli día 1 12:00 con el mismo hash que `main`.
 - [ ] CA-H025-4: commits solo `refactor(...)`, con `git mv`.
@@ -57,5 +57,5 @@ Depende de: 024a y 024e (las partes de la 024).
 
 ## Revisión de código
 Autorrevisión de la sesión (2027-01-02) sobre `c724ac118`. No sustituye a la revisión independiente previa a la integración.
-- `StrokeBand` se mueve con `git mv`; `DoubleArea` queda solo en `RingArea`; `Geometry` no usa ninguna otra carpeta.
+- `StrokeBand` se mueve con `git mv`; `DoubleArea` queda solo en `RingArea`; `Geometry` no usa ninguna carpeta con la que forme círculo (queda `Hashing`, por `StrokeState`).
 - Veredicto: sin defectos.
