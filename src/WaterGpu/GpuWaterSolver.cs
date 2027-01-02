@@ -37,7 +37,6 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private long _step;
     private int _substeps;
-    private int _pendingSubsteps;
     private long _riverInflow;
     private bool _disposed;
 
@@ -85,6 +84,10 @@ public sealed class GpuWaterSolver : IWaterSolver
         }
     }
 
+    /// <summary>The substeps of the step under way still to run. A load that replaces the state sets it to 0 to
+    /// drop them (hydrology 046b).</summary>
+    internal int PendingSubsteps { get; set; }
+
     /// <summary>A seam for the harness: every chunk is computed, the reference of the activation.</summary>
     internal bool ComputeEveryChunk { get; init; }
 
@@ -113,16 +116,6 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     /// <summary>For the harness only: a flow not finite in a channel, between two steps.</summary>
     internal void SpoilChannelFlow(FaceIndex face, float flow) => _channels.SpoilFlow(face, flow, _buffers.Current);
-
-    /// <summary>Drops the substeps still to run of the step under way, for a load that replaces the state
-    /// (hydrology 046b). Half a step is no state: the solver is invalid until that load.</summary>
-    internal void Abandon()
-    {
-        if (_pendingSubsteps > 0)
-        {
-            _failure = $"Step {_step} was dropped half way. Load a state to go on.";
-        }
-    }
 
     /// <exception cref="ArgumentException">A state of another grid, or a cell whose bed × 4 + water does not fit
     /// 32 bits (the twin, with long, has no such limit). Nothing changes on the GPU.</exception>
@@ -194,8 +187,7 @@ public sealed class GpuWaterSolver : IWaterSolver
         StartOnTheGpu(worldStep, input, substeps, edits);
         _step = worldStep;
         _sheet.StepBegun(worldStep);
-        _substeps = substeps;
-        _pendingSubsteps = substeps;
+        _substeps = PendingSubsteps = substeps;
         _riverInflow = input.RiverInflows.Sum(inflow => (long)inflow.Units);
     }
 
@@ -241,7 +233,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     public void RequestSheet(long worldStep)
     {
         ThrowIfFailed();
-        _sheet.Request(worldStep, _pendingSubsteps == 0 ? _sheet.BegunStep : null);
+        _sheet.Request(worldStep, PendingSubsteps == 0 ? _sheet.BegunStep : null);
     }
 
     public bool TryTakeSheet(out WaterSheet sheet)
@@ -385,19 +377,19 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private int Run(int maxSubsteps)
     {
-        var run = Math.Min(maxSubsteps, _pendingSubsteps);
+        var run = Math.Min(maxSubsteps, PendingSubsteps);
         if (run > 0)
         {
-            _core.Run(_substeps - _pendingSubsteps, run, ComputeEveryChunk);
-            _pendingSubsteps -= run;
+            _core.Run(_substeps - PendingSubsteps, run, ComputeEveryChunk);
+            PendingSubsteps -= run;
             _surface?.MarkChanged();
-            if (_pendingSubsteps == 0)
+            if (PendingSubsteps == 0)
             {
                 FinishStep();
             }
         }
 
-        return _pendingSubsteps;
+        return PendingSubsteps;
     }
 
     private void FinishStep()
@@ -441,7 +433,7 @@ public sealed class GpuWaterSolver : IWaterSolver
     // A new state: nothing read before it is of it.
     private void StartOver()
     {
-        _pendingSubsteps = 0;
+        PendingSubsteps = 0;
         UploadBed();
         _surface?.MarkChanged();
         _failure = null;
@@ -472,7 +464,7 @@ public sealed class GpuWaterSolver : IWaterSolver
 
     private void ThrowIfMidStep()
     {
-        if (_pendingSubsteps > 0)
+        if (PendingSubsteps > 0)
         {
             throw new InvalidOperationException($"Step {_step} still has substeps to run.");
         }

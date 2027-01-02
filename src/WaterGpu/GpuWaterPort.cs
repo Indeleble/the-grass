@@ -150,13 +150,7 @@ public sealed class GpuWaterPort(GpuRenderThread thread, bool splitsSteps = fals
     // On the render thread.
     private int PumpLatest()
     {
-        RenderThreadWaterSolver? solver;
-        lock (_gate)
-        {
-            solver = _made.Count > 0 ? _made[^1] as RenderThreadWaterSolver : null;
-        }
-
-        if (solver is null)
+        if (LatestSolver() is not { } solver)
         {
             return 0;
         }
@@ -178,6 +172,15 @@ public sealed class GpuWaterPort(GpuRenderThread thread, bool splitsSteps = fals
         SubstepCost.End(device, ran);
 
         return ran;
+    }
+
+    // That of the last game made with GPU water, until it is released.
+    private RenderThreadWaterSolver? LatestSolver()
+    {
+        lock (_gate)
+        {
+            return _made.Count > 0 ? _made[^1] as RenderThreadWaterSolver : null;
+        }
     }
 
     // On the render thread: the solver is released there too, so it cannot go while it paints.

@@ -61,7 +61,10 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
         if (_splitsSteps)
         {
             Drop();
-            (_gpu as GpuWaterSolver)?.Abandon();
+            if (_gpu is GpuWaterSolver dropped)
+            {
+                dropped.PendingSubsteps = 0;
+            }
         }
 
         _gpu.Load(state);
@@ -123,7 +126,7 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
 
         try
         {
-            Begin(step);
+            step.BeginOn(_gpu);
             var pending = _gpu.Advance(maxSubsteps);
             var ran = step.Pending - pending;
             step.Pending = pending;
@@ -245,21 +248,6 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
         _gpu.RequestSheet(worldStep);
     }
 
-    private void Begin(QueuedStep step)
-    {
-        if (step.Begun)
-        {
-            return;
-        }
-
-        _gpu.BeginStep(step.Step, step.Input, step.Pending);
-        step.Begun = true;
-        if (step.WantsSheet)
-        {
-            _gpu.RequestSheet(step.Step);
-        }
-    }
-
     private void End()
     {
         lock (_gate)
@@ -332,18 +320,32 @@ internal sealed class RenderThreadWaterSolver : IWaterSolver
             throw new InvalidOperationException($"A queued step of the water failed: {_failure.Message}", _failure);
         }
     }
+}
 
-    // Only the render thread writes it once queued.
-    private sealed class QueuedStep(long step, WaterStepInput input, int substeps)
+/// <summary>A step waiting for the pump, or being run by it. Only the render thread writes it once queued.</summary>
+internal sealed class QueuedStep(long step, WaterStepInput input, int substeps)
+{
+    public long Step { get; } = step;
+
+    public int Pending { get; set; } = substeps;
+
+    public bool Begun { get; private set; }
+
+    public bool WantsSheet { get; set; }
+
+    /// <summary>Starts the step in the solver, the first time only.</summary>
+    public void BeginOn(IWaterSolver gpu)
     {
-        public long Step { get; } = step;
+        if (Begun)
+        {
+            return;
+        }
 
-        public WaterStepInput Input { get; } = input;
-
-        public int Pending { get; set; } = substeps;
-
-        public bool Begun { get; set; }
-
-        public bool WantsSheet { get; set; }
+        gpu.BeginStep(Step, input, Pending);
+        Begun = true;
+        if (WantsSheet)
+        {
+            gpu.RequestSheet(Step);
+        }
     }
 }
