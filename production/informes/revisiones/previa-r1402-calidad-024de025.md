@@ -1,15 +1,28 @@
 # Revisión previa: r1402-calidad-024de025 (calidad-de-codigo 024d, 024e y 025, más TD-182)
 
-> Revisión independiente de solo lectura, sesión `r1405-revision-024de025`, 2027-01-02. Diff `main...sesion/r1402-calidad-024de025` (6 commits).
+> Revisión independiente de solo lectura, sesión `r1405-revision-024de025`, 2027-01-02. Diff `main...sesion/r1402-calidad-024de025` (8 commits). Segunda pasada: solo lo cambiado desde `71e2e1a4a`.
 
 Veredicto: CON DEFECTOS
-Hallazgos abiertos: 2
+Hallazgos abiertos: 1
 Deuda solucionable pendiente: 1
-Commit revisado: 71e2e1a4ac72e867587c1fbda7fa56cc98d783d4
+Commit revisado: 9c04bb9c3a81bbe60af98a2d44796ca5ac3b8b4e
 
-El código se comporta igual que en `main` y no tiene defectos. Los dos hallazgos son menores: una deuda a medio cerrar y una afirmación falsa en una ficha.
+El código se comporta igual que en `main` y no tiene defectos. m1 y m2 están cerrados. Queda m3, menor: un comentario en un archivo que toca la rama.
 
-## Hallazgos
+## Segunda pasada (`64271928e` y `9c04bb9c3`)
+- **m1, cerrado**: la diagonal es `GridResolve.CellSizeMm * 1414 / 1000` = 2828, el mismo valor. No queda otra copia del lado en `src/Simulation/Geometry`. TD-142 cerrada y ficha 024 de `geometria-compartida` en `Implementada`, con evidencias.
+- **m2, cerrado**: las dos frases de la ficha 025 ya nombran `Hashing`, por `StrokeState`.
+- **TD-183**: pasa a la historia 030 de `geometria-compartida`; `main` ya la tiene en sus criterios (`3d90fac77`).
+- **Cruce con `main`** (`577769767`, guardado 018, 020 y 021): se fusiona sin conflictos. Sobre la fusión, en un clon temporal: compila; rápidas de `Architecture`, `Geometry`, `Routing`, `Guardado`, `Session`, `HydraulicWorks` y `Preview`, 2790 pasan y 0 fallan; SimCli Release con río, 12:00 `535b9d6f9013378b` y 24:00 `4196cf8193ad2ac0`, los de referencia. Premisas, documentos y fichas, sin avisos. No he repetido las lentas ni el resto de las rápidas.
+
+### m3 (menor, deuda solucionable): TD-141 se puede pagar ya
+- **Dónde**: `src/Simulation/Geometry/StepGeometry.cs:18-20`, comentario de `IWallFaces`.
+- **Qué pasa**: dice solo «Which faces carry a wall». ADR-0014 D2 corta también con pared de roca, y `Roads/IRouteSurface.cs:8-9` ya lo dice. En la primera pasada lo di por comportamiento de rutas; no lo es: lo que falta aquí es el contrato. Es EXACTA y de esfuerzo S.
+- **Escenario**: quien implemente la interfaz leyendo `IWallFaces` deja fuera la roca y las rutas la atraviesan. La historia prevista, `montaje` 019c-1b, no menciona la roca, así que la deuda no tiene destino seguro.
+- **Arreglo en la rama**: que el comentario diga que cuentan los muros terminados y las paredes de roca, y cerrar TD-141. Cabe en la vía corta.
+- **Para la principal**: añadir la pared de roca a los criterios de `montaje` 019c-1b.
+
+## Hallazgos de la primera pasada (cerrados)
 
 ### m1 (menor, deuda solucionable): TD-142 sigue abierta y es la misma que TD-182
 - **Dónde**: `production/informes/deuda-tecnica.md:151` y `src/Simulation/Geometry/StepGeometry.cs:31-32`.
@@ -44,10 +57,10 @@ Añade dos nombres, `World.Terrain.StrokeBand` y `World.Terrain.ChannelResolve`.
 **`size-baseline.txt` (-1 +1).** `StrokeBand` cambia de nombre completo y baja de 329 a 327 líneas.
 
 ## Resto de la deuda EXACTA
-- **TD-183**: la recoge la principal en una historia; no cuenta.
+- **TD-183**: historia 030 de `geometria-compartida`.
 - **TD-418** (M): medir la generación del mapa y el coste por trazo. Va con la historia 022 de `generacion-del-mapa`. La rama corrige bien su ruta.
-- **TD-141**: trata de la pared de roca en `IWallFaces`, comportamiento de rutas que no cabe en un refactor puro. Su disparador es la historia que implemente `IWallFaces`. `Roads/IRouteSurface.cs:10` ya la extiende: conviene que la principal compruebe si se ha cumplido.
+- **TD-141**: ver m3.
 
 ## Notas, sin acción en la rama
 - `StrokeBandTests` y `ChannelFacesTests` siguen en `tests/Simulation.Tests/Geometry/`: el filtro `~World` no los incluye.
-- La tabla de `production/epics/calidad-de-codigo.md:63-65` se actualiza al integrar.
+- Al integrar se actualizan las tablas de `production/epics/calidad-de-codigo.md:63-65` y `geometria-compartida.md:62`.
