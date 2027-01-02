@@ -18,6 +18,7 @@
 - [ ] Un test lento (`[Trait("Category", "Slow")]`) o `/perf-profile` mide, con semilla fija, el tiempo de `JunctionOverlap.IsPartition` al construir las uniones que evalúa un fantasma: casos de 2, 4 y el máximo de ramas, rectas y curvas.
 - [ ] La medida se toma con la máquina en reposo y queda en `## Evidencias` (media y peor caso), comparada con los 2 ms del fantasma.
 - [ ] Veredicto escrito para TD-244: se cierra con el motivo o se escribe la historia de arreglo (≤ 5 archivos).
+- [ ] (TD-183) En la misma sesión de medida, `GridResolve.ShapeCells`: las piezas de un camino recto y uno curvo de 1 km, una a una, y el contorno de un área de terraformación (`TerraformingPlanEvaluator`) con pocos y con muchos vértices sobre muchas filas. Tiempos en `## Evidencias`, comparados con los 2 ms del fantasma, y veredicto: TD-183 se cierra con la cifra o se escribe la historia de arreglo (≤ 5 archivos). Su disparador (la herramienta de caminos) ya se cumple.
 
 ## Archivos
 Producción: 0. Tests: `tests/Simulation.Tests/Geometry/JunctionCostTests.cs`.
