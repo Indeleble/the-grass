@@ -28,8 +28,8 @@ public interface IWallFaces
 /// <summary>The primitives of a step between neighbouring cells (ADR-0016 D10, ADR-0014 D2).</summary>
 public static class StepGeometry
 {
-    // GridResolve.CellSizeMm * sqrt 2 rounded to the millimetre (ADR-0016 D10).
-    private const int DiagonalLengthMm = 2828;
+    // 1414 / 1000 is sqrt 2, a universal constant: the diagonal of the cell to the millimetre (ADR-0016 D10).
+    private const int DiagonalLengthMm = GridResolve.CellSizeMm * 1414 / 1000;
 
     public static ReadOnlySpan<StepDirection> Directions =>
     [
