@@ -1,3 +1,4 @@
+#pragma warning disable CA1822, CS9113 // Stubs of the red phase.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,7 @@ namespace TheGrass.WaterGpu;
 /// The GPU water as the host gives it to a game, through the port of the twin (hydrology 029e). Without a GPU that
 /// can compute it, the game computes the water with the solver its ports had, the twin, and says why (D71, D80).
 /// </summary>
-public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
+public sealed class GpuWaterPort(GpuRenderThread thread, bool splitsSteps = false) : IDisposable
 {
     private readonly List<IWaterSolver> _made = [];
 
@@ -54,6 +55,16 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
     /// <returns>Whether it painted.</returns>
     /// <exception cref="OperationCanceledException">Called off the render thread once it was closed.</exception>
     public bool RefreshSurface() => thread.Run(_refresh ??= RefreshLatest);
+
+    /// <summary>For the harness only: the cost of a substep, instead of the measured one.</summary>
+    internal double? SubstepCostMs { get; set; }
+
+    /// <summary>Runs the substeps of the queued steps that fit in the budget of a frame.</summary>
+    /// <returns>The substeps run.</returns>
+    public int Pump(double budgetMs) => 0;
+
+    /// <summary>One frame of the pump over a solver, with a known cost of a substep.</summary>
+    internal static int PumpFrame(RenderThreadWaterSolver solver, double budgetMs, double substepCostMs) => 0;
 
     /// <summary>
     /// Lets frames go by, on the main thread, until the engine has made every call it owes (TD-514): one made after
@@ -114,7 +125,7 @@ public sealed class GpuWaterPort(GpuRenderThread thread) : IDisposable
         try
         {
             var gpu = thread.Run(() => new GpuWaterSolver(shape, bed, parameters));
-            var solver = new RenderThreadWaterSolver(thread, gpu);
+            var solver = new RenderThreadWaterSolver(thread, gpu, splitsSteps);
             lock (_gate)
             {
                 _made.Add(solver);

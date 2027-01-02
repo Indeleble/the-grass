@@ -1,12 +1,12 @@
 # Historia 046b: Repartir los subpasos del agua entre fotogramas (TD-485)
 
 > **Épica**: hidrologia (`production/epics/hidrologia.md`)
-> **Estado**: Lista (2026-12-24, sesión r759: 046a, 029e, 045, 024 y 026 están en `main`; 3 archivos de producción contados contra `9b27c417`). La sesión necesita lanzar Godot con ventana: los casos del arnés usan la GPU
+> **Estado**: En curso (2026-12-24, sesión r759: 046a, 029e, 045, 024 y 026 están en `main`; 3 archivos de producción contados contra `9b27c417`). La sesión necesita lanzar Godot con ventana: los casos del arnés usan la GPU
 > **Capa**: Núcleo
 > **Tipo**: Integración
 > **Estimación**: M
 > **Modelo**: Opus, con revisión aparte (hilos y trabajo de GPU sobre el solver)
-> **Rama**: historia/hidrologia-046b-bomba-de-subpasos
+> **Rama**: sesion/r1394-hidrologia-046b
 > **Versión del manifiesto**: 2026-12-12b
 > **Última actualización**: 2026-12-25 (r769: recontados contra `main` `f39cc591`, siguen 3; `RenderThreadWaterSolver`, `WaterProcesses.cs:619` y `SessionHost._Process` como se describen)
 
@@ -84,7 +84,16 @@ Casos del arnés (necesita Godot con ventana): `split-equals-whole`, `split-hash
 
 ## Evidencias
 **Tipo**: Integración · **Exigido**: casos del arnés antes que la implementación, con su salida; medida de CA-HID046-8 antes y después; grabación de CA-HID046-9.
-**Fallo inicial** (lo rellena /dev-story):
+**Fallo inicial**: `Godot ... --path tests/WaterGpu.Harness -- --case split-...`, con `Pump`/`PumpFrame` vacíos y `Advance` corriendo entero:
+```
+case split-equals-whole: FAIL - 1 substeps a frame: 0 frames pumped: no step was split
+case split-hash: FAIL - 0 frames pumped: no step was split
+case split-budget: FAIL - steps of 10 at 1 ms with 2,8 ms ran 0,0,0,0,0,0
+case split-order: FAIL - the solver was asked 'begin 1, run 3, begin 2, run 2, begin 3, run 1'
+case split-save: FAIL - the save did not wait for the queue
+case split-failure: FAIL - InvalidOperationException: A substep of the fake failed.
+case split-exit: FAIL - the wait did not wait
+```
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias

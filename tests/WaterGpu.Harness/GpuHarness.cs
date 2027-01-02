@@ -28,7 +28,8 @@ public partial class GpuHarness : Node
 
     // Run on a worker while the frames go by, as the simulation thread would.
     private static readonly Dictionary<string, Func<string?>> Threaded =
-        GameCases.Threaded.Concat(SurfaceCases.Threaded).ToDictionary(pair => pair.Key, pair => pair.Value);
+        GameCases.Threaded.Concat(SurfaceCases.Threaded).Concat(SplitCases.Threaded)
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
 
     private readonly Queue<string> _pending = new();
     private (string Name, Task<string?> Outcome)? _running;

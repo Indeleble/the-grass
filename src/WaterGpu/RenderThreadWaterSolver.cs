@@ -1,3 +1,4 @@
+#pragma warning disable CA1822, CS9113 // Stubs of the red phase.
 using TheGrass.Simulation.Water;
 
 namespace TheGrass.WaterGpu;
@@ -6,8 +7,14 @@ namespace TheGrass.WaterGpu;
 /// The GPU solver as a game holds it: every call runs on the render thread and the simulation thread waits for it
 /// (hydrology 029e, M1). Each call allocates its closure: a step makes a handful, against substeps of the GPU.
 /// </summary>
-internal sealed class RenderThreadWaterSolver(GpuRenderThread thread, GpuWaterSolver gpu) : IWaterSolver
+internal sealed class RenderThreadWaterSolver(GpuRenderThread thread, IWaterSolver gpu, bool splitsSteps) : IWaterSolver
 {
+    /// <summary>Whether a step is still queued for the pump.</summary>
+    public bool HasWork => false;
+
+    /// <summary>Runs at most <paramref name="maxSubsteps"/> of the oldest step; on the render thread.</summary>
+    public int RunHead(int maxSubsteps) => 0;
+
     public void Load(WaterState state) => thread.Run(() => gpu.Load(state));
 
     public void BeginStep(long worldStep, WaterStepInput input, int substeps) =>
