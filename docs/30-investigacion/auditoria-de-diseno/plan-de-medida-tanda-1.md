@@ -87,3 +87,4 @@ Total: de 3 a 5 horas, 2,5 a 4 de ellas sin compilar ni jugar a la vez. Se dan l
 - **2027-01-02:** el sellado no entra en el juego hasta acelerar el agua y volver a medir.
 - **2027-01-02:** el repaso del suelo es un barrido continuo, un trozo en cada paso de simulación (orden y tamaño fijos, sin tirones), y se optimiza al máximo.
 - **2027-01-02:** la inundación medida es demasiada. El juego es un reto de gestión del agua: tormentas pequeñas al principio; con la regeneración vegetal, el suelo guarda más, fuentes y río llevan más y más tiempo, y llueve algo más. Hay que volver a fijar las tormentas y repetir P2, P3 y el sellado con ellas.
+- **2027-01-02:** el agua que añade la materia orgánica depende del suelo (grava 2, arena 8, limo 7, arcilla 3 mm por punto y metro) y el compost se ajusta a lo real (`materia-organica-y-agua-del-suelo.md`, preguntas 1, 2 y 4: A).
