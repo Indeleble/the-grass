@@ -72,6 +72,7 @@ Orden sugerido y dependencias en cada archivo. Rutas: `production/stories/textos
 | 028b | [Las herramientas sueltan la suscripción al idioma](../stories/textos-traducibles/historia-028b-bajas-del-idioma-en-las-herramientas.md) | Integración | Hecha | 0027 |
 | 028c | [Los rótulos del plano a tamaño de pantalla](../stories/textos-traducibles/historia-028c-rotulos-del-plano-a-tamano-de-pantalla.md) | Visual | Hecha | 0027 |
 | 029 | [Los rótulos del plano no se pisan entre sí](../stories/textos-traducibles/historia-029-rotulos-del-plano-que-no-se-pisan.md) (después del MVP) | Visual | Borrador | 0027 |
+| 030 | [Coma decimal en español](../stories/textos-traducibles/historia-030-coma-decimal-en-espanol.md) | Datos | Lista | 0027 |
 
 ### Cobertura de `pruebas.md`
 | CA | Historia | CA | Historia |
