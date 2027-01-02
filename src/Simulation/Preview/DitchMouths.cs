@@ -61,7 +61,7 @@ public static class DitchMouths
     internal static List<CellIndex> CellsOf(Stroke stroke, IReadOnlyList<FaceIndex> faces, GridShape shape)
     {
         var grid = new FaceChannels(shape);
-        var cells = new List<CellIndex> { GridResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
+        var cells = new List<CellIndex> { ChannelResolve.StartCellOf(GridResolve.PolylineOf(stroke), shape.WidthCells) };
         foreach (var face in faces)
         {
             var (owner, neighbour) = grid.CellsOf(face);

@@ -130,7 +130,7 @@ Simulation World/Terraforming -> Saving 3
 Simulation World/Terraforming -> World/Terrain 58
 Simulation World/Terrain -> Commands 4
 Simulation World/Terrain -> Entities 3
-Simulation World/Terrain -> Geometry 4
+Simulation World/Terrain -> Geometry 5
 Simulation World/Terrain -> Loop 2
 Simulation World/Terrain -> Publication 4
 Simulation World/Terrain -> Saving 2

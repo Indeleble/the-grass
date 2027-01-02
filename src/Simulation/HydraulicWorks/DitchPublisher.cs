@@ -49,7 +49,7 @@ public sealed class DitchPublisher : IStatePublisher
         var faces = new PublishedDitchFace[chain.Count];
         var trace = GridResolve.PolylineOf(ditch.Stroke);
         var cells = new CellIndex[chain.Count + 1];
-        cells[0] = GridResolve.StartCellOf(trace, _terrain.Shape.WidthCells);
+        cells[0] = ChannelResolve.StartCellOf(trace, _terrain.Shape.WidthCells);
         var widthCm = 0;
         for (var i = 0; i < faces.Length; i++)
         {
