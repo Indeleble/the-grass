@@ -417,7 +417,7 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | AI-03 | alto | No se prueba lo fusionado | r1321-frenos | Cerrado (2027-01-01: `integrar.ps1` compila y pasa las rápidas tras fusionar código; probado con un `dotnet` simulado, falta verlo en la primera integración real) |
 | AI-05 | alto | Carpetas de sesión sobrantes | r1321-frenos | Cerrado (2027-01-01: `preparar-sesion.ps1` para si la carpeta no es un worktree; borradas 20 carpetas vacías; queda `r248-montaje-034`, con 9 binarios de compilación que no están en git: la borra el usuario) |
 | AI-04 | alto | Línea base del soak caducada y sin acequias, zanjas ni muros | obras 060 (usuario 2027-01-01) | Apuntado |
-| AI-07 | alto | El juego no guarda ni carga | tras hidrología 046b, antes de sistemas nuevos (usuario 2027-01-01) | Apuntado |
+| AI-07 | alto | El juego no guarda ni carga | guardado-y-carga 018, 020 a 036, tras hidrología 046b | Apuntado |
 | AI-08 | alto | El agua honda congela la imagen | hidrología 046b | Apuntado |
 | AI-06 | medio | Hooks esquivables y órdenes destructivas de shell | r1329-herramientas | Cerrado (2027-01-01, enganchado con el sí del usuario). Sigue sin verse lo que se escribe por shell (`>`, `sed -i`) y lo que hacen los scripts por dentro |
 | AI-09 | medio | Tests aflojados sin aviso | r1329-herramientas | Cerrado (2027-01-01: `comprobar-tests-aflojados.ps1`, desde `comprobar-antes-de-revisar.ps1`; solo avisa) |
@@ -427,7 +427,7 @@ Detalle en `auditoria-integral-{resumen,detalle,plan}.md` (AI-01 a AI-26). Las h
 | AI-25 | menor | Los prompts no se guardan | r1329-herramientas | Cerrado (2027-01-01: prompt e informe en `.git/grass-informes/`, que nunca se sube) |
 | AI-13 | medio | `estado.md` y memoria contradictorios | la principal (fuera de r1329) | Apuntado |
 | AI-10, 11, 12 | medio | Arranque y cierre con fallo | montaje 049, antes de sistemas nuevos | Apuntado |
-| AI-18 | medio | Hash del guardado sobre la copia | con AI-07 | Apuntado |
+| AI-18 | medio | Hash del guardado sobre la copia | guardado-y-carga 020 | Apuntado |
 | AI-17, 19 | medio | Otro PC; rendimiento con colonos | cuando haya otro PC; primera historia de fundadores | Apuntado |
 | AI-21, 23, 24 | menor | Deudas antiguas, resumen de ADR, limpieza de GPU | próximo cierre; con permiso al tocar el ADR; antes de mapas mayores | Apuntado |
 | AI-15 | medio | Seis ramas paradas | preguntar al usuario una a una | Decidido (2027-01-02, usuario): r748 y r754 ya integradas; r1021-056 se recupera y termina; r323 se rehace desde la ficha 019c-1a y después se descarta; r1032 y r487 se descartan (las borra el usuario); 7 ramas sin trabajo propio, borradas |

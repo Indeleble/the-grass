@@ -10,7 +10,7 @@ Manifiesto de control: **2026-12-12** (las historias sin empezar citan versiones
 | [Comandos](comandos.md) | Base | partida/tiempo (órdenes) | 23 | 20 | 0 | 3 | 0 | Lista |
 | [Bucle de pasos, tiempo, hash y SimCli](bucle-y-hash.md) | Base | partida/tiempo | 30 | 27 | 0 | 3 (1) | 0 | Lista |
 | [Publicación a la vista](publicacion-a-la-vista.md) | Base | transversal | 22 | 20 | 0 | 2 | 0 | Lista |
-| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 19 | 16 | 0 | 2 | 1 | Lista |
+| [Guardado y carga](guardado-y-carga.md) | Base | partida/guardado | 36 | 16 | 0 | 3 | 17 | Lista |
 | [Calidad del código](calidad-de-codigo.md) | Base | transversal | 59 | 0 | 4 | 20 | 35 | Abierta |
 | [Tablas de entidades](entidades.md) | Base | transversal | 17 | 16 | 0 | 1 | 0 | Lista |
 | [Geometría compartida del dominio](geometria-compartida.md) | Base | transversal (trazado, caminos, terraformación) | 32 | 25 | 0 | 6 | 1 | Lista |

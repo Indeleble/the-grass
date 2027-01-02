@@ -1,13 +1,13 @@
 # Historia 015: Guardado mínimo a disco, de extremo a extremo con SimCli
 
 > **Épica**: guardado-y-carga (`production/epics/guardado-y-carga.md`)
-> **Estado**: Lista
+> **Estado**: Bloqueada (022 y 023; recontada contra el código el 2027-01-02)
 > **Capa**: Base
 > **Tipo**: Integración
 > **Estimación**: M
 > **Rama**: historia/guardado-y-carga-015-guardado-minimo-a-disco-en-simcli
 > **Versión del manifiesto**: 2026-12-03c
-> **Última actualización**: —
+> **Última actualización**: 2027-01-02
 
 ## Contexto
 **Especificación**: `docs/10-sistemas/partida/guardado/especificacion.md` (estado: aprobado), reglas 9, 20 y 24 (parte MVP)
@@ -26,7 +26,7 @@
 ## Criterios de aceptación
 - [ ] CA-GUA015-1: GIVEN `--seed` y `--days` WHEN SimCli simula la mitad, guarda a archivo, carga y simula el resto THEN el hash final es el de la ejecución seguida.
 - [ ] CA-GUA015-2: informa del tamaño, la parada de guardado y el tiempo de carga.
-- [ ] CA-GUA015-R1 (M2 de la revisión r396, 2026-12-19): la composición de la partida se guarda y se restaura. Hoy el río apagado (`NewGameRequest.River`, `SessionCreation.PortsOf` `:59-68`) y la lista `AbsentSystems` no se guardan ni se comparan (`SessionLoad.OfTheSave` `:155-161` toma los puertos del anfitrión): una partida sin río (`--no-river`, modo de los soaks largos) vuelve a tener río al cargar y diverge desde el primer paso. `GameSession` expone `RiverFlows` (o la lista de ausentes con `river`); va al guardado como sección `session.composition` (o campo de cabecera versionado); `SessionLoad` aplica `WithoutRiver` si el guardado lo dice y rechaza o avisa si los ausentes difieren. Test: crear sin río, guardar, cargar y correr un día da el hash de la partida no guardada. ≤ 4 archivos.
+- CA-GUA015-R1 (M2 de la revisión r396: la partida sin río sigue sin río al cargar) pasa a las historias 021 y 023: con la cabecera y la carga, aquí salían más de 5 archivos.
 - [ ] CA-GUA015-R2 (m6 de r396): una prueba de guardar, cargar y SEGUIR con todo a la vez (río, colonos, obras, caminos y un mod) sobre el valle generado y asentado, que compara el hash tras N pasos con la partida no guardada (S1 de hidrología solo salía al seguir con agua sobre una celda editada).
 - [ ] Determinismo: continuidad exacta.
 - [ ] Rendimiento: las cifras se registran; el presupuesto de parada no se exige hasta el vertical slice. «Guardando…» antes de la parada es de Presentación.
@@ -40,9 +40,13 @@
 - G-2, instantánea del terreno y lectura del agua en el hilo principal.
 
 ## Archivos
-- tools/SimCli/SaveRoundTripCommand.cs
+Contados sobre el código (2027-01-02), 4 de producción (`tools/SimCli/`):
+- tools/SimCli/SaveRoundTrip.cs (nuevo)
 - tools/SimCli/Program.cs
-- tests/Simulation.Tests/Guardado/SaveToFileContinuityTests.cs
+- tools/SimCli/SimCliOptions.cs (la opción nueva)
+- tools/SimCli/RunReport.cs (tamaño, parada y tiempo de carga)
+
+Tests: tests/Simulation.Tests/Guardado/SaveToFileContinuityTests.cs
 
 ## Casos de prueba
 N/A — implementar contra los criterios de aceptación
@@ -53,7 +57,7 @@ N/A — implementar contra los criterios de aceptación
 **Verde final** (lo rellena /dev-story):
 
 ## Dependencias
-- Depende de: production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; historia-008-bloques-verificados.md; production/stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md; épica bucle-y-hash (SimCli)
+- Depende de: 022 (la partida prepara su guardado) y 023 (la carga rehace el valle); hechas: production/stories/guardado-y-carga/historia-007-secciones-indice-y-pie.md; historia-008-bloques-verificados.md; production/stories/guardado-y-carga/historia-010-corrupcion-en-archivo.md; épica bucle-y-hash (SimCli)
 - Desbloquea: guardado mínimo en el juego (Presentación)
 
 ## Definición de hecho (copiada de CLAUDE.md)
