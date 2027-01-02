@@ -1,5 +1,4 @@
 using System.IO;
-using TheGrass.Simulation.Content;
 using TheGrass.Simulation.Saving;
 using TheGrass.Simulation.Session;
 using TheGrass.Simulation.Time;
