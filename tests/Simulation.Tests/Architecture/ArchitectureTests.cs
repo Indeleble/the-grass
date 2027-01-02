@@ -129,6 +129,13 @@ public partial class ArchitectureTests
         // The beds of the ditches still queued, which the next plan counts (obras-hidraulicas 057): values only.
         "TheGrass.Simulation.HydraulicWorks.DitchBedLevel",
         "TheGrass.Simulation.World.Terrain.FaceIndex",
+
+        // The faces a trace crosses and the view of the grid it takes to resolve them: values and a reader.
+        "TheGrass.Simulation.World.Terrain.ChannelChain",
+        "TheGrass.Simulation.World.Terrain.ResolvedFace",
+        "TheGrass.Simulation.World.Terrain.ChannelFault",
+        "TheGrass.Simulation.World.Terrain.FaceUse",
+        "TheGrass.Simulation.World.Terrain.IFaceReader",
     ];
 
     private static readonly string[] ConfirmsAPlan =

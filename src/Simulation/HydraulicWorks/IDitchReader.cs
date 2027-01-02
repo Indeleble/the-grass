@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TheGrass.ModApi.Numerics;
 using TheGrass.Simulation.Entities;
 using TheGrass.Simulation.Geometry;
+using TheGrass.Simulation.World.Terrain;
 
 namespace TheGrass.Simulation.HydraulicWorks;
 
