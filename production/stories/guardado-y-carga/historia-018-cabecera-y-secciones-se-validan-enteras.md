@@ -57,6 +57,8 @@ Tests: `tests/Simulation.Tests/Guardado/SaveHeaderTests.cs`, `tests/Simulation.T
 
 **Criterios y tests**: CA-1 `Write_RejectsAFieldOutOfRangeAndWritesNothing`; CA-2 `ReadHeader_RejectsAFieldOutOfRange`; CA-3 `SectionWithAByteTooMany_IsRejectedByName`; CA-4 los de ida y vuelta existentes, sin cambios en ningún `ImportState`.
 
+**Arreglos de la revisión previa (r1403)** — fallo inicial, 7 casos: `Write` y `ReadHeader` no rechazaban `WaterDelaySteps` ni `SubstepsPerNaturalDay` a 0 (`No exception was thrown`), la cabecera con un byte de más se aceptaba y un retardo de 1440 o 5000 hacía saltar la carga (`ArgumentOutOfRangeException`). Verde: rápidas de la solución (4292 y 12909, 0 fallos) y SimCli semilla 1, 1 día, con río, igual que la referencia. El tercer hallazgo es de tests: su caso sobre `GameSession` es cobertura y pasó desde el principio.
+
 ## Revisión de código
 
 Autorrevisión de la sesión (2027-01-02, commit `f2caf2f64`); la independiente queda pendiente. Sin defectos: la regla de rangos es una sola (`RangeError`) para escribir y leer; la comprobación va antes de serializar; `ReadBody` conserva sus 34 líneas (línea base de tamaños sin tocar); los tres archivos de producción son los de la ficha.
