@@ -25,6 +25,9 @@ public class NoLiteralsInCodeTests
         ("src/Presentation/Text/TextKey.cs", "value"),
         ("src/Presentation/Text/TextCatalogue.cs", "key"),
 
+        // The key of a reason of the evaluator: 'RoadToolInputReasonTextsTests' checks that every code has its text.
+        ("src/Presentation/Tools/MagnetAnnouncement.cs", "$\"tools.reason.{code}\""),
+
         // The warnings of a failed start are in English until row P2 of the epic 'calidad-de-codigo' translates them.
         ("src/Game/SessionHost.cs", "warning"),
         ("src/Game/SessionHost.cs", "string.Join(' ', lines)"),
