@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (codigo, sección 4)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Capa**: Base
 > **Tipo**: Lógica (solo tests)
 > **Estimación**: M
@@ -80,3 +80,6 @@ Repaso de la propia sesión (7068c6686), no sustituye a la revisión independien
 - tests/Simulation.Tests/Architecture/SizeBaselineTests.cs
 - tests/Simulation.Tests/Architecture/CodeSizeScanner.cs
 - tests/Simulation.Tests/Architecture/size-baseline.txt
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aceptado por el usuario (2027-01-02): tareas internas, no visibles

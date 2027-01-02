@@ -2,7 +2,7 @@
 
 > **Épica**: calidad-de-codigo (`production/epics/calidad-de-codigo.md`)
 > **Arreglo de**: auditoria-calidad-2027-01-01 (Q-A1)
-> **Estado**: Implementada
+> **Estado**: Hecha (2027-01-02)
 > **Capa**: Base
 > **Tipo**: Lógica (solo tests)
 > **Estimación**: M
@@ -75,3 +75,6 @@ Autorrevisión de la sesión, commit `757cd3e96`: sin código de producción, Go
 - [ ] Si cambia la simulación: /soak-test con semilla fija sin regresiones. (N/A.)
 - [ ] Si cambia lo visible: captura con godot-mcp-runtime y revisión por el usuario. (N/A.)
 - [ ] /revisar-codigo aprobado y revisión independiente previa a la integración.
+
+## Notas de cierre
+**Cerrada**: 2027-01-02 (cierre en lote) · **Evidencias**: 2027-01-02-bateria-b.md (commit 31b8430a8), comprobar-historia y comprobar-premisas sin problemas · **Revisión**: sección Revisión de código de esta ficha · **Aceptado por el usuario**: Aceptado por el usuario (2027-01-02): tareas internas, no visibles

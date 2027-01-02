@@ -32,22 +32,22 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 ## Historias
 | Id | Historia | Tipo | Est. | Archivos | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| 001 | [Un test vigila el tamaño de métodos, clases y firmas](../stories/calidad-de-codigo/historia-001-test-de-tamanos.md) | Lógica | M | 0 | — | Implementada |
-| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Implementada |
+| 001 | [Un test vigila el tamaño de métodos, clases y firmas](../stories/calidad-de-codigo/historia-001-test-de-tamanos.md) | Lógica | M | 0 | — | Hecha |
+| 002 | [Un test prohíbe ciclos nuevos entre carpetas](../stories/calidad-de-codigo/historia-002-test-de-ciclos-entre-carpetas.md) | Lógica | M | 0 | 001 | Hecha |
 | 003 | [Informe de cobertura junto a la batería completa](../stories/calidad-de-codigo/historia-003-informe-de-cobertura.md) | Integración | S | 0 | 001 (mismo archivo) | Lista |
-| 004 | [Los tests de arquitectura vigilan los ensamblados que faltan](../stories/calidad-de-codigo/historia-004-guardas-de-arquitectura-que-faltan.md) | Lógica | M | 2 | — | Implementada |
+| 004 | [Los tests de arquitectura vigilan los ensamblados que faltan](../stories/calidad-de-codigo/historia-004-guardas-de-arquitectura-que-faltan.md) | Lógica | M | 2 | — | Hecha |
 | 005 | [El build para de verdad las faltas de estilo](../stories/calidad-de-codigo/historia-005-el-build-vigila-el-estilo.md) | Datos | S | 2 | — | Lista |
 | 006 | [Game no puede llegar al estado de trabajo de la simulación](../stories/calidad-de-codigo/historia-006-game-no-llega-al-estado-de-trabajo.md) | Lógica | S | 4 | herramientas 162-2 (mismo archivo) | Lista |
-| 007 | [La región del plano se declara y se espera en un solo sitio](../stories/calidad-de-codigo/historia-007-la-region-del-plano-una-sola-vez.md) | Lógica | S | 4 | — | Implementada |
-| 008 | [Preguntar por el plano y caducar la respuesta, en un solo sitio](../stories/calidad-de-codigo/historia-008-la-pregunta-del-plano-una-sola-vez.md) | Lógica | M | 4 | 007 | Implementada |
+| 007 | [La región del plano se declara y se espera en un solo sitio](../stories/calidad-de-codigo/historia-007-la-region-del-plano-una-sola-vez.md) | Lógica | S | 4 | — | Hecha |
+| 008 | [Preguntar por el plano y caducar la respuesta, en un solo sitio](../stories/calidad-de-codigo/historia-008-la-pregunta-del-plano-una-sola-vez.md) | Lógica | M | 4 | 007 | Hecha |
 | 009 | [Terreno y acequias confirman con el mismo código](../stories/calidad-de-codigo/historia-009-confirmar-terreno-y-acequias-igual.md) | Lógica | M | 3 | 008 | Lista |
 | 010 | [Caminos confirma con el mismo código que las demás](../stories/calidad-de-codigo/historia-010-caminos-confirma-con-el-mismo-codigo.md) | Lógica | M | 4 | 009 | Bloqueada (009) |
 | 011 | [El ratón y Enter de las herramientas, en un solo sitio](../stories/calidad-de-codigo/historia-011-el-raton-de-las-herramientas-una-sola-vez.md) | UI | M | 4 | herramientas 162 y 162-2 | Bloqueada (162 y 162-2 de herramientas) |
 | 012 | [Un solo árbitro decide quién escribe el panel](../stories/calidad-de-codigo/historia-012-un-solo-arbitro-del-panel.md) | Lógica | M | 5 | 011 | Bloqueada (011) |
 | 013 | [Una tabla describe cada herramienta](../stories/calidad-de-codigo/historia-013-una-tabla-describe-las-herramientas.md) | Lógica | M | 3 | herramientas 162 | Bloqueada (162 de herramientas) |
 | 014 | [La entrada común de trazos se llama StrokeInput](../stories/calidad-de-codigo/historia-014-la-entrada-comun-se-llama-strokeinput.md) | Lógica | S | 5 | 011 | Bloqueada (011) |
-| 015 | [Los muros y las pasarelas salen de ValleyView](../stories/calidad-de-codigo/historia-015-muros-y-pasarelas-fuera-de-valleyview.md) | UI | M | 2 | — | Implementada |
-| 016 | [El agua sale de ValleyView](../stories/calidad-de-codigo/historia-016-el-agua-fuera-de-valleyview.md) | UI | S | 2 | 015 | Implementada |
+| 015 | [Los muros y las pasarelas salen de ValleyView](../stories/calidad-de-codigo/historia-015-muros-y-pasarelas-fuera-de-valleyview.md) | UI | M | 2 | — | Hecha |
+| 016 | [El agua sale de ValleyView](../stories/calidad-de-codigo/historia-016-el-agua-fuera-de-valleyview.md) | UI | S | 2 | 015 | Hecha |
 | 017 | [El terreno sale de ValleyView](../stories/calidad-de-codigo/historia-017-el-terreno-fuera-de-valleyview.md) | UI | M | 2 | 016 | Lista |
 | 018 | [La sonda y los escenarios de prueba salen de ValleyView](../stories/calidad-de-codigo/historia-018-lo-de-desarrollo-fuera-de-valleyview.md) | UI | S | 2 | 017 | Bloqueada (017) |
 | 019 | [El orden de servicio sale de WorkOrders](../stories/calidad-de-codigo/historia-019-el-orden-de-servicio-fuera-de-workorders.md) | Lógica | M | 5 | — | Lista |
@@ -67,7 +67,7 @@ Límites (`codigo.md`): método de 30 líneas, clase de 300 sumando sus partes, 
 | 033 | [La acequia publicada lleva números de celda](../stories/calidad-de-codigo/historia-033-la-acequia-publicada-con-numeros.md) | Lógica | S | 5 | 002 | Lista |
 | 034 | [Las obras publicadas van con su sistema](../stories/calidad-de-codigo/historia-034-las-obras-publicadas-con-su-sistema.md) | Lógica | M | 5 | 002 y 020 | Bloqueada (020) |
 | 035 | [Lo excavado que se publica va con su sistema](../stories/calidad-de-codigo/historia-035-lo-excavado-publicado-con-su-sistema.md) | Lógica | S | 5 | 034 | Bloqueada (034) |
-| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 | Implementada |
+| 036 | [Decidir dónde viven los lectores de la vista previa](../stories/calidad-de-codigo/historia-036-disenar-los-lectores-de-la-vista-previa.md) | Datos | S | 0 | 002 | Hecha |
 | 037 | [Partir WaterProcesses y separar su formato de guardado](../stories/calidad-de-codigo/historia-037-partir-waterprocesses.md) | Lógica | M | 4 | — | Lista |
 | 038 | [Partir PlanPieceMesh](../stories/calidad-de-codigo/historia-038-partir-planpiecemesh.md) | Lógica | S | 5 | — | Lista |
 | 039 | [Partir Walls](../stories/calidad-de-codigo/historia-039-partir-walls.md) | Lógica | S | 3 | — | Lista |
