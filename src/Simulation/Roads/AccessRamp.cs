@@ -115,7 +115,8 @@ internal readonly record struct DeckEnd(
     }
 
     // Behind the end the ground that rises is taken to the line of the deck: one that also falls across it is under that
-    // line at one side. Under an end raised over the ground it rises from the end as the ground does, up to that line.
+    // line at one side. Under an end raised over the ground it rises from the end as the ground does, up to that line: as
+    // the ground on the axis at least, or the lower side of one that also falls across would be left under the deck.
     private int HeightAtAHigherEnd(EndCell cell, ITerrainReader terrain)
     {
         var ground = terrain.Surface(cell.Index).Units;
@@ -127,11 +128,24 @@ internal readonly record struct DeckEnd(
 
         return ground > HeightTenthMm
             ? line
-            : Math.Clamp(HeightTenthMm + ground - GroundAtTheEnd(terrain), HeightTenthMm, line);
+            : Math.Clamp(
+                HeightTenthMm + Math.Max(ground, GroundOnTheAxis(cell.Behind, terrain)) - GroundOnTheAxis(0, terrain),
+                HeightTenthMm,
+                line);
     }
 
-    private int GroundAtTheEnd(ITerrainReader terrain) =>
-        (int)(new GroundSurface(terrain).FineAt(Axis.Span[0]) / GroundSurface.FinePerTenthMm);
+    // As far behind the end, along the axis continued.
+    private int GroundOnTheAxis(long behindMm, ITerrainReader terrain)
+    {
+        var (end, next) = (Axis.Span[0], Axis.Span[1]);
+        var (x, z) = ((long)end.X - next.X, (long)end.Z - next.Z);
+        var length = Exact.Root((UInt128)((x * x) + (z * z)));
+        var point = new Mm2(
+            (int)(end.X + (long)Exact.Rounded((Int128)x * behindMm, length)),
+            (int)(end.Z + (long)Exact.Rounded((Int128)z * behindMm, length)));
+
+        return (int)(new GroundSurface(terrain).FineAt(point) / GroundSurface.FinePerTenthMm);
+    }
 
     // The cells ahead rise with the deck only by what those behind, which are not dug, are under the end: as much as the
     // point of its width that lets them rise least.
