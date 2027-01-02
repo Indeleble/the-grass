@@ -105,7 +105,7 @@ public static class DitchMouths
     }
 
     private static IReadOnlyList<ResolvedFace> FacesOf(DitchPiece piece, GridShape shape) =>
-        GridResolve.ResolveChannel(piece.Stroke, shape.WidthCells, shape.HeightCells, FreeFaces.Instance).Faces;
+        ChannelResolve.ResolveChannel(piece.Stroke, shape.WidthCells, shape.HeightCells, FreeFaces.Instance).Faces;
 
     // A whole trace, with what it is cut by.
     private sealed record Trace(

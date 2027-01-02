@@ -24,7 +24,7 @@ internal sealed class DitchHoles(WorldCapture capture, CaptureTerrainReader terr
         ChannelChain chain;
         try
         {
-            chain = GridResolve.ResolveChannel(stroke, width, height, DitchMouths.FreeFaces.Instance);
+            chain = ChannelResolve.ResolveChannel(stroke, width, height, DitchMouths.FreeFaces.Instance);
         }
         catch (ArgumentException)
         {
