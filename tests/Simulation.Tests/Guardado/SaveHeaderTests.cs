@@ -194,6 +194,8 @@ public class SaveHeaderTests
     [InlineData(nameof(SaveHeader.Step))]
     [InlineData(nameof(SaveHeader.MapSideCells))]
     [InlineData(nameof(SaveHeader.WorldStepSeconds))]
+    [InlineData(nameof(SaveHeader.SubstepsPerNaturalDay))]
+    [InlineData(nameof(SaveHeader.WaterDelaySteps))]
     public void ReadHeader_RejectsAFieldOutOfRange(string field)
     {
         var bytes = HandWrittenHeader.Frame(With(field));
@@ -206,18 +208,41 @@ public class SaveHeaderTests
     [Fact]
     public void ReadHeader_TakesTheLowestValuesInRange()
     {
-        var lowest = Header() with { Step = 0, MapSideCells = 1, WorldStepSeconds = 1 };
+        var lowest = Header() with
+        {
+            Step = 0,
+            MapSideCells = 1,
+            WorldStepSeconds = 1,
+            SubstepsPerNaturalDay = 1,
+            WaterDelaySteps = 1,
+        };
 
         var read = Read(Written(lowest));
 
         Assert.Equal((0L, 1, 1), (read.Step, read.MapSideCells, read.WorldStepSeconds));
+        Assert.Equal((1, 1), (read.SubstepsPerNaturalDay, read.WaterDelaySteps));
+    }
+
+    // guardado-y-carga 018: a header is read whole, as a section is.
+    [Fact]
+    public void ReadHeader_RejectsBytesLeftAfterTheLastField()
+    {
+        var written = Written(Header());
+        byte[] longer = [.. written[..^HashBytes], 0, .. new byte[HashBytes]];
+        BinaryPrimitives.WriteInt32LittleEndian(
+            longer.AsSpan(LengthOffset), ReadInt32(written, LengthOffset) + 1);
+        Rehash(longer);
+
+        Assert.Throws<InvalidDataException>(() => Read(longer));
     }
 
     public static TheoryData<string> OutOfRange() => new(
         nameof(SaveHeader.ChunkSideCells),
         nameof(SaveHeader.Step),
         nameof(SaveHeader.MapSideCells),
-        nameof(SaveHeader.WorldStepSeconds));
+        nameof(SaveHeader.WorldStepSeconds),
+        nameof(SaveHeader.SubstepsPerNaturalDay),
+        nameof(SaveHeader.WaterDelaySteps));
 
     // The first value past the limit of each field.
     private static SaveHeader With(string field) => field switch
@@ -226,6 +251,8 @@ public class SaveHeaderTests
         nameof(SaveHeader.Step) => Header() with { Step = -1 },
         nameof(SaveHeader.MapSideCells) => Header() with { MapSideCells = 0 },
         nameof(SaveHeader.WorldStepSeconds) => Header() with { WorldStepSeconds = 0 },
+        nameof(SaveHeader.SubstepsPerNaturalDay) => Header() with { SubstepsPerNaturalDay = 0 },
+        nameof(SaveHeader.WaterDelaySteps) => Header() with { WaterDelaySteps = 0 },
         _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
     };
 
